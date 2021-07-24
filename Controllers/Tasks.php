@@ -7,13 +7,13 @@ class Controller {
     public function start($modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
-        include_once("./Models/Shifts.php");
+        include_once("./Models/Tasks.php");
         include_once("./Models/Workers.php");
-        include_once("./Views/Shifts.php");
+        include_once("./Views/Tasks.php");
 
-        $shift_model = new ShiftsModel();
+        $task_model = new TasksModel();
         $worker_model = new WorkersModel();
-        $shift_views = new ShiftsViews();
+        $task_views = new TasksViews();
 
         $path = $modules[$paths[0]]['path'];
         $actions = $modules[$paths[0]]['actions'];
@@ -43,7 +43,7 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        $shift_model->open_shift(
+                        $task_model->open_task(
                             $_SESSION[$appname]['id'],
                             $_POST['day'],
                             $_POST['opened_at']
@@ -54,64 +54,64 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['role'];
                         $filter['user_id'] = $_SESSION[$appname]['id'];
                         $workers = $worker_model->get_workers($filter);
-                        $jobs = $shift_model->get_jobs();
+                        $jobs = $task_model->get_jobs();
 
-                        $shift_views->open_container($title);
-                        $shift_views->form_open_shift($path, $workers, $jobs);
-                        $shift_views->close_container();
+                        $task_views->open_container($title);
+                        $task_views->form_open_task($path, $workers, $jobs);
+                        $task_views->close_container();
                     }
                 break;
 
                 case 'liquidate':
                     if (isset($_POST['action'])) {
-                        /*$shift_model->close_shift(
-                            $_POST['shift_id'],
+                        /*$task_model->close_task(
+                            $_POST['task_id'],
                             $_POST['closed_at'],
                             $_POST['routes']
                         );*/
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $resume = ShiftsModel::get_liquidation_resume();
+                        $resume = TasksModel::get_liquidation_resume();
 
-                        $shift_views->open_container($title);
-                        $shift_views->form_liquidate_shifts($path, $resume);
-                        $shift_views->close_container();
+                        $task_views->open_container($title);
+                        $task_views->form_liquidate_tasks($path, $resume);
+                        $task_views->close_container();
                     }
                 break;
 
                 case 'settings':
                     if (isset($_POST['action'])) {
-                        /*$shift_model->close_shift(
-                            $_POST['shift_id'],
+                        /*$task_model->close_task(
+                            $_POST['task_id'],
                             $_POST['closed_at'],
                             $_POST['routes']
                         );*/
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $jobs = ShiftsModel::get_jobs();
+                        $jobs = TasksModel::get_jobs();
 
-                        $shift_views->open_container($title);
-                        $shift_views->form_settings($path, $jobs);
-                        $shift_views->close_container();
+                        $task_views->open_container($title);
+                        $task_views->form_settings($path, $jobs);
+                        $task_views->close_container();
                     }
                 break;
 
                 case 'view':
-                    $shift = $shift_model->get_shift($paths[2]);
+                    $task = $task_model->get_task($paths[2]);
 
                     $filter['user_role'] = 'collector';
-                    $filter['user_id'] = $shift[0]['collector_id'];
-                    $filter['opened_at'] = ($shift[0]['opened_at']=='' ? "" : $shift[0]['day']." ".$shift[0]['opened_at']);
-                    $filter['closed_at'] = ($shift[0]['closed_at']=='' ? "" : $shift[0]['day']." ".$shift[0]['closed_at']);
+                    $filter['user_id'] = $task[0]['collector_id'];
+                    $filter['opened_at'] = ($task[0]['opened_at']=='' ? "" : $task[0]['day']." ".$task[0]['opened_at']);
+                    $filter['closed_at'] = ($task[0]['closed_at']=='' ? "" : $task[0]['day']." ".$task[0]['closed_at']);
 
-                    $shift_routes = $shift_model->get_shift_routes($filter);
+                    $task_routes = $task_model->get_task_routes($filter);
                     $movements = $report_model->get_movements($filter);
 
-                    $shift_views->open_container($title);
-                    $shift_views->form_view_shift($path, $shift[0], $shift_routes, $movements);
-                    $shift_views->close_container();
+                    $task_views->open_container($title);
+                    $task_views->form_view_task($path, $task[0], $task_routes, $movements);
+                    $task_views->close_container();
                 break;
 
                 default:
@@ -129,17 +129,17 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['role'];
             $filter['user_id'] = $_SESSION[$appname]['id'];
 
-            $shifts = ShiftsModel::get_shifts($filter);
+            $tasks = TasksModel::get_tasks($filter);
 
-            $shift_views->open_container($title);
-            $shift_views->form_actions($path, $actions);
-            $shift_views->form_filter($path, $filter);
-            $shift_views->list_shifts($path, $shifts, $actions);
-            //$shift_views->form_pagination($path);
-            $shift_views->close_container();
+            $task_views->open_container($title);
+            $task_views->form_actions($path, $actions);
+            $task_views->form_filter($path, $filter);
+            $task_views->list_tasks($path, $tasks, $actions);
+            //$task_views->form_pagination($path);
+            $task_views->close_container();
         }
 
-        return $shift_views->output(true);
+        return $task_views->output(true);
     }
 }
 ?>

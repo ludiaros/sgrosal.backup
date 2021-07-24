@@ -316,11 +316,11 @@ class ShiftsViews {
                             <tr>
                                 <th style='vertical-align:middle;'><input type='checkbox' checked /></th>
                                 <td>".$shift['day']."</td>
-                                <td>".$shift['document_type']." ".$shift['document_number']." - ".$shift['name']."</td>
-                                <td>".$shift['internal_code']." - ".$shift['job_description']."</td>
+                                <td>".$shift['document_type']." ".$shift['document_number']."<br />".$shift['name']."</td>
+                                <td>".$shift['internal_code']."<br />".$shift['job_description']."</td>
                                 <td>".$shift['seccion'].",".$shift['lote'].",".$shift['mesa']."</td>
                                 <td><span title='".$shift['observations']."'>".substr($shift['observations'], 0, 15)."...</span></td>
-                                <td>".$shift['cantidad_unidades']." (".$shift['cantidad_ingresada'].")</td>
+                                <td>".$shift['cantidad_unidades']."<br />(".$shift['cantidad_ingresada'].")</td>
                                 <td class='outcome'>$ ".number_format($shift['price'], 0, ',', '.')."</td>
                                 <td class='outcome'>$ ".number_format($shift['total'], 0, ',', '.')."</td>
                                 <td>

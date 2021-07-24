@@ -88,12 +88,12 @@ class ReportsViews {
             }
         }
         $this->html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                                <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search'></i></button>
                             </div>
                         </span>
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action search'></i></button>
+                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action clear'></i></button>
                         </span>
                     </form>
@@ -119,7 +119,7 @@ class ReportsViews {
         ";
     }
 
-    public function list_shifts($path, $shifts, $actions) {
+    public function list_tasks($path, $tasks, $actions) {
         $this->html .= "
                 <div id='card-list'>
                     <table class='data'>
@@ -134,26 +134,40 @@ class ReportsViews {
                                 <th>Cantidad<br/>(F*C+U)</th>
                                 <th>P.U.</th>
                                 <th>Total</th>
+                                <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
         ";
         $total = 0;
-        if ($shifts!=null && count($shifts)>0) {
-            foreach ($shifts as $shift) {
-                $total += $shift['total'];
+        if ($tasks!=null && count($tasks)>0) {
+            foreach ($tasks as $task) {
+                $total += $task['total'];
                 $this->html .= "
                             <tr>
-                                <td><h1 class='status ".$shift['class']."' title='".$shift['title']."'><i class='fas ".$shift['icon']."'></i></h1></td>
-                                <td>".$shift['day']."</td>
-                                <td>".$shift['document_type']." ".$shift['document_number']." - ".$shift['name']." [".$shift['alias']."]</td>
-                                <td>".$shift['internal_code']." - ".$shift['job_description']."</td>
-                                <td>".$shift['seccion'].",".$shift['lote'].",".$shift['mesa']."</td>
-                                <td>".$shift['observations']."</td>
-                                <td>".$shift['cantidad_unidades']." (".$shift['cantidad_ingresada'].")</td>
-                                <td class='outcome'>$ ".number_format($shift['price'], 0, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($shift['total'], 0, ',', '.')."</td>
+                                <td><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
+                                <td>".$task['day']."</td>
+                                <td>".$task['document_type']." ".$task['document_number']."<br />".$task['name']."</td>
+                                <td>".$task['internal_code']."<br />".$task['job_description']."</td>
+                                <td>".$task['seccion'].",".$task['lote'].",".$task['mesa']."</td>
+                                <td>".$task['observations']."</td>
+                                <td>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
+                                <td class='outcome'>$ ".number_format($task['price'], 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($task['total'], 0, ',', '.')."</td>
+                                <td>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($task['status'], $action['if_status']) && $action['type']=='card') {
+                        $this->html .= "
+                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                    </a>
+                        ";
+                    }
+                }
+                $this->html .= "
+                                </td>
                             </tr>
                 ";
             }
@@ -172,6 +186,7 @@ class ReportsViews {
                                 <td></td>
                                 <td>TOTAL</td>
                                 <td class='outcome'>$ ".number_format($total, 0, ',', '.')."</td>
+                                <td></td>
                             </tr>
                         </tfoot>
                     </table>

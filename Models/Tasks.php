@@ -3,78 +3,78 @@ if(!@include_once("Config/DBManager.php")) {
     include_once("../Config/DBManager.php");
 }
 
-class ShiftsModel {
+class TasksModel {
 
     public function _construct() {
     }
 
-    function open_shift($collector_id, $day, $opened_at, $routes) {
+    function open_task($collector_id, $day, $opened_at, $routes) {
 
         $db = new DBManager();
 
         $db->insert(
             "
-                INSERT INTO shifts (day, opened_at, collector_id, status)
+                INSERT INTO tasks (day, opened_at, collector_id, status)
                 VALUES ('$day', '$opened_at', $collector_id, 4)
             "
         );
 
         $data = $db->select(
             "
-                SELECT shift_id
-                FROM shifts
+                SELECT task_id
+                FROM tasks
                 WHERE day='$day' AND opened_at='$opened_at'
             "
         );
 
-        $shift_id = $data[0]['shift_id'];
+        $task_id = $data[0]['task_id'];
 
         $inserts = array();
         foreach ($routes as $route) {
-            $inserts[] = "(".$shift_id.", ".$route['route_id'].", ".$route['cashbox_id'].", ".$route['balance'].")";
+            $inserts[] = "(".$task_id.", ".$route['route_id'].", ".$route['cashbox_id'].", ".$route['balance'].")";
         }
         if (count($inserts)>0) {
             $db->insert(
                 "
-                    INSERT INTO shift_associations (shift_id, route_id, cashbox_id, balance_at_opening)
+                    INSERT INTO task_associations (task_id, route_id, cashbox_id, balance_at_opening)
                     VALUES ".implode(', ', $inserts)."
                 "
             );
         }
     }
 
-    function close_shift($shift_id, $closed_at, $routes) {
+    function close_task($task_id, $closed_at, $routes) {
 
         $db = new DBManager();
 
         $db->update(
             "
-                UPDATE shifts
+                UPDATE tasks
                 SET closed_at='$closed_at', status=5
-                WHERE shift_id=$shift_id;
+                WHERE task_id=$task_id;
             "
         );
 
         foreach ($routes as $route) {
             $db->update(
                 "
-                    UPDATE shift_associations
+                    UPDATE task_associations
                     SET
                         expected_balance_at_closing=".$route['expected_balance_at_closing'].",
                         balance_at_closing=".$route['balance_at_closing']."
-                    WHERE shift_id=$shift_id AND route_id=".$route['route_id']."
+                    WHERE task_id=$task_id AND route_id=".$route['route_id']."
                 "
             );
         }
     }
 
-    function edit_shift($id, $status) {
+    function edit_task($id, $status) {
 
         $db = new DBManager();
 
         $db->update(
             "
-                UPDATE shifts SET status=$status WHERE shift_id=$id;
+                UPDATE tasks SET status=$status WHERE task_id=$id;
             "
         );
     }
@@ -103,12 +103,12 @@ class ShiftsModel {
             "
                 SELECT
                     user_data.user_data_id,
-                    MIN(shifts.day) AS date_from, MAX(shifts.day) AS date_to,
-                    SUM(shifts.cantidad_unidades*shifts.precio_unidad) AS total,
+                    MIN(tasks.day) AS date_from, MAX(tasks.day) AS date_to,
+                    SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.alias
-                FROM shifts
-                LEFT JOIN user_data ON user_data.user_data_id=shifts.worker_id
-                WHERE shifts.status=4
+                FROM tasks
+                LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
+                WHERE tasks.status=4
                 GROUP BY user_data.user_data_id
             "
         );
@@ -116,45 +116,45 @@ class ShiftsModel {
         return $data;
     }
 
-    function get_shift($shift_id) {
+    function get_task($task_id) {
 
         $db = new DBManager();
 
         $data = $db->select(
             "
                 SELECT
-                    shifts.shift_id, shifts.day,
-                    shifts.seccion, shifts.lote, shifts.mesa,
-                    shifts.quantity, shifts.inserted_quantity, shifts.observations, shifts.total,
+                    tasks.task_id, tasks.day,
+                    tasks.seccion, tasks.lote, tasks.mesa,
+                    tasks.quantity, tasks.inserted_quantity, tasks.observations, tasks.total,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.alias,
                     jobs.internal_code, jobs.job_description
-                FROM shifts
-                LEFT JOIN user_data ON user_data.user_data_id=shifts.worker_id
-                LEFT JOIN jobs ON jobs.job_id=shifts.job_id
-                WHERE shifts.shift_id=$shift_id
+                FROM tasks
+                LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
+                LEFT JOIN jobs ON jobs.job_id=tasks.job_id
+                WHERE tasks.task_id=$task_id
             "
         );
 
         return $data;
     }
 
-    public static function get_shifts($filter=null, $where="1", $order_by='shifts.shift_id DESC') {
+    public static function get_tasks($filter=null, $where="1", $order_by='tasks.task_id DESC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
 
                 case 'collector':
                     $where .= "
-                        AND shifts.collector_id=".$filter['user_id']."
+                        AND tasks.collector_id=".$filter['user_id']."
                     ";
                 break;
             }
 
-            if (isset($filter['date_ini']) && $filter['date_ini'] != '') { $where .= " AND shifts.day >= '".$filter['date_ini']."'"; }
-            if (isset($filter['date_end']) && $filter['date_end'] != '') { $where .= " AND shifts.day <= '".$filter['date_end']."'"; }
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') { $where .= " AND tasks.day >= '".$filter['date_ini']."'"; }
+            if (isset($filter['date_end']) && $filter['date_end'] != '') { $where .= " AND tasks.day <= '".$filter['date_end']."'"; }
 
-            if (isset($filter['keyword']) && $filter['keyword'] != '') { $where .= " AND shifts.shift_id=".$filter['keyword']; }
-            if (isset($filter['status']) && $filter['status'] != '*') { $where .= " AND shifts.status IN (".implode(',', $filter['status']).")"; }
+            if (isset($filter['keyword']) && $filter['keyword'] != '') { $where .= " AND tasks.task_id=".$filter['keyword']; }
+            if (isset($filter['status']) && $filter['status'] != '*') { $where .= " AND tasks.status IN (".implode(',', $filter['status']).")"; }
         }
 
         $db = new DBManager();
@@ -162,17 +162,17 @@ class ShiftsModel {
         $data = $db->select(
             "
                 SELECT
-                    shifts.shift_id, shifts.day,
-                    shifts.seccion, shifts.lote, shifts.mesa, shifts.labor, shifts.llena,
-                    shifts.cantidad_ingresada, shifts.cantidad_unidades, shifts.cantidad_unidades*shifts.precio_unidad as total,
-                    shifts.observations,
+                    tasks.task_id, tasks.day,
+                    tasks.seccion, tasks.lote, tasks.mesa, tasks.labor, tasks.llena,
+                    tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
+                    tasks.observations,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.alias,
                     jobs.internal_code, jobs.job_description, jobs.price,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM shifts
-                LEFT JOIN user_data ON user_data.user_data_id=shifts.worker_id
-                LEFT JOIN jobs ON jobs.job_id=shifts.job_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=shifts.status
+                FROM tasks
+                LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
+                LEFT JOIN jobs ON jobs.job_id=tasks.job_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=tasks.status
                 WHERE $where
                 ORDER BY $order_by
             "

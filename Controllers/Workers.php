@@ -72,8 +72,6 @@ class Controller {
                         }
                     }
                     else {
-                        $countries = $utilities->get_countries();
-                        $states = $utilities->get_states(null);
 
                         $worker_views->open_container($title);
                         $worker_views->form_add_worker($path, $_SESSION[$appname]['id']);

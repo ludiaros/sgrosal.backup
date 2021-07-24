@@ -224,12 +224,12 @@ class WorkersViews {
             }
         }
         $this->html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                                <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search'></i></button>
                             </div>
                         </span>
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action search'></i></button>
+                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action clear'></i></button>
                         </span>
                     </form>

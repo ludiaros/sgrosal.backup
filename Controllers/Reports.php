@@ -10,7 +10,7 @@ class Controller {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Reports.php");
-        include_once("./Models/Shifts.php");
+        include_once("./Models/Tasks.php");
         include_once("./Views/Reports.php");
 
         $report_model = new ReportsModel();
@@ -73,16 +73,16 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['role'];
             $filter['user_id'] = $_SESSION[$appname]['id'];
 
-            $shifts = ShiftsModel::get_shifts($filter);
+            $tasks = TasksModel::get_tasks($filter);
 
             $report_views->open_container($title);
             $report_views->form_actions($path, $actions);
             $report_views->form_filter($path, $filter);
-            $report_views->list_shifts($path, $shifts, $actions);
+            $report_views->list_tasks($path, $tasks, $actions);
             //$report_views->form_pagination($path);
             $report_views->close_container();
 
-            $_SESSION['export']['data'] = $shifts;
+            $_SESSION['export']['data'] = $tasks;
             $_SESSION['export']['from'] = $filter['date_ini'];
             $_SESSION['export']['to'] = $filter['date_end'];
         }

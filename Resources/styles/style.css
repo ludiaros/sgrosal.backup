@@ -326,16 +326,17 @@ span.obligatory { color:#AA0000; font-size:10pt; }
 span#info a:hover { text-decoration:underline; }
 
 table.data { width:100%; max-width:100%; border-collapse:collapse; font-size:11pt; background:white; }
-table.data thead tr th { vertical-align:top; text-align:center; padding:2px 5px; background:#999999; color:#FFFFFF; outline:1px solid #E0E0E0; font-weight:bold; font-size:12pt; }
+table.data thead tr th { vertical-align:top; padding:2px 5px; background:#999999; color:#FFFFFF; outline:1px solid #E0E0E0; font-weight:bold; font-size:12pt; }
 table.data thead tr th span.sorter { font-weight:bold; cursor:pointer; }
 table.data thead tr th span.sorter:hover { text-decoration:underline; }
 table.data tbody tr { }
 table.data tbody tr:nth-child(even) { background:#F6F6F6; }
 table.data tbody tr:hover { background:#E6E6E6; }
-table.data tbody tr td { vertical-align:middle; text-align:center; padding:2px 5px; border-bottom:1px solid #E0E0E0; }
+table.data tbody tr td { vertical-align:middle; padding:2px 5px; border-bottom:1px solid #E0E0E0; }
 table.data tbody tr td.align-right { text-align:right; }
 table.data tbody tr td.income { text-align:right; color:#009900; }
 table.data tbody tr td.outcome { text-align:right; color:#DD0000; }
+table.data tbody tr td.actions { text-align:center; }
 table.data tbody tr td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 table.data tfoot tr td { padding:5px; background:#D0D0D0; color:#FFFFFF; font-weight:bold; text-align:right; }
 table.data tfoot tr.totals { text-align:center; }
