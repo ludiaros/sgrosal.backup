@@ -1,0 +1,450 @@
+window.addEvent(
+    'domready',
+    function() {
+
+        $$('a.back').each(
+            function(e) {
+                e.addEvent(
+                    'click',
+                    function() {
+                        window.history.back();
+                    }
+                );
+            }
+        );
+
+        if ($('modal-box')!=null) {
+            $('filter-location').addEvent(
+                'click',
+                function() {
+                    $('modal-box').setStyle('display', 'block');
+                }
+            );
+
+            $('modal-box-close').addEvent(
+                'click',
+                function() {
+                    $('modal-box').setStyle('display', 'none');
+                }
+            );
+
+            $('modal-box').addEvent(
+                'click',
+                function(event) {
+                    if (event.target == $('modal-box')) {
+                        $('modal-box').setStyle('display', 'none');
+                    }
+                }
+            );
+        }
+
+        var toggler = document.getElementsByClassName("caret");
+        var i;
+        for (i = 0; i < toggler.length; i++) {
+            toggler[i].addEventListener(
+                "click",
+                function() {
+                    this.parentElement.querySelector(".nested").classList.toggle("active");
+                    this.classList.toggle("caret-down");
+                }
+            );
+        }
+        /************************************************************************************************************************************/
+        var update_pending_requests = function(event) {
+            var req = new Request(
+                {
+                    url: 'Controllers/ControllerAJAX.php',
+                    method: 'POST',
+                    onRequest: function() {
+                    },
+                    onSuccess: function(response) {
+                        if (response!=null && response!='') {
+                            var pending_requests = Object.getLength(JSON.decode(response.trim()));
+                            var current_count = Number($('notification-count').get('text'));
+                            if (pending_requests > current_count) {
+                                $('notification-count').set('text', pending_requests);
+                                $('notification-count').setStyle('background', 'red');
+                            }
+
+                        }
+                        else {
+                            $('notification-count').setStyle('background', 'lime');
+                        }
+                    },
+                    onFailure: function(){
+                    }
+                }
+            );
+
+            req.send('action=NOTIFICATION');
+        }
+
+        /*update_pending_requests();
+
+        var intervalID = update_pending_requests.periodical(1000);*/
+        /************************************************************************************************************************************/
+
+        /************************************************************************************************************************************/
+        /*var get_states = function(event) {
+
+            var req = new Request(
+                {
+                    url: 'Controllers/ControllerAJAX.php',
+                    method: 'POST',
+                    onRequest: function() {
+                    },
+                    onSuccess: function(response) {
+                        if (response!=null && response!='') {
+                            sessionStorage.setItem("territories", JSON.parse(response.trim()));
+                        }
+                    },
+                    onFailure: function() {
+                    }
+                }
+            );
+
+            if ($('route_list')!=null) {
+                req.send('action=TERRITORIES');
+            }
+        }
+
+        get_states();
+
+        if ($('country_id')!=null) {
+            territories = sessionStorage.getItem("territories");
+        }*/
+        /************************************************************************************************************************************/
+
+        /*
+        const sortable = new Draggable.Sortable(
+            document.querySelectorAll('div.sortable'),
+            {
+                draggable: 'div'
+            }
+        );
+        */
+
+        /*
+        var canvas = [];
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart1').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Gato', 'Perro'],
+                        datasets: [
+                            {
+                                data: [3, 7],
+                                backgroundColor: ['#33999933', '#33999966']
+                            }
+                        ]
+                    },
+                    options: {
+                        rotation: 1 * Math.PI,
+                        circumference: 1 * Math.PI,
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'bottom' },
+                        title: {
+                            display: true,
+                            text: 'Especie',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart2').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Macho', 'Hembra'],
+                        datasets: [
+                            {
+                                data: [4, 6],
+                                backgroundColor: ['#33999999', '#33999966']
+                            }
+                        ]
+                    },
+                    options: {
+                        rotation: 1 * Math.PI,
+                        circumference: 1 * Math.PI,
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'bottom' },
+                        title: {
+                            display: true,
+                            text: 'Género',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart3').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Esterilizado', 'Sin esterilizar'],
+                        datasets: [
+                            {
+                                data: [6, 4],
+                                backgroundColor: ['#33CC3399', '#CC333399']
+                            }
+                        ]
+                    },
+                    options: {
+                        rotation: 1 * Math.PI,
+                        circumference: 1 * Math.PI,
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'bottom' },
+                        title: {
+                            display: true,
+                            text: 'Esterilización',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart4').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['No', 'Si'],
+                        datasets: [
+                            {
+                                data: [9, 1],
+                                backgroundColor: ['#33CC3399', '#CC333399']
+                            }
+                        ]
+                    },
+                    options: {
+                        rotation: 1 * Math.PI,
+                        circumference: 1 * Math.PI,
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'bottom' },
+                        title: {
+                            display: true,
+                            text: 'Posiblemente agresivo',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart5').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Si', 'No'],
+                        datasets: [
+                            {
+                                data: [10, 0],
+                                backgroundColor: ['#33CC3399', '#CC333399']
+                            }
+                        ]
+                    },
+                    options: {
+                        rotation: 1 * Math.PI,
+                        circumference: 1 * Math.PI,
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'bottom' },
+                        title: {
+                            display: true,
+                            text: 'Vacuna antirrábica',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart6').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Sin identificar', 'Cédula', 'Placa', 'Microchip'],
+                        datasets: [
+                            {
+                                label: 'Identification',
+                                data: [1, 1, 1, 1],
+                                backgroundColor: ['#00808033', '#00808066', '#00808099', '#008080CC'],
+                            }
+                        ]
+                    },
+                    options: {
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'right' },
+                        title: {
+                            display: true,
+                            text: 'Identificaciones',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart7').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pequeño', 'Mediano', 'Grande'],
+                        datasets: [
+                            {
+                                data: [1, 1, 1],
+                                backgroundColor: ['#00808033', '#00808066', '#00808099']
+                            }
+                        ]
+                    },
+                    options: {
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'right' },
+                        title: {
+                            display: true,
+                            text: 'Tamaño',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart8').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Vacuna 1', 'Vacuna 2', 'Vacuna 3'],
+                        datasets: [
+                            {
+                                data: [1, 1, 1],
+                                backgroundColor: ['#00808033', '#00808066', '#00808099']
+                            }
+                        ]
+                    },
+                    options: {
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'right' },
+                        title: {
+                            display: true,
+                            text: 'Vacunas adicionales',
+                            position:'bottom'
+                        }
+                    }
+                }
+            )
+        );
+
+        canvas.push(
+            new Chart(
+                document.getElementById('chart20').getContext('2d'),
+                {
+                    type: 'bar',
+                    data: {
+                        labels: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'],
+                        datasets: [
+                            {
+                                label: 'Adopciones completadas',
+                                backgroundColor: '#00CC00',/*['#80000033', '#80000066', '#80000099', '#800000CC', '#800000FF'],*
+                                stack: 'Stack 0',
+                                data: [1, 4, 1, 0, 5, 2, 1, 0, 0, 0, 2, 9]
+                            },
+                            {
+                                label: 'Adopciones abiertas',
+                                backgroundColor: '#CC0000',/*['#80000033', '#80000066', '#80000099', '#800000CC', '#800000FF'],*
+                                stack: 'Stack 0',
+                                data: [2, 4, 1, 0, 5, 2, 4, 1, 1, 2, 2, 9]
+                            }
+                        ]
+                    },
+                    options: {
+                        cutoutPercentage: 25,
+                        responsive: false,
+                        legend: { position:'bottom' },
+                        /*tooltips: {
+                            mode: 'index',
+                            intersect: false
+                        },*
+                        layout: {
+                            padding: {
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                bottom: 0
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Adopciones',
+                            position:'bottom'
+                        },
+                        scales: {
+                            xAxes: [{stacked: true}],
+                            yAxes: [{stacked: false}]
+                        }
+                    }
+                }
+            )
+        );
+        /*
+        var chart3 = new Chart(
+            canvas3,
+            {
+                type: 'doughnut',
+                data: {
+                    labels: ['Esterilizado', 'Sin esterilizar'],
+                    datasets: [
+                        {
+                            label: 'Neutered',
+                            data: [3, 2],
+                            backgroundColor: ['#EFE', '#FEE'],
+                            labels: ['Esterilizado', 'Sin esterilizar']
+                        }
+                    ]
+                },
+                options: {
+                    cutoutPercentage: 25,
+                    responsive: true,
+                    legend: { display:true, position:'bottom' },
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+                                var dataset = data.datasets[tooltipItem.datasetIndex];
+                                var index = tooltipItem.index;
+                                return dataset.labels[index] + ': ' + dataset.data[index];
+                            }
+                        }
+                    }
+                }
+            }
+        );
+        */
+    }
+);

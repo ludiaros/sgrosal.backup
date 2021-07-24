@@ -1,0 +1,16 @@
+************************************************************
+  Date: 2021-07-12 11:31:50
+ Query: 
+                SELECT
+                    shifts.shift_id, shifts.day,
+                    shifts.seccion, shifts.lote, shifts.mesa,
+                    shifts.quantity, shifts.inserted_quantity, shifts.observations, shifts.total,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.alias,
+                    jobs.internal_code, jobs.job_description
+                FROM shifts
+                LEFT JOIN user_data ON user_data.user_data_id=shifts.worker_id
+                LEFT JOIN jobs ON jobs.job_id=shifts.job_id
+                WHERE 1 AND shifts.day >= '2021-07-12' AND shifts.status=4
+                ORDER BY shifts.shift_id DESC
+            
+Result: 
