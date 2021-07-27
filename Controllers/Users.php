@@ -6,15 +6,11 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($modules, $paths, $title, $appname) {
+    public function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Users.php");
         include_once("./Views/Users.php");
-
-        $utilities = new Utilities();
-        $user_model = new UsersModel();
-        $user_views = new UsersViews();
 
         $path = $modules[$paths[0]]['path'];
         $actions = $modules[$paths[0]]['actions'];
@@ -40,60 +36,42 @@ class Controller {
                 break;
 
                 case 'add':
-                    if ($paths[2]=='user') {
-                        if (isset($_POST['action'])) {
-                            header('Access-Control-Allow-Origin: *');
-                            $photo_status = $utilities->save_photo($_FILES['photo']);
-                            if ($_POST['document_number']!='' && $_POST['name']!='' && substr($photo_status, 0, 7)=="uploads") {
-                                $user_model->add_user(
-                                    $_POST['created_by'],
-                                    $_POST['document_type'],
-                                    $_POST['document_number'],
-                                    $_POST['name'],
-                                    $_POST['gender'],
-                                    $_POST['birth_date'],
-                                    $_POST['phones'],
-                                    $_POST['email'],
-                                    $_POST['address'],
-                                    $_POST['country'],
-                                    $_POST['state'],
-                                    $_POST['location'],
-                                    $photo_status
-                                );
-                                if (isset($_SESSION[$appname][$path]['return'])) {
-                                    unset($_SESSION[$appname][$path]['return']);
-                                    echo "<script>window.history.go(-2);</script>";
-                                }
-                                else {
-                                    echo "<script>window.location.href = '$path';</script>";
-                                }
+                    if (isset($_POST['action'])) {
+                        header('Access-Control-Allow-Origin: *');
+                        $photo_status = Utilities::save_photo($_FILES['photo']);
+                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
+                            UsersModel::add_user(
+                                $_POST['created_by'],
+                                $_POST['document_type'],
+                                $_POST['document_number'],
+                                $_POST['name'],
+                                $_POST['phones'],
+                                $_POST['email'],
+                                $photo_status,
+                                $_POST['role_id'],
+                                $_POST['username'],
+                                $_POST['password']
+                            );
+                            if (isset($_SESSION[$appname][$path]['return'])) {
+                                unset($_SESSION[$appname][$path]['return']);
+                                echo "<script>window.history.go(-2);</script>";
                             }
                             else {
-                                //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
+                                echo "<script>window.location.href = '$path';</script>";
                             }
                         }
                         else {
-                            $countries = $utilities->get_countries();
-                            $states = $utilities->get_states(null);
-
-                            $user_views->open_container($title);
-                            $user_views->form_add_user($path, $_SESSION[$appname]['id']);
-                            $user_views->close_container();
-
-                            if (isset($paths[3]) && $paths[3]=='return') {
-                                $_SESSION[$appname][$path]['return'] = true;
-                            }
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
-                    if ($paths[2]=='account') {
+                    else {
 
-                        $countries = $utilities->get_countries();
-                        $states = $utilities->get_states(null);
+                        $roles = UsersModel::get_roles();
 
-                        $user_views->open_container($title);
-                        $user_views->form_add_account($path, $_SESSION[$appname]['id']);
-                        $user_views->close_container();
+                        UsersViews::open_container($title);
+                        UsersViews::form_add_user($path, $roles, $_SESSION[$appname]['id']);
+                        UsersViews::close_container();
 
                         if (isset($paths[3]) && $paths[3]=='return') {
                             $_SESSION[$appname][$path]['return'] = true;
@@ -104,17 +82,12 @@ class Controller {
                 case 'edit':
                     if (isset($_POST['action'])) {
                         if ($_POST['name']!='') {
-                            $user_model->edit_user(
+                            UsersModel::edit_user(
                                 $_POST['user_data_id'],
                                 $_POST['name'],
-                                $_POST['gender'],
-                                $_POST['birth_date'],
                                 $_POST['phones'],
                                 $_POST['email'],
-                                $_POST['address'],
-                                $_POST['country'],
-                                $_POST['state'],
-                                $_POST['location']
+                                $_POST['photo'],
                             );
                             if (isset($_SESSION[$appname][$path]['return'])) {
                                 unset($_SESSION[$appname][$path]['return']);
@@ -129,32 +102,29 @@ class Controller {
                         }
                     }
                     else {
-                        $countries = $utilities->get_countries();
-                        $states = $utilities->get_states(null);
+                        $user = UsersModel::get_user($paths[2]);
 
-                        $data = $user_model->get_user($paths[2]);
-
-                        $user_views->open_container($title);
-                        $user_views->form_edit_user($path, $countries, $states, $data[0]);
-                        $user_views->close_container();
+                        UsersViews::open_container($title);
+                        UsersViews::form_edit_user($path, $user[0]);
+                        UsersViews::close_container();
                     }
                 break;
 
                 case 'view':
-                    $data = $user_model->get_user($paths[2]);
+                    $user = UsersModel::get_user($paths[2]);
 
-                    $user_views->open_container($title);
-                    $user_views->form_view_user($path, $data[0]);
-                    $user_views->close_container();
+                    UsersViews::open_container($title);
+                    UsersViews::form_view_user($path, $user[0]);
+                    UsersViews::close_container();
                 break;
 
                 case 'enable':
-                    $user_model->enable_account($paths[2]);
+                    UsersModel::enable_account($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'disable':
-                    $user_model->disable_account($paths[2]);
+                    UsersModel::disable_account($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
@@ -173,23 +143,22 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(1,2,3);
 
-            $filter['status_options'] = $utilities->get_status_descriptions('general');
+            $filter['status_options'] = Utilities::get_status_descriptions('users');
 
-            $filter['user_type'] = 'user';
             $filter['user_role'] = $_SESSION[$appname]['role'];
             $filter['user_id'] = $_SESSION[$appname]['id'];
 
-            $users = $user_model->get_users($filter);
+            $users = UsersModel::get_users($filter);
 
-            $user_views->open_container($title);
-            $user_views->form_actions($path, $actions);
-            $user_views->form_filter($path, $filter);
-            $user_views->list_users($path, $users, $actions);
-            //$user_views->form_pagination($path);
-            $user_views->close_container();
+            UsersViews::open_container($title);
+            UsersViews::form_actions($path, $actions);
+            UsersViews::form_filter($path, $filter);
+            UsersViews::list_users($path, $users, $actions);
+            //UsersViews::form_pagination($path);
+            UsersViews::close_container();
         }
 
-        return $user_views->output(true);
+        return UsersViews::output(true);
     }
 }
 ?>

@@ -1,41 +1,9 @@
 ﻿<?php
-error_reporting(-1);
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
 
-class DashboardViews {
-
-    private $html;
-
-    public function __construct() {
-
-        $html = "";
-    }
-
-    public function add($html) {
-        $this->html .= $html;
-    }
-
-    public function output($return=false) {
-
-        if ($return) {
-            return $this->html;
-        }
-        else {
-            echo $this->html;
-        }
-    }
-
-    public function open_container($title) {
-        $this->html .= "
-            <h1 class='title'>$title</h1>
-            <div class='dashboard'>
-        ";
-    }
-
-    public function close_container() {
-        $this->html .= "
-            </div>
-        ";
-    }
+class DashboardViews extends View {
 
     public function view_my_profile($path, $profile, $pets) {
         $this->html .= "
@@ -118,13 +86,13 @@ class DashboardViews {
                         <div class='stats-filter'>
                             <input type='text' size='25' placeholder='Departamento...' />
                             <input type='text' size='50' placeholder='Ciudad...' />
-                            
+
                             <span class='actions'>
                                 <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action search'></i></button>
                                 <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action clear'></i></button>
                             </span>
                         </div>
-                        
+
                         <div class='flexbox centered'>
                             <span><canvas id='chart1'></canvas></span>
                             <span><canvas id='chart2'></canvas></span>
@@ -132,7 +100,7 @@ class DashboardViews {
                             <span><canvas id='chart4'></canvas></span>
                             <span><canvas id='chart5'></canvas></span>
                         </div>
-                        
+
                         <div class='flexbox centered'>
                             <span><canvas id='chart6'></canvas></span>
                             <span><canvas id='chart7'></canvas></span>

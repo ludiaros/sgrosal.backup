@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($modules, $paths, $title, $appname) {
+    public function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Dashboard.php");

@@ -6,8 +6,8 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
 <html lang="es-CO">
     <head>
         <meta http-equiv='content-type' content='application/xhtml+xml; charset=utf-8' />
-        <!--<link rel="shorcut icon" type="image/png" href="./Resources/img/icono.png" />-->
         <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0'>
+        <link rel="shorcut icon" type="image/png" href="./Resources/img/logo128px.png" />
 
         <title>
             <?php

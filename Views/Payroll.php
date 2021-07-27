@@ -1,43 +1,13 @@
 ﻿<?php
-error_reporting(-1);
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
 
-class LiquidationViews {
+class PayrollViews extends View {
 
-    private $html;
-
-    public function __construct() {
-
-        $html = "";
-    }
-
-    public function add($html) {
-        $this->html .= $html;
-    }
-
-    public function output($return=false) {
-
-        if ($return) {
-            return $this->html;
-        }
-        else {
-            echo $this->html;
-        }
-    }
-
-    public function open_container($title) {
-        $this->html .= "
-            <h1 class='title'>$title</h1>
-        ";
-    }
-
-    public function close_container() {
-        $this->html .= "
-        ";
-    }
-
-    public function form_open_shift($path, $workers, $jobs) {
-        $this->html .= "
-                <div id='form_add_shift' class='centered-content block'>
+    public static function form_open_shift($path, $workers, $jobs) {
+        parent::$html .= "
+                <div id='form_add_shift' class='form-action'>
                     <form method='POST' action='$path/open'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
@@ -51,22 +21,22 @@ class LiquidationViews {
                         <select name='document_number'>
         ";
         foreach ($workers as $worker) {
-            $this->html .= "
-                            <option value='".$worker['user_data_id']."'>".$worker['name']." (".$worker['alias'].")</option>
+            parent::$html .= "
+                            <option value='".$worker['user_data_id']."'>".$worker['name']."</option>
             ";
         }
-        $this->html .= "
+        parent::$html .= "
                         </select>
 
                         <br /><label>Labor</label>
                         <select name='document_number'>
         ";
         foreach ($jobs as $job) {
-            $this->html .= "
+            parent::$html .= "
                             <option value='".$job['job_id']."'>[".$job['internal_code']."] ".$job['job_description']."</option>
             ";
         }
-        $this->html .= "
+        parent::$html .= "
                         </select>
 
                         <br /><label>Seccion - Lote - Mesa</label>
@@ -88,9 +58,9 @@ class LiquidationViews {
         ";
     }
 
-    public function form_close_shift($path, $data, $routes) {
-        $this->html .= "
-                <div id='form_add_shift' class='centered-content block'>
+    public static function form_close_shift($path, $data, $routes) {
+        parent::$html .= "
+                <div id='form_add_shift' class='form-action'>
                     <form method='POST' action='$path/close'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
@@ -122,7 +92,7 @@ class LiquidationViews {
         if ($routes!=null && count($routes)>0) {
             foreach ($routes as $route) {
                 $total += $route['balance'];
-                $this->html .= "
+                parent::$html .= "
                                 <tr>
                                     <td>".$route['route_name']."</td>
                                     <td>
@@ -137,7 +107,7 @@ class LiquidationViews {
                 $i++;
             }
         }
-        $this->html .= "
+        parent::$html .= "
                             </tbody>
                         </table>
 
@@ -150,9 +120,9 @@ class LiquidationViews {
         ";
     }
 
-    public function form_view_shift($path, $data, $routes, $movements) {
-        $this->html .= "
-                <div id='form_edit_shift' class='centered-content block'>
+    public static function form_view_shift($path, $data, $routes, $movements) {
+        parent::$html .= "
+                <div id='form_edit_shift' class='form-action'>
                     <form method='POST' action='$path/edit'>
 
                         <span class='form-title'>
@@ -190,7 +160,7 @@ class LiquidationViews {
                 $total_opened += $route['balance_at_opening'];
                 $total_expected += $route['expected_balance_at_closing'];
                 $total_closed += $route['balance_at_closing'];
-                $this->html .= "
+                parent::$html .= "
                                 <tr>
                                     <td>".$route['route_name']."</td>
                                     <td class='income'>$ ".number_format($route['balance_at_opening'], 0, ',', '.')."</td>
@@ -200,7 +170,7 @@ class LiquidationViews {
                 ";
             }
         }
-        $this->html .= "
+        parent::$html .= "
                             </tbody>
 
                             <tfoot>
@@ -232,7 +202,7 @@ class LiquidationViews {
             foreach ($movements as $movement) {
                 $income += $movement['income'];
                 $outcome += $movement['outcome'];
-                $this->html .= "
+                parent::$html .= "
                                 <tr>
                                     <td>".$movement['this_cashbox_name']."</td>
                                     <td>".$movement['description']."</td>
@@ -242,7 +212,7 @@ class LiquidationViews {
                 ";
             }
         }
-        $this->html .= "
+        parent::$html .= "
                             </tbody>
 
                             <tfoot>
@@ -265,130 +235,101 @@ class LiquidationViews {
         ";
     }
 
-    public function form_filter($path, $filter) {
+    public static function form_filter($path, $filter) {
         $options = array('*'=>'-Cualquier estado-', '4'=>'Abierto', '5'=>'Cerrado');
-        $this->html .= "
-                <div class='right-aligned'>
-                    <form class='form-filter' method='POST' action='$path/filter'>
+        parent::$html .= "
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
                         <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='25' name='keyword' placeholder='Search...' value='".$filter['keyword']."' />
-                        <select name='status'>
-        ";
-        foreach ($options as $value=>$text) {
-            if ($value == $filter['status']) {
-                $this->html .= "
-                            <option value='$value' selected='selected'>$text</option>
-                ";
-            }
-            else {
-                $this->html .= "
-                            <option value='$value'>$text</option>
-                ";
-            }
-        }
-        $this->html .= "
-                        </select>
+                        <input type='text' size='25' name='keyword' placeholder='ID/Nombre trabajador...' value='".$filter['keyword']."' />
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action clear'></i></button>
+                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                         </span>
                     </form>
                 </div>
         ";
     }
 
-    public function form_actions($path, $actions) {
-        $this->html .= "
-                <div class='left-aligned'>
-        ";
-        foreach ($actions as $action) {
-            if ($action['type']=='global') {
-                $this->html .= "
-                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                    </a>
-                ";
-            }
-        }
-        $this->html .= "
-                </div>
-        ";
-    }
-
-    public function list_shifts($path, $shifts, $actions) {
-        $this->html .= "
-                <div id='card-list'>
+    public static function list_payroll_resume($path, $liquidation_resume, $actions) {
+        parent::$html .= "
+                <div id='content'>
                     <table class='data'>
                         <thead>
                             <tr>
-                                <th>Fecha</th>
+                                <th><input type='checkbox' checked /></th>
+                                <th>Desde<br/>Hasta</th>
                                 <th>Trabajador</th>
-                                <th>Labor</th>
-                                <th>S/L/M</th>
-                                <th>Cantidad (F*C+U)</th>
-                                <th>Observaciones</th>
-                                <th>Total</th>
+                                <th>Devengado</th>
+                                <th>Otros ingresos</th>
+                                <th>Prestaciones</th>
+                                <th>Otras deducciones</th>
+                                <th>Total a pagar</th>
+                                <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
         ";
-        $total = 0;
-        if ($shifts!=null && count($shifts)>0) {
-            foreach ($shifts as $shift) {
-                $total += $shift['total'];
-                $this->html .= "
+        $total_earnings = 0;
+        $total_other_earnings = 0;
+        $total_deductions = 0;
+        $total_other_deductions = 0;
+        $net_total = 0;
+        if ($liquidation_resume!=null && count($liquidation_resume)>0) {
+            foreach ($liquidation_resume as $liquidation) {
+                $total_earnings += $liquidation['earnings'];
+                $total_other_earnings += $liquidation['other_earnings'];
+                $total_deductions += $liquidation['deductions'];
+                $total_other_deductions += $liquidation['other_deductions'];
+                $net_total += $liquidation['net_total'];
+                parent::$html .= "
                             <tr>
-                                <td>".$shift['day']."</td>
-                                <td>".$shift['document_type']." ".$shift['document_number']." - ".$shift['name']." [".$shift['alias']."]</td>
-                                <td>".$shift['internal_code']." - ".$shift['job_description']."</td>
-                                <td>".$shift['seccion']." - ".$shift['lote']." - ".$shift['mesa']."</td>
-                                <td>".$shift['quantity']." (".$shift['inserted_quantity'].")</td>
-                                <td>".$shift['observations']."</td>
-                                <td class='outcome'>$ ".number_format($shift['total'], 0, ',', '.')."</td>
+                                <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
+                                <td>".$liquidation['date_from']."<br />".$liquidation['date_to']."</td>
+                                <td>".$liquidation['document_type']." ".$liquidation['document_number']."<br />".$liquidation['name']."</td>
+                                <td class='income'>$ ".number_format($liquidation['earnings'], 0, ',', '.')."</td>
+                                <td class='income'>$ ".number_format($liquidation['other_earnings'], 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($liquidation['deductions'], 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($liquidation['other_deductions'], 0, ',', '.')."</td>
+                                <td class='income'>$ ".number_format($liquidation['net_total'], 0, ',', '.')."</td>
+                                <td class='actions'>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($liquidation['status'], $action['if_status']) && $action['type']=='card') {
+                        parent::$html .= "
+                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                    </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                </td>
                             </tr>
                 ";
             }
         }
-        $this->html .= "
+        parent::$html .= "
                         </tbody>
 
                         <tfoot>
                             <tr class='totals'>
                                 <td></td>
                                 <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
                                 <td>TOTAL</td>
-                                <td class='outcome'>$ ".number_format($total, 0, ',', '.')."</td>
+                                <td class='income'>$ ".number_format($total_earnings, 0, ',', '.')."</td>
+                                <td class='income'>$ ".number_format($total_other_earnings, 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($total_deductions, 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($total_other_deductions, 0, ',', '.')."</td>
+                                <td class='income'>$ ".number_format($net_total, 0, ',', '.')."</td>
+                                <td></td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
-        ";
-    }
-
-    public function form_pagination($path) {
-        $this->html .= "
-            <div class='footer'>
-                <span>
-                    <a href=''><i class='fas fa-chevron-left'></i></a>
-                    <a href=''>1</a>
-                    <a href=''>2</a>
-                    <a href=''>3</a>
-                    <a href=''>4</a>
-                    <a href=''><i class='fas fa-chevron-right'></i></a>
-                    Mostrar
-                    <select>
-                        <option>9</option>
-                        <option>12</option>
-                        <option>15</option>
-                    </select>
-                </span>
-            </div>
         ";
     }
 }

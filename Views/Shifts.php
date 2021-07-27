@@ -1,43 +1,13 @@
 ﻿<?php
-error_reporting(-1);
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
 
-class ShiftsViews {
-
-    private $html;
-
-    public function __construct() {
-
-        $html = "";
-    }
-
-    public function add($html) {
-        $this->html .= $html;
-    }
-
-    public function output($return=false) {
-
-        if ($return) {
-            return $this->html;
-        }
-        else {
-            echo $this->html;
-        }
-    }
-
-    public function open_container($title) {
-        $this->html .= "
-            <h1 class='title'>$title</h1>
-        ";
-    }
-
-    public function close_container() {
-        $this->html .= "
-        ";
-    }
+class ShiftsViews extends View {
 
     public function form_open_shift($path, $workers, $jobs) {
         $this->html .= "
-                <div id='form_add_shift' class='centered-content block'>
+                <div id='form_add_shift' class='form-action'>
                     <form method='POST' action='$path/open'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
@@ -98,7 +68,7 @@ class ShiftsViews {
 
     public function form_liquidate_shifts($path, $resume) {
         $this->html .= "
-                <div id='form_add_shift' class='centered-content block'>
+                <div id='form_add_shift' class='form-action'>
                     <form method='POST' action='$path/close'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
@@ -160,7 +130,7 @@ class ShiftsViews {
 
     public function form_settings($path, $jobs) {
         $this->html .= "
-                <div id='form_edit_shift' class='centered-content block'>
+                <div id='form_edit_shift' class='form-action'>
                     <form method='POST' action='$path/edit'>
 
                         <span class='form-title'>
@@ -227,8 +197,8 @@ class ShiftsViews {
 
     public function form_filter($path, $filter) {
         $this->html .= "
-                <div class='right-aligned'>
-                    <form class='form-filter' method='POST' action='$path/filter'>
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
                         <input type='text' size='25' name='keyword' placeholder='Buscar por ID o nombre...' value='".$filter['keyword']."' />
 
                         <span class='select'>
@@ -261,35 +231,17 @@ class ShiftsViews {
                         </span>
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action clear'></i></button>
+                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                         </span>
                     </form>
                 </div>
         ";
     }
 
-    public function form_actions($path, $actions) {
-        $this->html .= "
-                <div class='left-aligned'>
-        ";
-        foreach ($actions as $action) {
-            if ($action['type']=='global') {
-                $this->html .= "
-                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                    </a>
-                ";
-            }
-        }
-        $this->html .= "
-                </div>
-        ";
-    }
-
     public function list_shifts($path, $shifts, $actions) {
         $this->html .= "
-                <div id='card-list'>
+                <div id='content'>
                     <table class='data'>
                         <thead>
                             <tr>
@@ -359,27 +311,6 @@ class ShiftsViews {
                         </tfoot>
                     </table>
                 </div>
-        ";
-    }
-
-    public function form_pagination($path) {
-        $this->html .= "
-            <div class='footer'>
-                <span>
-                    <a href=''><i class='fas fa-chevron-left'></i></a>
-                    <a href=''>1</a>
-                    <a href=''>2</a>
-                    <a href=''>3</a>
-                    <a href=''>4</a>
-                    <a href=''><i class='fas fa-chevron-right'></i></a>
-                    Mostrar
-                    <select>
-                        <option>9</option>
-                        <option>12</option>
-                        <option>15</option>
-                    </select>
-                </span>
-            </div>
         ";
     }
 }

@@ -1,74 +1,57 @@
 ﻿<?php
-error_reporting(-1);
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
 
-class TasksViews {
+class TasksViews extends View {
 
-    private $html;
-
-    public function __construct() {
-
-        $html = "";
-    }
-
-    public function add($html) {
-        $this->html .= $html;
-    }
-
-    public function output($return=false) {
-
-        if ($return) {
-            return $this->html;
-        }
-        else {
-            echo $this->html;
-        }
-    }
-
-    public function open_container($title) {
-        $this->html .= "
-            <h1 class='title'>$title</h1>
-        ";
-    }
-
-    public function close_container() {
-        $this->html .= "
-        ";
-    }
-
-    public function form_open_task($path, $workers, $jobs) {
-        $this->html .= "
-                <div id='form_add_task' class='centered-content block'>
-                    <form method='POST' action='$path/open'>
+    public static function form_add_task($path, $workers, $jobs, $plants) {
+        parent::$html .= "
+                <div id='form_add_task' class='form-action'>
+                    <form method='POST' action='$path/add'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Abrir turno
                         </span>
 
                         <br /><label>Fecha</label>
-                        <input type='text' name='day' size='15' readonly='readonly' value='".date('Y-m-d')."' />
+                        <input type='date' name='day' value='".date('Y-m-d')."' />
 
                         <br /><label>Trabajador</label>
-                        <select name='document_number'>
+                        <select name='worker_id'>
                             <option value='0'>- Seleccione trabajador -</option>
         ";
         foreach ($workers as $worker) {
-            $this->html .= "
-                            <option value='".$worker['user_data_id']."'>".$worker['name']." (".$worker['alias'].")</option>
+            parent::$html .= "
+                            <option value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
             ";
         }
-        $this->html .= "
+        parent::$html .= "
                         </select>
 
-                        <br /><label>Destajo</label>
-                        <select name='document_number'>
-                            <option value='0'>- Seleccione destajo -</option>
+                        <br /><label>Labor</label>
+                        <select name='job_id'>
+                            <option value='0'>- Seleccione labor -</option>
         ";
         foreach ($jobs as $job) {
-            $this->html .= "
-                            <option value='".$job['job_id']."'>[".$job['internal_code']."] ".$job['job_description']."</option>
+            parent::$html .= "
+                            <option value='".$job['job_id']."'>[".$job['internal_code']."] ".$job['job_description']." (V.U $ ".$job['price'].")</option>
             ";
         }
-        $this->html .= "
+        parent::$html .= "
+                        </select>
+                        $ <input type='number' name='precio_unidad' min='0.1' max='999999' step='0.1' value='100' />
+
+                        <br /><label>Planta</label>
+                        <select name='plant_id'>
+                            <option value='0'>- Seleccione planta -</option>
+        ";
+        foreach ($plants as $plant) {
+            parent::$html .= "
+                            <option value='".$plant['plant_id']."'>[".$plant['scientific_name']."] ".$plant['common_name']."</option>
+            ";
+        }
+        parent::$html .= "
                         </select>
 
                         <br /><label>Seccion - Lote - Mesa</label>
@@ -76,17 +59,11 @@ class TasksViews {
                         <input type='number' name='lote' min='1' max='99' value='1' />
                         <input type='number' name='mesa' min='1' max='99' value='1' />
 
-                        <br /><label>Categoría</label>
-                        <input type='radio' name='labor' value='S' checked />Siembra
-                        <input type='radio' name='labor' value='T' />Transplante
-                        <input type='radio' name='llena' value='B' checked />Bolsa
-                        <input type='radio' name='llena' value='M' />Matera
-
                         <br /><label>Cantidad</label>
-                        <input type='text' placeholder='Fil * Col + Unidades' />
+                        <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
 
                         <br /><label>Observaciones</label>
-                        <textarea placeholder='Observaciones...' cols='50'></textarea>
+                        <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
@@ -96,124 +73,152 @@ class TasksViews {
         ";
     }
 
-    public function form_liquidate_tasks($path, $resume) {
-        $this->html .= "
-                <div id='form_add_task' class='centered-content block'>
-                    <form method='POST' action='$path/close'>
+    public static function form_edit_task($path, $task) {
+        parent::$html .= "
+                <div id='form_add_task' class='form-action'>
+                    <form method='POST' action='$path/edit'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Generar reporte de liquidación
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Abrir turno
                         </span>
 
-                        <!--<br /><label>Dinero al cierre</label>-->
-                        <table class='data'>
-                            <thead>
-                                <tr>
-                                    <th><input type='checkbox' checked /></th>
-                                    <th>Desde</th>
-                                    <th>Hasta</th>
-                                    <th>Trabajador</th>
-                                    <th>Total a pagar</th>
-                                </tr>
-                            </thead>
+                        <input type='hidden' name='task_id' value='".$task['task_id']."' />
 
-                            <tbody>
-        ";
-        $total = 0;
-        if ($resume!=null && count($resume)>0) {
-            foreach ($resume as $worker) {
-                $total += $worker['total'];
-                $this->html .= "
-                                <tr>
-                                    <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
-                                    <td>".$worker['date_from']."</td>
-                                    <td>".$worker['date_to']."</td>
-                                    <td>".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']." [".$worker['alias']."]</td>
-                                    <td class='income'>$ ".number_format($worker['total'], 0, ',', '.')."</td>
-                                </tr>
-                ";
-            }
-        }
-        $this->html .= "
-                            </tbody>
+                        <br /><label>Fecha de labor</label>
+                        <input type='date' size='15' value='".$task['day']."' readonly />
 
-                            <tfoot>
-                                <tr class='totals'>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>TOTAL</td>
-                                    <td class='outcome'>$ ".number_format($total, 0, ',', '.')."</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                        <br /><label>Trabajador</label>
+                        <input type='text' size='50' value='[".$task['document_type']." ".$task['document_number']."] ".$task['name']."' readonly />
+
+                        <br /><label>Labor</label>
+                        <input type='text' size='50' value='[".$task['internal_code']."] ".$task['job_description']."' readonly />
+
+                        <br /><label>Planta</label>
+                        <input type='text' size='50' value='".$task['common_name']." <<".$task['scientific_name'].">>' readonly />
+
+                        <br /><label>Seccion - Lote - Mesa</label>
+                        <input type='number' name='seccion' min='1' max='99' value='".$task['seccion']."' />
+                        <input type='number' name='lote' min='1' max='99' value='".$task['lote']."' />
+                        <input type='number' name='mesa' min='1' max='99' value='".$task['mesa']."' />
+
+                        <br /><label>Cantidad</label>
+                        <input type='text' name='cantidad_ingresada' size='15' value='".$task['cantidad_ingresada']."' />
+
+                        <br /><label>Precio unidad</label>
+                        <input type='number' name='precio_unidad' value='".$task['price']."' />
+
+                        <br /><label>Observaciones</label>
+                        <textarea name='observations' cols='50'>".$task['observations']."</textarea>
 
                         <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                            <button name='action' value='PDF' title='Exportar a PDF'><i class='fas fa-file-pdf button pdf'></i></button>
-                            <button name='action' value='XLS' title='Exportar a Excel'><i class='fas fa-file-excel button xls'></i></button>
+                            <button name='action' value='SAVE' title='Abrir'><i class='fas fa-save button save'></i></button>
                         </span>
                     </form>
                 </div>
         ";
     }
 
-    public function form_settings($path, $jobs) {
-        $this->html .= "
-                <div id='form_edit_task' class='centered-content block'>
-                    <form method='POST' action='$path/edit'>
+    public static function form_view_task($path, $task) {
+        parent::$html .= "
+                <div id='form_add_task' class='form-action'>
+                    <form method='POST' action='$path/view'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Abrir turno
+                        </span>
+
+                        <br /><label>Fecha de registro</label>
+                        <input type='text' size='25' value='".$task['creation_date']."' disabled />
+
+                        <br /><label>Fecha de labor</label>
+                        <input type='text' size='15' value='".$task['day']."' disabled />
+
+                        <br /><label>Trabajador</label>
+                        <input type='text' size='50' value='[".$task['document_type']." ".$task['document_number']."] ".$task['name']."' disabled />
+
+                        <br /><label>Labor</label>
+                        <input type='text' size='50' value='[".$task['internal_code']."] ".$task['job_description']."' disabled />
+
+                        <br /><label>Planta</label>
+                        <input type='text' size='50' value='".$task['common_name']." <<".$task['scientific_name'].">>' disabled />
+
+                        <br /><label>Seccion - Lote - Mesa</label>
+                        <input type='text' size='15' value='".$task['seccion']." - ".$task['lote']." - ".$task['mesa']."' disabled />
+
+                        <br /><label>Cantidad</label>
+                        <input type='text' size='50' value='".$task['cantidad_ingresada']." = ".$task['cantidad_unidades']."' disabled />
+
+                        <br /><label>Precio unidad</label>
+                        <input type='text' size='15' value='$ ".number_format($task['price'], 2, ',', '.')."' disabled />
+
+                        <br /><label>Total a pagar</label>
+                        <input type='text' size='25' value='$ ".number_format($task['cantidad_unidades']*$task['price'], 2, ',', '.')."' disabled />
+
+                        <br /><label>Observaciones</label>
+                        <textarea cols='50' disabled>".$task['observations']."</textarea>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_settings($path, $jobs) {
+        parent::$html .= "
+                <div id='form_edit_task' class='form-action'>
+                    <form method='POST' action='$path/settings'>
 
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Configurar destajos
                         </span>
 
-                        <fieldset>
+                        <fieldset style='display:inline-block; vertical-align:top;'>
                             <legend>Nueva labor</legend>
 
                             <br /><label>Código interno</label>
-                            <input type='text' size='10' />
+                            <input type='text' name='internal_code' size='10' />
 
                             <br /><label>Descripcion</label>
-                            <input type='text' size='50' />
+                            <input type='text' name='job_description' size='40' />
 
                             <br /><label>Precio por unidad</label>
-                            <input type='number' step='0.1' min='0.1' value='1' />
+                            <input type='number' name='price' step='0.1' min='0.1' max='99999999' value='100' />
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                             </span>
                         </fieldset>
 
-                        <br /><label>Destajos</label>
-                        <table id='routes' class='data'>
-                            <thead>
-                                <tr>
-                                    <th>Código interno</th>
-                                    <th>Descripción</th>
-                                    <th>P.U.</th>
-                                </tr>
-                            </thead>
+                        <fieldset style='display:inline-block; width:48%;'>
+                            <legend>Destajos</legend>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Código interno</th>
+                                        <th>Descripción</th>
+                                        <th>P.U.</th>
+                                    </tr>
+                                </thead>
 
-                            <tbody>
+                                <tbody>
         ";
         if ($jobs!=null && count($jobs)>0) {
             foreach ($jobs as $job) {
-                $this->html .= "
-                                <tr>
-                                    <td>".$job['internal_code']."</td>
-                                    <td>".$job['job_description']."</td>
-                                    <td class='income'>$ ".number_format($job['price'], 0, ',', '.')."</td>
-                                </tr>
+                parent::$html .= "
+                                    <tr>
+                                        <td>".$job['internal_code']."</td>
+                                        <td>".$job['job_description']."</td>
+                                        <td class='income'>$ ".number_format($job['price'], 0, ',', '.')."</td>
+                                    </tr>
                 ";
             }
         }
-        $this->html .= "
-                            </tbody>
+        parent::$html .= "
+                                </tbody>
 
-                            <tfoot>
-                            </tfoot>
-                        </table>
+                                <tfoot>
+                                </tfoot>
+                            </table>
+                        </fieldset>
 
                         <!--
                         <span class='actions'>
@@ -225,82 +230,37 @@ class TasksViews {
         ";
     }
 
-    public function form_filter($path, $filter) {
-        $this->html .= "
-                <div class='right-aligned'>
-                    <form class='form-filter' method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='keyword' placeholder='Buscar por ID o nombre...' value='".$filter['keyword']."' />
-
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                $this->html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                $this->html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        $this->html .= "
-                                <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+    public static function form_filter($path, $filter) {
+        parent::$html .= "
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='text' size='25' name='keyword' placeholder='ID/Nombre trabajador...' value='".$filter['keyword']."' />
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action clear'></i></button>
+                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                         </span>
                     </form>
                 </div>
         ";
     }
 
-    public function form_actions($path, $actions) {
-        $this->html .= "
-                <div class='left-aligned'>
-        ";
-        foreach ($actions as $action) {
-            if ($action['type']=='global') {
-                $this->html .= "
-                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                    </a>
-                ";
-            }
-        }
-        $this->html .= "
-                </div>
-        ";
-    }
-
-    public function list_tasks($path, $tasks, $actions) {
-        $this->html .= "
-                <div id='card-list'>
-                    <table class='data'>
+    public static function list_tasks($path, $tasks, $actions) {
+        parent::$html .= "
+                <div class='content'>
+                    <table class='data' id='modules'>
                         <thead>
                             <tr>
-                                <th><input type='checkbox' checked /></th>
-                                <th>Fecha</th>
+                                <th>Reportó</th>
+                                <th>Fecha labor</th>
                                 <th>Trabajador</th>
                                 <th>Labor</th>
-                                <th>S,L,M</th>
+                                <th>S, L, M</th>
                                 <th>Observaciones</th>
                                 <th>Cantidad<br/>(F*C+U)</th>
-                                <th>P.U.</th>
+                                <th>V.U.</th>
                                 <th>Total</th>
                                 <th></th>
                             </tr>
@@ -308,39 +268,45 @@ class TasksViews {
 
                         <tbody>
         ";
-        $total = 0;
+        $plants = 0;
+        $earnings = 0;
         if ($tasks!=null && count($tasks)>0) {
             foreach ($tasks as $task) {
-                $total += $task['total'];
-                $this->html .= "
+                $plants += $task['cantidad_unidades'];
+                $earnings += $task['total'];
+                parent::$html .= "
                             <tr>
-                                <th style='vertical-align:middle;'><input type='checkbox' checked /></th>
+                                <td>".$task['username']."<br />".substr($task['creation_date'], 0, 10)."<br />".substr($task['creation_date'], 10, 9)."</td>
                                 <td>".$task['day']."</td>
-                                <td>".$task['document_type']." ".$task['document_number']."<br />".$task['name']."</td>
-                                <td>".$task['internal_code']."<br />".$task['job_description']."</td>
-                                <td>".$task['seccion'].",".$task['lote'].",".$task['mesa']."</td>
-                                <td><span title='".$task['observations']."'>".substr($task['observations'], 0, 15)."...</span></td>
-                                <td>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
-                                <td class='outcome'>$ ".number_format($task['price'], 0, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($task['total'], 0, ',', '.')."</td>
+                                <td>".$task['document_type']."<br />".$task['document_number']."<br />".$task['name']."</td>
+                                <td>".$task['internal_code']."<br />".$task['job_description']."<br/>".$task['common_name']."</td>
+                                <td>".$task['seccion'].", ".$task['lote'].", ".$task['mesa']."</td>
+                                <td>
+                                    <span title='".$task['observations']."'>
+                                        ".$task['observations']."
+                                    </span>
+                                </td>
+                                <td class='income'>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
+                                <td class='outcome'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($task['total'], 2, ',', '.')."</td>
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
                     if (in_array($task['status'], $action['if_status']) && $action['type']=='card') {
-                        $this->html .= "
+                        parent::$html .= "
                             <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                 <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
                             </a>
                         ";
                     }
                 }
-                $this->html .= "
+                parent::$html .= "
                                 </td>
                             </tr>
                 ";
             }
         }
-        $this->html .= "
+        parent::$html .= "
                         </tbody>
 
                         <tfoot>
@@ -350,36 +316,15 @@ class TasksViews {
                                 <td></td>
                                 <td></td>
                                 <td></td>
-                                <td></td>
-                                <td></td>
                                 <td>TOTAL</td>
-                                <td class='outcome'>$ ".number_format($total, 0, ',', '.')."</td>
+                                <td class='income'>$plants</td>
+                                <td class='outcome'>$ ".($plants!=0 ? number_format(($earnings/$plants), 2, ',', '.') : '0')."</td>
+                                <td class='outcome'>$ ".number_format($earnings, 2, ',', '.')."</td>
                                 <td> </td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
-        ";
-    }
-
-    public function form_pagination($path) {
-        $this->html .= "
-            <div class='footer'>
-                <span>
-                    <a href=''><i class='fas fa-chevron-left'></i></a>
-                    <a href=''>1</a>
-                    <a href=''>2</a>
-                    <a href=''>3</a>
-                    <a href=''>4</a>
-                    <a href=''><i class='fas fa-chevron-right'></i></a>
-                    Mostrar
-                    <select>
-                        <option>9</option>
-                        <option>12</option>
-                        <option>15</option>
-                    </select>
-                </span>
-            </div>
         ";
     }
 }

@@ -1,60 +1,50 @@
 ﻿<?php
 error_reporting(-1);
 
-if(!@include_once("Config/DBManager.php")) {
-    include_once("../Config/DBManager.php");
+if(!@include_once("Config/DB.php")) {
+    include_once("../Config/DB.php");
 }
 
 class UsersModel {
 
-    public function _construct() {
-    }
 
-    function add_user($created_by, $document_type, $document_number, $name, $gender, $birth_date, $phones, $email, $address, $country, $state, $location, $photo, $username=null, $password1=null, $password2=null) {
+    public static function add_user($created_by, $document_type, $document_number, $name, $phones, $email, $photo, $role_id, $username, $password) {
 
-        $db = new DBManager();
-
-        $result = $db->insert(
+        $result = DB::insert(
             "
-                INSERT INTO user_data (photo, document_type, document_number, name, gender, birth_date, phones, email, address, country, state, city, created_by, user_type, status)
-                VALUES ('$photo', '$document_type', '$document_number', '$name', $gender, '$birth_date', '$phones', '$email', '$address', '$country', '$state', '$location', $created_by, 'user', 2)
+                INSERT INTO user_data (document_type, document_number, name, photo, phones, email, created_by, creation_date, status)
+                VALUES ('$document_type', '$document_number', '$name', '$photo', '$phones', '$email', $created_by, NOW(), 2)
             "
         );
 
         if ($result==true) {
-            if ($username!=null) {
-                if ($password1==$password2) {
-                    $user = $db->select(
-                        "
-                            SELECT user_data_id
-                            FROM user_data
-                            WHERE document_type='$document_type' AND document_number='$document_number'
-                        "
-                    );
-                    $db->insert(
-                        "
-                            INSERT INTO user_accounts (username, password, user_data_id, role_id, status)
-                            VALUES ('$username', SHA1('$password1'), ".$user[0]['user_data_id'].", 4, 2)
-                        "
-                    );
-                }
-            }
+            $user = DB::select(
+                "
+                    SELECT user_data_id
+                    FROM user_data
+                    WHERE document_type='$document_type' AND document_number='$document_number'
+                "
+            );
+            DB::insert(
+                "
+                    INSERT INTO user_accounts (username, password, user_data_id, role_id, status)
+                    VALUES ('$username', SHA1('$password'), ".$user[0]['user_data_id'].", $role_id, 2)
+                "
+            );
         }
     }
 
-    function add_account($username, $password, $user_data_id, $role_id, $referrer_id='', $cashbox_id='', $cashbox_type_id, $created_by, $organization_id) {
-
-        $db = new DBManager();
+    public static function add_account($username, $password, $user_data_id, $role_id, $referrer_id='', $cashbox_id='', $cashbox_type_id, $created_by, $organization_id) {
 
         if ($cashbox_id==0) {
-            $db->insert(
+            DB::insert(
                 "
                     INSERT INTO cashbox (cashbox_name, cashbox_type_id, balance, created_by, status)
                     VALUES ('".htmlentities($username)."', $cashbox_type_id, 0, $created_by, 2);
                 "
             );
 
-            $data = $db->select(
+            $data = DB::select(
                 "
                     SELECT cashbox_id
                     FROM cashbox
@@ -65,7 +55,7 @@ class UsersModel {
             $cashbox_id = $data[0]['cashbox_id'];
         }
 
-        $db->insert(
+        DB::insert(
             "
                 INSERT INTO user_accounts (username, password, user_data_id, role_id, referrer_id, organization_id, cashbox_id, status)
                 VALUES ('$username', '".sha1($password)."', $user_data_id, $role_id, '$referrer_id', '$organization_id', '$cashbox_id', 2)
@@ -73,24 +63,20 @@ class UsersModel {
         );
     }
 
-    function edit_user($user_data_id, $name, $gender, $birth_date, $phones, $email, $address, $country, $state, $location) {
+    public static function edit_user($user_data_id, $name, $phones, $email, $photo='') {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE user_data
-                SET name='$name', gender=$gender, birth_date='$birth_date', phones='$phones', email='$email', address='$address', country='$country', state='$state', city='$location'
+                SET name='$name', photo='$photo', phones='$phones', email='$email'
                 WHERE user_data_id=$user_data_id;
             "
         );
     }
 
-    function enable_account($user_id) {
+    public static function enable_account($user_id) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE user_data
                 SET user_data.status=2
@@ -98,7 +84,7 @@ class UsersModel {
             "
         );
 
-        $db->update(
+        DB::update(
             "
                 UPDATE user_accounts
                 SET user_accounts.status=2
@@ -107,11 +93,9 @@ class UsersModel {
         );
     }
 
-    function enable_accounts($where) {
+    public static function enable_accounts($where) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE user_accounts
                 SET status=2
@@ -120,11 +104,9 @@ class UsersModel {
         );
     }
 
-    function disable_account($user_id) {
+    public static function disable_account($user_id) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE user_data
                 SET user_data.status=1
@@ -132,7 +114,7 @@ class UsersModel {
             "
         );
 
-        $db->update(
+        DB::update(
             "
                 UPDATE user_accounts
                 SET user_accounts.status=1
@@ -141,11 +123,9 @@ class UsersModel {
         );
     }
 
-    function disable_accounts($where) {
+    public static function disable_accounts($where) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE user_accounts
                 SET status=1
@@ -154,48 +134,36 @@ class UsersModel {
         );
     }
 
-    function get_roles() {
+    public static function get_roles() {
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        return DB::select(
             "
                 SELECT role_id, role_name, role_description, role_icon
                 FROM roles
-                WHERE status=2
+                WHERE status=2 AND role_id>1
             "
         );
-
-        return $data;
     }
 
-    function get_user($id) {
+    public static function get_user($id) {
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        return DB::select(
             "
                 SELECT
-                    user_data.user_data_id, user_data.birth_date,
+                    user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.phones, user_data.email,
-                    user_data.country, user_data.state, user_data.city,
-                    gender.gender_id, gender.gender_description,
-                    roles.role_description, roles.role_icon,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                    user_data.phones, user_data.email,
+                    user_accounts.user_id, user_accounts.username,
+                    roles.role_description, roles.role_icon
                 FROM user_data
                 LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
-                LEFT JOIN gender ON gender.gender_id=user_data.gender
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
-                LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
                 WHERE user_data.user_data_id=$id
             "
         );
-
-        return $data;
     }
 
-    function get_users($filter=null, $where="1", $order_by='user_data.user_data_id DESC') {
+    public static function get_users($filter=null, $where="1", $order_by='user_data.user_data_id DESC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -225,9 +193,7 @@ class UsersModel {
             }
         }
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        return DB::select(
             "
                 SELECT
                     user_data.user_data_id,
@@ -240,19 +206,15 @@ class UsersModel {
                 LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
-                WHERE role_description IS NOT NULL AND $where
+                WHERE $where AND role_description IS NOT NULL
                 ORDER BY $order_by
             "
         );
-
-        return $data;
     }
 
-    function get_user_data($where="1", $order_by='user_data.user_data_id DESC') {
+    public static function get_user_data($where="1", $order_by='user_data.user_data_id DESC') {
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        return DB::select(
             "
                 SELECT
                     user_data.user_data_id,
@@ -263,15 +225,11 @@ class UsersModel {
                 ORDER BY $order_by
             "
         );
-
-        return $data;
     }
 
-    function get_user_accounts() {
+    public static function get_user_accounts() {
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        return DB::select(
             "
                 SELECT
                     user_accounts.user_id, user_accounts.username,
@@ -283,8 +241,6 @@ class UsersModel {
                 WHERE roles.status=2
             "
         );
-
-        return $data;
     }
 }
 ?>

@@ -1,14 +1,71 @@
 ﻿<?php
-if(!@include_once("Config/DBManager.php")) {
-    include_once("../Config/DBManager.php");
+if(!@include_once("Config/DB.php")) {
+    include_once("../Config/DB.php");
 }
 
 class PermissionsModel {
 
-    public function _construct() {
+    public static function enable_module($module_id, $role) {
+
+        DB::update(
+            "
+                UPDATE modules
+                SET access_to=CONCAT(access_to, ',$role'), visible_to=CONCAT(visible_to, ',$role')
+                WHERE access_to NOT LIKE '%$role%' AND module_id=$module_id
+            "
+        );
     }
 
-    public function get_modules($filter=null, $where="1") {
+    public static function disable_module($module_id, $role) {
+
+        DB::update(
+            "
+                UPDATE modules
+                SET access_to=REPLACE(access_to, ',$role', ''), visible_to=REPLACE(visible_to, ',$role', '')
+                WHERE access_to LIKE '%$role%' AND module_id=$module_id
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE modules
+                SET access_to=REPLACE(access_to, '$role,', '')
+                WHERE access_to LIKE '%$role%' AND module_id=$module_id
+            "
+        );
+    }
+
+    public static function enable_action($action_id, $role) {
+
+        DB::update(
+            "
+                UPDATE module_actions
+                SET action_access_to=CONCAT(action_access_to, ',$role')
+                WHERE action_access_to NOT LIKE '%$role%' AND action_id=$action_id
+            "
+        );
+    }
+
+    public static function disable_action($action_id, $role) {
+
+        DB::update(
+            "
+                UPDATE module_actions
+                SET action_access_to=REPLACE(action_access_to, ',$role', '')
+                WHERE action_access_to LIKE '%$role%' AND action_id=$action_id
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE module_actions
+                SET action_access_to=REPLACE(action_access_to, '$role,', '')
+                WHERE action_access_to LIKE '%$role%' AND action_id=$action_id
+            "
+        );
+    }
+
+    public static function get_modules($filter=null, $where="modules.module_id>1") {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -21,11 +78,11 @@ class PermissionsModel {
 
             //if (isset($filter['user_role']) && $filter['user_role'] != '') { $where .= " AND access_to LIKE '%$".$filter['user_role']."%'"; }
         }
-        $db = new DBManager();
 
-        $data = $db->select(
+        $data = DB::select(
             "
                 SELECT
+                    modules.module_id,
                     modules.module,
                     modules.path,
                     modules.file,
@@ -35,6 +92,7 @@ class PermissionsModel {
                     modules.icon,
                     modules.access_to,
                     modules.visible_to,
+                    module_actions.action_id,
                     module_actions.action,
                     module_actions.action_path,
                     module_actions.action_icon,
@@ -54,6 +112,7 @@ class PermissionsModel {
 
         foreach ($data as $row) {
 
+            $modules[$row['module']]['module_id']       = $row['module_id'];
             $modules[$row['module']]['icon']            = $row['icon'];
             $modules[$row['module']]['shortname']       = $row['shortname'];
             $modules[$row['module']]['name']            = $row['name'];
@@ -61,6 +120,7 @@ class PermissionsModel {
             $modules[$row['module']]['access_to']       = explode(',', $row['access_to']);
             $modules[$row['module']]['visible_to']      = explode(',', $row['visible_to']);
 
+            $modules[$row['module']]['actions'][$row['action']]['action_id']        = $row['action_id'];
             $modules[$row['module']]['actions'][$row['action']]['action_path']      = $row['action_path'];
             $modules[$row['module']]['actions'][$row['action']]['action_icon']      = $row['action_icon'];
             $modules[$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
@@ -70,8 +130,6 @@ class PermissionsModel {
             $modules[$row['module']]['actions'][$row['action']]['action_access_to'] = explode(',', $row['action_access_to']);
 
         }
-
-        //file_put_contents("output.log", print_r($modules, true), FILE_APPEND | LOCK_EX);
 
         return $modules;
     }

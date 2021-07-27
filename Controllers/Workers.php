@@ -3,17 +3,14 @@ error_reporting(-1);
 
 class Controller {
 
-    public function _construct() {
+    public static function _construct() {
     }
 
-    public function start($modules, $paths, $title, $appname) {
+    public static function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Workers.php");
-
-        $worker_model = new WorkersModel();
-        $worker_views = new WorkersViews();
 
         $path = $modules[$paths[0]]['path'];
         $actions = $modules[$paths[0]]['actions'];
@@ -41,21 +38,15 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         header('Access-Control-Allow-Origin: *');
-                        $photo_status = $utilities->save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='' && substr($photo_status, 0, 7)=="uploads") {
-                            $worker_model->add_worker(
+                        $photo_status = Utilities::save_photo($_FILES['photo']);
+                        if ($_POST['document_number']!='' && $_POST['name']!='') {
+                            WorkersModel::add_worker(
                                 $_POST['created_by'],
                                 $_POST['document_type'],
                                 $_POST['document_number'],
                                 $_POST['name'],
-                                $_POST['gender'],
-                                $_POST['birth_date'],
                                 $_POST['phones'],
                                 $_POST['email'],
-                                $_POST['address'],
-                                $_POST['country'],
-                                $_POST['state'],
-                                $_POST['location'],
                                 $photo_status
                             );
                             if (isset($_SESSION[$appname][$path]['return'])) {
@@ -73,9 +64,9 @@ class Controller {
                     }
                     else {
 
-                        $worker_views->open_container($title);
-                        $worker_views->form_add_worker($path, $_SESSION[$appname]['id']);
-                        $worker_views->close_container();
+                        WorkersViews::open_container($title);
+                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['id']);
+                        WorkersViews::close_container();
 
                         if (isset($paths[3]) && $paths[3]=='return') {
                             $_SESSION[$appname][$path]['return'] = true;
@@ -86,17 +77,12 @@ class Controller {
                 case 'edit':
                     if (isset($_POST['action'])) {
                         if ($_POST['name']!='') {
-                            $worker_model->edit_worker(
-                                $_POST['worker_data_id'],
+                            WorkersModel::edit_worker(
+                                $_POST['user_data_id'],
                                 $_POST['name'],
-                                $_POST['gender'],
-                                $_POST['birth_date'],
                                 $_POST['phones'],
                                 $_POST['email'],
-                                $_POST['address'],
-                                $_POST['country'],
-                                $_POST['state'],
-                                $_POST['location']
+                                $_POST['photo']
                             );
                             if (isset($_SESSION[$appname][$path]['return'])) {
                                 unset($_SESSION[$appname][$path]['return']);
@@ -111,32 +97,29 @@ class Controller {
                         }
                     }
                     else {
-                        $countries = $utilities->get_countries();
-                        $states = $utilities->get_states(null);
+                        $worker = WorkersModel::get_worker($paths[2]);
 
-                        $data = $worker_model->get_worker($paths[2]);
-
-                        $worker_views->open_container($title);
-                        $worker_views->form_edit_worker($path, $countries, $states, $data[0]);
-                        $worker_views->close_container();
+                        WorkersViews::open_container($title);
+                        WorkersViews::form_edit_worker($path, $worker[0]);
+                        WorkersViews::close_container();
                     }
                 break;
 
                 case 'view':
-                    $data = $worker_model->get_worker($paths[2]);
+                    $worker = WorkersModel::get_worker($paths[2]);
 
-                    $worker_views->open_container($title);
-                    $worker_views->form_view_worker($path, $data[0]);
-                    $worker_views->close_container();
+                    WorkersViews::open_container($title);
+                    WorkersViews::form_view_worker($path, $worker[0]);
+                    WorkersViews::close_container();
                 break;
 
                 case 'enable':
-                    $worker_model->enable_account($paths[2]);
+                    WorkersModel::enable_worker($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'disable':
-                    $worker_model->disable_account($paths[2]);
+                    WorkersModel::disable_worker($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
@@ -155,23 +138,23 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(1,2,3);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('all');
+            $filter['status_options'] = Utilities::get_status_descriptions('workers');
 
             $filter['user_type'] = 'worker';
             $filter['user_role'] = $_SESSION[$appname]['role'];
             $filter['user_id'] = $_SESSION[$appname]['id'];
 
-            $workers = $worker_model->get_workers($filter);
+            $workers = WorkersModel::get_workers($filter);
 
-            $worker_views->open_container($title);
-            $worker_views->form_actions($path, $actions);
-            $worker_views->form_filter($path, $filter);
-            $worker_views->list_workers($path, $workers, $actions);
-            //$worker_views->form_pagination($path);
-            $worker_views->close_container();
+            WorkersViews::open_container($title);
+            WorkersViews::form_actions($path, $actions);
+            WorkersViews::form_filter($path, $filter);
+            WorkersViews::list_workers($path, $workers, $actions);
+            //WorkersViews::form_pagination($path);
+            WorkersViews::close_container();
         }
 
-        return $worker_views->output(true);
+        return WorkersViews::output(true);
     }
 }
 ?>

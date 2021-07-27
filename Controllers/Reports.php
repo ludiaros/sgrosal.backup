@@ -3,18 +3,15 @@ error_reporting(-1);
 
 class Controller {
 
-    public function _construct() {
+    public static function _construct() {
     }
 
-    public function start($modules, $paths, $title, $appname) {
+    public static function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Reports.php");
         include_once("./Models/Tasks.php");
         include_once("./Views/Reports.php");
-
-        $report_model = new ReportsModel();
-        $report_views = new ReportsViews();
 
         $path = $modules[$paths[0]]['path'];
         $actions = $modules[$paths[0]]['actions'];
@@ -45,10 +42,18 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
+                case 'view':
+                    $task = TasksModel::get_task($paths[2]);
+
+                    ReportViews::open_container($title);
+                    ReportViews::form_view_task($path, $task[0]);
+                    ReportViews::close_container();
+                break;
+
                 case 'pdf':
-                    $report_views->open_container($title);
-                    $report_views->pdf_export($path);
-                    $report_views->close_container();
+                    ReportViews::open_container($title);
+                    ReportViews::pdf_export($path);
+                    ReportViews::close_container();
                     //header("Location: ../export");
                 break;
 
@@ -68,26 +73,26 @@ class Controller {
             $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
             $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(4);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('all');
+            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
             $filter['user_role'] = $_SESSION[$appname]['role'];
             $filter['user_id'] = $_SESSION[$appname]['id'];
 
             $tasks = TasksModel::get_tasks($filter);
 
-            $report_views->open_container($title);
-            $report_views->form_actions($path, $actions);
-            $report_views->form_filter($path, $filter);
-            $report_views->list_tasks($path, $tasks, $actions);
-            //$report_views->form_pagination($path);
-            $report_views->close_container();
+            ReportViews::open_container($title);
+            ReportViews::form_actions($path, $actions);
+            ReportViews::form_filter($path, $filter);
+            ReportViews::list_tasks($path, $tasks, $actions);
+            //ReportViews::form_pagination($path);
+            ReportViews::close_container();
 
             $_SESSION['export']['data'] = $tasks;
             $_SESSION['export']['from'] = $filter['date_ini'];
             $_SESSION['export']['to'] = $filter['date_end'];
         }
 
-        return $report_views->output(true);
+        return ReportViews::output(true);
     }
 }
 ?>

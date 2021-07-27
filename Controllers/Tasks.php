@@ -4,16 +4,13 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($modules, $paths, $title, $appname) {
+    public function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
+        include_once("./Models/Inventory.php");
         include_once("./Models/Tasks.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Tasks.php");
-
-        $task_model = new TasksModel();
-        $worker_model = new WorkersModel();
-        $task_views = new TasksViews();
 
         $path = $modules[$paths[0]]['path'];
         $actions = $modules[$paths[0]]['actions'];
@@ -30,9 +27,7 @@ class Controller {
                         if ($_POST['action']=="SEARCH") {
                             $_SESSION[$appname][$path]['filter']['date_ini'] = $_POST['date_ini'];
                             $_SESSION[$appname][$path]['filter']['date_end'] = $_POST['date_end'];
-
-                            if ($_POST['keyword']!='') { $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword']; }
-                            if ($_POST['status']!='-') { $_SESSION[$appname][$path]['filter']['status'] = $_POST['status']; }
+                            $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword'];
                         }
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
@@ -43,75 +38,93 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        $task_model->open_task(
-                            $_SESSION[$appname]['id'],
-                            $_POST['day'],
-                            $_POST['opened_at']
-                        );
-                        echo "<script>window.location.href = '$path';</script>";
+                        if ($_POST['worker_id']!=0 && $_POST['job_id']!=0 && $_POST['precio_unidad']!="0") {
+                            TasksModel::add_task(
+                                $_SESSION[$appname]['id'],
+                                $_POST['day'],
+                                $_POST['worker_id'],
+                                $_POST['job_id'],
+                                $_POST['plant_id'],
+                                $_POST['seccion'],
+                                $_POST['lote'],
+                                $_POST['mesa'],
+                                $_POST['cantidad_ingresada'],
+                                $_POST['precio_unidad'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['role'];
                         $filter['user_id'] = $_SESSION[$appname]['id'];
-                        $workers = $worker_model->get_workers($filter);
-                        $jobs = $task_model->get_jobs();
 
-                        $task_views->open_container($title);
-                        $task_views->form_open_task($path, $workers, $jobs);
-                        $task_views->close_container();
-                    }
-                break;
-
-                case 'liquidate':
-                    if (isset($_POST['action'])) {
-                        /*$task_model->close_task(
-                            $_POST['task_id'],
-                            $_POST['closed_at'],
-                            $_POST['routes']
-                        );*/
-                        echo "<script>window.location.href = '$path';</script>";
-                    }
-                    else {
-                        $resume = TasksModel::get_liquidation_resume();
-
-                        $task_views->open_container($title);
-                        $task_views->form_liquidate_tasks($path, $resume);
-                        $task_views->close_container();
-                    }
-                break;
-
-                case 'settings':
-                    if (isset($_POST['action'])) {
-                        /*$task_model->close_task(
-                            $_POST['task_id'],
-                            $_POST['closed_at'],
-                            $_POST['routes']
-                        );*/
-                        echo "<script>window.location.href = '$path';</script>";
-                    }
-                    else {
+                        $workers = WorkersModel::get_workers($filter);
                         $jobs = TasksModel::get_jobs();
+                        $plants = InventoryModel::get_plants();
 
-                        $task_views->open_container($title);
-                        $task_views->form_settings($path, $jobs);
-                        $task_views->close_container();
+                        TasksViews::open_container($title);
+                        TasksViews::form_add_task($path, $workers, $jobs, $plants);
+                        TasksViews::close_container();
+                    }
+                break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['seccion']!='' && $_POST['lote']!='' && $_POST['mesa']!='' && $_POST['cantidad_ingresada']!='' && $_POST['precio_unidad']>0) {
+                            TasksModel::edit_task(
+                                $_POST['task_id'],
+                                $_POST['seccion'],
+                                $_POST['lote'],
+                                $_POST['mesa'],
+                                $_POST['cantidad_ingresada'],
+                                $_POST['precio_unidad'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $task = TasksModel::get_task($paths[2]);
+
+                        TasksViews::open_container($title);
+                        TasksViews::form_edit_task($path, $task[0]);
+                        TasksViews::close_container();
                     }
                 break;
 
                 case 'view':
-                    $task = $task_model->get_task($paths[2]);
+                    $task = TasksModel::get_task($paths[2]);
 
-                    $filter['user_role'] = 'collector';
-                    $filter['user_id'] = $task[0]['collector_id'];
-                    $filter['opened_at'] = ($task[0]['opened_at']=='' ? "" : $task[0]['day']." ".$task[0]['opened_at']);
-                    $filter['closed_at'] = ($task[0]['closed_at']=='' ? "" : $task[0]['day']." ".$task[0]['closed_at']);
+                    TasksViews::open_container($title);
+                    TasksViews::form_view_task($path, $task[0]);
+                    TasksViews::close_container();
+                break;
 
-                    $task_routes = $task_model->get_task_routes($filter);
-                    $movements = $report_model->get_movements($filter);
+                case 'settings':
+                    if (isset($_POST['action'])) {
+                        TasksModel::add_job(
+                            $_POST['internal_code'],
+                            $_POST['job_description'],
+                            $_POST['price']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $jobs = TasksModel::get_jobs();
 
-                    $task_views->open_container($title);
-                    $task_views->form_view_task($path, $task[0], $task_routes, $movements);
-                    $task_views->close_container();
+                        TasksViews::open_container($title);
+                        TasksViews::form_settings($path, $jobs);
+                        TasksViews::close_container();
+                    }
                 break;
 
                 default:
@@ -121,25 +134,27 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
-            $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(4);
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['status'] = array(4);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('all');
+            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
             $filter['user_role'] = $_SESSION[$appname]['role'];
             $filter['user_id'] = $_SESSION[$appname]['id'];
 
             $tasks = TasksModel::get_tasks($filter);
 
-            $task_views->open_container($title);
-            $task_views->form_actions($path, $actions);
-            $task_views->form_filter($path, $filter);
-            $task_views->list_tasks($path, $tasks, $actions);
-            //$task_views->form_pagination($path);
-            $task_views->close_container();
+            TasksViews::open_container($title);
+            TasksViews::form_actions($path, $actions);
+            TasksViews::form_filter($path, $filter);
+            TasksViews::list_tasks($path, $tasks, $actions);
+            //TasksViews::form_pagination($path);
+            TasksViews::close_container();
         }
 
-        return $task_views->output(true);
+        return TasksViews::output(true);
     }
 }
 ?>

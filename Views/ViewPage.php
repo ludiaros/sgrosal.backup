@@ -1,36 +1,48 @@
 ﻿<?php
 class ViewPage {
 
-    private $html;
+    static $html = "";
 
-    public function __construct() {
+    public static function add($html) {
 
-        $html = "";
+        self::$html .= $html;
     }
 
-    public function output() {
+    public static function output($return=false) {
 
-        echo $this->html;
+        if ($return) {
+            return self::$html;
+        }
+        else {
+            echo self::$html;
+        }
     }
 
-    public function add($html) {
-
-        $this->html .= $html;
+    public static function open_content_area() {
+        self::$html .= "
+        <main>
+        ";
     }
 
-    public function make_header($home, $text, $name=null, $user=null, $role=null) {
+    public static function close_content_area() {
+        self::$html .= "
+        </main>
+        ";
+    }
 
-        $this->html .= "
+    public static function make_header($home, $text, $name=null, $user=null, $role=null) {
+
+        self::$html .= "
         <header>
             <span id='logo'>
                 <a href='$home' title='Go to start page'>
-                    <img alt='RNM' src='$home/Resources/img/logo.png' />
+                    <img alt='RNM' src='$home/Resources/img/logoh.png' />
                 </a>
             </span>
         ";
 
         if ($user!=null) {
-            $this->html .= "
+            self::$html .= "
             <span id='info'>
                 <a>
                     <span id='user'>$name</span>
@@ -47,19 +59,19 @@ class ViewPage {
         }
         else {
             if ($text!="") {
-                $this->html .= "
+                self::$html .= "
             <span id='info'>
                 <a id='register' href='http://viveroelrosal.com'>$text</a>
             </span>
                 ";
-                /*$this->html .= "
+                /*self::$html .= "
             <span id='info'>
                 <a id='register' href='$home/register'>$text</a>
             </span>
                 ";*/
             }
             else {
-                $this->html .= "
+                self::$html .= "
             <span id='info'>
                 <a href='$home/login'><i class='fas fa-sign-in-alt action login'></i></a>
             </span>
@@ -67,118 +79,112 @@ class ViewPage {
             }
         }
 
-        $this->html .= "
+        self::$html .= "
         </header>
         ";
     }
 
-    public function make_menu($home, $paths, $modules, $role) {
-        $this->html .= "
+    public static function make_menu($home, $paths, $modules, $role) {
+        self::$html .= "
         <nav>
             <span class='menu-toggle'><i class='fas fa-bars' title='Toggle menu'></i></span>
             <div class='menu-items'>
                 <a href='$home' title='Go to start page'>
-                    <img id='logo' alt='RNM' style='width:128px;' src='$home/Resources/img/logo.png' />
+                    <img id='logo' alt='RNM' src='$home/Resources/img/logo.png' />
                 </a>
         ";
         foreach ($modules as $im=>$module) {
             if (isset($module['description']) && isset($module['shortname'])) {
                 if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
                     if ($paths[0]==$im) {
-                        $this->html .= "
+                        self::$html .= "
                 <a class='menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
                         ";
                     }
                     else {
-                        $this->html .= "
+                        self::$html .= "
                 <a class='menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
                         ";
                     }
-                    $this->html .= "
+                    self::$html .= "
                     <i class='fas ".$module['icon']."'></i>
-                    ".trim($module['shortname'])."
+                    <span>".utf8_decode(trim($module['shortname']))."</span>
                 </a>
                     ";
                 }
             }
         }
-        $this->html .= "
+        self::$html .= "
             </div>
         </nav>
         ";
     }
 
-    public function error404($home) {
-        $this->html .= "
-        <div class='background'>
+    public static function error404($home) {
+        self::$html .= "
+        <main class='unlogged'>
             <div id='logo'>
                 <img class='logo big' alt='RNM' src='$home/Resources/img/logo.png' />
             </div>
 
-            <div class='centered-content'>
+            <div class='form-action inline'>
                 <form id='404'>
                     <span class='form-title'>
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 404
                     </span>
-                    <span>Site not found</span>
+                    <span class='error'>El módulo no existe</span>
                 </form>
             </div>
-        </div>
+        </main>
         ";
     }
 
-    public function error401($home) {
-        $this->html .= "
-        <div class='background'>
+    public static function error401($home) {
+        self::$html .= "
+        <main class='unlogged'>
             <div id='logo'>
                 <img class='logo big' alt='RNM' src='$home/Resources/img/logo.png' />
             </div>
 
-            <div class='centered-content'>
+            <div class='form-action inline'>
                 <form id='401'>
                     <span class='form-title'>
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 401
                     </span>
-                    <span>Not authorized</span>
+                <span style='padding:10px;'>El módulo no es accesible</span>
                 </form>
             </div>
-        </div>
+        </main>
         ";
     }
 
-    public function recover_password($home) {
-        $this->html .= "
-        <div class='background'>
-            <div id='logo'>
-                <img class='logo big' alt='RNM' src='$home/Resources/img/logo.png' />
-            </div>
+    public static function recover_password($path) {
+        self::$html .= "
+        <main class='unlogged'>
+            <h1 class='title'>&nbsp;</h1>
+            <div class='form-action inline'>
+                <form id='login' method='POST' action='$path/password'>
+                    <span class='form-title'>Recuperar contraseña</span>
 
-            <div class='centered-content'>
-                <form method='POST' action='$home/password'>
-                    <span class='form-title'>
-                        <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                        Recuperar contrase&ntilde;a
-                    </span>
-
-                    <br /><label>Nombre de usuario: </label>
+                    <label>Nombre de usuario</label>
                     <input type='text' name='user' size='50' placeholder='User name...' />
 
                     <span class='actions'>
-                        <button><i class='fas fa-envelope button mail'></i></button>
+                        <button name='action' value='RECOVER' title='Ingresar'><i class='fas fa-envelope button mail'></i></button>
                     </span>
                 </form>
             </div>
-        </div>
+        </main>
         ";
     }
 
-    public function form_login($path) {
-        $this->html .= "
-        <main id='login'>
+    public static function form_login($path) {
+        self::$html .= "
+        <main class='unlogged'>
             <h1 class='title'>&nbsp;</h1>
-            <div class='centered-content'>
+            <div class='form-action inline'>
                 <form id='login' method='POST' action='$path/login'>
                     <span class='form-title'>Inicia sesi&oacute;n</span>
 
@@ -197,11 +203,11 @@ class ViewPage {
                     </span>
 
                     <br/>
-                    -->
 
                     <span class='form-line'>
                         <a href='$path/password'>Olvidaste tu contrase&ntilde;a?</a>
                     </span>
+                    -->
 
                     <span class='actions'>
                         <button name='action' value='LOGIN' title='Ingresar'><i class='fas fa-sign-in-alt button login'></i></button>
@@ -212,11 +218,11 @@ class ViewPage {
         ";
     }
 
-    public function form_register($path, $countries, $states, $created_by) {
-        $this->html .= "
-        <main>
+    public static function form_register($path, $countries, $states, $created_by) {
+        self::$html .= "
+        <main class='unlogged'>
             <h1 class='title'>Usuarios</h1>
-            <div class='centered-content block'>
+            <div class='form-action inline'>
                 <form id='form_register' method='POST' action='$path/register' enctype='multipart/form-data'>
                     <span class='form-title'>
                         <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
@@ -277,21 +283,21 @@ class ViewPage {
                         <select id='country' name='country'>
         ";
         foreach ($countries as $country) {
-            $this->html .= "
+            self::$html .= "
                             <option>".$country['country_name']."</option>
             ";
         }
-        $this->html .= "
+        self::$html .= "
                         </select>
                         <input type='text' name='state' list='states' size='25' placeholder='Departamento...' />
                         <datalist id='states'>
         ";
         foreach ($states as $state) {
-            $this->html .= "
+            self::$html .= "
                             <option value='".$state['state_name']."' />
             ";
         }
-        $this->html .= "
+        self::$html .= "
                         </datalist>
                         <input type='text' name='location' list='cities' size='25' placeholder='Ciudad...' />
                         <datalist id='cities'>
@@ -309,11 +315,11 @@ class ViewPage {
         ";
     }
 
-    public function form_contact($path) {
-        $this->html .= "
-        <main>
+    public static function form_contact($path) {
+        self::$html .= "
+        <main class='unlogged'>
             <h1 class='title'>Contáctenos</h1>
-            <div class='centered-content block'>
+            <div class='form-action inline'>
                 <form id='form_contact' method='POST' action='$path/contact'>
                     <span class='form-title'>
                         <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
@@ -339,18 +345,6 @@ class ViewPage {
                     </span>
                 </form>
             </div>
-        </main>
-        ";
-    }
-
-    public function open_content_area() {
-        $this->html .= "
-        <main>
-        ";
-    }
-
-    public function close_content_area() {
-        $this->html .= "
         </main>
         ";
     }

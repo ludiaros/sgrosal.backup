@@ -1,0 +1,157 @@
+﻿<?php
+class DB {
+
+    private static $host = "localhost";
+    private static $user = "root";
+    private static $pass = "";
+    private static $db = "rosal_sg";
+    private static $debug = false;
+    private static $log_file = __DIR__."/db.log";
+
+    private static $connection = null;
+    private static $command = null;
+    private static $result = null;
+
+    public static function last_query() {
+
+        return self::$command;
+    }
+
+    public static function log_query() {
+
+        file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+        file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+        file_put_contents(self::$log_file, " Query: ".self::$command."\n", FILE_APPEND | LOCK_EX);
+        file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+    }
+
+    public static function select($sql, $mode=0) {
+
+        self::$result = null;
+        self::$command = $sql;
+        self::$connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+        self::$connection->set_charset("utf8");
+
+        if (self::$connection->connect_error) {
+
+            self::$result = self::$connection->connect_error;
+        }
+        else {
+
+            $r = self::$connection->query($sql);
+
+            if (self::$connection->error==false) {
+
+                if ($r->num_rows > 0) {
+                    if ($mode==0) {
+                        self::$result = array();
+
+                        while($row = $r->fetch_assoc()) {
+                            self::$result[] = $row;
+                        }
+                    }
+                    else {
+                        self::$result = array();
+
+                        while($row = $r->fetch_row()) {
+                            self::$result[$row[0]] = $row[1];
+                        }
+                    }
+                }
+            }
+            else {
+
+                self::$result = self::$connection->error;
+            }
+
+            self::$connection->close();
+        }
+
+        if (self::$debug==true) {
+            //
+            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+        }
+        if (is_array(self::$result)) {
+            return self::$result;
+        }
+        else {
+            return null;
+        }
+    }
+
+    public static function insert($sql) {
+
+        self::$command = $sql;
+        $connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+
+        if ($connection->connect_error) {
+            die("Connection failed: " . self::$connection->connect_error);
+        }
+
+        self::$result = $connection->query($sql);
+
+        $connection->close();
+
+        if (self::$debug==true) {
+            //
+            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+        }
+
+        return self::$result;
+    }
+
+    public static function update($sql) {
+
+        self::$command = $sql;
+        $connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+
+        if ($connection->connect_error) {
+            die("Connection failed: " . self::$connection->connect_error);
+        }
+
+        self::$result = $connection->query($sql);
+
+        $connection->close();
+
+        if (self::$debug==true) {
+            //
+            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+        }
+
+        return self::$result;
+    }
+
+    public static function delete($sql) {
+
+        self::$command = $sql;
+        $connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+
+        if ($connection->connect_error) {
+            die("Connection failed: " . self::$connection->connect_error);
+        }
+
+        self::$result = $connection->query($sql);
+
+        $connection->close();
+
+        if (self::$debug==true) {
+
+            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+        }
+
+        return self::$result;
+    }
+}
+?>

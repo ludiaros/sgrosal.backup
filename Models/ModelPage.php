@@ -1,14 +1,14 @@
 ﻿<?php
-if(!@include_once("Config/DBManager.php")) {
-    include_once("../Config/DBManager.php");
+if(!@include_once("Config/DB.php")) {
+    include_once("../Config/DB.php");
 }
 
 class ModelPage {
 
-    public function _construct() {
+    public static function _construct() {
     }
 
-    public function getURL() {
+    public static function getURL() {
 
         $basepath = implode('/', array_slice(explode('/', $_SERVER['SCRIPT_NAME']), 0, -1));
 
@@ -25,13 +25,11 @@ class ModelPage {
         return $paths;
     }
 
-    public function login($user, $pass) {
+    public static function login($user, $pass) {
 
         $session = array();
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        $data = DB::select(
             "
                 SELECT
                     user_accounts.user_id, user_accounts.username, user_accounts.password,
@@ -70,13 +68,11 @@ class ModelPage {
         return $session;
     }
 
-    public function get_modules($home, $role) {
+    public static function get_modules($home, $role) {
 
         $session = array();
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        $data = DB::select(
             "
                 SELECT
                     modules.module,
@@ -135,7 +131,7 @@ class ModelPage {
         return $modules;
     }
 
-    public function get_controller($paths, $modules, $role='unlogged') {
+    public static function get_controller($paths, $modules, $role='unlogged') {
 
         $file = null;
 
@@ -151,7 +147,7 @@ class ModelPage {
         return $file;
     }
 
-    public function get_unlogged_menu($home) {
+    public static function get_unlogged_menu($home) {
 
         return array(
             'login' => array(
@@ -187,7 +183,7 @@ class ModelPage {
         );
     }
 
-    public function send_mail($name, $subject, $email, $message) {
+    public static function send_mail($name, $subject, $email, $message) {
 
         $server = "{smtp.gmail.com:465/ssl}";
 
