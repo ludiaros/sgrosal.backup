@@ -7,6 +7,12 @@ class TasksModel {
 
     public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations) {
 
+        $cantidad_formateada = $cantidad_ingresada;
+        if (strpos($cantidad_ingresada, "+")!==false) {
+            $cantidad_formateada = "($cantidad_ingresada";
+            $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
+        }
+
         DB::insert(
             "
                 INSERT INTO tasks (
@@ -132,29 +138,75 @@ class TasksModel {
 
     public static function get_tasks($filter=null, $where="1", $order_by='tasks.task_id DESC') {
 
+        /*update tasks set cantidad_ingresada=replace(concat(floor(rand()*(10-8)+8), "*50+", floor(rand()*(50-0)+0)), "+0", "")
+        $tasks = DB::select("select task_id, cantidad_ingresada from tasks");
+
+        foreach ($tasks as $task) {
+            $cantidad = $task['cantidad_ingresada'];
+            $cantidad = str_replace("+1", "", $cantidad);
+            if (strpos($task['cantidad_ingresada'], "+")!==false) {
+                $cantidad = "(".$task['cantidad_ingresada'];
+                $cantidad = str_replace("+", ")+", $cantidad);
+            }
+            DB::update("update tasks set cantidad_unidades=".eval("return $cantidad;")." where task_id=".$task['task_id']);
+        }
+        * */
+
         if ($filter!=null) {
+
             switch ($filter['user_role']) {
 
-                case 'collector':
+                /*case 'worker':
                     $where .= "
-                        AND tasks.collector_id=".$filter['user_id']."
+                        AND tasks.worker_id=".$filter['user_id']."
                     ";
-                break;
+                break;*/
             }
 
-            if (isset($filter['date_ini']) && $filter['date_ini'] != '') { $where .= " AND tasks.day >= '".$filter['date_ini']."'"; }
-            if (isset($filter['date_end']) && $filter['date_end'] != '') { $where .= " AND tasks.day <= '".$filter['date_end']."'"; }
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND tasks.day >= '".$filter['date_ini']."'";
+            }
 
-            if (isset($filter['keyword']) && $filter['keyword'] != '') {
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND tasks.day <= '".$filter['date_end']."'";
+            }
+
+            if (isset($filter['worker']) && $filter['worker'] != '') {
                 $where .= "
                     AND (
-                        LOWER(user_data.name) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
                         OR
-                        user_data.document_number LIKE '%".strtolower($filter['keyword'])."%'
+                        user_data.document_number LIKE '%".strtolower($filter['worker'])."%'
                     )
                 ";
             }
-            if (isset($filter['status']) && $filter['status'] != null) {
+
+            if (isset($filter['labor']) && $filter['labor'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(jobs.job_description) LIKE '%".strtolower($filter['labor'])."%'
+                        OR
+                        LOWER(tasks.observations) LIKE '%".strtolower($filter['labor'])."%'
+                    )";
+            }
+
+            if (isset($filter['seccion']) && $filter['seccion'] != '') {
+                $where .= " AND tasks.seccion=".strtolower($filter['seccion'])."";
+            }
+
+            if (isset($filter['lote']) && $filter['lote'] != '') {
+                $where .= " AND tasks.lote=".strtolower($filter['lote'])."";
+            }
+
+            if (isset($filter['mesa']) && $filter['mesa'] != '') {
+                $where .= " AND tasks.mesa=".strtolower($filter['mesa'])."";
+            }
+
+            if (isset($filter['plant']) && $filter['plant'] != '') {
+                $where .= " AND (LOWER(plants.common_name) LIKE '%".strtolower($filter['plant'])."%')";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
                 $where .= " AND tasks.status IN (".implode(',', $filter['status']).")";
             }
         }

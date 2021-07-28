@@ -26,7 +26,7 @@ class PermissionsViews extends View {
                     <table class='data' id='modules'>
                         <thead>
                             <tr>
-                                <th rowspan='2' style='vertical-align:middle;'>Módulo</th>
+                                <th rowspan='2' class='module_name'>Módulo</th>
                                 <th colspan='".count($roles)."'>Roles</th>
                             </tr>
                             <tr>

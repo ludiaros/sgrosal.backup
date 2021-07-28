@@ -48,47 +48,96 @@ class ReportViews extends View {
         ";
     }
 
-    public static function form_filter($path, $filter) {
+    public static function form_filter_modal($path, $filter) {
         parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='25' name='keyword' placeholder='ID/Nombre trabajador...' value='".$filter['keyword']."' />
-                        <input type='text' size='20' name='keyword' placeholder='Labor...' value='".$filter['keyword']."' />
-                        <input type='text' size='20' name='keyword' placeholder='Planta...' value='".$filter['keyword']."' />
+                <div id='modal-box' class='modal'>
+                    <div class='modal-box-content'>
+                        <div class='modal-box-header'>
+                            <span id='modal-box-close'>&times;</span>
+                            <h1 id='modal-box-title'>Búsqueda avanzada</h1>
+                        </div>
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
+                        <div class='modal-box-body'>
+                            <form class='in-modal' method='POST' action='$path/filter'>
+
+                                <br /><label>Desde</label>
+                                <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
+
+                                <br /><label>Hasta</label>
+                                <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
+
+                                <br /><label>Trabajador</label>
+                                <input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+
+                                <br /><label>Labor</label>
+                                <input type='text' size='25' name='labor' placeholder='Labor' value='".$filter['labor']."' />
+
+                                <br /><label>Seccción - Lote - Mesa</label>
+                                <input type='number' min='1' max='99' name='seccion' placeholder='S' value='".$filter['seccion']."' />
+                                <input type='number' min='1' max='99' name='lote' placeholder='L' value='".$filter['lote']."' />
+                                <input type='number' min='1' max='99' name='mesa' placeholder='M' value='".$filter['mesa']."' />
+
+                                <br /><label>Planta</label>
+                                <input type='text' size='25' name='plant' placeholder='Planta' value='".$filter['plant']."' />
+
+                                <br /><label>Estado</label>
+                                <span class='options'>
         ";
         foreach ($filter['status_options'] as $option) {
             if (in_array($option['status'], $filter['status'])) {
                 parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
+                                    <span>
+                                        <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
+                                        <i class='fas ".$option['icon']."'></i>
+                                        ".$option['description']."
+                                    </span>
                 ";
             }
             else {
                 parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
+                                    <span >
+                                        <input type='checkbox' name='status[]' value='".$option['status']."' />
+                                        <i class='fas ".$option['icon']."'></i>
+                                        ".$option['description']."
+                                    </span>
                 ";
             }
         }
         parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search'></i></button>
-                            </div>
+                                </span>
+
+                                <span class='actions'>
+                                    <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search button search'></i></button>
+                                    <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser button clear'></i></button>
+                                </span>
+                            </form>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+        ";
+    }
+    public static function form_filter($path, $filter) {
+        parent::$html .= "
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
+
+
+                        <span id='modal-filter'>
+                            <i class='fas fa-search-plus'></i>
+        ";
+        if ($filter['date_ini']!='') { parent::$html .= " [Desde: ".$filter['date_ini']."]"; }
+        if ($filter['date_end']!='') { parent::$html .= " [Hasta: ".$filter['date_end']."]"; }
+        if ($filter['worker']!='') { parent::$html .= " [Trabajador: ".$filter['worker']."]"; }
+        if ($filter['labor']!='') { parent::$html .= " [Labor: ".$filter['labor']."]"; }
+        if ($filter['seccion']!='') { parent::$html .= " [Secc.: ".$filter['seccion']."]"; }
+        if ($filter['lote']!='') { parent::$html .= " [Lote: ".$filter['lote']."]"; }
+        if ($filter['mesa']!='') { parent::$html .= " [Mesa: ".$filter['mesa']."]"; }
+        if ($filter['plant']!='') { parent::$html .= " [Planta: ".$filter['plant']."]"; }
+        parent::$html .= "
                         </span>
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                         </span>
                     </form>
@@ -108,9 +157,9 @@ class ReportViews extends View {
                                 <th>Labor</th>
                                 <th>S,L,M</th>
                                 <th>Observaciones</th>
-                                <th>Cantidad</th>
-                                <th>V.U.</th>
-                                <th>Total</th>
+                                <th class='quantity'>Cantidad</th>
+                                <th class='quantity'>V.U.</th>
+                                <th class='quantity'>Total</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -131,9 +180,20 @@ class ReportViews extends View {
                                 <td>".$task['job_description']."<br />".$task['common_name']."</td>
                                 <td>".$task['seccion'].",".$task['lote'].",".$task['mesa']."</td>
                                 <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
-                                <td class='income'>".$task['cantidad_unidades']."</td>
-                                <td class='outcome'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+                                <td class='quantity'>".$task['cantidad_unidades']."</td>
+                                <td class='income'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+                ";
+                if (intval($task['total'])<0) {
+                    parent::$html .= "
                                 <td class='outcome'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                <td class='income'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+                    ";
+                }
+                parent::$html .= "
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
@@ -162,9 +222,20 @@ class ReportViews extends View {
                                 <td></td>
                                 <td></td>
                                 <td>TOTAL</td>
-                                <td class='income'>$plants</td>
-                                <td class='outcome'>$ ".($plants!=0 ? number_format(($earnings/$plants), 2, ',', '.') : '0')."</td>
+                                <td class='quantity'>$plants</td>
+                                <td class='income'>$ ".($plants!=0 ? number_format(($earnings/$plants), 2, ',', '.') : '0')."</td>
+        ";
+        if (intval($earnings)<0) {
+            parent::$html .= "
                                 <td class='outcome'>$ ".number_format($earnings, 2, ',', '.')."</td>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <td class='income'>$ ".number_format($earnings, 2, ',', '.')."</td>
+            ";
+        }
+        parent::$html .= "
                                 <td></td>
                             </tr>
                         </tfoot>

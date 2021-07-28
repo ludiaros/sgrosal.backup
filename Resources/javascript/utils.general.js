@@ -14,7 +14,7 @@ window.addEvent(
         );
 
         if ($('modal-box')!=null) {
-            $('filter-location').addEvent(
+            $('modal-filter').addEvent(
                 'click',
                 function() {
                     $('modal-box').setStyle('display', 'block');

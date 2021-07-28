@@ -12,13 +12,31 @@ class PayrollModel {
                 SELECT
                     user_data.user_data_id,
                     MIN(tasks.day) AS date_from, MAX(tasks.day) AS date_to,
-                    SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS earnings, 0 AS other_earnings,
-                    0 AS deductions, 0 AS other_deductions,
-                    (SUM(tasks.cantidad_unidades*tasks.precio_unidad)+0-0) AS net_total,
+                    task_payment.total AS earnings, base_bonuses.total AS other_earnings,
+                    base_deductions.total AS deductions,
+                    (task_payment.total-base_deductions.total) AS net_total,
                     user_data.document_type, user_data.document_number, user_data.name,
                     0 AS status
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
+
+                LEFT JOIN (
+                    SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
+                    FROM tasks
+                    GROUP BY tasks.worker_id
+                ) AS task_payment ON task_payment.worker_id=tasks.worker_id
+
+                LEFT JOIN (
+                    SELECT SUM(value) AS total, status
+                    FROM payroll_parameters
+                    WHERE modifier=-1
+                ) AS base_deductions ON base_deductions.status=7
+
+                LEFT JOIN (
+                    SELECT SUM(value*modifier) AS total, status
+                    FROM payroll_parameters
+                ) AS base_bonuses ON base_bonuses.status=8
+
                 WHERE tasks.status=4
                 GROUP BY user_data.user_data_id
             "

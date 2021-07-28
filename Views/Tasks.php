@@ -236,7 +236,7 @@ class TasksViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='25' name='keyword' placeholder='ID/Nombre trabajador...' value='".$filter['keyword']."' />
+                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
@@ -250,7 +250,7 @@ class TasksViews extends View {
     public static function list_tasks($path, $tasks, $actions) {
         parent::$html .= "
                 <div class='content'>
-                    <table class='data' id='modules'>
+                    <table class='data'>
                         <thead>
                             <tr>
                                 <th>Reportó</th>
@@ -259,9 +259,9 @@ class TasksViews extends View {
                                 <th>Labor</th>
                                 <th>S, L, M</th>
                                 <th>Observaciones</th>
-                                <th>Cantidad<br/>(F*C+U)</th>
-                                <th>V.U.</th>
-                                <th>Total</th>
+                                <th class='quantity'>Cantidad<br/>(F*C+U)</th>
+                                <th class='quantity'>V.U.</th>
+                                <th class='quantity'>Total</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -281,14 +281,21 @@ class TasksViews extends View {
                                 <td>".$task['document_type']."<br />".$task['document_number']."<br />".$task['name']."</td>
                                 <td>".$task['internal_code']."<br />".$task['job_description']."<br/>".$task['common_name']."</td>
                                 <td>".$task['seccion'].", ".$task['lote'].", ".$task['mesa']."</td>
-                                <td>
-                                    <span title='".$task['observations']."'>
-                                        ".$task['observations']."
-                                    </span>
-                                </td>
-                                <td class='income'>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
-                                <td class='outcome'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+                                <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
+                                <td class='quantity'>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
+                                <td class='income'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+                ";
+                if (intval($task['total'])<0) {
+                    parent::$html .= "
                                 <td class='outcome'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                <td class='income'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+                    ";
+                }
+                parent::$html .= "
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
@@ -317,9 +324,20 @@ class TasksViews extends View {
                                 <td></td>
                                 <td></td>
                                 <td>TOTAL</td>
-                                <td class='income'>$plants</td>
-                                <td class='outcome'>$ ".($plants!=0 ? number_format(($earnings/$plants), 2, ',', '.') : '0')."</td>
+                                <td class='quantity'>$plants</td>
+                                <td class='income'>$ ".($plants!=0 ? number_format(($earnings/$plants), 2, ',', '.') : '0')."</td>
+        ";
+        if (intval($earnings)<0) {
+            parent::$html .= "
                                 <td class='outcome'>$ ".number_format($earnings, 2, ',', '.')."</td>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <td class='income'>$ ".number_format($earnings, 2, ',', '.')."</td>
+            ";
+        }
+        parent::$html .= "
                                 <td> </td>
                             </tr>
                         </tfoot>

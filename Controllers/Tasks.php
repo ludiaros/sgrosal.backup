@@ -25,9 +25,7 @@ class Controller {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            $_SESSION[$appname][$path]['filter']['date_ini'] = $_POST['date_ini'];
-                            $_SESSION[$appname][$path]['filter']['date_end'] = $_POST['date_end'];
-                            $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
@@ -134,10 +132,10 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
-            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = array(4);
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+            $filter['status']   = array(4);
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 

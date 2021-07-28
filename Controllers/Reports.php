@@ -26,14 +26,7 @@ class Controller {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            $_SESSION[$appname][$path]['filter']['date_ini'] = $_POST['date_ini'];
-                            $_SESSION[$appname][$path]['filter']['date_end'] = $_POST['date_end'];
-
-                            if ($_POST['keyword']!='') { $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword']; }
-
-                            if ($_POST['requested_by']!='*') { $_SESSION[$appname][$path]['filter']['requested_by'] = $_POST['requested_by']; }
-                            if ($_POST['approved_by']!='*') { $_SESSION[$appname][$path]['filter']['approved_by'] = $_POST['approved_by']; }
-                            if ($_POST['cashbox_id']!='*') { $_SESSION[$appname][$path]['filter']['cashbox_id'] = $_POST['cashbox_id']; }
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
@@ -68,10 +61,15 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';//date('Y-m-d');
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
-            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
-            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(4);
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';//date('Y-m-d');
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+            $filter['labor']    = isset($session[$path]['filter']['labor'])     ? $session[$path]['filter']['labor']    : '';
+            $filter['seccion']  = isset($session[$path]['filter']['seccion'])   ? $session[$path]['filter']['seccion']  : '';
+            $filter['lote']     = isset($session[$path]['filter']['lote'])      ? $session[$path]['filter']['lote']     : '';
+            $filter['mesa']     = isset($session[$path]['filter']['mesa'])      ? $session[$path]['filter']['mesa']     : '';
+            $filter['plant']    = isset($session[$path]['filter']['plant'])     ? $session[$path]['filter']['plant']    : '';
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(4);
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
@@ -83,6 +81,7 @@ class Controller {
             ReportViews::open_container($title);
             ReportViews::form_actions($path, $actions);
             ReportViews::form_filter($path, $filter);
+            ReportViews::form_filter_modal($path, $filter);
             ReportViews::list_tasks($path, $tasks, $actions);
             //ReportViews::form_pagination($path);
             ReportViews::close_container();
