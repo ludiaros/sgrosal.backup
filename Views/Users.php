@@ -113,45 +113,51 @@ class UsersViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ver datos del usuario
                         </span>
+
+                        <fieldset>
+                            <legend>Datos personales</legend>
         ";
 
         if ($user['photo']!="") {
             parent::$html .= "
-                        <br /><label>Foto</label>
-                        <img class='photo' alt='FOTO' src='../../".$user['photo']."' />
+                            <br /><label>Foto</label>
+                            <img class='photo' alt='FOTO' src='../../".$user['photo']."' />
             ";
         }
 
         parent::$html .= "
-                        <br /><label>Identificación</label>
-                        <input type='text' size='25' value='".$user['document_type']." ".$user['document_number']."' disabled />
+                            <br /><label>Identificación</label>
+                            <input type='text' size='25' value='".$user['document_type']." ".$user['document_number']."' disabled />
 
-                        <br /><label>Nombre del usuario</label>
-                        <input type='text' size='50' value='".$user['name']."' disabled />
+                            <br /><label>Nombre del usuario</label>
+                            <input type='text' size='50' value='".$user['name']."' disabled />
 
-                        <br /><label>Teléfono</label>
-                        <input type='number' size='15' value='".$user['phones']."' disabled />
+                            <br /><label>Teléfono</label>
+                            <input type='number' size='15' value='".$user['phones']."' disabled />
 
-                        <br /><label>Correo electrónico</label>
-                        <input type='text' size='50' value='".$user['email']."' disabled />
+                            <br /><label>Correo electrónico</label>
+                            <input type='text' size='50' value='".$user['email']."' disabled />
+                        </fieldset>
 
-                        <br /><label>Anotaciones</label>
-                        <table class='data'>
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Reportó</th>
-                                    <th>Observaciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>2021-07-25</td>
-                                    <td>ludiaros</td>
-                                    <td>Testing...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <fieldset>
+                            <legend>Anotaciones</legend>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Reportó</th>
+                                        <th>Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2021-07-25</td>
+                                        <td>ludiaros</td>
+                                        <td>Testing...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
 
                         <span class='actions'>
                             <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
