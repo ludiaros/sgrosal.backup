@@ -1,1 +1,6 @@
+db.log
+output.log
+todo.log
 uploads/*
+Config/db.log
+favicon.ico
