@@ -13,8 +13,8 @@ if (isset($_POST['action'])) {
 
         if (session_status() === PHP_SESSION_NONE) session_start();
 
-        $filter['user_role'] = $_SESSION[$appname]['role'];
-        $filter['user_id'] = $_SESSION[$appname]['id'];
+        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
         $filter['user_referrer_id'] = $_SESSION[$appname]['referrer_id'];
 
         $pending_requests = $request_model->get_requests($filter, $where="requests.status=6");

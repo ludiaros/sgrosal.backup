@@ -31,17 +31,18 @@ switch ($paths[0]) {
             $session = ModelPage::login($_POST['user'], $_POST['pass']);
 
             if ($session['error']=='ok') {
-                $_SESSION[$_INFO['name']]['id'] = $session['id'];
+                $_SESSION[$_INFO['name']]['profile'] = $session['profile'];
+                /*$_SESSION[$_INFO['name']]['id'] = $session['id'];
 
                 $_SESSION[$_INFO['name']]['user'] = $session['user'];
                 $_SESSION[$_INFO['name']]['name'] = $session['name'];
                 $_SESSION[$_INFO['name']]['role'] = $session['role'];
                 $_SESSION[$_INFO['name']]['desc'] = $session['desc'];
 
-                $_SESSION[$_INFO['name']]['icon'] = $session['icon'];
+                $_SESSION[$_INFO['name']]['icon'] = $session['icon'];*/
 
                 $_SESSION[$_INFO['name']]['default-path'] = $_INFO['home']."/".$session['path'];
-                $_SESSION[$_INFO['name']]['modules'] = ModelPage::get_modules($_INFO['home'], $session['role']);
+                $_SESSION[$_INFO['name']]['modules'] = ModelPage::get_modules($_INFO['home'], $session['profile']['role']);
 
                 header("Location: ".$_SESSION[$_INFO['name']]['default-path']);
             }
@@ -55,10 +56,10 @@ switch ($paths[0]) {
                 $modules = ModelPage::get_unlogged_menu($_INFO['home']);
             }
 
-            $user = (isset($_SESSION[$_INFO['name']]['user']) ? $_SESSION[$_INFO['name']]['user'] : null);
-            $name = (isset($_SESSION[$_INFO['name']]['name']) ? $_SESSION[$_INFO['name']]['name'] : null);
-            $role = (isset($_SESSION[$_INFO['name']]['role']) ? $_SESSION[$_INFO['name']]['role'] : 'unlogged');
-            $desc = (isset($_SESSION[$_INFO['name']]['desc']) ? $_SESSION[$_INFO['name']]['desc'] : 'unlogged');
+            $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
+            $name = (isset($_SESSION[$_INFO['name']]['profile']['name']) ? $_SESSION[$_INFO['name']]['profile']['name'] : null);
+            $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
+            $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
             ViewPage::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
             ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
@@ -120,10 +121,10 @@ switch ($paths[0]) {
                 $modules = ModelPage::get_unlogged_menu($_INFO['home']);
             }
 
-            $user = (isset($_SESSION[$_INFO['name']]['user']) ? $_SESSION[$_INFO['name']]['user'] : null);
-            $name = (isset($_SESSION[$_INFO['name']]['name']) ? $_SESSION[$_INFO['name']]['name'] : null);
-            $role = (isset($_SESSION[$_INFO['name']]['role']) ? $_SESSION[$_INFO['name']]['role'] : 'unlogged');
-            $desc = (isset($_SESSION[$_INFO['name']]['desc']) ? $_SESSION[$_INFO['name']]['desc'] : 'unlogged');
+            $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
+            $name = (isset($_SESSION[$_INFO['name']]['profile']['name']) ? $_SESSION[$_INFO['name']]['profile']['name'] : null);
+            $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
+            $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
             ViewPage::make_header($_INFO['home'], "", $name, $user, $desc);
             ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
@@ -155,9 +156,9 @@ switch ($paths[0]) {
             else {
                 $modules = ModelPage::get_unlogged_menu($_INFO['home']);
             }
-            $user = (isset($_SESSION[$_INFO['name']]['user']) ? $_SESSION[$_INFO['name']]['user'] : null);
-            $role = (isset($_SESSION[$_INFO['name']]['role']) ? $_SESSION[$_INFO['name']]['role'] : 'unlogged');
-            $desc = (isset($_SESSION[$_INFO['name']]['desc']) ? $_SESSION[$_INFO['name']]['desc'] : 'unlogged');
+            $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
+            $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
+            $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
             ViewPage::make_header($_INFO['home'], "viveroelrosal.com", $user, $desc);
             ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
@@ -198,10 +199,10 @@ switch ($paths[0]) {
     break;
 
     default:
-        $user = (isset($_SESSION[$_INFO['name']]['user']) ? $_SESSION[$_INFO['name']]['user'] : null);
-        $name = (isset($_SESSION[$_INFO['name']]['name']) ? $_SESSION[$_INFO['name']]['name'] : null);
-        $role = (isset($_SESSION[$_INFO['name']]['role']) ? $_SESSION[$_INFO['name']]['role'] : 'unlogged');
-        $desc = (isset($_SESSION[$_INFO['name']]['desc']) ? $_SESSION[$_INFO['name']]['desc'] : 'unlogged');
+        $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
+        $name = (isset($_SESSION[$_INFO['name']]['profile']['name']) ? $_SESSION[$_INFO['name']]['profile']['name'] : null);
+        $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
+        $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
         $server = $_INFO['home'];
         $modules = (isset($_SESSION[$_INFO['name']]['modules']) ? $_SESSION[$_INFO['name']]['modules'] : $modules);

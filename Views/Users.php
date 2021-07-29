@@ -23,12 +23,12 @@ class UsersViews extends View {
                             <br /><label>Foto</label>
                             <input type='file' accept='image/*' capture='camera' name='photo' />
 
-                            <br /><label class='obligatory'>Documento de identidad</label>
+                            <br /><label class='obligatory'>Identificación</label>
                             <select name='document_type'>
-                                <option value='C.C.'>C.C. Cedula de ciudadanía</option>
-                                <option value='C.E.'>C.E. Cedula de Extranjería</option>
-                                <option value='P.P.'>P.P. Pasaporte</option>
-                                <option value='NIT.'>NIT. Identificación Tributaria</option>
+                                <option value='C.C.'>C.C.</option>
+                                <option value='C.E.'>C.E.</option>
+                                <option value='P.P.'>P.P.</option>
+                                <option value='NIT.'>NIT.</option>
                             </select>
                             <input type='text' name='document_number' size='25' placeholder='Número de documento...' />
 
@@ -77,70 +77,54 @@ class UsersViews extends View {
                     <form id='form_edit_user' method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar usuario
+                            Editar datos del usuario
                         </span>
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
 
-                        <input type='hidden' name='user_data_id' value='".$user['user_data_id']."' />
-                        <input type='hidden' name='photo' value='".$user['photo']."' />
-
-                        <br /><label>Identificación</label>
-                        <input type='text' size='25' readonly='readonly' value='".$user['document_type']." ".$user['document_number']."' />
-
-                        <br /><label>Nombre del usuario</label>
-                        <input type='text' name='name' size='50' value='".$user['name']."' />
-
-                        <br /><label>Teléfono</label>
-                        <input type='number' name='phones' size='15' value='".$user['phones']."' />
-
-                        <br /><label>Correo electrónico</label>
-                        <input type='text' name='email' size='50' value='".$user['email']."' />
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
-    }
-
-    public static function form_view_user($path, $user) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_edit_user' method='POST' action='$path/view'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver datos del usuario
-                        </span>
-
                         <fieldset>
                             <legend>Datos personales</legend>
+
+                            <input type='hidden' name='user_data_id' value='".$user['user_data_id']."' />
         ";
 
         if ($user['photo']!="") {
             parent::$html .= "
-                            <br /><label>Foto</label>
+                            <br /><label>Fotografía</label>
                             <img class='photo' alt='FOTO' src='../../".$user['photo']."' />
+            ";
+        }
+        else {
+            parent::$html .= "
+                            <input type='hidden' name='photo' value='".$user['photo']."' />
             ";
         }
 
         parent::$html .= "
+
                             <br /><label>Identificación</label>
-                            <input type='text' size='25' value='".$user['document_type']." ".$user['document_number']."' disabled />
+                            <input type='text' size='25' readonly='readonly' value='".$user['document_type']." ".$user['document_number']."' />
 
                             <br /><label>Nombre del usuario</label>
-                            <input type='text' size='50' value='".$user['name']."' disabled />
+                            <input type='text' name='name' size='50' value='".$user['name']."' />
 
                             <br /><label>Teléfono</label>
-                            <input type='number' size='15' value='".$user['phones']."' disabled />
+                            <input type='number' name='phones' size='15' value='".$user['phones']."' />
 
                             <br /><label>Correo electrónico</label>
-                            <input type='text' size='50' value='".$user['email']."' disabled />
+                            <input type='text' name='email' size='50' value='".$user['email']."' />
+
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                            </span>
                         </fieldset>
 
                         <fieldset>
                             <legend>Anotaciones</legend>
+
+                            <input type='text' name='observation' size='50' placeholder='Observaciones...' />
+                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+
                             <table class='data'>
                                 <thead>
                                     <tr>
@@ -158,10 +142,60 @@ class UsersViews extends View {
                                 </tbody>
                             </table>
                         </fieldset>
+                    </form>
+                </div>
+        ";
+    }
 
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+    public static function form_view_user($path, $user) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_view_user' method='POST' action='$path/view'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Ver datos del usuario
                         </span>
+
+                        <fieldset>
+                            <legend>Datos personales</legend>
+        ";
+
+        if ($user['photo']!="") {
+            parent::$html .= "
+                            <br /><img class='photo' alt='FOTO' src='../../".$user['photo']."' />
+            ";
+        }
+
+        parent::$html .= "
+                            <span class='data'>
+                                <i class='fas fa-id-card label'></i> ".$user['document_type']." ".$user['document_number']." - ".$user['name']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$user['phones']."
+                                <br/>
+                                <i class='fas fa-at label'></i> ".$user['email']."
+                            </span>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Anotaciones</legend>
+
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Reportó</th>
+                                        <th>Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2021-07-25</td>
+                                        <td>ludiaros</td>
+                                        <td>Testing...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
                     </form>
                 </div>
         ";

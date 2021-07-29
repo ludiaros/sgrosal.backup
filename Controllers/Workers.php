@@ -17,7 +17,7 @@ class Controller {
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -65,7 +65,7 @@ class Controller {
                     else {
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['id']);
+                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id']);
                         WorkersViews::close_container();
 
                         if (isset($paths[3]) && $paths[3]=='return') {
@@ -130,7 +130,7 @@ class Controller {
         }
         else {
 
-            if (!in_array($_SESSION[$appname]['role'], $modules[$paths[0]]['visible_to'])) {
+            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -141,8 +141,8 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('workers');
 
             $filter['user_type'] = 'worker';
-            $filter['user_role'] = $_SESSION[$appname]['role'];
-            $filter['user_id'] = $_SESSION[$appname]['id'];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $workers = WorkersModel::get_workers($filter);
 

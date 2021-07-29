@@ -11,7 +11,7 @@ class TasksViews extends View {
                     <form method='POST' action='$path/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Abrir turno
+                            Reportar labor
                         </span>
 
                         <br /><label>Fecha</label>
@@ -75,11 +75,11 @@ class TasksViews extends View {
 
     public static function form_edit_task($path, $task) {
         parent::$html .= "
-                <div id='form_add_task' class='form-action'>
+                <div id='form_editar_task' class='form-action'>
                     <form method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Abrir turno
+                            Editar labor
                         </span>
 
                         <input type='hidden' name='task_id' value='".$task['task_id']."' />
@@ -124,7 +124,7 @@ class TasksViews extends View {
                     <form method='POST' action='$path/view'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Abrir turno
+                            Ver labor
                         </span>
 
                         <br /><label>Fecha de registro</label>
@@ -163,7 +163,7 @@ class TasksViews extends View {
 
     public static function form_settings($path, $jobs) {
         parent::$html .= "
-                <div id='form_edit_task' class='form-action'>
+                <div id='form_settings' class='form-action'>
                     <form method='POST' action='$path/settings'>
 
                         <span class='form-title'>
@@ -171,7 +171,7 @@ class TasksViews extends View {
                             Configurar destajos
                         </span>
 
-                        <fieldset style='display:inline-block; vertical-align:top;'>
+                        <fieldset>
                             <legend>Nueva labor</legend>
 
                             <br /><label>Código interno</label>
@@ -188,7 +188,7 @@ class TasksViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='display:inline-block; width:48%;'>
+                        <fieldset>
                             <legend>Destajos</legend>
                             <table class='data'>
                                 <thead>

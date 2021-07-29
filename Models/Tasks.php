@@ -137,8 +137,9 @@ class TasksModel {
     }
 
     public static function get_tasks($filter=null, $where="1", $order_by='tasks.task_id DESC') {
+/*
+        DB::update("update tasks set cantidad_ingresada=replace(concat(floor(rand()*(10-8)+8), '*50+', floor(rand()*(50-0)+0)), '+0', '') where task_id>74");
 
-        /*update tasks set cantidad_ingresada=replace(concat(floor(rand()*(10-8)+8), "*50+", floor(rand()*(50-0)+0)), "+0", "")
         $tasks = DB::select("select task_id, cantidad_ingresada from tasks");
 
         foreach ($tasks as $task) {
@@ -150,8 +151,7 @@ class TasksModel {
             }
             DB::update("update tasks set cantidad_unidades=".eval("return $cantidad;")." where task_id=".$task['task_id']);
         }
-        * */
-
+*/
         if ($filter!=null) {
 
             switch ($filter['user_role']) {
@@ -220,7 +220,7 @@ class TasksModel {
                     tasks.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
-                    jobs.internal_code, jobs.job_description, jobs.price,
+                    jobs.internal_code, jobs.job_description, tasks.precio_unidad AS price,
                     plants.scientific_name, plants.common_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM tasks

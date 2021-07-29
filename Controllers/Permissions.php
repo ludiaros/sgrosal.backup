@@ -15,7 +15,7 @@ class Controller {
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -63,8 +63,8 @@ class Controller {
             $session = $_SESSION[$appname];
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
-            $filter['user_role'] = $_SESSION[$appname]['role'];
-            $filter['user_id'] = $_SESSION[$appname]['id'];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $roles = UsersModel::get_roles();
             $modules = PermissionsModel::get_modules($filter);

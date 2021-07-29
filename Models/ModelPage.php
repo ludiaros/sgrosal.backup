@@ -44,15 +44,14 @@ class ModelPage {
 
         if (count($data)>0) {
             if (sha1($pass) == $data[0]['password']) {
-                $session['id'] = $data[0]['user_id'];
+                $session['profile']['id'] = $data[0]['user_id'];
 
-                $session['user'] = $data[0]['username'];
-                $session['name'] = $data[0]['name'];
-                $session['role'] = $data[0]['role_name'];
-                $session['desc'] = $data[0]['role_description'];
+                $session['profile']['user'] = $data[0]['username'];
+                $session['profile']['name'] = $data[0]['name'];
+                $session['profile']['role'] = $data[0]['role_name'];
+                $session['profile']['desc'] = $data[0]['role_description'];
 
-                $session['icon'] = $data[0]['icon'];
-
+                $session['icon'] = $data[0]['role_icon'];
                 $session['path'] = $data[0]['default_path'];
 
                 $session['error'] = 'ok';

@@ -167,17 +167,17 @@ class UsersModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                case 'user':
+                /*case 'user':
                     $where .= "
                         AND user_accounts.user_data_id=".$filter['user_id']."
                     ";
-                break;
+                break;*/
             }
 
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
                 $where .= "
                     AND (
-                        user_accounts.username='".$filter['keyword']."'
+                        user_accounts.username LIKE '%".$filter['keyword']."%'
                         OR
                         LOWER(user_data.name) LIKE '%".strtolower($filter['keyword'])."%'
                         OR

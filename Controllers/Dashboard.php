@@ -25,7 +25,7 @@ class Controller {
 
         if (isset($paths[1])) {
 
-            /*if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['role'], $actions[$paths[1]]['action_access_to'])) {
+            /*if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }*/
 
@@ -62,7 +62,7 @@ class Controller {
                         $states = $utilities->get_states(null);
 
                         $dashboard_views->open_container($title);
-                        $dashboard_views->form_add_user($path, $countries, $states, $_SESSION[$appname]['id']);
+                        $dashboard_views->form_add_user($path, $countries, $states, $_SESSION[$appname]['profile']['id']);
                         $dashboard_views->close_container();
 
                         if (isset($paths[3]) && $paths[3]=='return') {
@@ -131,17 +131,17 @@ class Controller {
         }
         else {
 
-            if (!in_array($_SESSION[$appname]['role'], $modules[$paths[0]]['visible_to'])) {
+            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
             $filter['limit'] = 5;
 
             $filter['user_type'] = 'user';
-            $filter['user_role'] = $_SESSION[$appname]['role'];
-            $filter['user_id'] = $_SESSION[$appname]['id'];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $profile = $users_model->get_user($_SESSION[$appname]['id']);
+            $profile = $users_model->get_user($_SESSION[$appname]['profile']['id']);
             $pets = $pets_model->get_pets($filter, $limit=4);
 
             $dashboard_views->open_container($title);

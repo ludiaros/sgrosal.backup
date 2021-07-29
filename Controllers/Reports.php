@@ -18,7 +18,7 @@ class Controller {
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -73,8 +73,8 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
-            $filter['user_role'] = $_SESSION[$appname]['role'];
-            $filter['user_id'] = $_SESSION[$appname]['id'];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $tasks = TasksModel::get_tasks($filter);
 
