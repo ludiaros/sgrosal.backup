@@ -38,15 +38,18 @@ class Controller {
 
                 case 'liquidate':
                     if (isset($_POST['action'])) {
+                        PayrollModel::add_liquidation(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['date_ini'],
+                            $_POST['date_end'],
+                            $_POST['worker_ids']
+                        );
 
-                        PayrollViews::open_container($title);
-                        PayrollViews::add(print_r($_POST, true));
-                        PayrollViews::close_container();
-                        //PayrollModel::add_liquidation();
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $period = PayrollModel::get_period();
-                        $liquidation_resume = PayrollModel::get_liquidation_resume();
+                        $liquidation_resume = PayrollModel::get_liquidation_resume($period[0]['date_ini'], $period[0]['date_end']);
 
                         PayrollViews::open_container($title);
                         PayrollViews::form_liquidate($path, $period[0], $liquidation_resume, $actions);
@@ -62,6 +65,24 @@ class Controller {
                     */
                 break;
 
+                case 'settings':
+                    if (isset($_POST['action'])) {
+                        PayrollModel::add_parameters(
+                            $_POST['parameter_description'],
+                            $_POST['modifier'],
+                            $_POST['value']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $payroll_parameters = PayrollModel::get_parameters();
+
+                        PayrollViews::open_container($title);
+                        PayrollViews::form_settings($path, $payroll_parameters);
+                        PayrollViews::close_container();
+                    }
+                break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                 break;
@@ -70,13 +91,13 @@ class Controller {
         else {
             $session = $_SESSION[$appname];
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';//date('Y-m-d');
-            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';//date('Y-m-d');
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
 
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $liquidation_resume = PayrollModel::get_liquidation_resume();
+            //$liquidation_resume = PayrollModel::get_liquidation_resume();
 
             PayrollViews::open_container($title);
             PayrollViews::form_actions($path, $actions);

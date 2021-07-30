@@ -7,7 +7,7 @@ class Controller {
     public function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
-        include_once("./Models/Inventory.php");
+        include_once("./Models/Plants.php");
         include_once("./Models/Tasks.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Tasks.php");
@@ -60,11 +60,15 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                        $filter['status'] = array(2);
 
+                        $filter['status'] = array(2);
                         $workers = WorkersModel::get_workers($filter);
+
+                        $filter['status'] = array(2);
                         $jobs = TasksModel::get_jobs();
-                        $plants = InventoryModel::get_plants();
+
+                        $filter['status'] = array(2);
+                        $plants = PlantsModel::get_plants($filter);
 
                         TasksViews::open_container($title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);

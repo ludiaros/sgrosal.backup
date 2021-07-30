@@ -69,7 +69,7 @@ class Controller {
             $filter['lote']     = isset($session[$path]['filter']['lote'])      ? $session[$path]['filter']['lote']     : '';
             $filter['mesa']     = isset($session[$path]['filter']['mesa'])      ? $session[$path]['filter']['mesa']     : '';
             $filter['plant']    = isset($session[$path]['filter']['plant'])     ? $session[$path]['filter']['plant']    : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(4);
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(5);
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 

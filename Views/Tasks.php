@@ -8,51 +8,69 @@ class TasksViews extends View {
     public static function form_add_task($path, $workers, $jobs, $plants) {
         parent::$html .= "
                 <div id='form_add_task' class='form-action'>
-                    <form method='POST' action='$path/add'>
+                    <form method='POST' action='$path/add' autocomplete='off'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar labor
                         </span>
 
                         <br /><label>Fecha</label>
-                        <input type='date' name='day' value='".date('Y-m-d')."' />
+                        <input type='date' name='day' value='".date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'))."' />
 
                         <br /><label>Trabajador</label>
-                        <select name='worker_id'>
-                            <option value='0'>- Seleccione trabajador -</option>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' />
+                                <input id='worker_id_visible' type='text' size='40' placeholder='Seleccione trabajador...' />
+                            </div>
+
+                            <div class='select-content'>
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                            <option value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
             ";
         }
         parent::$html .= "
-                        </select>
+                            </div>
+                        </span>
 
                         <br /><label>Labor</label>
-                        <select name='job_id'>
-                            <option value='0'>- Seleccione labor -</option>
+                        <span class='select search' id='jobs'>
+                            <div class='select-title'>
+                                <input type='hidden' id='job_id' name='job_id' />
+                                <input id='job_id_visible' type='text' size='40' placeholder='Seleccione labor...' />
+                            </div>
+
+                            <div class='select-content'>
         ";
         foreach ($jobs as $job) {
             parent::$html .= "
-                            <option value='".$job['job_id']."'>[".$job['internal_code']."] ".$job['job_description']." (V.U $ ".$job['price'].")</option>
+                                <option class='job_ids' value='".$job['job_id']."'>[".$job['internal_code']."] ".$job['job_description']." (V.U $ ".$job['price'].")</option>
             ";
         }
         parent::$html .= "
-                        </select>
-                        $ <input type='number' name='precio_unidad' min='0.1' max='999999' step='0.1' value='100' />
+                            </div>
+                        </span>
+                        V.U. $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
                         <br /><label>Planta</label>
-                        <select name='plant_id'>
-                            <option value='0'>- Seleccione planta -</option>
+                        <span class='select search' id='plants'>
+                            <div class='select-title'>
+                                <input type='hidden' id='plant_id' name='plant_id' />
+                                <input id='plant_id_visible' type='text' size='40' placeholder='Seleccione planta...' />
+                            </div>
+
+                            <div class='select-content'>
         ";
         foreach ($plants as $plant) {
             parent::$html .= "
-                            <option value='".$plant['plant_id']."'>[".$plant['scientific_name']."] ".$plant['common_name']."</option>
+                                <option class='plant_ids' value='".$plant['plant_id']."'>[".$plant['scientific_name']."] ".$plant['common_name']."</option>
             ";
         }
         parent::$html .= "
-                        </select>
+                            </div>
+                        </span>
 
                         <br /><label>Seccion - Lote - Mesa</label>
                         <input type='number' name='seccion' min='1' max='99' value='1' />
@@ -168,7 +186,7 @@ class TasksViews extends View {
 
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Configurar destajos
+                            Configurar labores
                         </span>
 
                         <fieldset>
@@ -189,13 +207,13 @@ class TasksViews extends View {
                         </fieldset>
 
                         <fieldset>
-                            <legend>Destajos</legend>
+                            <legend>Labores</legend>
                             <table class='data'>
                                 <thead>
                                     <tr>
                                         <th>Código interno</th>
                                         <th>Descripción</th>
-                                        <th>P.U.</th>
+                                        <th class='quantity'>V.U.</th>
                                     </tr>
                                 </thead>
 

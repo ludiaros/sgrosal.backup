@@ -205,7 +205,7 @@ class UsersModel {
                 FROM user_data
                 LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
-                LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
+                LEFT JOIN status_descriptions ON user_accounts.status=status_descriptions.status
                 WHERE $where AND role_description IS NOT NULL
                 ORDER BY $order_by
             "

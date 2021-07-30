@@ -38,7 +38,7 @@ class ModelPage {
                 FROM user_accounts
                 INNER JOIN user_data ON user_data.user_data_id = user_accounts.user_data_id
                 INNER JOIN roles ON user_accounts.role_id = roles.role_id
-                WHERE user_accounts.username='$user' AND user_accounts.status=2;
+                WHERE user_accounts.username='$user' AND (user_accounts.status=0 OR user_accounts.status=2);
             "
         );
 

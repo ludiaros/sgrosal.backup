@@ -52,8 +52,8 @@ div.card-list { clear:both; text-align:center; }
 div.card-list div.card { display:inline-block; margin:0 5px 5px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:10px 0 10px 0; border:1px solid silver; }
 div.card-list div.card span.card-title { display:block; padding:5px 10px 5px 10px; background:#F3F6F6; border-bottom:1px solid silver; border-radius:15px 0 0 0; }
 div.card-list div.card span.card-title h1 { font-weight:bold; }
-div.card-list div.card img.photo { display:block; float:left; height:56px; background:#F0F0F0; text-align:center; }
-div.card-list div.card span.card-line { display:block; padding:0 15px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+div.card-list div.card img.photo { display:block; float:left; height:64px; background:#F0F0F0; text-align:center; }
+div.card-list div.card span.card-line { display:block; padding:1px 15px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 div.card-list div.card span.card-actions { display:block; clear:both; text-align:right; background:white; border-top:1px solid silver; padding:5px; border-radius:0 0 20px 0; }
 
 div.content { display:block; clear:both; }
@@ -63,7 +63,7 @@ div.form-action { padding:0; margin:0; display:block; }
 div.form-action.inline { padding:0; margin:0 auto; display:inline-block; }
 
 div.form-action > form { display:block; margin:0 10px 10px 0; padding:0; border-radius:5px; border:1px solid silver; background:white; box-shadow:3px 3px 6px #c0c0c0; }
-div.form-action > form > div.table { max-height:380px; overflow:auto; }
+div.form-action > form > div.table { max-height:380px; margin:0; padding:0; overflow:auto; }
 div.form-action > form label { display:inline-block; margin:10px 15px 0 15px; width:156px; }
 div.form-action > form span.form-title { display:block; margin:0 auto; padding:5px 10px; }
 div.form-action > form span.form-title {  border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
@@ -71,7 +71,7 @@ div.form-action > form span.form-line { display:flex; }
 div.form-action > form span.form-line > a { margin-left:15px; }
 div.form-action > form span.actions { display:block; margin:0 auto; text-align:left; }
 div.form-action > form span.actions { margin:0; padding:5px; text-align:right; border-top:1px solid silver; }
-div.form-action > form span.data { }
+div.form-action > form span.select { margin-left:4px; }
 div.form-action > form i.label { width:24px; margin:5px; text-align:center; }
 div.form-action > form input[type='text'] { margin:5px; }
 div.form-action > form input[type='number'] { margin:5px; }
@@ -85,7 +85,7 @@ div.form-action > form textarea { margin:5px; }
 div.form-action > form img { margin:5px; }
 div.form-action > form table { margin:5px; width:calc(100% - 30px); }
 
-form.in-modal label { display:inline-block; margin:10px 15px 0 15px; width:156px;vertical-align:top; }
+form.in-modal label { display:inline-block; margin:10px 15px 0 15px; width:156px; vertical-align:top; }
 form.in-modal span.form-title { display:block; margin:0 auto; padding:10px; }
 form.in-modal span.form-title {  border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
 form.in-modal span.form-line { display:flex; }
@@ -298,15 +298,21 @@ span.message { padding:3px 5px; margin:5px 0; float:left; width:99%; clear:both;
 span.message.warning { background:#FFAA55; color:#ffffff; }
 span.message.error { background:#FFAA55; color:#ffffff; }
 
-span.select { position:relative; display:inline-block; margin-right:10px; min-width:164px; background-color:white; border:1px solid silver; }
+span.select { position:relative; display:inline-block; margin-right:10px; width:160px; background-color:white; border:1px solid silver; }
 span.select:hover { box-shadow:1px 1px 2px #AAEEFF; }
-span.select div.select-title { padding:2px 5px; cursor: pointer; }
-span.select div.select-content { display:none; position:absolute; min-width:164px; z-index:1; background-color:white; outline:1px solid silver; }
+span.select div.select-title { padding:2px 5px; cursor:pointer; }
+span.select div.select-content { display:none; position:absolute; width:100%; z-index:1; background-color:white; outline:1px solid silver; }
 span.select div.select-content input { margin:2px 5px; }
 span.select div.select-content span { display:block; margin:2px 5px; }
 span.select div.select-content button { display:block; margin:2px 5px; width:calc(100% - 10px); background:#AAAAAA; }
 span.select:hover div.select-content { display:block; }
 
+span.select.search { width:auto; border:none; }
+span.select.search div.select-title { padding:0; }
+span.select.search div.select-title input { margin:0; }
+span.select.search div.select-content { width:100%; max-height:192px; overflow:auto; }
+span.select.search div.select-content option:hover { background:silver; }
+span.select.search:hover div.select-content { display:none; }
 span.status { margin:1px 5px; border:none; }
 span.status > img { width:24px; height:24px; }
 span.status.disabled { border-color:#AA0000; }
@@ -321,6 +327,7 @@ span.obligatory { color:#AA0000; font-size:10pt; }
 
 span#info a:hover { text-decoration:underline; }
 
+table { margin:0; padding:0; }
 table.data { width:100%; border-collapse:collapse; background:white; border:1px solid silver; }
 table.data thead { position:sticky; top:0; outline:1px solid silver; }
 table.data thead tr th { padding:5px; background:#FEFEFE; font-weight:bold; text-transform:uppercase; vertical-align:top; text-align:left; }
@@ -487,17 +494,22 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card { display:block; width:calc(100%-10px); }
 }
 
+@media only screen and (min-width: 1200px) and (max-width: 1280px) {
+
+    body * { font-size:16pt; }
+    table * { font-size:14pt; }
+    div.card-list div.card { margin:0 5px 10px 5px; }
+
+    i.action.filter { font-size:20px; }
+    i.action.card { font-size:20px; }
+}
+
 @media only screen and (min-width: 992px) {
     div.card-list div.card { display:inline-block; width:calc(33% - 15px); }
 }
 
-@media only screen and (max-width: 1280px) {
-    body * { font-size:16pt; }
-    table * { font-size:13pt; }
-    div.card-list div.card { margin:0 5px 10px 5px; }
-}
+@media only screen and (min-width: 1280px) {
 
-@media only screen and (min-width: 1281px) {
     div.card-list div.card { display:inline-block; width:calc(25% - 20px); }
 }
 

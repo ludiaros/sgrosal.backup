@@ -21,7 +21,7 @@ class PayrollViews extends View {
                         <input type='date' id='date_end' name='date_end' value='".$period['date_end']."' readonly />
 
                         <div class='table'>
-                            <table class='data'>
+                            <table class='data' style='margin-left:15px;'>
                                 <thead>
                                     <tr>
                                         <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
@@ -49,7 +49,7 @@ class PayrollViews extends View {
                 $net_total += $liquidation['net_total'];
                 parent::$html .= "
                                     <tr>
-                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='worker_id[]' value='".$liquidation['user_data_id']."' checked /></td>
+                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='worker_ids[]' value='".$liquidation['user_data_id']."'  /></td>
                                         <td>".$liquidation['date_from']."<br />".$liquidation['date_to']."</td>
                                         <td>".$liquidation['document_type']." ".$liquidation['document_number']."<br />".$liquidation['name']."</td>
                                         <td class='income'>$ ".number_format($liquidation['earnings'], 2, ',', '.')."</td>
@@ -151,6 +151,89 @@ class PayrollViews extends View {
         ";
     }
 
+    public static function form_settings($path, $payroll_parameters) {
+        parent::$html .= "
+                <div id='form_settings' class='form-action'>
+                    <form method='POST' action='$path/settings'>
+
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Configurar parámetros de nómina
+                        </span>
+
+                        <fieldset>
+                            <legend>Nuevo parámetro</legend>
+
+                            <br /><label>Descripción</label>
+                            <input type='text' name='parameter_description' size='50' />
+
+                            <br /><label>Tipo</label>
+                            <select name='modifier'>
+                                <option value='-1'>Descuento</option>
+                                <option value='1'>Incremento</option>
+                            </select>
+
+                            <br /><label>Valor</label>
+                            <input type='number' name='value' step='0.1' min='0.1' max='99999999' value='0' />
+
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                            </span>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Parámetros</legend>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Descripción</th>
+                                        <th class='quantity'>Valor</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+        ";
+        if ($payroll_parameters!=null && count($payroll_parameters)>0) {
+            foreach ($payroll_parameters as $payroll_parameter) {
+                parent::$html .= "
+                                    <tr>
+                                        <td>".$payroll_parameter['parameter_description']."</td>
+                ";
+
+                if (intval($payroll_parameter['modifier'])>0) {
+                    parent::$html .= "
+                                        <td class='income'>$ ".number_format($payroll_parameter['modifier']*$payroll_parameter['value'], 0, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <td class='outcome'>$ ".number_format($payroll_parameter['modifier']*$payroll_parameter['value'], 0, ',', '.')."</td>
+                    ";
+                }
+
+                parent::$html .= "
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+
+                                <tfoot>
+                                </tfoot>
+                            </table>
+                        </fieldset>
+
+                        <!--
+                        <span class='actions'>
+                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                        </span>
+                        -->
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_filter($path, $filter) {
         $options = array('*'=>'-Cualquier estado-', '4'=>'Abierto', '5'=>'Cerrado');
         parent::$html .= "
@@ -158,7 +241,6 @@ class PayrollViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='20' name='keyword' placeholder='ID/Nombre trabajador' value='".$filter['keyword']."' />
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>

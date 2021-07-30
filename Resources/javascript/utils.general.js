@@ -13,6 +13,126 @@ window.addEvent(
             }
         );
 
+        if ($('form-add-task')!=null) {
+            $$('option.worker_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('worker_id_visible').value = e.innerHTML;
+                            $('worker_id').value = e.value;
+                            $$('div.select-content')[0].setStyle('display', 'none');
+                        }
+                    );
+                }
+            );
+
+            $$('option.job_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+
+                            $('job_id_visible').value = e.innerHTML;
+                            $('job_id').value = e.value;
+                            $$('div.select-content')[1].setStyle('display', 'none');
+
+                            if (e.value==1) {
+                                $('precio_unidad').readOnly = false;
+                                $('precio_unidad').value = 100;
+                            }
+                            else {
+                                $('precio_unidad').readOnly = true;
+                                $('precio_unidad').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
+                            }
+                        }
+                    );
+                }
+            );
+
+            $$('option.plant_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('plant_id_visible').value = e.innerHTML;
+                            $('plant_id').value = e.value;
+                            $$('div.select-content')[2].setStyle('display', 'none');
+                        }
+                    );
+                }
+            );
+
+            $('worker_id_visible').addEvent(
+                'click',
+                function() {
+                    $('worker_id_visible').select();
+                    $('workers').getElement('div.select-content').setStyle('display', 'block');
+                }
+            );
+
+            $('job_id_visible').addEvent(
+                'click',
+                function() {
+                    $('job_id_visible').select();
+                    $('jobs').getElement('div.select-content').setStyle('display', 'block');
+                }
+            );
+
+            $('plant_id_visible').addEvent(
+                'click',
+                function() {
+                    $('plant_id_visible').select();
+                    $('plants').getElement('div.select-content').setStyle('display', 'block');
+                }
+            );
+
+            $('worker_id_visible').addEvent(
+                'keyup',
+                function() {
+                    $('worker_id').value = "";
+                    $$('option.worker_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('worker_id_visible').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+
+            $('job_id_visible').addEvent(
+                'keyup',
+                function() {
+                    $('job_id').value = "";
+                    $$('option.job_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('job_id_visible').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+
+            $('plant_id_visible').addEvent(
+                'keyup',
+                function() {
+                    $('plant_id').value = "";
+                    $$('option.plant_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('plant_id_visible').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('modal-box')!=null) {
             $('modal-filter').addEvent(
                 'click',
