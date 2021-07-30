@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1:3306
--- Tiempo de generación: 23-07-2021 a las 08:56:36
+-- Tiempo de generación: 29-07-2021 a las 22:15:06
 -- Versión del servidor: 10.4.10-MariaDB
 -- Versión de PHP: 7.4.0
 
@@ -21,6 +21,8 @@ SET time_zone = "+00:00";
 --
 -- Base de datos: `rosal_sg`
 --
+CREATE DATABASE IF NOT EXISTS `rosal_sg` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+USE `rosal_sg`;
 
 -- --------------------------------------------------------
 
@@ -31,19 +33,32 @@ SET time_zone = "+00:00";
 DROP TABLE IF EXISTS `jobs`;
 CREATE TABLE IF NOT EXISTS `jobs` (
   `job_id` int(11) NOT NULL AUTO_INCREMENT,
-  `internal_code` varchar(10) COLLATE utf8mb4_bin NOT NULL,
-  `job_description` varchar(128) COLLATE utf8mb4_bin NOT NULL,
+  `internal_code` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `job_description` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `price` float NOT NULL,
   PRIMARY KEY (`job_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `jobs`
 --
 
 INSERT INTO `jobs` (`job_id`, `internal_code`, `job_description`, `price`) VALUES
-(1, 'SB0001', 'Siembra bolsa Amancayo', 25),
-(2, 'TM1002', 'Transplante a maceta Amancayo', 30);
+(1, 'LG', 'Otras labores', 0),
+(7, 'TM5L', 'Trasplante a maceta 5L', 150),
+(8, 'TM10L', 'Trasplante a maceta 10L', 150),
+(9, 'TM15L', 'Trasplante a maceta 15L', 170),
+(10, 'TM20L', 'Trasplante a maceta 20L', 170),
+(11, 'TM40L', 'Trasplante a maceta 40L', 250),
+(12, 'SBT0408', 'Siembra bolsa 4x8', 100),
+(13, 'SBT0608', 'Siembra bolsa 6x8', 100),
+(14, 'SBT0808', 'Siembra bolsa 8x8', 100),
+(15, 'SBT1010', 'Siembra bolsa 10x10', 120),
+(16, 'SBT1210', 'Siembra bolsa 12x10', 150),
+(17, 'SBT1414', 'Siembra bolsa 14x14', 150),
+(18, 'SBT1614', 'Siembra bolsa 16x14', 150),
+(19, 'SBT1818', 'Siembra bolsa 18x18', 200),
+(20, 'SBT2020', 'Siembra bolsa 20x20', 200);
 
 -- --------------------------------------------------------
 
@@ -82,18 +97,21 @@ CREATE TABLE IF NOT EXISTS `modules` (
   `access_to` varchar(128) COLLATE utf8_bin NOT NULL,
   `visible_to` varchar(128) COLLATE utf8_bin NOT NULL,
   PRIMARY KEY (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `modules`
 --
 
 INSERT INTO `modules` (`module_id`, `module`, `path`, `file`, `icon`, `shortname`, `name`, `description`, `access_to`, `visible_to`) VALUES
-(1, 'users', 'users', 'Controllers/Users.php', 'fa-users', 'Usuarios', 'Usuarios', '', 'devel', 'devel'),
-(2, 'workers', 'workers', 'Controllers/Workers.php', 'fa-hard-hat', 'Trabajadores', 'Trabajadores', '', 'devel', 'devel'),
-(3, 'shifts', 'shifts', 'Controllers/Shifts.php', 'fa-table', 'Planillas', 'Planillas', '', 'devel', 'devel'),
-(4, 'reports', 'reports', 'Controllers/Reports.php', 'fa-file-invoice', 'Reportes', 'Reportes', '', 'devel', 'devel'),
-(5, 'permissions', 'permissions', 'Controllers/Permissions.php', 'fa-lock', 'Permisos', 'Permisos', '', 'devel', 'devel');
+(1, 'permissions', 'permissions', 'Controllers/Permissions.php', 'fa-lock', 'Permisos', 'Permisos', '', 'devel,sysadmin', 'devel,sysadmin'),
+(2, 'users', 'users', 'Controllers/Users.php', 'fa-users', 'Usuarios', 'Usuarios', '', 'devel,sysadmin', 'devel,sysadmin'),
+(3, 'workers', 'workers', 'Controllers/Workers.php', 'fa-hard-hat', 'Trabajadores', 'Trabajadores', '', 'devel,sysadmin', 'devel,sysadmin'),
+(4, 'supplies', 'supplies', 'Controllers/Supplies.php', 'fa-toolbox', 'Insumos', 'Insumos', '', 'devel,supervisor,sysadmin', 'devel,supervisor,sysadmin'),
+(5, 'plants', 'plants', 'Controllers/Plants.php', 'fa-seedling', 'Plantas', 'Plantas', '', 'devel,sysadmin', 'devel,sysadmin'),
+(6, 'tasks', 'tasks', 'Controllers/Tasks.php', 'fa-tasks', 'Planillas', 'Planillas', '', 'devel,supervisor', 'devel,supervisor'),
+(7, 'reports', 'reports', 'Controllers/Reports.php', 'fa-chart-bar', 'Reportes', 'Reportes', '', 'devel,supervisor', 'devel,supervisor'),
+(8, 'payroll', 'payroll', 'Controllers/Payroll.php', 'fa-file-invoice-dollar', 'Nómina', 'Nómina', '', 'devel,accountant', 'devel,accountant');
 
 -- --------------------------------------------------------
 
@@ -115,31 +133,40 @@ CREATE TABLE IF NOT EXISTS `module_actions` (
   `action_access_to` varchar(128) COLLATE utf8_bin NOT NULL,
   PRIMARY KEY (`action_id`),
   UNIQUE KEY `module_id` (`module_id`,`action`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `module_actions`
 --
 
 INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`, `action_icon`, `action_class`, `action_title`, `type`, `if_status`, `action_access_to`) VALUES
-(1, 1, 'add', 'return $path.\'/add/user\';', 'fa-user-plus', 'action add', 'Nuevo usuario', 'global', '', 'devel'),
-(2, 1, 'edit', 'return $path.\'/edit/\'.$user[\'user_data_id\'];', 'fa-edit', 'action big edit', 'Editar usuario', 'card', '1,2,3', 'devel'),
-(3, 1, 'account', 'return $path.\'/account/\'.$user[\'user_data_id\'];', 'fa-key', 'action big key', 'Editar cuenta de usuario', 'card', '1,2,3', 'devel'),
-(4, 1, 'enable', 'return $path.\'/enable/\'.$user[\'user_id\'];', 'fa-unlock', 'action big unlock', 'Habilitar cuenta de usuario', 'card', '1', 'devel'),
-(5, 1, 'disable', 'return $path.\'/disable/\'.$user[\'user_id\'];', 'fa-lock', 'action big lock', 'Deshabilitar cuenta de usuario', 'card', '2', 'devel'),
-(6, 1, 'view', 'return $path.\'/view/\'.$user[\'user_id\'];', 'fa-eye', 'action big view', 'Ver datos de usuario', 'card', '1,2,3', 'devel'),
-(7, 2, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action add', 'Nuevo trabajador', 'global', '', 'devel'),
-(8, 2, 'edit', 'return $path.\'/edit/\'.$worker[\'user_id\'];', 'fa-edit', 'action big edit', 'Editar datos de trabajador', 'card', '1,2,3', 'devel'),
-(9, 2, 'enable', 'return $path.\'/enable/\'.$worker[\'user_id\'];', 'fa-unlock', 'action big unlock', 'Deshabilitar datos de trabajador', 'card', '1', 'devel'),
-(10, 2, 'disable', 'return $path.\'/disable/\'.$worker[\'user_id\'];', 'fa-lock', 'action big lock', 'Deshabilitar datos de trabajador', 'card', '2', 'devel'),
-(11, 2, 'view', 'return $path.\'/view/\'.$worker[\'user_id\'];', 'fa-eye', 'action big view', 'Ver datos de trabajador', 'card', '1,2,3', 'devel'),
-(12, 3, 'add', 'return $path.\'/add\';', 'fa-stopwatch', 'action add', 'Nuevo registro de destajo', 'global', '', 'devel'),
-(13, 3, 'liquidate', 'return $path.\'/liquidate\';', 'fa-money-check', 'action liquidate', 'Liquidar destajos', 'global', '', 'devel'),
-(14, 3, 'settings', 'return $path.\'/settings\';', 'fa-cogs', 'action settings', 'Configurar labores', 'global', '', 'devel'),
-(15, 3, 'edit', 'return $path.\'/edit/\'.$shift[\'shift_id\'];', 'fa-edit', 'action table edit', 'Editar registro de destajo', 'card', '4', 'devel'),
-(16, 3, 'view', 'return $path.\'/view/\'.$shift[\'shift_id\'];', 'fa-eye', 'action table view', 'Ver registro', 'card', '4', 'devel'),
-(17, 4, 'pdf', 'return $path.\'/pdf\';', 'fa-file-pdf', 'action pdf', 'Exportar a PDF', 'global', '', 'devel'),
-(20, 4, 'xls', 'return $path.\'/xls\';', 'fa-file-excel', 'action xls', 'Exportar a hoja de cálculo', 'global', '', 'devel');
+(1, 1, 'enable', '', '', '', '', 'global', '', 'devel'),
+(2, 1, 'disable', '', '', '', '', 'global', '', 'devel'),
+(3, 2, 'add', 'return $path.\'/add/user\';', 'fa-user-plus', 'action global add', 'Nuevo usuario', 'global', '', 'devel,sysadmin'),
+(4, 2, 'edit', 'return $path.\'/edit/\'.$user[\'user_data_id\'];', 'fa-edit', 'action card edit', 'Editar usuario', 'card', '1,2,3', 'devel,sysadmin'),
+(5, 2, 'enable', 'return $path.\'/enable/\'.$user[\'user_data_id\'];', 'fa-unlock', 'action card unlock', 'Habilitar cuenta de usuario', 'card', '1', 'devel,sysadmin'),
+(6, 2, 'disable', 'return $path.\'/disable/\'.$user[\'user_data_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar cuenta de usuario', 'card', '2', 'devel,sysadmin'),
+(7, 2, 'view', 'return $path.\'/view/\'.$user[\'user_data_id\'];', 'fa-eye', 'action card view', 'Ver datos de usuario', 'card', '0,1,2,3', 'devel,sysadmin'),
+(8, 3, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action global add', 'Nuevo trabajador', 'global', '', 'devel,sysadmin'),
+(9, 3, 'edit', 'return $path.\'/edit/\'.$worker[\'user_data_id\'];', 'fa-edit', 'action card edit', 'Editar datos de trabajador', 'card', '1,2,3', 'devel,sysadmin'),
+(10, 3, 'enable', 'return $path.\'/enable/\'.$worker[\'user_data_id\'];', 'fa-unlock', 'action card unlock', 'Deshabilitar datos de trabajador', 'card', '1', 'devel,sysadmin'),
+(11, 3, 'disable', 'return $path.\'/disable/\'.$worker[\'user_data_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar datos de trabajador', 'card', '2', 'devel,sysadmin'),
+(12, 3, 'view', 'return $path.\'/view/\'.$worker[\'user_data_id\'];', 'fa-eye', 'action card view', 'Ver datos de trabajador', 'card', '1,2,3', 'devel,sysadmin'),
+(13, 5, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action global add', 'Nuevo trabajador', 'global', '', 'devel,sysadmin'),
+(14, 5, 'enable', 'return $path.\'/enable/\'.$plant[\'plant_id\'];', 'fa-unlock', 'action card unlock', 'Habilitar cuenta de usuario', 'card', '0', 'devel'),
+(15, 5, 'disable', 'return $path.\'/disable/\'.$plant[\'plant_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar cuenta de usuario', 'card', '0', 'devel'),
+(16, 5, 'view', 'return $path.\'/view/\'.$plant[\'plant_id\'];', 'fa-eye', 'action card view', 'Ver datos de trabajador', 'card', '1,2,3', 'devel,sysadmin'),
+(17, 6, 'add', 'return $path.\'/add\';', 'fa-stopwatch', 'action global add', 'Nuevo registro de destajo', 'global', '', 'devel,supervisor'),
+(18, 6, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Configurar labores', 'global', '', 'devel,supervisor'),
+(19, 6, 'edit', 'return $path.\'/edit/\'.$task[\'task_id\'];', 'fa-edit', 'action table edit', 'Editar registro de destajo', 'card', '4', 'devel,supervisor'),
+(20, 6, 'view', 'return $path.\'/view/\'.$task[\'task_id\'];', 'fa-eye', 'action table view', 'Ver registro', 'card', '4', 'devel,supervisor'),
+(21, 7, 'pdf', 'return $path.\'/pdf\';', 'fa-file-pdf', 'action global pdf', 'Exportar a PDF', 'global', '', 'devel,supervisor'),
+(22, 7, 'xls', 'return $path.\'/xls\';', 'fa-file-excel', 'action global xls', 'Exportar a hoja de cálculo', 'global', '', 'devel,supervisor'),
+(23, 7, 'view', 'return $path.\'/view/\'.$task[\'task_id\'];', 'fa-eye', 'action table view', 'Ver registro de destajo', 'card', '4,5,6', 'devel,supervisor'),
+(24, 8, 'liquidate', 'return $path.\'/liquidate\';', 'fa-money-check-alt', 'action global liquidate', 'Generar nómina', 'global', '', 'devel,accountant'),
+(25, 8, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de nómina', 'global', '', 'devel,accountant'),
+(26, 8, 'edit', 'return $path.\'/edit/\'.$liquidation[\'user_data_id\'];', 'fa-edit', 'action table edit', 'Editar nómina de empleado', 'card', '0', 'devel'),
+(27, 8, 'view', 'return $path.\'/view/\'.$liquidation[\'user_data_id\'];', 'fa-eye', 'action table view', 'Ver resumen de liquidación', 'card', '1', 'devel,accountant');
 
 -- --------------------------------------------------------
 
@@ -328,6 +355,93 @@ INSERT INTO `movement_types` (`movement_type_id`, `movement_type_description`, `
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `payroll_others`
+--
+
+DROP TABLE IF EXISTS `payroll_others`;
+CREATE TABLE IF NOT EXISTS `payroll_others` (
+  `parameter_id` int(11) NOT NULL AUTO_INCREMENT,
+  `worker_id` int(11) NOT NULL,
+  `day` date NOT NULL,
+  `parameter_description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `value` float NOT NULL,
+  `modifier` tinyint(4) NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `creation_date` datetime NOT NULL,
+  `status` smallint(6) NOT NULL,
+  PRIMARY KEY (`parameter_id`),
+  UNIQUE KEY `worker_id` (`worker_id`,`parameter_description`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+--
+-- Volcado de datos para la tabla `payroll_others`
+--
+
+INSERT INTO `payroll_others` (`parameter_id`, `worker_id`, `day`, `parameter_description`, `value`, `modifier`, `created_by`, `creation_date`, `status`) VALUES
+(1, 9, '2021-07-29', 'Reajuste', 148550, -1, 1, '2021-07-29 21:32:11', 7),
+(2, 11, '2021-07-29', 'Reajuste', 23300, 1, 1, '2021-07-29 21:32:11', 7);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `payroll_parameters`
+--
+
+DROP TABLE IF EXISTS `payroll_parameters`;
+CREATE TABLE IF NOT EXISTS `payroll_parameters` (
+  `parameter_id` int(11) NOT NULL AUTO_INCREMENT,
+  `parameter_description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `value` float NOT NULL,
+  `modifier` tinyint(4) NOT NULL,
+  `status` smallint(6) NOT NULL,
+  PRIMARY KEY (`parameter_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+--
+-- Volcado de datos para la tabla `payroll_parameters`
+--
+
+INSERT INTO `payroll_parameters` (`parameter_id`, `parameter_description`, `value`, `modifier`, `status`) VALUES
+(1, 'Consignación banco', 471000, -1, 7),
+(2, 'Seguridad social', 62000, -1, 7);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `plants`
+--
+
+DROP TABLE IF EXISTS `plants`;
+CREATE TABLE IF NOT EXISTS `plants` (
+  `plant_id` int(11) NOT NULL AUTO_INCREMENT,
+  `category` varchar(50) COLLATE utf8_bin NOT NULL,
+  `scientific_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `common_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `photo` varchar(50) COLLATE utf8_bin NOT NULL,
+  `comments` varchar(50) COLLATE utf8_bin NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `creation_date` datetime NOT NULL,
+  `status` smallint(11) NOT NULL,
+  PRIMARY KEY (`plant_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+--
+-- Volcado de datos para la tabla `plants`
+--
+
+INSERT INTO `plants` (`plant_id`, `category`, `scientific_name`, `common_name`, `photo`, `comments`, `created_by`, `creation_date`, `status`) VALUES
+(1, '', '', '- Sin definir -', '', '', 0, '0000-00-00 00:00:00', 2),
+(2, 'Planta de interior', 'Anthurium andreanum', 'Anturio rojo', 'uploads/flores-de-anthurium-andreanum.jpg', '', 0, '0000-00-00 00:00:00', 2),
+(3, 'Planta de interior', 'Cordyline Australis', 'Cinta', 'uploads/L76UYHYCLLOQWMJW3Q5ZSAFY5M.webp', '', 0, '0000-00-00 00:00:00', 2),
+(4, 'Planta de exterior', 'Cyclamen persicum', 'Violeta alpina', 'uploads/violeta_alpina.jpg', '', 0, '0000-00-00 00:00:00', 2),
+(5, 'Arbusto', 'Plumeria alba', 'Amancayo', 'uploads/Amancayo.jpg', '', 0, '0000-00-00 00:00:00', 2),
+(7, 'Planta de exterior', 'Mirabilis jalapa', 'Clavellina', 'uploads/941188231aefe401b4bf5a3241229b42.jpg', '', 0, '0000-00-00 00:00:00', 2),
+(8, 'Planta de exterior', 'Primula acaulis', 'Primavera', 'uploads/primula.jpg', '', 0, '0000-00-00 00:00:00', 2),
+(9, 'Arbusto', 'Schefflera arboricola', 'Cheflera enana', 'uploads/5959cheflera.jpg', '', 1, '2021-07-29 20:21:58', 2);
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `roles`
 --
 
@@ -349,43 +463,9 @@ CREATE TABLE IF NOT EXISTS `roles` (
 INSERT INTO `roles` (`role_id`, `role_name`, `role_description`, `default_path`, `role_icon`, `status`) VALUES
 (1, 'devel', 'Development', 'users', 'fa-unlock-alt', 2),
 (2, 'sysadmin', 'Sistemas', 'users', 'fa-wrench', 2),
-(3, 'accountant', 'Contabilidad', 'users', 'fa-th-list', 2),
-(4, 'supervisor', 'Supervisor', 'users', 'fa-briefcase', 2),
-(10, 'worker', 'Trabajador', 'users', 'fa-folder', 2);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `shifts`
---
-
-DROP TABLE IF EXISTS `shifts`;
-CREATE TABLE IF NOT EXISTS `shifts` (
-  `shift_id` int(11) NOT NULL AUTO_INCREMENT,
-  `day` date NOT NULL,
-  `worker_id` int(11) NOT NULL,
-  `job_id` int(11) NOT NULL,
-  `seccion` int(11) NOT NULL,
-  `lote` int(11) NOT NULL,
-  `mesa` int(11) NOT NULL,
-  `labor` char(1) COLLATE utf8_bin NOT NULL,
-  `llena` char(1) COLLATE utf8_bin NOT NULL,
-  `cantidad_ingresada` varchar(50) COLLATE utf8_bin NOT NULL,
-  `cantidad_unidades` int(11) DEFAULT NULL,
-  `precio_unidad` float NOT NULL,
-  `observations` varchar(128) COLLATE utf8_bin NOT NULL,
-  `status` int(1) NOT NULL,
-  PRIMARY KEY (`shift_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
-
---
--- Volcado de datos para la tabla `shifts`
---
-
-INSERT INTO `shifts` (`shift_id`, `day`, `worker_id`, `job_id`, `seccion`, `lote`, `mesa`, `labor`, `llena`, `cantidad_ingresada`, `cantidad_unidades`, `precio_unidad`, `observations`, `status`) VALUES
-(1, '2021-07-10', 3, 1, 1, 1, 1, 'S', 'B', '5*10', 50, 25, 'Mesa completa', 4),
-(2, '2021-07-22', 3, 2, 1, 1, 4, 'T', 'M', '4*10+8', 48, 30, 'Sin materas', 4),
-(3, '2021-07-22', 4, 2, 1, 1, 2, 'T', 'M', '3*10+9', 39, 30, '', 4);
+(3, 'accountant', 'Contabilidad', 'payroll', 'fa-th-list', 2),
+(4, 'supervisor', 'Supervisor', 'tasks', 'fa-search', 2),
+(10, 'worker', 'Trabajador', 'reports', 'fa-hard-hat', 2);
 
 -- --------------------------------------------------------
 
@@ -409,24 +489,151 @@ CREATE TABLE IF NOT EXISTS `status_descriptions` (
 --
 
 INSERT INTO `status_descriptions` (`status`, `description`, `module`, `icon`, `class`, `title`) VALUES
-(0, 'Bloqueado', 'all', 'fa-lock', 'inactive', 'Registro inalterable'),
-(1, 'Deshablitado', 'all', 'fa-ban', 'disabled', 'Registro deshabilitado'),
-(2, 'Activo', 'all', 'fa-check-circle', 'enabled', 'Registro activo'),
-(3, 'Alerta', 'all', 'fa-exclamation-triangle', 'warning', 'Registro en alerta'),
-(4, 'Ruta abierta', '', 'fa-play-circle', 'opened', 'Ruta abierta'),
-(5, 'Ruta cerrada', '', 'fa-stop-circle', 'closed', 'Ruta cerrada'),
-(6, 'Solicitud pendiente', '', 'fa-exclamation-triangle', 'warning', 'Solicitud pendiente'),
-(7, 'Solicitud cancelada', '', 'fa-times-circle', 'inactive', 'Solicitud cancelada'),
-(8, 'Solicitud rechazada', '', 'fa-ban', 'disabled', 'Solicitud rechazada'),
-(9, 'Solicitud aprobada', '', 'fa-check-circle', 'enabled', 'Solicitud aprobada'),
+(0, 'Bloqueado', 'users,workers', 'fa-lock', '', 'Registro inalterable'),
+(1, 'Inactivo', 'users,workers', 'fa-ban', 'disabled', 'Registro inactivo'),
+(2, 'Activo', 'users,workers', 'fa-check-circle', 'enabled', 'Registro activo'),
+(3, 'Alerta', 'users,workers', 'fa-exclamation-triangle', 'warning', 'Registro en alerta'),
+(4, 'Labor ingresada', 'tasks', 'fa-exclamation-triangle', 'warning', 'Ruta abierta'),
+(5, 'Labor liquidada', 'tasks', 'fa-play-circle', 'enabled', 'Solicitud pendiente'),
+(7, 'Parámetro fijo', 'parameters', 'fa-check-circle', 'enabled', 'Parámetro nómina fijo'),
+(8, 'Parámetro temporal', 'parameters', 'fa-clock', 'warning', 'Parámetro nómina temporal'),
+(9, 'Parámetro inactivo', 'parameters', 'fa-ban', 'inactive', 'Parámetro nómina inactivo'),
 (10, 'Pago pendiente', '', 'fa-exclamation-triangle', 'warning', 'Pago pendiente'),
 (11, 'Pago atrasado', '', 'fa-check-circle', 'disabled', 'Pago atrasado'),
 (12, 'Pago recibido', '', 'fa-check-circle', 'enabled', 'Pago recibido'),
-(13, 'Pago a revisar', '', 'fa-exclamation-triangle', 'disabled', 'Pago a revisar'),
-(14, 'PrÃƒÂ©stamo por aprobar', '', 'fa-exclamation-triangle', 'warning', 'PrÃƒÂ©stamo por aprobar'),
-(15, 'PrÃƒÂ©stamo en curso', '', 'fa-exclamation-triangle', 'approved', 'PrÃƒÂ©stamo en curso'),
-(16, 'PrÃƒÂ©stamo denegado', '', 'fa-times-circle', 'rejected', 'PrÃƒÂ©stamo denegado'),
-(17, 'PrÃƒÂ©stamo pagado', '', 'fa-check-circle', 'completed', 'PrÃƒÂ©stamo pagado');
+(13, 'Pago a revisar', '', 'fa-exclamation-triangle', 'disabled', 'Pago a revisar');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `tasks`
+--
+
+DROP TABLE IF EXISTS `tasks`;
+CREATE TABLE IF NOT EXISTS `tasks` (
+  `task_id` int(11) NOT NULL AUTO_INCREMENT,
+  `day` date NOT NULL,
+  `worker_id` int(11) NOT NULL,
+  `job_id` int(11) NOT NULL,
+  `plant_id` int(11) NOT NULL,
+  `seccion` int(11) NOT NULL,
+  `lote` int(11) NOT NULL,
+  `mesa` int(11) NOT NULL,
+  `cantidad_ingresada` varchar(50) COLLATE utf8_bin NOT NULL,
+  `cantidad_unidades` float NOT NULL,
+  `precio_unidad` float NOT NULL,
+  `observations` varchar(128) COLLATE utf8_bin NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `creation_date` datetime NOT NULL,
+  `update_date` datetime DEFAULT NULL,
+  `status` int(1) NOT NULL,
+  PRIMARY KEY (`task_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+--
+-- Volcado de datos para la tabla `tasks`
+--
+
+INSERT INTO `tasks` (`task_id`, `day`, `worker_id`, `job_id`, `plant_id`, `seccion`, `lote`, `mesa`, `cantidad_ingresada`, `cantidad_unidades`, `precio_unidad`, `observations`, `created_by`, `creation_date`, `update_date`, `status`) VALUES
+(1, '2021-07-19', 5, 12, 2, 1, 1, 1, '8*50+32', 432, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 20:55:22', 4),
+(2, '2021-07-19', 6, 12, 2, 1, 1, 2, '8*50+48', 448, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:08:48', 4),
+(3, '2021-07-19', 7, 12, 2, 1, 1, 3, '9*50+37', 487, 150, '', 1, '2021-07-22 09:12:34', '2021-07-29 21:07:22', 4),
+(4, '2021-07-19', 8, 12, 2, 1, 1, 4, '9*50+27', 477, 100, '', 1, '2021-07-22 09:13:24', NULL, 4),
+(5, '2021-07-19', 9, 8, 2, 1, 1, 5, '8*50+39', 439, 150, '', 1, '2021-07-22 09:14:16', '2021-07-29 21:32:11', 5),
+(6, '2021-07-19', 10, 8, 2, 1, 1, 6, '9*50+46', 496, 150, '', 1, '2021-07-22 09:15:12', NULL, 4),
+(7, '2021-07-19', 11, 2, 2, 1, 1, 7, '9*50+20', 470, 150, '', 1, '2021-07-22 09:16:12', '2021-07-29 21:32:11', 5),
+(8, '2021-07-19', 12, 2, 2, 1, 1, 8, '8*50+30', 430, 150, '', 1, '2021-07-22 09:17:24', NULL, 4),
+(9, '2021-07-19', 13, 12, 3, 1, 2, 1, '9*50+48', 498, 100, '', 1, '2021-07-23 09:17:05', NULL, 4),
+(10, '2021-07-19', 14, 12, 3, 1, 2, 2, '8*50+40', 440, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(11, '2021-07-19', 15, 12, 3, 1, 2, 3, '9*50+43', 493, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(12, '2021-07-19', 16, 12, 3, 1, 2, 4, '8*50+12', 412, 100, '', 1, '2021-07-23 09:20:25', NULL, 4),
+(13, '2021-07-20', 5, 8, 3, 1, 2, 5, '8*50+49', 449, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(14, '2021-07-20', 6, 8, 3, 1, 2, 6, '9*50+34', 484, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(15, '2021-07-20', 7, 2, 3, 1, 2, 7, '9*50+3', 453, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(16, '2021-07-20', 8, 2, 3, 1, 2, 8, '9*50+1', 451, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(17, '2021-07-20', 9, 12, 4, 1, 3, 1, '9*50+44', 494, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(18, '2021-07-20', 10, 12, 4, 1, 3, 2, '9*50+31', 481, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(19, '2021-07-20', 11, 12, 4, 1, 3, 3, '8*50+43', 443, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(20, '2021-07-20', 12, 12, 4, 1, 3, 4, '9*50+44', 494, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(21, '2021-07-20', 13, 8, 4, 1, 3, 5, '9*50+2', 452, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(22, '2021-07-20', 14, 8, 4, 1, 3, 6, '8*50+45', 445, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(23, '2021-07-20', 15, 2, 4, 1, 3, 7, '9*50+46', 496, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(24, '2021-07-20', 16, 2, 4, 1, 3, 8, '8*50+28', 428, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(25, '2021-07-20', 6, 8, 3, 1, 2, 6, '-4', -4, 150, 'Reposicion de plantas muertas por mal trasplante', 1, '2021-07-22 09:18:24', '2021-07-29 21:08:48', 4),
+(26, '2021-07-20', 10, 8, 5, 1, 1, 6, '-2', -2, 150, 'Reposicion de plantas muertas por mal trasplante', 1, '2021-07-22 09:18:24', NULL, 4),
+(27, '2021-07-21', 5, 8, 3, 1, 2, 5, '9*50+21', 471, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(28, '2021-07-21', 6, 8, 3, 1, 2, 6, '8*50+48', 448, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(29, '2021-07-21', 7, 2, 3, 1, 2, 7, '8*50+23', 423, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(30, '2021-07-21', 8, 2, 3, 1, 2, 8, '9*50+4', 454, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(31, '2021-07-21', 9, 12, 4, 1, 3, 1, '9*50+33', 483, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(32, '2021-07-21', 10, 12, 4, 1, 3, 2, '9*50+46', 496, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(33, '2021-07-21', 11, 12, 4, 1, 3, 3, '9*50+26', 476, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(34, '2021-07-21', 12, 12, 4, 1, 3, 4, '9*50+33', 483, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(35, '2021-07-21', 13, 8, 4, 1, 3, 5, '8*50+2', 402, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(36, '2021-07-21', 14, 8, 4, 1, 3, 6, '8*50+45', 445, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(37, '2021-07-21', 15, 2, 4, 1, 3, 7, '8*50+38', 438, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(38, '2021-07-21', 16, 2, 4, 1, 3, 8, '8*50+20', 420, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(39, '2021-07-22', 5, 8, 3, 1, 2, 5, '8*50+45', 445, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(40, '2021-07-22', 6, 8, 3, 1, 2, 6, '8*50+21', 421, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(41, '2021-07-22', 7, 2, 3, 1, 2, 7, '9*50+46', 496, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(42, '2021-07-22', 8, 2, 3, 1, 2, 8, '8*50+37', 437, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(43, '2021-07-22', 9, 12, 4, 1, 3, 1, '8*50+44', 444, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(44, '2021-07-22', 10, 12, 4, 1, 3, 2, '8*50+3', 403, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(45, '2021-07-22', 11, 12, 4, 1, 3, 3, '9*50+19', 469, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(46, '2021-07-22', 12, 12, 4, 1, 3, 4, '8*50+38', 438, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(47, '2021-07-22', 13, 8, 4, 1, 3, 5, '8*50+14', 414, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(48, '2021-07-22', 14, 8, 4, 1, 3, 6, '8*50+28', 428, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(49, '2021-07-22', 15, 2, 4, 1, 3, 7, '8*50+4', 404, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(50, '2021-07-22', 16, 2, 4, 1, 3, 8, '8*50+37', 437, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(51, '2021-07-23', 5, 8, 3, 1, 2, 5, '8*50+11', 411, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(52, '2021-07-23', 6, 8, 3, 1, 2, 6, '9*50+31', 481, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(53, '2021-07-23', 7, 2, 3, 1, 2, 7, '8*50+42', 442, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(54, '2021-07-23', 8, 2, 3, 1, 2, 8, '9*50+17', 467, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(55, '2021-07-23', 9, 12, 4, 1, 3, 1, '8*50+47', 447, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(56, '2021-07-23', 10, 12, 4, 1, 3, 2, '9*50+7', 457, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(57, '2021-07-23', 11, 12, 4, 1, 3, 3, '9*50+4', 454, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(58, '2021-07-23', 12, 12, 4, 1, 3, 4, '9*50+16', 466, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(59, '2021-07-23', 13, 8, 4, 1, 3, 5, '8*50+19', 419, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(60, '2021-07-23', 14, 8, 4, 1, 3, 6, '9*50+29', 479, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(61, '2021-07-23', 15, 2, 4, 1, 3, 7, '8*50+39', 439, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(62, '2021-07-23', 16, 2, 4, 1, 3, 8, '9*50+25', 475, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(63, '2021-07-26', 6, 14, 5, 1, 4, 1, '9*50+17', 467, 100, '', 1, '2021-07-28 09:50:24', '2021-07-29 21:08:48', 4),
+(64, '2021-07-26', 8, 13, 5, 1, 4, 2, '9*50+42', 492, 100, '', 1, '2021-07-28 09:51:08', NULL, 4),
+(65, '2021-07-26', 13, 13, 5, 1, 4, 3, '8*50+44', 444, 100, '', 1, '2021-07-28 09:51:26', NULL, 4),
+(66, '2021-07-26', 7, 13, 5, 1, 4, 4, '9*50+10', 460, 100, '', 1, '2021-07-28 09:52:01', '2021-07-29 21:07:22', 4),
+(67, '2021-07-26', 15, 13, 5, 1, 4, 5, '8*50+48', 448, 100, '', 1, '2021-07-28 09:52:12', NULL, 4),
+(68, '2021-07-26', 12, 13, 5, 1, 4, 6, '9*50+22', 472, 100, '', 1, '2021-07-28 09:52:24', NULL, 4),
+(69, '2021-07-26', 9, 13, 5, 1, 4, 7, '9*50+38', 488, 100, '', 1, '2021-07-28 09:52:33', '2021-07-29 21:32:11', 5),
+(70, '2021-07-26', 10, 13, 5, 1, 4, 8, '8*50+39', 439, 100, '', 1, '2021-07-28 09:52:39', NULL, 4),
+(71, '2021-07-26', 14, 8, 5, 2, 1, 1, '9*50+7', 457, 100, '', 1, '2021-07-28 09:52:46', NULL, 4),
+(72, '2021-07-26', 16, 8, 5, 2, 1, 2, '8*50+31', 431, 150, '', 1, '2021-07-28 09:53:56', NULL, 4),
+(73, '2021-07-26', 5, 8, 5, 2, 1, 3, '8*50+32', 432, 150, '', 1, '2021-07-28 09:55:11', '2021-07-29 20:55:22', 4),
+(74, '2021-07-26', 11, 8, 5, 2, 1, 4, '9*50+27', 477, 150, '', 1, '2021-07-28 09:55:21', '2021-07-29 21:32:11', 5),
+(75, '2021-07-27', 6, 13, 5, 2, 1, 5, '8*50+26', 426, 100, '', 1, '2021-07-28 09:59:35', '2021-07-29 21:08:48', 4),
+(76, '2021-07-27', 8, 13, 5, 2, 1, 6, '8*50+30', 430, 100, '', 1, '2021-07-28 09:59:45', NULL, 4),
+(77, '2021-07-27', 13, 13, 5, 2, 1, 7, '8*50+44', 444, 100, '', 1, '2021-07-28 09:59:51', NULL, 4),
+(78, '2021-07-27', 7, 13, 5, 2, 1, 8, '8*50+17', 417, 100, '', 1, '2021-07-28 09:59:59', '2021-07-29 21:07:22', 4),
+(79, '2021-07-27', 15, 13, 5, 2, 2, 1, '9*50+33', 483, 100, '', 1, '2021-07-28 10:00:13', NULL, 4),
+(80, '2021-07-27', 12, 13, 5, 2, 2, 2, '9*50+21', 471, 100, '', 1, '2021-07-28 10:00:22', NULL, 4),
+(81, '2021-07-27', 9, 13, 5, 2, 2, 3, '8*50+5', 405, 100, '', 1, '2021-07-28 10:00:30', '2021-07-29 21:32:11', 5),
+(82, '2021-07-27', 10, 13, 5, 2, 2, 4, '8*50+17', 417, 100, '', 1, '2021-07-28 10:00:37', NULL, 4),
+(83, '2021-07-27', 14, 13, 5, 2, 2, 5, '9*50+25', 475, 100, '', 1, '2021-07-28 10:00:43', NULL, 4),
+(84, '2021-07-27', 16, 13, 5, 2, 2, 6, '8*50+24', 424, 100, '', 1, '2021-07-28 10:00:49', NULL, 4),
+(85, '2021-07-27', 5, 8, 5, 2, 2, 7, '8*50+42', 442, 150, '', 1, '2021-07-28 10:01:02', '2021-07-29 20:55:22', 4),
+(86, '2021-07-27', 11, 8, 5, 2, 2, 8, '8*50+38', 438, 150, '', 1, '2021-07-28 10:01:14', '2021-07-29 21:32:11', 5),
+(87, '2021-07-28', 5, 14, 7, 2, 3, 1, '8*50+25', 425, 100, '', 1, '2021-07-29 11:16:54', '2021-07-29 20:55:22', 4),
+(88, '2021-07-28', 6, 14, 7, 2, 3, 2, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:00', '2021-07-29 21:08:48', 4),
+(89, '2021-07-28', 8, 14, 7, 2, 3, 3, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:05', NULL, 4),
+(90, '2021-07-28', 13, 14, 7, 2, 3, 4, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:11', NULL, 4),
+(91, '2021-07-28', 7, 14, 7, 2, 3, 5, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:16', '2021-07-29 21:07:22', 4),
+(92, '2021-07-28', 9, 14, 7, 2, 3, 6, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:22', '2021-07-29 21:32:11', 5),
+(93, '2021-07-28', 15, 14, 7, 2, 3, 7, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:28', NULL, 4),
+(94, '2021-07-28', 12, 14, 7, 2, 3, 8, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:35', NULL, 4),
+(95, '2021-07-28', 10, 9, 7, 2, 4, 1, '8*50+25', 425, 170, '', 1, '2021-07-29 11:17:50', NULL, 4),
+(96, '2021-07-28', 14, 9, 7, 2, 4, 2, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:00', NULL, 4),
+(97, '2021-07-28', 16, 9, 7, 2, 4, 3, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:05', NULL, 4),
+(98, '2021-07-28', 11, 9, 7, 2, 4, 4, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:15', '2021-07-29 21:32:11', 5),
+(99, '2021-07-28', 6, 1, 1, 1, 1, 1, '150', 150, 250, 'Prueba', 1, '2021-07-29 19:27:10', '2021-07-29 21:08:48', 4);
 
 -- --------------------------------------------------------
 
@@ -444,15 +651,17 @@ CREATE TABLE IF NOT EXISTS `user_accounts` (
   `status` tinyint(4) NOT NULL,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `user_accounts`
 --
 
 INSERT INTO `user_accounts` (`user_id`, `username`, `password`, `user_data_id`, `role_id`, `status`) VALUES
-(1, 'ludiaros', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 1, 1, 2),
-(2, 'david', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 2, 2, 2);
+(1, 'ludiaros', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 1, 1, 0),
+(2, 'david', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 2, 2, 2),
+(3, 'vivi', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 3, 3, 2),
+(4, 'guillermo', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 4, 4, 2);
 
 -- --------------------------------------------------------
 
@@ -466,7 +675,6 @@ CREATE TABLE IF NOT EXISTS `user_data` (
   `document_type` char(4) COLLATE utf8_bin NOT NULL,
   `document_number` varchar(15) COLLATE utf8_bin NOT NULL,
   `name` varchar(50) COLLATE utf8_bin NOT NULL,
-  `alias` varchar(25) COLLATE utf8_bin NOT NULL DEFAULT '',
   `photo` varchar(100) COLLATE utf8_bin NOT NULL DEFAULT '',
   `phones` varchar(50) COLLATE utf8_bin NOT NULL,
   `email` varchar(50) COLLATE utf8_bin NOT NULL,
@@ -475,17 +683,29 @@ CREATE TABLE IF NOT EXISTS `user_data` (
   `status` tinyint(4) NOT NULL,
   PRIMARY KEY (`user_data_id`),
   UNIQUE KEY `document_type` (`document_type`,`document_number`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `user_data`
 --
 
-INSERT INTO `user_data` (`user_data_id`, `document_type`, `document_number`, `name`, `alias`, `photo`, `phones`, `email`, `created_by`, `creation_date`, `status`) VALUES
-(1, 'C.C.', '123456', 'Luis D. Arias', 'LuDi', '', '1112223344', 'prestamas@psi.co', 1, '0000-00-00 00:00:00', 2),
-(2, 'C.C.', '10011001', 'David', 'David', '', '', '', 1, '2021-07-22 00:00:00', 2),
-(3, 'C.C.', '1000100100', 'Maria Osorio', 'maria', '', '1000', '', 1, '2021-07-22 19:08:19', 2),
-(4, 'C.C.', '1000100102', 'Vivi Álvarez', 'Vivi', '', '1001', '', 1, '2021-07-20 15:23:13', 2);
+INSERT INTO `user_data` (`user_data_id`, `document_type`, `document_number`, `name`, `photo`, `phones`, `email`, `created_by`, `creation_date`, `status`) VALUES
+(1, 'C.C.', '1115068427', 'Luis Arias', 'uploads/photo_2021-07-29_20-36-25.jpg', '3174244265', 'ludiaros@outlook.com', 1, '2021-07-19 09:28:10', 2),
+(2, 'C.C.', '1001100102', 'David', '', '', '', 1, '2021-07-19 09:29:10', 2),
+(3, 'C.C.', '1001100103', 'Vivi', '', '2380099', 'vivi.alvarez@mail.co', 1, '2021-07-19 09:31:15', 2),
+(4, 'C.C.', '1001100104', 'Guillermo', '', '3159008070', '', 1, '2021-07-19 09:30:21', 2),
+(5, 'C.C.', '1000200202', 'Carmen Lopez', '', '300102', '', 1, '2021-07-19 09:32:14', 2),
+(6, 'C.C.', '1000200203', 'Chris Smith', '', '300103', '', 1, '2021-07-19 09:33:25', 2),
+(7, 'C.C.', '1000200204', 'Jhon Doe', '', '300104', '', 1, '2021-07-19 09:34:23', 2),
+(8, 'C.C.', '1000200205', 'Gary Stu', '', '300105', '', 1, '2021-07-19 09:35:41', 2),
+(9, 'C.C.', '1000200206', 'Jose Ruiz', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '2389999', '', 1, '2021-07-19 09:36:19', 2),
+(10, 'C.C.', '1000200207', 'Noah Ark', '', '300106', '', 1, '2021-07-19 09:37:33', 2),
+(11, 'C.C.', '1000200208', 'Tom Nook', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '300108', '', 1, '2021-07-19 09:38:50', 2),
+(12, 'C.C.', '1000200209', 'Maria Osorio', '', '300100', '', 1, '2021-07-19 09:39:33', 2),
+(13, 'C.C.', '1000200210', 'Jane Roe', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '310', '', 1, '2021-07-27 12:43:55', 2),
+(14, 'C.C.', '1000200211', 'Pepito Perez', '', '11111', '', 1, '2021-07-27 12:44:31', 2),
+(15, 'C.C.', '1000200212', 'Juanita Cruz', '', '22222', '', 1, '2021-07-27 12:45:34', 2),
+(16, 'C.C.', '1000100201', 'Rubi Ruiz', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '224466', '', 1, '2021-07-27 12:48:15', 2);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
