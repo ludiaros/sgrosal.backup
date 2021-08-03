@@ -1,4 +1,5 @@
 db.log
+api.log
 output.log
 todo.log
 Config/db.log

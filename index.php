@@ -35,7 +35,8 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
     </head>
 
     <body id='myPage'>
-        <?php include_once("Controllers/ControllerPage.php"); ?>
+        <?php //echo "<script>alert(screen.availWidth + ', ' + screen.availHeight);</script>"; ?>
+        <?php include_once("Controllers/AppController.php"); ?>
         <br/>
     </body>
 </html>

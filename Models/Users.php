@@ -34,7 +34,7 @@ class UsersModel {
         }
     }
 
-    public static function add_account($username, $password, $user_data_id, $role_id, $referrer_id='', $cashbox_id='', $cashbox_type_id, $created_by, $organization_id) {
+    public static function add_account($username, $password, $user_data_id, $role_id) {
 
         if ($cashbox_id==0) {
             DB::insert(

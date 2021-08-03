@@ -1,5 +1,5 @@
 ﻿<?php
-class ViewPage {
+class AppViews {
 
     static $html = "";
 

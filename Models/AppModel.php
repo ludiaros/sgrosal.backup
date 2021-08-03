@@ -3,7 +3,7 @@ if(!@include_once("Config/DB.php")) {
     include_once("../Config/DB.php");
 }
 
-class ModelPage {
+class AppModel {
 
     public static function _construct() {
     }
@@ -53,6 +53,49 @@ class ModelPage {
 
                 $session['icon'] = $data[0]['role_icon'];
                 $session['path'] = $data[0]['default_path'];
+
+                $session['error'] = 'ok';
+            }
+            else {
+                $session['error'] = 'Contrase&ntilde;a incorrecta';
+            }
+        }
+        else {
+            $session['error'] = 'El nombre de usuario no est&aacute; registrado';
+        }
+
+        return $session;
+    }
+
+    public static function api_login($uid, $pwd) {
+
+        $session = array();
+
+        $data = DB::select(
+            "
+                SELECT
+                    devices.uid, devices.pwd,
+                    user_accounts.user_id, user_accounts.username,
+                    user_data.name,
+                    roles.role_name, roles.role_description
+                FROM devices
+                INNER JOIN user_accounts ON user_accounts.user_id = devices.user_id
+                INNER JOIN user_data ON user_data.user_data_id = user_accounts.user_data_id
+                INNER JOIN roles ON user_accounts.role_id = roles.role_id
+                WHERE devices.uid='$uid' AND (devices.status=0 OR devices.status=2);
+            "
+        );
+
+        if (count($data)>0) {
+            if (sha1($pwd) == $data[0]['pwd']) {
+                $session['profile']['uid'] = $data[0]['uid'];
+
+                $session['profile']['id'] = $data[0]['user_id'];
+
+                $session['profile']['user'] = $data[0]['username'];
+                $session['profile']['name'] = $data[0]['name'];
+                $session['profile']['role'] = $data[0]['role_name'];
+                $session['profile']['desc'] = $data[0]['role_description'];
 
                 $session['error'] = 'ok';
             }

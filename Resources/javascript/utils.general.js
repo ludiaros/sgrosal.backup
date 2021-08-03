@@ -1,7 +1,7 @@
 window.addEvent(
     'domready',
     function() {
-
+        
         $$('a.back').each(
             function(e) {
                 e.addEvent(

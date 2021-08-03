@@ -1,8 +1,8 @@
 ﻿<?php
-include"./Models/ModelPage.php";
-include"./Views/ViewPage.php";
+include"./Models/AppModel.php";
+include"./Views/AppViews.php";
 
-$paths = ModelPage::getURL();
+$paths = AppModel::getURL();
 $appname = $_INFO['name'];
 
 switch ($paths[0]) {
@@ -28,7 +28,7 @@ switch ($paths[0]) {
     case 'login':
         if (isset($_POST['action'])) {
 
-            $session = ModelPage::login($_POST['user'], $_POST['pass']);
+            $session = AppModel::login($_POST['user'], $_POST['pass']);
 
             if ($session['error']=='ok') {
                 $_SESSION[$_INFO['name']]['profile'] = $session['profile'];
@@ -42,7 +42,7 @@ switch ($paths[0]) {
                 $_SESSION[$_INFO['name']]['icon'] = $session['icon'];*/
 
                 $_SESSION[$_INFO['name']]['default-path'] = $_INFO['home']."/".$session['path'];
-                $_SESSION[$_INFO['name']]['modules'] = ModelPage::get_modules($_INFO['home'], $session['profile']['role']);
+                $_SESSION[$_INFO['name']]['modules'] = AppModel::get_modules($_INFO['home'], $session['profile']['role']);
 
                 header("Location: ".$_SESSION[$_INFO['name']]['default-path']);
             }
@@ -53,7 +53,7 @@ switch ($paths[0]) {
 
             }
             else {
-                $modules = ModelPage::get_unlogged_menu($_INFO['home']);
+                $modules = AppModel::get_unlogged_menu($_INFO['home']);
             }
 
             $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
@@ -61,9 +61,9 @@ switch ($paths[0]) {
             $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
             $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
-            ViewPage::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
-            ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
-            ViewPage::form_login($_INFO['home']);
+            AppViews::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
+            AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
+            AppViews::form_login($_INFO['home']);
         }
     break;
 
@@ -118,7 +118,7 @@ switch ($paths[0]) {
                 $modules = $_SESSION[$_INFO['name']]['modules'];
             }
             else {
-                $modules = ModelPage::get_unlogged_menu($_INFO['home']);
+                $modules = AppModel::get_unlogged_menu($_INFO['home']);
             }
 
             $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
@@ -126,9 +126,9 @@ switch ($paths[0]) {
             $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
             $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
-            ViewPage::make_header($_INFO['home'], "", $name, $user, $desc);
-            ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
-            ViewPage::form_register($_INFO['home'], $countries, $states, 0);
+            AppViews::make_header($_INFO['home'], "", $name, $user, $desc);
+            AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
+            AppViews::form_register($_INFO['home'], $countries, $states, 0);
         }
     break;
 
@@ -137,7 +137,7 @@ switch ($paths[0]) {
 
             if ($_POST['name']!='' && $_POST['subject']!='' && $_POST['message']!='') {
 
-                ModelPage::send_mail(
+                AppModel::send_mail(
                     $_POST['name'],
                     $_POST['subject'],
                     $_POST['email'],
@@ -154,15 +154,15 @@ switch ($paths[0]) {
                 $modules = $_SESSION[$_INFO['name']]['modules'];
             }
             else {
-                $modules = ModelPage::get_unlogged_menu($_INFO['home']);
+                $modules = AppModel::get_unlogged_menu($_INFO['home']);
             }
             $user = (isset($_SESSION[$_INFO['name']]['profile']['user']) ? $_SESSION[$_INFO['name']]['profile']['user'] : null);
             $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
             $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
-            ViewPage::make_header($_INFO['home'], "viveroelrosal.com", $user, $desc);
-            ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
-            ViewPage::form_contact($_INFO['home']);
+            AppViews::make_header($_INFO['home'], "viveroelrosal.com", $user, $desc);
+            AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
+            AppViews::form_contact($_INFO['home']);
         }
     break;
 
@@ -177,7 +177,7 @@ switch ($paths[0]) {
 
         }
         else {
-            $modules = ModelPage::get_unlogged_menu($_INFO['home']);
+            $modules = AppModel::get_unlogged_menu($_INFO['home']);
         }
 
         $user = (isset($_SESSION[$_INFO['name']]['user']) ? $_SESSION[$_INFO['name']]['user'] : null);
@@ -185,17 +185,17 @@ switch ($paths[0]) {
         $role = (isset($_SESSION[$_INFO['name']]['role']) ? $_SESSION[$_INFO['name']]['role'] : 'unlogged');
         $desc = (isset($_SESSION[$_INFO['name']]['desc']) ? $_SESSION[$_INFO['name']]['desc'] : 'unlogged');
 
-        ViewPage::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
-        ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
-        ViewPage::recover_password($_INFO['home']);
+        AppViews::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
+        AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
+        AppViews::recover_password($_INFO['home']);
     break;*/
 
     case '401':
-        ViewPage::error401($_INFO['home']);
+        AppViews::error401($_INFO['home']);
     break;
 
     case '404':
-        ViewPage::error404($_INFO['home']);
+        AppViews::error404($_INFO['home']);
     break;
 
     default:
@@ -207,19 +207,19 @@ switch ($paths[0]) {
         $server = $_INFO['home'];
         $modules = (isset($_SESSION[$_INFO['name']]['modules']) ? $_SESSION[$_INFO['name']]['modules'] : $modules);
 
-        $controller = ModelPage::get_controller($paths, $modules, $role);
+        $controller = AppModel::get_controller($paths, $modules, $role);
         if ($controller != null) {
-            ViewPage::make_header($_INFO['home'], "", $name, $user, $desc);
-            ViewPage::make_menu($_INFO['home'], $paths, $modules, $role);
-            ViewPage::open_content_area();
+            AppViews::make_header($_INFO['home'], "", $name, $user, $desc);
+            AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
+            AppViews::open_content_area();
             if (!@include_once($controller)) {
-                ViewPage::error404($_INFO['home']);//header("Location: ".$_INFO['error-404']);
+                AppViews::error404($_INFO['home']);//header("Location: ".$_INFO['error-404']);
             }
             else {
                 $c = new Controller();
-                ViewPage::add( $c->start($server, $modules, $paths, $modules[$paths[0]]['name'], $_INFO['name']) );
+                AppViews::add( $c->start($server, $modules, $paths, $modules[$paths[0]]['name'], $_INFO['name']) );
             }
-            ViewPage::close_content_area();
+            AppViews::close_content_area();
         }
         else {
             if (isset($_SESSION[$_INFO['name']]['default-path'])) {
@@ -232,5 +232,5 @@ switch ($paths[0]) {
     break;
 }
 
-ViewPage::output();
+AppViews::output();
 ?>
