@@ -1,14 +1,13 @@
 -- phpMyAdmin SQL Dump
--- version 4.9.2
+-- version 5.1.1
 -- https://www.phpmyadmin.net/
 --
--- Servidor: 127.0.0.1:3306
--- Tiempo de generación: 29-07-2021 a las 22:15:06
--- Versión del servidor: 10.4.10-MariaDB
--- Versión de PHP: 7.4.0
+-- Servidor: 127.0.0.1
+-- Tiempo de generación: 05-08-2021 a las 16:02:23
+-- Versión del servidor: 10.4.20-MariaDB
+-- Versión de PHP: 8.0.8
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-SET AUTOCOMMIT = 0;
 START TRANSACTION;
 SET time_zone = "+00:00";
 
@@ -27,38 +26,268 @@ USE `rosal_sg`;
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `devices`
+--
+
+CREATE TABLE `devices` (
+  `uid` char(9) COLLATE utf8_bin NOT NULL,
+  `pwd` char(255) COLLATE utf8_bin NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `status` smallint(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+
+--
+-- Volcado de datos para la tabla `devices`
+--
+
+INSERT INTO `devices` (`uid`, `pwd`, `user_id`, `status`) VALUES
+('1l4z-isjd', '232aa8fdec7dba8e16449e85cfc5077b48349e19', 1, 2),
+('wxya-in52', '232aa8fdec7dba8e16449e85cfc5077b48349e19', 1, 2);
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `jobs`
 --
 
-DROP TABLE IF EXISTS `jobs`;
-CREATE TABLE IF NOT EXISTS `jobs` (
-  `job_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `jobs` (
+  `job_id` int(11) NOT NULL,
   `internal_code` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `internal_reference` varchar(32) COLLATE utf8_bin NOT NULL,
   `job_description` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `price` float NOT NULL,
-  PRIMARY KEY (`job_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `price` float NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `jobs`
 --
 
-INSERT INTO `jobs` (`job_id`, `internal_code`, `job_description`, `price`) VALUES
-(1, 'LG', 'Otras labores', 0),
-(7, 'TM5L', 'Trasplante a maceta 5L', 150),
-(8, 'TM10L', 'Trasplante a maceta 10L', 150),
-(9, 'TM15L', 'Trasplante a maceta 15L', 170),
-(10, 'TM20L', 'Trasplante a maceta 20L', 170),
-(11, 'TM40L', 'Trasplante a maceta 40L', 250),
-(12, 'SBT0408', 'Siembra bolsa 4x8', 100),
-(13, 'SBT0608', 'Siembra bolsa 6x8', 100),
-(14, 'SBT0808', 'Siembra bolsa 8x8', 100),
-(15, 'SBT1010', 'Siembra bolsa 10x10', 120),
-(16, 'SBT1210', 'Siembra bolsa 12x10', 150),
-(17, 'SBT1414', 'Siembra bolsa 14x14', 150),
-(18, 'SBT1614', 'Siembra bolsa 16x14', 150),
-(19, 'SBT1818', 'Siembra bolsa 18x18', 200),
-(20, 'SBT2020', 'Siembra bolsa 20x20', 200);
+INSERT INTO `jobs` (`job_id`, `internal_code`, `internal_reference`, `job_description`, `price`) VALUES
+(1, 'G28', 'B6', 'ARBOL MILAGROSO B6*6', 26),
+(2, 'F65', 'B20', 'TP BISMARKIA B20*25', 0),
+(3, 'H69', '', 'BLOQUEO PALMA', 0),
+(4, 'F96', 'B10', 'TP BAMBU GUADUILLA B10*10', 160),
+(5, 'H38', 'M6', 'EUGENIO M6 X1', 20),
+(6, 'G38', 'M14-M20', 'FLOR DEL DESIERTO M14 A M20', 0),
+(7, 'F90', 'B10*10-B14*12', 'SIEMBRA Y LLENA PALMA CYCA B10*10-B14*12', 0),
+(8, 'G90', 'B11', 'PALMA RAPHY´S B11*11', 0),
+(9, 'G34', 'B6', 'SIEMBRA PALMA ROBELLINE B6*6', 0),
+(10, 'H83', 'B10-B11', 'SAQUE DE MATERIAL B10*10 y B11*11\r\n', 53),
+(11, 'H84', 'B7-B8', 'SAQUE DE MATERIAL B7*6 Y B8*6', 15),
+(12, 'H55', 'M14', 'SAQUE DE MATERIAL M14\r\n', 31),
+(13, 'H58', 'M6', 'SAQUE DE MATERIAL M6\r\n', 7),
+(14, 'B55', 'B6', 'SIEMBRA VERANERA X3 ESQUEJES B6*6', 41),
+(15, 'G83', 'M14', 'SIEMBRA CROTO AMARILLO M14 X 3ESQUEJES', 79),
+(16, 'H26', 'B10', 'SIEMBRA GINGER  VARIEGADA B10X10 X 1ESQUEJE\r\n', 92),
+(17, 'A04', 'B7', 'SIEMBRA ACUARELA O POLKA B7*6\r\n\r\n', 35),
+(18, 'H87', 'M14', 'SIEMBRA AGLAONEMA M14 X 1ESQUEJES', 53),
+(19, 'F36', 'M14', 'SIEMBRA AGLAONEMA M14 X 3ESQUEJES\r\n\r\n', 92),
+(20, 'H88', 'B7', 'SIEMBRA  AMANSA MACHOS B7*6', 21),
+(21, 'A11', 'M14', 'SIEMBRA ARALIA ELEGANTISIMA  M14 X 5 ESQUEJES \r\n', 117),
+(22, 'B34', 'M6', 'SIEMBRA ARBOL DE LA PROSPERIDAD  M6\r\n', 33),
+(23, 'A84', 'M14', 'SIEMBRA ASTROMELIO M14 X 3 ESQUEJES', 110),
+(24, 'G46', 'M14', 'SIEMBRA BAMBU COSTOS M14 X 4 ESQUEJES', 79),
+(25, 'B32', 'M6', 'SIEMBRA BELLA LAS ONCE Y PORTULACA X3', 60),
+(26, 'G57', 'BANDEJA', 'SIEMBRA BESITOS BANDEJA X 1 ESQUEJES\r\n', 62),
+(27, 'A18', 'M14', 'SIEMBRA BIGNONIA M14 X 3 ESQUEJES\r\n', 79),
+(28, 'A19\r\n', 'M14', 'SIEMBRA BRESMIA M14 X 3 ESQUEJES\r\n', 79),
+(29, 'H73', 'M8', 'SIEMBRA CACTUS INGERTO M8\r\n', 57),
+(30, 'H89\r\n', 'M6', 'SIEMBRA CACTUS M6\r\n', 58),
+(31, 'SALE\r\n', 'B10', 'SIEMBRA CALADIUM PLANTULA B10\r\n', 53),
+(32, 'A24', 'B10', 'SIEMBRA CALATHEA (CEBRA, MEDALLON Y PLATEADA) B10X10 ', 92),
+(33, 'A30', 'M14', 'SIEMBRA CHEFLERA GOODCAPELLA M14 X 3 ESQUEJES\r\n', 92),
+(34, 'H18', 'M6', 'SIEMBRA CHEFLERA MINI M6 X3 ESQUEJES\r\n', 33),
+(35, 'H91', 'B15', 'SIEMBRA CHUCHA - DEFINBACHIA B15*16', 252),
+(36, 'A37', 'M14', 'SIEMBRA CINTA BAMBU M14 X 3 ESQUEJES\r\n', 81),
+(37, 'A39', 'B7', 'SIEMBRA CINTA MALA MADRE B7X6\r\n', 32),
+(38, 'A41\r\n', 'M14', 'SIEMBRA COCCINEA MORADA  M14 X 3 ESQUEJES\r\n', 79),
+(39, 'H19\r\n', 'M14', 'SIEMBRA CORAL ROJO M14 X 3 ESQUEJES\r\n', 79),
+(40, 'H19', 'M14', 'SIEMBRA CORAL ROSADO M14 X 3 ESQUEJES\r\n', 79),
+(41, 'A47', 'M14', 'SIEMBRA CORAZON HERIDO M14 X 5 ESQUEJES\r\n', 79),
+(42, 'F46', 'M14', 'SIEMBRA CROTO HIBRIDO M14X 3 ESQUEJES ', 79),
+(43, 'A52\r\n', 'M14', 'SIEMBRA CROTO VICTORIA  M14 X 3 ESQUEJES\r\n', 79),
+(44, 'A53', 'M6', 'SIEMBRA CUPERLY M6 X 3 ESQUEJES\r\n', 24),
+(45, 'A54\r\n', 'M6', 'SIEMBRA CUPHEA MORADA Y BLANCA  M6 X 3  ESQUEJES\r\n', 25),
+(46, 'A95', 'M14', 'SIEMBRA DE MALLAMYS X 8 ESQUEJES\r\n', 155),
+(47, 'H60', 'BANDEJA', 'SIEMBRA DE SEMILLAS PEQUEÑAS-BANDEJA \r\n', 17),
+(48, 'G15', 'B10', 'SIEMBRA DÓLAR BATALLA B10X10 X 3 ESQUEJES\r\n', 187),
+(49, 'H23', 'B11', 'SIEMBRA DÓLAR GIGANTE B11X11 X 3 ESQUEJES \r\n', 187),
+(50, 'G12\r\n', 'B10', 'SIEMBRA DÓLAR JAPONES B10X10 X 3 ESQUEJES\r\n', 187),
+(51, 'F35\r\n', 'M6', 'SIEMBRA DURANTA LIMON M6 X 3 ESQUEJES\r\n', 22),
+(52, 'A63\r\n', 'M6', 'SIEMBRA FICUS EXOTICO *1 ESQUEJE\r\n', 22),
+(53, 'H52\r\n', 'M14', 'SIEMBRA FICUS TRICOLOR - MILITAR X 1 ESQUEJE\r\n', 74),
+(54, 'H25\r\n', 'M14', 'SIEMBRA FILODENDRO LIMON M14 X 5 ESQUEJES\r\n', 118),
+(55, 'A65\r\n', 'M14', 'SIEMBRA GARZA M14\r\n', 35),
+(56, 'A73', 'B10', 'SIEMBRA HELECHO COLA DE PEZ  B10*8\r\n', 88),
+(57, 'F99\r\n', 'B10', 'SIEMBRA HELECHO COSTEÑO B10*10\r\n', 88),
+(58, 'A74\r\n', 'B10', 'SIEMBRA HELICONIA B10X10 X 1 ESQUEJES\r\n', 49),
+(59, 'H74\r\n', 'M6', 'SIEMBRA HOJAS DE PALMA Z M6\r\n', 31),
+(60, 'A78', 'B6', 'SIEMBRA HUEVO ALOCACIA B6*6\r\n', 30),
+(61, 'B48\r\n', 'M14', 'SIEMBRA HUEVO SPHATOGLOTIS\r\n', 33),
+(62, 'G30\r\n', 'M14', 'SIEMBRA IMAN COMUN M14 X 5 ESQUEJES\r\n', 79),
+(63, 'H34\r\n', 'M6', 'SIEMBRA IMAN CRESPO M6 X 3 ESQUEJES\r\n', 33),
+(64, 'G10\r\n', 'M6', 'SIEMBRA JUNCO M6 X 4 ESQUEJES\r\n', 79),
+(65, 'G45\r\n', 'M6', 'SIEMBRA LANTANA AMARILLA M6 X 3 ESQUEJES\r\n', 71),
+(66, 'A88\r\n', 'M6', 'SIEMBRA LANTANA BLANCA-MORADA-ZAPOTE M6 X 3 ESQUEJES\r\n', 53),
+(67, 'A90', 'M14', 'SIEMBRA LENGUA DE DRAGON  M14 X 3 ESQUEJES\r\n', 92),
+(68, 'A96', 'M14', 'SIEMBRA MANDEVILA M14 X 3 ESQUEJES', 142),
+(69, 'B03', 'B6', 'SIEMBRA NEVADO B6 X 3 ESQUEJES o M6\r\n', 33),
+(70, 'G66\r\n', 'M6', 'SIEMBRA PALMA MADAGASCAR M6 X 1 ESQUEJE \r\n', 31),
+(71, 'F73\r\n', 'B6', 'SIEMBRA PALMA MANILA X1 UNIDAD SEMILLA B6*6\r\n', 18),
+(72, 'G37', 'B6', 'SIEMBRA PALMA PONY B 6*6-MATERA 14\r\n', 18),
+(73, 'A80\r\n', '', 'SIEMBRA PALMA SICA HUEVO\r\n', 22),
+(74, 'H56\r\n', 'B10', 'SIEMBRA PANDURATA B10*10 X 1 ESQUEJE\r\n', 74),
+(75, 'H35\r\n', 'M6', 'SIEMBRA PINO EN ARENA X 1 ESQUEJE \r\n', 25),
+(76, 'B25\r\n', 'M6', 'SIEMBRA PINO REPOLLO M6 X 1 ESQUEJES\r\n', 49),
+(77, 'H59', 'M14', 'SIEMBRA PLANTULAS\r\n', 33),
+(78, 'A05\r\n', 'M14', 'SIEMBRA PLUMOSA X4\r\n', 70),
+(79, 'I01\r\n', 'B10', 'SIEMBRA RAMO DE NOVIA B10*10\r\n', 76),
+(80, 'G47', 'M6', 'SIEMBRA SALISIFOLIA FICUS M6 X 1 ESQUEJES\r\n', 22),
+(81, 'F76\r\n', 'B11', 'SIEMBRA SANSEVIERIA B11 X 1 ESQUEJES\r\n', 46),
+(82, 'H16\r\n', 'BANDEJA', 'SIEMBRA SEMILLAS GRANDES \r\n', 13),
+(83, 'H53\r\n', 'B10', 'SIEMBRA SPATOGLOTTIS B10X10 X 1 ESQUEJES\r\n', 108),
+(84, 'H89\r\n', 'M8', 'SIEMBRA SUCULETA M8\r\n', 58),
+(85, 'H36', 'M14', 'SIEMBRA TANGO BLANCO M14 X 3 ESQUEJES\r\n', 79),
+(86, 'H32', 'M14', 'SIEMBRA TANGO MORADO M14 X 3 ESQUEJES\r\n', 79),
+(87, 'I02', 'M14', 'SIEMBRA TREPADORA LILA X3\r\n', 79),
+(88, 'G65', 'M14', 'SIEMBRA TRONCOS DEL DÓLAR BATALLA  Y JAPONES M14 X 3 ESQUEJES \r\n', 145),
+(89, 'B51', 'M14', 'SIEMBRA TUMBERGIA M14 X 3 ESQUEJES\r\n', 79),
+(90, 'B09', 'B7', 'SIEMBRAPALMA ARECA X40 UNIDADES SEMILLA B7*6\r\n', 50),
+(91, 'H75', 'BANDEJA', 'SIEMBRAS HOJAS DE SUCULENTA BANDEJA\r\n', 26),
+(92, 'H76', 'M14', 'SIEMBRAS HOJAS LENGUA DE SUEGRA X UNO\r\n', 36),
+(93, 'H54', '', 'DESCUENTO DE HORAS/LLEGADA TARDE\r\n', 29260),
+(94, 'F56', '', 'DIA AL DESTAJO \r\n', 49349),
+(95, 'F78\r\n', '', 'DIA FESTIVO\r\n', 60560),
+(96, 'Z02\r\n', '', 'FIN DE SEMANA\r\n', 60560),
+(97, 'F57\r\n', '', 'HORA AL DESTAJO \r\n', 5394),
+(98, 'Z05\r\n', '', 'HORA FESTIVA DESTAJO\r\n', 5394),
+(99, 'H72\r\n', '', 'PATINETA\r\n', 11629),
+(100, 'H77\r\n', '', 'SUELDO X INCAPACIDAD\r\n', 29293),
+(101, 'H92\r\n', '', 'FIN DE SEMANA PTO VENTA\r\n', 60560),
+(102, 'H93\r\n', '', 'HORAS EXTRAS CARGUE\r\n', 5394),
+(103, 'B66\r\n', 'B10', 'LLENA B10X10\r\n', 46),
+(104, 'B63\r\n', 'B10', 'LLENA B10X8\r\n', 36),
+(105, 'B68\r\n', 'B11', 'LLENA B11X11\r\n', 46),
+(106, 'B69\r\n', 'B12', 'LLENA B12X12', 55),
+(107, 'B74', '516', 'LLENA B16X15', 54),
+(108, 'B58\r\n', 'B6', 'LLENA B6X6', 26),
+(109, 'B59\r\n', 'B7', 'LLENA B7X6\r\n', 23),
+(110, 'B60\r\n', 'B8', 'LLENA B8X6', 23),
+(111, 'B65', 'B9', 'LLENA B9X10\r\n', 38),
+(112, 'B76\r\n', 'M10', 'LLENA M10\r\n', 15),
+(113, 'B77\r\n', 'M12', 'LLENA M12\r\n', 0),
+(114, 'B78\r\n', 'M14', 'LLENA M14\r\n', 25),
+(115, 'B75\r\n', 'M6', 'LLENA M6 AL 17 JUNTA\r\n', 5),
+(116, 'F37\r\n', 'M6', 'LLENA M6-12-15 SEPARADA\r\n', 11),
+(117, 'H86\r\n', 'B7', 'TRASPLANTE B7X14\r\n', 81),
+(118, 'H49\r\n', 'M14', 'TRASPLANTE AGLAONEMA M14 POR DIVISION\r\n', 142),
+(119, 'H51\r\n', 'B10', 'TRASPLANTE AGLAONEMA PERDIZ B10X8 POR DIVISION\r\n', 150),
+(120, 'F91\r\n', 'M14', 'TRASPLANTE ANTURIO M14\r\n', 101),
+(121, 'F71\r\n', 'M20', 'TRASPLANTE ANTURIO M20 - M18\r\n', 118),
+(122, 'B92\r\n', 'B10', 'TRASPLANTE B10X10\r\n', 81),
+(123, 'H61\r\n', 'B10', 'TRASPLANTE B10X8\r\n', 81),
+(124, 'B93\r\n', 'B11', 'TRASPLANTE B11*11 POR 1 MATERA\r\n', 112),
+(125, 'H85\r\n', 'B11', 'TRASPLANTE B11*11 POR 2 MATERA\r\n', 158),
+(126, 'B94\r\n', 'B12', 'TRASPLANTE B12X12 POR 1 MATERA\r\n', 110),
+(127, 'H46\r\n', 'B12', 'TRASPLANTE B12X12 POR 2 MATERA\r\n', 160),
+(128, 'B96\r\n', 'B14', 'TRASPLANTE B14X12\r\n', 138),
+(129, 'B96\r\n', 'B14', 'TRASPLANTE B14X13 POR 1 MATERA\r\n', 138),
+(130, 'H47', 'B14', 'TRASPLANTE B14X13 POR 2 MATERA AGLAONEMAS\r\n', 219),
+(131, 'B97\r\n', 'B14', 'TRASPLANTE B14X14 - B15X14\r\n', 148),
+(133, 'C02\r\n', 'B15', 'TRASPLANTE B15X18\r\n', 185),
+(134, 'B99\r\n', 'B16', 'TRASPLANTE B16X15\r\n', 170),
+(135, 'C03\r\n', 'B18', 'TRASPLANTE B18X18\r\n', 246),
+(136, 'C06\r\n', 'B20', 'TRASPLANTE B20X25\r\n', 462),
+(137, 'H50\r\n', 'B50', 'TRASPLANTE B50X50 POR 1 ESQUEJE\r\n', 395),
+(138, 'C07\r\n', 'B50', 'TRASPLANTE B50X50 POR 2 ESQUEJES\r\n', 531),
+(139, 'C08\r\n', 'B60', 'TRASPLANTE B60X60 \r\n', 462),
+(140, 'C09\r\n', 'B70', 'TRASPLANTE B70*70\r\n', 662),
+(141, 'B83\r\n', 'B7', 'TRASPLANTE B7X6\r\n', 36),
+(142, 'B89', 'B8', 'TRASPLANTE B8X14/7X14', 81),
+(143, 'B84\r\n', 'B8', 'TRASPLANTE B8X6\r\n', 39),
+(144, 'B86\r\n', 'B8', 'TRASPLANTE B8X9\r\n', 84),
+(145, 'B90', 'B9', 'TRASPLANTE B9X10\r\n', 81),
+(146, 'I06', 'B45', 'TRASPLANTE B45*55', 395),
+(147, 'H63\r\n', 'M12', 'TRASPLANTE CACTUS M12 \r\n', 110),
+(148, 'H48\r\n', 'B8', 'TRASPLANTE CINTA LIRIOPE  B8X6\r\n', 74),
+(149, 'C10\r\n', 'CANASTA', 'TRASPLANTE CNT\r\n', 296),
+(150, 'G64\r\n', 'CANASTA', 'TRASPLANTE CNT RECUPERADA \r\n', 370),
+(151, 'B79\r\n', 'M12', 'TRASPLANTE M12\r\n', 0),
+(152, 'F95', 'M14', 'TRASPLANTE M14\r\n', 67),
+(153, 'H37\r\n', 'M20', 'TRASPLANTE M20\r\n', 99),
+(154, 'H57\r\n', 'M8', 'TRASPLANTE M8\r\n', 58),
+(155, 'G33\r\n', 'B70', 'TRASPLANTE MANILA B70*70\r\n', 0),
+(156, 'H62\r\n', 'M18', 'TRASPLANTE PALMA MADAGASCAR M14 A M18\r\n', 98),
+(157, 'F40\r\n', 'B10', 'LLENA B10X10\r\n', 57),
+(158, 'G67\r\n', 'B10', 'LLENA B10X8\r\n', 46),
+(159, 'H81', 'B11', 'LLENA B11X11\r\n', 57),
+(160, 'H82\r\n', 'B12', 'LLENA B12X12\r\n', 70),
+(161, 'F33\r\n', 'B6', 'LLENA B6X6\r\n', 32),
+(162, 'F80\r\n', 'B7', 'LLENA B7X6\r\n', 30),
+(163, 'F43\r\n', 'B8', 'LLENA B8X6\r\n', 30),
+(164, 'F53\r\n', 'B9', 'LLENA B9X10\r\n', 48),
+(165, 'F32\r\n', 'B10', 'TRASPLANTE B10X10\r\n', 102),
+(166, 'F89\r\n', 'B11', 'TRASPLANTE B11*11 POR 1 MATERA\r\n', 140),
+(167, 'F20\r\n', 'B14', 'TRASPLANTE B14X12\r\n', 172),
+(168, 'F98\r\n', 'B14', 'TRASPLANTE B14X15\r\n', 198),
+(169, 'F19\r\n', 'B7', 'TRASPLANTE B7X6\r\n', 45),
+(170, 'H40\r\n', 'B8', 'TRASPLANTE B8X14', 102),
+(171, 'F38\r\n', 'B8', 'TRASPLANTE B8X6\r\n', 49),
+(172, 'F54\r\n', 'B9', 'TRASPLANTE B9X10\r\n', 102),
+(173, 'I14', 'B10', 'TP BAMBU GUADILLA RCP B10*10\r\n', 186),
+(176, 'H95', 'M14', 'SIEMBRA CALANCHOE MEXICANO M14', 33),
+(177, 'I13', '', 'REGADA DE BALASTRO\r\n', 51750),
+(178, 'I04', 'B14', 'TRANSPLANTE B14*14 X 2 MATERAS', 185),
+(179, 'I09', 'B8', 'TRANSPLANTE B8*9 RCP', 105),
+(180, 'I05', 'B70', 'TRANSPLANTE B70*50\r\n', 518),
+(181, 'H98', 'M6', 'SIEMBRA PALMA BELLA SEMILLA M6\r\n', 25),
+(182, 'I07', 'M7', 'TP CACTUS M7\r\n', 58),
+(183, 'H97', 'M6', 'SIEMBRA AROMATICAS M6', 25),
+(184, 'I03', 'M14', 'SIEMBRA BAMBU GUADUILLA M14 semi\r\n', 110),
+(186, 'I11', '', 'LAVADO DE PLASTICOS LARGO 50MTS\r\n', 20700),
+(187, 'I10', '', 'LAVADO DE PLASTICOS CORTO 35 MTS\r\n', 15525),
+(188, 'I12', '', 'LAVADO DE PLASTICOS SEMILLEROS\r\n', 10350),
+(189, '0', '', 'RCP BAMBOO 10*10\r\n', 174),
+(190, 'H80\r\n', '', 'AMARRADA DE POSTES X1\r\n', 1035),
+(191, 'G81\r\n', '', 'AMARRADA DE POSTES X2\r\n', 2070),
+(192, 'H42\r\n', '', 'ARREGLO DE MESAS/EMPAREJADA\r\n', 0),
+(193, 'H69', '', 'BLOQUEOS\r\n', 4652),
+(194, 'F31\r\n', '', 'BULTOS DE GALLINAZA\r\n', 110),
+(195, 'G32\r\n', '', 'CAMINO DE PT CON EMPAREJADA\r\n', 3722),
+(196, 'G74\r\n', '', 'COCIDA DE SARAN X METRO \r\n', 349),
+(197, 'F42\r\n', '', 'DESCARGE DECASCASCARILLA X PERSONA\r\n', 18607),
+(198, 'G09\r\n', '', 'DESHIERBA DE MESAS POR METRO\r\n', 0),
+(199, 'G94\r\n', '', 'ELABORAR MESAS EN PT\r\n', 2558),
+(200, 'H71\r\n', '', 'EMPACADA DE GRAVA\r\n', 247),
+(201, 'H67\r\n', '', 'FUNDIDA DE POSTES LARGOS HUECOS DE 30*80 \r\n', 6978),
+(202, 'G77\r\n', '', 'FUNDIDA DE TEMPLETE CON AMARRA HUECO DE 30*80\r\n', 4652),
+(203, 'G87\r\n', '', 'FUNDIDA PATAS DE POSTES\r\n', 3721),
+(204, 'C19\r\n', '', 'HUECOS DE 60*20\r\n', 1744),
+(205, 'C20\r\n', '', 'HUECOS DE 90*30\r\n', 3489),
+(206, 'G44\r\n', '', 'LIMPIEZA DE PISO/ MUY SUCIO\r\n', 233),
+(207, 'H78\r\n', '', 'LIMPIEZA DE SANJON SACANDO BARRO\r\n', 233),
+(208, 'H79', '', 'LIMPIEZA DE SANJON SIN BOTAR BARRO \r\n', 116),
+(209, 'G25\r\n', '', 'LLENA BOLSA CASCARILLA DE PINO \r\n', 132),
+(210, 'G19\r\n', '', 'LLENA BOLSA DE CAPOTE\r\n', 106),
+(211, 'C28\r\n', '', 'LLENA BOLSA DE CASCARILLA\r\n', 99),
+(212, 'C13\r\n', '', 'LLENA BOLSA DE TIERRA\r\n', 105),
+(213, 'F82\r\n', '', 'LLENA BULTO CASCARA DE PINO\r\n', 418),
+(214, 'G18\r\n', '', 'LLENA BULTO DE CAPOTE\r\n', 157),
+(215, 'G20\r\n', '', 'LLENA BULTO DE CASCARILLA\r\n', 217),
+(216, 'C11\r\n', '', 'LLENA BULTO DE TIERRA\r\n', 263),
+(217, 'C12\r\n', '', 'LLENA MEDIO BULTO TIERRA \r\n', 157),
+(218, 'F81\r\n', '', 'PARRILLA PARA PT\r\n', 393),
+(219, 'G88\r\n', '', 'PLAQUETA PLANCHON\r\n', 2558),
+(220, 'C23\r\n', '', 'SANJON DE 10 ANCHO X 15 HONDO\r\n', 291),
+(221, 'G73\r\n', '', 'TEMPLADA CUERDA DE TEMPLETE \r\n', 4652),
+(222, 'H68\r\n', '', 'TEMPLADA DE CUERDA LARGA DE LADO A LADO\r\n', 13955),
+(223, 'G76\r\n', '', 'TEMPLETE FUNDIDA\r\n', 4140),
+(224, 'G80\r\n', '', 'TUTORES \r\n', 116),
+(225, 'H70\r\n', '', 'VACIADA DE PACAS\r\n', 116),
+(226, 'H96', 'B6', 'SIEMBRA EVANO B6*6', 12),
+(227, 'H99', 'M14', 'SIEMBRA PALMA BELLA PLANTULA X3 ', 52),
+(228, 'I08', 'M6-M14', 'TRASPLANTE PALMA MADAGASCAR M6 A M14 ', 86),
+(229, 'F98', 'B14', 'TRASPLANTE 14*14 RCP ', 185);
 
 -- --------------------------------------------------------
 
@@ -66,16 +295,14 @@ INSERT INTO `jobs` (`job_id`, `internal_code`, `job_description`, `price`) VALUE
 -- Estructura de tabla para la tabla `messages`
 --
 
-DROP TABLE IF EXISTS `messages`;
-CREATE TABLE IF NOT EXISTS `messages` (
-  `message_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `messages` (
+  `message_id` int(11) NOT NULL,
   `route_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `sending_date` datetime NOT NULL,
   `content_type` varchar(8) NOT NULL,
   `content` text NOT NULL,
-  `last_sync` datetime DEFAULT NULL,
-  PRIMARY KEY (`message_id`)
+  `last_sync` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
@@ -84,9 +311,8 @@ CREATE TABLE IF NOT EXISTS `messages` (
 -- Estructura de tabla para la tabla `modules`
 --
 
-DROP TABLE IF EXISTS `modules`;
-CREATE TABLE IF NOT EXISTS `modules` (
-  `module_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `modules` (
+  `module_id` int(11) NOT NULL,
   `module` varchar(50) COLLATE utf8_bin NOT NULL,
   `path` varchar(50) COLLATE utf8_bin NOT NULL,
   `file` varchar(50) COLLATE utf8_bin NOT NULL,
@@ -95,9 +321,8 @@ CREATE TABLE IF NOT EXISTS `modules` (
   `name` varchar(25) COLLATE utf8_bin NOT NULL,
   `description` varchar(50) COLLATE utf8_bin DEFAULT NULL,
   `access_to` varchar(128) COLLATE utf8_bin NOT NULL,
-  `visible_to` varchar(128) COLLATE utf8_bin NOT NULL,
-  PRIMARY KEY (`module_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `visible_to` varchar(128) COLLATE utf8_bin NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `modules`
@@ -106,7 +331,7 @@ CREATE TABLE IF NOT EXISTS `modules` (
 INSERT INTO `modules` (`module_id`, `module`, `path`, `file`, `icon`, `shortname`, `name`, `description`, `access_to`, `visible_to`) VALUES
 (1, 'permissions', 'permissions', 'Controllers/Permissions.php', 'fa-lock', 'Permisos', 'Permisos', '', 'devel,sysadmin', 'devel,sysadmin'),
 (2, 'users', 'users', 'Controllers/Users.php', 'fa-users', 'Usuarios', 'Usuarios', '', 'devel,sysadmin', 'devel,sysadmin'),
-(3, 'workers', 'workers', 'Controllers/Workers.php', 'fa-hard-hat', 'Trabajadores', 'Trabajadores', '', 'devel,sysadmin', 'devel,sysadmin'),
+(3, 'workers', 'workers', 'Controllers/Workers.php', 'fa-hard-hat', 'Empleados', 'Empleados', '', 'devel,sysadmin', 'devel,sysadmin'),
 (4, 'supplies', 'supplies', 'Controllers/Supplies.php', 'fa-toolbox', 'Insumos', 'Insumos', '', 'devel,supervisor,sysadmin', 'devel,supervisor,sysadmin'),
 (5, 'plants', 'plants', 'Controllers/Plants.php', 'fa-seedling', 'Plantas', 'Plantas', '', 'devel,sysadmin', 'devel,sysadmin'),
 (6, 'tasks', 'tasks', 'Controllers/Tasks.php', 'fa-tasks', 'Planillas', 'Planillas', '', 'devel,supervisor', 'devel,supervisor'),
@@ -119,9 +344,8 @@ INSERT INTO `modules` (`module_id`, `module`, `path`, `file`, `icon`, `shortname
 -- Estructura de tabla para la tabla `module_actions`
 --
 
-DROP TABLE IF EXISTS `module_actions`;
-CREATE TABLE IF NOT EXISTS `module_actions` (
-  `action_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `module_actions` (
+  `action_id` int(11) NOT NULL,
   `module_id` int(11) NOT NULL,
   `action` varchar(15) COLLATE utf8_bin NOT NULL,
   `action_path` varchar(75) COLLATE utf8_bin NOT NULL,
@@ -130,10 +354,8 @@ CREATE TABLE IF NOT EXISTS `module_actions` (
   `action_title` varchar(50) COLLATE utf8_bin NOT NULL,
   `type` varchar(10) COLLATE utf8_bin NOT NULL,
   `if_status` varchar(15) COLLATE utf8_bin NOT NULL,
-  `action_access_to` varchar(128) COLLATE utf8_bin NOT NULL,
-  PRIMARY KEY (`action_id`),
-  UNIQUE KEY `module_id` (`module_id`,`action`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `action_access_to` varchar(128) COLLATE utf8_bin NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `module_actions`
@@ -147,15 +369,15 @@ INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`,
 (5, 2, 'enable', 'return $path.\'/enable/\'.$user[\'user_data_id\'];', 'fa-unlock', 'action card unlock', 'Habilitar cuenta de usuario', 'card', '1', 'devel,sysadmin'),
 (6, 2, 'disable', 'return $path.\'/disable/\'.$user[\'user_data_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar cuenta de usuario', 'card', '2', 'devel,sysadmin'),
 (7, 2, 'view', 'return $path.\'/view/\'.$user[\'user_data_id\'];', 'fa-eye', 'action card view', 'Ver datos de usuario', 'card', '0,1,2,3', 'devel,sysadmin'),
-(8, 3, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action global add', 'Nuevo trabajador', 'global', '', 'devel,sysadmin'),
-(9, 3, 'edit', 'return $path.\'/edit/\'.$worker[\'user_data_id\'];', 'fa-edit', 'action card edit', 'Editar datos de trabajador', 'card', '1,2,3', 'devel,sysadmin'),
-(10, 3, 'enable', 'return $path.\'/enable/\'.$worker[\'user_data_id\'];', 'fa-unlock', 'action card unlock', 'Deshabilitar datos de trabajador', 'card', '1', 'devel,sysadmin'),
-(11, 3, 'disable', 'return $path.\'/disable/\'.$worker[\'user_data_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar datos de trabajador', 'card', '2', 'devel,sysadmin'),
-(12, 3, 'view', 'return $path.\'/view/\'.$worker[\'user_data_id\'];', 'fa-eye', 'action card view', 'Ver datos de trabajador', 'card', '1,2,3', 'devel,sysadmin'),
-(13, 5, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action global add', 'Nuevo trabajador', 'global', '', 'devel,sysadmin'),
-(14, 5, 'enable', 'return $path.\'/enable/\'.$plant[\'plant_id\'];', 'fa-unlock', 'action card unlock', 'Habilitar cuenta de usuario', 'card', '0', 'devel'),
-(15, 5, 'disable', 'return $path.\'/disable/\'.$plant[\'plant_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar cuenta de usuario', 'card', '0', 'devel'),
-(16, 5, 'view', 'return $path.\'/view/\'.$plant[\'plant_id\'];', 'fa-eye', 'action card view', 'Ver datos de trabajador', 'card', '1,2,3', 'devel,sysadmin'),
+(8, 3, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action global add', 'Nuevo empleado', 'global', '', 'devel,sysadmin'),
+(9, 3, 'edit', 'return $path.\'/edit/\'.$worker[\'user_data_id\'];', 'fa-edit', 'action card edit', 'Editar datos de empleado', 'card', '1,2,3', 'devel,sysadmin'),
+(10, 3, 'enable', 'return $path.\'/enable/\'.$worker[\'user_data_id\'];', 'fa-unlock', 'action card unlock', 'Habilitar empleado', 'card', '1', 'devel,sysadmin'),
+(11, 3, 'disable', 'return $path.\'/disable/\'.$worker[\'user_data_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar empleado', 'card', '2', 'devel,sysadmin'),
+(12, 3, 'view', 'return $path.\'/view/\'.$worker[\'user_data_id\'];', 'fa-eye', 'action card view', 'Ver datos de empleado', 'card', '1,2,3', 'devel,sysadmin'),
+(13, 5, 'add', 'return $path.\'/add\';', 'fa-user-plus', 'action global add', 'Nueva planta', 'global', '', 'devel,sysadmin'),
+(14, 5, 'enable', 'return $path.\'/enable/\'.$plant[\'plant_id\'];', 'fa-unlock', 'action card unlock', 'Habilitar planta', 'card', '0', 'devel'),
+(15, 5, 'disable', 'return $path.\'/disable/\'.$plant[\'plant_id\'];', 'fa-lock', 'action card lock', 'Deshabilitar planta', 'card', '0', 'devel'),
+(16, 5, 'view', 'return $path.\'/view/\'.$plant[\'plant_id\'];', 'fa-eye', 'action card view', 'Ver planta', 'card', '1,2,3', 'devel,sysadmin'),
 (17, 6, 'add', 'return $path.\'/add\';', 'fa-stopwatch', 'action global add', 'Nuevo registro de destajo', 'global', '', 'devel,supervisor'),
 (18, 6, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Configurar labores', 'global', '', 'devel,supervisor'),
 (19, 6, 'edit', 'return $path.\'/edit/\'.$task[\'task_id\'];', 'fa-edit', 'action table edit', 'Editar registro de destajo', 'card', '4', 'devel,supervisor'),
@@ -174,9 +396,8 @@ INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`,
 -- Estructura de tabla para la tabla `movements`
 --
 
-DROP TABLE IF EXISTS `movements`;
-CREATE TABLE IF NOT EXISTS `movements` (
-  `movement_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `movements` (
+  `movement_id` int(11) NOT NULL,
   `date` datetime NOT NULL,
   `movement_type_id` int(11) NOT NULL,
   `requested_by` int(11) NOT NULL,
@@ -185,9 +406,8 @@ CREATE TABLE IF NOT EXISTS `movements` (
   `cashbox_id_from_to` int(11) DEFAULT NULL,
   `income` float NOT NULL,
   `outcome` float NOT NULL,
-  `status` tinyint(4) NOT NULL,
-  PRIMARY KEY (`movement_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=117 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` tinyint(4) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `movements`
@@ -317,16 +537,14 @@ INSERT INTO `movements` (`movement_id`, `date`, `movement_type_id`, `requested_b
 -- Estructura de tabla para la tabla `movement_types`
 --
 
-DROP TABLE IF EXISTS `movement_types`;
-CREATE TABLE IF NOT EXISTS `movement_types` (
-  `movement_type_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `movement_types` (
+  `movement_type_id` int(11) NOT NULL,
   `movement_type_description` varchar(50) COLLATE utf8_bin NOT NULL,
   `movement_max_amount` float NOT NULL,
   `module` varchar(15) COLLATE utf8_bin NOT NULL,
   `can_create` varchar(128) COLLATE utf8_bin NOT NULL,
-  `status` int(11) NOT NULL,
-  PRIMARY KEY (`movement_type_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `movement_types`
@@ -358,9 +576,8 @@ INSERT INTO `movement_types` (`movement_type_id`, `movement_type_description`, `
 -- Estructura de tabla para la tabla `payroll_others`
 --
 
-DROP TABLE IF EXISTS `payroll_others`;
-CREATE TABLE IF NOT EXISTS `payroll_others` (
-  `parameter_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `payroll_others` (
+  `parameter_id` int(11) NOT NULL,
   `worker_id` int(11) NOT NULL,
   `day` date NOT NULL,
   `parameter_description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
@@ -368,10 +585,8 @@ CREATE TABLE IF NOT EXISTS `payroll_others` (
   `modifier` tinyint(4) NOT NULL,
   `created_by` int(11) NOT NULL,
   `creation_date` datetime NOT NULL,
-  `status` smallint(6) NOT NULL,
-  PRIMARY KEY (`parameter_id`),
-  UNIQUE KEY `worker_id` (`worker_id`,`parameter_description`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` smallint(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `payroll_others`
@@ -387,15 +602,13 @@ INSERT INTO `payroll_others` (`parameter_id`, `worker_id`, `day`, `parameter_des
 -- Estructura de tabla para la tabla `payroll_parameters`
 --
 
-DROP TABLE IF EXISTS `payroll_parameters`;
-CREATE TABLE IF NOT EXISTS `payroll_parameters` (
-  `parameter_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `payroll_parameters` (
+  `parameter_id` int(11) NOT NULL,
   `parameter_description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `value` float NOT NULL,
   `modifier` tinyint(4) NOT NULL,
-  `status` smallint(6) NOT NULL,
-  PRIMARY KEY (`parameter_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` smallint(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `payroll_parameters`
@@ -411,9 +624,8 @@ INSERT INTO `payroll_parameters` (`parameter_id`, `parameter_description`, `valu
 -- Estructura de tabla para la tabla `plants`
 --
 
-DROP TABLE IF EXISTS `plants`;
-CREATE TABLE IF NOT EXISTS `plants` (
-  `plant_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `plants` (
+  `plant_id` int(11) NOT NULL,
   `category` varchar(50) COLLATE utf8_bin NOT NULL,
   `scientific_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `common_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
@@ -421,9 +633,8 @@ CREATE TABLE IF NOT EXISTS `plants` (
   `comments` varchar(50) COLLATE utf8_bin NOT NULL,
   `created_by` int(11) NOT NULL,
   `creation_date` datetime NOT NULL,
-  `status` smallint(11) NOT NULL,
-  PRIMARY KEY (`plant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` smallint(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `plants`
@@ -445,16 +656,14 @@ INSERT INTO `plants` (`plant_id`, `category`, `scientific_name`, `common_name`, 
 -- Estructura de tabla para la tabla `roles`
 --
 
-DROP TABLE IF EXISTS `roles`;
-CREATE TABLE IF NOT EXISTS `roles` (
-  `role_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `roles` (
+  `role_id` int(11) NOT NULL,
   `role_name` varchar(25) COLLATE utf8_bin DEFAULT NULL,
   `role_description` varchar(50) COLLATE utf8_bin DEFAULT NULL,
   `default_path` varchar(25) COLLATE utf8_bin NOT NULL,
   `role_icon` varchar(15) COLLATE utf8_bin NOT NULL,
-  `status` tinyint(4) NOT NULL,
-  PRIMARY KEY (`role_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` tinyint(4) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `roles`
@@ -473,15 +682,13 @@ INSERT INTO `roles` (`role_id`, `role_name`, `role_description`, `default_path`,
 -- Estructura de tabla para la tabla `status_descriptions`
 --
 
-DROP TABLE IF EXISTS `status_descriptions`;
-CREATE TABLE IF NOT EXISTS `status_descriptions` (
+CREATE TABLE `status_descriptions` (
   `status` int(11) NOT NULL,
   `description` varchar(25) COLLATE utf8_bin NOT NULL,
   `module` varchar(15) COLLATE utf8_bin NOT NULL,
   `icon` varchar(25) COLLATE utf8_bin NOT NULL,
   `class` varchar(10) COLLATE utf8_bin NOT NULL,
-  `title` varchar(25) COLLATE utf8_bin NOT NULL,
-  PRIMARY KEY (`status`)
+  `title` varchar(25) COLLATE utf8_bin NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
@@ -493,8 +700,8 @@ INSERT INTO `status_descriptions` (`status`, `description`, `module`, `icon`, `c
 (1, 'Inactivo', 'users,workers', 'fa-ban', 'disabled', 'Registro inactivo'),
 (2, 'Activo', 'users,workers', 'fa-check-circle', 'enabled', 'Registro activo'),
 (3, 'Alerta', 'users,workers', 'fa-exclamation-triangle', 'warning', 'Registro en alerta'),
-(4, 'Labor ingresada', 'tasks', 'fa-exclamation-triangle', 'warning', 'Ruta abierta'),
-(5, 'Labor liquidada', 'tasks', 'fa-play-circle', 'enabled', 'Solicitud pendiente'),
+(4, 'Labor ingresada', 'tasks', 'fa-exclamation-triangle', 'warning', 'Labor ingresada'),
+(5, 'Labor liquidada', 'tasks', 'fa-play-circle', 'enabled', 'Labor liquidada'),
 (7, 'Parámetro fijo', 'parameters', 'fa-check-circle', 'enabled', 'Parámetro nómina fijo'),
 (8, 'Parámetro temporal', 'parameters', 'fa-clock', 'warning', 'Parámetro nómina temporal'),
 (9, 'Parámetro inactivo', 'parameters', 'fa-ban', 'inactive', 'Parámetro nómina inactivo'),
@@ -509,9 +716,8 @@ INSERT INTO `status_descriptions` (`status`, `description`, `module`, `icon`, `c
 -- Estructura de tabla para la tabla `tasks`
 --
 
-DROP TABLE IF EXISTS `tasks`;
-CREATE TABLE IF NOT EXISTS `tasks` (
-  `task_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `tasks` (
+  `task_id` int(11) NOT NULL,
   `day` date NOT NULL,
   `worker_id` int(11) NOT NULL,
   `job_id` int(11) NOT NULL,
@@ -526,114 +732,118 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `created_by` int(11) NOT NULL,
   `creation_date` datetime NOT NULL,
   `update_date` datetime DEFAULT NULL,
-  `status` int(1) NOT NULL,
-  PRIMARY KEY (`task_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` int(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `tasks`
 --
 
 INSERT INTO `tasks` (`task_id`, `day`, `worker_id`, `job_id`, `plant_id`, `seccion`, `lote`, `mesa`, `cantidad_ingresada`, `cantidad_unidades`, `precio_unidad`, `observations`, `created_by`, `creation_date`, `update_date`, `status`) VALUES
-(1, '2021-07-19', 5, 12, 2, 1, 1, 1, '8*50+32', 432, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 20:55:22', 4),
-(2, '2021-07-19', 6, 12, 2, 1, 1, 2, '8*50+48', 448, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:08:48', 4),
-(3, '2021-07-19', 7, 12, 2, 1, 1, 3, '9*50+37', 487, 150, '', 1, '2021-07-22 09:12:34', '2021-07-29 21:07:22', 4),
-(4, '2021-07-19', 8, 12, 2, 1, 1, 4, '9*50+27', 477, 100, '', 1, '2021-07-22 09:13:24', NULL, 4),
-(5, '2021-07-19', 9, 8, 2, 1, 1, 5, '8*50+39', 439, 150, '', 1, '2021-07-22 09:14:16', '2021-07-29 21:32:11', 5),
-(6, '2021-07-19', 10, 8, 2, 1, 1, 6, '9*50+46', 496, 150, '', 1, '2021-07-22 09:15:12', NULL, 4),
-(7, '2021-07-19', 11, 2, 2, 1, 1, 7, '9*50+20', 470, 150, '', 1, '2021-07-22 09:16:12', '2021-07-29 21:32:11', 5),
-(8, '2021-07-19', 12, 2, 2, 1, 1, 8, '8*50+30', 430, 150, '', 1, '2021-07-22 09:17:24', NULL, 4),
-(9, '2021-07-19', 13, 12, 3, 1, 2, 1, '9*50+48', 498, 100, '', 1, '2021-07-23 09:17:05', NULL, 4),
-(10, '2021-07-19', 14, 12, 3, 1, 2, 2, '8*50+40', 440, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
-(11, '2021-07-19', 15, 12, 3, 1, 2, 3, '9*50+43', 493, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
-(12, '2021-07-19', 16, 12, 3, 1, 2, 4, '8*50+12', 412, 100, '', 1, '2021-07-23 09:20:25', NULL, 4),
-(13, '2021-07-20', 5, 8, 3, 1, 2, 5, '8*50+49', 449, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
-(14, '2021-07-20', 6, 8, 3, 1, 2, 6, '9*50+34', 484, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
-(15, '2021-07-20', 7, 2, 3, 1, 2, 7, '9*50+3', 453, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
-(16, '2021-07-20', 8, 2, 3, 1, 2, 8, '9*50+1', 451, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
-(17, '2021-07-20', 9, 12, 4, 1, 3, 1, '9*50+44', 494, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
-(18, '2021-07-20', 10, 12, 4, 1, 3, 2, '9*50+31', 481, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
-(19, '2021-07-20', 11, 12, 4, 1, 3, 3, '8*50+43', 443, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
-(20, '2021-07-20', 12, 12, 4, 1, 3, 4, '9*50+44', 494, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
-(21, '2021-07-20', 13, 8, 4, 1, 3, 5, '9*50+2', 452, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(22, '2021-07-20', 14, 8, 4, 1, 3, 6, '8*50+45', 445, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(23, '2021-07-20', 15, 2, 4, 1, 3, 7, '9*50+46', 496, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
-(24, '2021-07-20', 16, 2, 4, 1, 3, 8, '8*50+28', 428, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
-(25, '2021-07-20', 6, 8, 3, 1, 2, 6, '-4', -4, 150, 'Reposicion de plantas muertas por mal trasplante', 1, '2021-07-22 09:18:24', '2021-07-29 21:08:48', 4),
-(26, '2021-07-20', 10, 8, 5, 1, 1, 6, '-2', -2, 150, 'Reposicion de plantas muertas por mal trasplante', 1, '2021-07-22 09:18:24', NULL, 4),
-(27, '2021-07-21', 5, 8, 3, 1, 2, 5, '9*50+21', 471, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
-(28, '2021-07-21', 6, 8, 3, 1, 2, 6, '8*50+48', 448, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
-(29, '2021-07-21', 7, 2, 3, 1, 2, 7, '8*50+23', 423, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
-(30, '2021-07-21', 8, 2, 3, 1, 2, 8, '9*50+4', 454, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
-(31, '2021-07-21', 9, 12, 4, 1, 3, 1, '9*50+33', 483, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
-(32, '2021-07-21', 10, 12, 4, 1, 3, 2, '9*50+46', 496, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
-(33, '2021-07-21', 11, 12, 4, 1, 3, 3, '9*50+26', 476, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
-(34, '2021-07-21', 12, 12, 4, 1, 3, 4, '9*50+33', 483, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
-(35, '2021-07-21', 13, 8, 4, 1, 3, 5, '8*50+2', 402, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(36, '2021-07-21', 14, 8, 4, 1, 3, 6, '8*50+45', 445, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(37, '2021-07-21', 15, 2, 4, 1, 3, 7, '8*50+38', 438, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
-(38, '2021-07-21', 16, 2, 4, 1, 3, 8, '8*50+20', 420, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
-(39, '2021-07-22', 5, 8, 3, 1, 2, 5, '8*50+45', 445, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
-(40, '2021-07-22', 6, 8, 3, 1, 2, 6, '8*50+21', 421, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
-(41, '2021-07-22', 7, 2, 3, 1, 2, 7, '9*50+46', 496, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
-(42, '2021-07-22', 8, 2, 3, 1, 2, 8, '8*50+37', 437, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
-(43, '2021-07-22', 9, 12, 4, 1, 3, 1, '8*50+44', 444, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
-(44, '2021-07-22', 10, 12, 4, 1, 3, 2, '8*50+3', 403, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
-(45, '2021-07-22', 11, 12, 4, 1, 3, 3, '9*50+19', 469, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
-(46, '2021-07-22', 12, 12, 4, 1, 3, 4, '8*50+38', 438, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
-(47, '2021-07-22', 13, 8, 4, 1, 3, 5, '8*50+14', 414, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(48, '2021-07-22', 14, 8, 4, 1, 3, 6, '8*50+28', 428, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(49, '2021-07-22', 15, 2, 4, 1, 3, 7, '8*50+4', 404, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
-(50, '2021-07-22', 16, 2, 4, 1, 3, 8, '8*50+37', 437, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
-(51, '2021-07-23', 5, 8, 3, 1, 2, 5, '8*50+11', 411, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
-(52, '2021-07-23', 6, 8, 3, 1, 2, 6, '9*50+31', 481, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
-(53, '2021-07-23', 7, 2, 3, 1, 2, 7, '8*50+42', 442, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
-(54, '2021-07-23', 8, 2, 3, 1, 2, 8, '9*50+17', 467, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
-(55, '2021-07-23', 9, 12, 4, 1, 3, 1, '8*50+47', 447, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
-(56, '2021-07-23', 10, 12, 4, 1, 3, 2, '9*50+7', 457, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
-(57, '2021-07-23', 11, 12, 4, 1, 3, 3, '9*50+4', 454, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
-(58, '2021-07-23', 12, 12, 4, 1, 3, 4, '9*50+16', 466, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
-(59, '2021-07-23', 13, 8, 4, 1, 3, 5, '8*50+19', 419, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(60, '2021-07-23', 14, 8, 4, 1, 3, 6, '9*50+29', 479, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
-(61, '2021-07-23', 15, 2, 4, 1, 3, 7, '8*50+39', 439, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
-(62, '2021-07-23', 16, 2, 4, 1, 3, 8, '9*50+25', 475, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
-(63, '2021-07-26', 6, 14, 5, 1, 4, 1, '9*50+17', 467, 100, '', 1, '2021-07-28 09:50:24', '2021-07-29 21:08:48', 4),
-(64, '2021-07-26', 8, 13, 5, 1, 4, 2, '9*50+42', 492, 100, '', 1, '2021-07-28 09:51:08', NULL, 4),
-(65, '2021-07-26', 13, 13, 5, 1, 4, 3, '8*50+44', 444, 100, '', 1, '2021-07-28 09:51:26', NULL, 4),
-(66, '2021-07-26', 7, 13, 5, 1, 4, 4, '9*50+10', 460, 100, '', 1, '2021-07-28 09:52:01', '2021-07-29 21:07:22', 4),
-(67, '2021-07-26', 15, 13, 5, 1, 4, 5, '8*50+48', 448, 100, '', 1, '2021-07-28 09:52:12', NULL, 4),
-(68, '2021-07-26', 12, 13, 5, 1, 4, 6, '9*50+22', 472, 100, '', 1, '2021-07-28 09:52:24', NULL, 4),
-(69, '2021-07-26', 9, 13, 5, 1, 4, 7, '9*50+38', 488, 100, '', 1, '2021-07-28 09:52:33', '2021-07-29 21:32:11', 5),
-(70, '2021-07-26', 10, 13, 5, 1, 4, 8, '8*50+39', 439, 100, '', 1, '2021-07-28 09:52:39', NULL, 4),
-(71, '2021-07-26', 14, 8, 5, 2, 1, 1, '9*50+7', 457, 100, '', 1, '2021-07-28 09:52:46', NULL, 4),
-(72, '2021-07-26', 16, 8, 5, 2, 1, 2, '8*50+31', 431, 150, '', 1, '2021-07-28 09:53:56', NULL, 4),
-(73, '2021-07-26', 5, 8, 5, 2, 1, 3, '8*50+32', 432, 150, '', 1, '2021-07-28 09:55:11', '2021-07-29 20:55:22', 4),
-(74, '2021-07-26', 11, 8, 5, 2, 1, 4, '9*50+27', 477, 150, '', 1, '2021-07-28 09:55:21', '2021-07-29 21:32:11', 5),
-(75, '2021-07-27', 6, 13, 5, 2, 1, 5, '8*50+26', 426, 100, '', 1, '2021-07-28 09:59:35', '2021-07-29 21:08:48', 4),
-(76, '2021-07-27', 8, 13, 5, 2, 1, 6, '8*50+30', 430, 100, '', 1, '2021-07-28 09:59:45', NULL, 4),
-(77, '2021-07-27', 13, 13, 5, 2, 1, 7, '8*50+44', 444, 100, '', 1, '2021-07-28 09:59:51', NULL, 4),
-(78, '2021-07-27', 7, 13, 5, 2, 1, 8, '8*50+17', 417, 100, '', 1, '2021-07-28 09:59:59', '2021-07-29 21:07:22', 4),
-(79, '2021-07-27', 15, 13, 5, 2, 2, 1, '9*50+33', 483, 100, '', 1, '2021-07-28 10:00:13', NULL, 4),
-(80, '2021-07-27', 12, 13, 5, 2, 2, 2, '9*50+21', 471, 100, '', 1, '2021-07-28 10:00:22', NULL, 4),
-(81, '2021-07-27', 9, 13, 5, 2, 2, 3, '8*50+5', 405, 100, '', 1, '2021-07-28 10:00:30', '2021-07-29 21:32:11', 5),
-(82, '2021-07-27', 10, 13, 5, 2, 2, 4, '8*50+17', 417, 100, '', 1, '2021-07-28 10:00:37', NULL, 4),
-(83, '2021-07-27', 14, 13, 5, 2, 2, 5, '9*50+25', 475, 100, '', 1, '2021-07-28 10:00:43', NULL, 4),
-(84, '2021-07-27', 16, 13, 5, 2, 2, 6, '8*50+24', 424, 100, '', 1, '2021-07-28 10:00:49', NULL, 4),
-(85, '2021-07-27', 5, 8, 5, 2, 2, 7, '8*50+42', 442, 150, '', 1, '2021-07-28 10:01:02', '2021-07-29 20:55:22', 4),
-(86, '2021-07-27', 11, 8, 5, 2, 2, 8, '8*50+38', 438, 150, '', 1, '2021-07-28 10:01:14', '2021-07-29 21:32:11', 5),
-(87, '2021-07-28', 5, 14, 7, 2, 3, 1, '8*50+25', 425, 100, '', 1, '2021-07-29 11:16:54', '2021-07-29 20:55:22', 4),
-(88, '2021-07-28', 6, 14, 7, 2, 3, 2, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:00', '2021-07-29 21:08:48', 4),
-(89, '2021-07-28', 8, 14, 7, 2, 3, 3, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:05', NULL, 4),
-(90, '2021-07-28', 13, 14, 7, 2, 3, 4, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:11', NULL, 4),
-(91, '2021-07-28', 7, 14, 7, 2, 3, 5, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:16', '2021-07-29 21:07:22', 4),
-(92, '2021-07-28', 9, 14, 7, 2, 3, 6, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:22', '2021-07-29 21:32:11', 5),
-(93, '2021-07-28', 15, 14, 7, 2, 3, 7, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:28', NULL, 4),
-(94, '2021-07-28', 12, 14, 7, 2, 3, 8, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:35', NULL, 4),
-(95, '2021-07-28', 10, 9, 7, 2, 4, 1, '8*50+25', 425, 170, '', 1, '2021-07-29 11:17:50', NULL, 4),
-(96, '2021-07-28', 14, 9, 7, 2, 4, 2, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:00', NULL, 4),
-(97, '2021-07-28', 16, 9, 7, 2, 4, 3, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:05', NULL, 4),
-(98, '2021-07-28', 11, 9, 7, 2, 4, 4, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:15', '2021-07-29 21:32:11', 5),
-(99, '2021-07-28', 6, 1, 1, 1, 1, 1, '150', 150, 250, 'Prueba', 1, '2021-07-29 19:27:10', '2021-07-29 21:08:48', 4);
+(1, '2021-07-19', 11, 12, 2, 1, 1, 1, '8*50+32', 432, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 20:55:22', 4),
+(2, '2021-07-19', 12, 12, 2, 1, 1, 2, '8*50+48', 448, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:08:48', 4),
+(3, '2021-07-19', 13, 12, 2, 1, 1, 3, '9*50+37', 487, 150, '', 1, '2021-07-22 09:12:34', '2021-07-29 21:07:22', 4),
+(4, '2021-07-19', 14, 12, 2, 1, 1, 4, '9*50+27', 477, 100, '', 1, '2021-07-22 09:13:24', NULL, 4),
+(5, '2021-07-19', 15, 8, 2, 1, 1, 5, '8*50+39', 439, 150, '', 1, '2021-07-22 09:14:16', '2021-07-29 21:32:11', 5),
+(6, '2021-07-19', 16, 8, 2, 1, 1, 6, '9*50+46', 496, 150, '', 1, '2021-07-22 09:15:12', NULL, 4),
+(7, '2021-07-19', 17, 2, 2, 1, 1, 7, '9*50+20', 470, 150, '', 1, '2021-07-22 09:16:12', '2021-07-29 21:32:11', 5),
+(8, '2021-07-19', 18, 2, 2, 1, 1, 8, '8*50+30', 430, 150, '', 1, '2021-07-22 09:17:24', NULL, 4),
+(9, '2021-07-19', 19, 12, 3, 1, 2, 1, '9*50+48', 498, 100, '', 1, '2021-07-23 09:17:05', NULL, 4),
+(10, '2021-07-19', 20, 12, 3, 1, 2, 2, '8*50+40', 440, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(11, '2021-07-19', 21, 12, 3, 1, 2, 3, '9*50+43', 493, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(12, '2021-07-19', 22, 12, 3, 1, 2, 4, '8*50+12', 412, 100, '', 1, '2021-07-23 09:20:25', NULL, 4),
+(13, '2021-07-20', 11, 8, 3, 1, 2, 5, '8*50+49', 449, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(14, '2021-07-20', 12, 8, 3, 1, 2, 6, '9*50+34', 484, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(15, '2021-07-20', 13, 2, 3, 1, 2, 7, '9*50+3', 453, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(16, '2021-07-20', 14, 2, 3, 1, 2, 8, '9*50+1', 451, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(17, '2021-07-20', 15, 12, 4, 1, 3, 1, '9*50+44', 494, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(18, '2021-07-20', 16, 12, 4, 1, 3, 2, '9*50+31', 481, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(19, '2021-07-20', 17, 12, 4, 1, 3, 3, '8*50+43', 443, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(20, '2021-07-20', 18, 12, 4, 1, 3, 4, '9*50+44', 494, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(21, '2021-07-20', 19, 8, 4, 1, 3, 5, '9*50+2', 452, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(22, '2021-07-20', 20, 8, 4, 1, 3, 6, '8*50+45', 445, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(23, '2021-07-20', 21, 2, 4, 1, 3, 7, '9*50+46', 496, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(24, '2021-07-20', 22, 2, 4, 1, 3, 8, '8*50+28', 428, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(25, '2021-07-20', 12, 8, 3, 1, 2, 6, '-4', -4, 150, 'Reposicion de plantas muertas por mal trasplante', 1, '2021-07-22 09:18:24', '2021-07-29 21:08:48', 4),
+(26, '2021-07-20', 16, 8, 5, 1, 1, 6, '-2', -2, 150, 'Reposicion de plantas muertas por mal trasplante', 1, '2021-07-22 09:18:24', NULL, 4),
+(27, '2021-07-21', 11, 8, 3, 1, 2, 5, '9*50+21', 471, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(28, '2021-07-21', 12, 8, 3, 1, 2, 6, '8*50+48', 448, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(29, '2021-07-21', 13, 2, 3, 1, 2, 7, '8*50+23', 423, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(30, '2021-07-21', 14, 2, 3, 1, 2, 8, '9*50+4', 454, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(31, '2021-07-21', 15, 12, 4, 1, 3, 1, '9*50+33', 483, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(32, '2021-07-21', 16, 12, 4, 1, 3, 2, '9*50+46', 496, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(33, '2021-07-21', 17, 12, 4, 1, 3, 3, '9*50+26', 476, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(34, '2021-07-21', 18, 12, 4, 1, 3, 4, '9*50+33', 483, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(35, '2021-07-21', 19, 8, 4, 1, 3, 5, '8*50+2', 402, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(36, '2021-07-21', 20, 8, 4, 1, 3, 6, '8*50+45', 445, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(37, '2021-07-21', 21, 2, 4, 1, 3, 7, '8*50+38', 438, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(38, '2021-07-21', 22, 2, 4, 1, 3, 8, '8*50+20', 420, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(39, '2021-07-22', 11, 8, 3, 1, 2, 5, '8*50+45', 445, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(40, '2021-07-22', 12, 8, 3, 1, 2, 6, '8*50+21', 421, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(41, '2021-07-22', 13, 2, 3, 1, 2, 7, '9*50+46', 496, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(42, '2021-07-22', 14, 2, 3, 1, 2, 8, '8*50+37', 437, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(43, '2021-07-22', 15, 12, 4, 1, 3, 1, '8*50+44', 444, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(44, '2021-07-22', 16, 12, 4, 1, 3, 2, '8*50+3', 403, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(45, '2021-07-22', 17, 12, 4, 1, 3, 3, '9*50+19', 469, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(46, '2021-07-22', 18, 12, 4, 1, 3, 4, '8*50+38', 438, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(47, '2021-07-22', 19, 8, 4, 1, 3, 5, '8*50+14', 414, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(48, '2021-07-22', 20, 8, 4, 1, 3, 6, '8*50+28', 428, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(49, '2021-07-22', 21, 2, 4, 1, 3, 7, '8*50+4', 404, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(50, '2021-07-22', 22, 2, 4, 1, 3, 8, '8*50+37', 437, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(51, '2021-07-23', 11, 8, 3, 1, 2, 5, '8*50+11', 411, 150, '', 1, '2021-07-23 09:21:31', '2021-07-29 20:55:22', 4),
+(52, '2021-07-23', 12, 8, 3, 1, 2, 6, '9*50+31', 481, 100, '', 1, '2021-07-22 09:10:11', '2021-07-29 21:08:48', 4),
+(53, '2021-07-23', 13, 2, 3, 1, 2, 7, '8*50+42', 442, 150, '', 1, '2021-07-22 09:11:49', '2021-07-29 21:07:22', 4),
+(54, '2021-07-23', 14, 2, 3, 1, 2, 8, '9*50+17', 467, 150, '', 1, '2021-07-22 09:12:34', NULL, 4),
+(55, '2021-07-23', 15, 12, 4, 1, 3, 1, '8*50+47', 447, 100, '', 1, '2021-07-22 09:13:24', '2021-07-29 21:32:11', 5),
+(56, '2021-07-23', 16, 12, 4, 1, 3, 2, '9*50+7', 457, 150, '', 1, '2021-07-23 09:22:21', NULL, 4),
+(57, '2021-07-23', 17, 12, 4, 1, 3, 3, '9*50+4', 454, 150, '', 1, '2021-07-23 09:23:11', '2021-07-29 21:32:11', 5),
+(58, '2021-07-23', 18, 12, 4, 1, 3, 4, '9*50+16', 466, 150, '', 1, '2021-07-23 09:24:52', NULL, 4),
+(59, '2021-07-23', 19, 8, 4, 1, 3, 5, '8*50+19', 419, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(60, '2021-07-23', 20, 8, 4, 1, 3, 6, '9*50+29', 479, 150, '', 1, '2021-07-22 09:18:24', NULL, 4),
+(61, '2021-07-23', 21, 2, 4, 1, 3, 7, '8*50+39', 439, 150, '', 1, '2021-07-23 09:18:45', NULL, 4),
+(62, '2021-07-23', 22, 2, 4, 1, 3, 8, '9*50+25', 475, 150, '', 1, '2021-07-23 09:19:32', NULL, 4),
+(63, '2021-07-26', 12, 14, 5, 1, 4, 1, '9*50+17', 467, 100, '', 1, '2021-07-28 09:50:24', '2021-07-29 21:08:48', 4),
+(64, '2021-07-26', 14, 13, 5, 1, 4, 2, '9*50+42', 492, 100, '', 1, '2021-07-28 09:51:08', NULL, 4),
+(65, '2021-07-26', 19, 13, 5, 1, 4, 3, '8*50+44', 444, 100, '', 1, '2021-07-28 09:51:26', NULL, 4),
+(66, '2021-07-26', 13, 13, 5, 1, 4, 4, '9*50+10', 460, 100, '', 1, '2021-07-28 09:52:01', '2021-07-29 21:07:22', 4),
+(67, '2021-07-26', 21, 13, 5, 1, 4, 5, '8*50+48', 448, 100, '', 1, '2021-07-28 09:52:12', NULL, 4),
+(68, '2021-07-26', 18, 13, 5, 1, 4, 6, '9*50+22', 472, 100, '', 1, '2021-07-28 09:52:24', NULL, 4),
+(69, '2021-07-26', 15, 13, 5, 1, 4, 7, '9*50+38', 488, 100, '', 1, '2021-07-28 09:52:33', '2021-07-29 21:32:11', 5),
+(70, '2021-07-26', 16, 13, 5, 1, 4, 8, '8*50+39', 439, 100, '', 1, '2021-07-28 09:52:39', NULL, 4),
+(71, '2021-07-26', 20, 8, 5, 2, 1, 1, '9*50+7', 457, 100, '', 1, '2021-07-28 09:52:46', NULL, 4),
+(72, '2021-07-26', 22, 8, 5, 2, 1, 2, '8*50+31', 431, 150, '', 1, '2021-07-28 09:53:56', NULL, 4),
+(73, '2021-07-26', 11, 8, 5, 2, 1, 3, '8*50+32', 432, 150, '', 1, '2021-07-28 09:55:11', '2021-07-29 20:55:22', 4),
+(74, '2021-07-26', 17, 8, 5, 2, 1, 4, '9*50+27', 477, 150, '', 1, '2021-07-28 09:55:21', '2021-07-29 21:32:11', 5),
+(75, '2021-07-27', 12, 13, 5, 2, 1, 5, '8*50+26', 426, 100, '', 1, '2021-07-28 09:59:35', '2021-07-29 21:08:48', 4),
+(76, '2021-07-27', 14, 13, 5, 2, 1, 6, '8*50+30', 430, 100, '', 1, '2021-07-28 09:59:45', NULL, 4),
+(77, '2021-07-27', 19, 13, 5, 2, 1, 7, '8*50+44', 444, 100, '', 1, '2021-07-28 09:59:51', NULL, 4),
+(78, '2021-07-27', 13, 13, 5, 2, 1, 8, '8*50+17', 417, 100, '', 1, '2021-07-28 09:59:59', '2021-07-29 21:07:22', 4),
+(79, '2021-07-27', 21, 13, 5, 2, 2, 1, '9*50+33', 483, 100, '', 1, '2021-07-28 10:00:13', NULL, 4),
+(80, '2021-07-27', 18, 13, 5, 2, 2, 2, '9*50+21', 471, 100, '', 1, '2021-07-28 10:00:22', NULL, 4),
+(81, '2021-07-27', 15, 13, 5, 2, 2, 3, '8*50+5', 405, 100, '', 1, '2021-07-28 10:00:30', '2021-07-29 21:32:11', 5),
+(82, '2021-07-27', 16, 13, 5, 2, 2, 4, '8*50+17', 417, 100, '', 1, '2021-07-28 10:00:37', NULL, 4),
+(83, '2021-07-27', 20, 13, 5, 2, 2, 5, '9*50+25', 475, 100, '', 1, '2021-07-28 10:00:43', NULL, 4),
+(84, '2021-07-27', 22, 13, 5, 2, 2, 6, '8*50+24', 424, 100, '', 1, '2021-07-28 10:00:49', NULL, 4),
+(85, '2021-07-27', 11, 8, 5, 2, 2, 7, '8*50+42', 442, 150, '', 1, '2021-07-28 10:01:02', '2021-07-29 20:55:22', 4),
+(86, '2021-07-27', 17, 8, 5, 2, 2, 8, '8*50+38', 438, 150, '', 1, '2021-07-28 10:01:14', '2021-07-29 21:32:11', 5),
+(87, '2021-07-28', 11, 14, 7, 2, 3, 1, '8*50+25', 425, 100, '', 1, '2021-07-29 11:16:54', '2021-07-29 20:55:22', 4),
+(88, '2021-07-28', 12, 14, 7, 2, 3, 2, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:00', '2021-07-29 21:08:48', 4),
+(89, '2021-07-28', 14, 14, 7, 2, 3, 3, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:05', NULL, 4),
+(90, '2021-07-28', 19, 14, 7, 2, 3, 4, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:11', NULL, 4),
+(91, '2021-07-28', 13, 14, 7, 2, 3, 5, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:16', '2021-07-29 21:07:22', 4),
+(92, '2021-07-28', 15, 14, 7, 2, 3, 6, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:22', '2021-07-29 21:32:11', 5),
+(93, '2021-07-28', 21, 14, 7, 2, 3, 7, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:28', NULL, 4),
+(94, '2021-07-28', 18, 14, 7, 2, 3, 8, '8*50+25', 425, 100, '', 1, '2021-07-29 11:17:35', NULL, 4),
+(95, '2021-07-28', 16, 9, 7, 2, 4, 1, '8*50+25', 425, 170, '', 1, '2021-07-29 11:17:50', NULL, 4),
+(96, '2021-07-28', 20, 9, 7, 2, 4, 2, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:00', NULL, 4),
+(97, '2021-07-28', 22, 9, 7, 2, 4, 3, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:05', NULL, 4),
+(98, '2021-07-28', 17, 9, 7, 2, 4, 4, '8*50+25', 425, 170, '', 1, '2021-07-29 11:18:15', '2021-07-29 21:32:11', 5),
+(99, '2021-07-28', 12, 1, 1, 1, 1, 1, '150', 150, 250, 'Prueba', 1, '2021-07-29 19:27:10', '2021-07-29 21:08:48', 4),
+(100, '2021-08-03', 11, 1, 1, 1, 1, 1, '10', 10, 1000, 'Testing', 1, '2021-08-03 23:53:56', NULL, 4),
+(101, '2021-08-03', 12, 1, 1, 1, 1, 1, '10', 10, 500, 'Test2', 1, '2021-08-03 23:56:08', NULL, 4),
+(105, '2021-08-04', 11, 1, 1, 1, 1, 1, '50', 50, 200, 'Test', 1, '2021-08-04 22:38:40', NULL, 4),
+(106, '2021-08-04', 12, 12, 2, 1, 1, 1, '20', 20, 1000, 'test', 1, '2021-08-04 23:07:02', NULL, 4),
+(107, '2021-08-04', 14, 1, 1, 1, 1, 1, '100', 100, 100, 'ase3', 1, '2021-08-04 23:09:00', NULL, 4);
 
 -- --------------------------------------------------------
 
@@ -641,17 +851,14 @@ INSERT INTO `tasks` (`task_id`, `day`, `worker_id`, `job_id`, `plant_id`, `secci
 -- Estructura de tabla para la tabla `user_accounts`
 --
 
-DROP TABLE IF EXISTS `user_accounts`;
-CREATE TABLE IF NOT EXISTS `user_accounts` (
-  `user_id` int(11) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `user_accounts` (
+  `user_id` int(11) NOT NULL,
   `username` varchar(25) COLLATE utf8_bin NOT NULL,
   `password` char(255) COLLATE utf8_bin NOT NULL,
   `user_data_id` int(11) NOT NULL,
   `role_id` int(11) NOT NULL,
-  `status` tinyint(4) NOT NULL,
-  PRIMARY KEY (`user_id`),
-  UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `status` tinyint(4) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `user_accounts`
@@ -669,21 +876,18 @@ INSERT INTO `user_accounts` (`user_id`, `username`, `password`, `user_data_id`, 
 -- Estructura de tabla para la tabla `user_data`
 --
 
-DROP TABLE IF EXISTS `user_data`;
-CREATE TABLE IF NOT EXISTS `user_data` (
-  `user_data_id` int(11) NOT NULL AUTO_INCREMENT,
-  `document_type` char(4) COLLATE utf8_bin NOT NULL,
+CREATE TABLE `user_data` (
+  `user_data_id` int(11) NOT NULL,
+  `document_type` char(4) COLLATE utf8_bin NOT NULL DEFAULT 'C.C.',
   `document_number` varchar(15) COLLATE utf8_bin NOT NULL,
   `name` varchar(50) COLLATE utf8_bin NOT NULL,
-  `photo` varchar(100) COLLATE utf8_bin NOT NULL DEFAULT '',
-  `phones` varchar(50) COLLATE utf8_bin NOT NULL,
-  `email` varchar(50) COLLATE utf8_bin NOT NULL,
-  `created_by` int(11) NOT NULL,
-  `creation_date` datetime NOT NULL,
-  `status` tinyint(4) NOT NULL,
-  PRIMARY KEY (`user_data_id`),
-  UNIQUE KEY `document_type` (`document_type`,`document_number`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
+  `photo` varchar(100) COLLATE utf8_bin DEFAULT '',
+  `phones` varchar(50) COLLATE utf8_bin DEFAULT NULL,
+  `email` varchar(50) COLLATE utf8_bin DEFAULT NULL,
+  `created_by` int(11) NOT NULL DEFAULT 1,
+  `creation_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `status` tinyint(4) NOT NULL DEFAULT 2
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `user_data`
@@ -694,18 +898,292 @@ INSERT INTO `user_data` (`user_data_id`, `document_type`, `document_number`, `na
 (2, 'C.C.', '1001100102', 'David', '', '', '', 1, '2021-07-19 09:29:10', 2),
 (3, 'C.C.', '1001100103', 'Vivi', '', '2380099', 'vivi.alvarez@mail.co', 1, '2021-07-19 09:31:15', 2),
 (4, 'C.C.', '1001100104', 'Guillermo', '', '3159008070', '', 1, '2021-07-19 09:30:21', 2),
-(5, 'C.C.', '1000200202', 'Carmen Lopez', '', '300102', '', 1, '2021-07-19 09:32:14', 2),
-(6, 'C.C.', '1000200203', 'Chris Smith', '', '300103', '', 1, '2021-07-19 09:33:25', 2),
-(7, 'C.C.', '1000200204', 'Jhon Doe', '', '300104', '', 1, '2021-07-19 09:34:23', 2),
-(8, 'C.C.', '1000200205', 'Gary Stu', '', '300105', '', 1, '2021-07-19 09:35:41', 2),
-(9, 'C.C.', '1000200206', 'Jose Ruiz', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '2389999', '', 1, '2021-07-19 09:36:19', 2),
-(10, 'C.C.', '1000200207', 'Noah Ark', '', '300106', '', 1, '2021-07-19 09:37:33', 2),
-(11, 'C.C.', '1000200208', 'Tom Nook', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '300108', '', 1, '2021-07-19 09:38:50', 2),
-(12, 'C.C.', '1000200209', 'Maria Osorio', '', '300100', '', 1, '2021-07-19 09:39:33', 2),
-(13, 'C.C.', '1000200210', 'Jane Roe', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '310', '', 1, '2021-07-27 12:43:55', 2),
-(14, 'C.C.', '1000200211', 'Pepito Perez', '', '11111', '', 1, '2021-07-27 12:44:31', 2),
-(15, 'C.C.', '1000200212', 'Juanita Cruz', '', '22222', '', 1, '2021-07-27 12:45:34', 2),
-(16, 'C.C.', '1000100201', 'Rubi Ruiz', 'uploads/468923659365_1850950378272953_1663221540733202141_n.jpg', '224466', '', 1, '2021-07-27 12:48:15', 2);
+(11, 'C.C.', '94388908', 'Alexander Castro Ramirez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(12, 'C.C.', '8.0221840080919', 'Amilcar Jesus Salcedo Leon', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(13, 'C.C.', '14799657', 'Ancizar Julian Galeano Gallo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(14, 'C.C.', '1112302297', 'Anderson Restrepo Zapata', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(15, 'C.C.', '1112905260', 'Andres Antonio Higuita Gil', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(16, 'C.C.', '1112304110', 'Angel Mauricio Hernandez Daza', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(17, 'C.C.', '1116261678', 'Angela Maria Henao Yate', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(18, 'C.C.', '1114452836', 'Angela Maria Rojas Cardona', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(19, 'C.C.', '14892252', 'Asmed Bermudez Bahamon', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(20, 'C.C.', '1116269492', 'Brayan Habey Torres Rojas', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(21, 'C.C.', '1114118811', 'Carlos Alberto Herrera', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(22, 'C.C.', '930517529042000', 'Carlos Javier Molina Lopez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(23, 'C.C.', '1116267196', 'Carlos Andres Plata Gonzalez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(24, 'C.C.', '94365896', 'Carlos Mario Hurtado Guerra', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(25, 'C.C.', '31794995', 'Caterine Cuspoca Gonzalez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(26, 'C.C.', '1116724884', 'Claudia Lorena Rodriguez Cardona', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(27, 'C.C.', '1010090282', 'Cristhian Camilo Lopez Rico', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(28, 'C.C.', '1116263406', 'Cristian Alejandro Morales Arango', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(29, 'C.C.', '1116263917', 'Cristian Daniel Valencia Ramirez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(30, 'C.C.', '1116733518', 'Cristian Antonio Rios Rios', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(31, 'C.C.', '1112301912', 'Cristian Fernando Gomez Hernandez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(32, 'C.C.', '1116437534', 'Daniel Alberto Betancourt Ocampo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(33, 'C.C.', '94151825', 'Dario De Jesus Madrid Gil', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(34, 'C.C.', '14801984', 'Diego Fernando Quintero Franco', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(35, 'C.C.', '31793086', 'Dirley Johana Delgadillo Gutierrez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(36, 'C.C.', '1115089226', 'Duvan Andres Tigreros Martinez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(37, 'C.C.', '16363829', 'Eduardo Sierra Castaño', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(38, 'C.C.', '1116234070', 'Eloisa Andrea Kant Paredes', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(39, 'C.C.', '1116251166', 'Erika Fernanda Patiño Montoya', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(40, 'C.C.', '94155020', 'Ever Antonio Fajardo Marin', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(41, 'C.C.', '14797754', 'Fabian Arlex Henao Garcia', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(42, 'C.C.', '14800335', 'Fabio Nelson Velasquez Cardona', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(43, 'C.C.', '1116270744', 'Franklyn Cebedeo Ortiz Usuga', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(44, 'C.C.', '1116261725', 'Freider De Jesus Chavez Guaca', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(45, 'C.C.', '1116270576', 'German Antonio Rodriguez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(46, 'C.C.', '1116233761', 'Guillermo Andres Luna Rodriguez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(47, 'C.C.', '14799304', 'Guillermo Andres Ospina Marin', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(48, 'C.C.', '1116245139', 'Gustavo Adolfo Gutierrez Rivillas', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(49, 'C.C.', '1116239217', 'Harrison Tangarife Rivillas', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(50, 'C.C.', '1053860229', 'Henyer Olmedo Guzman Osorio', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(51, 'C.C.', '14799422', 'Ismael Rodriguez Velez ', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(52, 'C.C.', '94160013', 'Jaime Ceballo Arias', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(53, 'C.C.', '1116724190', 'Javier Anderson Duque Valencia', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(54, 'C.C.', '1116260916', 'Jhon Edinson Gonzalez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(55, 'C.C.', '1113675072', 'Jhoiner Andres Garcia Quintero', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(56, 'C.C.', '1112794899', 'Jhon Fredy Diaz Rodriguez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(57, 'C.C.', '1112302242', 'Jhon Javer Saenz Sepulveda', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(58, 'C.C.', '1116254100', 'Jhonatan Alexander Perez Londoño', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(59, 'C.C.', '1053786380', 'Jhonatan Garcia Oviedo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(60, 'C.C.', '1003090682', 'Jhonatan Ramirez Guerrero', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(61, 'C.C.', '1116249236', 'Jose Abelardo Ocampo Vasquez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(62, 'C.C.', '4742212', 'Jose Enrique Zuñiga Cuellar', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(63, 'C.C.', '94191943', 'Jose Fredy Rios Ocampo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(64, 'C.C.', '14797615', 'Jose Manuel Moreno Rios', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(65, 'C.C.', '1059700351', 'Jose Wilmar Castillo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(66, 'C.C.', '1116255345', 'Juan David Betancourt Torres', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(67, 'C.C.', '1116281424', 'Juan David Morales Pulgarin', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(68, 'C.C.', '1112101151', 'Julian Steven Gomez Ceballos', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(69, 'C.C.', '1115065151', 'July Andrea Bernal Ayala', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(70, 'C.C.', '1116276348', 'Katherine Sanchez Gutierrez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(71, 'C.C.', '1116280479', 'Leider Vinazco Morales', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(72, 'C.C.', '1112300286', 'Leidy Juliana Calle Calero', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(73, 'C.C.', '1007178493', 'Leidy Johana Yonda Guetio', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(74, 'C.C.', '1192735393', 'Leidy Yulianna Salazar Bocanegra', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(75, 'C.C.', '1116259640', 'Leonardo Cardenas Varela', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(76, 'C.C.', '94393615', 'Leonardo Fabio Ruiz Marin', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(77, 'C.C.', '94152320', 'Leonardo Rodriguez Velez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(78, 'C.C.', '66723475', 'Lucila Guerra Escobar', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(79, 'C.C.', '16367716', 'Luis Alberto Guerra Escobar', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(80, 'C.C.', '6446481', 'Luis Alberto Rojas Hoyos', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(81, 'C.C.', '1116274750', 'Luis David Valenzuela Osorio', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(82, 'C.C.', '2679297', 'Luis Fernando Aguirre Ramirez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(83, 'C.C.', '1116256390', 'Luis Fernando Hurtado Rodriguez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(84, 'C.C.', '16368895', 'Luis Fernando Melo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(85, 'C.C.', '4133530', 'Luis Jesus Barrera Jejen', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(86, 'C.C.', '15963010', 'Luis Miguel Ramirez Cardenas', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(87, 'C.C.', '1116725681', 'Luisa Maria Cardona Cardona', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(88, 'C.C.', '1116265242', 'Manuel Fernando Melo Hernandez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(89, 'C.C.', '66718674', 'Maria Angela Rodriguez Perlaza', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(90, 'C.C.', '1192890321', 'Miguel Angel Bedoya Carmona', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(91, 'C.C.', '1116264037', 'Miguel Angel Mellizo Gutierrez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(92, 'C.C.', '14889641', 'Milton Bermudez Bahamon', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(93, 'C.C.', '1116274056', 'Monica Andres Castro Unas', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(94, 'C.C.', '1018452327', 'Nelson Steve Salazar Cuesta', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(95, 'C.C.', '1116248354', 'Oscar Eduardo Mellizo Garcia', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(96, 'C.C.', '94145143', 'Oscar Hernando Rodriguez Cardona', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(97, 'C.C.', '1116274072', 'Oscar Julian Quintero Franco', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(98, 'C.C.', '1116249833', 'Paola Andrea Vallejo Lopez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(99, 'C.C.', '16363715', 'Pedro Antonio Pinilla Diaz', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(100, 'C.C.', '14801438', 'Ricardo Andres Marin Ramirez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(101, 'C.C.', '14800089', 'Roberto Carlos Rios Renteria', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(102, 'C.C.', '1116264476', 'Ruben Dario Hernandez Montenegro', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(103, 'C.C.', '1112103345', 'Ruben Dario Ortiz Baquero', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(104, 'C.C.', '14797260', 'Rubiel Antonio Gomez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(105, 'C.C.', '1116273798', 'Sebastian Maldonado Agudelo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(106, 'C.C.', '14795338', 'Silvio Oviedo Garcia', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(107, 'C.C.', '1112103423', 'Stephanie Andrea Bermudez Duque', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(108, 'C.C.', '1116282204', 'Stiven Sebastian Gaviria Henao', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(109, 'C.C.', '1116276318', 'Veronica Arenas Ceballos', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(110, 'C.C.', '6501550', 'William Vallejo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(111, 'C.C.', '928565524041993', 'Yeferson Alirio Albornoz Peñaranda', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(112, 'C.C.', '1112298568', 'Yhon Jawer Tarborda Serna', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(113, 'C.C.', '1116276981', 'Yuliana Andrea Mercado Duque', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(114, 'C.C.', '1116280596', 'David Alexander Caicedo Salazar', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(115, 'C.C.', '1007359265', 'Julian Esteban Alvarez Sanchez', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2),
+(116, 'C.C.', '1004744763', 'Karol Lizet Batalla Caicedo', '', NULL, NULL, 1, '2021-08-04 23:50:02', 2);
+
+--
+-- Índices para tablas volcadas
+--
+
+--
+-- Indices de la tabla `devices`
+--
+ALTER TABLE `devices`
+  ADD PRIMARY KEY (`uid`);
+
+--
+-- Indices de la tabla `jobs`
+--
+ALTER TABLE `jobs`
+  ADD PRIMARY KEY (`job_id`);
+
+--
+-- Indices de la tabla `messages`
+--
+ALTER TABLE `messages`
+  ADD PRIMARY KEY (`message_id`);
+
+--
+-- Indices de la tabla `modules`
+--
+ALTER TABLE `modules`
+  ADD PRIMARY KEY (`module_id`);
+
+--
+-- Indices de la tabla `module_actions`
+--
+ALTER TABLE `module_actions`
+  ADD PRIMARY KEY (`action_id`),
+  ADD UNIQUE KEY `module_id` (`module_id`,`action`);
+
+--
+-- Indices de la tabla `movements`
+--
+ALTER TABLE `movements`
+  ADD PRIMARY KEY (`movement_id`);
+
+--
+-- Indices de la tabla `movement_types`
+--
+ALTER TABLE `movement_types`
+  ADD PRIMARY KEY (`movement_type_id`);
+
+--
+-- Indices de la tabla `payroll_others`
+--
+ALTER TABLE `payroll_others`
+  ADD PRIMARY KEY (`parameter_id`),
+  ADD UNIQUE KEY `worker_id` (`worker_id`,`parameter_description`);
+
+--
+-- Indices de la tabla `payroll_parameters`
+--
+ALTER TABLE `payroll_parameters`
+  ADD PRIMARY KEY (`parameter_id`);
+
+--
+-- Indices de la tabla `plants`
+--
+ALTER TABLE `plants`
+  ADD PRIMARY KEY (`plant_id`);
+
+--
+-- Indices de la tabla `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`role_id`);
+
+--
+-- Indices de la tabla `status_descriptions`
+--
+ALTER TABLE `status_descriptions`
+  ADD PRIMARY KEY (`status`);
+
+--
+-- Indices de la tabla `tasks`
+--
+ALTER TABLE `tasks`
+  ADD PRIMARY KEY (`task_id`);
+
+--
+-- Indices de la tabla `user_accounts`
+--
+ALTER TABLE `user_accounts`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `username` (`username`);
+
+--
+-- Indices de la tabla `user_data`
+--
+ALTER TABLE `user_data`
+  ADD PRIMARY KEY (`user_data_id`),
+  ADD UNIQUE KEY `document_type` (`document_type`,`document_number`) USING BTREE;
+
+--
+-- AUTO_INCREMENT de las tablas volcadas
+--
+
+--
+-- AUTO_INCREMENT de la tabla `jobs`
+--
+ALTER TABLE `jobs`
+  MODIFY `job_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=230;
+
+--
+-- AUTO_INCREMENT de la tabla `messages`
+--
+ALTER TABLE `messages`
+  MODIFY `message_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `modules`
+--
+ALTER TABLE `modules`
+  MODIFY `module_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT de la tabla `module_actions`
+--
+ALTER TABLE `module_actions`
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+
+--
+-- AUTO_INCREMENT de la tabla `movements`
+--
+ALTER TABLE `movements`
+  MODIFY `movement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=117;
+
+--
+-- AUTO_INCREMENT de la tabla `movement_types`
+--
+ALTER TABLE `movement_types`
+  MODIFY `movement_type_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+
+--
+-- AUTO_INCREMENT de la tabla `payroll_others`
+--
+ALTER TABLE `payroll_others`
+  MODIFY `parameter_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `payroll_parameters`
+--
+ALTER TABLE `payroll_parameters`
+  MODIFY `parameter_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `plants`
+--
+ALTER TABLE `plants`
+  MODIFY `plant_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT de la tabla `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `role_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT de la tabla `tasks`
+--
+ALTER TABLE `tasks`
+  MODIFY `task_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=108;
+
+--
+-- AUTO_INCREMENT de la tabla `user_accounts`
+--
+ALTER TABLE `user_accounts`
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT de la tabla `user_data`
+--
+ALTER TABLE `user_data`
+  MODIFY `user_data_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=117;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
