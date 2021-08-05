@@ -1,7 +1,5 @@
 ﻿<?php
-if(!@include_once("Config/DB.php")) {
-    include_once("../Config/DB.php");
-}
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class PayrollModel {
 

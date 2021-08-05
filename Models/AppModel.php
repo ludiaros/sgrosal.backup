@@ -1,12 +1,7 @@
-﻿<?php
-if(!@include_once("Config/DB.php")) {
-    include_once("../Config/DB.php");
-}
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class AppModel {
-
-    public static function _construct() {
-    }
 
     public static function getURL() {
 
@@ -201,27 +196,6 @@ class AppModel {
                 'access_to' => array('unlogged'),
                 'visible_to' => array('unlogged')
             )
-            /*
-            ,
-            'register' => array(
-                'path' => "$home/register",
-                'icon' => "fa-user-plus",
-                'shortname' => "Registrarse",
-                'name' => "Registrarse",
-                'description' => "",
-                'access_to' => array('unlogged'),
-                'visible_to' => array('unlogged')
-            ),
-            'contact' => array(
-                'path' => "$home/contact",
-                'icon' => "fa-envelope",
-                'shortname' => "Contáctenos",
-                'name' => "Contáctenos",
-                'description' => "",
-                'access_to' => array('unlogged'),
-                'visible_to' => array('unlogged')
-            )
-            */
         );
     }
 

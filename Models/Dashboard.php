@@ -1,9 +1,5 @@
 ﻿<?php
-error_reporting(-1);
-
-if(!@include_once("Config/DBManager.php")) {
-    include_once("../Config/DBManager.php");
-}
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class DashboardModel {
 

@@ -1,9 +1,9 @@
-﻿<?php
+<?php
 error_reporting(-1);
 date_default_timezone_set('America/Bogota');
 
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET,POST, OPTIONS");
+header("Access-Control-Allow-Methods: GET,POST,OPTIONS");
 header("Access-Control-Allow-Headers: Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Auth-Token");
 
 header('Content-Type: application/json');
@@ -41,7 +41,7 @@ if (isset($paths[1])) {
                 header("HTTP/1.1 403 Forbidden");
             }
 
-            echo json_encode($session);
+            echo json_encode($session['profile']);
             exit(0);
         break;
 
@@ -113,316 +113,30 @@ if (isset($paths[1])) {
                 echo json_encode($data);
                 exit(0);
             }
-        break;
-/*
-        case 'syncfrommobile':
-            if (!isset($session['error'])) {
-                include"./Models/_Payments.php";
-                include"./Models/_Clients.php";
 
-                $response = array();
+            if ($paths[2]=='task') {
+                include"./Models/Tasks.php";
 
-                foreach ($data['payments'] as $payment) {
-                    $payment_data = PaymentsModel::get_payment($payment['payment_id'])[0];
-                    $status = PaymentsModel::update_payment(
-                        $session['id'],
-                        $payment_data['cashbox_id'],
-                        $payment_data['payment_id'],
-                        $payment_data['date_scheduled'],
-                        $payment['date_collected'],
-                        $payment['hour_collected'],
-                        $payment_data['fee'],
-                        $payment['debt_collected'],
-                        $payment['observation']
-                    );
-                    if ($status==true) {
-                        $response['payments'][] = array($payment['payment_id']=>"accepted");
-                    }
-                    else {
-                        $response['payments'][] = array($payment['payment_id']=>"error");
-                    }
-                }
-
-                foreach ($data['clients'] as $client) {
-                    $status = ClientsModel::add_user(
-                        $session['id'],
-                        $client['route_id'],
-                        $client['document_type'],
-                        $client['document_number'],
-                        $client['name'],
-                        $client['alias'],
-                        $client['address'],
-                        $client['phone'],
-                        '',
-                        '',
-                        $is_client=1,
-                        ''
-                    );
-                    if ($status==true) {
-                        $response['clients'][] = array($client['document_type']." ".$client['document_number']=>"accepted");
-                    }
-                    else {
-                        $response['clients'][] = array($client['document_type']." ".$client['document_number']=>"error");
-                    }
-
-                }
-
-                echo json_encode($response);
-            }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
-        break;
-
-        case 'addmanualpayment':
-            if (!isset($session['error'])) {
-                include"./Models/_Payments.php";
-
-                $payment = $data['payment'];
-
-                $status = PaymentsModel::add_manual_payment(
-                    $session['id'],
-                    $payment['loan_id'],
-                    $payment['date_collected'],
-                    $payment['hour_collected'],
-                    $payment['debt_collected']
+                TasksModel::add_task(
+                    $session['profile']['id'],
+                    $data['task']['day'],
+                    $data['task']['worker_id'],
+                    $data['task']['job_id'],
+                    $data['task']['plant_id'],
+                    $data['task']['seccion'],
+                    $data['task']['lote'],
+                    $data['task']['mesa'],
+                    $data['task']['cantidad_ingresada'],
+                    $data['task']['precio_unidad'],
+                    $data['task']['observations']
                 );
-                if ($status===true) {
-
-                    //echo json_encode($loan[0]);
-                }
-                else {
-                    header("HTTP/1.1 403 Forbidden");
-                    echo '{"error":"'.$status.'"}';
-                    exit(0);
-                }
-            }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
-        break;
-
-        case 'addloan':
-            if (!isset($session['error'])) {
-                include"./Models/_Routes.php";
-                include"./Models/_Loans.php";
-
-                $loans = $data['loan'];
-
-
-                $filter['user_id'] = $session['id'];
-                $filter['user_role'] = $session['role'];
-                $filter['route_status'] = '4';
-
-                $routes = RoutesModel::get_routes($filter);
-                $route = $routes[0];
-                $settings = RoutesModel::get_settings($route['route_id']);
-
-                $debt = intval($loans['initial_amount']) * (1 + (intval($loans['interest'])/100));
-                $hour = date('H:i:s');
-
-                $status = LoansModel::add_loan(
-                    $loans['client_id'],
-                    $route['route_id'],
-                    $loans['loan_date']." ".$hour,
-                    $hour,
-                    "1",
-                    $loans['interest'],
-                    $loans['fees'],
-                    $loans['period'],
-                    $loans['collection_day'],
-                    $loans['initial_amount'],
-                    $debt,
-                    $debt/intval($loans['fees']),
-                    $loans['observations'],
-                    $session['id'],
-                    $settings
-                );
-
-                if ($status!==0) {
-                    $filter['loan_date'] = $loans['loan_date'];
-                    $filter['client_id'] = $loans['client_id'];
-
-                    $loan = LoansModel::get_loans($filter);
-
-                    if ($status==15) {
-                        LoansModel::approve_loan(
-                            $settings,
-                            $loan[0],
-                            $route,
-                            $session['id']
-                        );
-                    }
-
-                    echo json_encode($loan[0]);
-                }
-                else {
-
-                    header("HTTP/1.1 403 Forbidden");
-                    echo '{"error":"'.$status.'"}';
-                    exit(0);
-                }
-            }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
-        break;
-
-        case 'addrequest':
-            if (!isset($session['error'])) {
-                include"./Models/_Routes.php";
-                include"./Models/_Requests.php";
-
-                $filter['user_id'] = $session['id'];
-                $filter['user_role'] = $session['role'];
-                $filter['route_status'] = '4';
-
-                $routes = RoutesModel::get_routes($filter);
-                $route = $routes[0];
-
-                $status = RequestsModel::add_request(
-                    $session['id'],
-                    $route['cashbox_id'],
-                    $data['request']['time_of_request'],
-                    $data['request']['quantity_requested'],
-                    $data['request']['movement_type_id'],
-                    $data['request']['justification']
-                );
-
-                if ($status===0) {
-                    $filter['request_date'] = $data['request']['time_of_request'];
-                    $filter['quantity'] = $data['request']['quantity_requested'];
-                    $filter['requested_by'] = $session['id'];
-
-                    $request = RequestsModel::get_requests($filter);
-
-                    echo json_encode($request[0]);
-                }
-                else {
-                    header("HTTP/1.1 403 Forbidden");
-                    echo '{"error":"'.$status.'"}';
-                    exit(0);
-                }
-            }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
-        break;
-
-        case 'endshift':
-            if (!isset($session['error'])) {
-                include"./Models/_Routes.php";
-                include"./Models/_Requests.php";
-
-                $filter['user_id'] = $session['id'];
-                $filter['user_role'] = $session['role'];
-                $filter['route_status'] = '4';
-
-                $routes = RoutesModel::get_routes($filter);
-                $route = $routes[0];
-
-                $expected_balance_at_closing = $route['balance'];
-
-                $status = RoutesModel::close_route(
-                    $route['route_id'],
-                    $route['balance'],
-                    $data['balance_at_closing'],
-                    $data['unreported_expenses']
-                );
-                if ($status===0) {
-                    echo '{"status":"OK"}';
-                }
-                else {
-                    header("HTTP/1.1 403 Forbidden");
-                    echo '{"error":"'.$status.'"}';
-                    exit(0);
-                }
-            }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
-        break;
-
-        case 'sendmessage':
-            if (!isset($session['error'])) {
-                include"./Models/_Routes.php";
-                include"./Models/_Messages.php";
-
-                $filter['user_id'] = $session['id'];
-                $filter['user_role'] = $session['role'];
-
-                $routes = RoutesModel::get_routes($filter);
-                $route = $routes[0];
-
-                $filter['route_id'] = $route['route_id'];
-
-                $status = false;
-                foreach ($data['messages'] as $message) {
-
-                    $status = MessagesModel::send_message(
-                        $filter['route_id'],
-                        $filter['user_id'],
-                        $message['date'],
-                        $message['text'],
-                        'SENT'
-                    );
-                    if ($status!=0) {
-                        break;
-                    }
-                }
-
-                if ($status===0) {
-                    echo '{"status":"RECIBIDO"}';
-                }
-                else {
-                    header("HTTP/1.1 403 Forbidden");
-                    echo '{"error":"'.$status.'"}';
-                    exit(0);
-                }
-            }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
-        break;
-
-        case 'syncmessages':
-            if (!isset($session['error'])) {
-                include"./Models/_Routes.php";
-                include"./Models/_Messages.php";
-
-                $filter['user_id'] = $session['id'];
-                $filter['user_role'] = $session['role'];
-
-                $routes = RoutesModel::get_routes($filter);
-                $route = $routes[0];
-
-                $filter['route_id'] = $route['route_id'];
-
-                $data['messages'] = MessagesModel::get_messages($filter);
 
                 header("HTTP/1.1 200 OK");
                 echo json_encode($data);
                 exit(0);
             }
-            else {
-                header("HTTP/1.1 403 Forbidden");
-                echo json_encode($session);
-                exit(0);
-            }
         break;
-*/
+
         default:
             header("HTTP/1.1 400 Bad request");
             echo '{"error":"Bad request"}';

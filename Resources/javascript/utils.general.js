@@ -1,7 +1,7 @@
 window.addEvent(
     'domready',
     function() {
-        
+
         $$('a.back').each(
             function(e) {
                 e.addEvent(
@@ -13,7 +13,7 @@ window.addEvent(
             }
         );
 
-        if ($('form-add-task')!=null) {
+        if ($('form_add_task')!=null) {
             $$('option.worker_ids').each(
                 function(e) {
                     e.addEvent(
@@ -67,7 +67,13 @@ window.addEvent(
                 'click',
                 function() {
                     $('worker_id_visible').select();
-                    $('workers').getElement('div.select-content').setStyle('display', 'block');
+                    var div = $('workers').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('workers').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('workers').getElement('div.select-content').setStyle('display', 'none');
+                    }
                 }
             );
 
@@ -75,7 +81,13 @@ window.addEvent(
                 'click',
                 function() {
                     $('job_id_visible').select();
-                    $('jobs').getElement('div.select-content').setStyle('display', 'block');
+                    var div = $('jobs').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('jobs').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('jobs').getElement('div.select-content').setStyle('display', 'none');
+                    }
                 }
             );
 
@@ -83,7 +95,13 @@ window.addEvent(
                 'click',
                 function() {
                     $('plant_id_visible').select();
-                    $('plants').getElement('div.select-content').setStyle('display', 'block');
+                    var div = $('plants').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('plants').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('plants').getElement('div.select-content').setStyle('display', 'none');
+                    }
                 }
             );
 

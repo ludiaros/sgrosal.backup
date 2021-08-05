@@ -1,12 +1,7 @@
 ﻿<?php
-error_reporting(-1);
-
-if(!@include_once("Config/DB.php")) {
-    include_once("../Config/DB.php");
-}
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class UsersModel {
-
 
     public static function add_user($created_by, $document_type, $document_number, $name, $phones, $email, $photo, $role_id, $username, $password) {
 

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class DB {
 
     private static $host = "localhost";

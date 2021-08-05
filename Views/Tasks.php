@@ -211,7 +211,7 @@ class TasksViews extends View {
                             <table class='data'>
                                 <thead>
                                     <tr>
-                                        <th>Código interno</th>
+                                        <th>ID</th>
                                         <th>Descripción</th>
                                         <th class='quantity'>V.U.</th>
                                     </tr>
