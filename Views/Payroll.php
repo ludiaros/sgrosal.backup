@@ -49,7 +49,7 @@ class PayrollViews extends View {
                 $net_total += $liquidation['net_total'];
                 parent::$html .= "
                                     <tr>
-                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='worker_ids[]' value='".$liquidation['user_data_id']."'  /></td>
+                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='worker_ids[]' value='".$liquidation['user_data_id']."' checked /></td>
                                         <td>".$liquidation['date_from']."<br />".$liquidation['date_to']."</td>
                                         <td>".$liquidation['document_type']." ".$liquidation['document_number']."<br />".$liquidation['name']."</td>
                                         <td class='income'>$ ".number_format($liquidation['earnings'], 2, ',', '.')."</td>

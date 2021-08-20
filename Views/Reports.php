@@ -177,7 +177,7 @@ class ReportViews extends View {
                                 <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
                                 <td>".$task['day']."</td>
                                 <td>".$task['name']."</td>
-                                <td>".$task['job_description']."<br />".$task['common_name']."</td>
+                                <td><span title='".$task['job_description']."'>".$task['job_description']."</span><br />".$task['common_name']."</td>
                                 <td>".$task['seccion'].",".$task['lote'].",".$task['mesa']."</td>
                                 <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
                                 <td class='quantity'>".$task['cantidad_unidades']."</td>

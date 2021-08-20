@@ -297,7 +297,8 @@ class TasksViews extends View {
                                 <td>".$task['username']."<br />".substr($task['creation_date'], 0, 10)."<br />".substr($task['creation_date'], 10, 9)."</td>
                                 <td>".$task['day']."</td>
                                 <td>".$task['document_type']."<br />".$task['document_number']."<br />".$task['name']."</td>
-                                <td>".$task['internal_code']."<br />".$task['job_description']."<br/>".$task['common_name']."</td>
+
+                                <td>".$task['internal_code']."<br /><span title='".$task['job_description']."'>".$task['job_description']."</span><br/>".$task['common_name']."</td>
                                 <td>".$task['seccion'].", ".$task['lote'].", ".$task['mesa']."</td>
                                 <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
                                 <td class='quantity'>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>

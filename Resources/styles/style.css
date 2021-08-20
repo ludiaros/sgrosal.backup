@@ -339,7 +339,7 @@ table.data tbody tr:nth-child(even) { border:1px solid silver; }
 /*table.data tbody tr:nth-child(even) { background:#F0F1F0; }*/
 table.data tbody tr:hover { background:#D0D3D0; }
 table.data tbody tr td { padding:5px; vertical-align:middle; }
-table.data tbody tr td span { float:left; width:88px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
+table.data tbody tr td span { float:left; width:148px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
 table.data tbody tr td span:hover { width:auto; }
 table.data tbody tr td.income { text-align:right; color:#006600; white-space:nowrap; }
 table.data tbody tr td.outcome { text-align:right; color:#990000; white-space:nowrap; }

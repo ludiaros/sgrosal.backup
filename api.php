@@ -26,11 +26,11 @@ else {
     echo '{"error":"Datos vacíos"}';
     die();
 }
-
+/*
 file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
 file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
 file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND);
-
+*/
 if (isset($paths[1])) {
     switch ($paths[1]) {
         case 'login':
