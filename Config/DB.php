@@ -25,7 +25,7 @@ class DB {
         file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
     }
 
-    public static function select($sql, $mode=0) {
+    public static function select($sql, $mode=null) {
 
         self::$result = null;
         self::$command = $sql;
@@ -43,19 +43,32 @@ class DB {
             if (self::$connection->error==false) {
 
                 if ($r->num_rows > 0) {
-                    if ($mode==0) {
-                        self::$result = array();
+                    switch ($mode) {
+                        case 'INDEXED'://INDEXED
+                            self::$result = array();
+                            $i=0;
+                            while($row = $r->fetch_assoc()) {
+                                self::$result[$i] = $row;
+                                self::$result[$i]["index"] = $i;
+                                $i++;
+                            }
+                        break;
 
-                        while($row = $r->fetch_assoc()) {
-                            self::$result[] = $row;
-                        }
-                    }
-                    else {
-                        self::$result = array();
+                        case 'KEYVALUE'://KEY=>VALUE
+                            self::$result = array();
 
-                        while($row = $r->fetch_row()) {
-                            self::$result[$row[0]] = $row[1];
-                        }
+                            while($row = $r->fetch_row()) {
+                                self::$result[$row[0]] = $row[1];
+                            }
+                        break;
+
+                        default://STANDARD
+                            self::$result = array();
+
+                            while($row = $r->fetch_assoc()) {
+                                self::$result[] = $row;
+                            }
+                        break;
                     }
                 }
             }

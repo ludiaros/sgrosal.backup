@@ -62,7 +62,7 @@ class WorkersModel {
         );
     }
 
-    public static function get_workers($filter=null, $where="1", $order_by='user_data.name') {
+    public static function get_workers($filter=null, $where="1", $order_by='user_data.name', $mode=null) {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -100,7 +100,8 @@ class WorkersModel {
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
                 WHERE $where AND (role_description IS NULL OR role_name='worker')
                 ORDER BY $order_by
-            "
+            ",
+            $mode
         );
     }
 }

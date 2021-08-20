@@ -49,7 +49,7 @@ class PlantsModel {
         );
     }
 
-    public static function get_plants($filter=null, $where="1", $order_by='plants.plant_id ASC') {
+    public static function get_plants($filter=null, $where="1", $order_by='plants.plant_id ASC', $mode=null) {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -85,7 +85,8 @@ class PlantsModel {
                 LEFT JOIN status_descriptions ON status_descriptions.status=plants.status
                 WHERE $where
                 ORDER BY $order_by
-            "
+            ",
+            $mode
         );
     }
 }

@@ -100,14 +100,15 @@ class TasksModel {
         );
     }
 
-    public static function get_jobs($order="internal_code") {
+    public static function get_jobs($order="internal_code", $mode=null) {
 
         return DB::select(
             "
                 SELECT job_id, internal_code, job_description, price
                 FROM jobs
                 ORDER BY $order
-            "
+            ",
+            $mode
         );
     }
 

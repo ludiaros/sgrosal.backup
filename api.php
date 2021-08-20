@@ -26,11 +26,11 @@ else {
     echo '{"error":"Datos vacíos"}';
     die();
 }
-/*
+
 file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
 file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
 file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND);
-*/
+
 if (isset($paths[1])) {
     switch ($paths[1]) {
         case 'login':
@@ -59,13 +59,13 @@ if (isset($paths[1])) {
                 $filter['keyword'] = '';
                 $filter['status'] = array(1,2,3);
                 $filter['user_type'] = 'worker';
-                $data['workers'] = WorkersModel::get_workers($filter);
+                $data['workers'] = WorkersModel::get_workers($filter, $where="1", $order_by='user_data.name', $mode='INDEXED');
 
                 $filter['keyword'] = '';
                 $filter['status'] = array(1,2,3);
-                $data['plants'] = PlantsModel::get_plants($filter);
+                $data['plants'] = PlantsModel::get_plants($filter, $where="1", $order_by='plants.plant_id ASC', $mode='INDEXED');
 
-                $data['jobs'] = TasksModel::get_jobs();
+                $data['jobs'] = TasksModel::get_jobs($order="internal_code", $mode='INDEXED');
 
                 $filter['date_ini'] = '';
                 $filter['date_end'] = date('Y-m-d');
