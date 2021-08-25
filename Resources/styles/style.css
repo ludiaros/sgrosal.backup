@@ -71,8 +71,8 @@ div.card-list div.card span.card-actions { display:block; clear:both; text-align
 div.card-list div.card.complete { vertical-align:top; }
 div.card-list div.card.complete span.card-title { white-space:normal; }
 div.card-list div.card.complete span.card-table { display:block; overflow:auto; }
-div.card-list div.card.complete span.card-table.sections { height:244px; }
-div.card-list div.card.complete span.card-table.extractions { height:496px; }
+div.card-list div.card.complete span.card-table.sections { height:246px; }
+div.card-list div.card.complete span.card-table.extractions { height:452px; }
 
 div.content { display:block; clear:both; }
 
