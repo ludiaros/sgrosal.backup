@@ -165,9 +165,8 @@ class ExtractionViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Producto</th>
-                                        <th style='width:48px; text-align:right;' title='Total'>TTL</th>
-                                        <th style='width:48px; text-align:right;' title='Preparado'>PRP</th>
-                                        <th style='width:48px; text-align:right;' title='Cargado'>CRG</th>
+                                        <th style='width:48px; text-align:right;'>Total</th>
+                                        <th style='width:48px; text-align:right;'>Prep.</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -191,17 +190,6 @@ class ExtractionViews extends View {
                     parent::$html .= "
                                         <td class='income'>".number_format($item['ready'], 0, ',', '.')."</td>
                     ";
-                }
-
-                if (intval($item['loaded'])<intval($item['quantity'])) {
-                    parent::$html .= "
-                                        <td class='outcome'>".number_format($item['loaded'], 0, ',', '.')."</td>
-                        ";
-                }
-                else {
-                    parent::$html .= "
-                                        <td class='income'>".number_format($item['loaded'], 0, ',', '.')."</td>
-                        ";
                 }
                 parent::$html .= "
                                         <td class='actions'>

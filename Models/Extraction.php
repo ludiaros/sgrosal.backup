@@ -74,7 +74,7 @@ class ExtractionModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM extraction_tasks
                 LEFT JOIN (
-                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, ', ', products.product_description) SEPARATOR ';') AS products
+                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description) SEPARATOR ';') AS products
                     FROM extraction_products, products
                     WHERE extraction_products.product_id=products.product_id
                     GROUP BY extraction_products.extraction_id
