@@ -379,7 +379,7 @@ table.small * { font-size:10pt; }
 
 table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
-table#extraction_tasks tbody tr td span { display:block; clear:both; width:auto; }
+table#extraction_tasks tbody tr td span { display:block; clear:both; min-width:96px; width:auto; }
 table#extraction_tasks tbody tr td div.select-content { position:relative; }
 
 table#modules * { margin:0; padding:0; }
