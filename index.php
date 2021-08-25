@@ -23,6 +23,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
 
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/reset.css' />
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/style.css' />
+        <link rel='stylesheet' type='text/css' media='print' href='<?php echo $_INFO['css-path']; ?>/print.css' />
         <!--<link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/debug.css' />-->
 
         <!--<script src='https://cdn.jsdelivr.net/npm/@shopify/draggable@1.0.0-beta.8/lib/draggable.bundle.js'></script>-->

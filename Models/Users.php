@@ -58,7 +58,7 @@ class UsersModel {
         );
     }
 
-    public static function edit_user($user_data_id, $name, $phones, $email, $photo='') {
+    public static function edit_user($user_data_id, $name, $phones, $email, $password, $photo='') {
 
         DB::update(
             "
@@ -67,6 +67,18 @@ class UsersModel {
                 WHERE user_data_id=$user_data_id;
             "
         );
+
+
+        if ($password!=='') {
+            DB::update(
+                "
+                    UPDATE user_accounts
+                    SET password=SHA1('$password')
+                    WHERE user_data_id=$user_data_id
+                "
+            );
+        }
+
     }
 
     public static function enable_account($user_id) {
@@ -169,7 +181,7 @@ class UsersModel {
                 break;*/
             }
 
-            if (isset($filter['keyword']) && $filter['keyword'] != '') {
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (
                         user_accounts.username LIKE '%".$filter['keyword']."%'

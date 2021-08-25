@@ -214,6 +214,7 @@ class TasksViews extends View {
                                         <th>ID</th>
                                         <th>Descripción</th>
                                         <th class='quantity'>V.U.</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
 
@@ -226,6 +227,21 @@ class TasksViews extends View {
                                         <td>".$job['internal_code']."</td>
                                         <td>".$job['job_description']."</td>
                                         <td class='income'>$ ".number_format($job['price'], 0, ',', '.')."</td>
+                                        <td>
+
+                ";
+                if ($job['status']=='2') {
+                    parent::$html .= "
+                                            <a href='$path/disable/".$job['job_id']."'><i class='fas fa-toggle-on action toggle on'></i></a>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                            <a href='$path/enable/".$job['job_id']."'><i class='fas fa-toggle-off action toggle off'></i></a>
+                    ";
+                }
+                parent::$html .= "
+                                        </td>
                                     </tr>
                 ";
             }

@@ -82,8 +82,11 @@ class WorkersModel {
                     )
                 ";
             }
-            if (isset($filter['status']) && $filter['status'] != null) {
+            if (isset($filter['status']) && $filter['status']!==null) {
                 $where .= " AND user_data.status IN (".implode(',', $filter['status']).")";
+            }
+            if (isset($filter['workers']) && $filter['workers']!==null) {
+                $where .= " AND user_data.user_data_id IN (".implode(',', $filter['workers']).")";
             }
         }
 

@@ -17,7 +17,7 @@ class Controller {
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && $paths[1]!='enable' && $paths[1]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -32,6 +32,16 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'enable':
+                    TasksModel::enable_job($paths[2]);
+                    echo "<script>window.history.go(-1);</script>";
+                break;
+
+                case 'disable':
+                    TasksModel::disable_job($paths[2]);
+                    echo "<script>window.history.go(-1);</script>";
                 break;
 
                 case 'add':
@@ -122,7 +132,7 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $jobs = TasksModel::get_jobs();
+                        $jobs = TasksModel::get_jobs($status="(1,2)");
 
                         TasksViews::open_container($title);
                         TasksViews::form_settings($path, $jobs);
@@ -142,10 +152,10 @@ class Controller {
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
             $filter['status']   = array(4);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
-
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
             $tasks = TasksModel::get_tasks($filter);
 

@@ -34,19 +34,20 @@ file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND)
 if (isset($paths[1])) {
     switch ($paths[1]) {
         case 'login':
-            if ($session['error']=="ok") {
+            if (isset($session['error']) && $session['error']=="ok") {
                 header("HTTP/1.1 200 OK");
+                echo json_encode($session['profile']);
+                exit(0);
             }
             else {
                 header("HTTP/1.1 403 Forbidden");
+                echo '{"error":"El dispositivo no existe"}';
+                exit(0);
             }
-
-            echo json_encode($session['profile']);
-            exit(0);
         break;
 
         case 'syncfromserver':
-            if ($session['error']=="ok") {
+            if (isset($session['error']) && $session['error']=="ok") {
                 include"./Models/Utilities.php";
                 include"./Models/Workers.php";
                 include"./Models/Plants.php";

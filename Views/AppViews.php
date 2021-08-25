@@ -180,7 +180,7 @@ class AppViews {
         ";
     }
 
-    public static function form_login($path) {
+    public static function form_login($path, $error) {
         self::$html .= "
         <main class='unlogged'>
             <h1 class='title'>&nbsp;</h1>
@@ -195,7 +195,13 @@ class AppViews {
                     <input type='password' name='pass' size='50' placeholder='Password...' />
 
                     <br/>
-
+        ";
+        if ($error!=="") {
+            self::$html .= "
+                    <span class='form-line message warning'>Error: $error</span>
+            ";
+        }
+        self::$html .= "
                     <!--
                     <span class='form-line'>
                         Mantener sesi&oacute;n abierta&nbsp;

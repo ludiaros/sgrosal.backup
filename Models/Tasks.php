@@ -94,21 +94,44 @@ class TasksModel {
 
         DB::insert(
             "
-                INSERT INTO jobs (internal_code, job_description, price)
-                VALUES ('$internal_code', '$job_description', $price)
+                INSERT INTO jobs (internal_code, job_description, price, status)
+                VALUES ('$internal_code', '$job_description', $price, 2)
             "
         );
     }
 
-    public static function get_jobs($order="internal_code", $mode=null) {
+    public static function get_jobs($status="(2)", $order="status DESC, internal_code ASC", $mode=null) {
 
         return DB::select(
             "
-                SELECT job_id, internal_code, job_description, price
+                SELECT job_id, internal_code, job_description, price, status
                 FROM jobs
+                WHERE status IN $status
                 ORDER BY $order
             ",
             $mode
+        );
+    }
+
+    public static function enable_job($job_id) {
+
+        DB::update(
+            "
+                UPDATE jobs
+                SET status=2
+                WHERE job_id=$job_id
+            "
+        );
+    }
+
+    public static function disable_job($job_id) {
+
+        DB::update(
+            "
+                UPDATE jobs
+                SET status=1
+                WHERE job_id=$job_id
+            "
         );
     }
 

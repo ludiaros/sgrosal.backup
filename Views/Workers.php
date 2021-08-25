@@ -28,12 +28,12 @@ class WorkersViews extends View {
                             <option value='P.P.'>P.P.</option>
                             <option value='NIT.'>NIT.</option>
                         </select>
-                        <input type='text' name='document_number' size='25' placeholder='Número de documento...' />
+                        <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
 
                         <br /><label class='obligatory'>Nombre del usuario</label>
-                        <input type='text' name='name' size='50' placeholder='Nombre completo del usuario...' />
+                        <input type='text' name='name' size='50' placeholder='Nombre completo del usuario...' required />
 
-                        <br /><label class='obligatory'>Teléfono</label>
+                        <br /><label>Teléfono</label>
                         <input type='number' name='phones' size='15' placeholder='Teléfono' />
 
                         <br /><label>Correo electrónico</label>
@@ -195,9 +195,11 @@ class WorkersViews extends View {
                             <i class='fas fa-id-card'></i> ".$worker['document_type']." ".$worker['document_number']."
                         </span>
 
+                        <!--
                         <span class='card-block'>
                             <img class='photo' alt='FOTO' src='".$worker['photo']."' />
                         </span>
+                        -->
 
                         <span class='card-block'>
                             <span class='card-line'><i class='fas fa-phone'></i> ".$worker['phones']."</span>

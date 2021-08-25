@@ -37,7 +37,7 @@ class AppModel {
             "
         );
 
-        if (count($data)>0) {
+        if ($data!==null) {
             if (sha1($pass) == $data[0]['password']) {
                 $session['profile']['id'] = $data[0]['user_id'];
 
@@ -81,7 +81,7 @@ class AppModel {
             "
         );
 
-        if (count($data)>0) {
+        if ($data!=null) {
             if (sha1($pwd) == $data[0]['pwd']) {
                 $session['profile']['uid'] = $data[0]['uid'];
 
@@ -163,7 +163,7 @@ class AppModel {
             }
         }
 
-        //file_put_contents("output.log", print_r($modules, true), FILE_APPEND | LOCK_EX);
+        file_put_contents("output.log", print_r($modules, true), FILE_APPEND | LOCK_EX);
 
         return $modules;
     }

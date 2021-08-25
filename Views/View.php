@@ -10,6 +10,11 @@ class View {
         self::$html .= $html;
     }
 
+    public static function pre($html) {
+
+        self::$html .= "<pre>$html</pre>";
+    }
+
     public static function output($return=false) {
 
         if ($return) {

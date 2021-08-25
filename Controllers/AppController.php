@@ -32,19 +32,15 @@ switch ($paths[0]) {
 
             if ($session['error']=='ok') {
                 $_SESSION[$_INFO['name']]['profile'] = $session['profile'];
-                /*$_SESSION[$_INFO['name']]['id'] = $session['id'];
-
-                $_SESSION[$_INFO['name']]['user'] = $session['user'];
-                $_SESSION[$_INFO['name']]['name'] = $session['name'];
-                $_SESSION[$_INFO['name']]['role'] = $session['role'];
-                $_SESSION[$_INFO['name']]['desc'] = $session['desc'];
-
-                $_SESSION[$_INFO['name']]['icon'] = $session['icon'];*/
 
                 $_SESSION[$_INFO['name']]['default-path'] = $_INFO['home']."/".$session['path'];
                 $_SESSION[$_INFO['name']]['modules'] = AppModel::get_modules($_INFO['home'], $session['profile']['role']);
 
                 header("Location: ".$_SESSION[$_INFO['name']]['default-path']);
+            }
+            else {
+                $_SESSION[$_INFO['name']]['error'] = $session['error'];
+                header("Location: ".$_INFO['default-location']);
             }
         }
         else {
@@ -61,9 +57,15 @@ switch ($paths[0]) {
             $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
             $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
+            $error = "";
+            if (isset($_SESSION[$_INFO['name']]['error']) && $_SESSION[$_INFO['name']]['error']!=='') {
+                $error = $_SESSION[$_INFO['name']]['error'];
+                unset($_SESSION[$_INFO['name']]['error']);
+            }
+
             AppViews::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
-            AppViews::form_login($_INFO['home']);
+            AppViews::form_login($_INFO['home'], $error);
         }
     break;
 

@@ -1,0 +1,25 @@
+Sugerencias para la aplicacion:
+
+*Editar o eliminar destajos desde la aplicacion
+- Esto habria que estudiarlo, lo que definimos inicialmente es que no, solo desde web
+
+*Rol Administrador que pueda revisar las contraseñas de los otros usuarios
+- Falta asignar la cuenta y definir los permisos
+
+*Eliminar labor
+- Corregido (nunca se deben "eliminar" registros, se deshabilitan por estado)
+
+*Modulo o boton el cual permita cargar los destajos correspondientes o los empleados disponibles en excel, a la base de datos.
+- Pendiente, se está generando las consultas SQL a partir de las celdas de excel como solucion temporal
+
+*Quitar la foto de los empleados o poner una predeterminada para todos.
+- Corregido
+
+*Poner el icono del vivero el rosal y acortar el nombre a solo "Vivero El Rosal".
+- No entiendo esto
+
+*Cambiar contraseña desde el propio usuario.
+- Esto es igual al punto 2?
+
+*Revisar redirección de la pagina cuando se ingresa contraseña equivocada.
+- Corregido

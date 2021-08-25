@@ -71,10 +71,10 @@ class Controller {
             $filter['plant']    = isset($session[$path]['filter']['plant'])     ? $session[$path]['filter']['plant']    : '';
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(5);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
-
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
             $tasks = TasksModel::get_tasks($filter);
 
