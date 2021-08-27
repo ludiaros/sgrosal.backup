@@ -15,13 +15,13 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+/*!40101 SET NAMES utf8 */;
 
 --
--- Base de datos: `rosal_sg`
+-- Base de datos: `sgrosal_devel`
 --
-CREATE DATABASE IF NOT EXISTS `rosal_sg` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
-USE `rosal_sg`;
+CREATE DATABASE IF NOT EXISTS `sgrosal_devel` DEFAULT CHARACTER SET utf8 COLLATE utf8_bin;
+USE `sgrosal_devel`;
 
 -- --------------------------------------------------------
 
@@ -36,7 +36,7 @@ CREATE TABLE `clients` (
   `phone` varchar(15) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `zone_id` int(11) NOT NULL,
   `route_order` varchar(4) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `clients`
@@ -89,7 +89,7 @@ CREATE TABLE `extraction_products` (
   `extraction_id` int(11) NOT NULL,
   `product_id` bigint(20) NOT NULL,
   `quantity` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `extraction_products`
@@ -132,11 +132,11 @@ INSERT INTO `extraction_products` (`extraction_id`, `product_id`, `quantity`) VA
 
 CREATE TABLE `extraction_tasks` (
   `extraction_id` int(11) NOT NULL,
-  `section_id` varchar(6) COLLATE utf8mb4_bin NOT NULL,
+  `section_id` varchar(6) COLLATE utf8_bin NOT NULL,
   `start_time` datetime NOT NULL,
   `end_time` datetime DEFAULT NULL,
   `status` smallint(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `extraction_tasks`
@@ -157,7 +157,7 @@ INSERT INTO `extraction_tasks` (`extraction_id`, `section_id`, `start_time`, `en
 CREATE TABLE `extraction_workers` (
   `extraction_id` int(11) NOT NULL,
   `worker_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `extraction_workers`
@@ -179,9 +179,9 @@ INSERT INTO `extraction_workers` (`extraction_id`, `worker_id`) VALUES
 
 CREATE TABLE `jobs` (
   `job_id` int(11) NOT NULL,
-  `internal_code` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `internal_code` varchar(10) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `internal_reference` varchar(32) COLLATE utf8_bin NOT NULL,
-  `job_description` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `job_description` varchar(128) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `price` float NOT NULL,
   `status` smallint(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
@@ -513,7 +513,7 @@ CREATE TABLE `payroll_others` (
   `parameter_id` int(11) NOT NULL,
   `worker_id` int(11) NOT NULL,
   `day` date NOT NULL,
-  `parameter_description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `parameter_description` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `value` float NOT NULL,
   `modifier` tinyint(4) NOT NULL,
   `created_by` int(11) NOT NULL,
@@ -529,7 +529,7 @@ CREATE TABLE `payroll_others` (
 
 CREATE TABLE `payroll_parameters` (
   `parameter_id` int(11) NOT NULL,
-  `parameter_description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `parameter_description` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `value` float NOT NULL,
   `modifier` tinyint(4) NOT NULL,
   `status` smallint(6) NOT NULL
@@ -544,8 +544,8 @@ CREATE TABLE `payroll_parameters` (
 CREATE TABLE `plants` (
   `plant_id` int(11) NOT NULL,
   `category` varchar(50) COLLATE utf8_bin NOT NULL,
-  `scientific_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
-  `common_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `scientific_name` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
+  `common_name` varchar(128) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `photo` varchar(50) COLLATE utf8_bin NOT NULL,
   `comments` varchar(50) COLLATE utf8_bin NOT NULL,
   `created_by` int(11) NOT NULL,
@@ -1128,7 +1128,7 @@ CREATE TABLE `zones` (
   `zone_id` int(11) NOT NULL,
   `zone_name` varchar(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `salesman` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
 
 --
 -- Volcado de datos para la tabla `zones`
