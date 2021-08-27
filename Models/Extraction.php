@@ -59,7 +59,7 @@ class ExtractionModel {
                 //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
             if (isset($filter['section']) && $filter['section']!==null) {
-                //$where .= " AND products.section=".$filter['section']."";
+                //$where .= " AND referral_items.section=".$filter['section']."";
             }
         }
 

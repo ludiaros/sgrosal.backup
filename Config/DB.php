@@ -62,6 +62,22 @@ class DB {
                             }
                         break;
 
+                        case 'ONLYCOLUMN':
+                            self::$result = array();
+
+                            while($row = $r->fetch_row()) {
+                                self::$result[] = $row[0];
+                            }
+                        break;
+
+                        case 'COLUMNASKEY'://VALUE=>VALUE
+                            self::$result = array();
+
+                            while($row = $r->fetch_row()) {
+                                self::$result[$row[0]] = $row[0];
+                            }
+                        break;
+
                         default://STANDARD
                             self::$result = array();
 

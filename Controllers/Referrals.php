@@ -139,14 +139,14 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(14,15,16);
 
             $filter['status_options'] = Utilities::get_status_descriptions('referrals');
-
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $referrals = ReferralsModel::get_referrals($filter);
 

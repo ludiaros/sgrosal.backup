@@ -5,105 +5,6 @@ if(!@include_once("Views/View.php")) {
 
 class DispatchViews extends View {
 
-    public static function form_view_item($path, $item) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_view_item' method='POST' action='$path/view'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver datos del usuario
-                        </span>
-
-                        <fieldset>
-                            <legend>Datos personales</legend>
-        ";
-
-        if ($item['photo']!="") {
-            parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$item['photo']."' />
-            ";
-        }
-
-        parent::$html .= "
-                            <span class='data'>
-                                <i class='fas fa-id-card label'></i> ".$item['document_type']." ".$item['document_number']." - ".$item['name']."
-                                <br/>
-                                <i class='fas fa-phone label'></i> ".$item['phones']."
-                                <br/>
-                                <i class='fas fa-at label'></i> ".$item['email']."
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Anotaciones</legend>
-
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th>Reportó</th>
-                                        <th>Observaciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>2021-07-25</td>
-                                        <td>ludiaros</td>
-                                        <td>Testing...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </fieldset>
-                    </form>
-                </div>
-        ";
-    }
-
-    public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
-                        <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
-
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
-    }
-
     public static function list_dispatch_resume($path, $dispatch_resumes, $sections, $actions) {
         parent::$html .= "
                 <div class='modules'>
@@ -123,16 +24,18 @@ class DispatchViews extends View {
                                 <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 <br/>
                 ";
-                foreach ($sections as $section) {
-                    if (in_array('"'.$section['section'].'"', $dispatch_resume['filter']['sections'])) {
-                        parent::$html .= "
-                                <span style='width:48px;'><input type='checkbox' name='sections[]' value='\"".$section['section']."\"' checked /> ".$section['section']."</span>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                <span style='width:48px;'><input type='checkbox' name='sections[]' value='\"".$section['section']."\"' /> ".$section['section']."</span>
-                        ";
+                if ($sections!=null) {
+                    foreach ($sections as $section) {
+                        if (in_array($section, $dispatch_resume['filter']['sections'], true)) {
+                            parent::$html .= "
+                                        <button class='section enabled' name='uncheck' value='".$section."'><i class='fas fa-check-circle'></i> ".$section."</button>
+                            ";
+                        }
+                        else {
+                            parent::$html .= "
+                                        <button class='section disabled' name='check' value='".$section."'><i class='fas fa-circle'></i> ".$section."</button>
+                            ";
+                        }
                     }
                 }
                 parent::$html .= "
@@ -141,12 +44,12 @@ class DispatchViews extends View {
 
                         <form>
                         <span class='card-table'>
-                            <table class='data'>
+                            <table class='data small'>
                                 <thead>
                                     <tr>
-                                        <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
                                         <th>Producto</th>
                                         <th>Sección</th>
+                                        <th>Orden dist.</th>
                                         <th style='width:48px; text-align:right;' title='Total'>TTL</th>
                                         <th style='width:48px; text-align:right;' title='Preparado'>PRP</th>
                                         <th style='width:48px; text-align:right;' title='Cargado'>CRG</th>
@@ -159,9 +62,9 @@ class DispatchViews extends View {
                 foreach ($dispatch_resume['data'] as $item) {
                     parent::$html .= "
                                     <tr>
-                                        <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
                                         <td style='max-width:256px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$item['product_description']."</td>
                                         <td>".$item['section']."</td>
+                                        <td>".$item['zone_name']." [".$item['route_order']."]</td>
                                         <td class='income'>".number_format($item['quantity'], 0, ',', '.')."</td>
                     ";
                     if (intval($item['ready'])<intval($item['quantity'])) {

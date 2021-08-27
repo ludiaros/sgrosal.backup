@@ -122,14 +122,14 @@ class ExtractionViews extends View {
         ";
         if ($sections!=null) {
             foreach ($sections as $section) {
-                if ($section['section'] === $filter['section']) {
+                if ($section===$filter['section']) {
                     parent::$html .= "
-                                <button class='status enabled' name='section' value='".$section['section']."'><i class='fas fa-check-circle'></i> ".$section['section']."</button>
+                                <button class='section enabled' name='section' value='".$section."'><i class='fas fa-check-circle'></i> ".$section."</button>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                <button class='status disabled' name='section' value='".$section['section']."'><i class='fas fa-circle'></i> ".$section['section']."</button>
+                                <button class='section disabled' name='section' value='".$section."'><i class='fas fa-circle'></i> ".$section."</button>
                     ";
                 }
             }

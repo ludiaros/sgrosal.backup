@@ -123,8 +123,8 @@ class ReferralsViews extends View {
                                 <thead>
                                     <th>COD.</th>
                                     <th>DESCRIPCIÓN</th>
+                                    <th>SECC.</th>
                                     <th>CANT.</th>
-                                    <th>SEC.</th>
                                 </thead>
 
                                 <tbody>

@@ -48,14 +48,14 @@ a#register { font-size:16pt; margin:3px 5px; }
 button { cursor:pointer; border:none; background:transparent; padding:0; border-radius:5px; }
 button:hover i { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 
-button.status { width:48px; font-size:10pt; margin:2px; text-align:left; border-radius:0; }
-button.status i { font-size:10pt; }
-button.status.enabled { border:1px solid #004040; }
-button.status.enabled i { color:#004040; }
-button.status.disabled { }
-button.status.disabled i { color:#C9C9C9; }
-button.status:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
-button.status:hover i { opacity:1; box-shadow:none; }
+button.section { width:48px; padding-left:2px; text-align:left; border-radius:0; }
+button.section i { font-size:10pt; }
+button.section.enabled { border-bottom:1px solid #004040; }
+button.section.enabled i { color:#004040; }
+button.section.disabled { }
+button.section.disabled i { color:#C9C9C9; }
+button.section:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
+button.section:hover i { opacity:1; box-shadow:none; }
 
 div.card-list { clear:both; text-align:center; }
 div.card-list div.card { display:inline-block; margin:0 5px 5px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:10px 0 10px 0; border:1px solid silver; }
@@ -375,11 +375,11 @@ table.data tfoot tr td.income { color:#006600; white-space:nowrap; }
 table.data tfoot tr td.outcome { color:#990000; white-space:nowrap; }
 table.data tfoot tr td.quantity { color:#001100; white-space:nowrap; }
 
-table.small * { font-size:10pt; }
+table.small * { font-size:11pt; }
 
 table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
-table#extraction_tasks tbody tr td span { display:block; clear:both; min-width:96px; width:auto; }
+table#extraction_tasks tbody tr td span { display:block; clear:both; min-width:128px; width:auto; }
 table#extraction_tasks tbody tr td div.select-content { position:relative; }
 
 table#modules * { margin:0; padding:0; }

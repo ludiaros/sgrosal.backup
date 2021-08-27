@@ -147,13 +147,13 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
             $filter['status']   = array(4);
-
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 

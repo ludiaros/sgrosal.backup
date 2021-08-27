@@ -22663,3 +22663,1917 @@ Array
         )
 
 )
+Array
+(
+    [permissions] => Array
+        (
+            [path] => http://localhost/sgrosal/permissions
+            [file] => Controllers/Permissions.php
+            [icon] => fa-lock
+            [shortname] => Permisos
+            [name] => Permisos
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                )
+
+            [actions] => Array
+                (
+                    [enable] => Array
+                        (
+                            [action_path] => 
+                            [action_icon] => 
+                            [action_class] => 
+                            [action_title] => 
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => 
+                            [action_icon] => 
+                            [action_class] => 
+                            [action_title] => 
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [users] => Array
+        (
+            [path] => http://localhost/sgrosal/users
+            [file] => Controllers/Users.php
+            [icon] => fa-users
+            [shortname] => Usuarios
+            [name] => Usuarios
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add/user';
+                            [action_icon] => fa-user-plus
+                            [action_class] => action global add
+                            [action_title] => Nuevo usuario
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$user['user_data_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action card edit
+                            [action_title] => Editar usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [enable] => Array
+                        (
+                            [action_path] => return $path.'/enable/'.$user['user_data_id'];
+                            [action_icon] => fa-unlock
+                            [action_class] => action card unlock
+                            [action_title] => Habilitar cuenta de usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => return $path.'/disable/'.$user['user_data_id'];
+                            [action_icon] => fa-lock
+                            [action_class] => action card lock
+                            [action_title] => Deshabilitar cuenta de usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 2
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$user['user_data_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action card view
+                            [action_title] => Ver datos de usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                    [1] => 1
+                                    [2] => 2
+                                    [3] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [workers] => Array
+        (
+            [path] => http://localhost/sgrosal/workers
+            [file] => Controllers/Workers.php
+            [icon] => fa-hard-hat
+            [shortname] => Empleados
+            [name] => Empleados
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add';
+                            [action_icon] => fa-user-plus
+                            [action_class] => action global add
+                            [action_title] => Nuevo empleado
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$worker['user_data_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action card edit
+                            [action_title] => Editar datos de empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [enable] => Array
+                        (
+                            [action_path] => return $path.'/enable/'.$worker['user_data_id'];
+                            [action_icon] => fa-unlock
+                            [action_class] => action card unlock
+                            [action_title] => Habilitar empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => return $path.'/disable/'.$worker['user_data_id'];
+                            [action_icon] => fa-lock
+                            [action_class] => action card lock
+                            [action_title] => Deshabilitar empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 2
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$worker['user_data_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action card view
+                            [action_title] => Ver datos de empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [supplies] => Array
+        (
+            [path] => http://localhost/sgrosal/supplies
+            [file] => Controllers/Supplies.php
+            [icon] => fa-toolbox
+            [shortname] => Insumos
+            [name] => Insumos
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => supervisor
+                    [3] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => sysadmin
+                    [3] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+    [plants] => Array
+        (
+            [path] => http://localhost/sgrosal/plants
+            [file] => Controllers/Plants.php
+            [icon] => fa-seedling
+            [shortname] => Plantas
+            [name] => Plantas
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add';
+                            [action_icon] => fa-user-plus
+                            [action_class] => action global add
+                            [action_title] => Nueva planta
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [enable] => Array
+                        (
+                            [action_path] => return $path.'/enable/'.$plant['plant_id'];
+                            [action_icon] => fa-unlock
+                            [action_class] => action card unlock
+                            [action_title] => Habilitar planta
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => administrator
+                                    [2] => sysadmin
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => return $path.'/disable/'.$plant['plant_id'];
+                            [action_icon] => fa-lock
+                            [action_class] => action card lock
+                            [action_title] => Deshabilitar planta
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$plant['plant_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action card view
+                            [action_title] => Ver planta
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [tasks] => Array
+        (
+            [path] => http://localhost/sgrosal/tasks
+            [file] => Controllers/Tasks.php
+            [icon] => fa-tasks
+            [shortname] => Planillas
+            [name] => Planillas
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                    [3] => sysadmin
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                    [3] => sysadmin
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add';
+                            [action_icon] => fa-stopwatch
+                            [action_class] => action global add
+                            [action_title] => Nuevo registro de destajo
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [settings] => Array
+                        (
+                            [action_path] => return $path.'/settings';
+                            [action_icon] => fa-sliders-h
+                            [action_class] => action global settings
+                            [action_title] => Configurar labores
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                    [3] => sysadmin
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$task['task_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action table edit
+                            [action_title] => Editar registro de destajo
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 4
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$task['task_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action table view
+                            [action_title] => Ver registro
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 4
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [reports] => Array
+        (
+            [path] => http://localhost/sgrosal/reports
+            [file] => Controllers/Reports.php
+            [icon] => fa-chart-bar
+            [shortname] => Reportes
+            [name] => Reportes
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [pdf] => Array
+                        (
+                            [action_path] => return $path.'/pdf';
+                            [action_icon] => fa-file-pdf
+                            [action_class] => action global pdf
+                            [action_title] => Exportar a PDF
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [xls] => Array
+                        (
+                            [action_path] => return $path.'/xls';
+                            [action_icon] => fa-file-excel
+                            [action_class] => action global xls
+                            [action_title] => Exportar a hoja de cÃ¡lculo
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$task['task_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action table view
+                            [action_title] => Ver registro de destajo
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 4
+                                    [1] => 5
+                                    [2] => 6
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [payroll] => Array
+        (
+            [path] => http://localhost/sgrosal/payroll
+            [file] => Controllers/Payroll.php
+            [icon] => fa-file-invoice-dollar
+            [shortname] => NÃ³mina
+            [name] => NÃ³mina
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => accountant
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => accountant
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [liquidate] => Array
+                        (
+                            [action_path] => return $path.'/liquidate';
+                            [action_icon] => fa-money-check-alt
+                            [action_class] => action global liquidate
+                            [action_title] => Generar nÃ³mina
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => accountant
+                                )
+
+                        )
+
+                    [settings] => Array
+                        (
+                            [action_path] => return $path.'/settings';
+                            [action_icon] => fa-sliders-h
+                            [action_class] => action global settings
+                            [action_title] => Ajustes de nÃ³mina
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => accountant
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$liquidation['user_data_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action table edit
+                            [action_title] => Editar nÃ³mina de empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$liquidation['user_data_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action table view
+                            [action_title] => Ver resumen de liquidaciÃ³n
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => accountant
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [clients] => Array
+        (
+            [path] => http://localhost/sgrosal/clients
+            [file] => Controllers/Clients.php
+            [icon] => fa-store
+            [shortname] => Clientes
+            [name] => Clientes
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+    [referrals] => Array
+        (
+            [path] => http://localhost/sgrosal/referrals
+            [file] => Controllers/Referrals.php
+            [icon] => fa-cash-register
+            [shortname] => Remisiones
+            [name] => Remisiones
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sales
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+    [extraction] => Array
+        (
+            [path] => http://localhost/sgrosal/extraction
+            [file] => Controllers/Extraction.php
+            [icon] => fa-tractor
+            [shortname] => ExtracciÃ³n
+            [name] => ExtracciÃ³n
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [settings] => Array
+                        (
+                            [action_path] => return $path.'/settings';
+                            [action_icon] => fa-sliders-h
+                            [action_class] => action global settings
+                            [action_title] => Ajustes de despacho
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => dispatcher
+                                )
+
+                        )
+
+                    [print] => Array
+                        (
+                            [action_path] => return $path.'/print';
+                            [action_icon] => fa-print
+                            [action_class] => action card print
+                            [action_title] => Imprimir orden de recogida
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => dispatcher
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [dispatch] => Array
+        (
+            [path] => http://localhost/sgrosal/dispatch
+            [file] => Controllers/Dispatch.php
+            [icon] => fa-truck-loading
+            [shortname] => Despacho
+            [name] => Despacho
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+)
+Array
+(
+    [permissions] => Array
+        (
+            [path] => http://localhost/sgrosal/permissions
+            [file] => Controllers/Permissions.php
+            [icon] => fa-lock
+            [shortname] => Permisos
+            [name] => Permisos
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                )
+
+            [actions] => Array
+                (
+                    [enable] => Array
+                        (
+                            [action_path] => 
+                            [action_icon] => 
+                            [action_class] => 
+                            [action_title] => 
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => 
+                            [action_icon] => 
+                            [action_class] => 
+                            [action_title] => 
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [users] => Array
+        (
+            [path] => http://localhost/sgrosal/users
+            [file] => Controllers/Users.php
+            [icon] => fa-users
+            [shortname] => Usuarios
+            [name] => Usuarios
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add/user';
+                            [action_icon] => fa-user-plus
+                            [action_class] => action global add
+                            [action_title] => Nuevo usuario
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$user['user_data_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action card edit
+                            [action_title] => Editar usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [enable] => Array
+                        (
+                            [action_path] => return $path.'/enable/'.$user['user_data_id'];
+                            [action_icon] => fa-unlock
+                            [action_class] => action card unlock
+                            [action_title] => Habilitar cuenta de usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => return $path.'/disable/'.$user['user_data_id'];
+                            [action_icon] => fa-lock
+                            [action_class] => action card lock
+                            [action_title] => Deshabilitar cuenta de usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 2
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$user['user_data_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action card view
+                            [action_title] => Ver datos de usuario
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                    [1] => 1
+                                    [2] => 2
+                                    [3] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [workers] => Array
+        (
+            [path] => http://localhost/sgrosal/workers
+            [file] => Controllers/Workers.php
+            [icon] => fa-hard-hat
+            [shortname] => Empleados
+            [name] => Empleados
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add';
+                            [action_icon] => fa-user-plus
+                            [action_class] => action global add
+                            [action_title] => Nuevo empleado
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$worker['user_data_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action card edit
+                            [action_title] => Editar datos de empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [enable] => Array
+                        (
+                            [action_path] => return $path.'/enable/'.$worker['user_data_id'];
+                            [action_icon] => fa-unlock
+                            [action_class] => action card unlock
+                            [action_title] => Habilitar empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => return $path.'/disable/'.$worker['user_data_id'];
+                            [action_icon] => fa-lock
+                            [action_class] => action card lock
+                            [action_title] => Deshabilitar empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 2
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$worker['user_data_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action card view
+                            [action_title] => Ver datos de empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [supplies] => Array
+        (
+            [path] => http://localhost/sgrosal/supplies
+            [file] => Controllers/Supplies.php
+            [icon] => fa-toolbox
+            [shortname] => Insumos
+            [name] => Insumos
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => supervisor
+                    [3] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => sysadmin
+                    [3] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+    [plants] => Array
+        (
+            [path] => http://localhost/sgrosal/plants
+            [file] => Controllers/Plants.php
+            [icon] => fa-seedling
+            [shortname] => Plantas
+            [name] => Plantas
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sysadmin
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add';
+                            [action_icon] => fa-user-plus
+                            [action_class] => action global add
+                            [action_title] => Nueva planta
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [enable] => Array
+                        (
+                            [action_path] => return $path.'/enable/'.$plant['plant_id'];
+                            [action_icon] => fa-unlock
+                            [action_class] => action card unlock
+                            [action_title] => Habilitar planta
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => administrator
+                                    [2] => sysadmin
+                                )
+
+                        )
+
+                    [disable] => Array
+                        (
+                            [action_path] => return $path.'/disable/'.$plant['plant_id'];
+                            [action_icon] => fa-lock
+                            [action_class] => action card lock
+                            [action_title] => Deshabilitar planta
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$plant['plant_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action card view
+                            [action_title] => Ver planta
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                    [1] => 2
+                                    [2] => 3
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => sysadmin
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [tasks] => Array
+        (
+            [path] => http://localhost/sgrosal/tasks
+            [file] => Controllers/Tasks.php
+            [icon] => fa-tasks
+            [shortname] => Planillas
+            [name] => Planillas
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                    [3] => sysadmin
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                    [3] => sysadmin
+                )
+
+            [actions] => Array
+                (
+                    [add] => Array
+                        (
+                            [action_path] => return $path.'/add';
+                            [action_icon] => fa-stopwatch
+                            [action_class] => action global add
+                            [action_title] => Nuevo registro de destajo
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [settings] => Array
+                        (
+                            [action_path] => return $path.'/settings';
+                            [action_icon] => fa-sliders-h
+                            [action_class] => action global settings
+                            [action_title] => Configurar labores
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                    [3] => sysadmin
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$task['task_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action table edit
+                            [action_title] => Editar registro de destajo
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 4
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$task['task_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action table view
+                            [action_title] => Ver registro
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 4
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [reports] => Array
+        (
+            [path] => http://localhost/sgrosal/reports
+            [file] => Controllers/Reports.php
+            [icon] => fa-chart-bar
+            [shortname] => Reportes
+            [name] => Reportes
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => supervisor
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [pdf] => Array
+                        (
+                            [action_path] => return $path.'/pdf';
+                            [action_icon] => fa-file-pdf
+                            [action_class] => action global pdf
+                            [action_title] => Exportar a PDF
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [xls] => Array
+                        (
+                            [action_path] => return $path.'/xls';
+                            [action_icon] => fa-file-excel
+                            [action_class] => action global xls
+                            [action_title] => Exportar a hoja de cÃ¡lculo
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$task['task_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action table view
+                            [action_title] => Ver registro de destajo
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 4
+                                    [1] => 5
+                                    [2] => 6
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => supervisor
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [payroll] => Array
+        (
+            [path] => http://localhost/sgrosal/payroll
+            [file] => Controllers/Payroll.php
+            [icon] => fa-file-invoice-dollar
+            [shortname] => NÃ³mina
+            [name] => NÃ³mina
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => accountant
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => accountant
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [liquidate] => Array
+                        (
+                            [action_path] => return $path.'/liquidate';
+                            [action_icon] => fa-money-check-alt
+                            [action_class] => action global liquidate
+                            [action_title] => Generar nÃ³mina
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => accountant
+                                )
+
+                        )
+
+                    [settings] => Array
+                        (
+                            [action_path] => return $path.'/settings';
+                            [action_icon] => fa-sliders-h
+                            [action_class] => action global settings
+                            [action_title] => Ajustes de nÃ³mina
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => accountant
+                                )
+
+                        )
+
+                    [edit] => Array
+                        (
+                            [action_path] => return $path.'/edit/'.$liquidation['user_data_id'];
+                            [action_icon] => fa-edit
+                            [action_class] => action table edit
+                            [action_title] => Editar nÃ³mina de empleado
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 0
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                )
+
+                        )
+
+                    [view] => Array
+                        (
+                            [action_path] => return $path.'/view/'.$liquidation['user_data_id'];
+                            [action_icon] => fa-eye
+                            [action_class] => action table view
+                            [action_title] => Ver resumen de liquidaciÃ³n
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 1
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => accountant
+                                    [2] => administrator
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [clients] => Array
+        (
+            [path] => http://localhost/sgrosal/clients
+            [file] => Controllers/Clients.php
+            [icon] => fa-store
+            [shortname] => Clientes
+            [name] => Clientes
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+    [referrals] => Array
+        (
+            [path] => http://localhost/sgrosal/referrals
+            [file] => Controllers/Referrals.php
+            [icon] => fa-cash-register
+            [shortname] => Remisiones
+            [name] => Remisiones
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => sales
+                    [2] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+    [extraction] => Array
+        (
+            [path] => http://localhost/sgrosal/extraction
+            [file] => Controllers/Extraction.php
+            [icon] => fa-tractor
+            [shortname] => ExtracciÃ³n
+            [name] => ExtracciÃ³n
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [actions] => Array
+                (
+                    [settings] => Array
+                        (
+                            [action_path] => return $path.'/settings';
+                            [action_icon] => fa-sliders-h
+                            [action_class] => action global settings
+                            [action_title] => Ajustes de despacho
+                            [type] => global
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => dispatcher
+                                )
+
+                        )
+
+                    [print] => Array
+                        (
+                            [action_path] => return $path.'/print';
+                            [action_icon] => fa-print
+                            [action_class] => action card print
+                            [action_title] => Imprimir orden de recogida
+                            [type] => card
+                            [if_status] => Array
+                                (
+                                    [0] => 
+                                )
+
+                            [action_access_to] => Array
+                                (
+                                    [0] => devel
+                                    [1] => dispatcher
+                                )
+
+                        )
+
+                )
+
+        )
+
+    [dispatch] => Array
+        (
+            [path] => http://localhost/sgrosal/dispatch
+            [file] => Controllers/Dispatch.php
+            [icon] => fa-truck-loading
+            [shortname] => Despacho
+            [name] => Despacho
+            [description] => 
+            [access_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [visible_to] => Array
+                (
+                    [0] => devel
+                    [1] => salesman
+                    [2] => dispatcher
+                    [3] => administrator
+                )
+
+            [actions] => Array
+                (
+                )
+
+        )
+
+)

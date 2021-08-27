@@ -37,7 +37,7 @@ class ReferralsModel {
                     referrals.referral_id, referrals.creation_date,
                     clients.client_name, clients.address, clients.phone, clients.route_order,
                     zones.zone_name,
-                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.quantity, '|', products.section) SEPARATOR ';') AS items,
+                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity) SEPARATOR ';') AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id
@@ -52,7 +52,7 @@ class ReferralsModel {
         );
     }
 
-    public static function get_referral_items($filter=null, $where="1", $order_by='products.section ASC') {
+    public static function get_referral_items($filter=null, $where="1", $order_by='referral_items.section ASC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -66,17 +66,19 @@ class ReferralsModel {
                 $where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
             if (isset($filter['section']) && $filter['section']!==null) {
-                $where .= " AND products.section='".$filter['section']."'";
+                $where .= " AND referral_items.section='".$filter['section']."'";
+            }
+            if (isset($filter['sections']) && $filter['sections']!==null) {
+                $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
             }
         }
 
         return DB::select(
             "
                 SELECT
-                    SUM(referral_items.quantity) AS quantity,
-                    SUM(referral_items.ready) AS ready,
-                    SUM(referral_items.loaded) AS loaded,
-                    products.product_id, products.product_description, products.section
+                    referral_items.section,
+                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
+                    products.product_id, products.product_description
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 WHERE $where

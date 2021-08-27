@@ -10,6 +10,7 @@ class Controller {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Products.php");
+        include_once("./Models/Referrals.php");
         include_once("./Models/Dispatch.php");
         include_once("./Views/Dispatch.php");
 
@@ -24,6 +25,12 @@ class Controller {
 
             switch ($paths[1]) {
                 case 'filter':
+                    if (isset($_POST['check'])) {
+                        $_SESSION[$appname][$path]['filter'][$_POST['index']]['sections'][$_POST['check']] = $_POST['check'];
+                    }
+                    if (isset($_POST['uncheck'])) {
+                        unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['sections'][$_POST['uncheck']]);
+                    }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
                             $_SESSION[$appname][$path]['filter'][$_POST['index']] = $_POST;
@@ -140,29 +147,24 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
-
-            $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
-
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['product']  = isset($session[$path]['filter'][0]['product'])    ? $session[$path]['filter'][0]['product']   : '';
-            $filter['status']   = isset($session[$path]['filter'][0]['status'])     ? $session[$path]['filter'][0]['status']    : array(17,18);
-            $filter['sections'] = isset($session[$path]['filter'][0]['sections'])   ? $session[$path]['filter'][0]['sections']  : array('"01"','"02"','"03"','"04"');
-            $dispatch_resumes[] = array(
-                'filter' => $filter,
-                'data' => DispatchModel::get_dispatch_resume($filter)
-            );
-
-            $filter['product']  = isset($session[$path]['filter'][1]['product'])    ? $session[$path]['filter'][1]['product']   : '';
-            $filter['status']   = isset($session[$path]['filter'][1]['status'])     ? $session[$path]['filter'][1]['status']    : array(17,18);
-            $filter['sections'] = isset($session[$path]['filter'][1]['sections'])   ? $session[$path]['filter'][1]['sections']  : array('"05"','"06"','"07"','"08"');
-            $dispatch_resumes[] = array(
-                'filter' => $filter,
-                'data' => DispatchModel::get_dispatch_resume($filter)
-            );
-
             $sections = ProductsModel::get_sections();
+            $filter['subviews'] = isset($session[$path]['filter']['subviews'])      ? $session[$path]['filter']['sub_views']    : 4;
+            $subsections = array_chunk($sections, count($sections)/$filter['subviews'], true);
+
+            $dispatch_resumes = array();
+            for($i=0; $i<count($subsections); $i++) {
+                $filter['product']  = isset($session[$path]['filter'][$i]['product'])    ? $session[$path]['filter'][$i]['product']   : null;
+                $filter['sections'] = isset($session[$path]['filter'][$i]['sections'])   ? $session[$path]['filter'][$i]['sections']  : $subsections[$i];
+                $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];
+                $dispatch_resumes[] = array(
+                    'filter' => $filter,
+                    'data' => DispatchModel::get_dispatch_resume($filter)
+                );
+            }
+
 
             DispatchViews::open_container($title);
             DispatchViews::form_actions($path, $actions);

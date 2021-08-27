@@ -90,12 +90,12 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';//date('Y-m-d');
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
-
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             //$liquidation_resume = PayrollModel::get_liquidation_resume();
 

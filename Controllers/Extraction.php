@@ -185,12 +185,11 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['section']  = isset($session[$path]['filter']['section'])   ? $session[$path]['filter']['section']  : null;
             $filter['workers']  = isset($session[$path]['filter']['workers'])   ? $session[$path]['filter']['workers']  : array();
-
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 

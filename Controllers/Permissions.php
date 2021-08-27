@@ -61,10 +61,10 @@ class Controller {
             $_SESSION[$appname][$path]['error_message'] = "";
 
             $session = $_SESSION[$appname];
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
             $roles = UsersModel::get_roles();
             $modules = PermissionsModel::get_modules($filter);

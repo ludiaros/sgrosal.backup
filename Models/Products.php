@@ -39,10 +39,11 @@ class ProductsModel {
 
         return DB::select(
             "
-                SELECT DISTINCT(products.section) AS section
-                FROM products
-                ORDER BY products.section
-            "
+                SELECT DISTINCT(referral_items.section) AS section
+                FROM referral_items
+                ORDER BY referral_items.section
+            ",
+            $mode='COLUMNASKEY'
         );
     }
 
@@ -51,7 +52,7 @@ class ProductsModel {
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.packing, products.section
+                    products.product_id, products.product_description, products.packing
                 FROM products
                 WHERE products.product_id=$id
             "
@@ -86,7 +87,7 @@ class ProductsModel {
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.packing, products.section,
+                    products.product_id, products.product_description, products.packing,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
