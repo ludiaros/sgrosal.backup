@@ -1,17 +1,17 @@
-﻿/*body { width:3in; height:auto; }*/
+﻿body { width:8cm; height:auto; }
 body * { visibility:hidden; }
 
-div.printable { visibility:visible; position:absolute; left:0; top:0; width:380px; outline:1px solid silver; }
+div.printable { visibility:visible; position:absolute; left:0.25cm; top:0.25cm; width:7.5cm; }
 div.printable * { visibility:visible; font:normal 8pt Calibri, Arial, Verdana; }
 
-label { display:inline-block; width:96px; }
+label { display:inline-block; width:80px; }
 
 table { margin:0; padding:0; width:100%; border-collapse:collapse; background:white; }
 table thead { position:sticky; top:0; outline:1px solid silver; }
 table thead tr th { padding:5px; font-weight:bold; vertical-align:top; text-align:left; border:1px solid silver; }
 table thead tr th.quantity { text-align:right; }
 table tbody tr td { padding:5px; vertical-align:middle; border:1px solid silver; }
-table tbody tr td.quantity { text-align:right; white-space:nowrap; }
+table tbody tr td.quantity { text-align:right; white-space:nowrap; font-weight:bold; }
 
 span { display:inline-block; }
 span.item { padding:2px 4px; margin:1px 0; vertical-align:middle; font-size:8pt; border-bottom:1px solid silver; }

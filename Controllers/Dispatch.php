@@ -33,11 +33,23 @@ class Controller {
                     }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            $_SESSION[$appname][$path]['filter'][$_POST['index']] = $_POST;
+                            $_SESSION[$appname][$path]['filter'][$_POST['index']]['zone'] = $_POST['zone'];
+                            $_SESSION[$appname][$path]['filter'][$_POST['index']]['product'] = $_POST['product'];
                         }
                         if ($_POST['action']=="CLEAR") {
-                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]);
+                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['zone']);
+                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['product']);
                         }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'screens':
+                    if ($_SESSION[$appname][$path]['filter']['screens']<4) {
+                        $_SESSION[$appname][$path]['filter']['screens'] = $_SESSION[$appname][$path]['filter']['screens']*2;
+                    }
+                    else {
+                        $_SESSION[$appname][$path]['filter']['screens'] = 1;
                     }
                     echo "<script>window.location.href = '$path';</script>";
                 break;
@@ -151,13 +163,14 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $sections = ProductsModel::get_sections();
-            $filter['subviews'] = isset($session[$path]['filter']['subviews'])      ? $session[$path]['filter']['sub_views']    : 4;
-            $subsections = array_chunk($sections, count($sections)/$filter['subviews'], true);
+            $_SESSION[$appname][$path]['filter']['screens'] = isset($session[$path]['filter']['screens']) ? $session[$path]['filter']['screens'] : 2;
+            $subsections = array_chunk($sections, count($sections)/$_SESSION[$appname][$path]['filter']['screens'], true);
 
             $dispatch_resumes = array();
             for($i=0; $i<count($subsections); $i++) {
-                $filter['product']  = isset($session[$path]['filter'][$i]['product'])    ? $session[$path]['filter'][$i]['product']   : null;
-                $filter['sections'] = isset($session[$path]['filter'][$i]['sections'])   ? $session[$path]['filter'][$i]['sections']  : $subsections[$i];
+                $filter['zone']     = isset($session[$path]['filter'][$i]['zone'])      ? $session[$path]['filter'][$i]['zone']     : null;
+                $filter['product']  = isset($session[$path]['filter'][$i]['product'])   ? $session[$path]['filter'][$i]['product']  : null;
+                $filter['sections'] = isset($session[$path]['filter'][$i]['sections'])  ? $session[$path]['filter'][$i]['sections'] : null;
                 $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];
                 $dispatch_resumes[] = array(
                     'filter' => $filter,

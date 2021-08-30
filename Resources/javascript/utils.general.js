@@ -13,6 +13,58 @@ window.addEvent(
             }
         );
 
+        if ($('worker_id_visible')!=null) {
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_assign_worker')!=null) {
+            $$('option.worker_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('worker_id_visible').value = e.innerHTML;
+                            $('worker_id').value = e.value;
+                            $$('div.select-content')[0].setStyle('display', 'none');
+                            $('form_assign_worker').submit();
+                        }
+                    );
+                }
+            );
+
+            $('worker_id_visible').addEvent(
+                'click',
+                function() {
+                    $('worker_id_visible').select();
+                    var div = $('workers').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('workers').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('workers').getElement('div.select-content').setStyle('display', 'none');
+                    }
+                }
+            );
+
+            $('worker_id_visible').addEvent(
+                'keyup',
+                function() {
+                    if ($('workers').getElement('div.select-content').getStyle('display')=='none') {
+                        $('workers').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    $('worker_id').value = "";
+                    $$('option.worker_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('worker_id_visible').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('form_add_task')!=null) {
             $$('option.worker_ids').each(
                 function(e) {

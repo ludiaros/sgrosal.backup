@@ -9,14 +9,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0'>
         <link rel="shorcut icon" type="image/png" href="./Resources/img/logo128px.png" />
 
-        <title>
-            <?php
-            echo $_INFO['name']." - ".$_INFO['version']." by ";
-            foreach ($_INFO['author'] as $author) {
-                echo""."$author / ";
-            }
-            ?>
-        </title>
+        <title>Vivero El Rosal - SG</title>
         <!--<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.4.2/css/all.css' integrity='sha384-/rXc/GQVaYpyDdyxK+ecHPVYJSN9bmVFBvjA/9eOB+pb3F2w2N6fc5qB9Ew5yIns' crossorigin='anonymous'>-->
 
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/css/all.css' />

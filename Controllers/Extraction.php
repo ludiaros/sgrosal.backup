@@ -29,10 +29,10 @@ class Controller {
                     if (isset($_POST['section'])) {
                         $_SESSION[$appname][$path]['filter']['section'] = $_POST['section'];
                     }
-                    if (isset($_POST['worker'])) {
-                        if (!isset($_SESSION[$appname][$path]['filter']['workers']) || !in_array($_POST['worker'], $_SESSION[$appname][$path]['filter']['workers'])) {
-                            if ($_POST['worker']!="") {
-                                $_SESSION[$appname][$path]['filter']['workers'][$_POST['worker']] = $_POST['worker'];
+                    if (isset($_POST['worker_id'])) {
+                        if (!isset($_SESSION[$appname][$path]['filter']['workers']) || !in_array($_POST['worker_id'], $_SESSION[$appname][$path]['filter']['workers'])) {
+                            if ($_POST['worker_id']!="") {
+                                $_SESSION[$appname][$path]['filter']['workers'][$_POST['worker_id']] = $_POST['worker_id'];
                             }
                         }
                     }
@@ -49,10 +49,6 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers']);
                         }
                     }
-                    /*ExtractionViews::open_container($title);
-                    ExtractionViews::pre(print_r($_POST, true));
-                    ExtractionViews::pre(print_r($_SESSION[$appname][$path]['filter'], true));
-                    ExtractionViews::close_container();*/
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
@@ -148,7 +144,7 @@ class Controller {
                             $workers = WorkersModel::get_workers($filter);
 
                             ExtractionViews::open_container($title);
-                            ExtractionViews::form_view_ticket($path, $products, $workers);
+                            ExtractionViews::form_view_ticket($path, $filter['section'], $products, $workers);
                             ExtractionViews::close_container();
 
                             ExtractionModel::add_extraction_task($filter['section'], $products, $workers);
@@ -156,11 +152,12 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers']);
 
                             echo "<script>window.print();</script>";
+                            echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
                         else {
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                     }
-                    echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'enable':
@@ -194,14 +191,15 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
             $products = ReferralsModel::get_referral_items($filter);
-            $workers = WorkersModel::get_workers($filter);
+            $workers_assigned = WorkersModel::get_workers($filter);
+            $workers = WorkersModel::get_workers();
             $sections = ProductsModel::get_sections();
             $extractions = ExtractionModel::get_extraction_tasks($filter);
 
             ExtractionViews::open_container($title);
             ExtractionViews::form_actions($path, $actions);
             //ExtractionViews::form_filter($path, $filter);
-            ExtractionViews::list_extraction_products($path, $products, $filter, $workers, $sections, $extractions, $actions);
+            ExtractionViews::list_extraction_products($path, $products, $filter, $workers, $workers_assigned, $sections, $extractions, $actions);
             //ExtractionViews::form_pagination($path);
             ExtractionViews::close_container();
         }

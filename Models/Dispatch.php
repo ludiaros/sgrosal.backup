@@ -22,6 +22,9 @@ class DispatchModel {
             if (isset($filter['sections']) && $filter['sections']!==null) {
                 $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
             }
+            if (isset($filter['zone']) && $filter['zone']!==null) {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
         }
 
         return DB::select(
@@ -38,7 +41,7 @@ class DispatchModel {
                 LEFT JOIN clients ON clients.client_id=referrals.client_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
                 WHERE $where
-                GROUP BY referral_items.product_id
+                GROUP BY referral_items.referral_id, referral_items.product_id
                 ORDER BY $order_by
             "
         );

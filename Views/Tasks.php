@@ -21,7 +21,7 @@ class TasksViews extends View {
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='40' placeholder='Seleccione trabajador...' />
+                                <input id='worker_id_visible' type='text' size='55' placeholder='Seleccione trabajador...' />
                             </div>
 
                             <div class='select-content'>
@@ -39,7 +39,7 @@ class TasksViews extends View {
                         <span class='select search' id='jobs'>
                             <div class='select-title'>
                                 <input type='hidden' id='job_id' name='job_id' />
-                                <input id='job_id_visible' type='text' size='40' placeholder='Seleccione labor...' />
+                                <input id='job_id_visible' type='text' size='55' placeholder='Seleccione labor...' />
                             </div>
 
                             <div class='select-content'>
@@ -58,7 +58,7 @@ class TasksViews extends View {
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' />
-                                <input id='plant_id_visible' type='text' size='40' placeholder='Seleccione planta...' />
+                                <input id='plant_id_visible' type='text' size='55' placeholder='Seleccione planta...' />
                             </div>
 
                             <div class='select-content'>
@@ -81,7 +81,7 @@ class TasksViews extends View {
                         <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
 
                         <br /><label>Observaciones</label>
-                        <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
+                        <textarea name='observations' placeholder='Observaciones...' cols='56'></textarea>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
