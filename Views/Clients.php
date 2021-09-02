@@ -249,7 +249,7 @@ class ClientsViews extends View {
         ";
     }
 
-    public static function list_clients($path, $clients, $actions) {
+    public static function list_clients($path, $clients, $zones, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
@@ -260,7 +260,7 @@ class ClientsViews extends View {
                                 <th>Nombre</th>
                                 <th>Dirección</th>
                                 <th>Teléfono</th>
-                                <th><i class='fas fa-map-marked'></i> Zona [<i class='fas fa-route'></i> Orden]</th>
+                                <th><i class='fas fa-route'></i> Zona [Orden]</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -277,12 +277,26 @@ class ClientsViews extends View {
                                 <td>".$client['address']."</td>
                                 <td>".$client['phone']."</td>
                                 <td>
-                                    <form>
-                                        <i class='fas fa-map-marked'></i>
-                                        <select>
-                                            <option>- Sin asignar -</option>
+                                    <form method='POST' action='$path/order'>
+                                        <i class='fas fa-route'></i>
+                                        <input type='hidden' name='client_id' value='".$client['client_id']."' />
+                                        <select name='zone_id'>
+                ";
+                foreach ($zones as $zone) {
+                    if ($client['zone_id']==$zone['zone_id']) {
+                        parent::$html .= "
+                                            <option value='".$zone['zone_id']."' selected>".$zone['zone_name']."</option>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                            <option value='".$zone['zone_id']."'>".$zone['zone_name']."</option>
+                        ";
+                    }
+                }
+                parent::$html .= "
                                         </select>
-                                        [<i class='fas fa-route'></i> <input type='text' value='".$client['route_order']."' />]
+                                        [<input type='text' name='route_order' value='".$client['route_order']."' />]
                                         <button><i class='fas fa-redo action table plus'></i></button>
                                     </form>
                                 </td>
