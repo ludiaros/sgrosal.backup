@@ -35,12 +35,20 @@ class ProductsModel {
         );
     }
 
-    public static function get_sections() {
+    public static function get_sections($filter=null, $where="1") {
+
+        if ($filter!=null) {
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            }
+        }
 
         return DB::select(
             "
                 SELECT DISTINCT(referral_items.section) AS section
                 FROM referral_items
+                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
+                WHERE $where
                 ORDER BY referral_items.section
             ",
             $mode='COLUMNASKEY'
