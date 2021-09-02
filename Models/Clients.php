@@ -3,6 +3,16 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ClientsModel {
 
+    public static function set_route_order($client_id, $zone_id, $route_order) {
+        DB::update(
+            "
+                UPDATE clients
+                SET zone_id=$zone_id, route_order='$route_order'
+                WHERE client_id=$client_id
+            "
+        );
+    }
+
     public static function get_client($id) {
 
         return DB::select(
@@ -17,6 +27,16 @@ class ClientsModel {
                 LEFT JOIN client_accounts ON client_accounts.clients_id=clients.clients_id
                 LEFT JOIN roles ON roles.role_id=client_accounts.role_id
                 WHERE clients.clients_id=$id
+            "
+        );
+    }
+
+    public static function get_zones() {
+
+        return DB::select(
+            "
+                SELECT zones.zone_id, zones.zone_name
+                FROM zones
             "
         );
     }
@@ -54,7 +74,7 @@ class ClientsModel {
                 SELECT
                     clients.client_id,
                     clients.client_name, clients.address, clients.phone,
-                    zones.zone_name, clients.route_order,
+                    zones.zone_id, zones.zone_name, clients.route_order,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM clients
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
