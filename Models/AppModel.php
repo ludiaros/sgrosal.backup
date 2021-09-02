@@ -163,7 +163,7 @@ class AppModel {
             }
         }
 
-        file_put_contents("output.log", print_r($modules, true), FILE_APPEND | LOCK_EX);
+        //file_put_contents("output.log", print_r($modules, true), FILE_APPEND | LOCK_EX);
 
         return $modules;
     }
