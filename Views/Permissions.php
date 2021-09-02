@@ -33,7 +33,7 @@ class PermissionsViews extends View {
                 ";
                 foreach ($roles as $role) {
                     parent::$html .= "
-                                <th><span style='font-size:6pt;'><i class='fas ".$role['role_icon']."'></i><br/>".$role['role_description']."</span></th>
+                                <th><i class='fas ".$role['role_icon']."'></i><br/><span>".$role['role_description']."</span></th>
                     ";
                 }
                 parent::$html .= "
