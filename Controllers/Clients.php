@@ -35,6 +35,11 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
+                case 'order':
+                    ClientsModel::set_route_order($_POST['client_id'], $_POST['zone_id'], $_POST['route_order']);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
                 case 'enable':
                     ClientsModel::enable_account($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -67,11 +72,12 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('clients');
 
             $clients = ClientsModel::get_clients($filter);
+            $zones = ClientsModel::get_zones($filter);
 
             ClientsViews::open_container($title);
             ClientsViews::form_actions($path, $actions);
             ClientsViews::form_filter($path, $filter);
-            ClientsViews::list_clients($path, $clients, $actions);
+            ClientsViews::list_clients($path, $clients, $zones, $actions);
             //ClientsViews::form_pagination($path);
             ClientsViews::close_container();
         }
