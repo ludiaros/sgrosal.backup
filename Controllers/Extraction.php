@@ -105,12 +105,12 @@ class Controller {
                     if (isset($_SESSION[$appname][$path]['filter'])) {
 
                         $session = $_SESSION[$appname];
-
-                        $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
-                        $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : null;
-
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
+                        $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
+                        $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
 
                         if (($filter['section']!=null) && $filter['workers']!=null && count($filter['workers'])>0) {
 
@@ -159,8 +159,9 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['section']  = isset($session[$path]['filter']['section'])   ? $session[$path]['filter']['section']  : null;
-            $filter['workers']  = isset($session[$path]['filter']['workers'])   ? $session[$path]['filter']['workers']  : array();
+            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
+            $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
+            $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
