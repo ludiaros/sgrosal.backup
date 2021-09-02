@@ -28,19 +28,19 @@ class ReferralsModel {
                 for ($row=2; $row<=$highestRow; ++$row) {
 
                     $numero = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
-                    $fecha = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                    $fecha = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
                     $nit = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
                     $cliente = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
                     $codigo = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
                     $nombre = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
                     $total = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                    $fecha_r = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($worksheet->getCellByColumnAndRow(18, $row)->getValue());
+                    $fecha_r = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue());
                     $seccion = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
 
                     $clients[$nit] = "($nit, '$cliente', '', '', 0, '0', 2)";
                     $products[$codigo] = "('$codigo', '$nombre', 2)";
-                    $referrals[$numero] = "('$numero', '$nit', '".date('Y-m-d', $fecha)."', '$file', $user_id, '$fecha_r', 14)";
-                    $referral_items[] = "('$numero', '$codigo', '$seccion', $total, 0, 0, '$fecha_r', 17)";
+                    $referrals[$numero] = "('$numero', '$nit', '".$fecha->format('Y-m-d H:i:s')."', '$file', $user_id, '".$fecha_r->format('Y-m-d H:i:s')."', 14)";
+                    $referral_items[] = "('$numero', '$codigo', '$seccion', $total, 0, 0, '".$fecha_r->format('Y-m-d H:i:s')."', 17)";
                 }
 
                 DB::insert(
