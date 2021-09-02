@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 02-09-2021 a las 04:30:03
+-- Tiempo de generación: 02-09-2021 a las 05:52:48
 -- Versión del servidor: 10.4.20-MariaDB
 -- Versión de PHP: 8.0.8
 
@@ -46,14 +46,14 @@ CREATE TABLE `clients` (
 INSERT INTO `clients` (`client_id`, `client_name`, `address`, `phone`, `zone_id`, `route_order`, `status`) VALUES
 (1, 'PANTOJA BUSTOS GLADIS CRISTINA', '', '', 0, '0', 2),
 (2, 'HERNANDEZ SANCLEMENTE LILIANA MARINA', '', '', 0, '0', 2),
-(3, 'CRUZ HOLGUIN ANGEL Y/O VIVERO FLORISTERIA CANDELARIA', '', '', 0, '0', 2),
-(4, 'RIVAS RIASCOS JOSE GABRIEL', '', '', 0, '0', 2),
-(5, 'NARANJO OROZCO HORACIO Y/O VIVERO LOS NARANJOS', '', '', 0, '0', 2),
-(6, 'CUELLAR OROZCO CARLOS ENRIQUE', '', '', 0, '0', 2),
-(7, 'GONZALEZ VALDERRAMA DORA CECILIA Y/O VIVERO CENTRO', '', '', 0, '0', 2),
-(15903444, 'ROLDAN OSORIO JHON JAIRO', '', '', 0, '0', 2),
-(901306329, 'CORALES GROUP S.A.S', '', '', 0, '0', 2),
-(901310304, 'INVERSIONES GERMINATO S.A.S', '', '', 0, '0', 2);
+(3, 'CRUZ HOLGUIN ANGEL Y/O VIVERO FLORISTERIA CANDELARIA', '', '', 3, '4', 2),
+(4, 'RIVAS RIASCOS JOSE GABRIEL', '', '', 3, '3', 2),
+(5, 'NARANJO OROZCO HORACIO Y/O VIVERO LOS NARANJOS', '', '', 3, '2', 2),
+(6, 'CUELLAR OROZCO CARLOS ENRIQUE', '', '', 3, '1', 2),
+(7, 'GONZALEZ VALDERRAMA DORA CECILIA Y/O VIVERO CENTRO', '', '', 1, '3', 2),
+(15903444, 'ROLDAN OSORIO JHON JAIRO', '', '', 1, '2A', 2),
+(901306329, 'CORALES GROUP S.A.S', '', '', 1, '2', 2),
+(901310304, 'INVERSIONES GERMINATO S.A.S', '', '', 1, '1', 2);
 
 -- --------------------------------------------------------
 
@@ -420,7 +420,7 @@ INSERT INTO `modules` (`module_id`, `module`, `path`, `file`, `icon`, `shortname
 (7, 'reports', 'reports', 'Controllers/Reports.php', 'fa-chart-bar', 'Reportes', 'Reportes', '', 'devel,supervisor,administrator', 'devel,supervisor,administrator'),
 (8, 'payroll', 'payroll', 'Controllers/Payroll.php', 'fa-file-invoice-dollar', 'Nómina', 'Nómina', '', 'devel,accountant,administrator', 'devel,accountant,administrator'),
 (10, 'clients', 'clients', 'Controllers/Clients.php', 'fa-store', 'Clientes', 'Clientes', '', 'devel,salesman,administrator', 'devel,salesman,administrator'),
-(11, 'referrals', 'referrals', 'Controllers/Referrals.php', 'fa-cash-register', 'Remisiones', 'Remisiones', '', 'devel,salesman,administrator', 'devel,salesman,administrator'),
+(11, 'referrals', 'referrals', 'Controllers/Referrals.php', 'fa-cash-register', 'Remisiones', 'Remisiones', '', 'devel,salesman,administrator,dispatcher', 'devel,salesman,administrator,dispatcher'),
 (12, 'extraction', 'extraction', 'Controllers/Extraction.php', 'fa-tractor', 'Extracción', 'Extracción', '', 'devel,salesman,dispatcher,administrator', 'devel,salesman,dispatcher,administrator'),
 (13, 'dispatch', 'dispatch', 'Controllers/Dispatch.php', 'fa-truck-loading', 'Despacho', 'Despacho', '', 'devel,salesman,dispatcher,administrator', 'devel,salesman,dispatcher,administrator');
 
@@ -475,13 +475,14 @@ INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`,
 (25, 8, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de nómina', 'global', '', 'devel,accountant'),
 (26, 8, 'edit', 'return $path.\'/edit/\'.$liquidation[\'user_data_id\'];', 'fa-edit', 'action table edit', 'Editar nómina de empleado', 'card', '0', 'devel'),
 (27, 8, 'view', 'return $path.\'/view/\'.$liquidation[\'user_data_id\'];', 'fa-eye', 'action table view', 'Ver resumen de liquidación', 'card', '1', 'devel,accountant,administrator'),
-(28, 11, 'upload', 'return $path.\'/upload\';', 'fa-upload', 'action global add', 'Importar remisiones', 'global', '', 'devel,salesman'),
-(29, 12, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de despacho', 'global', '', 'devel,dispatcher'),
-(30, 12, 'print', 'return $path.\'/print\';', 'fa-print', 'action card print', 'Imprimir orden de recogida', 'card', '', 'devel,dispatcher'),
-(31, 12, 'stop', 'return $path.\'/stop/\'.$extraction[\'extraction_id\'];', 'fa-stopwatch', 'action table stop', 'Finalizar tarea', 'table', '17', 'devel,dispatcher'),
-(32, 13, 'screens', 'return $path.\'/screens\';', 'fa-desktop', 'action global add', 'Cambiar división de pantalla', 'global', '', 'devel,dispatcher'),
-(33, 13, 'load', 'return $path.\'/load/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher'),
-(34, 13, 'add', 'return $path.\'/add/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher');
+(28, 10, 'order', 'return $path.\'/order\';', '', '', '', 'table', '2', 'devel,salesman'),
+(29, 11, 'upload', 'return $path.\'/upload\';', 'fa-upload', 'action global add', 'Importar remisiones', 'global', '', 'devel,salesman'),
+(30, 12, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de despacho', 'global', '', 'devel,dispatcher'),
+(31, 12, 'print', 'return $path.\'/print\';', 'fa-print', 'action card print', 'Imprimir orden de recogida', 'card', '', 'devel,dispatcher'),
+(32, 12, 'stop', 'return $path.\'/stop/\'.$extraction[\'extraction_id\'];', 'fa-stopwatch', 'action table stop', 'Finalizar tarea', 'table', '17', 'devel,dispatcher'),
+(33, 13, 'screens', 'return $path.\'/screens\';', 'fa-desktop', 'action global add', 'Cambiar división de pantalla', 'global', '', 'devel,dispatcher'),
+(34, 13, 'load', 'return $path.\'/load/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher'),
+(35, 13, 'add', 'return $path.\'/add/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher');
 
 -- --------------------------------------------------------
 
@@ -1195,6 +1196,7 @@ CREATE TABLE `zones` (
 --
 
 INSERT INTO `zones` (`zone_id`, `zone_name`, `salesman`) VALUES
+(0, '- Sin asignar -', 0),
 (1, 'Centro', 1),
 (2, 'Punto de venta', 2),
 (3, 'Palmira', 3);
@@ -1359,7 +1361,7 @@ ALTER TABLE `modules`
 -- AUTO_INCREMENT de la tabla `module_actions`
 --
 ALTER TABLE `module_actions`
-  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT de la tabla `payroll_others`
