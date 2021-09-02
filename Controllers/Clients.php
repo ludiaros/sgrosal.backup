@@ -25,8 +25,7 @@ class Controller {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            if ($_POST['keyword']!='') { $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword']; }
-                            if ($_POST['status']!='*') { $_SESSION[$appname][$path]['filter']['status'] = $_POST['status']; }
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
