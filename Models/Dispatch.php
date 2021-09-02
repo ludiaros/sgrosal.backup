@@ -47,6 +47,9 @@ class DispatchModel {
             if (isset($filter['zone']) && $filter['zone']!==null) {
                 $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
             }
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            }
         }
 
         return DB::select(
