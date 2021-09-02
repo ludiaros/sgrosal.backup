@@ -34,7 +34,7 @@ class ReferralsModel {
                     $codigo = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
                     $nombre = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
                     $total = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                    $fecha_r = $worksheet->getCellByColumnAndRow(19, $row)->getFormattedValue();
+                    $fecha_r = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($worksheet->getCellByColumnAndRow(18, $row)->getValue());
                     $seccion = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
 
                     $clients[$nit] = "($nit, '$cliente', '', '', 0, '0', 2)";
