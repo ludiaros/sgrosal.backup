@@ -59,6 +59,9 @@ div.card-list div.card fieldset { display:block; }
 div.card-list div.card span.card-title { display:block; padding:5px 10px 5px 10px; background:#F3F6F6; border-bottom:1px solid silver; border-radius:15px 0 0 0; }
 div.card-list div.card span.card-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 div.card-list div.card span.card-title h1 { font-weight:bold; }
+div.card-list div.card span.card-title form input { vertical-align:middle; }
+div.card-list div.card span.card-title form button { vertical-align:middle; }
+div.card-list div.card span.card-title form span { vertical-align:middle; }
 div.card-list div.card img.photo { display:block; float:left; height:64px; background:#F0F0F0; text-align:center; }
 div.card-list div.card span.card-line { display:block; padding:1px 15px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 div.card-list div.card span.card-table { display:block; padding:1px; margin:0 auto; height:164px; overflow:hidden; }
@@ -267,14 +270,13 @@ i.button.clear::after { content:" BORRAR"; }
 
 img.photo { display:inline-block; height:192px; border:1px solid silver; vertical-align:top; }
 
+input { font-size:0.9em; }
+
 input.btn-enable { padding-bottom:0; border-bottom:3px solid #00AA00; }
 input.btn-disable { padding-bottom:0; border-bottom:3px solid #AA0000; }
 input.btn-delete { padding-bottom:0; border-bottom:3px solid #AA0000; }
 
 input.query_value { margin:0 auto; display:none; }
-
-input.rating { background: linear-gradient(to right, #ff0000 0%,#ff8000 50%,#00ff00 100%); border:none; }
-input.rating { padding:2px 5px; margin-right:15px; text-align:right; font-weight:bold; }
 
 input[type='file'] { padding:2px 10px; border:none; border-bottom:3px solid #000000; background:#EAEAEA; color:#000000; cursor:pointer; }
 input[type='file']:hover { box-shadow:1px 1px 2px #AAEEFF; }
@@ -422,7 +424,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
 @media only screen and (max-width: 800px) {
 
-    body * { margin:0; padding:0; font:normal 13pt Cantarell, Arial, Sans; }
+    body * { margin:0; padding:0; font:normal 12pt Cantarell, Arial, Sans; }
 
     br { display: none; }
 
@@ -453,10 +455,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     main > div.card-list { max-height:calc(100% - 142px); overflow:auto; }
     main > div.card-list.complete { max-height:calc(100% - 102px); overflow:auto; }
     main > div.form-action { max-height:calc(100% - 24px); overflow:auto; }
-    /*main > div.content { max-height:calc(100% - 32px); overflow:auto; }
-    main > div.card-list { max-height:calc(100% - 128px); overflow:auto; }*/
-
-    /*div#logo { display:none; }*/
 
     form#login { margin-top:128px; }
 
