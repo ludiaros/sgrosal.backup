@@ -168,7 +168,7 @@ class Controller {
             $products = ReferralsModel::get_referral_items($filter);
             $workers_assigned = WorkersModel::get_workers($filter);
             $workers = WorkersModel::get_workers();
-            $sections = ProductsModel::get_sections();
+            $sections = ProductsModel::get_sections($filter);
             $extractions = ExtractionModel::get_extraction_tasks($filter);
 
             ExtractionViews::open_container($title);
