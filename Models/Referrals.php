@@ -145,6 +145,9 @@ class ReferralsModel {
             if (isset($filter['sections']) && $filter['sections']!==null) {
                 $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
             }
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            }
         }
 
         return DB::select(
@@ -155,6 +158,7 @@ class ReferralsModel {
                     products.product_id, products.product_description
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
                 WHERE $where
                 GROUP BY referral_items.product_id
                 ORDER BY $order_by
