@@ -116,7 +116,7 @@ class ReferralsViews extends View {
                         <span class='card-title'>
                             <h1 class='status ".$referral['class']."' title='".$referral['title']."'><i class='fas ".$referral['icon']."'></i> ".$referral['referral_id']." [".$referral['creation_date']."]</h1>
                             <i class='fas fa-store'></i> ".$referral['client_name']."<br/>
-                            <i class='fas fa-map-marked'></i> ".$referral['zone_name']." [<i class='fas fa-route'></i> ".$referral['route_order']."]
+                            <i class='fas fa-route'></i> ".$referral['zone_name']." [".$referral['route_order']."]
                         </span>
 
                         <span class='card-table'>
@@ -136,7 +136,7 @@ class ReferralsViews extends View {
                     ";
                     foreach (explode('|', $item) as $item_data) {
                         parent::$html .= "
-                                        <td style='max-width:256px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$item_data."</td>
+                                        <td style='max-width:12.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' title='".$item_data."'>".$item_data."</td>
                         ";
                     }
                     parent::$html .= "
