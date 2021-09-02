@@ -85,9 +85,10 @@ class Controller {
 
             $dispatch_resumes = array();
             for($i=0; $i<count($subsections); $i++) {
-                $filter['zone']     = isset($session[$path]['filter'][$i]['zone'])      ? $session[$path]['filter'][$i]['zone']     : null;
-                $filter['product']  = isset($session[$path]['filter'][$i]['product'])   ? $session[$path]['filter'][$i]['product']  : null;
-                $filter['sections'] = isset($session[$path]['filter'][$i]['sections'])  ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
+                $filter['referral_date'] = isset($session[$path]['filter'][$i]['referral_date']) ? $session[$path]['filter'][$i]['referral_date'] : date('Y-m-d');
+                $filter['zone'] = isset($session[$path]['filter'][$i]['zone']) ? $session[$path]['filter'][$i]['zone'] : null;
+                $filter['product'] = isset($session[$path]['filter'][$i]['product']) ? $session[$path]['filter'][$i]['product'] : null;
+                $filter['sections'] = isset($session[$path]['filter'][$i]['sections']) ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
                 $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];
                 $dispatch_resumes[] = array(
                     'filter' => $filter,
