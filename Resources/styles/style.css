@@ -21,7 +21,7 @@ nav img#logo { display:block; width:calc(100% - 20px); margin:0 auto; padding:10
 nav a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; }
 nav a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
 nav a.menu-item i { display:block; font-size:24px; }
-nav a.menu-item span { display:block; font-size:0.6em; }
+nav a.menu-item span { display:block; font-size:0.65em; }
 nav a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
 
 main { height:calc(100% - 30px); }
@@ -306,7 +306,7 @@ label { display:inline-block; padding:2px 0; margin-top:10px; color:#006633; cle
 label.obligatory { color:#AA0000; }
 label.obligatory::after { content:' (*)'; }
 
-select { padding:2px 3px; margin-right:10px; border:1px solid silver; }
+select { padding:2px 3px; margin-right:10px; border:1px solid silver; font-size:0.8em; }
 select:hover { box-shadow:1px 1px 2px #AAEEFF; }
 
 span.error { padding:10px 25px; color:#660000; font-size:1.2em; font-weight:bold; }
@@ -371,6 +371,7 @@ table.data tbody tr td.outcome { text-align:right; color:#990000; white-space:no
 table.data tbody tr td.quantity { text-align:right; white-space:nowrap; }
 table.data tbody tr td.actions { text-align:center; }
 table.data tbody tr td input { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
+table.data tbody tr td input[type='text'] { padding-right:10px; }
 table.data tbody tr td button { margin:0; padding:0; }
 table.data tbody tr td button i { margin:0; padding:0; }
 table.data tbody tr td span { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -395,6 +396,8 @@ table#extraction_tasks tbody tr td div.select-content span { font-size:0.85em; }
 
 table#modules * { margin:0; padding:0; }
 table#modules thead tr th { text-align:center; }
+table#modules thead tr th i { font-size:1.5em; }
+table#modules thead tr th span { font-size:0.65em; }
 table#modules thead tr th.module_name { vertical-align:middle; text-align:left; padding-left:5px; }
 table#modules tbody tr td { text-align:center; padding:5px; }
 table#modules tbody tr td.module_name { text-align:left; }
