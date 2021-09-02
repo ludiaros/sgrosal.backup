@@ -10,7 +10,7 @@ class ExtractionModel {
         DB::insert(
             "
                 INSERT INTO extraction_tasks(section_id, start_time, status)
-                VALUES ('$section', '$start_time', 20)
+                VALUES ('$section', '$start_time', 17)
             "
         );
 
@@ -24,7 +24,7 @@ class ExtractionModel {
 
         $inserts = array();
         foreach($products as $product) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", ".$product['quantity'].")";
+            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", ".($product['quantity']-$product['ready']).")";
         }
         DB::insert(
             "
@@ -41,6 +41,16 @@ class ExtractionModel {
             "
                 INSERT INTO extraction_workers(extraction_id, worker_id)
                 VALUES ".implode(', ', $inserts)."
+            "
+        );
+    }
+
+    public static function stop_extraction_task($extraction_id) {
+        DB::update(
+            "
+                UPDATE extraction_tasks
+                SET end_time=NOW(), status=18
+                WHERE extraction_id=$extraction_id
             "
         );
     }
@@ -66,9 +76,8 @@ class ExtractionModel {
         return DB::select(
             "
                 SELECT
-                    extraction_tasks.section_id,
-                    extraction_tasks.start_time,
-                    extraction_tasks.end_time,
+                    extraction_tasks.extraction_id,
+                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
                     ext_products.total, ext_products.products,
                     GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title

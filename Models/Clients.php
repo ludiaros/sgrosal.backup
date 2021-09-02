@@ -1,0 +1,68 @@
+﻿<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class ClientsModel {
+
+    public static function get_client($id) {
+
+        return DB::select(
+            "
+                SELECT
+                    clients.clients_id,
+                    clients.document_type, clients.document_number, clients.name, clients.photo,
+                    clients.phones, clients.email,
+                    client_accounts.client_id, client_accounts.clientname,
+                    roles.role_description, roles.role_icon
+                FROM clients
+                LEFT JOIN client_accounts ON client_accounts.clients_id=clients.clients_id
+                LEFT JOIN roles ON roles.role_id=client_accounts.role_id
+                WHERE clients.clients_id=$id
+            "
+        );
+    }
+
+    public static function get_clients($filter=null, $where="1", $order_by='clients.client_id DESC') {
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                /*case 'client':
+                    $where .= "
+                        AND client_accounts.clients_id=".$filter['client_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
+                $where .= "
+                    AND (
+                        LOWER(clients.client_name) LIKE '%".strtolower($filter['keyword'])."%'
+                        OR
+                        clients.client_id LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+            if (isset($filter['status']) && $filter['status']!=null) {
+                $where .= " AND clients.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    clients.client_id,
+                    clients.client_name, clients.address, clients.phone,
+                    zones.zone_name, clients.route_order,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM clients
+                LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN status_descriptions ON clients.status=status_descriptions.status
+                WHERE $where
+                ORDER BY $order_by
+            "
+        );
+    }
+}
+?>

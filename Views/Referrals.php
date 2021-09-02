@@ -63,6 +63,7 @@ class ReferralsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
+                        <input type='date' name='referral_date' value='".$filter['referral_date']."' />
                         <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
                         <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
 

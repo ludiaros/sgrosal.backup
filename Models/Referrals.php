@@ -3,6 +3,77 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ReferralsModel {
 
+    public static function load_referrals($user_id) {
+
+        require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
+
+        $dir = "C:/Users/LuDiArOs/Desktop/remisiones";
+        $files = scandir($dir);
+
+        foreach ($files as $file) {
+
+            if (!is_dir($dir."/".$file) && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
+
+                $spreadsheet = $reader->load($dir."/".$file);
+                $worksheet = $spreadsheet->getActiveSheet();
+
+                $highestRow = $worksheet->getHighestRow();
+
+                $clients = array();
+                $products = array();
+                $referrals = array();
+                $referral_items = array();
+
+                for ($row=2; $row<=$highestRow; ++$row) {
+
+                    $numero = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+                    $fecha = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                    $nit = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+                    $cliente = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
+                    $codigo = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+                    $nombre = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
+                    $total = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
+                    $fecha_r = $worksheet->getCellByColumnAndRow(19, $row)->getFormattedValue();
+                    $seccion = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
+
+                    $clients[$nit] = "($nit, '$cliente', '', '', 0, '0', 2)";
+                    $products[$codigo] = "('$codigo', '$nombre', 2)";
+                    $referrals[$numero] = "('$numero', '$nit', '".date('Y-m-d', $fecha)."', '$file', $user_id, '$fecha_r', 14)";
+                    $referral_items[] = "('$numero', '$codigo', '$seccion', $total, 0, 0, '$fecha_r', 17)";
+                }
+
+                DB::insert(
+                    "
+                        INSERT IGNORE INTO clients (client_id, client_name, address, phone, zone_id, route_order, status)
+                        VALUES ".implode(', ', $clients)."
+                    "
+                );
+
+                DB::insert(
+                    "
+                        INSERT IGNORE INTO products (product_id, product_description, status)
+                        VALUES ".implode(', ', $products)."
+                    "
+                );
+
+                DB::insert(
+                    "
+                        INSERT IGNORE INTO referrals(referral_id, client_id, referral_date, filename, created_by, creation_date, status)
+                        VALUES ".implode(', ', $referrals)."
+                    "
+                );
+
+                DB::insert(
+                    "
+                        INSERT IGNORE INTO referral_items(referral_id, product_id, section, quantity, ready, loaded, insert_date, status)
+                        VALUES ".implode(', ', $referral_items)."
+                    "
+                );
+            }
+        }
+    }
+
     public static function get_referrals($filter=null, $where="1", $order_by='referrals.referral_id DESC') {
 
         if ($filter!=null) {
@@ -14,6 +85,9 @@ class ReferralsModel {
                 break;*/
             }
 
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date']."'";
+            }
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where .= "
                     AND (
@@ -23,7 +97,7 @@ class ReferralsModel {
                     )
                 ";
             }
-            if (isset($filter['zone']) && $filter['zone']!=='*') {
+            if (isset($filter['zone']) && $filter['zone']!=='') {
                 $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
             }
             if (isset($filter['status']) && $filter['status']!==null) {

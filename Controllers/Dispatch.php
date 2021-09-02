@@ -44,6 +44,16 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
+                case 'add':
+                    DispatchModel::add_ready_items($_POST['referral_id'], $_POST['product_id'], $_POST['ready']);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'load':
+                    DispatchModel::load_ready_items($_POST['product_id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
                 case 'screens':
                     if ($_SESSION[$appname][$path]['filter']['screens']<4) {
                         $_SESSION[$appname][$path]['filter']['screens'] = $_SESSION[$appname][$path]['filter']['screens']*2;
@@ -51,99 +61,6 @@ class Controller {
                     else {
                         $_SESSION[$appname][$path]['filter']['screens'] = 1;
                     }
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'add':
-                    if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = Utilities::save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
-                            DispatchModel::add_user(
-                                $_POST['created_by'],
-                                $_POST['document_type'],
-                                $_POST['document_number'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $photo_status,
-                                $_POST['role_id'],
-                                $_POST['username'],
-                                $_POST['password']
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-
-                        $roles = DispatchModel::get_roles();
-
-                        DispatchViews::open_container($title);
-                        DispatchViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
-                        DispatchViews::close_container();
-
-                        if (isset($paths[3]) && $paths[3]=='return') {
-                            $_SESSION[$appname][$path]['return'] = true;
-                        }
-                    }
-                break;
-
-                case 'edit':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['name']!='') {
-                            DispatchModel::edit_user(
-                                $_POST['user_data_id'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $_POST['photo'],
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $user = DispatchModel::get_user($paths[2]);
-
-                        DispatchViews::open_container($title);
-                        DispatchViews::form_edit_user($path, $user[0]);
-                        DispatchViews::close_container();
-                    }
-                break;
-
-                case 'view':
-                    $user = DispatchModel::get_user($paths[2]);
-
-                    DispatchViews::open_container($title);
-                    DispatchViews::form_view_user($path, $user[0]);
-                    DispatchViews::close_container();
-                break;
-
-                case 'enable':
-                    DispatchModel::enable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'disable':
-                    DispatchModel::disable_account($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
@@ -164,13 +81,13 @@ class Controller {
 
             $sections = ProductsModel::get_sections();
             $_SESSION[$appname][$path]['filter']['screens'] = isset($session[$path]['filter']['screens']) ? $session[$path]['filter']['screens'] : 2;
-            $subsections = array_chunk($sections, count($sections)/$_SESSION[$appname][$path]['filter']['screens'], true);
+            $subsections = array_chunk($sections, ceil(count($sections)/$_SESSION[$appname][$path]['filter']['screens']), true);
 
             $dispatch_resumes = array();
             for($i=0; $i<count($subsections); $i++) {
                 $filter['zone']     = isset($session[$path]['filter'][$i]['zone'])      ? $session[$path]['filter'][$i]['zone']     : null;
                 $filter['product']  = isset($session[$path]['filter'][$i]['product'])   ? $session[$path]['filter'][$i]['product']  : null;
-                $filter['sections'] = isset($session[$path]['filter'][$i]['sections'])  ? $session[$path]['filter'][$i]['sections'] : null;
+                $filter['sections'] = isset($session[$path]['filter'][$i]['sections'])  ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
                 $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];
                 $dispatch_resumes[] = array(
                     'filter' => $filter,

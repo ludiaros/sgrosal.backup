@@ -96,35 +96,9 @@ class Controller {
                     }
                 break;
 
-                case 'edit':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['name']!='') {
-                            ExtractionModel::edit_user(
-                                $_POST['user_data_id'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $_POST['photo'],
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $user = ExtractionModel::get_user($paths[2]);
-
-                        ExtractionViews::open_container($title);
-                        ExtractionViews::form_edit_user($path, $user[0]);
-                        ExtractionViews::close_container();
-                    }
+                case 'stop':
+                    ExtractionModel::stop_extraction_task($paths[2]);
+                    echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'print':

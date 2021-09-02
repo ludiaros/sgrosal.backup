@@ -34,6 +34,11 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
+                case 'upload':
+                    ReferralsModel::load_referrals($_SESSION[$appname]['profile']['id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
                 case 'add':
                     if (isset($_POST['action'])) {
                         header('Access-Control-Allow-Origin: *');
@@ -142,6 +147,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(14,15,16);

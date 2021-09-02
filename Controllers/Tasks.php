@@ -88,7 +88,7 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['seccion']!='' && $_POST['lote']!='' && $_POST['mesa']!='' && $_POST['cantidad_ingresada']!='' && $_POST['precio_unidad']>0) {
+                        if ($_POST['seccion']!=='' && $_POST['lote']!=='' && $_POST['cantidad_ingresada']!=='') {
                             TasksModel::edit_task(
                                 $_POST['task_id'],
                                 $_POST['seccion'],
@@ -96,7 +96,8 @@ class Controller {
                                 $_POST['mesa'],
                                 $_POST['cantidad_ingresada'],
                                 $_POST['precio_unidad'],
-                                $_POST['observations']
+                                $_POST['observations'],
+                                isset($_POST['status']) ? $_POST['status'] : null
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }

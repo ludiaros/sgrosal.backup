@@ -53,7 +53,7 @@ class DispatchViews extends View {
             if ($dispatch_resume['data']!=null) {
                 parent::$html .= "
                         <span class='card-table'>
-                            <table class='data small'>
+                            <table id='dispatch_resume' class='data small'>
                                 <thead>
                                     <tr>
                                         <th>Secc.</th>
@@ -71,7 +71,7 @@ class DispatchViews extends View {
                     parent::$html .= "
                                     <tr>
                                         <td>".$item['section']."</td>
-                                        <td style='max-width:256px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$item['product_description']."</td>
+                                        <td title='".$item['product_description']."'>".$item['product_description']."</td>
                                         <td>".$item['zone_name']." [".$item['route_order']."]</td>
                     ";
                     if (intval($item['ready'])<intval($item['quantity'])) {
@@ -86,18 +86,27 @@ class DispatchViews extends View {
                     }
                     parent::$html .= "
                                         <td class='quantity'>
-                                            <input type='number' min='".($item['ready'])."' max='".($item['quantity']-$item['ready'])."' value='".($item['quantity']-$item['ready'])."' />
-                                            <button><i class='fas fa-plus action table plus'></i></button>
+                                            <form method='POST' action='$path/add'>
+                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
+                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
+                                                <input type='number' name='ready' min='-".($item['ready'])."' max='".($item['quantity']-$item['ready'])."' value='".($item['quantity']-$item['ready'])."' />
+                                                <button><i class='fas fa-plus action table plus'></i></button>
+                                            </form>
                                         </td>
                     ";
                     if (intval($item['loaded'])>0) {
                         parent::$html .= "
-                                        <td class='income'><button><i class='fas fa-toggle-on action toggle on'></i></button></td>
+                                        <td class='actions'><button><i class='fas fa-toggle-on action toggle on'></i></button></td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='actions'><button><i class='fas fa-toggle-off action toggle off'></i></button></td>
+                                        <td class='actions'>
+                                            <form method='POST' action='$path/load'>
+                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
+                                                <button><i class='fas fa-toggle-off action toggle off'></i></button>
+                                            </form>
+                                        </td>
                         ";
                     }
                     parent::$html .= "

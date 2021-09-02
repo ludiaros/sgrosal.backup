@@ -72,7 +72,10 @@ class TasksModel {
         }
     }
 
-    public static function edit_task($task_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations) {
+    public static function edit_task($task_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $status=null) {
+
+        $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
+        if ($status!=null) { $status = ", status=$status"; }
 
         DB::update(
             "
@@ -83,8 +86,9 @@ class TasksModel {
                     mesa=$mesa,
                     cantidad_ingresada='$cantidad_ingresada',
                     cantidad_unidades=".eval("return $cantidad_ingresada;").",
-                    precio_unidad=$precio_unidad,
                     observations='$observations'
+                    $precio_unidad
+                    $status
                 WHERE task_id=$task_id;
             "
         );

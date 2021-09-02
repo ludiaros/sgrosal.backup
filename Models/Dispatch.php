@@ -3,6 +3,28 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class DispatchModel {
 
+    public static function add_ready_items($referral_id, $product_id, $ready) {
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET ready=ready+$ready
+                WHERE product_id='$product_id' AND referral_id=$referral_id
+            "
+        );
+    }
+
+    public static function load_ready_items($product_id) {
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET loaded=ready
+                WHERE product_id=$product_id
+            "
+        );
+    }
+
     public static function get_dispatch_resume($filter=null, $where="1", $order_by='referral_items.section ASC, zone_id ASC, route_order DESC') {
 
         if ($filter!=null) {
@@ -30,7 +52,7 @@ class DispatchModel {
         return DB::select(
             "
                 SELECT
-                    referral_items.section,
+                    referral_items.section, referral_items.referral_id,
                     SUM(referral_items.quantity) AS quantity, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
                     products.product_id, products.product_description,
                     clients.route_order,

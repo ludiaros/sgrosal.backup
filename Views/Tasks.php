@@ -117,7 +117,7 @@ class TasksViews extends View {
                         <br /><label>Seccion - Lote - Mesa</label>
                         <input type='number' name='seccion' min='1' max='99' value='".$task['seccion']."' />
                         <input type='number' name='lote' min='1' max='99' value='".$task['lote']."' />
-                        <input type='number' name='mesa' min='1' max='99' value='".$task['mesa']."' />
+                        <input type='number' name='mesa' min='0' max='99' value='".$task['mesa']."' />
 
                         <br /><label>Cantidad</label>
                         <input type='text' name='cantidad_ingresada' size='15' value='".$task['cantidad_ingresada']."' />
@@ -127,6 +127,9 @@ class TasksViews extends View {
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' cols='50'>".$task['observations']."</textarea>
+
+                        <br /><label>Eliminar?</label>
+                        <input type='checkbox' name='status' value='6' />
 
                         <span class='actions'>
                             <button name='action' value='SAVE' title='Abrir'><i class='fas fa-save button save'></i></button>

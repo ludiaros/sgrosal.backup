@@ -53,7 +53,7 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td>".$item['product_description']."</td>
-                                        <td class='quantity'>".number_format($item['quantity'], 0, ',', '.')."</td>
+                                        <td class='quantity'>".number_format(($item['quantity']-$item['ready']), 0, ',', '.')."</td>
                                     </tr>
                     ";
             }
@@ -150,7 +150,6 @@ class ExtractionViews extends View {
                                             <input type='hidden' id='worker_id' name='worker_id' />
                                             <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione trabajador...' />
                                         </div>
-
                                         <div class='select-content'>
         ";
         foreach ($workers as $worker) {
@@ -165,6 +164,7 @@ class ExtractionViews extends View {
 
                                     <button name='action' value='ADD' title='Filter'><i class='fas fa-plus action filter add'></i></button>
                                     <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
+                                    <br/>
         ";
         if ($workers_assigned!=null) {
             foreach ($workers_assigned as $worker) {
@@ -186,7 +186,7 @@ class ExtractionViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Producto</th>
-                                        <th style='width:48px; text-align:right;' title='Total'>TTL</th>
+                                        <th style='width:64px; text-align:right;' title='Total'>PND/TTL</th>
                                         <th style='width:48px; text-align:right;' title='Preparado'>PRP</th>
                                         <th style='width:48px; text-align:right;' title='Cargado'>CRG</th>
                                         <th></th>
@@ -201,7 +201,9 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td style='max-width:256px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$item['product_description']."</td>
-                                        <td class='income'>".number_format($item['quantity'], 0, ',', '.')."</td>
+                                        <td class='income'>
+                                            ".number_format(($item['quantity']-$item['ready']), 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."
+                                        </td>
                 ";
                 if (intval($item['ready'])<intval($item['quantity'])) {
                     parent::$html .= "
@@ -226,19 +228,19 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                         <td class='actions'>
                 ";
-                    /*foreach ($actions as $action) {
-                        if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
-                            parent::$html .= "
+                /*foreach ($actions as $action) {
+                    if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
+                        parent::$html .= "
                                 <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                     <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
                                 </a>
-                            ";
-                        }
-                    }*/
-                    parent::$html .= "
+                        ";
+                    }
+                }*/
+                parent::$html .= "
                                         </td>
                                     </tr>
-                    ";
+                ";
             }
             parent::$html .= "
                                 </tbody>
@@ -296,7 +298,6 @@ class ExtractionViews extends View {
                                     <tr>
                                         <td>".$extraction['section_id']."</td>
                                         <td class='product-description'>
-
                                             <span class='select'>
                                                 <div class='select-title'><i class='fas fa-caret-down'></i>".$extraction['total']." items</div>
                                                 <div class='select-content'>
@@ -313,29 +314,47 @@ class ExtractionViews extends View {
 
                                         <td>
                 ";
-                foreach (explode(';', $extraction['workers']) as $worker) {
+                $workers = explode(';', $extraction['workers']);
+                if (count($workers)<2) {
                     parent::$html .= "
-                                            <span>$worker</span>
+                                                <span>".$workers[0]."</span>
                     ";
                 }
+                else {
+                    parent::$html .= "
+                                            <span class='select'>
+                                                <div class='select-title'>".$workers[0]." [+ ".(count($workers)-1)."]</div>
+                                                <div class='select-content'>
+                    ";
+                    for ($i=1; $i<count($workers); $i++) {
+                        parent::$html .= "
+                                                    <span>".$workers[$i]."</span>
+                        ";
+                    }
+                    parent::$html .= "
+                                                </div>
+                                            </span>
+                    ";
+                }
+
                 parent::$html .= "
                                         </td>
                                         <td>".$extraction['start_time']."<br/>".$extraction['end_time']."</td>
                                         <td class='actions'>
                 ";
-                    /*foreach ($actions as $action) {
-                        if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
-                            parent::$html .= "
-                                <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                    <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                                </a>
-                            ";
-                        }
-                    }*/
-                    parent::$html .= "
+                foreach ($actions as $action) {
+                    if (in_array($extraction['status'], $action['if_status']) && $action['type']=='table') {
+                        parent::$html .= "
+                                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                            </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
                                         </td>
                                     </tr>
-                    ";
+                ";
             }
             parent::$html .= "
                                 </tbody>
