@@ -297,7 +297,7 @@ class ClientsViews extends View {
                 parent::$html .= "
                                         </select>
                                         [<input type='text' name='route_order' value='".$client['route_order']."' />]
-                                        <button><i class='fas fa-redo action table plus'></i></button>
+                                        <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
                                 <td>
