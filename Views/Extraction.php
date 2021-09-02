@@ -267,7 +267,7 @@ class ExtractionViews extends View {
 
                     <div class='card complete extractions'>
                         <span class='card-title'>
-                            <form method='POST' action='$path/filter'>
+                            <form class='filter' method='POST' action='$path/filter'>
                                 <fieldset>
                                     <legend>Tareas asignadas</legend>
                                     <input type='text' name='worker' size='50' placeholder='Buscar por producto/sección/empleado' />
