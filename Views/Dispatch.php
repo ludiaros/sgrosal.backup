@@ -87,8 +87,9 @@ class DispatchViews extends View {
                     parent::$html .= "
                                         <td class='quantity'>
                                             <form method='POST' action='$path/add'>
-                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
                                                 <input type='hidden' name='product_id' value='".$item['product_id']."' />
+                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
+                                                <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
                                                 <input type='number' name='ready' min='-".($item['ready'])."' max='".($item['quantity']-$item['ready'])."' value='".($item['quantity']-$item['ready'])."' />
                                                 <button><i class='fas fa-plus action table plus'></i></button>
                                             </form>

@@ -45,7 +45,7 @@ class Controller {
                 break;
 
                 case 'add':
-                    DispatchModel::add_ready_items($_POST['referral_id'], $_POST['product_id'], $_POST['ready']);
+                    DispatchModel::add_ready_items($_POST['product_id'], $_POST['referral_id'], $_POST['insert_date'], $_POST['ready']);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

@@ -3,13 +3,13 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class DispatchModel {
 
-    public static function add_ready_items($referral_id, $product_id, $ready) {
+    public static function add_ready_items($product_id, $referral_id, $insert_date, $ready) {
 
         DB::update(
             "
                 UPDATE referral_items
                 SET ready=ready+$ready
-                WHERE product_id='$product_id' AND referral_id=$referral_id
+                WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date'
             "
         );
     }
@@ -55,7 +55,7 @@ class DispatchModel {
         return DB::select(
             "
                 SELECT
-                    referral_items.section, referral_items.referral_id,
+                    referral_items.section, referral_items.referral_id, referral_items.insert_date,
                     SUM(referral_items.quantity) AS quantity, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
                     products.product_id, products.product_description,
                     clients.route_order,
@@ -66,7 +66,7 @@ class DispatchModel {
                 LEFT JOIN clients ON clients.client_id=referrals.client_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
                 WHERE $where
-                GROUP BY referral_items.referral_id, referral_items.product_id
+                GROUP BY referral_items.referral_id, referral_items.product_id, referral_items.insert_date
                 ORDER BY $order_by
             "
         );

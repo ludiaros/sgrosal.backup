@@ -48,6 +48,12 @@ class Controller {
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']['workers']);
                         }
+                        if ($_POST['action']=="SEARCH TASKS") {
+                            $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword'];
+                        }
+                        if ($_POST['action']=="CLEAR TASKS") {
+                            unset($_SESSION[$appname][$path]['filter']['keyword']);
+                        }
                     }
                     echo "<script>window.location.href = '$path';</script>";
                 break;
@@ -162,6 +168,7 @@ class Controller {
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
             $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 

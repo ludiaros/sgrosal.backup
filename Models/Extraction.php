@@ -68,8 +68,19 @@ class ExtractionModel {
             if (isset($filter['product']) && $filter['product']!==null) {
                 //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
-            if (isset($filter['section']) && $filter['section']!==null) {
-                //$where .= " AND referral_items.section=".$filter['section']."";
+            if (isset($filter['product']) && $filter['product']!==null) {
+                //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
+            }
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
+                $where .= "
+                    AND (
+                        extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
+                        OR
+                        ext_products.products LIKE '%".$filter['keyword']."%'
+                        OR
+                        workers LIKE '%".$filter['keyword']."%'
+                    )
+                ";
             }
         }
 
