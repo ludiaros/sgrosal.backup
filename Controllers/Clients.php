@@ -35,7 +35,7 @@ class Controller {
                 break;
 
                 case 'order':
-                    ClientsModel::set_route_order($_POST['client_id'], $_POST['zone_id'], $_POST['route_order']);
+                    ClientsModel::set_route_order($_POST['client_id'], $_POST['zone_id'], $_POST['subzone'], $_POST['route_order']);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

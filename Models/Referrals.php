@@ -23,6 +23,7 @@ class ReferralsModel {
                 $clients = array();
                 $products = array();
                 $referrals = array();
+                $new_referral_items = array();
                 $referral_items = array();
 
                 for ($row=2; $row<=$highestRow; ++$row) {
@@ -40,7 +41,8 @@ class ReferralsModel {
                     $clients[$nit] = "($nit, '$cliente', '', '', 0, '0', 2)";
                     $products[$codigo] = "('$codigo', '$nombre', 2)";
                     $referrals[$numero] = "('$numero', '$nit', '".$fecha->format('Y-m-d H:i:s')."', '$file', $user_id, '".$fecha_r->format('Y-m-d H:i:s')."', 14)";
-                    $referral_items[] = "('$numero', '$codigo', '$seccion', $total, 0, 0, '".$fecha_r->format('Y-m-d H:i:s')."', 17)";
+                    $new_referral_items[] = "('$numero', '$codigo', '$seccion', $total, 0, 0, '".$fecha_r->format('Y-m-d H:i:s')."', 17)";
+                    $referral_items[] = "UPDATE referral_items SET quantity=$total WHERE referral_id='$numero' AND product_id='$codigo'";
                 }
 
                 DB::insert(
@@ -67,7 +69,12 @@ class ReferralsModel {
                 DB::insert(
                     "
                         INSERT IGNORE INTO referral_items(referral_id, product_id, section, quantity, ready, loaded, insert_date, status)
-                        VALUES ".implode(', ', $referral_items)."
+                        VALUES ".implode(', ', $new_referral_items)."
+                    "
+                );
+                DB::update(
+                    "
+                        VALUES ".implode(';', $referral_items)."
                     "
                 );
             }

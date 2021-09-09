@@ -53,6 +53,15 @@ button.section.disabled i { color:#C9C9C9; }
 button.section:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 button.section:hover i { opacity:1; box-shadow:none; }
 
+button.radio { width:9em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
+button.radio i { font-size:0.9em; }
+button.radio.enabled { border-bottom:1px solid #004040; }
+button.radio.enabled i { color:#004040; }
+button.radio.disabled { }
+button.radio.disabled i { color:#C9C9C9; }
+button.radio:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
+button.radio:hover i { opacity:1; box-shadow:none; }
+
 div.card-list { clear:both; text-align:center; }
 div.card-list div.card { display:inline-block; margin:0 5px 5px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:10px 0 10px 0; border:1px solid silver; }
 div.card-list div.card fieldset { display:block; }
@@ -359,6 +368,7 @@ table { margin:0; padding:0; }
 table.data { width:100%; border-collapse:collapse; background:white; border:1px solid silver; }
 table.data thead { position:sticky; top:0; outline:1px solid silver; }
 table.data thead tr th { padding:5px; background:#FEFEFE; font-weight:bold; text-transform:uppercase; vertical-align:top; text-align:left; }
+table.data thead tr th.centered { text-align:center; }
 table.data thead tr th.quantity { text-align:right; }
 table.data thead tr th span.sorter { font-weight:bold; cursor:pointer; }
 table.data thead tr th span.sorter:hover { text-decoration:underline; }
@@ -366,11 +376,12 @@ table.data tbody { outline:1px solid silver; }
 table.data tbody tr:nth-child(even) { border:1px solid silver; }
 table.data tbody tr:hover { background:#D0D3D0; }
 table.data tbody tr td { padding:5px; vertical-align:middle; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+table.data tbody tr td.centered { text-align:center; }
 table.data tbody tr td.income { text-align:right; color:#006600; white-space:nowrap; }
 table.data tbody tr td.outcome { text-align:right; color:#990000; white-space:nowrap; }
 table.data tbody tr td.quantity { text-align:right; white-space:nowrap; }
 table.data tbody tr td.actions { text-align:center; }
-table.data tbody tr td input { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
+table.data tbody tr td input[type!='checkbox'] { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
 table.data tbody tr td input[type='text'] { padding-right:10px; }
 table.data tbody tr td button { margin:0; padding:0; }
 table.data tbody tr td button i { margin:0; padding:0; }

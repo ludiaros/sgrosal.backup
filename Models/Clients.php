@@ -3,11 +3,11 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ClientsModel {
 
-    public static function set_route_order($client_id, $zone_id, $route_order) {
+    public static function set_route_order($client_id, $zone_id, $subzone, $route_order) {
         DB::update(
             "
                 UPDATE clients
-                SET zone_id=$zone_id, route_order='$route_order'
+                SET zone_id=$zone_id, subzone='$subzone', route_order='$route_order'
                 WHERE client_id=$client_id
             "
         );
@@ -41,20 +41,17 @@ class ClientsModel {
         );
     }
 
-    public static function get_clients($filter=null, $where="1", $order_by='clients.client_id DESC') {
+    public static function get_clients($filter=null, $where="1", $order_by='clients.zone_id ASC, clients.route_order*1 ASC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                /*case 'client':
+                case 'salesman':
                     $where .= "
-                        AND client_accounts.clients_id=".$filter['client_id']."
+                        AND zones.salesman=".$filter['user_id']."
                     ";
-                break;*/
+                break;
             }
 
-            if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= " LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
-            }
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (
@@ -64,8 +61,20 @@ class ClientsModel {
                     )
                 ";
             }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND clients.status IN (".implode(',', $filter['status']).")";
+            }
+            if (isset($filter['referral_date']) && $filter['referral_date']!=null) {
+                $where .= "
+                    AND clients.client_id IN (
+                        SELECT DISTINCT(referrals.client_id)
+                        FROM referrals
+                        WHERE referral_date='".$filter['referral_date']."'
+                    )
+                ";
             }
         }
 
@@ -74,7 +83,8 @@ class ClientsModel {
                 SELECT
                     clients.client_id,
                     clients.client_name, clients.address, clients.phone,
-                    zones.zone_id, zones.zone_name, clients.route_order,
+                    zones.zone_id, zones.zone_name,
+                    clients.subzone, clients.route_order,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM clients
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id

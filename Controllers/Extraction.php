@@ -169,6 +169,7 @@ class Controller {
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
             $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['start_time'] = isset($session[$path]['filter']['start_time']) ? $session[$path]['filter']['start_time'] : date('Y-m-d');
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
