@@ -1,61 +1,40 @@
 ﻿<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
-class ExtractionModel {
+class RoutesModel {
 
-    public static function add_extraction_task($section, $products, $workers) {
+    public static function add_route($created_by, $dispatch_date, $route_name, $clients) {
 
         $start_time = date('Y-m-d H:i:s');
 
         DB::insert(
             "
-                INSERT INTO extraction_tasks(section_id, start_time, status)
-                VALUES ('$section', '$start_time', 17)
+                INSERT INTO routes (route_name, dispatch_date, creation_date, created_by, status)
+                VALUES ('$route_name', '$dispatch_date', NOW(), $created_by, 2)
             "
         );
 
-        $extraction_task = DB::select(
+        $route = DB::select(
             "
-                SELECT extraction_id
-                FROM extraction_tasks
-                WHERE section_id='$section' AND start_time='$start_time'
-            "
-        );
-
-        $inserts = array();
-        foreach($products as $product) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", ".($product['quantity']-$product['ready']).")";
-        }
-        DB::insert(
-            "
-                INSERT INTO extraction_products(extraction_id, product_id, quantity)
-                VALUES ".implode(', ', $inserts)."
+                SELECT route_id
+                FROM routes
+                WHERE route_name='$route_name' AND dispatch_date='$dispatch_date'
             "
         );
 
         $inserts = array();
-        foreach($workers as $worker) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$worker['user_data_id'].")";
+        foreach($clients as $client) {
+            $inserts[] = "(".$route[0]['route_id'].", '".$client."')";
         }
         DB::insert(
             "
-                INSERT INTO extraction_workers(extraction_id, worker_id)
+                INSERT INTO route_clients (route_id, client_id)
                 VALUES ".implode(', ', $inserts)."
             "
         );
     }
 
-    public static function stop_extraction_task($extraction_id) {
-        DB::update(
-            "
-                UPDATE extraction_tasks
-                SET end_time=NOW(), status=18
-                WHERE extraction_id=$extraction_id
-            "
-        );
-    }
-
-    public static function get_extraction_tasks($filter=null, $where="1", $order_by='extraction_tasks.extraction_id ASC') {
+    public static function get_routes($filter=null, $where="1", $order_by='routes.route_id DESC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -73,13 +52,6 @@ class ExtractionModel {
             }
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
-                    AND (
-                        extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
-                        OR
-                        ext_products.products LIKE '%".$filter['keyword']."%'
-                        OR
-                        workers LIKE '%".$filter['keyword']."%'
-                    )
                 ";
             }
         }
@@ -87,23 +59,16 @@ class ExtractionModel {
         return DB::select(
             "
                 SELECT
-                    extraction_tasks.extraction_id,
-                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    ext_products.total, ext_products.products,
-                    GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
+                    routes.route_id,
+                    routes.dispatch_date, routes.route_name,
+                    GROUP_CONCAT(clients.client_name SEPARATOR ';') AS clients,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM extraction_tasks
-                LEFT JOIN (
-                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description) SEPARATOR ';') AS products
-                    FROM extraction_products, products
-                    WHERE extraction_products.product_id=products.product_id
-                    GROUP BY extraction_products.extraction_id
-                ) AS ext_products ON ext_products.extraction_id=extraction_tasks.extraction_id
-                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
-                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
+                FROM routes
+                LEFT JOIN route_clients ON route_clients.route_id=routes.route_id
+                LEFT JOIN clients ON clients.client_id=route_clients.client_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=routes.status
                 WHERE $where
-                GROUP BY extraction_tasks.extraction_id
+                GROUP BY route_clients.route_id
                 ORDER BY $order_by
             "
         );

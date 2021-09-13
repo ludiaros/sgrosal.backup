@@ -118,7 +118,7 @@ if (isset($paths[1])) {
             if ($paths[2]=='task') {
                 include"./Models/Tasks.php";
 
-                TasksModel::add_task(
+                $result = TasksModel::add_task(
                     $session['profile']['id'],
                     $data['task']['day'],
                     $data['task']['worker_id'],
@@ -131,6 +131,7 @@ if (isset($paths[1])) {
                     $data['task']['precio_unidad'],
                     $data['task']['observations']
                 );
+                $data['task']['result'] = $result;
 
                 header("HTTP/1.1 200 OK");
                 echo json_encode($data);

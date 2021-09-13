@@ -5,10 +5,16 @@ class ReferralsModel {
 
     public static function load_referrals($user_id) {
 
+        /*
+        UPDATE referrals SET referral_date=DATE_ADD(referral_date, INTERVAL 7 DAY);
+        UPDATE referrals SET creation_date=DATE_ADD(creation_date, INTERVAL 7 DAY);
+        UPDATE referral_items SET insert_date=DATE_ADD(insert_date, INTERVAL 7 DAY);
+        */
+
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
         $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
 
-        $dir = "C:/Users/LuDiArOs/Desktop/remisiones";
+        $dir = "D:/Despacho";
         $files = scandir($dir);
 
         foreach ($files as $file) {
@@ -38,11 +44,25 @@ class ReferralsModel {
                     $fecha_r = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue());
                     $seccion = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
 
-                    $clients[$nit] = "($nit, '$cliente', '', '', 0, '0', 2)";
-                    $products[$codigo] = "('$codigo', '$nombre', 2)";
-                    $referrals[$numero] = "('$numero', '$nit', '".$fecha->format('Y-m-d H:i:s')."', '$file', $user_id, '".$fecha_r->format('Y-m-d H:i:s')."', 14)";
-                    $new_referral_items[] = "('$numero', '$codigo', '$seccion', $total, 0, 0, '".$fecha_r->format('Y-m-d H:i:s')."', 17)";
-                    $referral_items[] = "UPDATE referral_items SET quantity=$total WHERE referral_id='$numero' AND product_id='$codigo'";
+                    $clients[$nit] = "
+                        ($nit, '$cliente', '', '', 0, '0', 2)
+                    ";
+
+                    $products[$codigo] = "
+                        ('$codigo', '$nombre', 2)
+                    ";
+
+                    $referrals[$numero] = "
+                        ('$numero', '$nit', '".$fecha->format('Y-m-d H:i:s')."', '$file', $user_id, '".$fecha_r->format('Y-m-d H:i:s')."', 14)
+                    ";
+
+                    $new_referral_items[] = "
+                        ('$numero', '$codigo', '$seccion', $total, 0, 0, '".$fecha_r->format('Y-m-d H:i:s')."', 17)
+                    ";
+
+                    $referral_items[] = "
+                        UPDATE IGNORE referral_items SET quantity=$total WHERE referral_id='$numero' AND product_id='$codigo'
+                    ";
                 }
 
                 DB::insert(
@@ -74,9 +94,10 @@ class ReferralsModel {
                 );
                 DB::update(
                     "
-                        VALUES ".implode(';', $referral_items)."
+                        ".implode(';', $referral_items)."
                     "
                 );
+                DB::log_query();
             }
         }
     }
@@ -85,15 +106,15 @@ class ReferralsModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                /*case 'user':
+                case 'salesman':
                     $where .= "
-                        AND user_accounts.referrals_id=".$filter['user_id']."
+                        AND zones.salesman=".$filter['user_id']."
                     ";
-                break;*/
+                break;
             }
 
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referral_date>='".$filter['referral_date']."'";
+                $where .= " AND referral_date='".$filter['referral_date']."'";
             }
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where .= "

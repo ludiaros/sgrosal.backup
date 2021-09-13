@@ -3,71 +3,7 @@ if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
 
-class ExtractionViews extends View {
-
-    public static function form_view_ticket($path, $section, $route_products, $workers) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_view_ticket' method='POST' action='$path/view'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver ticket
-                        </span>
-
-                        <div class='printable'>
-                            <br/><label>Fecha: </label>
-                            <span>".date('Y-m-d')."</span>
-
-                            <br/><label>Hora inicio: </label>
-                            <span>".date('h:i:s A')."</span>
-
-                            <br/><label>Sección: </label>
-                            <span>".$section."</span>
-
-                            <br/><label>Responsables: </label>
-                            <span style='display:inline-block;'>
-        ";
-        if ($workers!=null) {
-            foreach ($workers as $worker) {
-                parent::$html .= "
-                                <span class='item'>".$worker['name']."</span>
-                ";
-            }
-        }
-        parent::$html .= "
-                            </span>
-
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>PROD.</th>
-                                        <th class='quantity'>CANT.</th>
-                                    </tr>
-                                </thead>
-        ";
-        if ($route_products!=null) {
-            parent::$html .= "
-                                <tbody>
-            ";
-            foreach ($route_products as $item) {
-                parent::$html .= "
-                                    <tr>
-                                        <td>".$item['product_description']."</td>
-                                        <td class='quantity'>".number_format(($item['quantity']-$item['ready']), 0, ',', '.')."</td>
-                                    </tr>
-                    ";
-            }
-            parent::$html .= "
-                                </tbody>
-            ";
-        }
-        parent::$html .= "
-                            </table>
-                        </div>
-                    </form>
-                </div>
-        ";
-    }
+class RoutesViews extends View {
 
     public static function form_filter($path, $filter) {
         parent::$html .= "
@@ -119,58 +55,37 @@ class ExtractionViews extends View {
         parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete sections'>
-                        <span class='card-title'>
-                            <form method='POST' action='$path/filter'>
-        ";
-        /*if ($zones!=null) {
-            foreach ($zones as $zone) {
-                if ($zone['zone_id']>0) {
-                    if (in_array($zone['zone_id'], $filter['zones'])) {
-                        parent::$html .= "
-                                <button class='radio enabled' name='zone' value='".$zone['zone_id']."'><i class='fas fa-check-circle'></i> ".$zone['zone_name']."</button>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                <button class='radio disabled' name='zone' value='".$zone['zone_id']."'><i class='fas fa-check-circle'></i> ".$zone['zone_name']."</button>
-                        ";
-                    }
-                }
-            }
-        }*/
-        parent::$html .= "
-                                <input type='text' name='subzone' size='40' placeholder='Sub-zona' />
+                        <form method='POST' action='$path/add'>
+                            <span class='card-title'>
+                                <input type='date' name='dispatch_date' value='".date('Y-m-d')."' />
+                                <input type='text' name='route_name' size='25' placeholder='Nombre de la ruta' />
+                            </span>
 
-                                <button name='action' value='ADD' title='Filter'><i class='fas fa-plus action filter add'></i></button>
-                                <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                            </form>
-                        </span>
+                            <span class='card-table sections'>
+                                <table class='data small'>
+                                    <thead>
+                                        <tr>
+                                            <th class='centered'><input type='checkbox' checked/></th>
+                                            <th class='quantity'>#</th>
+                                            <th>Cliente</th>
+                                            <th>Subzona</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
 
-                        <span class='card-table sections'>
-                            <table class='data small'>
-                                <thead>
-                                    <tr>
-                                        <th class='centered'><input type='checkbox' selected/></th>
-                                        <th class='quantity'>#</th>
-                                        <th>Cliente</th>
-                                        <th>Subzona</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
+                                    <tbody>
         ";
         if ($clients!=null) {
             $i=0;
             foreach ($clients as $client) {
                 $i++;
                 parent::$html .= "
-                                    <tr>
-                                        <td class='centered'><input type='checkbox' selected/></td>
-                                        <td class='quantity'>$i</td>
-                                        <td><span title='".$client['client_name']."'>".$client['client_name']."</span></td>
-                                        <td>".$client['subzone']."</td>
-                                        <td class='actions'>
+                                        <tr>
+                                            <td class='centered'><input type='checkbox' name='clients[]' value='".$client['client_id']."' checked/></td>
+                                            <td class='quantity'>$i</td>
+                                            <td><span title='".$client['client_name']."'>".$client['client_name']."</span></td>
+                                            <td>".$client['subzone']."</td>
+                                            <td class='actions'>
                 ";
                 /*foreach ($actions as $action) {
                     if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
@@ -182,35 +97,34 @@ class ExtractionViews extends View {
                     }
                 }*/
                 parent::$html .= "
-                                        </td>
-                                    </tr>
+                                            </td>
+                                        </tr>
                 ";
             }
             parent::$html .= "
             ";
         }
         parent::$html .= "
-                                </tbody>
-                            </table>
-                        </span>
+                                    </tbody>
+                                </table>
+                            </span>
 
-                        <span class='card-actions'>
+                            <span class='card-actions'>
         ";
         foreach ($actions as $action) {
             //if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
             if ($action['type']=='card') {
                 parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
+                                <button name='action' value='ADD'><i class='fas ".$action['action_icon']." ".$action['action_class']."'></i></button>
                 ";
             }
         }
         parent::$html .= "
-                        </span>
+                            </span>
+                        </form>
                     </div>
 
-                    <div class='card complete routes'>
+                    <div class='card complete extractions'>
                         <span class='card-title'>
                             <!--
                             <form class='filter' method='POST' action='$path/filter'>
@@ -237,9 +151,18 @@ class ExtractionViews extends View {
             foreach ($routes as $route) {
                 parent::$html .= "
                                     <tr>
-                                        <td>".$route['section_id']."</td>
-                                        <td></td>
-                                        <td>".$route['start_time']."<br/>".$route['end_time']."</td>
+                                        <td>".$route['dispatch_date']."</td>
+                                        <td>".$route['route_name']."</td>
+                                        <td>
+                ";
+                $clients = explode(';', $route['clients']);
+                foreach ($clients as $client) {
+                    parent::$html .= "
+                                            <div>".$client."</div>
+                    ";
+                }
+                parent::$html .= "
+                                        </td>
                                         <td class='actions'>
                 ";
                 foreach ($actions as $action) {

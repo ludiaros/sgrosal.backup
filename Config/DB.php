@@ -95,7 +95,6 @@ class DB {
 
             self::$connection->close();
         }
-
         if (self::$debug==true) {
             //
             file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);

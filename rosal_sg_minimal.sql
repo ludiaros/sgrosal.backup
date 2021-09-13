@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 02-09-2021 a las 04:29:34
+-- Tiempo de generación: 13-09-2021 a las 05:52:37
 -- Versión del servidor: 10.4.20-MariaDB
 -- Versión de PHP: 8.0.8
 
@@ -29,10 +29,11 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `clients` (
   `client_id` bigint(20) NOT NULL,
-  `client_name` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
+  `client_name` varchar(75) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `address` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `phone` varchar(15) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `zone_id` int(11) NOT NULL,
+  `subzone` varchar(25) COLLATE utf8mb4_bin NOT NULL,
   `route_order` varchar(4) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `status` smallint(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
@@ -41,54 +42,324 @@ CREATE TABLE `clients` (
 -- Volcado de datos para la tabla `clients`
 --
 
-INSERT INTO `clients` (`client_id`, `client_name`, `address`, `phone`, `zone_id`, `route_order`, `status`) VALUES
-(1, 'PANTOJA BUSTOS GLADIS CRISTINA', '', '', 0, '0', 2),
-(2, 'HERNANDEZ SANCLEMENTE LILIANA MARINA', '', '', 0, '0', 2),
-(3, 'CRUZ HOLGUIN ANGEL Y/O VIVERO FLORISTERIA CANDELARIA', '', '', 0, '0', 2),
-(4, 'RIVAS RIASCOS JOSE GABRIEL', '', '', 0, '0', 2),
-(5, 'NARANJO OROZCO HORACIO Y/O VIVERO LOS NARANJOS', '', '', 0, '0', 2),
-(6, 'CUELLAR OROZCO CARLOS ENRIQUE', '', '', 0, '0', 2),
-(7, 'GONZALEZ VALDERRAMA DORA CECILIA Y/O VIVERO CENTRO', '', '', 0, '0', 2),
-(15903444, 'ROLDAN OSORIO JHON JAIRO', '', '', 0, '0', 2),
-(901306329, 'CORALES GROUP S.A.S', '', '', 0, '0', 2),
-(901310304, 'INVERSIONES GERMINATO S.A.S', '', '', 0, '0', 2);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `extraction_products`
---
-
-CREATE TABLE `extraction_products` (
-  `extraction_id` int(11) NOT NULL,
-  `product_id` varchar(20) COLLATE utf8mb4_bin NOT NULL,
-  `quantity` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `extraction_tasks`
---
-
-CREATE TABLE `extraction_tasks` (
-  `extraction_id` int(11) NOT NULL,
-  `section_id` varchar(6) COLLATE utf8mb4_bin NOT NULL,
-  `start_time` datetime NOT NULL,
-  `end_time` datetime DEFAULT NULL,
-  `status` smallint(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `extraction_workers`
---
-
-CREATE TABLE `extraction_workers` (
-  `extraction_id` int(11) NOT NULL,
-  `worker_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+INSERT INTO `clients` (`client_id`, `client_name`, `address`, `phone`, `zone_id`, `subzone`, `route_order`, `status`) VALUES
+(1, 'ALVA MACIAS VIVERO FLORIDA', '', '', 2, '', '94', 2),
+(2, 'BOSQUE TROPICAL', '', '', 2, '', '72', 2),
+(3, 'JARDINEROS', '', '', 2, '', '53', 2),
+(4, 'VIVERO PIENDAMO', '', '', 2, 'SANTANDER', '14', 2),
+(5, 'TIERRA NEGRA/ LLANO GRANDE', '', '', 4, 'ORIENTE ANTIOQUEÑO', '75', 2),
+(6, 'VIVERO PIAMONTE', '', '', 4, 'SANJERONIMO', '85', 2),
+(7, 'GONZALEZ VALDERRAMA DORA CECILIA Y/O VIVERO CENTRO', '', '', 0, '', '0', 2),
+(1431282, 'PEÑA VITONCO JESUS HERNAN', '', '', 2, 'POPAYAN', '4', 2),
+(2446356, 'COVEÑAS', '', '', 2, '', '127', 2),
+(2977229, 'CARDENAS SANCHEZ JUAN DE JESUS Y/O VIVERO LA ROSA DE JUAN Y', '', '', 3, '', '3', 2),
+(3266349, 'CALDERON LOPEZ FELIX GONZALO', '', '', 2, 'POPAYAN', '13', 2),
+(3374897, 'LOPEZ ZULUAGA ANTONIO MARTIN DE JESUS Y/O VIVERO LOPEZ ZULUA', '', '', 4, 'MEDELLIN', '46', 2),
+(3483326, 'GARCIA LOPEZ JUAN CARLOS Y/O VIVERO VILLA MARIANA', '', '', 3, '', '35', 2),
+(3514331, 'USUGA GOEZ CARLOS EMILIO Y/O VIVERO ENTRE VERDES', '', '', 4, 'MEDELLIN', '56', 2),
+(4059508, 'LAGOS MOJICA EBERARDO', '', '', 2, '', '28', 2),
+(4223324, 'RODRIGUEZ RONCANCIO ARMANDO', '', '', 2, 'POPAYAN', '6', 2),
+(4298066, 'CAMACHO CASTAÑEDA ROSEMBERG', '', '', 3, '', '53', 2),
+(4391715, 'DUQUE GIRALDO RUBEN DARIO', '', '', 2, '', '26', 2),
+(4416164, 'GARCIA RESTREPO ALEXANDER', '', '', 3, '', '50', 2),
+(4538806, 'TAPASCO VALENCIA YAMID ANTONIO Y/O VIVERO PLANTAS Y PRADOS Y', '', '', 3, '', '15', 2),
+(4652414, 'TRUJILLO GOMEZ SALUSTINO', '', '', 2, '', '116', 2),
+(5255803, 'PASPUR MICANQUER LUIS ALFREDO', '', '', 2, '', '95', 2),
+(6191838, 'NARANJO OROZCO HORACIO', '', '', 2, '', '130', 2),
+(6219770, 'CRUZ HOLGUIN ANGEL', '', '', 2, '', '96', 2),
+(6227139, 'GONZALEZ ARIAS WILLIAM ALBERTO', '', '', 2, '', '22', 2),
+(6319506, 'CUELLAR OROZCO CARLOS ENRIQUE', '', '', 2, '', '119', 2),
+(6320160, 'PEÑA JIMENEZ JAIRO ANDRES', '', '', 2, '', '30', 2),
+(6320830, 'LOPEZ SAUL', '', '', 2, '', '117', 2),
+(6423686, 'MOLINA MUÑOZ MIGUEL ANGEL', '', '', 2, '', '57', 2),
+(6445671, 'RESTREPO VILLALOBOS ELKIN ROBERTO', '', '', 2, '', '102', 2),
+(6449682, 'SAAVEDRA BONILLA  HECTOR', '', '', 2, '', '113', 2),
+(7563529, 'PALACIO ARISMENDY LUIS FERNANDO', '', '', 3, '', '52', 2),
+(9735100, 'BUSTOS PRIETO MAURICIO FERNANDO Y/O JARDINES DEL PORTICO', '', '', 3, '', '38', 2),
+(9764884, 'MEJIA ARLEY Y/O VIVERO MARACAY', '', '', 3, '', '86', 2),
+(10023042, 'CARDONA CALDERON FRANK EDWARD Y/O VIVERO SAN SEBASTIAN', '', '', 3, '', '66', 2),
+(10061811, 'PAMPLONA TANGARIFE CARLOS DARIO', '', '', 3, '', '76', 2),
+(10197362, 'CORREA DAVILA JULIO CESAR Y/O VIVERO PLANTAS DEL TROPICO', '', '', 3, '', '82', 2),
+(10211555, 'JARAMILLO HENAO RODRIGO Y/O VIVERO LOS CEREZOS', '', '', 3, '', '26', 2),
+(10284779, 'NARANJO CUERVO ALEJANDRO Y/O VIVERO PAVAS', '', '', 3, '', '61', 2),
+(10489442, 'CASSO ACALO GRATINIANO', '', '', 2, '', '69', 2),
+(10494529, 'QUILINDO QUILINDO IGNACIO', '', '', 2, '', '42', 2),
+(10497558, 'MESTIZO HILAMO GONZALO ALFONSO', '', '', 2, '', '73', 2),
+(11383684, 'ORTIZ LOPEZ GERMAN NEMECIO', '', '', 2, '', '49', 2),
+(11386227, 'RAMIREZ TORRES EDGAR FERNANDO Y/O PROPLAS- PRODUCTOS PLASTIC', '', '', 3, '', '16', 2),
+(12971132, 'GONZALEZ DIOCLECIANO', '', '', 2, '', '47', 2),
+(14195019, 'ROMERO ELI Y/O VIVERO AMBALA', '', '', 3, '', '21', 2),
+(14239001, 'BELTRAN CUESTA RUBEN DARIO', '', '', 3, '', '6', 2),
+(14245047, 'GOMEZ MONTES TITO Y/O VIVERO JARDIN PLANTAS LINDAS', '', '', 4, 'MEDELLIN', '24', 2),
+(14881466, 'FAJARDO RITO ANTONIO', '', '', 2, '', '126', 2),
+(14889136, 'ESCOBAR PARRA OSCAR', '', '', 2, '', '132', 2),
+(14889353, 'PUENTES VELASQUEZ JOSE WALTER', '', '', 3, '', '17', 2),
+(15251255, 'GUTIERREZ URIBE LUIS FERNANDO Y/O VIVERO LA VITRINA', '', '', 4, 'SANJERONIMO', '87', 2),
+(15347685, 'ZULUAGA MONTOYA MARTIN IVAN Y/O PLANTAR VIVERO', '', '', 4, 'MEDELLIN', '51', 2),
+(15436452, 'CASTRO BETANCUR MAURICIO Y/O VIVERO ANDALUCIA', '', '', 4, 'ORIENTE ANTIOQUEÑO', '82', 2),
+(15437847, 'PELAEZ ECHEVERRI PABLO EMILIO Y/O VIVERO EL PARAISO DE LAS F', '', '', 4, 'ORIENTE ANTIOQUEÑO', '65.1', 2),
+(15438392, 'HENAO ARROYAVE GABRIEL ALBERTO Y/O VIVERO LOS PINOS-RIONEGRO', '', '', 4, 'ORIENTE ANTIOQUEÑO', '73', 2),
+(15903444, 'ROLDAN OSORIO JHON JAIRO', '', '', 3, '', '31', 2),
+(16051189, 'MEJIA ROGRIGUEZ JOSE IGNACIO', '', '', 4, 'MEDELLIN', '21', 2),
+(16271599, 'TABARES RIOS DURBEY DE JESUS', '', '', 2, '', '109', 2),
+(16276727, 'MONTOYA JARAMILLO DELMAR', '', '', 2, '', '104', 2),
+(16279687, 'ARISTIZABAL LEON JAIRO ANTONIO', '', '', 2, '', '110', 2),
+(16283753, 'GARCIA BERNAL NOE', '', '', 2, '', '106', 2),
+(16549716, 'ATEHORTUA GARCIA CARLOS ALBERTO Y/O ARTE Y BONSAI', '', '', 3, '', '78', 2),
+(16702945, 'VIVERO CHIBCHA S.A.S JAMUND', '', '', 2, '', '46', 2),
+(16776810, 'NARVAEZ PARUMA ALDEMAR', '', '', 2, '', '40', 2),
+(16801129, 'ROJAS ROJAS CARLOS EDUARDO', '', '', 3, '', '56', 2),
+(16802769, 'LOZANO LUIS ALBEIRO Y/O VIVERO EL GIRASOL', '', '', 3, '', '57', 2),
+(16826884, 'TAMAYO CAICEDO MARTIN', '', '', 2, '', '32', 2),
+(16830002, 'RIASCOS JAIRO', '', '', 2, '', '131', 2),
+(16839485, 'BRAVO PEDRO ANTONIO', '', '', 2, 'POPAYAN', '9', 2),
+(18419069, 'GARCIA LOPEZ FABIO ANDRES Y/O VIVERO CARACOLI', '', '', 3, '', '55', 2),
+(19113677, 'AVELLA PAIPILLA ALFREDO Y/O VIVERO METRONORTE', '', '', 4, 'MEDELLIN', '4', 2),
+(19392140, 'CALLE ANGEL ALVARO DE JESUS', '', '', 2, '', '52', 2),
+(21265842, 'SEPULVEDA DE CASTAÑEDA NORA INES Y/O VIVERO NORVEL', '', '', 4, 'MEDELLIN', '11', 2),
+(24585436, 'DIMATE ARANZAZU DIANA MILENA', '', '', 3, '', '48', 2),
+(24621676, 'ECHEVERRI RESTREPO GLORIA EMILIA', '', '', 3, '', '60', 2),
+(25155573, 'VALLE OSPINO MARIA ESTHER', '', '', 3, '', '68', 2),
+(25173710, 'HENAO CARMONA MARTHA NANCY Y/O VIVERO VIDA Y COLOR', '', '', 3, '', '69', 2),
+(25365294, 'IMBACHI MELENJE MYRIAM', '', '', 2, 'SANTANDER', '20', 2),
+(25653261, 'SALAZAR CLELIA', '', '', 2, 'SANTANDER', '19', 2),
+(25653963, 'RAMIREZ ELISA', '', '', 2, '', '25', 2),
+(25705451, 'MARTINEZ DE PERAFAN MARIA REBECA', '', '', 2, 'POPAYAN', '2', 2),
+(28333485, 'CASTRO VALDERRAMA LIGIA Y/O VIVERO  EL PARAISO', '', '', 3, '', '19', 2),
+(28662467, 'MORALES DE FORERO LUZ AURORA Y/O VIVERO EL GUAYACAN', '', '', 3, '', '5', 2),
+(29381475, 'CRUZ DE CARDONA BALVANEDA Y/O VIVERO LA ESPERANZA', '', '', 3, '', '87', 2),
+(29489011, 'BOTERO SABOGAL MARIA CRISTINA', '', '', 2, '', '114', 2),
+(29541310, 'HERNANDEZ SANCLEMENTE LILIANA MARINA', '', '', 2, '', '120', 2),
+(29670559, 'VIVERO DON OTTO', '', '', 2, '', '118', 2),
+(29915904, 'BEDOYA PELAEZ ADELA MARIA Y/O VIVERO DON MATIAS', '', '', 3, '', '64', 2),
+(29973609, 'BENAVIDES GOMEZ MARY', '', '', 2, '', '121', 2),
+(30311988, 'URIBE ECHEVERRY ANGELA MARIA', '', '', 3, '', '25', 2),
+(31137369, 'VANEGAS HERNANDEZ MARIA DABEYVA', '', '', 2, '', '84', 2),
+(31175366, 'CHAVERRA FRANCO LUZ NELLY', '', '', 2, '', '93', 2),
+(31298342, 'BERNAL OCAMPO MARIA FERNANDA', '', '', 2, '', '54', 2),
+(31411228, 'ASCENCIO GARZÓN ASTRID Y/O CENTRO ARTESANAL TAYRONA', '', '', 3, '', '91', 2),
+(31417187, 'TORO MARIN ESMILDA', '', '', 3, '', '84', 2),
+(31467829, 'HERREÑO CAMELO MARIA DEL CONSUELO', '', '', 2, '', '38', 2),
+(31523098, 'TRUJILLO GONZALEZ MARIA ELENA', '', '', 2, '', '34', 2),
+(31529754, 'GUERRERO LUZ NIDIA', '', '', 2, '', '81', 2),
+(31538551, 'BAIZ OCHOA VIVIANA', '', '', 2, '', '51', 2),
+(31710671, 'LEON SALAMANCA JENNY MILENA', '', '', 2, '', '85', 2),
+(31794532, 'CHAVEZ MONSALVE YULIMA', '', '', 2, 'POPAYAN', '1', 2),
+(31917587, 'GOMEZ SOLARTE BLANCA DORYS', '', '', 2, '', '64', 2),
+(31923117, 'VALENCIA RIASCOS ENEDIEL', '', '', 2, '', '35', 2),
+(31944377, 'IMBACHI MELENGE MARIA LIBIA', '', '', 2, 'SANTANDER', '18', 2),
+(31999609, 'SINISTERRA CAICEDO MARIA ANGELA', '', '', 2, '', '112', 2),
+(32242924, 'BETANCUR PELAEZ CLARA JULIANA', '', '', 4, 'MEDELLIN', '47', 2),
+(33815801, 'QUINTERO LUZ DANELLY', '', '', 3, '', '49', 2),
+(34331676, 'VELASCO ORTIZ GLORIA STELA', '', '', 2, 'POPAYAN', '8', 2),
+(34513539, 'HELENA ARANGO', '', '', 2, '', '24', 2),
+(34543251, 'PAZ HERRERA ANA CELINA  VIVERO CERQUITA', '', '', 2, 'POPAYAN', '5', 2),
+(34546026, 'GONZALES MUÑOZ RITA LEONOR', '', '', 2, 'POPAYAN', '7', 2),
+(34552651, 'LEON OJEDA LILIANA DEL SOCORRO', '', '', 2, 'POPAYAN', '12', 2),
+(34612081, 'ARMERO CALAMBAS LUZ MERY', '', '', 2, '', '23', 2),
+(34672926, 'CRUZ NOSCUE LUZ NIDYA', '', '', 2, '', '48', 2),
+(35261460, 'BAUTISTA GINA PAOLA', '', '', 3, '', '1', 2),
+(36303937, 'PEÑA VARGAS SANDRA PATRICIA', '', '', 2, 'POPAYAN', '10', 2),
+(36542323, 'CORREA GREGORY BERTA LUCIA Y/O VIVERO CAMPIÑA PONTEVEDRA', '', '', 4, 'MEDELLIN', '48', 2),
+(37123032, 'PANTOJA BUSTOS GLADIS CRISTINA', '', '', 2, '', '92', 2),
+(38218657, 'GUERRERO TORRES GLORIA INES', '', '', 2, '', '45', 2),
+(38219204, 'PIRAZAN GLADYS Y/O VIVERO AVENIDA AMBALA', '', '', 3, '', '22', 2),
+(38222997, 'OCHOA MESA MARY Y/O ECOVIVERO LA AMERICA', '', '', 4, 'MEDELLIN', '13', 2),
+(38872558, 'DUQUE ARBELAEZ MARIA NELSY Y/O VIVERO MIRADOR DEL BOSQUE', '', '', 3, '', '43', 2),
+(38953587, 'AVILES DIAZ ALBA TULIA', '', '', 2, '', '62', 2),
+(38970370, 'QUINTERO GONZALEZ LIBIA', '', '', 2, '', '55', 2),
+(39180659, 'ARENAS OROZCO MARIA ROSALBA Y/O VIVERO SOL Y SOMBRA', '', '', 4, 'ORIENTE ANTIOQUEÑO', '77', 2),
+(39326016, 'GONZALEZ ARBOLEDA MARIA SUSANA Y/O VIVERO FUTURO VERDE 1', '', '', 4, 'SANJERONIMO', '90', 2),
+(39422787, 'ALVAREZ PEREZ CARMEN LEDY', '', '', 4, 'MEDELLIN', '49', 2),
+(39434347, 'VALDERRAMA CORREA MARIA ROSARIO Y/O JARDINES Y BODA', '', '', 4, 'MEDELLIN', '62', 2),
+(39624116, 'HINCAPIE CORREA PAULA VIVIANA Y/O VIVERO LA RAMADA', '', '', 3, '', '58', 2),
+(39624230, 'BALLESTEROS VANEGAS RUTH', '', '', 2, '', '128', 2),
+(40270515, 'PRIETO HERMINDA Y/O MOYOS Y MATEROS', '', '', 3, '', '42', 2),
+(40375972, 'ROSERO GONZALEZ JULIA EDITH', '', '', 2, 'POPAYAN', '11', 2),
+(41662349, 'MONROY CUBILLOS MARIA DEL PILAR', '', '', 3, '', '4', 2),
+(41799671, 'VIDAL PARDO PATRICIA ESPERANZA', '', '', 3, '', '10', 2),
+(41928442, 'GOMEZ PALACIO MARIA FERNANDA Y/O NATURALMENTE VERDE JARDINES', '', '', 3, '', '44', 2),
+(41931070, 'GONZALEZ VALDERRAMA DORA CECILIA Y/O VIVERO CENTRO', '', '', 3, '', '51', 2),
+(41954120, 'BAUTISTA MEJIA NATALIA Y/O VIVERO ESMERALDA', '', '', 3, '', '54', 2),
+(42015032, 'LONDOÑO GIRALDO SOLANGEL', '', '', 3, '', '67', 2),
+(42030488, 'HENAO MAYA DIANA MILENA Y/O VIVERO JORDAN', '', '', 3, '', '77', 2),
+(42099379, 'RIOS CARDONA DIANA JANEDT', '', '', 2, '', '87', 2),
+(42120816, 'QUINTERO ALZATE CLAUDIA PATRICIA', '', '', 3, '', '34', 2),
+(42121790, 'MARIN SERNA FANNY Y/O VIVERO LAS DALIAS', '', '', 3, '', '70', 2),
+(42135563, 'HINCAPIE CORREA ANA MARIA Y/O VIVERO OASIS', '', '', 3, '', '65', 2),
+(42138497, 'OSPINA DIAZ LUZ ALEJANDRA', '', '', 3, '', '37', 2),
+(42800390, 'SANCHEZ VELASQUEZ SANDRA CATALINA', '', '', 4, 'MEDELLIN', '59', 2),
+(42976175, 'RAMIREZ DUQUE MARTHA SOCORRO Y/O LAS TINAJAS PLANTAS', '', '', 3, '', '88', 2),
+(43264176, 'BENITEZ MONTOYA SANDRA MILENA', '', '', 4, 'MEDELLIN', '6', 2),
+(43476155, 'BURITICA GARCIA PIEDAD EUFARIS', '', '', 4, 'ORIENTE ANTIOQUEÑO', '84', 2),
+(43625892, 'MARTINEZ GALINDO MARIBEL', '', '', 2, '', '124', 2),
+(43984184, 'POSADA BOTERO LAURA Y/O JABALINAS', '', '', 4, 'MEDELLIN', '64', 2),
+(51588615, 'STHER JULIA', '', '', 2, '', '122', 2),
+(53930300, 'CASALLAS ARIAS YENY BIBIANA Y/O EL VIVERISTA.COM', '', '', 3, '', '13', 2),
+(59861362, 'MUÑOZ ZAMBRANO ANDREA CASILDA', '', '', 2, '', '101', 2),
+(60362485, 'IDARRAGA MARIN CLAUDIA ANDREA', '', '', 2, '', '27', 2),
+(65731313, 'HERRERA MARTHA CECILIA', '', '', 2, '', '123', 2),
+(65756420, 'GOZALEZ RAMIREZ SANDRA PATRICIA', '', '', 2, '', '98', 2),
+(66683993, 'SERNA CASTRO DIANA MARCELA Y/O VIVERO BOSQUES DEL JARDIN', '', '', 3, '', '92', 2),
+(66814466, 'IMBACHI OBANDO DORYS', '', '', 2, '', '66', 2),
+(66834283, 'MUÑOZ ORTEGA LIZ BETTY', '', '', 2, '', '77', 2),
+(66839784, 'TORRES SATIVA LAURA STELLA', '', '', 2, '', '70', 2),
+(66956165, 'HERNANDEZ ZAPATA MARITZA MARIA (MIRANDA CAUCA )', '', '', 2, '', '91', 2),
+(66977731, 'LOPEZ VALENCIA JENNY ANDREA', '', '', 4, 'MEDELLIN', '65', 2),
+(70047876, 'AGUDELO PIEDRAHITA ALBERTO ELIAS Y/O VIVERO TIENDA VERDE', '', '', 4, 'MEDELLIN', '12', 2),
+(70053729, 'CIRO RODRIGUEZ ABRAHAN', '', '', 4, 'ORIENTE ANTIOQUEÑO', '78', 2),
+(70065034, 'AGUDELO ESCOBAR ANTONIO Y/O VIVERO PALMAR', '', '', 4, 'MEDELLIN', '27', 2),
+(70509282, 'OSPINA DUQUE ANDRES', '', '', 4, 'MEDELLIN', '52', 2),
+(70564319, 'ALZATE GARCIA JOHN JAIRO Y/O SU ECO', '', '', 4, 'MEDELLIN', '8', 2),
+(71112372, 'GONZALEZ PALACIO URIEL DARIO Y/O VIVERO ANDALUCIA N.1', '', '', 4, 'ORIENTE ANTIOQUEÑO', '68', 2),
+(71391710, 'CASTAÑO CASTAÑO LUIS CARLOS', '', '', 4, 'MEDELLIN', '61', 2),
+(71516586, 'MARULANDA HORACIO Y/O TIENDA MI JARDIN', '', '', 4, 'MEDELLIN', '19', 2),
+(71585347, 'POSADA ESCALANTE JUAN CAMILO', '', '', 4, 'SANJERONIMO', '86', 2),
+(71621243, 'PACHECO RESTREPO JESUS IDULFO', '', '', 4, 'SANJERONIMO', '89', 2),
+(71664437, 'PANIAGUA ARAQUE NELSON Y/O VIVERO ZERENGUETI', '', '', 4, 'MEDELLIN', '18', 2),
+(71680328, 'RAMIREZ BOTERO ALVARO', '', '', 4, 'MEDELLIN', '32', 2),
+(71687360, 'ARROYAVE GIRALDO ALFONSO LEON', '', '', 4, 'MEDELLIN', '29', 2),
+(71714041, 'GONZALEZ CATAÑO JUAN FERNANDO Y/O VIVERO GRAMAS Y JARDINES', '', '', 4, 'MEDELLIN', '60', 2),
+(71772421, 'FLOREZ LOPEZ RODRIGO ALEXANDER Y/O VARIEDADES VILLA VERDE', '', '', 3, '', '73', 2),
+(71786622, 'ESCOBAR GUTIERREZ FEDERICO', '', '', 4, 'ORIENTE ANTIOQUEÑO', '70', 2),
+(71992982, 'DIOSA RIOS CARLOS ALBERTO', '', '', 3, '', '30', 2),
+(79182151, 'AMAYA AMAYA EDGAR ORLANDO', '', '', 2, '', '29', 2),
+(80499674, 'PORRAS CARDENAS JUAN CARLOS', '', '', 3, '', '8', 2),
+(82389778, 'BARRERA VASQUEZ NELSON Y/O VIVERO JARDINES LA UVITA', '', '', 3, '', '7', 2),
+(82390233, 'SANABRIA BUITRAGO ALEXANDER Y/O PLANTAS DEL SUMAPAZ', '', '', 3, '', '9', 2),
+(89003827, 'BURBANO CISNEROS HUGO ARMANDO Y/O VIVERO PALMAS DEL QUINDIO', '', '', 3, '', '45', 2),
+(92544197, 'RIVERA ARBELAEZ DARWIN DYSON Y/O VIVEROS MEDELLIN', '', '', 4, 'MEDELLIN', '23', 2),
+(93288910, 'SOTO GONZALEZ DANILO', '', '', 2, '', '105', 2),
+(93363076, 'GONZALEZ ROBLEDO GONZALO Y/O IBAGUE', '', '', 3, '', '23', 2),
+(93365753, 'VIÑA GASTAKA GABRIEL FERNANDO', '', '', 2, '', '36', 2),
+(94145241, 'GONZALEZ MONTOYA JUAN PABLO', '', '', 3, '', '90', 2),
+(94296983, 'IMBACHI OBANDO HUMBERTO', '', '', 2, '', '83', 2),
+(94312427, 'BARCENAS CASTAÑEDA HECTOR', '', '', 2, '', '108', 2),
+(94375997, 'VELASCO BUITRAGO FREDDY NORBERTO', '', '', 2, '', '65', 2),
+(94379591, 'GIRALDO ACEVEO HERLIN', '', '', 2, '', '68', 2),
+(94383501, 'LOPEZ GARCIA JESUS AURELIO C', '', '', 2, '', '56', 2),
+(94454054, 'IMBACHI OBANDO JOHN JAIRO', '', '', 2, '', '71', 2),
+(94527491, 'MOLINA CORDOBA SANDRO RAFAEL VIVERO EL CHINO', '', '', 2, '', '44', 2),
+(94531729, 'ORTIZ MARTINEZ JOSE DIEGO', '', '', 2, '', '67', 2),
+(98546488, 'MUNERA ECHAVARRIA JAIME ALBERTO', '', '', 4, 'MEDELLIN', '43', 2),
+(98570150, 'HURTADO BEDOYA NELSON ALBERTO Y/O LA TINAJA VIVERO Y ARTESAN', '', '', 4, 'MEDELLIN', '45', 2),
+(98708653, 'MADRIGAL ZAPATA VICTOR HUGO', '', '', 4, 'MEDELLIN', '41', 2),
+(800234951, 'DECORPLANTAS SAS', '', '', 2, '', '88', 2),
+(805025926, 'DECORPLANTAS FORESTAL SAS', '', '', 2, '', '89', 2),
+(805028925, 'LA TINAJA', '', '', 2, '', '115', 2),
+(811031867, 'GRUPO MARUPLAS S.A.S.', '', '', 4, 'MEDELLIN', '25', 2),
+(830103056, 'FUNDACION PARA EL DESARROLLO DE LA SILVICULTURA LA AGROFORESTERIA', '', '', 2, '', '60', 2),
+(830504411, 'BIOAMBIENTE INGENIERIA S.A.S.', '', '', 4, 'ORIENTE ANTIOQUEÑO', '79', 2),
+(830514058, 'BIOSERI S.A.S.', '', '', 3, '', '80', 2),
+(860507669, 'JARDINEROS LIMITADA', '', '', 3, '', '18', 2),
+(890316640, 'FERCON  S.A.', '', '', 2, '', '86', 2),
+(890318247, 'FUNDACION ZOOLOGICA DE CALI', '', '', 2, '', '82', 2),
+(890924309, 'FOLLAJES S.A.S', '', '', 4, 'MEDELLIN', '39', 2),
+(891300900, 'VIVERO MARINELA S.A.S', '', '', 2, '', '103', 2),
+(900036188, 'PLANTAS DEL TAMBO S.A.S.', '', '', 4, 'ORIENTE ANTIOQUEÑO', '72', 2),
+(900227045, 'RENOVEMOS ESPACIOS LTDA', '', '', 4, 'ORIENTE ANTIOQUEÑO', '74', 2),
+(900263317, 'BIOINVERSIONES S.A.S.', '', '', 4, 'MEDELLIN', '31', 2),
+(900305698, 'VIVERO TIERRA NEGRA SAS', '', '', 4, 'MEDELLIN', '37', 2),
+(900331813, 'BOSQUE URBANO S.A.S', '', '', 4, 'MEDELLIN', '35', 2),
+(900339859, 'INVERSIONES LA PEÑA S.A.S', '', '', 4, 'ORIENTE ANTIOQUEÑO', '80', 2),
+(900353391, 'GEOFORMAS SAS', '', '', 4, 'MEDELLIN', '14', 2),
+(900366195, 'ACCION FLORA SAS', '', '', 4, 'MEDELLIN', '5', 2),
+(900367275, 'ARTESANIAS Y VIVERO SANJOAQUIN S.A.S', '', '', 2, '', '61', 2),
+(900410016, 'SERVICIOS EMPRESARIALES DEL TOLIMA S.A.S.', '', '', 3, '', '20', 2),
+(900416666, 'SIETE COLINAS S.A.S', '', '', 3, '', '62', 2),
+(900418450, 'JARDINES DE LA JUNGLA S.A.S', '', '', 4, 'SANJERONIMO', '92', 2),
+(900491405, 'VIVERO EL BUEN SEMBRADOR S.A.S', '', '', 4, 'ORIENTE ANTIOQUEÑO', '71', 2),
+(900492212, 'JARDINES RUBEIRO SAS', '', '', 2, '', '50', 2),
+(900545346, 'REVERDECER  S.A.S', '', '', 4, 'MEDELLIN', '57', 2),
+(900597484, 'LOTOS SAS', '', '', 2, '', '43', 2),
+(900599105, 'CAPIRO VIVERO S.A.S', '', '', 4, 'ORIENTE ANTIOQUEÑO', '69', 2),
+(900650605, 'JARDINEROS Y ZONAS VERDES S.A.S.', '', '', 4, 'MEDELLIN', '3', 2),
+(900684385, 'VIVERO HAWAI S.A.S', '', '', 2, '', '97', 2),
+(900695271, 'HIDROSFERA OCCIDENTE S.A.S', '', '', 3, '', '85', 2),
+(900708140, 'NATURAL&ARTE S.A.S', '', '', 4, 'MEDELLIN', '22', 2),
+(900713950, 'VIVERO FLORECER S.A.S', '', '', 4, 'MEDELLIN', '16', 2),
+(900750219, 'GARDEN FACTORY SAS.', '', '', 4, 'MEDELLIN', '55', 2),
+(900818286, 'FUNDACION ACCION COLECTIVA COLOMBIA', '', '', 2, '', '111', 2),
+(900819913, 'TODORAQUIRA RS S.A.S', '', '', 4, 'MEDELLIN', '34', 2),
+(900825902, 'VIVERO CHIBCHA S.A.S', '', '', 2, '', '63', 2),
+(900869371, 'JARDINES Y MAS JARDINES S.A.S', '', '', 4, 'MEDELLIN', '53', 2),
+(900902046, 'VIVERO JUAN BONSAI S.A.S.', '', '', 4, 'MEDELLIN', '40', 2),
+(900913661, 'GERMINATO SAS', '', '', 3, '', '28', 2),
+(900955334, 'VIVERO EL JUBILAR SAS', '', '', 3, '', '59', 2),
+(900977280, 'JG GOMEZ SAS', '', '', 2, '', '39', 2),
+(901001224, 'SANTIAGO URRETA CALLE ARQUITECTURA Y PAISAJISMO S.A.S', '', '', 4, 'MEDELLIN', '36', 2),
+(901020466, 'EFECTO VERDE GREEN WALL SAS', '', '', 4, 'MEDELLIN', '9', 2),
+(901136502, 'ASOALMACENES S.A.S.', '', '', 4, 'MEDELLIN', '30', 2),
+(901143286, 'VIVERO Y SUMINISTROS LA PRIMAVERA S.A.S', '', '', 3, '', '29', 2),
+(901144338, 'JARDINES Y PAISAJISMO VIVERO CATALUÑA S.A.S', '', '', 4, 'ORIENTE ANTIOQUEÑO', '81', 2),
+(901145822, 'CAMINITO VERDE', '', '', 4, 'MEDELLIN', '58', 2),
+(901202822, 'NATURAL GARDENS S.A.S', '', '', 2, '', '129', 2),
+(901219853, 'ECO VIVERO MUNDO NATURAL Y ASOCIADOS S.A.S', '', '', 2, '', '37', 2),
+(901265793, 'CORPORACION EKOCICLO', '', '', 4, 'ORIENTE ANTIOQUEÑO', '67', 2),
+(901266048, 'INVERSIONES YARCE URIBE S.A.S', '', '', 4, 'MEDELLIN', '38', 2),
+(901267656, 'SERVIJARDINES DI S.A.S', '', '', 2, '', '80', 2),
+(901302988, 'DYPA SAS', '', '', 4, 'MEDELLIN', '28', 2),
+(901306329, 'CORALES GROUP S.A.S', '', '', 3, '', '24', 2),
+(901309409, 'VIVERO RAICES S.A.S', '', '', 3, '', '72', 2),
+(901310304, 'INVERSIONES GERMINATO S.A.S', '', '', 3, '', '27', 2),
+(901334189, 'ENVERDESIENDO SAS', '', '', 4, 'MEDELLIN', '1', 2),
+(901352762, 'AGRICOLA EL ROSAL SAS', '', '', 3, '', '81', 2),
+(901388063, 'CICLO URBANO SAS', '', '', 4, 'ORIENTE ANTIOQUEÑO', '83', 2),
+(901391398, 'LA PLANTULA SAS', '', '', 2, '', '78', 2),
+(901396509, 'VIVERO LA PALMA S.A.S.', '', '', 4, 'MEDELLIN', '20', 2),
+(901413694, 'NATUREZA JARDINES CON ALMA S.A.S.', '', '', 4, 'MEDELLIN', '42', 2),
+(901421572, 'ECOPLANET INVERSIONES S.A.S.', '', '', 4, 'ORIENTE ANTIOQUEÑO', '76', 2),
+(1004870376, 'BELTRAN BERMUDEZ NATALIA VANESSA', '', '', 3, '', '36', 2),
+(1007146459, 'QUILINDO VELASCO ANGY VANESA', '', '', 2, '', '41', 2),
+(1017168658, 'RUA TORO DIANA CAROLINA', '', '', 4, 'MEDELLIN', '33', 2),
+(1022095778, 'HIGUITA LOPEZ CATHERIN VANESSA Y/O JARDINES ARTEMISA', '', '', 4, 'SANJERONIMO', '88', 2),
+(1023748351, 'JARAMILLO CRUZ LEONEL ANTONIO', '', '', 4, 'MEDELLIN', '44', 2),
+(1026135014, 'BOTERO SOTO LUIS ESTEBAN', '', '', 4, 'MEDELLIN', '63', 2),
+(1036928248, 'SOTO LOPEZ JHORMAN ESTIBEN', '', '', 4, 'ORIENTE ANTIOQUEÑO', '66', 2),
+(1037612667, 'URIBE CASTAÑO ALEJANDRA Y/O VIVERO PRIMAVERA VERDE', '', '', 4, 'MEDELLIN', '50', 2),
+(1037647606, 'BENITEZ HERNANDEZ DANIELA', '', '', 4, 'MEDELLIN', '7', 2),
+(1040738599, 'AGUDELO GIRALDO FELIPE', '', '', 4, 'MEDELLIN', '26', 2),
+(1061777141, 'MUÑOZ ORDOÑEZ BRYAN STEVEN', '', '', 2, 'POPAYAN', '3', 2),
+(1069729499, 'MUÑOZ GONZALEZ MARIO ANDRES Y/O PLANTACIONES CIUDAD JARDIN', '', '', 3, '', '14', 2),
+(1072494384, 'CASTILLO ROJAS FREDY EDUARDO Y/O VIVERO MONACO', '', '', 3, '', '2', 2),
+(1087551016, 'TRULLO FRANCO JHENIFER', '', '', 3, '', '63', 2),
+(1087551943, 'TABORDA DIAZ DIEGO ALEJANDRO Y/O VIVERO SAN DIEGO CERRITOS', '', '', 3, '', '83', 2),
+(1088351435, 'GARCIA BAIZ MARIA ELENA Y/O TIENDA MACTUS', '', '', 3, '', '75', 2),
+(1088537091, 'RAIGOZA MONCADA LINA MANUELA', '', '', 3, '', '79', 2),
+(1094902682, 'RODRIGUEZ DUQUE KAREN Y/O VIVERO MIRADOR DEL QUINDIO', '', '', 3, '', '47', 2),
+(1096644118, 'CARDONA PEREZ MELBA Y/O VIVERO MONTENEGRO', '', '', 3, '', '32', 2),
+(1097037157, 'ARIAS LUNA EDINSON', '', '', 3, '', '33', 2),
+(1098306661, 'CISNEROS BURBANO DIEGO RICARDO Y/O VIVERO AROMATICAS DEL QUI', '', '', 3, '', '41', 2),
+(1098311663, 'OROZCO COY BELLA NERY', '', '', 3, '', '39', 2),
+(1098313899, 'ALBARRACIN FRANCO MITCHEEL', '', '', 3, '', '40', 2),
+(1107095834, 'ALZATE CARDONA LEIDY VANESSA', '', '', 2, '', '59', 2),
+(1107512292, 'MESTIZO HILAMO CAMILO ANDRES', '', '', 2, '', '58', 2),
+(1112965870, 'CATACHUNGA MARIN MELISSA', '', '', 2, '', '99', 2),
+(1113662668, 'MORA PLAZA MARLY ANDREA', '', '', 2, '', '100', 2),
+(1113673182, 'REBOLLEDO RUIZ ANDRES FELIPE', '', '', 2, '', '107', 2),
+(1114487053, 'AYALA ARBOLEDA IRENE', '', '', 2, '', '79', 2),
+(1115088125, 'GAVIRIA MOLINA LAURA YULIETH', '', '', 2, '', '125', 2),
+(1116232723, 'RUIZ DUQUE VICTOR ALFONSO', '', '', 3, '', '46', 2),
+(1116233202, 'CUBILLOS MONTOYA JULIAN ANDRES Y/O VIVERO SANTA ANA', '', '', 3, '', '89', 2),
+(1116248757, 'GOMEZ SILVA KAREN DAYANA', '', '', 2, '', '74', 2),
+(1118286983, 'ORTEGA MUÑOZ LUZ DARI', '', '', 2, 'SANTANDER', '21', 2),
+(1118290706, 'GRAJALES VARGAS SOLENID', '', '', 2, 'SANTANDER', '16', 2),
+(1118569734, 'BARRERA CUTA MARIFELY', '', '', 4, 'SANJERONIMO', '91', 2),
+(1128283137, 'RESTREPO LOPEZ ANDRES', '', '', 4, 'MEDELLIN', '17', 2),
+(1128455343, 'BECERRA ARBOLEDA YESSICA PAOLA', '', '', 4, 'MEDELLIN', '2', 2),
+(1130606250, 'MINA CORRALES ANDRES FELIPE', '', '', 2, '', '33', 2),
+(1143961454, 'CAMACHO MONTERO HUGO', '', '', 2, '', '76', 2),
+(1144045684, 'URIBE ALVAREZ ESTEFANIA', '', '', 2, '', '31', 2),
+(1144149852, 'RUIZ RINCON CARLOS ANDRES', '', '', 2, '', '90', 2),
+(1144180331, 'VELASQUEZ CORDOBA KAREN MELISSA', '', '', 2, '', '75', 2),
+(1152434672, 'FIGUEROA BARROS MARIA ALEJANDRA', '', '', 4, 'MEDELLIN', '15', 2),
+(43917150000, 'MATERAS DEL CAUCA', '', '', 2, 'SANTANDER', '17', 2),
+(88032555548, 'CASTAÑO OCHOA ALEJANDRO', '', '', 4, 'MEDELLIN', '10', 2),
+(97351000000, 'BUSTOS PRIETO MAURICIO FERNANDO Y/O JARDINES DEL PORTICO', '', '', 3, '', '74', 2),
+(142390010000, 'BELTRAN CUESTA RUBEN DARIO', '', '', 3, '', '71', 2),
+(148893530000, 'PUENTES VELASQUEZ JOSE WALTER Y/O VIVERO NAPOLES DOS', '', '', 3, '', '11', 2),
+(319443770000, 'VIVERO MANDIBA', '', '', 2, 'SANTANDER', '15', 2),
+(9013029880000, 'DYPA SAS', '', '', 4, 'MEDELLIN', '54', 2);
 
 -- --------------------------------------------------------
 
@@ -123,9 +394,10 @@ INSERT INTO `modules` (`module_id`, `module`, `path`, `file`, `icon`, `shortname
 (7, 'reports', 'reports', 'Controllers/Reports.php', 'fa-chart-bar', 'Reportes', 'Reportes', '', 'devel,supervisor,administrator', 'devel,supervisor,administrator'),
 (8, 'payroll', 'payroll', 'Controllers/Payroll.php', 'fa-file-invoice-dollar', 'Nómina', 'Nómina', '', 'devel,accountant,administrator', 'devel,accountant,administrator'),
 (10, 'clients', 'clients', 'Controllers/Clients.php', 'fa-store', 'Clientes', 'Clientes', '', 'devel,salesman,administrator', 'devel,salesman,administrator'),
-(11, 'referrals', 'referrals', 'Controllers/Referrals.php', 'fa-cash-register', 'Remisiones', 'Remisiones', '', 'devel,salesman,administrator', 'devel,salesman,administrator'),
-(12, 'extraction', 'extraction', 'Controllers/Extraction.php', 'fa-tractor', 'Extracción', 'Extracción', '', 'devel,salesman,dispatcher,administrator', 'devel,salesman,dispatcher,administrator'),
-(13, 'dispatch', 'dispatch', 'Controllers/Dispatch.php', 'fa-truck-loading', 'Despacho', 'Despacho', '', 'devel,salesman,dispatcher,administrator', 'devel,salesman,dispatcher,administrator');
+(11, 'routes', 'routes', 'Controllers/Routes.php', 'fa-route', 'Rutas', 'Rutas', '', 'devel,administrator,salesman', 'devel,administrator,salesman'),
+(12, 'referrals', 'referrals', 'Controllers/Referrals.php', 'fa-cash-register', 'Remisiones', 'Remisiones', '', 'devel,salesman,administrator,dispatcher', 'devel,salesman,administrator,dispatcher'),
+(13, 'extraction', 'extraction', 'Controllers/Extraction.php', 'fa-tractor', 'Extracción', 'Extracción', '', 'devel,salesman,dispatcher,administrator', 'devel,salesman,dispatcher,administrator'),
+(14, 'dispatch', 'dispatch', 'Controllers/Dispatch.php', 'fa-truck-loading', 'Despacho', 'Despacho', '', 'devel,salesman,dispatcher,administrator', 'devel,salesman,dispatcher,administrator');
 
 -- --------------------------------------------------------
 
@@ -178,221 +450,15 @@ INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`,
 (25, 8, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de nómina', 'global', '', 'devel,accountant'),
 (26, 8, 'edit', 'return $path.\'/edit/\'.$liquidation[\'user_data_id\'];', 'fa-edit', 'action table edit', 'Editar nómina de empleado', 'card', '0', 'devel'),
 (27, 8, 'view', 'return $path.\'/view/\'.$liquidation[\'user_data_id\'];', 'fa-eye', 'action table view', 'Ver resumen de liquidación', 'card', '1', 'devel,accountant,administrator'),
-(28, 11, 'upload', 'return $path.\'/upload\';', 'fa-upload', 'action global add', 'Importar remisiones', 'global', '', 'devel,salesman'),
-(29, 12, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de despacho', 'global', '', 'devel,dispatcher'),
-(30, 12, 'print', 'return $path.\'/print\';', 'fa-print', 'action card print', 'Imprimir orden de recogida', 'card', '', 'devel,dispatcher'),
-(31, 12, 'stop', 'return $path.\'/stop/\'.$extraction[\'extraction_id\'];', 'fa-stopwatch', 'action table stop', 'Finalizar tarea', 'table', '17', 'devel,dispatcher'),
-(32, 13, 'screens', 'return $path.\'/screens\';', 'fa-desktop', 'action global add', 'Cambiar división de pantalla', 'global', '', 'devel,dispatcher'),
-(33, 13, 'load', 'return $path.\'/load/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher'),
-(34, 13, 'add', 'return $path.\'/add/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `products`
---
-
-CREATE TABLE `products` (
-  `product_id` varchar(20) COLLATE utf8_bin NOT NULL,
-  `product_description` varchar(128) COLLATE utf8_bin NOT NULL,
-  `packing` varchar(4) COLLATE utf8_bin DEFAULT NULL,
-  `status` smallint(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
-
---
--- Volcado de datos para la tabla `products`
---
-
-INSERT INTO `products` (`product_id`, `product_description`, `packing`, `status`) VALUES
-('101130000000000', 'LIRIO M14', NULL, 2),
-('101570000000000', 'AGLAONEMA PERDIZ BLANCA M14', NULL, 2),
-('1032000000000', 'TIERRA BULTO', NULL, 2),
-('103890000000000', 'AGLAONEMA PERDIZ BLANCA EN KOKEDAMA', NULL, 2),
-('10718000000000', 'CACTUS CEREUS HEXAGONUS B20 X 3', NULL, 2),
-('11071000000', 'PANDURATA BAMBINO B14', NULL, 2),
-('111180000000', 'PALMA ARECA B14 MAS DE 1 MTR CON 50 CM', NULL, 2),
-('11216000000', 'GARZA SENSACIÓN B20', NULL, 2),
-('1132900000000', 'PINO LIMON BRASILERO', NULL, 2),
-('1134400000000', 'CHEFLERA GOODCAPELLA KOKEDAMA', NULL, 2),
-('1146100000000', 'PALMA MADAGASCAR M14', NULL, 2),
-('1148600000000', 'PANDURATA BAMBINO M14', NULL, 2),
-('1176800000000', 'ALONDRA', NULL, 2),
-('1194200000000', 'FLOR DEL DESIERTO B10 MEDIANA', NULL, 2),
-('1209400000000', 'FILOENDRO MOONLIGHT B50', NULL, 2),
-('1211400000000', 'MERYGOL', NULL, 2),
-('1966000000000', 'ALOCASIA VARIEGADA B20', NULL, 2),
-('1976000000000', 'ANTURIO  IMPORTADO M14', NULL, 2),
-('200100000', 'ASTROMELIO CENTRO ROJO B12 (30CM SAN JOAQUIN)', NULL, 2),
-('2121000000000', 'CALANCHOE DOBLE M12', NULL, 2),
-('2128000000000', 'CALATHEA MEDALLON B14 (30CM)', NULL, 2),
-('2140000000000', 'CARAMBOLO ICAMBOLO  PRO B8X16 (50CM)', NULL, 2),
-('2156000000000', 'CHEFLERA GOODCAPELLA B09 (20CM)', NULL, 2),
-('2196000000000', 'CRISANTEMO M14', NULL, 2),
-('2204000000000', 'DALIA DE COLOR M14', NULL, 2),
-('2231000000000', 'DURANTA LIMON B07 (7CM)', NULL, 2),
-('2232000000000', 'DURANTA LIMON B09', NULL, 2),
-('2275000000000', 'GARDENIA B10 (40CM)', NULL, 2),
-('2284000000000', 'GLOXINIA M14', NULL, 2),
-('2313000000000', 'GUAYACAN U OCOBO AMARILLO-LILA B20', NULL, 2),
-('2328000000000', 'HELECHO COSTEÑO CNT (60CM)', NULL, 2),
-('2336000000000', 'HELICONIA ENANA B10 (30CM)', NULL, 2),
-('2345000000000', 'HORTENSIA COMUN B10 (40CM)', NULL, 2),
-('2367000000000', 'JAZMIN DE NOCHE SANDALO B-10', NULL, 2),
-('2469000000000', 'NOVIO M14 (25CM)', NULL, 2),
-('2503000000000', 'PALMA BELLA B10', NULL, 2),
-('2659000000000', 'ROSA B8X16', NULL, 2),
-('2688000000000', 'SWINGLEA B8X16 (50CM)', NULL, 2),
-('2709000000000', 'TRONCO DE LA FELICIDAD X 5 B14 (1MTR)', NULL, 2),
-('4009000000000', 'EUFORBIA B10', NULL, 2),
-('436500000000', 'AMANZA MACHOS B 7', NULL, 2),
-('50000000000', 'GUINEA (BESITO ISRAELI) M14 IMPORTADA DE FLOR GRANDE', NULL, 2),
-('610500000000', 'PALMA ARECA B50', NULL, 2),
-('632000000000', 'GOTELIA (TORENIA) B8', NULL, 2),
-('632900000000', 'AGLAONEMA AURORA B14', NULL, 2),
-('6694000000', 'PALMA MANILA B60', NULL, 2),
-('6709000000000', 'AGLAONEMA AURORA M14', NULL, 2),
-('725200000000', 'AGLAONEMA DUD B14', NULL, 2),
-('7588000000000', 'CACTUS INGERTO M8', NULL, 2),
-('7754000000000', 'AGLAONEMA MARIPOSA B14 (BUTTERFLY)', NULL, 2),
-('790800000000', 'SANSEVIERA AMARILLA B10', NULL, 2),
-('82270000000000', 'TORRE BAMBU CANASTO N.2 64 CM', NULL, 2),
-('87510000000000', 'AGLAONEMA REINA M-14', NULL, 2),
-('90860000000000', 'HELECHO BOSTON ROSAL B14', NULL, 2),
-('93080000000000', 'CINTA BLANCA EN KOKEDAMA', NULL, 2),
-('93120000000000', 'AGLAONEMA AURORA EN KOKEDAMA', NULL, 2),
-('94100000000000', 'AGLAONEMA PERDIZ VERDE EN KOKEDAMA', NULL, 2),
-('95080000000000', 'AGLAONEMA MARIPOSA EN KOKEDAMA', NULL, 2),
-('97350000000000', 'PALMA BELLA EN KOKEDAMA', NULL, 2),
-('98880000000000', 'AGLAONEMA PERDIZ BLANCA B14', NULL, 2),
-('99450000000000', 'VERDOLAGA Y/O PORTULACA B14', NULL, 2),
-('R2577000000000', 'PALMA Z B10', NULL, 2);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `referrals`
---
-
-CREATE TABLE `referrals` (
-  `referral_id` int(11) NOT NULL,
-  `client_id` bigint(20) NOT NULL,
-  `referral_date` date NOT NULL,
-  `filename` varchar(25) COLLATE utf8_bin NOT NULL,
-  `created_by` int(11) NOT NULL,
-  `creation_date` datetime NOT NULL,
-  `status` tinyint(4) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
-
---
--- Volcado de datos para la tabla `referrals`
---
-
-INSERT INTO `referrals` (`referral_id`, `client_id`, `referral_date`, `filename`, `created_by`, `creation_date`, `status`) VALUES
-(1283, 7, '2021-09-02', 'remision3.xls', 1, '2021-09-02 18:40:27', 14),
-(1289, 901306329, '2021-09-02', 'remision1.xls', 1, '2021-09-02 07:50:02', 14),
-(1290, 15903444, '2021-09-02', 'remision1.xls', 1, '2021-09-02 08:09:36', 14),
-(1291, 901310304, '2021-09-02', 'remision1.xls', 1, '2021-09-02 08:57:51', 14),
-(2966, 1, '2021-09-02', 'remision2.xls', 1, '2021-09-02 10:57:12', 14),
-(2967, 2, '2021-09-02', 'remision2.xls', 1, '2021-09-02 11:01:41', 14),
-(2968, 3, '2021-09-02', 'remision2.xls', 1, '2021-09-02 11:11:48', 14),
-(2969, 4, '2021-09-02', 'remision2.xls', 1, '2021-09-02 11:14:21', 14),
-(2970, 5, '2021-09-02', 'remision2.xls', 1, '2021-09-02 11:16:55', 14),
-(2971, 6, '2021-09-02', 'remision2.xls', 1, '2021-09-02 11:18:04', 14);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `referral_items`
---
-
-CREATE TABLE `referral_items` (
-  `referral_id` int(11) NOT NULL,
-  `product_id` varchar(20) COLLATE utf8_bin NOT NULL,
-  `section` varchar(6) COLLATE utf8_bin NOT NULL,
-  `quantity` int(11) NOT NULL,
-  `ready` int(11) NOT NULL,
-  `loaded` int(11) NOT NULL,
-  `insert_date` datetime NOT NULL,
-  `status` tinyint(4) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
-
---
--- Volcado de datos para la tabla `referral_items`
---
-
-INSERT INTO `referral_items` (`referral_id`, `product_id`, `section`, `quantity`, `ready`, `loaded`, `insert_date`, `status`) VALUES
-(1283, '101130000000000', '03', 2, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '1211400000000', '03', 4, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2121000000000', '013', 4, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2196000000000', '03', 4, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2275000000000', '03', 1, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2284000000000', '03', 4, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2367000000000', '3', 1, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2659000000000', '03', 4, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '2709000000000', '03', 4, 0, 0, '2021-09-02 18:40:27', 17),
-(1283, '610500000000', '3A', 3, 0, 0, '2021-09-02 18:40:27', 17),
-(1289, '1966000000000', '015', 2, 0, 0, '2021-09-02 07:50:11', 17),
-(1289, '2231000000000', '011', 600, 0, 0, '2021-09-02 07:48:42', 17),
-(1289, '2336000000000', '04', 50, 0, 0, '2021-09-02 07:50:02', 17),
-(1289, '436500000000', '02', 20, 0, 0, '2021-09-02 07:48:19', 17),
-(1289, '6694000000', '3A', 1, 0, 0, '2021-09-02 07:49:51', 17),
-(1290, '101570000000000', '010', 2, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '11216000000', '01', 2, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '1146100000000', '013', 2, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '1148600000000', '01', 1, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '2128000000000', '010', 1, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '632900000000', '010', 1, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '725200000000', '010', 1, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '790800000000', '05', 4, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, '98880000000000', '010', 1, 0, 0, '2021-09-02 08:09:36', 17),
-(1290, 'R2577000000000', '017', 2, 0, 0, '2021-09-02 08:09:36', 17),
-(1291, '103890000000000', '1A', 2, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '10718000000000', '013', 2, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '11071000000', '014', 10, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '1134400000000', '1A', 2, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '1209400000000', '01', 3, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '2156000000000', '05', 3, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '2328000000000', '07', 1, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '2503000000000', '01', 5, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '4009000000000', '013', 20, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '790800000000', '05', 20, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '93080000000000', '1A', 2, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '93120000000000', '1A', 3, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '94100000000000', '1A', 3, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '95080000000000', '1A', 1, 0, 0, '2021-09-02 08:57:51', 17),
-(1291, '97350000000000', '1A', 2, 0, 0, '2021-09-02 08:57:51', 17),
-(2966, '1132900000000', '03', 5, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '1194200000000', '', 1, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '200100000', '014', 4, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '2140000000000', '03', 2, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '2232000000000', '05', 30, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '2313000000000', '03', 4, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '2345000000000', '03', 2, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '50000000000', '010', 4, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '6709000000000', '010', 3, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '725200000000', '010', 2, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '7588000000000', '013', 1, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '790800000000', '015', 6, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '87510000000000', '010', 4, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '90860000000000', '04', 3, 0, 0, '2021-09-02 10:57:12', 17),
-(2966, '99450000000000', '08', 2, 0, 0, '2021-09-02 10:57:12', 17),
-(2967, '1032000000000', '019', 4, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '111180000000', '3A', 2, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '1976000000000', '1A', 1, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '2204000000000', '03', 2, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '2469000000000', '1A', 3, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '725200000000', '010', 2, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '7754000000000', '010', 2, 0, 0, '2021-09-02 11:01:41', 17),
-(2967, '82270000000000', '1A', 2, 0, 0, '2021-09-02 11:01:41', 17),
-(2968, '2232000000000', '05', 200, 0, 0, '2021-09-02 11:11:48', 17),
-(2969, '4009000000000', '013', 2, 0, 0, '2021-09-02 11:14:21', 17),
-(2970, '2231000000000', '011', 200, 0, 0, '2021-09-02 11:16:55', 17),
-(2970, '2231000000000', '011', 50, 0, 0, '2021-09-02 18:56:43', 17),
-(2970, '2688000000000', '04', 100, 0, 0, '2021-09-02 11:16:55', 17),
-(2971, '1176800000000', '03', 5, 0, 0, '2021-09-02 11:18:04', 17),
-(2971, '2659000000000', '03', 5, 0, 0, '2021-09-02 11:18:04', 17),
-(2971, '632000000000', '010', 5, 0, 0, '2021-09-02 11:18:04', 17),
-(2971, '790800000000', '015', 3, 0, 0, '2021-09-02 11:18:04', 17);
+(28, 10, 'order', 'return $path.\'/order\';', '', '', '', 'table', '2', 'devel,salesman'),
+(29, 12, 'upload', 'return $path.\'/upload\';', 'fa-upload', 'action global add', 'Importar remisiones', 'global', '', 'devel,salesman'),
+(30, 13, 'settings', 'return $path.\'/settings\';', 'fa-sliders-h', 'action global settings', 'Ajustes de despacho', 'global', '', 'devel,dispatcher'),
+(31, 13, 'print', 'return $path.\'/print\';', 'fa-print', 'action card print', 'Imprimir orden de recogida', 'card', '', 'devel,dispatcher'),
+(32, 13, 'stop', 'return $path.\'/stop/\'.$extraction[\'extraction_id\'];', 'fa-stopwatch', 'action table stop', 'Finalizar tarea', 'table', '17', 'devel,dispatcher'),
+(33, 14, 'screens', 'return $path.\'/screens\';', 'fa-desktop', 'action global add', 'Cambiar división de pantalla', 'global', '', 'devel,dispatcher'),
+(34, 14, 'load', 'return $path.\'/load/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher'),
+(35, 14, 'add', 'return $path.\'/add/\'.$item[\'product_id\'];', '', '', '', 'table', '17', 'devel,dispatcher'),
+(36, 11, 'add', 'return $path.\'/add\';', 'fa-plus', 'action card add', 'Crear ruta', 'card', '', 'devel,salesman');
 
 -- --------------------------------------------------------
 
@@ -422,6 +488,59 @@ INSERT INTO `roles` (`role_id`, `role_name`, `role_description`, `default_path`,
 (6, 'salesman', 'Vendedor', 'referrals', 'fa-briefcase', 2),
 (7, 'dispatcher', 'Despachador', 'dispatch', 'fa-briefcase', 2),
 (10, 'worker', 'Trabajador', 'reports', 'fa-hard-hat', 2);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `routes`
+--
+
+CREATE TABLE `routes` (
+  `route_id` int(11) NOT NULL,
+  `route_name` varchar(25) COLLATE utf8mb4_bin NOT NULL,
+  `dispatch_date` date NOT NULL,
+  `creation_date` datetime NOT NULL,
+  `created_by` int(11) NOT NULL,
+  `status` smallint(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+--
+-- Volcado de datos para la tabla `routes`
+--
+
+INSERT INTO `routes` (`route_id`, `route_name`, `dispatch_date`, `creation_date`, `created_by`, `status`) VALUES
+(1, 'Test', '2021-09-12', '2021-09-12 19:45:32', 1, 2),
+(2, 'Test2', '2021-09-12', '2021-09-12 19:53:14', 1, 2);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `route_clients`
+--
+
+CREATE TABLE `route_clients` (
+  `route_id` int(11) NOT NULL,
+  `client_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+--
+-- Volcado de datos para la tabla `route_clients`
+--
+
+INSERT INTO `route_clients` (`route_id`, `client_id`) VALUES
+(1, 3),
+(1, 4),
+(1, 7),
+(2, 1),
+(2, 2),
+(2, 3),
+(2, 4),
+(2, 5),
+(2, 6),
+(2, 7),
+(2, 15903444),
+(2, 901306329),
+(2, 901310304);
 
 -- --------------------------------------------------------
 
@@ -473,7 +592,7 @@ INSERT INTO `status_descriptions` (`status`, `description`, `module`, `icon`, `c
 CREATE TABLE `zones` (
   `zone_id` int(11) NOT NULL,
   `zone_name` varchar(32) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
-  `salesman` int(11) NOT NULL
+  `salesman` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 --
@@ -481,9 +600,11 @@ CREATE TABLE `zones` (
 --
 
 INSERT INTO `zones` (`zone_id`, `zone_name`, `salesman`) VALUES
-(1, 'Centro', 1),
-(2, 'Punto de venta', 2),
-(3, 'Palmira', 3);
+(0, '- Sin asignar -', NULL),
+(1, 'Punto de venta', NULL),
+(2, 'Sur', 80),
+(3, 'Centro', 112),
+(4, 'Norte', 53);
 
 --
 -- Índices para tablas volcadas
@@ -494,24 +615,6 @@ INSERT INTO `zones` (`zone_id`, `zone_name`, `salesman`) VALUES
 --
 ALTER TABLE `clients`
   ADD PRIMARY KEY (`client_id`);
-
---
--- Indices de la tabla `extraction_products`
---
-ALTER TABLE `extraction_products`
-  ADD PRIMARY KEY (`extraction_id`,`product_id`);
-
---
--- Indices de la tabla `extraction_tasks`
---
-ALTER TABLE `extraction_tasks`
-  ADD PRIMARY KEY (`extraction_id`);
-
---
--- Indices de la tabla `extraction_workers`
---
-ALTER TABLE `extraction_workers`
-  ADD PRIMARY KEY (`extraction_id`,`worker_id`);
 
 --
 -- Indices de la tabla `modules`
@@ -527,28 +630,23 @@ ALTER TABLE `module_actions`
   ADD UNIQUE KEY `module_id` (`module_id`,`action`);
 
 --
--- Indices de la tabla `products`
---
-ALTER TABLE `products`
-  ADD PRIMARY KEY (`product_id`);
-
---
--- Indices de la tabla `referrals`
---
-ALTER TABLE `referrals`
-  ADD PRIMARY KEY (`referral_id`);
-
---
--- Indices de la tabla `referral_items`
---
-ALTER TABLE `referral_items`
-  ADD PRIMARY KEY (`referral_id`,`product_id`,`insert_date`);
-
---
 -- Indices de la tabla `roles`
 --
 ALTER TABLE `roles`
   ADD PRIMARY KEY (`role_id`);
+
+--
+-- Indices de la tabla `routes`
+--
+ALTER TABLE `routes`
+  ADD PRIMARY KEY (`route_id`),
+  ADD UNIQUE KEY `route_name` (`route_name`,`dispatch_date`);
+
+--
+-- Indices de la tabla `route_clients`
+--
+ALTER TABLE `route_clients`
+  ADD PRIMARY KEY (`route_id`,`client_id`);
 
 --
 -- Indices de la tabla `status_descriptions`
@@ -570,31 +668,19 @@ ALTER TABLE `zones`
 -- AUTO_INCREMENT de la tabla `clients`
 --
 ALTER TABLE `clients`
-  MODIFY `client_id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=901310305;
-
---
--- AUTO_INCREMENT de la tabla `extraction_tasks`
---
-ALTER TABLE `extraction_tasks`
-  MODIFY `extraction_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `client_id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9013029880001;
 
 --
 -- AUTO_INCREMENT de la tabla `modules`
 --
 ALTER TABLE `modules`
-  MODIFY `module_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `module_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT de la tabla `module_actions`
 --
 ALTER TABLE `module_actions`
-  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
-
---
--- AUTO_INCREMENT de la tabla `referrals`
---
-ALTER TABLE `referrals`
-  MODIFY `referral_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2972;
+  MODIFY `action_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
 
 --
 -- AUTO_INCREMENT de la tabla `roles`
@@ -603,10 +689,16 @@ ALTER TABLE `roles`
   MODIFY `role_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
+-- AUTO_INCREMENT de la tabla `routes`
+--
+ALTER TABLE `routes`
+  MODIFY `route_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT de la tabla `zones`
 --
 ALTER TABLE `zones`
-  MODIFY `zone_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `zone_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

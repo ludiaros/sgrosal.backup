@@ -11,7 +11,7 @@ class TasksModel {
             $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
         }
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT INTO tasks (
                     day,

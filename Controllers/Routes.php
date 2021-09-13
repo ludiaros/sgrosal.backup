@@ -9,6 +9,7 @@ class Controller {
     public function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Clients.php");
+        include_once("./Models/Referrals.php");
         include_once("./Models/Routes.php");
         include_once("./Views/Routes.php");
 
@@ -57,93 +58,30 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = Utilities::save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
-                            ExtractionModel::add_user(
-                                $_POST['created_by'],
-                                $_POST['document_type'],
-                                $_POST['document_number'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $photo_status,
-                                $_POST['role_id'],
-                                $_POST['username'],
-                                $_POST['password']
+                        if ($_POST['route_name']!="" && count($_POST['clients'])>0) {
+                            RoutesModel::add_route(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['dispatch_date'],
+                                $_POST['route_name'],
+                                $_POST['clients']
                             );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
                         }
                         else {
-                            //ERROR MESSAGE
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
-
-                        $roles = ExtractionModel::get_roles();
-
-                        ExtractionViews::open_container($title);
-                        ExtractionViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
-                        ExtractionViews::close_container();
-
-                        if (isset($paths[3]) && $paths[3]=='return') {
-                            $_SESSION[$appname][$path]['return'] = true;
-                        }
-                    }
-                break;
-
-                case 'stop':
-                    ExtractionModel::stop_extraction_task($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'print':
-                    if (isset($_SESSION[$appname][$path]['filter'])) {
-
-                        $session = $_SESSION[$appname];
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
-                        $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
-                        $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
-                        $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
-
-                        if (($filter['section']!=null) && $filter['workers']!=null && count($filter['workers'])>0) {
-
-                            $products = ReferralsModel::get_referral_items($filter);
-                            $workers = WorkersModel::get_workers($filter);
-
-                            ExtractionViews::open_container($title);
-                            ExtractionViews::form_view_ticket($path, $filter['section'], $products, $workers);
-                            ExtractionViews::close_container();
-
-                            ExtractionModel::add_extraction_task($filter['section'], $products, $workers);
-
-                            unset($_SESSION[$appname][$path]['filter']['workers']);
-
-                            echo "<script>window.print();</script>";
-                            echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
-                        }
-                        else {
-                            echo "<script>window.location.href = '$path';</script>";
-                        }
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                 break;
 
                 case 'enable':
-                    ExtractionModel::enable_account($paths[2]);
+                    RoutesModel::enable_account($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'disable':
-                    ExtractionModel::disable_account($paths[2]);
+                    RoutesModel::disable_account($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
@@ -162,24 +100,24 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : '2021-09-05';
+            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['zones'] = isset($session[$path]['filter']['zones']) ? $session[$path]['filter']['zones'] : array();
 
             //$filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
             $clients = ClientsModel::get_clients($filter);
             $zones = ClientsModel::get_zones();
-            $routes = null;
+            $routes = RoutesModel::get_routes();
 
-            ExtractionViews::open_container($title);
-            ExtractionViews::form_actions($path, $actions);
-            //ExtractionViews::form_filter($path, $filter);
-            ExtractionViews::list_clients_and_routes($path, $filter, $clients, $zones, $routes, $actions);
-            //ExtractionViews::form_pagination($path);
-            ExtractionViews::close_container();
+            RoutesViews::open_container($title);
+            RoutesViews::form_actions($path, $actions);
+            //RoutesViews::form_filter($path, $filter);
+            RoutesViews::list_clients_and_routes($path, $filter, $clients, $zones, $routes, $actions);
+            //RoutesViews::form_pagination($path);
+            RoutesViews::close_container();
         }
 
-        return ExtractionViews::output(true);
+        return RoutesViews::output(true);
     }
 }
 ?>
