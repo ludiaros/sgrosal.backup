@@ -120,23 +120,43 @@ class ReferralsViews extends View {
                         </span>
 
                         <span class='card-table'>
-                            <table class='data'>
+                            <table class='data small'>
                                 <thead>
                                     <th>COD.</th>
                                     <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
-                                    <th>CANT.</th>
+                                    <th class='quantity'>Prep.</th>
+                                    <th class='centerd'>Carg.</th>
                                 </thead>
 
                                 <tbody>
                 ";
                 foreach (explode(';', $referral['items']) as $item) {
+                    $referral_items = explode('|', $item);
                     parent::$html .= "
                                     <tr>
+                                        <td>".$referral_items[0]."</td>
+                                        <td><span class='small_resume' title='".$referral_items[1]."'>".$referral_items[1]."</span></td>
+                                        <td>".$referral_items[2]."</td>
                     ";
-                    foreach (explode('|', $item) as $item_data) {
+                    if ($referral_items[4]<$referral_items[3]) {
                         parent::$html .= "
-                                        <td style='max-width:12.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' title='".$item_data."'>".$item_data."</td>
+                                        <td class='outcome'>".$referral_items[4]." / ".$referral_items[3]."</td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='income'>".$referral_items[4]." / ".$referral_items[3]."</td>
+                        ";
+                    }
+                    if ($referral_items[5]>0) {
+                        parent::$html .= "
+                                        <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
                         ";
                     }
                     parent::$html .= "

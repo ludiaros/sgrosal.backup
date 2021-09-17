@@ -186,9 +186,8 @@ class ExtractionViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Producto</th>
-                                        <th style='width:64px; text-align:right;' title='Total'>PND/TTL</th>
-                                        <th style='width:48px; text-align:right;' title='Preparado'>PRP</th>
-                                        <th style='width:48px; text-align:right;' title='Cargado'>CRG</th>
+                                        <th class='quantity'>Prep.</th>
+                                        <th class='centered'>Carg.</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -201,28 +200,25 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td style='max-width:256px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$item['product_description']."</td>
-                                        <td class='income'>
-                                            ".number_format(($item['quantity']-$item['ready']), 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."
-                                        </td>
                 ";
                 if (intval($item['ready'])<intval($item['quantity'])) {
                     parent::$html .= "
-                                        <td class='outcome'>".number_format($item['ready'], 0, ',', '.')."</td>
+                                        <td class='outcome'>".number_format($item['ready'], 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."</td>
                         ";
                 }
                 else {
                     parent::$html .= "
-                                        <td class='income'>".number_format($item['ready'], 0, ',', '.')."</td>
+                                        <td class='income'>".number_format($item['ready'], 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."</td>
                     ";
                 }
-                if (intval($item['loaded'])<intval($item['quantity'])) {
+                if (intval($item['loaded'])>0) {
                     parent::$html .= "
-                                        <td class='outcome'>".number_format($item['loaded'], 0, ',', '.')."</td>
+                                        <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
                         ";
                 }
                 else {
                     parent::$html .= "
-                                        <td class='income'>".number_format($item['loaded'], 0, ',', '.')."</td>
+                                        <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
                     ";
                 }
                 parent::$html .= "

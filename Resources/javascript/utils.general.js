@@ -13,6 +13,19 @@ window.addEvent(
             }
         );
 
+        if ($('check_all')!=null) {
+            $('check_all').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[type="checkbox"]').each(
+                        function(cb) {
+                            cb.checked = $('check_all').checked;
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('worker_id_visible')!=null) {
             $('worker_id_visible').focus();
         }

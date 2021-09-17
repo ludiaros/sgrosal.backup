@@ -56,12 +56,49 @@ class DispatchViews extends View {
                             <table id='dispatch_resume' class='data small'>
                                 <thead>
                                     <tr>
-                                        <th>Secc.</th>
-                                        <th>Producto</th>
-                                        <th>Orden dist.</th>
-                                        <th style='width:48px; text-align:right;' title='Total'>PRP/TTL</th>
-                                        <th style='width:48px; text-align:center;' title='Preparado'>PRP</th>
-                                        <th style='width:48px; text-align:center;' title='Cargado'>CRG</th>
+                ";
+
+                $order_by = $dispatch_resume['filter']['order_by'];
+                $order_asc = $dispatch_resume['filter']['order_asc'];
+                $sort_arrow = $dispatch_resume['filter']['order_asc']=='ASC' ? 'up' : 'down';
+
+                if ($order_by=="section") {
+                    parent::$html .= "
+                                        <th><a class='sorter' href='$path/sort/section/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Secc.</a></th>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <th><a class='sorter' href='$path/sort/section/$order_asc/$i'><i class='fas fa-sort'></i> Secc.</a></th>
+                    ";
+                }
+
+                if ($order_by=="product") {
+                    parent::$html .= "
+                                        <th><a class='sorter' href='$path/sort/product/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Producto</a></th>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <th><a class='sorter' href='$path/sort/product/$order_asc/$i'><i class='fas fa-sort'></i> Producto</a></th>
+                    ";
+                }
+
+                if ($order_by=="route") {
+                    parent::$html .= "
+                                        <th><a class='sorter' href='$path/sort/route/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Orden dist.</a></th>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <th><a class='sorter' href='$path/sort/route/$order_asc/$i'><i class='fas fa-sort'></i> Orden dist.</a></th>
+                    ";
+                }
+
+                parent::$html .= "
+                                        <th class='quantity' title='Total'>Prep./Cant.</th>
+                                        <th class='centered' title='Preparado'>Prep.</th>
+                                        <th class='centered' title='Cargado'>Carg.</th>
                                     </tr>
                                 </thead>
 
@@ -72,7 +109,7 @@ class DispatchViews extends View {
                                     <tr>
                                         <td>".$item['section']."</td>
                                         <td title='".$item['product_description']."'>".$item['product_description']."</td>
-                                        <td>".$item['zone_name']." [".$item['route_order']."]</td>
+                                        <td>".$item['route_name']." [".$item['route_order']."]</td>
                     ";
                     if (intval($item['ready'])<intval($item['quantity'])) {
                         parent::$html .= "
@@ -87,8 +124,8 @@ class DispatchViews extends View {
                     parent::$html .= "
                                         <td class='quantity'>
                                             <form method='POST' action='$path/add'>
-                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
                                                 <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
+                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
                                                 <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
                                                 <input type='number' name='ready' min='-".($item['ready'])."' max='".($item['quantity']-$item['ready'])."' value='".($item['quantity']-$item['ready'])."' />
                                                 <button><i class='fas fa-plus action table plus'></i></button>
@@ -97,14 +134,23 @@ class DispatchViews extends View {
                     ";
                     if (intval($item['loaded'])>0) {
                         parent::$html .= "
-                                        <td class='actions'><button><i class='fas fa-toggle-on action toggle on'></i></button></td>
+                                        <td class='actions'>
+                                            <form method='POST' action='$path/unload'>
+                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
+                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
+                                                <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
+                                                <button><i class='fas fa-toggle-on action toggle on'></i></button>
+                                            </form>
+                                        </td>
                         ";
                     }
                     else {
                         parent::$html .= "
                                         <td class='actions'>
                                             <form method='POST' action='$path/load'>
+                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
                                                 <input type='hidden' name='product_id' value='".$item['product_id']."' />
+                                                <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
                                                 <button><i class='fas fa-toggle-off action toggle off'></i></button>
                                             </form>
                                         </td>

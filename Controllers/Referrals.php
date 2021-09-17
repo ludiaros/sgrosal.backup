@@ -36,7 +36,7 @@ class Controller {
 
                 case 'upload':
                     ReferralsModel::load_referrals($_SESSION[$appname]['profile']['id']);
-                    //echo "<script>window.location.href = '$path';</script>";
+                    echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'add':

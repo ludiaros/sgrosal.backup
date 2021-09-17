@@ -45,12 +45,39 @@ class Controller {
                 break;
 
                 case 'add':
-                    DispatchModel::add_ready_items($_POST['product_id'], $_POST['referral_id'], $_POST['insert_date'], $_POST['ready']);
+                    DispatchModel::add_ready_items(
+                        $_POST['product_id'],
+                        $_POST['referral_id'],
+                        $_POST['insert_date'],
+                        $_POST['ready']
+                    );
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'load':
-                    DispatchModel::load_ready_items($_POST['product_id']);
+                    DispatchModel::load_ready_items(
+                        $_POST['product_id'],
+                        $_POST['referral_id'],
+                        $_POST['insert_date']
+                    );
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'unload':
+                    DispatchModel::undo_ready_items(
+                        $_POST['product_id'],
+                        $_POST['referral_id'],
+                        $_POST['insert_date']
+                    );
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'sort':
+                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_by'] = $paths[2];
+                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_asc'] = ($paths[3]=='ASC' ? 'DESC' : 'ASC');
+                    //DispatchViews::open_container($title);
+                    //DispatchViews::pre(print_r($paths, true));
+                    //DispatchViews::close_container();
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
@@ -89,13 +116,14 @@ class Controller {
                 $filter['zone'] = isset($session[$path]['filter'][$i]['zone']) ? $session[$path]['filter'][$i]['zone'] : null;
                 $filter['product'] = isset($session[$path]['filter'][$i]['product']) ? $session[$path]['filter'][$i]['product'] : null;
                 $filter['sections'] = isset($session[$path]['filter'][$i]['sections']) ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
+                $filter['order_by'] = isset($session[$path]['filter'][$i]['order_by']) ? $session[$path]['filter'][$i]['order_by'] : "section";
+                $filter['order_asc'] = isset($session[$path]['filter'][$i]['order_asc']) ? $session[$path]['filter'][$i]['order_asc'] : "ASC";
                 $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];
                 $dispatch_resumes[] = array(
                     'filter' => $filter,
                     'data' => DispatchModel::get_dispatch_resume($filter)
                 );
             }
-
 
             DispatchViews::open_container($title);
             DispatchViews::form_actions($path, $actions);

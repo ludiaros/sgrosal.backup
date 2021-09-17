@@ -50,41 +50,43 @@ class RoutesViews extends View {
         ";
     }
 
-    public static function list_clients_and_routes($path, $filter, $clients, $zones, $routes, $actions) {
+    public static function list_referrals_and_routes($path, $filter, $referrals, $routes, $actions) {
 
         parent::$html .= "
                 <div class='card-list complete'>
-                    <div class='card complete sections'>
+                    <div class='card complete'>
                         <form method='POST' action='$path/add'>
                             <span class='card-title'>
                                 <input type='date' name='dispatch_date' value='".date('Y-m-d')."' />
                                 <input type='text' name='route_name' size='25' placeholder='Nombre de la ruta' />
                             </span>
 
-                            <span class='card-table sections'>
+                            <span class='card-table referrals'>
                                 <table class='data small'>
                                     <thead>
                                         <tr>
-                                            <th class='centered'><input type='checkbox' checked/></th>
+                                            <th class='centered'><input id='check_all' type='checkbox' checked/></th>
                                             <th class='quantity'>#</th>
-                                            <th>Cliente</th>
-                                            <th>Subzona</th>
+                                            <th>Remisión - Cliente</th>
+                                            <th>Zona</th>
+                                            <th>Orden - Subzona</th>
                                             <th></th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
         ";
-        if ($clients!=null) {
+        if ($referrals!=null) {
             $i=0;
-            foreach ($clients as $client) {
+            foreach ($referrals as $referral) {
                 $i++;
                 parent::$html .= "
                                         <tr>
-                                            <td class='centered'><input type='checkbox' name='clients[]' value='".$client['client_id']."' checked/></td>
+                                            <td class='centered'><input type='checkbox' name='referrals[]' value='".$referral['referral_id']."' checked/></td>
                                             <td class='quantity'>$i</td>
-                                            <td><span title='".$client['client_name']."'>".$client['client_name']."</span></td>
-                                            <td>".$client['subzone']."</td>
+                                            <td><span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['client_name']."</span></td>
+                                            <td>".$referral['zone_name']."</td>
+                                            <td>".$referral['route_order']." - ".$referral['subzone']."</td>
                                             <td class='actions'>
                 ";
                 /*foreach ($actions as $action) {
@@ -124,7 +126,7 @@ class RoutesViews extends View {
                         </form>
                     </div>
 
-                    <div class='card complete extractions'>
+                    <div class='card complete'>
                         <span class='card-title'>
                             <!--
                             <form class='filter' method='POST' action='$path/filter'>

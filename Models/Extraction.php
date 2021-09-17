@@ -7,20 +7,30 @@ class ExtractionModel {
 
         $start_time = date('Y-m-d H:i:s');
 
-        DB::insert(
-            "
-                INSERT INTO extraction_tasks(section_id, start_time, status)
-                VALUES ('$section', '$start_time', 17)
-            "
-        );
-
         $extraction_task = DB::select(
             "
                 SELECT extraction_id
                 FROM extraction_tasks
-                WHERE section_id='$section' AND start_time='$start_time'
+                WHERE section_id='$section' AND status=17
             "
         );
+
+        if ($extraction_task===null) {
+            DB::insert(
+                "
+                    INSERT INTO extraction_tasks(section_id, start_time, status)
+                    VALUES ('$section', '$start_time', 17)
+                "
+            );
+
+            $extraction_task = DB::select(
+                "
+                    SELECT extraction_id
+                    FROM extraction_tasks
+                    WHERE section_id='$section' AND start_time='$start_time'
+                "
+            );
+        }
 
         $inserts = array();
         foreach($products as $product) {
@@ -28,18 +38,18 @@ class ExtractionModel {
         }
         DB::insert(
             "
-                INSERT INTO extraction_products(extraction_id, product_id, quantity)
+                INSERT IGNORE INTO extraction_products (extraction_id, product_id, quantity)
                 VALUES ".implode(', ', $inserts)."
             "
         );
 
         $inserts = array();
         foreach($workers as $worker) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$worker['user_data_id'].")";
+            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$worker['user_data_id'].", NOW())";
         }
         DB::insert(
             "
-                INSERT INTO extraction_workers(extraction_id, worker_id)
+                INSERT IGNORE INTO extraction_workers(extraction_id, worker_id, start_time)
                 VALUES ".implode(', ', $inserts)."
             "
         );
@@ -66,7 +76,7 @@ class ExtractionModel {
                 break;*/
             }
             if (isset($filter['start_time']) && $filter['start_time']!==null) {
-                $where .= " AND extraction_tasks.start_time='".$filter['start_time']."'";
+                $where .= " AND extraction_tasks.start_time>='".$filter['start_time']." 00:00:00'";
             }
             if (isset($filter['product']) && $filter['product']!==null) {
                 //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";

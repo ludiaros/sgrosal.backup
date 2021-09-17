@@ -80,8 +80,10 @@ div.card-list div.card.big span.card-table { height:11.5em; }
 div.card-list div.card.complete { vertical-align:top; }
 div.card-list div.card.complete span.card-title { white-space:normal; }
 div.card-list div.card.complete span.card-table { display:block; overflow:auto; }
-div.card-list div.card.complete span.card-table.sections { height:266px; }
 div.card-list div.card.complete span.card-table.extractions { height:452px; }
+div.card-list div.card.complete span.card-table.referrals { height:452px; }
+div.card-list div.card.complete span.card-table.routes { height:452px; }
+div.card-list div.card.complete span.card-table.sections { height:266px; }
 
 div.content { display:block; clear:both; }
 
@@ -277,6 +279,9 @@ i.button.search::after { content:" BUSCAR"; }
 i.button.clear { background:#996666; }
 i.button.clear::after { content:" BORRAR"; }
 
+i.status.enabled { color:#006600; }
+i.status.disabled { color:#CCCCCC; }
+
 img.photo { display:inline-block; height:192px; border:1px solid silver; vertical-align:top; }
 
 input { font-size:0.9em; }
@@ -370,6 +375,8 @@ table.data thead { position:sticky; top:0; outline:1px solid silver; }
 table.data thead tr th { padding:5px; background:#FEFEFE; font-weight:bold; text-transform:uppercase; vertical-align:top; text-align:left; }
 table.data thead tr th.centered { text-align:center; }
 table.data thead tr th.quantity { text-align:right; }
+table.data thead tr th a.sorter { color:black; cursor:pointer; }
+table.data thead tr th a.sorter:hover { text-decoration:underline; }
 table.data thead tr th span.sorter { font-weight:bold; cursor:pointer; }
 table.data thead tr th span.sorter:hover { text-decoration:underline; }
 table.data tbody { outline:1px solid silver; }
@@ -383,10 +390,12 @@ table.data tbody tr td.quantity { text-align:right; white-space:nowrap; }
 table.data tbody tr td.actions { text-align:center; }
 table.data tbody tr td input[type!='checkbox'] { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
 table.data tbody tr td input[type='text'] { padding-right:10px; }
+table.data tbody tr td input[type='number'] { text-align:right; }
 table.data tbody tr td button { margin:0; padding:0; }
 table.data tbody tr td button i { margin:0; padding:0; }
 table.data tbody tr td span { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 table.data tbody tr td span:hover { width:auto; }
+table.data tbody tr td span.small_resume { max-width:12.5em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; text-align:right; }
 table.data tfoot tr td.income { color:#006600; white-space:nowrap; }
@@ -587,10 +596,12 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card { display:inline-block; width:calc(25% - 20px); }
     div.card-list div.card.big { display:inline-block; width:calc(33% - 15px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete span.card-table.sections { height:520px; }
-    div.card-list div.card.complete span.card-table.extractions { height:740px; }
     div.card-list div.card.complete.sections { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.extractions { display:inline-block; width:calc(60% - 20px); }
+    div.card-list div.card.complete span.card-table.extractions { height:740px; }
+    div.card-list div.card.complete span.card-table.referrals { height:725px; }
+    div.card-list div.card.complete span.card-table.routes { height:800px; }
+    div.card-list div.card.complete span.card-table.sections { height:540px; }
 
     div.screen-divide-1 div.card.complete { display:inline-block; width:calc(100% - 30px); }
     div.screen-divide-2 div.card.complete { }

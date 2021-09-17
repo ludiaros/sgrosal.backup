@@ -58,13 +58,14 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        if ($_POST['route_name']!="" && count($_POST['clients'])>0) {
+                        if ($_POST['route_name']!="" && count($_POST['referrals'])>0) {
                             RoutesModel::add_route(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['dispatch_date'],
                                 $_POST['route_name'],
-                                $_POST['clients']
+                                $_POST['referrals']
                             );
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             echo "<script>window.history.go(-1);</script>";
@@ -101,18 +102,19 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
-            $filter['zones'] = isset($session[$path]['filter']['zones']) ? $session[$path]['filter']['zones'] : array();
+            $filter['dispatch_date'] = isset($session[$path]['filter']['dispatch_date']) ? $session[$path]['filter']['dispatch_date'] : date('Y-m-d');
+            $filter['not_routed'] = isset($session[$path]['filter']['not_routed']) ? $session[$path]['filter']['not_routed'] : true;
+            $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order DESC";
 
             //$filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
-            $clients = ClientsModel::get_clients($filter);
-            $zones = ClientsModel::get_zones();
-            $routes = RoutesModel::get_routes();
+            $referrals = ReferralsModel::get_referrals($filter);
+            $routes = RoutesModel::get_routes($filter);
 
             RoutesViews::open_container($title);
             RoutesViews::form_actions($path, $actions);
             //RoutesViews::form_filter($path, $filter);
-            RoutesViews::list_clients_and_routes($path, $filter, $clients, $zones, $routes, $actions);
+            RoutesViews::list_referrals_and_routes($path, $filter, $referrals, $routes, $actions);
             //RoutesViews::form_pagination($path);
             RoutesViews::close_container();
         }

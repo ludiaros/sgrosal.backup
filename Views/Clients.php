@@ -260,7 +260,8 @@ class ClientsViews extends View {
                                 <th>Nombre</th>
                                 <th>Dirección</th>
                                 <th>Teléfono</th>
-                                <th><i class='fas fa-route'></i> Zona / Sub-zona [Orden]</th>
+                                <th>Zona</th>
+                                <th><i class='fas fa-route'></i> Sub-zona [Orden]</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -276,30 +277,14 @@ class ClientsViews extends View {
                                 <td>".$client['client_name']."</td>
                                 <td>".$client['address']."</td>
                                 <td>".$client['phone']."</td>
+                                <td>".$client['zone_name']."</td>
                                 <td>
                                     <form method='POST' action='$path/order'>
                                         <i class='fas fa-route'></i>
                                         <input type='hidden' name='client_id' value='".$client['client_id']."' />
-                                        <select name='zone_id'>
-                                            <option value='".$client['zone_id']."' selected>".$client['zone_name']."</option>
-                ";
-                /*foreach ($zones as $zone) {
-                    if ($client['zone_id']==$zone['zone_id']) {
-                        parent::$html .= "
-                                            <option value='".$zone['zone_id']."' selected>".$zone['zone_name']."</option>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <option value='".$zone['zone_id']."'>".$zone['zone_name']."</option>
-                        ";
-                    }
-                }*/
-                parent::$html .= "
-                                        </select>
-                                        /
+                                        <input type='hidden' name='zone_id' value='".$client['zone_id']."' />
                                         <input style='width:auto;' type='text' name='subzone' size='20' value='".$client['subzone']."' />
-                                        [<input type='text' name='route_order' value='".$client['route_order']."' />]
+                                        [<input type='number' min=1 max='999' step='0.1' name='route_order' value='".$client['route_order']."' />]
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

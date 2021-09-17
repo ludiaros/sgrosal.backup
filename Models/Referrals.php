@@ -85,7 +85,6 @@ class ReferralsModel {
                         VALUES ".implode(', ', $referrals)."
                     "
                 );
-
                 DB::insert(
                     "
                         INSERT IGNORE INTO referral_items(referral_id, product_id, section, quantity, ready, loaded, insert_date, status)
@@ -97,12 +96,13 @@ class ReferralsModel {
                         ".implode(';', $referral_items)."
                     "
                 );
-                DB::log_query();
             }
         }
     }
 
-    public static function get_referrals($filter=null, $where="1", $order_by='referrals.referral_id DESC') {
+    public static function get_referrals($filter=null, $order_by='referrals.referral_id DESC') {
+
+        $where = "1";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -131,15 +131,29 @@ class ReferralsModel {
             if (isset($filter['status']) && $filter['status']!==null) {
                 $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
             }
+
+            if (isset($filter['not_routed']) && $filter['not_routed']!==null) {
+                $where .= "
+                    AND referrals.referral_id NOT IN (
+                        SELECT DISTINCT(referral_id)
+                        FROM route_referrals, routes
+                        WHERE routes.dispatch_date='".$filter['dispatch_date']."'
+                    )
+                ";
+            }
+
+            if (isset($filter['order_by']) && $filter['order_by']!==null) {
+                $order_by = $filter['order_by'];
+            }
         }
 
         return DB::select(
             "
                 SELECT
                     referrals.referral_id, referrals.creation_date,
-                    clients.client_name, clients.address, clients.phone, clients.route_order,
+                    clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
-                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity) SEPARATOR ';') AS items,
+                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity, '|', referral_items.ready, '|', referral_items.loaded) SEPARATOR ';') AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id

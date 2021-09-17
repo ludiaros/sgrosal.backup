@@ -22,7 +22,7 @@ if (isset($data['uid']) && isset($data['pwd'])) {
     $session = AppModel::api_login($data['uid'], $data['pwd']);
 }
 else {
-    header("HTTP/1.1 403 Forbidden");
+    header("HTTP/1.1 200 OK");
     echo '{"error":"Datos vacíos"}';
     die();
 }
