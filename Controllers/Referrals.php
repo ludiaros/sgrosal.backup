@@ -53,87 +53,18 @@ class Controller {
                     }
                 break;
 
-                case 'add':
+                case 'delete':
                     if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = Utilities::save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
-                            ReferralsModel::add_user(
-                                $_POST['created_by'],
-                                $_POST['document_type'],
-                                $_POST['document_number'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $photo_status,
-                                $_POST['role_id'],
-                                $_POST['username'],
-                                $_POST['password']
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
+                        $referral = ReferralsModel::delete_referral($_POST['referral_id']);
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-
-                        $roles = ReferralsModel::get_roles();
-
-                        ReferralsViews::open_container($title);
-                        ReferralsViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
-                        ReferralsViews::close_container();
-
-                        if (isset($paths[3]) && $paths[3]=='return') {
-                            $_SESSION[$appname][$path]['return'] = true;
-                        }
-                    }
-                break;
-
-                case 'edit':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['name']!='') {
-                            ReferralsModel::edit_user(
-                                $_POST['user_data_id'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $_POST['photo'],
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $user = ReferralsModel::get_user($paths[2]);
+                        $referral = ReferralsModel::get_referral($paths[2]);
 
                         ReferralsViews::open_container($title);
-                        ReferralsViews::form_edit_user($path, $user[0]);
+                        ReferralsViews::form_delete_referral($path, $referral[0]);
                         ReferralsViews::close_container();
                     }
-                break;
-
-                case 'view':
-                    $user = ReferralsModel::get_user($paths[2]);
-
-                    ReferralsViews::open_container($title);
-                    ReferralsViews::form_view_user($path, $user[0]);
-                    ReferralsViews::close_container();
                 break;
 
                 case 'enable':
