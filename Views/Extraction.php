@@ -200,7 +200,6 @@ class ExtractionViews extends View {
                                         <th>Producto</th>
                                         <th class='quantity'>Extr.</th>
                                         <th class='quantity'>Prep.</th>
-                                        <th class='centered'>Carg.</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -233,16 +232,6 @@ class ExtractionViews extends View {
                 else {
                     parent::$html .= "
                                         <td class='income'>".number_format($item['ready'], 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."</td>
-                    ";
-                }
-                if (intval($item['loaded'])>0) {
-                    parent::$html .= "
-                                        <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
-                        ";
-                }
-                else {
-                    parent::$html .= "
-                                        <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
                     ";
                 }
                 parent::$html .= "
