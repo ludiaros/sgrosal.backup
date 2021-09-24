@@ -3,106 +3,112 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ReferralsModel {
 
-    public static function load_referrals($user_id) {
-
-        /*
-        UPDATE referrals SET referral_date=DATE_ADD(referral_date, INTERVAL 7 DAY);
-        UPDATE referrals SET creation_date=DATE_ADD(creation_date, INTERVAL 7 DAY);
-        UPDATE referral_items SET insert_date=DATE_ADD(insert_date, INTERVAL 7 DAY);
-        */
+    public static function get_exported_referrals($root) {
 
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
         $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
 
-        $dir = "D:/Despacho";
-        $files = scandir($dir);
+        $referrals = array();
 
-        foreach ($files as $file) {
+        $zones = scandir($root);
 
-            if (!is_dir($dir."/".$file) && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
+        foreach ($zones as $zone) {
 
-                $spreadsheet = $reader->load($dir."/".$file);
-                $worksheet = $spreadsheet->getActiveSheet();
+            $files = scandir("$root/$zone");
 
-                $highestRow = $worksheet->getHighestRow();
+            foreach ($files as $file) {
 
-                $clients = array();
-                $products = array();
-                $referrals = array();
-                $new_referral_items = array();
-                $referral_items = array();
+                if (!is_dir("$root/$zone/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
 
-                for ($row=2; $row<=$highestRow; ++$row) {
+                    $spreadsheet = $reader->load("$root/$zone/$file");
+                    $worksheet = $spreadsheet->getActiveSheet();
 
-                    $numero = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
-                    $fecha = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
-                    $nit = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
-                    $cliente = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
-                    $codigo = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
-                    $nombre = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
-                    $total = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                    $fecha_r = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue());
-                    $seccion = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
+                    $highestRow = $worksheet->getHighestRow();
 
-                    $clients[$nit] = "
-                        ($nit, '$cliente', '', '', 0, '0', 2)
-                    ";
+                    for ($row=2; $row<=$highestRow; ++$row) {
 
-                    $products[$codigo] = "
-                        ('$codigo', '$nombre', 2)
-                    ";
+                        $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+                        $referrals[$referral_id]['referral_id'] = $referral_id;
+                        $referrals[$referral_id]['referral_date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                        $referrals[$referral_id]['sale_date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                        $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+                        $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
+                        $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
+                        $referrals[$referral_id]['file'] = "$zone/$file";
 
-                    $referrals[$numero] = "
-                        ('$numero', '$nit', '".$fecha->format('Y-m-d H:i:s')."', '$file', $user_id, '".$fecha_r->format('Y-m-d H:i:s')."', 14)
-                    ";
-
-                    $new_referral_items[] = "
-                        ('$numero', '$codigo', '$seccion', $total, 0, 0, '".$fecha_r->format('Y-m-d H:i:s')."', 17)
-                    ";
-
-                    $referral_items[] = "
-                        UPDATE IGNORE referral_items SET quantity=$total WHERE referral_id='$numero' AND product_id='$codigo'
-                    ";
+                        $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id]['product_id'] = $product_id;
+                        $referrals[$referral_id]['products'][$product_id]['product_description'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id]['creation_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue())->format('Y-m-d H:i:s');
+                        $referrals[$referral_id]['products'][$product_id]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id]['details'] = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
+                    }
                 }
-
-                DB::insert(
-                    "
-                        INSERT IGNORE INTO clients (client_id, client_name, address, phone, zone_id, route_order, status)
-                        VALUES ".implode(', ', $clients)."
-                    "
-                );
-
-                DB::insert(
-                    "
-                        INSERT IGNORE INTO products (product_id, product_description, status)
-                        VALUES ".implode(', ', $products)."
-                    "
-                );
-
-                DB::insert(
-                    "
-                        INSERT IGNORE INTO referrals(referral_id, client_id, referral_date, filename, created_by, creation_date, status)
-                        VALUES ".implode(', ', $referrals)."
-                    "
-                );
-                DB::insert(
-                    "
-                        INSERT IGNORE INTO referral_items(referral_id, product_id, section, quantity, ready, loaded, insert_date, status)
-                        VALUES ".implode(', ', $new_referral_items)."
-                    "
-                );
-                DB::update(
-                    "
-                        ".implode(';', $referral_items)."
-                    "
-                );
             }
         }
+
+        return $referrals;
     }
 
-    public static function get_referrals($filter=null, $order_by='referrals.referral_id DESC') {
+    public static function upload_referrals($user_id, $dispatch_date, $referral_list) {
 
-        $where = "1";
+        $clients = array();
+        $products = array();
+        $referrals = array();
+        $new_referral_items = array();
+        $referral_items = array();
+
+
+        foreach ($referral_list as $referral) {
+
+            $referral = json_decode($referral, true);
+
+            $clients[$referral['client_id']] = "(".$referral['client_id'].", '".$referral['client_name']."', '', '', ".$referral['zone_id'].", '0', 2)";
+            $referrals[$referral['referral_id']] = "('".$referral['referral_id']."', ".$referral['client_id'].", '$dispatch_date', ".$referral['zone_id'].", '".$referral['file']."', $user_id, NOW(), 14)";
+
+            foreach ($referral['products'] as $product) {
+                $products[$product['product_id']] = "('".$product['product_id']."', '".$product['product_description']."', 2)";
+                $new_referral_items[] = "(".$referral['referral_id'].", '".$product['product_id']."', '".$product['section']."', ".$product['quantity'].", 0, 0, '".$product['creation_date']."', 17)";
+                $referral_items[] = "UPDATE referral_items SET quantity=".$product['quantity']." WHERE referral_id=".$referral['referral_id']." AND product_id='".$product['product_id']."'";
+            }
+        }
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO clients (client_id, client_name, address, phone, zone_id, route_order, status)
+                VALUES ".implode(', ', $clients)."
+            "
+        );
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO products (product_id, product_description, status)
+                VALUES ".implode(', ', $products)."
+            "
+        );
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO referrals(referral_id, client_id, referral_date, zone_id, filename, created_by, creation_date, status)
+                VALUES ".implode(', ', $referrals)."
+            "
+        );
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO referral_items(referral_id, product_id, section, quantity, ready, loaded, insert_date, status)
+                VALUES ".implode(', ', $new_referral_items)."
+            "
+        );
+        DB::update(
+            "
+                VALUES ".implode(';', $referral_items)."
+            "
+        );
+    }
+
+    public static function get_referrals($filter=null, $where="1", $order_by='referrals.referral_id DESC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -114,7 +120,7 @@ class ReferralsModel {
             }
 
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referral_date='".$filter['referral_date']."'";
+                $where .= " AND referral_date>='".$filter['referral_date']."'";
             }
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where .= "
@@ -150,25 +156,29 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.creation_date,
+                    referrals.referral_id, referrals.creation_date, referrals.filename,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
-                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity, '|', referral_items.ready, '|', referral_items.loaded) SEPARATOR ';') AS items,
+                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity, '|', referral_items.extracting, '|', referral_items.ready, '|', referral_items.loaded) SEPARATOR ';') AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
-                LEFT JOIN clients ON clients.client_id=referrals.client_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
                 LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE $where
-                GROUP BY referrals.referral_id
+                GROUP BY referrals.referral_id, clients.client_id, clients.zone_id
                 ORDER BY $order_by
             "
         );
     }
 
-    public static function get_referral_items($filter=null, $where="1", $order_by='referral_items.section ASC') {
+    public static function get_referral_items($filter=null) {
+
+        $where = "1";
+        $having = "";
+        $order_by = 'referral_items.section ASC';
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -190,19 +200,23 @@ class ReferralsModel {
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
             }
+            if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
+                $having = "HAVING (SUM(quantity)-SUM(extracting))>0";
+            }
         }
 
         return DB::select(
             "
                 SELECT
                     referral_items.section,
-                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
+                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
                     products.product_id, products.product_description
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
                 WHERE $where
                 GROUP BY referral_items.product_id
+                $having
                 ORDER BY $order_by
             "
         );

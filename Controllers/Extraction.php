@@ -26,8 +26,23 @@ class Controller {
 
             switch ($paths[1]) {
                 case 'filter':
-                    if (isset($_POST['section'])) {
-                        $_SESSION[$appname][$path]['filter']['section'] = $_POST['section'];
+                    if (isset($_POST['checkall'])) {
+                        foreach (explode(',', $_POST['checkall']) as $section) {
+                            $_SESSION[$appname][$path]['filter']['sections'][$section] = $section;
+                            $_SESSION[$appname][$path]['filter']['checkall'] = true;
+                        }
+                    }
+                    if (isset($_POST['uncheckall'])) {
+                        foreach (explode(',', $_POST['uncheckall']) as $section) {
+                            unset($_SESSION[$appname][$path]['filter']['sections'][$section]);
+                            unset($_SESSION[$appname][$path]['filter']['checkall']);
+                        }
+                    }
+                    if (isset($_POST['check'])) {
+                        $_SESSION[$appname][$path]['filter']['sections'][$_POST['check']] = $_POST['check'];
+                    }
+                    if (isset($_POST['uncheck'])) {
+                        unset($_SESSION[$appname][$path]['filter']['sections'][$_POST['uncheck']]);
                     }
                     if (isset($_POST['worker_id'])) {
                         if (!isset($_SESSION[$appname][$path]['filter']['workers']) || !in_array($_POST['worker_id'], $_SESSION[$appname][$path]['filter']['workers'])) {
@@ -58,50 +73,6 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
-                case 'add':
-                    if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = Utilities::save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
-                            ExtractionModel::add_user(
-                                $_POST['created_by'],
-                                $_POST['document_type'],
-                                $_POST['document_number'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $photo_status,
-                                $_POST['role_id'],
-                                $_POST['username'],
-                                $_POST['password']
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-
-                        $roles = ExtractionModel::get_roles();
-
-                        ExtractionViews::open_container($title);
-                        ExtractionViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
-                        ExtractionViews::close_container();
-
-                        if (isset($paths[3]) && $paths[3]=='return') {
-                            $_SESSION[$appname][$path]['return'] = true;
-                        }
-                    }
-                break;
-
                 case 'stop':
                     ExtractionModel::stop_extraction_task($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -115,21 +86,23 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
-                        $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
+                        $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
                         $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
+                        $filter['no_pending'] = isset($session[$path]['filter']['no_pending']) ? $session[$path]['filter']['no_pending'] : true;
 
-                        if (($filter['section']!=null) && $filter['workers']!=null && count($filter['workers'])>0) {
+                        if (($filter['sections']!=null) && count($filter['sections'])>0 && $filter['workers']!=null && count($filter['workers'])>0) {
 
                             $products = ReferralsModel::get_referral_items($filter);
                             $workers = WorkersModel::get_workers($filter);
 
                             ExtractionViews::open_container($title);
-                            ExtractionViews::form_view_ticket($path, $filter['section'], $products, $workers);
+                            ExtractionViews::form_view_ticket($path, $filter['sections'], $products, $workers);
                             ExtractionViews::close_container();
 
-                            ExtractionModel::add_extraction_task($filter['section'], $products, $workers);
+                            ExtractionModel::add_extraction_task($filter['sections'], $products, $workers);
 
                             unset($_SESSION[$appname][$path]['filter']['workers']);
+                            unset($_SESSION[$appname][$path]['filter']['sections']);
 
                             echo "<script>window.print();</script>";
                             echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
@@ -138,16 +111,6 @@ class Controller {
                             echo "<script>window.location.href = '$path';</script>";
                         }
                     }
-                break;
-
-                case 'enable':
-                    ExtractionModel::enable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'disable':
-                    ExtractionModel::disable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 default:
@@ -166,10 +129,12 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
-            $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : null;
+            $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
             $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['start_time'] = isset($session[$path]['filter']['start_time']) ? $session[$path]['filter']['start_time'] : date('Y-m-d');
+            $filter['no_pending'] = isset($session[$path]['filter']['no_pending']) ? $session[$path]['filter']['no_pending'] : true;
+            $filter['checkall'] = isset($session[$path]['filter']['checkall']) ? $session[$path]['filter']['checkall'] : false;
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 

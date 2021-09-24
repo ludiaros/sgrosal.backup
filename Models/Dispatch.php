@@ -49,7 +49,7 @@ class DispatchModel {
                     ";
                 break;*/
             }
-            if (isset($filter['product']) && $filter['product']!==null) {
+            if (isset($filter['product']) && $filter['product']!=='') {
                 $where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
             if (isset($filter['section']) && $filter['section']!==null) {
@@ -58,7 +58,7 @@ class DispatchModel {
             if (isset($filter['sections']) && $filter['sections']!==null) {
                 $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
             }
-            if (isset($filter['zone']) && $filter['zone']!==null) {
+            if (isset($filter['zone']) && $filter['zone']!=='') {
                 $where .= " AND LOWER(route_name) LIKE '%".strtolower($filter['zone'])."%'";
             }
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
@@ -87,17 +87,19 @@ class DispatchModel {
             "
                 SELECT
                     referral_items.section, referral_items.referral_id, referral_items.insert_date,
-                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
+                    clients.client_name,
+                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
                     products.product_id, products.product_description,
                     route_referrals.route_order,
                     routes.route_name
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id
                 LEFT JOIN routes ON routes.route_id=route_referrals.route_id AND routes.dispatch_date=referrals.referral_date
                 WHERE $where
-                GROUP BY referral_items.referral_id, referral_items.product_id, referral_items.insert_date
+                GROUP BY referral_items.product_id, referral_items.referral_id
                 ORDER BY $order_by
             "
         );

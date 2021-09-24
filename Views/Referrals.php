@@ -5,55 +5,53 @@ if(!@include_once("Views/View.php")) {
 
 class ReferralsViews extends View {
 
-    public static function form_view_referral($path, $referral) {
+    public static function form_load_referrals($path, $root, $referrals) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_view_referral' method='POST' action='$path/view'>
+                    <form id='form_view_referral' method='POST' action='$path/upload'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver datos del usuario
+                            Sincronizar remisiones
                         </span>
+                        <label>Fecha de despacho</label>
+                        <input type='date' name='dispatch_date' min='".date('Y-m-d')."' value='".date('Y-m-d')."' />
 
-                        <fieldset>
-                            <legend>Datos personales</legend>
-        ";
-
-        if ($referral['photo']!="") {
-            parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$referral['photo']."' />
-            ";
-        }
-
-        parent::$html .= "
-                            <span class='data'>
-                                <i class='fas fa-id-card label'></i> ".$referral['document_type']." ".$referral['document_number']." - ".$referral['name']."
-                                <br/>
-                                <i class='fas fa-phone label'></i> ".$referral['phones']."
-                                <br/>
-                                <i class='fas fa-at label'></i> ".$referral['email']."
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Anotaciones</legend>
-
-                            <table class='data'>
+                        <div style='max-height:480px; overflow:auto;' >
+                            <table class='data' style='height:256px;'>
                                 <thead>
                                     <tr>
-                                        <th>Fecha</th>
-                                        <th>Reportó</th>
-                                        <th>Observaciones</th>
+                                        <th class='centered'><input id='check_all' type='checkbox' checked/></th>
+                                        <th class='quantity'>Remisión</th>
+                                        <th class='quantity'>Fecha</th>
+                                        <th class='quantity'>Nit</th>
+                                        <th>Cliente</th>
+                                        <th>Archivo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if (count($referrals)>0) {
+            foreach ($referrals as $referral) {
+                parent::$html .= "
                                     <tr>
-                                        <td>2021-07-25</td>
-                                        <td>ludiaros</td>
-                                        <td>Testing...</td>
+                                        <td class='centered'><input type='checkbox' name='referrals[]' value='".htmlentities(json_encode($referral))."' checked/></td>
+                                        <td class='quantity'>".$referral['referral_id']."</td>
+                                        <td class='quantity'>".$referral['sale_date']->format('Y-m-d')."</td>
+                                        <td class='quantity'>".$referral['client_id']."</td>
+                                        <td>".$referral['client_name']."</td>
+                                        <td>".$referral['file']."</td>
                                     </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
-                        </fieldset>
+                        </div>
+
+                        <span class='actions'>
+                            <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
+                        </span>
                     </form>
                 </div>
         ";
@@ -120,11 +118,12 @@ class ReferralsViews extends View {
                         </span>
 
                         <span class='card-table'>
-                            <table class='data small'>
+                            <table class='data small' id='referral_items'>
                                 <thead>
                                     <th>COD.</th>
                                     <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
+                                    <th class='quantity'>Ext.</th>
                                     <th class='quantity'>Prep.</th>
                                     <th class='centerd'>Carg.</th>
                                 </thead>
@@ -141,15 +140,25 @@ class ReferralsViews extends View {
                     ";
                     if ($referral_items[4]<$referral_items[3]) {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[4]." / ".$referral_items[3]."</td>
+                                        <td class='outcome'>".$referral_items[4]."</td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[4]." / ".$referral_items[3]."</td>
+                                        <td class='income'>".$referral_items[4]."</td>
                         ";
                     }
-                    if ($referral_items[5]>0) {
+                    if ($referral_items[5]<$referral_items[3]) {
+                        parent::$html .= "
+                                        <td class='outcome'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='income'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                        ";
+                    }
+                    if ($referral_items[6]>0) {
                         parent::$html .= "
                                         <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
                         ";

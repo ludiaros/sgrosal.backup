@@ -6,12 +6,13 @@ class ExtractionModel {
     public static function add_extraction_task($section, $products, $workers) {
 
         $start_time = date('Y-m-d H:i:s');
+        $date = date('Y-m-d');
 
         $extraction_task = DB::select(
             "
                 SELECT extraction_id
                 FROM extraction_tasks
-                WHERE section_id='$section' AND status=17
+                WHERE section_id='".implode(',', $section)."' AND status=17
             "
         );
 
@@ -19,7 +20,7 @@ class ExtractionModel {
             DB::insert(
                 "
                     INSERT INTO extraction_tasks(section_id, start_time, status)
-                    VALUES ('$section', '$start_time', 17)
+                    VALUES ('".implode(',', $section)."', '$start_time', 17)
                 "
             );
 
@@ -27,14 +28,14 @@ class ExtractionModel {
                 "
                     SELECT extraction_id
                     FROM extraction_tasks
-                    WHERE section_id='$section' AND start_time='$start_time'
+                    WHERE section_id='".implode(',', $section)."' AND start_time='$start_time'
                 "
             );
         }
 
         $inserts = array();
         foreach($products as $product) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", ".($product['quantity']-$product['ready']).")";
+            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", ".($product['quantity']-$product['extracting']).")";
         }
         DB::insert(
             "
@@ -51,6 +52,14 @@ class ExtractionModel {
             "
                 INSERT IGNORE INTO extraction_workers(extraction_id, worker_id, start_time)
                 VALUES ".implode(', ', $inserts)."
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET extracting=quantity
+                WHERE section IN ('".implode("', '", $section)."')
             "
         );
     }
@@ -85,15 +94,17 @@ class ExtractionModel {
                 $where .= "
                     AND (
                         extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
+                        OR
+                        LOWER(ext_products.products) LIKE '%".strtolower($filter['keyword'])."%'
                     )
                 ";
                 /*$where .= "
                     AND (
                         extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
                         OR
-                        ext_products.products LIKE '%".$filter['keyword']."%'
+                        LOWER(ext_products.products) LIKE '%".strtolower($filter['keyword'])."%'
                         OR
-                        workers LIKE '%".$filter['keyword']."%'
+                        LOWER(workers) LIKE '%".strtolower($filter['keyword'])."%'
                     )
                 ";*/
             }

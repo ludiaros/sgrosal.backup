@@ -35,8 +35,22 @@ class Controller {
                 break;
 
                 case 'upload':
-                    ReferralsModel::load_referrals($_SESSION[$appname]['profile']['id']);
-                    echo "<script>window.location.href = '$path';</script>";
+                    if (isset($_POST['action'])) {
+                        ReferralsModel::upload_referrals(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['dispatch_date'],
+                            $_POST['referrals']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $root = "D:/Despacho";
+                        $referrals = ReferralsModel::get_exported_referrals($root);
+
+                        ReferralsViews::open_container($title);
+                        ReferralsViews::form_load_referrals($path, $root, $referrals);
+                        ReferralsViews::close_container();
+                    }
                 break;
 
                 case 'add':

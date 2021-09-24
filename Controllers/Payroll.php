@@ -38,6 +38,10 @@ class Controller {
 
                 case 'liquidate':
                     if (isset($_POST['action'])) {
+                        PayrollModel::export_liquidation(
+                            $_POST['date_ini'],
+                            $_POST['date_end']
+                        );
                         PayrollModel::add_liquidation(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['date_ini'],
@@ -55,14 +59,6 @@ class Controller {
                         PayrollViews::form_liquidate($path, $period[0], $liquidation_resume, $actions);
                         PayrollViews::close_container();
                     }
-                break;
-
-                case 'view':
-                    /*
-                    ShiftsViews::open_container($title);
-                    ShiftsViews::form_view_shift($path, $shift[0], $shift_routes, $movements);
-                    ShiftsViews::close_container();
-                    */
                 break;
 
                 case 'settings':
@@ -93,16 +89,14 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';//date('Y-m-d');
-            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
 
-            //$liquidation_resume = PayrollModel::get_liquidation_resume();
+            $payrolls = PayrollModel::get_payrolls();
 
             PayrollViews::open_container($title);
             PayrollViews::form_actions($path, $actions);
             PayrollViews::form_filter($path, $filter);
-            //PayrollViews::list_payroll_resume($path, $liquidation_resume, $actions);
+            PayrollViews::list_payrolls($path, $payrolls, $actions);
             //ShiftsViews::form_pagination($path);
             PayrollViews::close_container();
         }

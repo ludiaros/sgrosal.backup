@@ -1,6 +1,11 @@
 ﻿<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
+require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xls;
+
 class PayrollModel {
 
     public static function add_liquidation($created_by, $date_ini, $date_end, $worker_ids) {
@@ -66,6 +71,55 @@ class PayrollModel {
                     (day>='$date_ini' AND day<='$date_end')
                     AND
                     tasks.status=4
+            "
+        );
+    }
+
+    public static function export_liquidation($date_ini, $date_end) {
+
+        $liquidation_resume = self::get_liquidation_resume($date_ini, $date_end);
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $sheet->setCellValue('A1', 'DESDE');
+        $sheet->setCellValue('B1', 'HASTA');
+        $sheet->setCellValue('C1', '# DOC');
+        $sheet->setCellValue('D1', 'NOMBRE');
+        $sheet->setCellValue('E1', 'DESTAJO');
+        $sheet->setCellValue('F1', 'PRESTACIONES');
+        $sheet->setCellValue('G1', 'OTROS');
+        $sheet->setCellValue('H1', 'BALANCE');
+
+        $sheet->getStyle('A1:H1')->getAlignment()->setHorizontal('center');
+        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
+        $sheet->getStyle('C')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
+        $sheet->getStyle('E:H')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
+
+        for ($i=0; $i<count($liquidation_resume); $i++) {
+
+            $sheet->setCellValue('A'.($i+2), $liquidation_resume[$i]['date_from']);
+            $sheet->setCellValue('B'.($i+2), $liquidation_resume[$i]['date_to']);
+            $sheet->setCellValue('C'.($i+2), $liquidation_resume[$i]['document_number']);
+            $sheet->setCellValue('D'.($i+2), $liquidation_resume[$i]['name']);
+            $sheet->setCellValue('E'.($i+2), $liquidation_resume[$i]['earnings']);
+            $sheet->setCellValue('F'.($i+2), $liquidation_resume[$i]['deductions']);
+            $sheet->setCellValue('G'.($i+2), $liquidation_resume[$i]['other_earnings']);
+            $sheet->setCellValue('H'.($i+2), $liquidation_resume[$i]['net_total']);
+        }
+
+        foreach(range('A','H') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        $writer = new Xls($spreadsheet);
+        $writer->save("REPORTE_".$date_ini."_".$date_end.".xls");
+
+
+        DB::insert(
+            "
+                INSERT INTO payroll (date_ini, date_end, export_file, status)
+                VALUES ('$date_ini', '$date_end', 'REPORTE_".$date_ini."_".$date_end.".xls', 2)
             "
         );
     }
@@ -142,36 +196,28 @@ class PayrollModel {
         );
     }
 
-    public static function get_shifts($filter=null, $where="1", $order_by='shifts.shift_id DESC') {
+    public static function get_payrolls($filter=null) {
+
+        $where = "1";
+        $order_by = 'date_ini DESC, date_end DESC';
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
 
-                case 'collector':
+                /*case 'collector':
                     $where .= "
                         AND shifts.collector_id=".$filter['user_id']."
                     ";
-                break;
+                break;*/
             }
 
-            if (isset($filter['date_ini']) && $filter['date_ini'] != '') { $where .= " AND shifts.day >= '".$filter['date_ini']."'"; }
-            if (isset($filter['date_end']) && $filter['date_end'] != '') { $where .= " AND shifts.day <= '".$filter['date_end']."'"; }
-
             if (isset($filter['keyword']) && $filter['keyword'] != '') { $where .= " AND shifts.shift_id=".$filter['keyword']; }
-            if (isset($filter['status']) && $filter['status'] != '*') { $where .= " AND shifts.status=".$filter['status']; }
         }
 
         return DB::select(
             "
-                SELECT
-                    shifts.shift_id, shifts.day,
-                    shifts.seccion, shifts.lote, shifts.mesa,
-                    shifts.quantity, shifts.inserted_quantity, shifts.observations, shifts.total,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.alias,
-                    jobs.internal_code, jobs.job_description
-                FROM shifts
-                LEFT JOIN user_data ON user_data.user_data_id=shifts.worker_id
-                LEFT JOIN jobs ON jobs.job_id=shifts.job_id
+                SELECT date_ini, date_end, export_file, status
+                FROM payroll
                 WHERE $where
                 ORDER BY $order_by
             "

@@ -10,36 +10,6 @@ class RoutesViews extends View {
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
                         <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
-                        <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
-
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
@@ -66,11 +36,10 @@ class RoutesViews extends View {
                                     <thead>
                                         <tr>
                                             <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                            <th class='quantity'>#</th>
+                                            <th class='centered'>#</th>
                                             <th>Remisión - Cliente</th>
                                             <th>Zona</th>
                                             <th>Orden - Subzona</th>
-                                            <th></th>
                                         </tr>
                                     </thead>
 
@@ -83,23 +52,11 @@ class RoutesViews extends View {
                 parent::$html .= "
                                         <tr>
                                             <td class='centered'><input type='checkbox' name='referrals[]' value='".$referral['referral_id']."' checked/></td>
-                                            <td class='quantity'>$i</td>
+                                            <td class='centered'><input type='number' min=1 max='999' step='1' name='positions[".$referral['referral_id']."]' value='$i' /></td>
+                                            <!--<td class='quantity'>$i</td>-->
                                             <td><span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['client_name']."</span></td>
                                             <td>".$referral['zone_name']."</td>
                                             <td>".$referral['route_order']." - ".$referral['subzone']."</td>
-                                            <td class='actions'>
-                ";
-                /*foreach ($actions as $action) {
-                    if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
-                        parent::$html .= "
-                                <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                    <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                                </a>
-                        ";
-                    }
-                }*/
-                parent::$html .= "
-                                            </td>
                                         </tr>
                 ";
             }
@@ -114,7 +71,6 @@ class RoutesViews extends View {
                             <span class='card-actions'>
         ";
         foreach ($actions as $action) {
-            //if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
             if ($action['type']=='card') {
                 parent::$html .= "
                                 <button name='action' value='ADD'><i class='fas ".$action['action_icon']." ".$action['action_class']."'></i></button>
@@ -137,12 +93,12 @@ class RoutesViews extends View {
                         </span>
 
                         <span class='card-table routes'>
-                            <table class='data small' id='route_tasks'>
+                            <table class='data small' id='routes'>
                                 <thead>
                                     <tr>
                                         <th>Fecha</th>
                                         <th>Nombre</th>
-                                        <th>Clientes</th>
+                                        <th>Remisión - Cliente [Pos. | O.P.]</th>
                                         <th></th>
                                     </tr>
                                 </thead>

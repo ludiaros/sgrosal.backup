@@ -12,7 +12,12 @@ class View {
 
     public static function pre($html) {
 
-        self::$html .= "<pre>$html</pre>";
+        if (is_array($html)) {
+            self::$html .= "<pre>".print_r($html, true)."</pre>";
+        }
+        else {
+            self::$html .= "<pre>$html</pre>";
+        }
     }
 
     public static function output($return=false) {

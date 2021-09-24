@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class RoutesModel {
 
-    public static function add_route($created_by, $dispatch_date, $route_name, $referrals) {
+    public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $positions) {
 
         $start_time = date('Y-m-d H:i:s');
 
@@ -16,40 +16,87 @@ class RoutesModel {
 
         if ($status==true) {
 
-            $route = DB::select(
+            DB::insert(
                 "
-                    SELECT route_id
-                    FROM routes
-                    WHERE route_name='$route_name' AND dispatch_date='$dispatch_date'
+                    INSERT INTO route_referrals (route_id, referral_id, route_order, original_order)
+                    SELECT routes.route_id, referrals.referral_id, 0, clients.route_order
+                    FROM routes, referrals, clients
+                    WHERE
+                        routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
+                        AND
+                        referrals.client_id=clients.client_id
+                        AND
+                        referrals.zone_id=clients.zone_id
+                        AND
+                        referrals.referral_id IN (".implode(', ', $referrals).")
+                    ORDER BY clients.route_order;
                 "
             );
 
-            /*$inserts = array();
-            foreach($referrals as $referral) {
-                $inserts[] = "(".$route[0]['route_id'].", '".$referral."')";
-            }*/
-            DB::insert(
-                "
-                    INSERT INTO route_referrals (route_id, referral_id, route_order)
-                        SELECT ".$route[0]['route_id'].", referrals.referral_id, clients.route_order
-                        FROM referrals, clients
-                        WHERE referrals.client_id=clients.client_id AND referrals.referral_id IN (".implode(', ', $referrals).")
-                "
+            $updates = array();
+            foreach ($positions as $referral=>$position) {
+                $updates[] = "
+                    UPDATE routes, route_referrals
+                    SET route_referrals.route_order=$position
+                    WHERE
+                        routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
+                        AND
+                        routes.route_id=route_referrals.route_id
+                        AND
+                        route_referrals.referral_id=$referral
+                ";
+            }
+
+
+            DB::update(
+                implode(';', $updates),
+                $multi=true
             );
+
+            /*DB::update(
+                "
+                    SET @position := 0;
+                    UPDATE routes, route_referrals
+                    SET route_order=(@position := @position + 1)
+                    WHERE
+                        routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
+                        AND
+                        routes.route_id=route_referrals.route_id
+                    ORDER BY route_referrals.original_order;
+                ",
+                $multi=true
+            );*/
         }
     }
 
-    public static function get_routes($filter=null, $order_by='routes.route_id DESC') {
+    public static function delete_route($route_id) {
+
+        DB::delete(
+            "
+                DELETE FROM routes
+                WHERE routes.route_id=$route_id
+            "
+        );
+        DB::delete(
+            "
+                DELETE FROM route_referrals
+                WHERE route_referrals.route_id=$route_id
+            "
+        );
+    }
+
+    public static function get_routes($filter=null) {
 
         $where="1";
+        $order_by='routes.route_id DESC';
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                /*case 'user':
+                case 'salesman':
                     $where .= "
-                        AND user_accounts.referrals_id=".$filter['user_id']."
+                        AND routes.created_by=".$filter['user_id']."
                     ";
-                break;*/
+                break;
             }
             if (isset($filter['dispatch_date']) && $filter['dispatch_date']!==null) {
                 $where .= " AND dispatch_date='".$filter['dispatch_date']."'";
@@ -61,12 +108,12 @@ class RoutesModel {
                 SELECT
                     routes.route_id,
                     routes.dispatch_date, routes.route_name,
-                    GROUP_CONCAT(CONCAT(referrals.referral_id, ' - ', clients.client_name) SEPARATOR ';') AS clients,
+                    GROUP_CONCAT(CONCAT(referrals.referral_id, ' - ', clients.client_name, ' [', route_referrals.route_order, ' | ', route_referrals.original_order, ']') SEPARATOR ';') AS clients,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM routes
                 LEFT JOIN route_referrals ON route_referrals.route_id=routes.route_id
                 LEFT JOIN referrals ON referrals.referral_id=route_referrals.referral_id
-                LEFT JOIN clients ON clients.client_id=referrals.client_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=routes.status
                 WHERE $where
                 GROUP BY route_referrals.route_id

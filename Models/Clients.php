@@ -7,8 +7,8 @@ class ClientsModel {
         DB::update(
             "
                 UPDATE clients
-                SET zone_id=$zone_id, subzone='$subzone', route_order='$route_order'
-                WHERE client_id=$client_id
+                SET subzone='$subzone', route_order='$route_order'
+                WHERE client_id=$client_id AND zone_id=$zone_id
             "
         );
     }
@@ -41,7 +41,7 @@ class ClientsModel {
         );
     }
 
-    public static function get_clients($filter=null, $where="1", $order_by='clients.zone_id ASC, clients.route_order*1 ASC') {
+    public static function get_clients($filter=null, $where="1", $order_by='zones.zone_name ASC, clients.route_order*1 ASC') {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {

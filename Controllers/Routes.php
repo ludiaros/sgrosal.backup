@@ -63,7 +63,8 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['dispatch_date'],
                                 $_POST['route_name'],
-                                $_POST['referrals']
+                                $_POST['referrals'],
+                                $_POST['positions']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -74,6 +75,11 @@ class Controller {
                     else {
                         echo "<script>window.location.href = '$path';</script>";
                     }
+                break;
+
+                case 'delete':
+                    RoutesModel::delete_route($paths[2]);
+                    echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'enable':
@@ -104,7 +110,7 @@ class Controller {
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['dispatch_date'] = isset($session[$path]['filter']['dispatch_date']) ? $session[$path]['filter']['dispatch_date'] : date('Y-m-d');
             $filter['not_routed'] = isset($session[$path]['filter']['not_routed']) ? $session[$path]['filter']['not_routed'] : true;
-            $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order DESC";
+            $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order ASC";
 
             //$filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 

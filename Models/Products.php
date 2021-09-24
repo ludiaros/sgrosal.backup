@@ -35,11 +35,17 @@ class ProductsModel {
         );
     }
 
-    public static function get_sections($filter=null, $where="1") {
+    public static function get_sections($filter=null) {
+
+        $where = "1";
+        $having = "";
 
         if ($filter!=null) {
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            }
+            if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
+                $having = "HAVING (SUM(quantity)-SUM(extracting))>0";
             }
         }
 
@@ -49,7 +55,10 @@ class ProductsModel {
                 FROM referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
                 WHERE $where
+                GROUP BY referral_items.product_id
+                $having
                 ORDER BY referral_items.section
+
             ",
             $mode='COLUMNASKEY'
         );
@@ -79,16 +88,18 @@ class ProductsModel {
             }
 
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
-                /*$where .= "
+                $where .= "
                     AND (
-                        LOWER(products.scientific_name) LIKE '%".$filter['keyword']."%'
+                        products.product_id LIKE '%".strtoupper($filter['keyword'])."%'
                         OR
-                        LOWER(products.common_name) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                        OR
+                        LOWER(product_categories.category_name) LIKE '%".strtolower($filter['keyword'])."%'
                     )
-                ";*/
+                ";
             }
             if (isset($filter['status']) && $filter['status'] != null) {
-                //$where .= " AND products.status IN (".implode(',', $filter['status']).")";
+                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
             }
         }
 
@@ -96,8 +107,10 @@ class ProductsModel {
             "
                 SELECT
                     products.product_id, products.product_description, products.packing,
+                    product_categories.category_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
+                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
                 ORDER BY $order_by

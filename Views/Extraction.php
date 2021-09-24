@@ -5,7 +5,7 @@ if(!@include_once("Views/View.php")) {
 
 class ExtractionViews extends View {
 
-    public static function form_view_ticket($path, $section, $extraction_products, $workers) {
+    public static function form_view_ticket($path, $sections, $extraction_products, $workers) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_ticket' method='POST' action='$path/view'>
@@ -21,8 +21,8 @@ class ExtractionViews extends View {
                             <br/><label>Hora inicio: </label>
                             <span>".date('h:i:s A')."</span>
 
-                            <br/><label>Sección: </label>
-                            <span>".$section."</span>
+                            <br/><label>Seccion(es): </label>
+                            <span>".implode(', ', $sections)."</span>
 
                             <br/><label>Responsables: </label>
                             <span style='display:inline-block;'>
@@ -40,8 +40,9 @@ class ExtractionViews extends View {
                             <table class='data'>
                                 <thead>
                                     <tr>
-                                        <th>PROD.</th>
-                                        <th class='quantity'>CANT.</th>
+                                        <th>Secc.</th>
+                                        <th>Producto.</th>
+                                        <th class='quantity'>Cant.</th>
                                     </tr>
                                 </thead>
         ";
@@ -52,8 +53,9 @@ class ExtractionViews extends View {
             foreach ($extraction_products as $item) {
                 parent::$html .= "
                                     <tr>
+                                        <td>".$item['section']."</td>
                                         <td>".$item['product_description']."</td>
-                                        <td class='quantity'>".number_format(($item['quantity']-$item['ready']), 0, ',', '.')."</td>
+                                        <td class='quantity'>".number_format(($item['quantity']-$item['extracting']), 0, ',', '.')."</td>
                                     </tr>
                     ";
             }
@@ -123,16 +125,26 @@ class ExtractionViews extends View {
                                 <fieldset>
                                     <legend>Sección</legend>
         ";
+        if ($filter['checkall']) {
+            parent::$html .= "
+                                <button class='section enabled' name='uncheckall' value='".($sections==null?'':implode(',', $sections))."'><i class='fas fa-check-square'></i> *</button>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <button class='section disabled' name='checkall' value='".($sections==null?'':implode(',', $sections))."'><i class='fas fa-square'></i> *</button>
+            ";
+        }
         if ($sections!=null) {
             foreach ($sections as $section) {
-                if ($section===$filter['section']) {
+                if ($filter['sections']!==null && in_array($section, $filter['sections'], true)) {
                     parent::$html .= "
-                                <button class='section enabled' name='section' value='".$section."'><i class='fas fa-check-circle'></i> ".$section."</button>
+                                    <button class='section enabled' name='uncheck' value='".$section."'><i class='fas fa-check-square'></i> ".$section."</button>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                <button class='section disabled' name='section' value='".$section."'><i class='fas fa-circle'></i> ".$section."</button>
+                                    <button class='section disabled' name='check' value='".$section."'><i class='fas fa-square'></i> ".$section."</button>
                     ";
                 }
             }
@@ -160,7 +172,6 @@ class ExtractionViews extends View {
         parent::$html .= "
                                         </div>
                                     </span>
-                                    <!--<input type='text' id='worker' name='worker' size='40' placeholder='Empleado' />-->
 
                                     <button name='action' value='ADD' title='Filter'><i class='fas fa-plus action filter add'></i></button>
                                     <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -185,7 +196,9 @@ class ExtractionViews extends View {
                             <table class='data small'>
                                 <thead>
                                     <tr>
+                                        <th>Sec.</th>
                                         <th>Producto</th>
+                                        <th class='quantity'>Extr.</th>
                                         <th class='quantity'>Prep.</th>
                                         <th class='centered'>Carg.</th>
                                         <th></th>
@@ -199,12 +212,23 @@ class ExtractionViews extends View {
             foreach ($extraction_products as $item) {
                 parent::$html .= "
                                     <tr>
-                                        <td style='max-width:256px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$item['product_description']."</td>
+                                        <td>".$item['section']."</td>
+                                        <td><span style='max-width:17.5em;' title='".$item['product_description']."'>".$item['product_description']."</span></td>
                 ";
+                if (intval($item['extracting'])<intval($item['quantity'])) {
+                    parent::$html .= "
+                                        <td class='outcome'>".number_format(($item['quantity']-$item['extracting']), 0, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <td class='income'>".number_format(($item['quantity']-$item['extracting']), 0, ',', '.')."</td>
+                    ";
+                }
                 if (intval($item['ready'])<intval($item['quantity'])) {
                     parent::$html .= "
                                         <td class='outcome'>".number_format($item['ready'], 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."</td>
-                        ";
+                    ";
                 }
                 else {
                     parent::$html .= "
@@ -266,7 +290,7 @@ class ExtractionViews extends View {
                             <form class='filter' method='POST' action='$path/filter'>
                                 <fieldset>
                                     <legend>Tareas asignadas</legend>
-                                    <input type='text' name='keyword' size='50' placeholder='Buscar por producto/sección/empleado' value='".$filter['keyword']."' />
+                                    <input type='text' name='keyword' size='50' placeholder='Buscar por producto/sección' value='".$filter['keyword']."' />
                                     <button name='action' value='SEARCH TASKS' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR TASKS' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>

@@ -239,8 +239,6 @@ class PayrollViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
@@ -251,74 +249,33 @@ class PayrollViews extends View {
         ";
     }
 
-    public static function list_payroll_resume($path, $liquidation_resume, $actions) {
+    public static function list_payrolls($path, $payrolls, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
                         <thead>
                             <tr>
-                                <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
-                                <th>Periodo</th>
-                                <th>Trabajador</th>
-                                <th class='quantity'>Destajo</th>
-                                <th class='quantity'>Prestaciones</th>
-                                <th class='quantity'>Otros</th>
-                                <th class='quantity'>Balance</th>
+                                <th>Desde</th>
+                                <th>Hasta</th>
+                                <th>Exportar</th>
                                 <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
         ";
-        $total_earnings = 0;
-        $total_deductions = 0;
-        $total_other_earnings = 0;
-        $net_total = 0;
-        if ($liquidation_resume!=null && count($liquidation_resume)>0) {
-            foreach ($liquidation_resume as $liquidation) {
-                $total_earnings += $liquidation['earnings'];
-                $total_deductions += $liquidation['deductions'];
-                $total_other_earnings += $liquidation['other_earnings'];
-                $net_total += $liquidation['net_total'];
+        if ($payrolls!=null) {
+            foreach ($payrolls as $payroll) {
                 parent::$html .= "
                             <tr>
-                                <td style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></td>
-                                <td>".$liquidation['date_from']."<br />".$liquidation['date_to']."</td>
-                                <td>".$liquidation['document_type']." ".$liquidation['document_number']."<br />".$liquidation['name']."</td>
-                                <td class='income'>$ ".number_format($liquidation['earnings'], 2, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($liquidation['deductions'], 2, ',', '.')."</td>
-                ";
+                                <td>".$payroll['date_ini']."</td>
+                                <td>".$payroll['date_end']."</td>
+                                <td><a href='".$path."/../".$payroll['export_file']."'>".$payroll['export_file']."</a></td>
 
-                if (intval($liquidation['other_earnings'])<0) {
-                    parent::$html .= "
-                                <td class='outcome'>$ ".number_format($liquidation['other_earnings'], 2, ',', '.')."</td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='income'>$ ".number_format($liquidation['other_earnings'], 2, ',', '.')."</td>
-                    ";
-                }
-
-                parent::$html .= "
-                ";
-
-                if (intval($liquidation['net_total'])<0) {
-                    parent::$html .= "
-                                <td class='outcome'>$ ".number_format($liquidation['net_total'], 2, ',', '.')."</td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='income'>$ ".number_format($liquidation['net_total'], 2, ',', '.')."</td>
-                    ";
-                }
-
-                parent::$html .= "
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
-                    if (in_array($liquidation['status'], $action['if_status']) && $action['type']=='card') {
+                    if (in_array($payroll['status'], $action['if_status']) && $action['type']=='card') {
                         parent::$html .= "
                                     <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                         <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
@@ -334,45 +291,6 @@ class PayrollViews extends View {
         }
         parent::$html .= "
                         </tbody>
-
-                        <tfoot>
-                            <tr class='totals'>
-                                <td></td>
-                                <td></td>
-                                <td>TOTAL</td>
-                                <td class='income'>$ ".number_format($total_earnings, 2, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($total_deductions, 2, ',', '.')."</td>
-                ";
-
-                if (intval($total_other_earnings)<0) {
-                    parent::$html .= "
-                                <td class='outcome'>$ ".number_format($total_other_earnings, 2, ',', '.')."</td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='income'>$ ".number_format($total_other_earnings, 2, ',', '.')."</td>
-                    ";
-                }
-
-                parent::$html .= "
-                ";
-
-                if (intval($net_total)<0) {
-                    parent::$html .= "
-                                <td class='outcome'>$ ".number_format($net_total, 2, ',', '.')."</td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='income'>$ ".number_format($net_total, 2, ',', '.')."</td>
-                    ";
-                }
-
-                parent::$html .= "
-                                <td></td>
-                            </tr>
-                        </tfoot>
                     </table>
                 </div>
         ";

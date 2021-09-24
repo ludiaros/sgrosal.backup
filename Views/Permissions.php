@@ -46,7 +46,7 @@ class PermissionsViews extends View {
             foreach ($modules as $module) {
                 parent::$html .= "
                             <tr class='module'>
-                                <td class='module_name'><i class='fas ".$module['icon']."'></i> ".$module['name']."</td>
+                                <td class='module_name'><i class='fas ".$module['icon']."'></i> [".$module['module_id']."] ".$module['name']."</td>
                 ";
                 foreach ($roles as $role) {
                     parent::$html .= "

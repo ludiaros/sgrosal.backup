@@ -1,4 +1,4 @@
-﻿<?php
+﻿﻿<?php
 error_reporting(-1);
 
 class Controller {
@@ -25,6 +25,18 @@ class Controller {
 
             switch ($paths[1]) {
                 case 'filter':
+                    if (isset($_POST['checkall'])) {
+                        foreach (explode(',', $_POST['checkall']) as $section) {
+                            $_SESSION[$appname][$path]['filter'][$_POST['index']]['sections'][$section] = $section;
+                            $_SESSION[$appname][$path]['filter'][$_POST['index']]['checkall'] = true;
+                        }
+                    }
+                    if (isset($_POST['uncheckall'])) {
+                        foreach (explode(',', $_POST['uncheckall']) as $section) {
+                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['sections'][$section]);
+                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['checkall']);
+                        }
+                    }
                     if (isset($_POST['check'])) {
                         $_SESSION[$appname][$path]['filter'][$_POST['index']]['sections'][$_POST['check']] = $_POST['check'];
                     }
@@ -106,9 +118,14 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $sections = ProductsModel::get_sections();
+            $filter['referral_date'] = date('Y-m-d');
+            $sections = ProductsModel::get_sections($filter);
             $_SESSION[$appname][$path]['filter']['screens'] = isset($session[$path]['filter']['screens']) ? $session[$path]['filter']['screens'] : 2;
-            $subsections = array_chunk($sections, ceil(count($sections)/$_SESSION[$appname][$path]['filter']['screens']), true);
+
+            $subsections = array();
+            if ($sections!=null) {
+                $subsections = array_chunk($sections, ceil(count($sections)/$_SESSION[$appname][$path]['filter']['screens']), true);
+            }
 
             $dispatch_resumes = array();
             for($i=0; $i<count($subsections); $i++) {
@@ -116,6 +133,7 @@ class Controller {
                 $filter['zone'] = isset($session[$path]['filter'][$i]['zone']) ? $session[$path]['filter'][$i]['zone'] : null;
                 $filter['product'] = isset($session[$path]['filter'][$i]['product']) ? $session[$path]['filter'][$i]['product'] : null;
                 $filter['sections'] = isset($session[$path]['filter'][$i]['sections']) ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
+                $filter['checkall'] = isset($session[$path]['filter'][$i]['checkall']) ? $session[$path]['filter'][$i]['checkall'] : false;
                 $filter['order_by'] = isset($session[$path]['filter'][$i]['order_by']) ? $session[$path]['filter'][$i]['order_by'] : "section";
                 $filter['order_asc'] = isset($session[$path]['filter'][$i]['order_asc']) ? $session[$path]['filter'][$i]['order_asc'] : "ASC";
                 $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];

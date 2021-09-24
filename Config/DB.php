@@ -25,6 +25,13 @@ class DB {
         file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
     }
 
+    public static function fake($sql) {
+
+        self::$command = $sql;
+
+        self::log_query();
+    }
+
     public static function select($sql, $mode=null) {
 
         self::$result = null;
@@ -110,7 +117,7 @@ class DB {
         }
     }
 
-    public static function insert($sql) {
+    public static function insert($sql, $multi=false) {
 
         self::$command = $sql;
         $connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
@@ -119,7 +126,12 @@ class DB {
             die("Connection failed: " . self::$connection->connect_error);
         }
 
-        self::$result = $connection->query($sql);
+        if ($multi) {
+            self::$result = $connection->multi_query($sql);
+        }
+        else {
+            self::$result = $connection->query($sql);
+        }
 
         $connection->close();
 
@@ -134,7 +146,7 @@ class DB {
         return self::$result;
     }
 
-    public static function update($sql) {
+    public static function update($sql, $multi=false) {
 
         self::$command = $sql;
         $connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
@@ -143,7 +155,12 @@ class DB {
             die("Connection failed: " . self::$connection->connect_error);
         }
 
-        self::$result = $connection->query($sql);
+        if ($multi) {
+            self::$result = $connection->multi_query($sql);
+        }
+        else {
+            self::$result = $connection->query($sql);
+        }
 
         $connection->close();
 
