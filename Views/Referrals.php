@@ -17,7 +17,7 @@ class ReferralsViews extends View {
                         <input type='date' name='dispatch_date' min='".date('Y-m-d')."' value='".date('Y-m-d')."' />
 
                         <div style='max-height:480px; overflow:auto;' >
-                            <table class='data' style='height:256px;'>
+                            <table class='data'>
                                 <thead>
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
@@ -51,6 +51,98 @@ class ReferralsViews extends View {
 
                         <span class='actions'>
                             <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_delete_referral($path, $referral) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_view_referral' method='POST' action='$path/delete'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Borrar remisión
+                        </span>
+
+                        <br/><label>ID Remisión</label>
+                        <input type='number' min='1' max='999999' name='referral_id' value='".$referral['referral_id']."' readonly />
+
+                        <br/><label>Fecha</label>
+                        <input type='text' size='15' value='".$referral['creation_date']."' readonly />
+
+                        <br/><label>Cliente</label>
+                        <input type='text' size='75' value='".$referral['client_name']."' readonly />
+
+                        <br/><label>Posición en ruta</label>
+                        <input type='text' size='20' value='".$referral['zone_name']."' readonly />
+                        <input type='number' min='0' max='999' value='".$referral['route_order']."' readonly />
+                        </span>
+
+                        <br/><label>Productos</label>
+                        <div style='max-height:480px; overflow:auto;' >
+                            <table class='data'>
+                                <thead>
+                                    <th>COD.</th>
+                                    <th>DESCRIPCIÓN</th>
+                                    <th>SECC.</th>
+                                    <th class='quantity'>Ext.</th>
+                                    <th class='quantity'>Prep.</th>
+                                    <th class='centerd'>Carg.</th>
+                                </thead>
+
+                                <tbody>
+                ";
+                foreach (explode(';', $referral['items']) as $item) {
+                    $referral_items = explode('|', $item);
+                    parent::$html .= "
+                                    <tr>
+                                        <td>".$referral_items[0]."</td>
+                                        <td><span class='small_resume' title='".$referral_items[1]."'>".$referral_items[1]."</span></td>
+                                        <td>".$referral_items[2]."</td>
+                    ";
+                    if ($referral_items[4]<$referral_items[3]) {
+                        parent::$html .= "
+                                        <td class='outcome'>".$referral_items[4]."</td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='income'>".$referral_items[4]."</td>
+                        ";
+                    }
+                    if ($referral_items[5]<$referral_items[3]) {
+                        parent::$html .= "
+                                        <td class='outcome'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='income'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                        ";
+                    }
+                    if ($referral_items[6]>0) {
+                        parent::$html .= "
+                                        <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
+                        ";
+                    }
+                    parent::$html .= "
+                                    </tr>
+                    ";
+                }
+                parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <span class='actions'>
+                            <button name='action' value='DELETE' title='Borrar remisión'><i class='fas fa-trash button delete'></i></button>
                         </span>
                     </form>
                 </div>
