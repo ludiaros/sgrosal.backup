@@ -222,6 +222,7 @@ i.action.settings { background:#999933; }
 i.action.account { color:#999933; box-shadow:1px 1px 2px #999933;  }
 i.action.cares { color:#009900; box-shadow:1px 1px 2px #009900; }
 i.action.disable { color:#996666; box-shadow:1px 1px 2px #996666; }
+i.action.delete { color:#996666; box-shadow:1px 1px 2px #996666; }
 i.action.edit { color:#999966; box-shadow:1px 1px 2px #999966; }
 i.action.enable { color:#66CC66; box-shadow:1px 1px 2px #66CC66; }
 i.action.identify { color:#336666; box-shadow:1px 1px 2px #336666; }
@@ -240,7 +241,6 @@ i.action.view { color:#999999; box-shadow:1px 1px 2px #999999; }
 i.action.print { color:#669999; box-shadow:1px 1px 2px #999999; }
 
 i.action.pay.with-text::after { content:" PAGAR"; }
-i.action.delete { background:#AA0000; }
 i.action.search { background:#AAAAAA; }
 i.action.clear { background:#996666; }
 i.action.open { background:#33AA33; }
@@ -280,6 +280,8 @@ i.button.search { background:#AAAAAA; }
 i.button.search::after { content:" BUSCAR"; }
 i.button.clear { background:#996666; }
 i.button.clear::after { content:" BORRAR"; }
+i.button.delete { background:#996666; }
+i.button.delete::after { content:" BORRAR"; }
 
 i.status.enabled { color:#006600; }
 i.status.disabled { color:#CCCCCC; }
