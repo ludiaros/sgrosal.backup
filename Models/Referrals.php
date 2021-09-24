@@ -14,7 +14,7 @@ class ReferralsModel {
 
         foreach ($zones as $zone) {
 
-            $files = scandir("$root/$zone");
+            $files = is_dir("$root/$zone") ? scandir("$root/$zone") : array();
 
             foreach ($files as $file) {
 
@@ -64,8 +64,8 @@ class ReferralsModel {
 
             $referral = json_decode($referral, true);
 
-            $clients[$referral['client_id']] = "(".$referral['client_id'].", '".$referral['client_name']."', '', '', ".$referral['zone_id'].", '0', 2)";
-            $referrals[$referral['referral_id']] = "('".$referral['referral_id']."', ".$referral['client_id'].", '$dispatch_date', ".$referral['zone_id'].", '".$referral['file']."', $user_id, NOW(), 14)";
+            $clients[$referral['client_id']] = "(".$referral['client_id'].", '".$referral['client_name']."', '', '', '".$referral['zone_id']."', '0', 2)";
+            $referrals[$referral['referral_id']] = "('".$referral['referral_id']."', ".$referral['client_id'].", '$dispatch_date', '".$referral['zone_id']."', '".$referral['file']."', $user_id, NOW(), 14)";
 
             foreach ($referral['products'] as $product) {
                 $products[$product['product_id']] = "('".$product['product_id']."', '".$product['product_description']."', 2)";
@@ -104,6 +104,59 @@ class ReferralsModel {
         DB::update(
             "
                 VALUES ".implode(';', $referral_items)."
+            "
+        );
+    }
+
+    public static function delete_referral($referral_id) {
+
+        DB::delete(
+            "
+                DELETE FROM referrals
+                WHERE referrals.referral_id=$referral_id
+            "
+        );
+
+        DB::delete(
+            "
+                DELETE FROM referral_items
+                WHERE referral_items.referral_id=$referral_id
+            "
+        );
+
+        DB::delete(
+            "
+                DELETE FROM routes
+                WHERE route_id IN (SELECT route_id FROM route_referrals WHERE referral_id=$referral_id)
+            "
+        );
+
+        DB::delete(
+            "
+                DELETE FROM route_referrals
+                WHERE referral_id=$referral_id
+            "
+        );
+    }
+
+    public static function get_referral($referral_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    referrals.referral_id, referrals.creation_date, referrals.filename,
+                    clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
+                    zones.zone_name,
+                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity, '|', referral_items.extracting, '|', referral_items.ready, '|', referral_items.loaded) SEPARATOR ';') AS items,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM referrals
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
+                LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
+                WHERE referrals.referral_id=$referral_id
+                GROUP BY referrals.referral_id, clients.client_id, clients.zone_id
             "
         );
     }
