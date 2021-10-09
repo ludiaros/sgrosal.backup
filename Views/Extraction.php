@@ -54,10 +54,19 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td>".$item['section']."</td>
-                                        <td>".$item['product_description']."</td>
+                                        <td>
+                                            ".$item['product_description']."
+                ";
+                if ($item['details']!="") {
+                     parent::$html .= "
+                                            <br/>(".$item['details'].")
+                    ";
+                }
+                parent::$html .= "
+                                        </td>
                                         <td class='quantity'>".number_format(($item['quantity']-$item['extracting']), 0, ',', '.')."</td>
                                     </tr>
-                    ";
+                ";
             }
             parent::$html .= "
                                 </tbody>
@@ -197,7 +206,7 @@ class ExtractionViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Sec.</th>
-                                        <th>Producto</th>
+                                        <th>Producto<br/>(Detalles)</th>
                                         <th class='quantity'>Extr.</th>
                                         <th class='quantity'>Prep.</th>
                                         <th></th>
@@ -212,7 +221,16 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td>".$item['section']."</td>
-                                        <td><span style='max-width:17.5em;' title='".$item['product_description']."'>".$item['product_description']."</span></td>
+                                        <td>
+                                            <span style='max-width:17.5em;' title='".$item['product_description']."'>".$item['product_description']."</span>
+                ";
+                if ($item['details']!="") {
+                    parent::$html .= "
+                                            <br/><span class='warning'>(".$item['details'].")</span>
+                    ";
+                }
+                parent::$html .= "
+                                        </td>
                 ";
                 if (intval($item['extracting'])<intval($item['quantity'])) {
                     parent::$html .= "

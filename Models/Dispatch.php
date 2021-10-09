@@ -3,6 +3,28 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class DispatchModel {
 
+    public static function mark_unavailable($referral_id, $product_id) {
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET status=20
+                WHERE referral_id=$referral_id AND product_id='$product_id'
+            "
+        );
+    }
+
+    public static function mark_available($referral_id, $product_id) {
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET status=21
+                WHERE referral_id=$referral_id AND product_id='$product_id'
+            "
+        );
+    }
+
     public static function add_ready_items($product_id, $referral_id, $insert_date, $ready) {
 
         DB::update(
@@ -39,7 +61,7 @@ class DispatchModel {
     public static function get_dispatch_resume($filter=null) {
 
         $where = "1";
-        $order_by = 'referral_items.section ASC';
+        $order_by = 'referral_items.status DESC, referral_items.section ASC';
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -68,16 +90,16 @@ class DispatchModel {
             if (isset($filter['order_by']) && $filter['order_by']!=='') {
                 switch ($filter['order_by']) {
                     case 'section':
-                        $order_by = "referral_items.section ".$filter['order_asc'];
+                        $order_by = "referral_items.status DESC, referral_items.section ".$filter['order_asc'];
                     break;
                     case 'product':
-                        $order_by = "products.product_description ".$filter['order_asc'];
+                        $order_by = "referral_items.status DESC, products.product_description ".$filter['order_asc'];
                     break;
                     case 'route':
-                        $order_by = "route_referrals.route_id ".$filter['order_asc'].", route_referrals.route_order ".$filter['order_asc'];
+                        $order_by = "referral_items.status DESC, route_referrals.route_id ".$filter['order_asc'].", route_referrals.route_order ".$filter['order_asc'];
                     break;
                     default:
-                        $order_by = 'referral_items.section ASC';
+                        $order_by = 'referral_items.status DESC, referral_items.section ASC';
                     break;
                 }
             }
@@ -86,10 +108,10 @@ class DispatchModel {
         return DB::select(
             "
                 SELECT
-                    referral_items.section, referral_items.referral_id, referral_items.insert_date,
+                    referral_items.referral_id, referral_items.details, referral_items.insert_date, referral_items.status,
                     clients.client_name,
                     SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
-                    products.product_id, products.product_description,
+                    products.product_id, products.product_description, products.section,
                     route_referrals.route_order,
                     routes.route_name
                 FROM referral_items

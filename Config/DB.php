@@ -4,7 +4,7 @@ class DB {
     private static $host = "localhost";
     private static $user = "root";
     private static $pass = "";
-    private static $db = "rosal_sg";
+    private static $db = "sgrosal";
     private static $debug = false;
     private static $log_file = __DIR__."/db.log";
 

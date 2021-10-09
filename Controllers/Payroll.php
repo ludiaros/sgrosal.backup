@@ -39,21 +39,23 @@ class Controller {
                 case 'liquidate':
                     if (isset($_POST['action'])) {
                         PayrollModel::export_liquidation(
-                            $_POST['date_ini'],
-                            $_POST['date_end']
+                            '2021-09-14', '2021-09-28'
+                            /*$_POST['date_ini'],
+                            $_POST['date_end']*/
                         );
                         PayrollModel::add_liquidation(
                             $_SESSION[$appname]['profile']['id'],
-                            $_POST['date_ini'],
-                            $_POST['date_end'],
+                            '2021-09-14', '2021-09-28',
+                            /*$_POST['date_ini'],
+                            $_POST['date_end'],*/
                             $_POST['worker_ids']
                         );
-
+//UPDATE tasks SET status=4 WHERE (day BETWEEN '2021-09-14' AND '2021-09-28')
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $period = PayrollModel::get_period();
-                        $liquidation_resume = PayrollModel::get_liquidation_resume($period[0]['date_ini'], $period[0]['date_end']);
+                        $liquidation_resume = PayrollModel::get_liquidation_resume('2021-09-14', '2021-09-28');//$period[0]['date_ini'], $period[0]['date_end']);
 
                         PayrollViews::open_container($title);
                         PayrollViews::form_liquidate($path, $period[0], $liquidation_resume, $actions);

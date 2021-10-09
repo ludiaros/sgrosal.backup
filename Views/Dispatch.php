@@ -62,7 +62,7 @@ class DispatchViews extends View {
             ";
             if ($dispatch_resume['data']!=null) {
                 parent::$html .= "
-                        <span class='card-table'>
+                        <span class='card-table dispatch'>
                             <table id='dispatch_resume' class='data small'>
                                 <thead>
                                     <tr>
@@ -125,7 +125,25 @@ class DispatchViews extends View {
                     parent::$html .= "
                                     <tr>
                                         <td>".$item['section']."</td>
-                                        <td title='".$item['product_description']."'>".$item['product_description']."</td>
+                                        <td title='".$item['product_description']."'>
+                    ";
+                    if ($item['status']=='21') {
+                        parent::$html .= "
+                                            <a class='enabled' href='$path/delete/".$item['referral_id']."/".$item['product_id']."'>".$item['product_description']."</a>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                            <a class='disabled' href='$path/restore/".$item['referral_id']."/".$item['product_id']."'>".$item['product_description']."</a>
+                        ";
+                    }
+                    if ($item['details']!='') {
+                        parent::$html .= "
+                                            <br/><span class='warning'>(".$item['details'].")</span>
+                        ";
+                    }
+                    parent::$html .= "
+                                        </td>
                                         <td title='".$item['referral_id']." - ".$item['client_name']."'>".$item['route_name']." [".$item['route_order']."]</td>
                     ";
                     if (intval($item['extracting'])<intval($item['quantity'])) {

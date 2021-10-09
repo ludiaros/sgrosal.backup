@@ -59,7 +59,8 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $referral = ReferralsModel::get_referral($paths[2]);
+                        if ($paths[3]=='') { $paths[3] = '.'; }
+                        $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
 
                         ReferralsViews::open_container($title);
                         ReferralsViews::form_delete_referral($path, $referral[0]);
@@ -95,7 +96,7 @@ class Controller {
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(14,15,16);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(13,14,15,16);
 
             $filter['status_options'] = Utilities::get_status_descriptions('referrals');
 

@@ -56,6 +56,25 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
+                case 'sort':
+                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_by'] = $paths[2];
+                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_asc'] = ($paths[3]=='ASC' ? 'DESC' : 'ASC');
+                    //DispatchViews::open_container($title);
+                    //DispatchViews::pre(print_r($paths, true));
+                    //DispatchViews::close_container();
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'delete':
+                    DispatchModel::mark_unavailable($paths[2], $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'restore':
+                    DispatchModel::mark_available($paths[2], $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
                 case 'add':
                     DispatchModel::add_ready_items(
                         $_POST['product_id'],
@@ -81,15 +100,6 @@ class Controller {
                         $_POST['referral_id'],
                         $_POST['insert_date']
                     );
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'sort':
-                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_by'] = $paths[2];
-                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_asc'] = ($paths[3]=='ASC' ? 'DESC' : 'ASC');
-                    //DispatchViews::open_container($title);
-                    //DispatchViews::pre(print_r($paths, true));
-                    //DispatchViews::close_container();
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

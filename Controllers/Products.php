@@ -34,13 +34,8 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
-                case 'enable':
-                    ProductsModel::enable_product($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'disable':
-                    ProductsModel::disable_product($paths[2]);
+                case 'section':
+                    ProductsModel::update_section($_POST['product_id'], $_POST['section']);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

@@ -51,7 +51,7 @@ class PayrollModel {
                 WHERE
                     tasks.worker_id IN (".implode(',', $worker_ids).")
                     AND
-                    (day>='$date_ini' AND day<='$date_end')
+                    (day BETWEEN '$date_ini' AND '$date_end')
                     AND
                     tasks.status=4
                 GROUP BY user_data.user_data_id
@@ -68,7 +68,7 @@ class PayrollModel {
                 WHERE
                     worker_id IN (".implode(',', $worker_ids).")
                     AND
-                    (day>='$date_ini' AND day<='$date_end')
+                    (day BETWEEN '$date_ini' AND '$date_end')
                     AND
                     tasks.status=4
             "
@@ -173,7 +173,7 @@ class PayrollModel {
                 LEFT JOIN (
                     SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
                     FROM tasks
-                    WHERE (day>='$date_ini' AND day<='$date_end')
+                    WHERE (day BETWEEN '$date_ini' AND '$date_end')
                     GROUP BY tasks.worker_id
                 ) AS task_payment ON task_payment.worker_id=tasks.worker_id
 
@@ -190,7 +190,7 @@ class PayrollModel {
                     GROUP BY worker_id
                 ) AS other_payments ON other_payments.worker_id=tasks.worker_id
 
-                WHERE tasks.status=4 AND (day>='$date_ini' AND day<='$date_end')
+                WHERE tasks.status=4 AND (day BETWEEN '$date_ini' AND '$date_end')
                 GROUP BY user_data.user_data_id
             "
         );

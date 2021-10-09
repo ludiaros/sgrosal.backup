@@ -1,0 +1,158 @@
+﻿<?php
+error_reporting(-1);
+
+class Controller {
+
+    public function _construct() {
+    }
+
+    public function start($server, $modules, $paths, $title, $appname) {
+
+        include_once("./Models/Utilities.php");
+        include_once("./Models/Plants.php");
+        include_once("./Views/Plants.php");
+
+        $path = $modules[$paths[0]]['path'];
+        $actions = $modules[$paths[0]]['actions'];
+
+        if (isset($paths[1])) {
+
+            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch ($paths[1]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            if ($_POST['keyword']!='') { $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword']; }
+                            if ($_POST['status']!='*') { $_SESSION[$appname][$path]['filter']['status'] = $_POST['status']; }
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        header('Access-Control-Allow-Origin: *');
+                        $photo_status = Utilities::save_photo($_FILES['photo']);
+                        if ($_POST['common_name']) {
+                            PlantsModel::add_plant(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['category'],
+                                $_POST['common_name'],
+                                $_POST['scientific_name'],
+                                $_POST['comments'],
+                                $photo_status
+                            );
+                            if (isset($_SESSION[$appname][$path]['return'])) {
+                                unset($_SESSION[$appname][$path]['return']);
+                                echo "<script>window.history.go(-2);</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+
+                        PlantsViews::open_container($title);
+                        PlantsViews::form_add_plant($path);
+                        PlantsViews::close_container();
+
+                        if (isset($paths[3]) && $paths[3]=='return') {
+                            $_SESSION[$appname][$path]['return'] = true;
+                        }
+                    }
+                break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['name']!='') {
+                            PlantsModel::edit_plant(
+                                $_POST['user_data_id'],
+                                $_POST['name'],
+                                $_POST['phones'],
+                                $_POST['email'],
+                                $_POST['photo'],
+                            );
+                            if (isset($_SESSION[$appname][$path]['return'])) {
+                                unset($_SESSION[$appname][$path]['return']);
+                                echo "<script>window.history.go(-2);</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                        }
+                        else {
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $plant = PlantsModel::get_plant($paths[2]);
+
+                        PlantsViews::open_container($title);
+                        PlantsViews::form_edit_plant($path, $plant[0]);
+                        PlantsViews::close_container();
+                    }
+                break;
+
+                case 'view':
+                    $plant = PlantsModel::get_plant($paths[2]);
+
+                    PlantsViews::open_container($title);
+                    PlantsViews::form_view_plant($path, $plant[0]);
+                    PlantsViews::close_container();
+                break;
+
+                case 'enable':
+                    PlantsModel::enable_plant($paths[2]);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'disable':
+                    PlantsModel::disable_plant($paths[2]);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                default:
+                    echo "<script>window.history.go(-1);</script>";
+                break;
+            }
+        }
+        else {
+
+            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(1,2,3);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('plants');
+
+            $plants = PlantsModel::get_plants($filter);
+
+            PlantsViews::open_container($title);
+            PlantsViews::form_actions($path, $actions);
+            PlantsViews::form_filter($path, $filter);
+            PlantsViews::list_plants($path, $plants, $actions);
+            //PlantsViews::form_pagination($path);
+            PlantsViews::close_container();
+        }
+
+        return PlantsViews::output(true);
+    }
+}
+?>

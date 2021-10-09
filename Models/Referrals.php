@@ -40,6 +40,7 @@ class ReferralsModel {
                         $referrals[$referral_id]['products'][$product_id]['product_id'] = $product_id;
                         $referrals[$referral_id]['products'][$product_id]['product_description'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
                         $referrals[$referral_id]['products'][$product_id]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id]['total_value'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
                         $referrals[$referral_id]['products'][$product_id]['creation_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue())->format('Y-m-d H:i:s');
                         $referrals[$referral_id]['products'][$product_id]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
                         $referrals[$referral_id]['products'][$product_id]['details'] = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
@@ -54,6 +55,7 @@ class ReferralsModel {
     public static function upload_referrals($user_id, $dispatch_date, $referral_list) {
 
         $clients = array();
+        $new_products = array();
         $products = array();
         $referrals = array();
         $new_referral_items = array();
@@ -64,13 +66,85 @@ class ReferralsModel {
 
             $referral = json_decode($referral, true);
 
-            $clients[$referral['client_id']] = "(".$referral['client_id'].", '".$referral['client_name']."', '', '', '".$referral['zone_id']."', '0', 2)";
-            $referrals[$referral['referral_id']] = "('".$referral['referral_id']."', ".$referral['client_id'].", '$dispatch_date', '".$referral['zone_id']."', '".$referral['file']."', $user_id, NOW(), 14)";
+            $clients[$referral['client_id']] = "
+                (
+                    ".$referral['client_id'].",
+                    '".$referral['client_name']."',
+                    '',
+                    '',
+                    '".$referral['zone_id']."',
+                    '0',
+                    2
+                )
+            ";
+
+            $referrals[$referral['referral_id']] = "
+                (
+                    '".$referral['referral_id']."',
+                    ".$referral['client_id'].",
+                    '$dispatch_date',
+                    '".$referral['zone_id']."',
+                    '".$referral['file']."',
+                    $user_id, NOW(),
+                    13
+                )
+            ";
 
             foreach ($referral['products'] as $product) {
-                $products[$product['product_id']] = "('".$product['product_id']."', '".$product['product_description']."', 2)";
-                $new_referral_items[] = "(".$referral['referral_id'].", '".$product['product_id']."', '".$product['section']."', ".$product['quantity'].", 0, 0, '".$product['creation_date']."', 17)";
-                $referral_items[] = "UPDATE referral_items SET quantity=".$product['quantity']." WHERE referral_id=".$referral['referral_id']." AND product_id='".$product['product_id']."'";
+
+                $new_products[$product['product_id']] = "
+                    (
+                        '".$product['product_id']."',
+                        '".$product['product_description']."',
+                        ".($product['total_value']/$product['quantity']).",
+                        '".$product['section']."',
+                        2
+                    )
+                ";
+
+                $products[$product['product_id']] = "
+                    UPDATE
+                        products
+                    SET
+                        product_description='".$product['product_description']."',
+                        price=".($product['total_value']/$product['quantity']).",
+                        section='".$product['section']."'
+                    WHERE
+                        product_id='".$product['product_id']."'
+                ";
+
+                $new_referral_items[] = "
+                    (
+                        ".$referral['referral_id'].",
+                        '".$referral['zone_id']."',
+                        '".$product['product_id']."',
+                        '".$product['section']."',
+                        '".trim($product['details'], " .\t\n\r\0\x0B")."',
+                        ".$product['quantity'].",
+                        0,
+                        0,
+                        ".($product['total_value']/$product['quantity']).",
+                        '".$product['creation_date']."',
+                        21
+                    )
+                ";
+
+                $referral_items[] = "
+                    UPDATE
+                        referral_items
+                    SET
+                        quantity=".$product['quantity'].",
+                        details='".trim($product['details'], " .\t\n\r\0\x0B")."',
+                        current_price=".($product['total_value']/$product['quantity'])."
+                    WHERE
+                        referral_id=".$referral['referral_id']."
+                        AND
+                        zone_id='".$referral['zone_id']."'
+                        AND
+                        product_id='".$product['product_id']."'
+                        AND
+                        details='".trim($product['details'], " .\t\n\r\0\x0B")."'
+                 ";
             }
         }
 
@@ -83,9 +157,15 @@ class ReferralsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO products (product_id, product_description, status)
-                VALUES ".implode(', ', $products)."
+                INSERT IGNORE INTO products (product_id, product_description, price, section, status)
+                VALUES ".implode(', ', $new_products)."
             "
+        );
+        DB::update(
+            "
+                ".implode(';', $products)."
+            ",
+            $multi=true
         );
 
         DB::insert(
@@ -97,57 +177,113 @@ class ReferralsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO referral_items(referral_id, product_id, section, quantity, ready, loaded, insert_date, status)
+                INSERT IGNORE INTO referral_items(referral_id, zone_id, product_id, section, details, quantity, ready, loaded, current_price, insert_date, status)
                 VALUES ".implode(', ', $new_referral_items)."
             "
         );
         DB::update(
             "
-                VALUES ".implode(';', $referral_items)."
+                ".implode(';', $referral_items)."
+            ",
+            $multi=true
+        );
+    }
+
+    public static function update_referral_status() {
+
+        DB::update(
+            "
+                UPDATE referrals
+                SET status=14
+                WHERE referrals.referral_id IN (
+                    SELECT referral_id FROM referral_items
+                    GROUP BY referral_id
+                    HAVING SUM(extracting)>0
+                )
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE referrals
+                SET status=15
+                WHERE referrals.referral_id IN (
+                    SELECT referral_id FROM referral_items
+                    GROUP BY referral_id
+                    HAVING SUM(extracting)=SUM(quantity)
+                )
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE referrals
+                SET status=16
+                WHERE referrals.referral_id IN (
+                    SELECT referral_id FROM referral_items
+                    WHERE status=21
+                    GROUP BY referral_id
+                    HAVING SUM(ready)=SUM(quantity)
+                )
             "
         );
     }
 
-    public static function delete_referral($referral_id) {
+    public static function delete_referral($referral_id, $zone_id) {
 
         DB::delete(
             "
-                DELETE FROM referrals
-                WHERE referrals.referral_id=$referral_id
-            "
-        );
-
-        DB::delete(
-            "
-                DELETE FROM referral_items
-                WHERE referral_items.referral_id=$referral_id
+                DELETE referrals, referral_items
+                FROM referrals
+                LEFT JOIN referral_items ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
+                WHERE referrals.referral_id=$referral_id AND referrals.zone_id=$zone_id
             "
         );
 
         DB::delete(
             "
                 DELETE FROM routes
-                WHERE route_id IN (SELECT route_id FROM route_referrals WHERE referral_id=$referral_id)
+                WHERE route_id IN (
+                    SELECT route_id
+                    FROM route_referrals
+                    WHERE referral_id=$referral_id AND zone_id=$zone_id
+                )
             "
         );
 
         DB::delete(
             "
                 DELETE FROM route_referrals
-                WHERE referral_id=$referral_id
+                WHERE referral_id=$referral_id AND zone_id=$zone_id
             "
         );
     }
 
-    public static function get_referral($referral_id) {
+    public static function get_referral($referral_id, $zone_id) {
 
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.creation_date, referrals.filename,
+                    referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
-                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity, '|', referral_items.extracting, '|', referral_items.ready, '|', referral_items.loaded) SEPARATOR ';') AS items,
+                    SUM(referral_items.ready*products.price) AS value_ready,
+                    SUM(referral_items.quantity*products.price) AS value_total,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            referral_items.product_id, '|',
+                            products.product_description, '|',
+                            referral_items.section, '|',
+                            referral_items.details, '|',
+                            referral_items.quantity, '|',
+                            referral_items.extracting, '|',
+                            referral_items.ready, '|',
+                            referral_items.loaded, '|',
+                            (referral_items.current_price*referral_items.quantity), '|',
+                            referral_items.status
+                        )
+                        SEPARATOR ';'
+                    ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
@@ -155,13 +291,15 @@ class ReferralsModel {
                 LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
-                WHERE referrals.referral_id=$referral_id
+                WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
                 GROUP BY referrals.referral_id, clients.client_id, clients.zone_id
             "
         );
     }
 
     public static function get_referrals($filter=null, $where="1", $order_by='referrals.referral_id DESC') {
+
+        self::update_referral_status();
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -209,19 +347,35 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.creation_date, referrals.filename,
+                    referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
-                    GROUP_CONCAT(CONCAT(referral_items.product_id, '|', products.product_description, '|', referral_items.section, '|', referral_items.quantity, '|', referral_items.extracting, '|', referral_items.ready, '|', referral_items.loaded) SEPARATOR ';') AS items,
+                    SUM(referral_items.ready*products.price) AS value_ready,
+                    SUM(referral_items.quantity*products.price) AS value_total,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            referral_items.product_id, '|',
+                            products.product_description, '|',
+                            referral_items.section, '|',
+                            referral_items.details, '|',
+                            referral_items.quantity, '|',
+                            referral_items.extracting, '|',
+                            referral_items.ready, '|',
+                            referral_items.loaded, '|',
+                            (referral_items.current_price*referral_items.quantity), '|',
+                            referral_items.status
+                        )
+                        SEPARATOR ';'
+                    ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
+                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE $where
-                GROUP BY referrals.referral_id, clients.client_id, clients.zone_id
+                GROUP BY referrals.referral_id, referrals.zone_id, clients.client_id
                 ORDER BY $order_by
             "
         );
@@ -231,7 +385,7 @@ class ReferralsModel {
 
         $where = "1";
         $having = "";
-        $order_by = 'referral_items.section ASC';
+        $order_by = 'referral_items.section ASC, products.product_description ASC';
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -245,10 +399,10 @@ class ReferralsModel {
                 $where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
             if (isset($filter['section']) && $filter['section']!==null) {
-                $where .= " AND referral_items.section='".$filter['section']."'";
+                $where .= " AND products.section='".$filter['section']."'";
             }
             if (isset($filter['sections']) && $filter['sections']!==null) {
-                $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
+                $where .= " AND products.section IN ('".implode("', '", $filter['sections'])."')";
             }
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
@@ -261,14 +415,17 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referral_items.section,
-                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
-                    products.product_id, products.product_description
+                    referral_items.details, referral_items.status,
+                    SUM(referral_items.quantity) AS quantity,
+                    SUM(referral_items.extracting) AS extracting,
+                    SUM(referral_items.ready) AS ready,
+                    SUM(referral_items.loaded) AS loaded,
+                    products.product_id, products.product_description, products.section
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
-                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
+                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
                 WHERE $where
-                GROUP BY referral_items.product_id
+                GROUP BY referral_items.product_id, referral_items.details
                 $having
                 ORDER BY $order_by
             "

@@ -22,6 +22,7 @@ class ReferralsViews extends View {
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
                                         <th class='quantity'>Remisión</th>
+                                        <th class='quantity'>C.V.</th>
                                         <th class='quantity'>Fecha</th>
                                         <th class='quantity'>Nit</th>
                                         <th>Cliente</th>
@@ -36,6 +37,7 @@ class ReferralsViews extends View {
                                     <tr>
                                         <td class='centered'><input type='checkbox' name='referrals[]' value='".htmlentities(json_encode($referral))."' checked/></td>
                                         <td class='quantity'>".$referral['referral_id']."</td>
+                                        <td class='quantity'>".$referral['zone_id']."</td>
                                         <td class='quantity'>".$referral['sale_date']->format('Y-m-d')."</td>
                                         <td class='quantity'>".$referral['client_id']."</td>
                                         <td>".$referral['client_name']."</td>
@@ -89,7 +91,7 @@ class ReferralsViews extends View {
                                     <th>SECC.</th>
                                     <th class='quantity'>Ext.</th>
                                     <th class='quantity'>Prep.</th>
-                                    <th class='centerd'>Carg.</th>
+                                    <th class='quantity'>Valor</th>
                                 </thead>
 
                                 <tbody>
@@ -99,30 +101,55 @@ class ReferralsViews extends View {
                     parent::$html .= "
                                     <tr>
                                         <td>".$referral_items[0]."</td>
-                                        <td><span class='small_resume' title='".$referral_items[1]."'>".$referral_items[1]."</span></td>
+                                        <td title='".$referral_items[1]."'>
+                    ";
+                    if (isset($referral_items[9]) && $referral_items[9]=='21') {
+                        parent::$html .= "
+                                            <span class='enabled'>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                            <span class='disabled'>
+                        ";
+                    }
+                    parent::$html .= "
+                                            ".$referral_items[1]."
+                    ";
+                    if ($referral_items[3]!="") {
+                        parent::$html .= "
+                                            <br/>(".$referral_items[3].")
+                        ";
+                    }
+                    parent::$html .= "
+                                            </span>
+                                        </td>
                                         <td>".$referral_items[2]."</td>
                     ";
-                    if ($referral_items[4]<$referral_items[3]) {
+                    if ($referral_items[5]<$referral_items[4]) {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[4]."</td>
+                                        <td class='outcome'>".$referral_items[5]."</td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[4]."</td>
+                                        <td class='income'>".$referral_items[5]."</td>
                         ";
                     }
-                    if ($referral_items[5]<$referral_items[3]) {
+                    if ($referral_items[6]<$referral_items[4]) {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                                        <td class='outcome'>".$referral_items[6]." / ".$referral_items[4]."</td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                                        <td class='income'>".$referral_items[6]." / ".$referral_items[4]."</td>
                         ";
                     }
-                    if ($referral_items[6]>0) {
+                    parent::$html .= "
+                                        <td class='quantity'>$ ".number_format($referral_items[8], 0, ',', '.')."</td>
+                    ";
+                    /*if ($referral_items[7]>0) {
                         parent::$html .= "
                                         <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
                         ";
@@ -131,7 +158,7 @@ class ReferralsViews extends View {
                         parent::$html .= "
                                         <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
                         ";
-                    }
+                    }*/
                     parent::$html .= "
                                     </tr>
                     ";
@@ -204,9 +231,10 @@ class ReferralsViews extends View {
                 parent::$html .= "
                     <div class='card big'>
                         <span class='card-title'>
-                            <h1 class='status ".$referral['class']."' title='".$referral['title']."'><i class='fas ".$referral['icon']."'></i> ".$referral['referral_id']." [".$referral['creation_date']."]</h1>
-                            <i class='fas fa-store'></i> ".$referral['client_name']."<br/>
-                            <i class='fas fa-route'></i> ".$referral['zone_name']." [".$referral['route_order']."]
+                            <h1 class='status ".$referral['class']."' title='".$referral['title']."'><i class='fas ".$referral['icon']."'></i> ".$referral['referral_id']." - ".$referral['client_name']."</h1>
+                            <i class='fas fa-file-excel'></i> ".$referral['filename']." [".$referral['creation_date']."]<br/>
+                            <!--<i class='fas fa-route'></i> ".$referral['zone_name']." [".$referral['route_order']."]<br/>-->
+                            <i class='fas fa-dollar-sign'></i> $ ".number_format($referral['value_ready'], 0, ',', '.')." de $ ".number_format($referral['value_total'], 0, ',', '.')."
                         </span>
 
                         <span class='card-table'>
@@ -215,9 +243,9 @@ class ReferralsViews extends View {
                                     <th>COD.</th>
                                     <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
+                                    <th class='quantity'>Valor</th>
                                     <th class='quantity'>Ext.</th>
                                     <th class='quantity'>Prep.</th>
-                                    <th class='centerd'>Carg.</th>
                                 </thead>
 
                                 <tbody>
@@ -226,31 +254,57 @@ class ReferralsViews extends View {
                     $referral_items = explode('|', $item);
                     parent::$html .= "
                                     <tr>
-                                        <td>".$referral_items[0]."</td>
-                                        <td><span class='small_resume' title='".$referral_items[1]."'>".$referral_items[1]."</span></td>
-                                        <td>".$referral_items[2]."</td>
+                                        <td><span style='width:8em;'>".$referral_items[0]."</span></td>
+                                        <td title='".$referral_items[1]." (".$referral_items[3].")'>
+                                            <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
+
                     ";
-                    if ($referral_items[4]<$referral_items[3]) {
+                    if ($referral_items[9]=='21') {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[4]."</td>
+                                                <a class='enabled'>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[4]."</td>
+                                                <a class='disabled'>
                         ";
                     }
-                    if ($referral_items[5]<$referral_items[3]) {
+                    parent::$html .= "
+                                                        ".$referral_items[1]."
+                    ";
+                    if ($referral_items[3]!="") {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                                                    (".$referral_items[3].")
+                        ";
+                    }
+                    parent::$html .= "
+                                                </a>
+                                            </span>
+                                        </td>
+                                        <td>".$referral_items[2]."</td>
+                                        <td class='quantity'>$ ".number_format($referral_items[8], 0, ',', '.')."</td>
+                    ";
+                    if ($referral_items[5]<$referral_items[4]) {
+                        parent::$html .= "
+                                        <td class='outcome'>".$referral_items[5]."</td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[5]." / ".$referral_items[3]."</td>
+                                        <td class='income'>".$referral_items[5]."</td>
                         ";
                     }
-                    if ($referral_items[6]>0) {
+                    if ($referral_items[6]<$referral_items[4]) {
+                        parent::$html .= "
+                                        <td class='outcome'>".$referral_items[6]." / ".$referral_items[4]."</td>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <td class='income'>".$referral_items[6]." / ".$referral_items[4]."</td>
+                        ";
+                    }
+                    /*if ($referral_items[7]>0) {
                         parent::$html .= "
                                         <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
                         ";
@@ -259,7 +313,7 @@ class ReferralsViews extends View {
                         parent::$html .= "
                                         <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
                         ";
-                    }
+                    }*/
                     parent::$html .= "
                                     </tr>
                     ";

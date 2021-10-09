@@ -4,9 +4,9 @@ date_default_timezone_set('America/Bogota');
 
 $_INFO['home']              = "http://".$_SERVER['HTTP_HOST']."/sgrosal";
 $_INFO['name']              = "Vivero El Rosal";
-$_INFO['description']       = "Vivero El Rosal - Gestion de recursos";
-$_INFO['version']           = "V 0.1, 2021-07-09";
-$_INFO['author'][]          = "PSI Mobile - LuDiArOs";
+$_INFO['description']       = "Vivero El Rosal - Sistema de Gestión";
+$_INFO['version']           = "V 1.1, 2021-10-04";
+$_INFO['author'][]          = "LuDiArOs";
 
 $_INFO['img-path']          = $_INFO['home']."/Resources/img";
 $_INFO['css-path']          = $_INFO['home']."/Resources/styles";

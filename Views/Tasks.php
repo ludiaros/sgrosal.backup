@@ -54,11 +54,12 @@ class TasksViews extends View {
                         </span>
                         V.U. $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
+
                         <br /><label>Planta</label>
                         <span class='select search' id='plants'>
                             <div class='select-title'>
-                                <input type='hidden' id='plant_id' name='plant_id' />
-                                <input id='plant_id_visible' type='text' size='55' placeholder='Seleccione planta...' />
+                                <input type='hidden' id='plant_id' name='plant_id' value='1' />
+                                <input id='plant_id_visible' type='text' size='55' value='[] Sin definir' />
                             </div>
 
                             <div class='select-content'>
@@ -72,10 +73,11 @@ class TasksViews extends View {
                             </div>
                         </span>
 
+
                         <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='number' name='seccion' min='1' max='99' value='1' />
-                        <input type='number' name='lote' min='1' max='99' value='1' />
-                        <input type='number' name='mesa' min='1' max='99' value='1' />
+                        <input type='number' name='seccion' min='0' max='9999' value='0' />
+                        <input type='number' name='lote' min='0' max='9999' value='0' />
+                        <input type='number' name='mesa' min='0' max='9999' value='0' />
 
                         <br /><label>Cantidad</label>
                         <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
@@ -115,8 +117,8 @@ class TasksViews extends View {
                         <input type='text' size='50' value='".$task['common_name']." <<".$task['scientific_name'].">>' readonly />
 
                         <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='number' name='seccion' min='1' max='99' value='".$task['seccion']."' />
-                        <input type='number' name='lote' min='1' max='99' value='".$task['lote']."' />
+                        <input type='number' name='seccion' min='0' max='99' value='".$task['seccion']."' />
+                        <input type='number' name='lote' min='0' max='99' value='".$task['lote']."' />
                         <input type='number' name='mesa' min='0' max='99' value='".$task['mesa']."' />
 
                         <br /><label>Cantidad</label>

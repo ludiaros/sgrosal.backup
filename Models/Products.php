@@ -13,6 +13,17 @@ class ProductsModel {
         );
     }*/
 
+    public static function update_section($product_id, $section) {
+
+        DB::update(
+            "
+                UPDATE products
+                SET section='$section'
+                WHERE product_id=$product_id;
+            "
+        );
+    }
+
     public static function enable_product($product_id) {
 
         DB::update(
@@ -35,6 +46,25 @@ class ProductsModel {
         );
     }
 
+    public static function get_full_sections($filter=null) {
+
+        $where = "1";
+        $order_by = "products.section ASC";
+
+        if ($filter!=null) {
+        }
+
+        return DB::select(
+            "
+                SELECT DISTINCT(products.section) AS section
+                FROM products
+                WHERE $where
+                ORDER BY $order_by
+
+            "
+        );
+    }
+
     public static function get_sections($filter=null) {
 
         $where = "1";
@@ -51,13 +81,14 @@ class ProductsModel {
 
         return DB::select(
             "
-                SELECT DISTINCT(referral_items.section) AS section
+                SELECT DISTINCT(products.section) AS section
                 FROM referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
+                LEFT JOIN products ON products.product_id=referral_items.product_id
                 WHERE $where
                 GROUP BY referral_items.product_id
                 $having
-                ORDER BY referral_items.section
+                ORDER BY products.section
 
             ",
             $mode='COLUMNASKEY'
@@ -106,7 +137,7 @@ class ProductsModel {
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.packing,
+                    products.product_id, products.product_description, products.price, products.section, products.packing,
                     product_categories.category_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products

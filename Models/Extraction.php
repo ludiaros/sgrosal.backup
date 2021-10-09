@@ -7,6 +7,15 @@ class ExtractionModel {
 
         $start_time = date('Y-m-d H:i:s');
         $date = date('Y-m-d');
+        $datetime = date('Y-m-d 00:00:00');
+
+        DB::update(
+            "
+                UPDATE extraction_tasks
+                SET status=19
+                WHERE section_id='".implode(',', $section)."' AND status=17 AND start_time<'$datetime'
+            "
+        );
 
         $extraction_task = DB::select(
             "
@@ -35,11 +44,11 @@ class ExtractionModel {
 
         $inserts = array();
         foreach($products as $product) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", ".($product['quantity']-$product['extracting']).")";
+            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", '".$product['details']."', ".($product['quantity']-$product['extracting']).")";
         }
         DB::insert(
             "
-                INSERT IGNORE INTO extraction_products (extraction_id, product_id, quantity)
+                INSERT IGNORE INTO extraction_products (extraction_id, product_id, details, quantity)
                 VALUES ".implode(', ', $inserts)."
             "
         );
@@ -57,9 +66,14 @@ class ExtractionModel {
 
         DB::update(
             "
-                UPDATE referral_items
-                SET extracting=quantity
-                WHERE section IN ('".implode("', '", $section)."')
+                UPDATE
+                    referral_items, products
+                SET
+                    extracting=quantity
+                WHERE
+                    products.section IN ('".implode("', '", $section)."')
+                    AND
+                    referral_items.product_id=products.product_id
             "
         );
     }
@@ -74,7 +88,10 @@ class ExtractionModel {
         );
     }
 
-    public static function get_extraction_tasks($filter=null, $where="1", $order_by='extraction_tasks.extraction_id ASC') {
+    public static function get_extraction_tasks($filter=null) {
+
+        $where = "1";
+        $order_by = "extraction_tasks.status ASC , extraction_tasks.extraction_id ASC";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -120,7 +137,7 @@ class ExtractionModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM extraction_tasks
                 LEFT JOIN (
-                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description) SEPARATOR ';') AS products
+                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
                     FROM extraction_products, products
                     WHERE extraction_products.product_id=products.product_id
                     GROUP BY extraction_products.extraction_id

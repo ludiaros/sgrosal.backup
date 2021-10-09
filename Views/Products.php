@@ -1,7 +1,5 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
 class ProductsViews extends View {
 
@@ -29,8 +27,10 @@ class ProductsViews extends View {
                                 <th></th>
                                 <th>Código</th>
                                 <th>Descripción</th>
-                                <th>Empaque</th>
+                                <th>Precio</th>
+                                <th>Sección</th>
                                 <th>Categoría</th>
+                                <th>Empaque</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -44,8 +44,17 @@ class ProductsViews extends View {
                                 <td><h1 class='status ".$product['class']."' title='".$product['title']."'><i class='fas ".$product['icon']."'></i></h1></td>
                                 <td>".$product['product_id']."</td>
                                 <td>".$product['product_description']."</td>
-                                <td>".$product['packing']."</td>
+                                <td>$ ".number_format($product['price'], 0, ',', '.')."</td>
+                                <td>
+                                    <form method='POST' action='$path/section'>
+                                        <i class='fas fa-layer-group'></i>
+                                        <input type='hidden' name='product_id' value='".$product['product_id']."' />
+                                        <input type='text' name='section' size='5' value='".$product['section']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                                </td>
                                 <td>".$product['category_name']."</td>
+                                <td>".$product['packing']."</td>
                                 <td>
                 ";
                 foreach ($actions as $action) {

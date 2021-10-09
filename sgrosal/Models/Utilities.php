@@ -1,0 +1,57 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class Utilities {
+
+    public static function save_photo($file) {
+
+        if ($file['error'] == 4) {
+            //return "Debe incluir una foto";
+        }
+        else {
+            $target_project = "";
+            $target_file = "uploads/".rand(1000, 9999).basename($file['name']);
+            $file_type = strtolower(pathinfo($target_project.$target_file, PATHINFO_EXTENSION));
+
+            /*
+            $check = getimagesize($file['tmp_name']);
+
+            if($check === false) {
+                return "El archivo no es una imagen válida";
+            }
+
+            if (file_exists($target_project.$target_file)) {
+                return "Sorry, file already exists.";
+            }
+
+            if ($file['size'] > 500000) {
+                return "Sorry, your file is too large.";
+            }
+
+            if($file_type != "jpg" && $file_type != "png" && $file_type != "jpeg" && $file_type != "gif" ) {
+                echo "Sorry, only JPG, JPEG, PNG & GIF files are allowed.";
+                $uploadOk = 0;
+            }
+            */
+
+            if (move_uploaded_file($file['tmp_name'], $target_project.$target_file)) {
+                return $target_file;
+            }
+            else {
+                return "Ha ocurrido un error, intente nuevamente";
+            }
+        }
+    }
+
+    public static function get_status_descriptions($module) {
+
+        return DB::select(
+            "
+                SELECT status, description, icon
+                FROM status_descriptions
+                WHERE module LIKE '%$module%'
+            "
+        );
+    }
+}
+?>

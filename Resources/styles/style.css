@@ -38,13 +38,15 @@ a:hover { color:#006633; }
 a.button-link { padding:2px 10px; cursor:pointer; border:none; border-bottom:2px solid; background:#EAEAEA; }
 a.button-link:hover { box-shadow:1px 1px 2px #333333; text-decoration:none; }
 a.standard-link { color:#117744; }
+a.enabled { color:#003300; }
+a.disabled { color:#660000; text-decoration:line-through; }
 
 /*a#notifications > span { position:absolute; top:2px; right:75px; width:16px; padding:2px; border-radius:50%; background:red; color:white; font-size:0.6em; font-weight:bold; text-align:center; }*/
 
 button { cursor:pointer; border:none; background:transparent; padding:0; border-radius:5px; }
 button:hover i { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 
-button.section { width:3.25em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
+button.section { width:4em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
 button.section i { font-size:0.9em; }
 button.section.enabled { border-bottom:1px solid #004040; }
 button.section.enabled i { color:#004040; }
@@ -67,6 +69,7 @@ div.card-list div.card { height:auto; display:inline-block; margin:0 5px 5px 5px
 div.card-list div.card fieldset { display:block; }
 div.card-list div.card span.card-title { display:block; padding:5px 10px 5px 10px; background:#F3F6F6; border-bottom:1px solid silver; border-radius:15px 0 0 0; }
 div.card-list div.card span.card-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+div.card-list div.card span.card-title i { width:16px; text-align:right; margin-right:5px; }
 div.card-list div.card span.card-title h1 { font-weight:bold; }
 div.card-list div.card span.card-title form input { vertical-align:middle; }
 div.card-list div.card span.card-title form button { vertical-align:middle; }
@@ -400,6 +403,7 @@ table.data tbody tr td button i { margin:0; padding:0; }
 table.data tbody tr td span { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 table.data tbody tr td span:hover { width:auto; }
 table.data tbody tr td span.small_resume { max-width:12.5em; }
+table.data tbody tr td span.warning { max-width:max-content; font-weight:bold; color:#CC6633; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; text-align:right; }
 table.data tfoot tr td.income { color:#006600; white-space:nowrap; }
@@ -560,6 +564,8 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
 @media only screen and (min-width: 992px) {
 
+    body { font-size:10pt; }
+
     div.card-list div.card { display:inline-block; width:calc(33% - 15px); }
     div.card-list div.card.big { display:inline-block; width:calc(100% - 30px); }
     div.card-list div.card.complete { display:inline-block; width:calc(100% - 30px); }
@@ -570,6 +576,8 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 }
 
 @media only screen and (min-width: 1280px) {
+
+    body { font-size:11pt; }
 
     div.card-list div.card { display:inline-block; width:calc(25% - 20px); }
     div.card-list div.card.big { display:inline-block; width:calc(50% - 20px); }
@@ -591,6 +599,13 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.sections { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.extractions { display:inline-block; width:calc(60% - 20px); }
+
+    div.card-list div.card.complete span.card-table.dispatch { height:calc(100% - 128px); }
+    div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
+    div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
+    div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
+    div.card-list div.card.complete span.card-table.sections { height:calc(100% - 256px); }
+
     div.screen-divide-1 div.card.complete { }
     div.screen-divide-2 div.card.complete { }
     div.screen-divide-4 div.card.complete { }
