@@ -3,6 +3,12 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PermissionsModel {
 
+    public static function execute_sql($command) {
+
+        return DB::execute_sql($command);
+
+    }
+
     public static function enable_module($module_id, $role) {
 
         DB::update(

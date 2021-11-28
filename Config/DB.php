@@ -25,11 +25,60 @@ class DB {
         file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
     }
 
-    public static function fake($sql) {
+    public static function fake($sql, $mode=null) {
 
         self::$command = $sql;
 
         self::log_query();
+    }
+
+    /*public static function upload_file($file) {
+
+        if (file_exists($file)) {
+            $sql = file_get_contents($file);
+
+
+            self::$result = null;
+            self::$command = $sql;
+            self::$connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+            self::$connection->set_charset("utf8");
+        }
+        else {
+            return false;
+        }
+    }*/
+
+    public static function execute_sql($command) {
+
+        if (strpos(strtoupper($command), "SELECT ")===0) {
+            return self::select($command);
+        }
+        else {
+            self::$command = $command;
+            self::$connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+
+            if (self::$connection->connect_error) {
+                die("Connection failed: " . self::$connection->connect_error);
+            }
+
+            self::$result = self::$connection->multi_query($command);
+
+            if (self::$result===false) {
+                self::$result = self::$connection->error;
+            }
+
+            self::$connection->close();
+
+            if (self::$debug==true) {
+                //
+                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+            }
+
+            return self::$result;
+        }
     }
 
     public static function select($sql, $mode=null) {

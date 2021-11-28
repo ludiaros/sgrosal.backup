@@ -130,23 +130,27 @@ class Controller {
 
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
-            $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array();
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['start_time'] = isset($session[$path]['filter']['start_time']) ? $session[$path]['filter']['start_time'] : date('Y-m-d');
+            $filter['start_time'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
+            $filter['end_time'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['no_pending'] = isset($session[$path]['filter']['no_pending']) ? $session[$path]['filter']['no_pending'] : true;
             $filter['checkall'] = isset($session[$path]['filter']['checkall']) ? $session[$path]['filter']['checkall'] : false;
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
-            $products = ReferralsModel::get_referral_items($filter);
+            $filter['department'] = array(2,3,4,5);
+            $workers = WorkersModel::get_workers($filter);
+
+            $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array(-1);
             $workers_assigned = WorkersModel::get_workers($filter);
-            $workers = WorkersModel::get_workers();
+
+            $products = ReferralsModel::get_referral_items($filter);
             $sections = ProductsModel::get_sections($filter);
             $extractions = ExtractionModel::get_extraction_tasks($filter);
 
             ExtractionViews::open_container($title);
             ExtractionViews::form_actions($path, $actions);
-            //ExtractionViews::form_filter($path, $filter);
+            ExtractionViews::form_filter($path, $filter);
             ExtractionViews::list_extraction_products($path, $products, $filter, $workers, $workers_assigned, $sections, $extractions, $actions);
             //ExtractionViews::form_pagination($path);
             ExtractionViews::close_container();

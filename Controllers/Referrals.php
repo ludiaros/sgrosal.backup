@@ -8,8 +8,9 @@ class Controller {
 
     public function start($server, $modules, $paths, $title, $appname) {
 
-        include_once("./Models/Utilities.php");
+        include_once("./Models/Products.php");
         include_once("./Models/Referrals.php");
+        include_once("./Models/Utilities.php");
         include_once("./Views/Referrals.php");
 
         $path = $modules[$paths[0]]['path'];
@@ -44,8 +45,12 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $zone_dirs = ReferralsModel::get_zone_dirs($filter);
+
                         $root = "D:/Despacho";
-                        $referrals = ReferralsModel::get_exported_referrals($root);
+                        $referrals = ReferralsModel::get_exported_referrals($root, $zone_dirs);
 
                         ReferralsViews::open_container($title);
                         ReferralsViews::form_load_referrals($path, $root, $referrals);
@@ -53,9 +58,46 @@ class Controller {
                     }
                 break;
 
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        $referral = ReferralsModel::add_item(
+                            $_POST['referral_id'],
+                            $_POST['zone_id'],
+                            $_POST['product_id'],
+                            $_POST['quantity'],
+                            $_POST['details']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        if ($paths[3]=='') { $paths[3] = '.'; }
+                        $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
+                        $products = ProductsModel::get_products();
+
+                        ReferralsViews::open_container($title);
+                        ReferralsViews::form_add_item($path, $referral[0], $products);
+                        ReferralsViews::close_container();
+                    }
+                break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        //$referral = ReferralsModel::delete_referral($_POST['referral_id'], $_POST['zone_id']);
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        if ($paths[3]=='') { $paths[3] = '.'; }
+                        $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
+
+                        ReferralsViews::open_container($title);
+                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['role'], $referral[0]);
+                        ReferralsViews::close_container();
+                    }
+                break;
+
                 case 'delete':
                     if (isset($_POST['action'])) {
-                        $referral = ReferralsModel::delete_referral($_POST['referral_id']);
+                        $referral = ReferralsModel::delete_referral($_POST['referral_id'], $_POST['zone_id']);
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
@@ -66,16 +108,6 @@ class Controller {
                         ReferralsViews::form_delete_referral($path, $referral[0]);
                         ReferralsViews::close_container();
                     }
-                break;
-
-                case 'enable':
-                    ReferralsModel::enable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
-
-                case 'disable':
-                    ReferralsModel::disable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 default:
@@ -92,6 +124,7 @@ class Controller {
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+            $filter['client_id'] = $_SESSION[$appname]['profile']['client_id'];
 
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
@@ -101,10 +134,11 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('referrals');
 
             $referrals = ReferralsModel::get_referrals($filter);
+            $totals = ReferralsModel::get_totals($filter);
 
             ReferralsViews::open_container($title);
             ReferralsViews::form_actions($path, $actions);
-            ReferralsViews::form_filter($path, $filter);
+            ReferralsViews::form_filter($path, $totals[0], $filter);
             ReferralsViews::list_referrals($path, $referrals, $actions);
             //ReferralsViews::form_pagination($path);
             ReferralsViews::close_container();

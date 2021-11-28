@@ -18,8 +18,8 @@ class RoutesModel {
 
             DB::insert(
                 "
-                    INSERT INTO route_referrals (route_id, referral_id, route_order, original_order)
-                    SELECT routes.route_id, referrals.referral_id, 0, clients.route_order
+                    INSERT INTO route_referrals (route_id, referral_id, zone_id, route_order, original_order)
+                    SELECT routes.route_id, referrals.referral_id, referrals.zone_id, 0, clients.route_order
                     FROM routes, referrals, clients
                     WHERE
                         routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
@@ -29,6 +29,8 @@ class RoutesModel {
                         referrals.zone_id=clients.zone_id
                         AND
                         referrals.referral_id IN (".implode(', ', $referrals).")
+                        AND
+                        referrals.referral_date='$dispatch_date'
                     ORDER BY clients.route_order;
                 "
             );
@@ -52,20 +54,6 @@ class RoutesModel {
                 implode(';', $updates),
                 $multi=true
             );
-
-            /*DB::update(
-                "
-                    SET @position := 0;
-                    UPDATE routes, route_referrals
-                    SET route_order=(@position := @position + 1)
-                    WHERE
-                        routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
-                        AND
-                        routes.route_id=route_referrals.route_id
-                    ORDER BY route_referrals.original_order;
-                ",
-                $multi=true
-            );*/
         }
     }
 
@@ -94,7 +82,12 @@ class RoutesModel {
             switch ($filter['user_role']) {
                 case 'salesman':
                     $where .= "
-                        AND routes.created_by=".$filter['user_id']."
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+                case 'practicante':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
                     ";
                 break;
             }
@@ -108,11 +101,12 @@ class RoutesModel {
                 SELECT
                     routes.route_id,
                     routes.dispatch_date, routes.route_name,
-                    GROUP_CONCAT(CONCAT(referrals.referral_id, ' - ', clients.client_name, ' [', route_referrals.route_order, ' | ', route_referrals.original_order, ']') SEPARATOR ';') AS clients,
+                    GROUP_CONCAT(CONCAT(referrals.referral_id, ' - ', clients.client_name, ' [', route_referrals.route_order, ' | ', route_referrals.original_order, ']') ORDER BY route_referrals.route_order SEPARATOR ';') AS clients,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM routes
                 LEFT JOIN route_referrals ON route_referrals.route_id=routes.route_id
-                LEFT JOIN referrals ON referrals.referral_id=route_referrals.referral_id
+                LEFT JOIN referrals ON referrals.referral_id=route_referrals.referral_id AND referrals.zone_id=route_referrals.zone_id
+                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=routes.status
                 WHERE $where

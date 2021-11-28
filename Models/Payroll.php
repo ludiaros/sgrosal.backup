@@ -38,7 +38,7 @@ class PayrollModel {
                 LEFT JOIN (
                     SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
                     FROM tasks
-                    WHERE (day>='$date_ini' AND day<='$date_end')
+                    WHERE (day>='$date_ini' AND day<='$date_end') AND status=4
                     GROUP BY tasks.worker_id
                 ) AS task_payment ON task_payment.worker_id=tasks.worker_id
 
@@ -75,9 +75,9 @@ class PayrollModel {
         );
     }
 
-    public static function export_liquidation($date_ini, $date_end) {
+    public static function export_liquidation($date_ini, $date_end, $worker_ids) {
 
-        $liquidation_resume = self::get_liquidation_resume($date_ini, $date_end);
+        $liquidation_resume = self::get_liquidation_resume($date_ini, $date_end, $worker_ids);
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -113,7 +113,7 @@ class PayrollModel {
         }
 
         $writer = new Xls($spreadsheet);
-        $writer->save("REPORTE_".$date_ini."_".$date_end.".xls");
+        $writer->save("files/NOMINA_".$date_ini."_".$date_end.".xls");
 
 
         DB::insert(
@@ -155,7 +155,10 @@ class PayrollModel {
         );
     }
 
-    public static function get_liquidation_resume($date_ini, $date_end) {
+    public static function get_liquidation_resume($date_ini, $date_end, $worker_ids=null) {
+
+        if ($worker_ids!=null) { $worker_ids = " tasks.worker_id IN (".implode(',', $worker_ids).")"; }
+        else { $worker_ids = " 1"; }
 
         return DB::select(
             "
@@ -173,7 +176,7 @@ class PayrollModel {
                 LEFT JOIN (
                     SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
                     FROM tasks
-                    WHERE (day BETWEEN '$date_ini' AND '$date_end')
+                    WHERE (day BETWEEN '$date_ini' AND '$date_end') AND status=4
                     GROUP BY tasks.worker_id
                 ) AS task_payment ON task_payment.worker_id=tasks.worker_id
 
@@ -190,7 +193,7 @@ class PayrollModel {
                     GROUP BY worker_id
                 ) AS other_payments ON other_payments.worker_id=tasks.worker_id
 
-                WHERE tasks.status=4 AND (day BETWEEN '$date_ini' AND '$date_end')
+                WHERE tasks.status=4 AND (tasks.day BETWEEN '$date_ini' AND '$date_end') AND $worker_ids
                 GROUP BY user_data.user_data_id
             "
         );

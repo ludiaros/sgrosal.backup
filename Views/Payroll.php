@@ -5,26 +5,25 @@ if(!@include_once("Views/View.php")) {
 
 class PayrollViews extends View {
 
-    public static function form_liquidate($path, $period, $liquidation_resume, $actions) {
+    public static function form_liquidate($path, $date_ini, $date_end, $liquidation_resume, $actions) {
         parent::$html .= "
-                <div id='form_add_shift' class='form-action'>
-                    <form method='POST' action='$path/liquidate'>
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_liquidate' method='POST' action='$path/liquidate'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Generar nómina
                         </span>
 
-                        <br /><label>Desde</label>
-                        <input type='date' id='date_ini' name='date_ini' value='".$period['date_ini']."' readonly />
+                        <br /><label>Periodo</label>
+                        <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
+                        <input type='date' id='date_end' name='date_end' value='".$date_end."' />
+                        <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
 
-                        <br /><label>Hasta</label>
-                        <input type='date' id='date_end' name='date_end' value='".$period['date_end']."' readonly />
-
-                        <div class='table'>
-                            <table class='data' style='margin-left:15px;'>
+                        <div style='height:calc(100% - 145px); overflow:auto;'>
+                            <table class='data'>
                                 <thead>
                                     <tr>
-                                        <th style='vertical-align:middle; text-align:center;'><input type='checkbox' checked /></th>
+                                        <th style='vertical-align:middle; text-align:center;'><input id='check_all' type='checkbox' checked/></th>
                                         <th>Periodo</th>
                                         <th>Trabajador</th>
                                         <th class='quantity'>Destajo</th>

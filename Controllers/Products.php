@@ -23,6 +23,7 @@ class Controller {
 
             switch ($paths[1]) {
                 case 'filter':
+                    //ProductsModel::update_prices("./files/prices");
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
@@ -37,6 +38,21 @@ class Controller {
                 case 'section':
                     ProductsModel::update_section($_POST['product_id'], $_POST['section']);
                     echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'category':
+                    ProductsModel::update_category($_POST['product_id'], $_POST['category_id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'packing':
+                    ProductsModel::update_packing($_POST['product_id'], $_POST['packing']);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'edit':
+                    //ProductsViews::update_packing($_POST['product_id'], $_POST['packing']);
+                    //echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 default:
@@ -60,11 +76,12 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('products');
 
             $products = ProductsModel::get_products($filter);
+            $categories = ProductsModel::get_categories($filter);
 
             ProductsViews::open_container($title);
             ProductsViews::form_actions($path, $actions);
             ProductsViews::form_filter($path, $filter);
-            ProductsViews::list_products($path, $products, $actions);
+            ProductsViews::list_products($path, $products, $categories, $actions);
             //ProductsViews::form_pagination($path);
             ProductsViews::close_container();
         }

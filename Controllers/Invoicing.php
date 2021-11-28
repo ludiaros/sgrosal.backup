@@ -10,6 +10,7 @@ class Controller {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Invoicing.php");
+        include_once("./Models/Referrals.php");
         include_once("./Views/Invoicing.php");
 
         $path = $modules[$paths[0]]['path'];
@@ -32,54 +33,77 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'upload':
-                    if (isset($_POST['action'])) {
+                    if (isset($_POST['action']) && $_POST['action']=='UPLOAD') {
                         InvoicingModel::upload_invoices(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['dispatch_date'],
+                            $_POST['reviewed_by'],
                             $_POST['invoices']
                         );
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $root = "D:/Facturacion";
-                        $invoices = InvoicingModel::get_exported_invoices($root);
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $zone_dirs = ReferralsModel::get_zone_dirs($filter);
+
+                        $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime(' -1 week')));
+                        $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime(' -1 day')));
+
+                        $root = "D:/Facturación";
+                        $invoices = InvoicingModel::get_exported_invoices($root, $zone_dirs, $date_ini, $date_end);
 
                         InvoicingViews::open_container($title);
-                        InvoicingViews::form_load_invoices($path, $root, $invoices);
+                        InvoicingViews::form_load_invoices($path, $date_ini, $date_end, $root, $invoices, $_SESSION[$appname]['profile']['id']);
                         InvoicingViews::close_container();
                     }
-                break;
+                    break;
 
-                case 'delete':
+                case 'observation':
+                    if ($_POST['observations']!="") {
+                        InvoicingModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['observations']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'approve':
+                    InvoicingModel::approve_invoice($_SESSION[$appname]['profile']['id'], $paths[2], $paths[3], '');
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'review':
                     if (isset($_POST['action'])) {
-                        $referral = InvoicingModel::delete_referral($_POST['referral_id']);
-                        echo "<script>window.location.href = '$path';</script>";
+                        if ($_POST['return_code']!=="") {
+                            InvoicingModel::approve_invoice($_SESSION[$appname]['profile']['id'], $_POST['referral_id'], $_POST['zone_id'], $_POST['return_code']);
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                     }
                     else {
-                        $referral = InvoicingModel::get_referral($paths[2]);
+                        $invoice = InvoicingModel::get_invoice($paths[2], $paths[3]);
+                        $invoice_items = InvoicingModel::get_invoice_items($paths[2], $paths[3]);
 
                         InvoicingViews::open_container($title);
-                        InvoicingViews::form_delete_referral($path, $referral[0]);
+                        InvoicingViews::form_review_invoice($path, $invoice[0], $invoice_items);
                         InvoicingViews::close_container();
                     }
-                break;
+                    break;
 
-                case 'enable':
-                    InvoicingModel::enable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
+                case 'view':
+                    $invoice = InvoicingModel::get_invoice($paths[2], $paths[3]);
+                    $invoice_items = InvoicingModel::get_invoice_items($paths[2], $paths[3]);
 
-                case 'disable':
-                    InvoicingModel::disable_account($paths[2]);
-                    echo "<script>window.location.href = '$path';</script>";
-                break;
+                    InvoicingViews::open_container($title);
+                    InvoicingViews::form_view_invoice($path, $invoice[0], $invoice_items);
+                    InvoicingViews::close_container();
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
             }
         }
         else {
@@ -92,12 +116,13 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
+            $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : '';
+            $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(13,14,15,16);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(16,23,24);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('invoices');
+            $filter['status_options'] = Utilities::get_status_descriptions('invoicing');
 
             $invoices = InvoicingModel::get_invoices($filter);
 

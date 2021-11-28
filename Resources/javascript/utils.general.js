@@ -27,10 +27,9 @@ window.addEvent(
         }
 
         if ($('worker_id_visible')!=null) {
-            $('worker_id_visible').focus();
-        }
 
-        if ($('form_assign_worker')!=null) {
+            $('worker_id_visible').focus();
+
             $$('option.worker_ids').each(
                 function(e) {
                     e.addEvent(
@@ -62,14 +61,66 @@ window.addEvent(
             $('worker_id_visible').addEvent(
                 'keyup',
                 function() {
+                    $('worker_id').value = "";
                     if ($('workers').getElement('div.select-content').getStyle('display')=='none') {
                         $('workers').getElement('div.select-content').setStyle('display', 'block');
                     }
-                    $('worker_id').value = "";
                     $$('option.worker_ids').each(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('worker_id_visible').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+        }
+
+        if ($('product_id_visible')!=null) {
+
+            $('product_id_visible').focus();
+
+            $$('option.product_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('product_id_visible').value = e.innerHTML;
+                            $('product_id').value = e.value;
+                            //$('price').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
+                            $$('div.select-content')[0].setStyle('display', 'none');
+                            $('form_assign_product').submit();
+                        }
+                    );
+                }
+            );
+
+            $('product_id_visible').addEvent(
+                'click',
+                function() {
+                    $('product_id_visible').select();
+                    var div = $('products').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('products').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('products').getElement('div.select-content').setStyle('display', 'none');
+                    }
+                }
+            );
+
+            $('product_id_visible').addEvent(
+                'keyup',
+                function() {
+                    $('product_id').value = "";
+                    if ($('products').getElement('div.select-content').getStyle('display')=='none') {
+                        $('products').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    $$('option.product_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('product_id_visible').value.toLowerCase())) {
                                 e.setStyle('display', 'block');
                             }
                         }
@@ -102,13 +153,11 @@ window.addEvent(
                             $('job_id').value = e.value;
                             $$('div.select-content')[1].setStyle('display', 'none');
 
-                            if (e.value==1) {
+                            $('precio_unidad').readOnly = true;
+                            $('precio_unidad').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
+
+                            if ($('precio_unidad').value=='0') {
                                 $('precio_unidad').readOnly = false;
-                                $('precio_unidad').value = 100;
-                            }
-                            else {
-                                $('precio_unidad').readOnly = true;
-                                $('precio_unidad').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
                             }
                         }
                     );
@@ -128,19 +177,6 @@ window.addEvent(
                 }
             );
 
-            $('worker_id_visible').addEvent(
-                'click',
-                function() {
-                    $('worker_id_visible').select();
-                    var div = $('workers').getElement('div.select-content');
-                    if (div.getStyle('display')=='none') {
-                        $('workers').getElement('div.select-content').setStyle('display', 'block');
-                    }
-                    else {
-                        $('workers').getElement('div.select-content').setStyle('display', 'none');
-                    }
-                }
-            );
 
             $('job_id_visible').addEvent(
                 'click',
@@ -167,21 +203,6 @@ window.addEvent(
                     else {
                         $('plants').getElement('div.select-content').setStyle('display', 'none');
                     }
-                }
-            );
-
-            $('worker_id_visible').addEvent(
-                'keyup',
-                function() {
-                    $('worker_id').value = "";
-                    $$('option.worker_ids').each(
-                        function(e) {
-                            e.setStyle('display', 'none');
-                            if (e.innerHTML.toLowerCase().contains($('worker_id_visible').value.toLowerCase())) {
-                                e.setStyle('display', 'block');
-                            }
-                        }
-                    );
                 }
             );
 

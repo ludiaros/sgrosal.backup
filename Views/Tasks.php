@@ -21,7 +21,7 @@ class TasksViews extends View {
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='55' placeholder='Seleccione trabajador...' />
+                                <input id='worker_id_visible' type='text' size='75' placeholder='Seleccione trabajador...' />
                             </div>
 
                             <div class='select-content'>
@@ -39,7 +39,7 @@ class TasksViews extends View {
                         <span class='select search' id='jobs'>
                             <div class='select-title'>
                                 <input type='hidden' id='job_id' name='job_id' />
-                                <input id='job_id_visible' type='text' size='55' placeholder='Seleccione labor...' />
+                                <input id='job_id_visible' type='text' size='75' placeholder='Seleccione labor...' />
                             </div>
 
                             <div class='select-content'>
@@ -59,14 +59,14 @@ class TasksViews extends View {
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' value='1' />
-                                <input id='plant_id_visible' type='text' size='55' value='[] Sin definir' />
+                                <input id='plant_id_visible' type='text' size='75' value='[] Sin definir' />
                             </div>
 
                             <div class='select-content'>
         ";
         foreach ($plants as $plant) {
             parent::$html .= "
-                                <option class='plant_ids' value='".$plant['plant_id']."'>[".$plant['scientific_name']."] ".$plant['common_name']."</option>
+                                <option class='plant_ids' value='".$plant['product_id']."'>[".$plant['product_id']."] ".$plant['product_description']."</option>
             ";
         }
         parent::$html .= "
@@ -184,79 +184,107 @@ class TasksViews extends View {
         ";
     }
 
-    public static function form_settings($path, $jobs) {
+    public static function form_jobs($path, $jobs, $job) {
         parent::$html .= "
-                <div id='form_settings' class='form-action'>
-                    <form method='POST' action='$path/settings'>
-
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_settings' method='POST' action='$path/jobs'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Configurar labores
                         </span>
 
-                        <fieldset>
+                        <fieldset style='height:calc(100% - 43px); min-width:calc(40% - 10px);'>
+        ";
+        if ($job!=null) {
+            parent::$html .= "
+                            <legend>Actualizar labor</legend>
+            ";
+        }
+        else {
+            parent::$html .= "
                             <legend>Nueva labor</legend>
+            ";
+        }
+        parent::$html .= "
+
+                            <br /><label>ID</label>
+                            <input type='number' name='job_id' min='0' max='999999' value='".($job!=null ? $job['job_id'] : '0')."' readonly />
+                            <a href='$path/jobs'><i class='fas fa-eraser action table clear'></i></a>
 
                             <br /><label>Código interno</label>
-                            <input type='text' name='internal_code' size='10' />
+                            <input type='text' name='internal_code' size='4' value='".($job!=null ? $job['internal_code'] : '')."' />
 
                             <br /><label>Descripcion</label>
-                            <input type='text' name='job_description' size='40' />
+                            <textarea name='job_description' cols='50'>".($job!=null ? $job['job_description'] : '')."</textarea>
 
                             <br /><label>Precio por unidad</label>
-                            <input type='number' name='price' step='0.1' min='0.1' max='99999999' value='100' />
+                            $ <input type='number' name='price' step='0.1' min='0' max='999999' value='".($job!=null ? $job['price'] : '')."' />
 
                             <span class='actions'>
+        ";
+        if ($job!=null) {
+            parent::$html .= "
+                                <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-redo button update'></i></button>
+            ";
+        }
+        else {
+            parent::$html .= "
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+            ";
+        }
+        parent::$html .= "
                             </span>
                         </fieldset>
 
-                        <fieldset>
+                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(60% - 10px);'>
                             <legend>Labores</legend>
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Descripción</th>
-                                        <th class='quantity'>V.U.</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
+                            <div style='height:calc(100% - 5px); overflow:auto;' >
+                                <table class='data'>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Descripción</th>
+                                            <th class='quantity'>V.U.</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
 
-                                <tbody>
+                                    <tbody>
         ";
         if ($jobs!=null && count($jobs)>0) {
             foreach ($jobs as $job) {
                 parent::$html .= "
-                                    <tr>
-                                        <td>".$job['internal_code']."</td>
-                                        <td>".$job['job_description']."</td>
-                                        <td class='income'>$ ".number_format($job['price'], 0, ',', '.')."</td>
-                                        <td>
+                                        <tr>
+                                            <td>".$job['internal_code']."</td>
+                                            <td>".$job['job_description']."</td>
+                                            <td class='income'>$ ".number_format($job['price'], 0, ',', '.')."</td>
+                                            <td>
 
                 ";
                 if ($job['status']=='2') {
                     parent::$html .= "
-                                            <a href='$path/disable/".$job['job_id']."'><i class='fas fa-toggle-on action toggle on'></i></a>
+                                                <a href='$path/disable/".$job['job_id']."'><i class='fas fa-toggle-on action toggle on'></i></a>
+                                                <a href='$path/jobs/edit/".$job['job_id']."'><i class='fas fa-edit action table edit'></i></a>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                            <a href='$path/enable/".$job['job_id']."'><i class='fas fa-toggle-off action toggle off'></i></a>
+                                                <a href='$path/enable/".$job['job_id']."'><i class='fas fa-toggle-off action toggle off'></i></a>
                     ";
                 }
                 parent::$html .= "
-                                        </td>
-                                    </tr>
+                                            </td>
+                                        </tr>
                 ";
             }
         }
         parent::$html .= "
-                                </tbody>
+                                    </tbody>
 
-                                <tfoot>
-                                </tfoot>
-                            </table>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </fieldset>
 
                         <!--

@@ -52,7 +52,7 @@ class RoutesViews extends View {
                 parent::$html .= "
                                         <tr>
                                             <td class='centered'><input type='checkbox' name='referrals[]' value='".$referral['referral_id']."' checked/></td>
-                                            <td class='centered'><input type='number' min=1 max='999' step='1' name='positions[".$referral['referral_id']."]' value='$i' /></td>
+                                            <td class='centered'><input type='number' min=1 max='999' step='0.1' name='positions[".$referral['referral_id']."]' value='$i' /></td>
                                             <!--<td class='quantity'>$i</td>-->
                                             <td><span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['client_name']."</span></td>
                                             <td>".$referral['zone_name']."</td>
@@ -96,8 +96,7 @@ class RoutesViews extends View {
                             <table class='data small' id='routes'>
                                 <thead>
                                     <tr>
-                                        <th>Fecha</th>
-                                        <th>Nombre</th>
+                                        <th>Fecha<br/>Nombre</th>
                                         <th>Remisión - Cliente [Pos. | O.P.]</th>
                                         <th></th>
                                     </tr>
@@ -109,8 +108,7 @@ class RoutesViews extends View {
             foreach ($routes as $route) {
                 parent::$html .= "
                                     <tr>
-                                        <td>".$route['dispatch_date']."</td>
-                                        <td>".$route['route_name']."</td>
+                                        <td>".$route['dispatch_date']."<br/>".$route['route_name']."</td>
                                         <td>
                 ";
                 $clients = explode(';', $route['clients']);

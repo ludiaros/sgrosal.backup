@@ -44,7 +44,7 @@ class ExtractionModel {
 
         $inserts = array();
         foreach($products as $product) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", ".$product['product_id'].", '".$product['details']."', ".($product['quantity']-$product['extracting']).")";
+            $inserts[] = "(".$extraction_task[0]['extraction_id'].", '".$product['product_id']."', '".$product['details']."', ".($product['quantity']-$product['extracting']).")";
         }
         DB::insert(
             "
@@ -103,6 +103,9 @@ class ExtractionModel {
             }
             if (isset($filter['start_time']) && $filter['start_time']!==null) {
                 $where .= " AND extraction_tasks.start_time>='".$filter['start_time']." 00:00:00'";
+            }
+            if (isset($filter['end_time']) && $filter['end_time']!==null) {
+                $where .= " AND extraction_tasks.end_time<='".$filter['end_time']." 23:59:59'";
             }
             if (isset($filter['product']) && $filter['product']!==null) {
                 //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";

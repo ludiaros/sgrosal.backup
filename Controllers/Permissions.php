@@ -8,7 +8,9 @@ class Controller {
 
         include_once("./Models/Permissions.php");
         include_once("./Models/Users.php");
+        include_once("./Models/Utilities.php");
         include_once("./Views/Permissions.php");
+        include_once("./Views/Users.php");
 
         $path = $modules[$paths[0]]['path'];
         $actions = $modules[$paths[0]]['actions'];
@@ -30,9 +32,103 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        header('Access-Control-Allow-Origin: *');
+                        $photo_status = Utilities::save_photo($_FILES['photo']);
+                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
+                            UsersModel::add_user(
+                                $_POST['created_by'],
+                                $_POST['document_type'],
+                                $_POST['document_number'],
+                                $_POST['name'],
+                                $_POST['phones'],
+                                $_POST['email'],
+                                $photo_status,
+                                $_POST['role_id'],
+                                $_POST['username'],
+                                $_POST['password']
+                            );
+                            if (isset($_SESSION[$appname][$path]['return'])) {
+                                unset($_SESSION[$appname][$path]['return']);
+                                echo "<script>window.history.go(-2);</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+
+                        $roles = UsersModel::get_roles();
+
+                        UsersViews::open_container($title);
+                        UsersViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
+                        UsersViews::close_container();
+
+                        if (isset($paths[3]) && $paths[3]=='return') {
+                            $_SESSION[$appname][$path]['return'] = true;
+                        }
+                    }
+                    break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['name']!='') {
+                            UsersModel::edit_user(
+                                $_POST['user_data_id'],
+                                $_POST['name'],
+                                $_POST['phones'],
+                                $_POST['email'],
+                                $_POST['password'],
+                                $_POST['photo']
+                            );
+                            if (isset($_SESSION[$appname][$path]['return'])) {
+                                unset($_SESSION[$appname][$path]['return']);
+                                echo "<script>window.history.go(-2);</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                        }
+                        else {
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $user = UsersModel::get_user($paths[2]);
+
+                        UsersViews::open_container($title);
+                        UsersViews::form_edit_user($path, $user[0]);
+                        UsersViews::close_container();
+                    }
+                    break;
+
+                case 'view':
+                    $user = UsersModel::get_user($paths[2]);
+
+                    UsersViews::open_container($title);
+                    UsersViews::form_view_user($path, $user[0]);
+                    UsersViews::close_container();
+                    break;
 
                 case 'enable':
+                    UsersModel::enable_account($paths[2]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'disable':
+                    UsersModel::disable_account($paths[2]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'on':
                     if ($paths[2]=="module") {
                         PermissionsModel::enable_module($_POST['module_id'], $_POST['role_name']);
                     }
@@ -40,9 +136,9 @@ class Controller {
                         PermissionsModel::enable_action($_POST['action_id'], $_POST['role_name']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
-                case 'disable':
+                case 'off':
                     if ($paths[2]=="module") {
                         PermissionsModel::disable_module($_POST['module_id'], $_POST['role_name']);
                     }
@@ -50,11 +146,23 @@ class Controller {
                         PermissionsModel::disable_action($_POST['action_id'], $_POST['role_name']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 default:
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
+
+                case 'sql':
+                    $result = "";
+                    if (isset($_POST['action'])) {
+                        $result = PermissionsModel::execute_sql($_POST['command']);
+                    }
+                    $command = (isset($_POST['command']) ? $_POST['command'] : '');
+
+                    PermissionsViews::open_container($title);
+                    PermissionsViews::form_execute_sql($path, $command, $result);
+                    PermissionsViews::close_container();
+                    break;
             }
         }
         else {
@@ -65,14 +173,18 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
 
+            $filter['status_options'] = Utilities::get_status_descriptions('users');
+
+            $users = UsersModel::get_users($filter);
             $roles = UsersModel::get_roles();
             $modules = PermissionsModel::get_modules($filter);
 
             PermissionsViews::open_container($title);
             PermissionsViews::form_actions($path, $actions);
             //$report_views->form_filter($path, $filter, $filter_data);
-            PermissionsViews::list_modules($path, $roles, $modules, $actions);
+            PermissionsViews::list_modules($path, $users, $roles, $modules, $actions);
             //$report_views->form_pagination($path);
             PermissionsViews::close_container();
         }

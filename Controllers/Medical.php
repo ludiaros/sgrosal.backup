@@ -1,0 +1,189 @@
+﻿<?php
+class Controller {
+
+    public function _construct() {
+    }
+
+    public function start($server, $modules, $paths, $title, $appname) {
+
+        include_once("./Models/Utilities.php");
+        include_once("./Models/Medical.php");
+        include_once("./Models/Workers.php");
+        include_once("./Views/Medical.php");
+
+        $path = $modules[$paths[0]]['path'];
+        $actions = $modules[$paths[0]]['actions'];
+
+        if (isset($paths[1])) {
+
+            if ($paths[1]!='filter' && $paths[1]!='enable' && $paths[1]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch ($paths[1]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'enable':
+                    MedicalModel::enable_job($paths[2]);
+                    echo "<script>window.history.go(-1);</script>";
+                break;
+
+                case 'disable':
+                    MedicalModel::disable_job($paths[2]);
+                    echo "<script>window.history.go(-1);</script>";
+                break;
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!=0 && $_POST['start_date']!='' && $_POST['diagnosis_code']!='' && $_POST['diagnosis_description']!='') {
+                            MedicalModel::add_medical_report(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['event_type'],
+                                $_POST['start_date'],
+                                $_POST['days'],
+                                $_POST['diagnosis_code'],
+                                $_POST['diagnosis_description'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+
+                        MedicalViews::open_container($title);
+                        MedicalViews::form_add_medical_report($path, $workers);
+                        MedicalViews::close_container();
+                    }
+                break;
+
+                case 'radicar':
+                    if (true) {
+                        MedicalModel::edit_medical_report(
+                            $_POST['report_id'],
+                            $_POST['observations'],
+                            $_POST['tracking_code'],
+                            $_POST['status']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        //ERROR MESSAGE
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if (true) {
+                            MedicalModel::edit_medical_report(
+                                $_POST['report_id'],
+                                $_POST['observations'],
+                                $_POST['tracking_code'],
+                                $_POST['status']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $medical_report = MedicalModel::get_medical_report($paths[2]);
+
+                        MedicalViews::open_container($title);
+                        MedicalViews::form_edit_medical_report($path, $medical_report[0]);
+                        MedicalViews::close_container();
+                    }
+                break;
+
+                case 'view':
+                    $medical_report = MedicalModel::get_medical_report($paths[2]);
+
+                    MedicalViews::open_container($title);
+                    MedicalViews::form_view_medical_report($path, $medical_report[0]);
+                    MedicalViews::close_container();
+                break;
+
+                case 'payments':
+                    if (isset($_POST['action'])) {
+                        MedicalModel::add_payment(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['date'],
+                            $_POST['eps'],
+                            $_POST['tracking_code'],
+                            $_POST['payment'],
+                            $_POST['observations']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $epss = MedicalModel::get_eps();
+                        $payments = MedicalModel::get_eps_payments();
+
+                        MedicalViews::open_container($title);
+                        MedicalViews::form_payment_record($path, $actions, $epss, $payments);
+                        MedicalViews::close_container();
+                    }
+                break;
+
+                case 'pay':
+                    /*MedicalViews::open_container($title);
+                    MedicalViews::pre($paths);
+                    MedicalViews::close_container();*/
+
+                    MedicalModel::assign_payment($paths[2], $paths[3]);
+                    echo "<script>window.history.go(-1);</script>";
+                    break;
+
+                default:
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+            }
+        }
+        else {
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(26,27);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('medical');
+
+            $medical_reports = MedicalModel::get_medical_reports($filter);
+
+            MedicalViews::open_container($title);
+            MedicalViews::form_actions($path, $actions);
+            MedicalViews::form_filter($path, $filter);
+            MedicalViews::list_medical_reports($path, $medical_reports, $actions);
+            //MedicalViews::form_pagination($path);
+            MedicalViews::close_container();
+        }
+
+        return MedicalViews::output(true);
+    }
+}
+?>

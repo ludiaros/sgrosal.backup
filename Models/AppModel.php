@@ -29,6 +29,7 @@ class AppModel {
                 SELECT
                     user_accounts.user_id, user_accounts.username, user_accounts.password,
                     user_data.name,
+                    user_accounts.client_id,
                     roles.role_name, roles.role_description, roles.default_path, roles.role_icon
                 FROM user_accounts
                 INNER JOIN user_data ON user_data.user_data_id = user_accounts.user_data_id
@@ -45,6 +46,8 @@ class AppModel {
                 $session['profile']['name'] = $data[0]['name'];
                 $session['profile']['role'] = $data[0]['role_name'];
                 $session['profile']['desc'] = $data[0]['role_description'];
+
+                $session['profile']['client_id'] = $data[0]['client_id'];
 
                 $session['icon'] = $data[0]['role_icon'];
                 $session['path'] = $data[0]['default_path'];

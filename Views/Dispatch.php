@@ -5,6 +5,21 @@ if(!@include_once("Views/View.php")) {
 
 class DispatchViews extends View {
 
+    public static function form_filter($path, $filter) {
+        parent::$html .= "
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
+                        <input type='date' name='referral_date' value='".$filter['referral_date']."' />
+
+                        <span class='actions'>
+                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function list_dispatch_resume($path, $dispatch_resumes, $sections, $actions) {
         parent::$html .= "
                 <div class='card-list complete screen-divide-".count($dispatch_resumes)."'>
@@ -53,7 +68,8 @@ class DispatchViews extends View {
                                     <legend>Buscar item</legend>
                                     <input type='hidden' name='index' value='$i' />
                                     <input type='text' name='zone' size='15' value='".$dispatch_resume['filter']['zone']."' placeholder='Zona' />
-                                    <input type='text' name='product' size='25' value='".$dispatch_resume['filter']['product']."' placeholder='Producto' />
+                                    <input type='text' name='product' size='20' value='".$dispatch_resume['filter']['product']."' placeholder='Producto' />
+                                    <input type='text' name='client' size='20' value='".$dispatch_resume['filter']['client']."' placeholder='Cliente/Remisión' />
                                     <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>
@@ -96,26 +112,30 @@ class DispatchViews extends View {
 
                 if ($order_by=="route") {
                     parent::$html .= "
-                                        <th><a class='sorter' href='$path/sort/route/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Pos.</a></th>
+                                        <th><a class='sorter' href='$path/sort/route/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Cliente</a></th>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                        <th><a class='sorter' href='$path/sort/route/$order_asc/$i'><i class='fas fa-sort'></i> Pos.</a></th>
+                                        <th><a class='sorter' href='$path/sort/route/$order_asc/$i'><i class='fas fa-sort'></i> Cliente</a></th>
                     ";
                 }
 
                 parent::$html .= "
                                         <th class='quantity' title='Extrayendo'>Ext.</th>
-                                        <th class='quantity' title='Preparado / Total'>Prep./Cant.</th>
                 ";
-                if (isset($actions['load'])) {
+
+                if ($order_by=="ready") {
                     parent::$html .= "
-                                        <th class='centered' title='Preparado'>Prep.</th>
+                                        <th class='centered'><a class='sorter' href='$path/sort/ready/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Prep.</a></th>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <th class='centered'><a class='sorter' href='$path/sort/ready/$order_asc/$i'><i class='fas fa-sort'></i> Prep.</a></th>
                     ";
                 }
                 parent::$html .= "
-                                        <th class='centered' title='Cargado'>Carg.</th>
                                     </tr>
                                 </thead>
 
@@ -139,12 +159,16 @@ class DispatchViews extends View {
                     }
                     if ($item['details']!='') {
                         parent::$html .= "
-                                            <br/><span class='warning'>(".$item['details'].")</span>
+                                            <br/><span class='warning' title='".$item['details']."'>(".$item['details'].")</span>
                         ";
                     }
                     parent::$html .= "
                                         </td>
-                                        <td title='".$item['referral_id']." - ".$item['client_name']."'>".$item['route_name']." [".$item['route_order']."]</td>
+                                        <td>
+                                            <span style='color:".$item['color'].";'>".$item['route_name']." [".$item['route_order']."]</span>
+                                            <br/>
+                                            <span title='".$item['referral_id']." - ".$item['client_name']."'>".$item['client_name']."</span>
+                                        </td>
                     ";
                     if (intval($item['extracting'])<intval($item['quantity'])) {
                         parent::$html .= "
@@ -156,66 +180,41 @@ class DispatchViews extends View {
                                         <td class='income'>".number_format($item['extracting'], 0, ',', '.')."</td>
                         ";
                     }
-                    if (intval($item['ready'])<intval($item['quantity'])) {
+
+                    if (intval($item['ready'])==0) {
                         parent::$html .= "
-                                        <td class='outcome'>".number_format($item['ready'], 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."</td>
+                                        <td class='outcome'>
+                                            ".number_format($item['ready'], 0, ',', '.')."
+                        ";
+                    }
+                    elseif (intval($item['ready'])!=intval($item['quantity'])) {
+                        parent::$html .= "
+                                        <td class='warning'>
+                                            ".number_format($item['ready'], 0, ',', '.')."
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".number_format($item['ready'], 0, ',', '.')." / ".number_format($item['quantity'], 0, ',', '.')."</td>
+                                        <td class='income'>
+                                            ".number_format($item['ready'], 0, ',', '.')."
                         ";
                     }
                     if (isset($actions['add'])) {
                         parent::$html .= "
-                                        <td class='quantity'>
                                             <form method='POST' action='$path/add'>
                                                 <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
                                                 <input type='hidden' name='product_id' value='".$item['product_id']."' />
                                                 <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
-                                                <input style='width:4em;' type='number' name='ready' min='-".($item['ready'])."' max='".($item['quantity']-$item['ready'])."' value='".($item['quantity']-$item['ready'])."' />
+                                                <input type='number' name='ready' min='-".($item['ready'])."' value='".($item['quantity']-$item['ready'])."' />
                                                 <button><i class='fas fa-plus action table plus'></i></button>
                                             </form>
-                                        </td>
                         ";
                     }
                     parent::$html .= "
+                                        </td>
+
                                         <td class='actions'>
                     ";
-                    if (isset($actions['load'])) {
-                        if (intval($item['loaded'])>0) {
-                            parent::$html .= "
-                                            <form method='POST' action='$path/unload'>
-                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
-                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
-                                                <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
-                                                <button><i class='fas fa-toggle-on action toggle on'></i></button>
-                                            </form>
-                            ";
-                        }
-                        else {
-                            parent::$html .= "
-                                            <form method='POST' action='$path/load'>
-                                                <input type='hidden' name='referral_id' value='".$item['referral_id']."' />
-                                                <input type='hidden' name='product_id' value='".$item['product_id']."' />
-                                                <input type='hidden' name='insert_date' value='".$item['insert_date']."' />
-                                                <button><i class='fas fa-toggle-off action toggle off'></i></button>
-                                            </form>
-                            ";
-                        }
-                    }
-                    else {
-                        if (intval($item['loaded'])>0) {
-                            parent::$html .= "
-                                            <i class='fas fa-check-circle status enabled'></i>
-                            ";
-                        }
-                        else {
-                            parent::$html .= "
-                                            <i class='fas fa-times-circle status disabled'></i>
-                            ";
-                        }
-                    }
                     parent::$html .= "
                                         </td>
                                     </tr>

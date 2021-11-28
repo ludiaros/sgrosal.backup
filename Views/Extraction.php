@@ -84,40 +84,10 @@ class ExtractionViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
-                        <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
-
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+                        <input type='date' name='referral_date' value='".$filter['referral_date']."' />
 
                         <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                         </span>
                     </form>
@@ -308,8 +278,7 @@ class ExtractionViews extends View {
                             <table class='data small' id='extraction_tasks'>
                                 <thead>
                                     <tr>
-                                        <th>Sección</th>
-                                        <th>Productos</th>
+                                        <th>Sección<br/>Items</th>
                                         <th>Responsables</th>
                                         <th>Hora inicio<br/>Hora fin</th>
                                         <th></th>
@@ -323,8 +292,9 @@ class ExtractionViews extends View {
             foreach ($extractions as $extraction) {
                 parent::$html .= "
                                     <tr>
-                                        <td>".$extraction['section_id']."</td>
-                                        <td class='product-description'>
+                                        <td>
+                                            ".$extraction['section_id']."
+                                            <br/>
                                             <span class='select'>
                                                 <div class='select-title'><i class='fas fa-caret-down'></i>".$extraction['total']." items</div>
                                                 <div class='select-content'>
@@ -366,6 +336,7 @@ class ExtractionViews extends View {
 
                 parent::$html .= "
                                         </td>
+
                                         <td>".$extraction['start_time']."<br/>".$extraction['end_time']."</td>
                                         <td class='actions'>
                 ";

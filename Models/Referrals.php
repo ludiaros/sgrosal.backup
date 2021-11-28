@@ -3,16 +3,16 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ReferralsModel {
 
-    public static function get_exported_referrals($root) {
+    public static function get_exported_referrals($root, $zone_dirs) {
 
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
         $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
 
         $referrals = array();
 
-        $zones = scandir($root);
+        foreach (scandir($root) as $zone) {
 
-        foreach ($zones as $zone) {
+            if (!in_array($zone, $zone_dirs)) { continue; }
 
             $files = is_dir("$root/$zone") ? scandir("$root/$zone") : array();
 
@@ -85,7 +85,8 @@ class ReferralsModel {
                     '$dispatch_date',
                     '".$referral['zone_id']."',
                     '".$referral['file']."',
-                    $user_id, NOW(),
+                    $user_id,
+                    NOW(),
                     13
                 )
             ";
@@ -123,7 +124,10 @@ class ReferralsModel {
                         ".$product['quantity'].",
                         0,
                         0,
+                        0,
+                        0,
                         ".($product['total_value']/$product['quantity']).",
+                        0,
                         '".$product['creation_date']."',
                         21
                     )
@@ -170,14 +174,14 @@ class ReferralsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO referrals(referral_id, client_id, referral_date, zone_id, filename, created_by, creation_date, status)
+                INSERT IGNORE INTO referrals (referral_id, client_id, referral_date, zone_id, filename, created_by, creation_date, status)
                 VALUES ".implode(', ', $referrals)."
             "
         );
 
         DB::insert(
             "
-                INSERT IGNORE INTO referral_items(referral_id, zone_id, product_id, section, details, quantity, ready, loaded, current_price, insert_date, status)
+                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
                 VALUES ".implode(', ', $new_referral_items)."
             "
         );
@@ -189,13 +193,105 @@ class ReferralsModel {
         );
     }
 
+    public static function get_zone_dirs($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'salesman':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+            }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT zones.zone_id, zones.zone_dir
+                FROM zones
+                WHERE $where
+            ",
+            $mode='KEYVALUE'
+        );
+    }
+
+    public static function get_totals($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'client':
+                    $where .= "
+                        AND clients.client_id=".$filter['client_id']."
+                    ";
+                break;
+
+                case 'salesman':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+
+                case 'practicante':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+            }
+
+            if (isset($filter['client']) && $filter['client']!=='') {
+                $where .= "
+                    AND (
+                        referrals.referral_id LIKE '%".$filter['client']."%'
+                        OR
+                        LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                    )
+                ";
+            }
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referral_date='".$filter['referral_date']."'";
+            }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
+            if (isset($filter['status']) && $filter['status']!==null) {
+                $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        $result = DB::select(
+            "
+                SELECT
+                    SUM(ready*current_price) AS value_ready,
+                    SUM(quantity*current_price) AS value_requested
+                FROM
+                    referral_items
+                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
+                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id
+                WHERE $where
+            "
+        );
+
+        if ($result==null) {
+            $result[] = array("value_ready"=>0, "value_requested"=>0);
+        }
+        return $result;
+    }
+
     public static function update_referral_status() {
 
         DB::update(
             "
                 UPDATE referrals
                 SET status=14
-                WHERE referrals.referral_id IN (
+                WHERE referrals.status=13 AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     GROUP BY referral_id
                     HAVING SUM(extracting)>0
@@ -207,8 +303,9 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=15
-                WHERE referrals.referral_id IN (
+                WHERE (referrals.status=13 OR referrals.status=14) AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
+                    WHERE status=21
                     GROUP BY referral_id
                     HAVING SUM(extracting)=SUM(quantity)
                 )
@@ -219,7 +316,7 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=16
-                WHERE referrals.referral_id IN (
+                WHERE (referrals.status=13 OR referrals.status=14 OR referrals.status=15) AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     WHERE status=21
                     GROUP BY referral_id
@@ -236,7 +333,7 @@ class ReferralsModel {
                 DELETE referrals, referral_items
                 FROM referrals
                 LEFT JOIN referral_items ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
-                WHERE referrals.referral_id=$referral_id AND referrals.zone_id=$zone_id
+                WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
             "
         );
 
@@ -246,7 +343,7 @@ class ReferralsModel {
                 WHERE route_id IN (
                     SELECT route_id
                     FROM route_referrals
-                    WHERE referral_id=$referral_id AND zone_id=$zone_id
+                    WHERE referral_id=$referral_id AND zone_id='$zone_id'
                 )
             "
         );
@@ -254,7 +351,7 @@ class ReferralsModel {
         DB::delete(
             "
                 DELETE FROM route_referrals
-                WHERE referral_id=$referral_id AND zone_id=$zone_id
+                WHERE referral_id=$referral_id AND zone_id='$zone_id'
             "
         );
     }
@@ -265,6 +362,7 @@ class ReferralsModel {
             "
                 SELECT
                     referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
+                    referrals.client_observations, referrals.salesman_observations,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
                     SUM(referral_items.ready*products.price) AS value_ready,
@@ -303,7 +401,19 @@ class ReferralsModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
+                case 'client':
+                    $where .= "
+                        AND clients.client_id=".$filter['client_id']."
+                    ";
+                break;
+
                 case 'salesman':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+
+                case 'practicante':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";
@@ -311,7 +421,7 @@ class ReferralsModel {
             }
 
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referral_date>='".$filter['referral_date']."'";
+                $where .= " AND referral_date='".$filter['referral_date']."'";
             }
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where .= "
@@ -350,8 +460,8 @@ class ReferralsModel {
                     referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
-                    SUM(referral_items.ready*products.price) AS value_ready,
-                    SUM(referral_items.quantity*products.price) AS value_total,
+                    SUM(referral_items.ready*referral_items.current_price) AS value_ready,
+                    SUM(referral_items.quantity*referral_items.current_price) AS value_total,
                     GROUP_CONCAT(
                         CONCAT(
                             referral_items.product_id, '|',
@@ -377,6 +487,31 @@ class ReferralsModel {
                 WHERE $where
                 GROUP BY referrals.referral_id, referrals.zone_id, clients.client_id
                 ORDER BY $order_by
+            "
+        );
+    }
+
+    public static function add_item($referral_id, $zone_id, $product_id, $quantity, $details) {
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                VALUES (
+                    $referral_id,
+                    '$zone_id',
+                    '$product_id',
+                    '',
+                    '$details',
+                    $quantity,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    NOW(),
+                    21
+                )
             "
         );
     }

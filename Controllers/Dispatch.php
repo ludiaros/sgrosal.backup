@@ -45,12 +45,24 @@ class Controller {
                     }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            $_SESSION[$appname][$path]['filter'][$_POST['index']]['zone'] = $_POST['zone'];
-                            $_SESSION[$appname][$path]['filter'][$_POST['index']]['product'] = $_POST['product'];
+                            if (isset($_POST['referral_date'])) {
+                                $_SESSION[$appname][$path]['filter']['referral_date'] = $_POST['referral_date'];
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['filter'][$_POST['index']]['zone'] = $_POST['zone'];
+                                $_SESSION[$appname][$path]['filter'][$_POST['index']]['product'] = $_POST['product'];
+                                $_SESSION[$appname][$path]['filter'][$_POST['index']]['client'] = $_POST['client'];
+                            }
                         }
                         if ($_POST['action']=="CLEAR") {
-                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['zone']);
-                            unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['product']);
+                            if (isset($_POST['referral_date'])) {
+                                unset($_SESSION[$appname][$path]['filter']['referral_date']);
+                            }
+                            else {
+                                unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['zone']);
+                                unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['product']);
+                                unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['client']);
+                            }
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
@@ -128,7 +140,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['referral_date'] = date('Y-m-d');
+            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $sections = ProductsModel::get_sections($filter);
             $_SESSION[$appname][$path]['filter']['screens'] = isset($session[$path]['filter']['screens']) ? $session[$path]['filter']['screens'] : 2;
 
@@ -139,9 +151,9 @@ class Controller {
 
             $dispatch_resumes = array();
             for($i=0; $i<count($subsections); $i++) {
-                $filter['referral_date'] = isset($session[$path]['filter'][$i]['referral_date']) ? $session[$path]['filter'][$i]['referral_date'] : date('Y-m-d');
-                $filter['zone'] = isset($session[$path]['filter'][$i]['zone']) ? $session[$path]['filter'][$i]['zone'] : null;
-                $filter['product'] = isset($session[$path]['filter'][$i]['product']) ? $session[$path]['filter'][$i]['product'] : null;
+                $filter['zone'] = isset($session[$path]['filter'][$i]['zone']) ? $session[$path]['filter'][$i]['zone'] : '';
+                $filter['product'] = isset($session[$path]['filter'][$i]['product']) ? $session[$path]['filter'][$i]['product'] : '';
+                $filter['client'] = isset($session[$path]['filter'][$i]['client']) ? $session[$path]['filter'][$i]['client'] : '';
                 $filter['sections'] = isset($session[$path]['filter'][$i]['sections']) ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
                 $filter['checkall'] = isset($session[$path]['filter'][$i]['checkall']) ? $session[$path]['filter'][$i]['checkall'] : false;
                 $filter['order_by'] = isset($session[$path]['filter'][$i]['order_by']) ? $session[$path]['filter'][$i]['order_by'] : "section";
@@ -155,7 +167,7 @@ class Controller {
 
             DispatchViews::open_container($title);
             DispatchViews::form_actions($path, $actions);
-            //DispatchViews::form_filter($path, $filter);
+            DispatchViews::form_filter($path, $filter);
             DispatchViews::list_dispatch_resume($path, $dispatch_resumes, $sections, $actions);
             //DispatchViews::form_pagination($path);
             DispatchViews::close_container();

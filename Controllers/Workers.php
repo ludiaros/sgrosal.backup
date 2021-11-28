@@ -33,6 +33,24 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'upload':
+                    if (isset($_POST['action'])) {
+                        WorkersModel::upload_workers(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['workers']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $root = "D:/Nómina";
+                        $workers = WorkersModel::get_exported_workers($root);
+
+                        WorkersViews::open_container($title);
+                        WorkersViews::form_load_workers($path, $root, $workers);
+                        WorkersViews::close_container();
+                    }
                 break;
 
                 case 'add':
@@ -63,16 +81,18 @@ class Controller {
                         }
                     }
                     else {
+                        $departments = WorkersModel::get_departments();
+                        $contract_types = WorkersModel::get_contract_types();
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id']);
+                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id'], $departments, $contract_types);
                         WorkersViews::close_container();
 
                         if (isset($paths[3]) && $paths[3]=='return') {
                             $_SESSION[$appname][$path]['return'] = true;
                         }
                     }
-                break;
+                    break;
 
                 case 'edit':
                     if (isset($_POST['action'])) {
@@ -103,7 +123,7 @@ class Controller {
                         WorkersViews::form_edit_worker($path, $worker[0]);
                         WorkersViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'view':
                     $worker = WorkersModel::get_worker($paths[2]);
@@ -111,21 +131,21 @@ class Controller {
                     WorkersViews::open_container($title);
                     WorkersViews::form_view_worker($path, $worker[0]);
                     WorkersViews::close_container();
-                break;
+                    break;
 
                 case 'enable':
                     WorkersModel::enable_worker($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'disable':
                     WorkersModel::disable_worker($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
             }
         }
         else {

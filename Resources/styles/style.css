@@ -20,8 +20,8 @@ nav > span.menu-toggle i:hover { cursor:pointer; color:#117744; }
 nav img#logo { display:block; width:calc(100% - 20px); margin:0 auto; padding:10px 0 15px 0; }
 nav a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; }
 nav a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
-nav a.menu-item i { display:block; font-size:24px; }
-nav a.menu-item span { display:block; font-size:0.65em; }
+nav a.menu-item i { display:block; font-size:16px; }
+nav a.menu-item span { display:block; font-size:0.7em; }
 nav a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
 
 main { height:calc(100% - 30px); }
@@ -40,6 +40,7 @@ a.button-link:hover { box-shadow:1px 1px 2px #333333; text-decoration:none; }
 a.standard-link { color:#117744; }
 a.enabled { color:#003300; }
 a.disabled { color:#660000; text-decoration:line-through; }
+a.warning { color:#CC6600; }
 
 /*a#notifications > span { position:absolute; top:2px; right:75px; width:16px; padding:2px; border-radius:50%; background:red; color:white; font-size:0.6em; font-weight:bold; text-align:center; }*/
 
@@ -74,8 +75,9 @@ div.card-list div.card span.card-title h1 { font-weight:bold; }
 div.card-list div.card span.card-title form input { vertical-align:middle; }
 div.card-list div.card span.card-title form button { vertical-align:middle; }
 div.card-list div.card span.card-title form span { vertical-align:middle; }
-div.card-list div.card img.photo { display:block; float:left; height:64px; background:#F0F0F0; text-align:center; }
+div.card-list div.card img.photo { display:block; float:left; height:5.5em; background:#F0F0F0; text-align:center; }
 div.card-list div.card span.card-line { display:block; padding:1px 15px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+div.card-list div.card span.card-line i { width:24px; text-align:center; }
 div.card-list div.card span.card-table { display:block; padding:1px; margin:0 auto; height:164px; overflow:hidden; }
 div.card-list div.card span.card-table:hover { overflow:auto; }
 div.card-list div.card span.card-actions { display:block; clear:both; text-align:right; background:white; border-top:1px solid silver; padding:5px; border-radius:0 0 20px 0; }
@@ -87,22 +89,21 @@ div.card-list div.card.complete span.card-table.extractions { height:calc(100% -
 div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
 div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
 div.card-list div.card.complete span.card-table.sections { height:calc(100% - 164px); }
+div.card-list div.card.complete span.card-table.workers { height:calc(100% - 164px); }
+div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 164px); }
 
 div.content { display:block; clear:both; }
 
 div.form-action { height:inherit; padding:0; margin:0; display:block; }
-
 div.form-action.inline { padding:0; margin:0 auto; display:inline-block; }
-
-div.form-action > form { display:block; margin:0 10px 10px 0; padding:0; border-radius:5px; border:1px solid silver; background:white; box-shadow:3px 3px 6px #c0c0c0; }
+div.form-action > form { max-height:calc(100% - 32px); display:block; margin:0 10px 10px 0; padding:0; border-radius:5px; border:1px solid silver; background:white; box-shadow:3px 3px 6px #c0c0c0; }
 div.form-action > form > div.table { max-height:640px; margin:0; padding:0; overflow:auto; }
 div.form-action > form label { display:inline-block; margin:10px 15px 0 15px; width:156px; }
 div.form-action > form span.form-title { display:block; margin:0 auto; padding:5px 10px; }
 div.form-action > form span.form-title {  border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
 div.form-action > form span.form-line { display:flex; }
 div.form-action > form span.form-line > a { margin-left:15px; }
-div.form-action > form span.actions { display:block; margin:0 auto; text-align:left; }
-div.form-action > form span.actions { margin:0; padding:5px; text-align:right; border-top:1px solid silver; }
+div.form-action > form span.actions { display:block; margin:0 auto; padding:5px; text-align:right; border-top:1px solid silver; }
 div.form-action > form span.select { margin-left:4px; }
 div.form-action > form i.label { width:24px; margin:5px; text-align:center; }
 div.form-action > form input[type='text'] { margin:5px; }
@@ -207,7 +208,7 @@ i.action::after { font:bold 1em Cantarell, Arial, Sans; }
 i.action.card { padding:5px 10px; width:16px; margin:2px 5px 2px 0; font-size:16px; border-radius:5px 0;}
 i.action.global { width:24px; padding:14px 10px; font-size:16px; color:white; border-radius:50%; text-align:center; }
 i.action.filter { font-size:16px; color:white; border-radius:10%; padding:4px 8px; }
-i.action.table { font-size:12px; color:white; border-radius:10%; padding:4px 8px; }
+i.action.table { font-size:12px; width:12px; color:white; border-radius:10%; padding:4px 8px; }
 i.action.toggle { padding:5px; margin:0; border:none; border-radius:0; font-size:24px; }
 i.action.toggle:hover { box-shadow:none; }
 
@@ -219,6 +220,8 @@ i.action.off { color:silver; }
 i.action.pdf { background:#AA3333; }
 i.action.xls { background:#33AA33; }
 i.action.add { background:#33AAAA; }
+i.action.export { background:#33AAAA; }
+i.action.import { background:#33AAAA; }
 i.action.liquidate { background:#33AA33; }
 i.action.settings { background:#999933; }
 
@@ -257,8 +260,14 @@ i.button::after { font:bold 1em Cantarell, Arial, Sans; }
 
 i.button.close { background:#AA3333; }
 i.button.close::after { content:" CERRAR"; }
+i.button.execute { background:#AA3333; }
+i.button.execute::after { content:" EJECUTAR"; }
 i.button.save { background:#009900; }
 i.button.save::after { content:" GUARDAR"; }
+i.button.update { background:#33AAAA; }
+i.button.update::after { content:" ACTUALIZAR"; }
+i.button.approve { background:#009900; }
+i.button.approve::after { content:" APROBAR"; }
 i.button.create { background:#33AAAA; }
 i.button.create::after { content:" CREAR"; }
 i.button.upload { background:#33AAAA; }
@@ -390,9 +399,11 @@ table.data tbody { outline:1px solid silver; }
 table.data tbody tr:nth-child(even) { border:1px solid silver; }
 table.data tbody tr:hover { background:#D0D3D0; }
 table.data tbody tr td { padding:5px; vertical-align:middle; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+table.data tbody tr a { vertical-align:middle; }
 table.data tbody tr td.centered { text-align:center; }
 table.data tbody tr td.income { text-align:right; color:#006600; white-space:nowrap; }
 table.data tbody tr td.outcome { text-align:right; color:#990000; white-space:nowrap; }
+table.data tbody tr td.warning { text-align:right; color:#CC6600; white-space:nowrap; }
 table.data tbody tr td.quantity { text-align:right; white-space:nowrap; }
 table.data tbody tr td.actions { text-align:center; }
 table.data tbody tr td input[type!='checkbox'] { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
@@ -414,7 +425,10 @@ table.small { font-size:0.95em; }
 
 table#dispatch_resume tr { margin:0; padding:0; }
 table#dispatch_resume td { margin:0 3px; padding:1px 5px; }
-table#dispatch_resume td { vertical-align:middle; max-width:212px; }
+table#dispatch_resume td { vertical-align:middle; max-width:17.5em; }
+table#dispatch_resume td * { margin:0 auto; padding:0; }
+table#dispatch_resume td input { width:3.5em; padding:3px 0; }
+table#dispatch_resume td button i { padding:5px; }
 
 table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
@@ -425,7 +439,7 @@ table#extraction_tasks tbody tr td div.select-content span { font-size:0.85em; }
 table#modules * { margin:0; padding:0; }
 table#modules thead tr th { text-align:center; }
 table#modules thead tr th i { font-size:1.5em; }
-table#modules thead tr th span { font-size:0.65em; }
+table#modules thead tr th span { font-size:0.6em; }
 table#modules thead tr th.module_name { vertical-align:middle; text-align:left; padding-left:5px; }
 table#modules tbody tr td { text-align:center; padding:5px; }
 table#modules tbody tr td.module_name { text-align:left; }
@@ -543,16 +557,17 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     img.section-icon { margin:25px 5px 25px 5px; width:64px; vertical-align:middle; }
     span.section-item-title { clear:both; }
 
-    nav { float:left; width:76px; position:fixed; z-index:0; top:0; bottom:0; padding:0; border-right:2px solid #BBCCCC; }
+    nav { float:left; width:81px; position:fixed; z-index:0; top:0; bottom:0; padding:0; border-right:2px solid #BBCCCC; }
 
     nav a.menu-item { padding:5px 0; }
     nav > span.menu-toggle { display:none; }
 
-    main { width:calc(100% - 100px); padding:20px 10px 10px 10px; float:right; }
+    main { width:calc(100% - 105px); padding:20px 10px 10px 10px; float:right; }
     main > div.modules { max-height:calc(100% - 40px); margin-left:10px; overflow:auto; }
     main > div.content { max-height:calc(100% - 128px); margin-left:10px; overflow:auto; }
     main > div.card-list { max-height:calc(100% - 128px); overflow:auto; }
-    main > div.card-list.complete { max-height:calc(100% - 64px); overflow:auto; }
+    main > div.card-list.complete { max-height:calc(100% - 108px); overflow:auto; }
+    main > div.card-list.full-height { max-height:calc(100% - 64px); overflow:auto; }
     main > div.form-action { max-height:calc(100% - 24px); overflow:auto; }
 
     main form span { display:inline-block; }
@@ -582,8 +597,10 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card { display:inline-block; width:calc(25% - 20px); }
     div.card-list div.card.big { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete.sections { display:inline-block; width:calc(40% - 20px); }
-    div.card-list div.card.complete.extractions { display:inline-block; width:calc(60% - 20px); }
+    div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }
+    div.card-list div.card.complete.extractions { display:inline-block; width:calc(50% - 20px); }
+    div.card-list div.card.complete.workers { display:inline-block; width:calc(40% - 20px); }
+    div.card-list div.card.complete.permissions { display:inline-block; width:calc(60% - 20px); }
 
     div.screen-divide-1 div.card.complete { display:inline-block; width:calc(100% - 30px); }
     div.screen-divide-2 div.card.complete { }
@@ -597,14 +614,18 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card { display:inline-block; width:calc(33% - 15px); }
     div.card-list div.card.big { display:inline-block; width:calc(50% - 15px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete.sections { display:inline-block; width:calc(40% - 20px); }
-    div.card-list div.card.complete.extractions { display:inline-block; width:calc(60% - 20px); }
+    div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }
+    div.card-list div.card.complete.extractions { display:inline-block; width:calc(50% - 20px); }
+    div.card-list div.card.complete.workers { display:inline-block; width:calc(40% - 20px); }
+    div.card-list div.card.complete.permissions { display:inline-block; width:calc(60% - 20px); }
 
     div.card-list div.card.complete span.card-table.dispatch { height:calc(100% - 128px); }
     div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
     div.card-list div.card.complete span.card-table.sections { height:calc(100% - 256px); }
+    div.card-list div.card.complete span.card-table.workers { height:calc(100% - 16px); }
+    div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 16px); }
 
     div.screen-divide-1 div.card.complete { }
     div.screen-divide-2 div.card.complete { }
@@ -620,13 +641,17 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card { display:inline-block; width:calc(25% - 20px); }
     div.card-list div.card.big { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete.sections { display:inline-block; width:calc(40% - 20px); }
-    div.card-list div.card.complete.extractions { display:inline-block; width:calc(60% - 20px); }
+    div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }
+    div.card-list div.card.complete.extractions { display:inline-block; width:calc(50% - 20px); }
+    div.card-list div.card.complete.workers { display:inline-block; width:calc(40% - 20px); }
+    div.card-list div.card.complete.permissions { display:inline-block; width:calc(60% - 20px); }
 
     div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
     div.card-list div.card.complete span.card-table.sections { height:calc(100% - 256px); }
+    div.card-list div.card.complete span.card-table.workers { height:calc(100% - 256px); }
+    div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 256px); }
 
     div.screen-divide-1 div.card.complete { display:inline-block; width:calc(100% - 30px); }
     div.screen-divide-2 div.card.complete { }

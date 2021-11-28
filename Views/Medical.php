@@ -1,0 +1,417 @@
+﻿<?php
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
+
+class MedicalViews extends View {
+
+    public static function form_add_medical_report($path, $workers) {
+        parent::$html .= "
+                <div id='form_add_medical_report' class='form-action'>
+                    <form method='POST' action='$path/add' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Reportar incapacidad
+                        </span>
+
+                        <br /><label>Trabajador</label>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' />
+                                <input id='worker_id_visible' type='text' size='55' placeholder='Seleccione trabajador...' />
+                            </div>
+
+                            <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
+
+                        <br /><label>Duración</label>
+                        <input type='date' name='start_date' />
+                        <input type='number' name='days' min='1' max='999' value='1' onclick='this.select()' />
+                        <label>Días</label>
+
+                        <br /><label>Diagnóstico</label>
+                        <select name='event_type'>
+                            <option>A.T.</option>
+                            <option>E.G.</option>
+                        </select>
+                        <input type='text' name='diagnosis_code' size='10' placeholder='Código...' />
+                        <input type='text' name='diagnosis_description' size='50' placeholder='Descripción...' />
+
+                        <br /><label>Observaciones</label>
+                        <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_edit_medical_report($path, $medical_report) {
+        parent::$html .= "
+                <div id='form_editar_medical_report' class='form-action'>
+                    <form method='POST' action='$path/edit'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Editar incapacidad
+                        </span>
+
+                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
+
+                        <br /><label>Trabajador</label>
+                        <input type='text' size='50' value='[".$medical_report['document_type']." ".$medical_report['document_number']."] ".$medical_report['name']."' disabled />
+
+                        <br /><label>Tiempo</label>
+                        <input type='date' name='start_date' value=".$medical_report['start_date']." disabled />
+                        <input type='date' name='end_date' value=".$medical_report['end_date']." disabled />
+
+                        <br /><label>Diagnóstico</label>
+                        <input type='text' size='50' value='".$medical_report['event_type']." [".$medical_report['diagnosis_code']."] - ".$medical_report['diagnosis_description']."' disabled />
+
+        ";
+        if ($medical_report['tracking_code']=='') {
+            parent::$html .= "
+
+                        <br /><label>Radicar?</label>
+                        <input type='checkbox' name='status' value='26' />
+                        <input type='text' name='tracking_code' size='25' placeholder='Número de radicado...' />
+            ";
+        }
+        else {
+            parent::$html .= "
+
+                        <br /><label># Radicado</label>
+                        <input type='hidden' name='status' value='".$medical_report['status']."' />
+                        <input type='text' name='tracking_code' size='25' value='".$medical_report['tracking_code']."' readonly />
+            ";
+        }
+
+        parent::$html .= "
+
+                        <br /><label>Observaciones</label>
+                        <textarea name='observations' cols='50'>".$medical_report['observations'].", </textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='SAVE' title='Abrir'><i class='fas fa-save button save'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_view_medical_report($path, $medical_report) {
+        parent::$html .= "
+                <div id='form_add_medical_report' class='form-action'>
+                    <form method='POST' action='$path/view'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Ver incapacidad
+                        </span>
+
+                        <br /><label>Fecha de registro</label>
+                        <input type='text' size='25' value='".$medical_report['creation_date']."' disabled />
+
+                        <br /><label>Fecha de labor</label>
+                        <input type='text' size='15' value='".$medical_report['day']."' disabled />
+
+                        <br /><label>Trabajador</label>
+                        <input type='text' size='50' value='[".$medical_report['document_type']." ".$medical_report['document_number']."] ".$medical_report['name']."' disabled />
+
+                        <br /><label>Labor</label>
+                        <input type='text' size='50' value='[".$medical_report['internal_code']."] ".$medical_report['job_description']."' disabled />
+
+                        <br /><label>Planta</label>
+                        <input type='text' size='50' value='".$medical_report['common_name']." <<".$medical_report['scientific_name'].">>' disabled />
+
+                        <br /><label>Seccion - Lote - Mesa</label>
+                        <input type='text' size='15' value='".$medical_report['seccion']." - ".$medical_report['lote']." - ".$medical_report['mesa']."' disabled />
+
+                        <br /><label>Cantidad</label>
+                        <input type='text' size='50' value='".$medical_report['cantidad_ingresada']." = ".$medical_report['cantidad_unidades']."' disabled />
+
+                        <br /><label>Precio unidad</label>
+                        <input type='text' size='15' value='$ ".number_format($medical_report['price'], 2, ',', '.')."' disabled />
+
+                        <br /><label>Total a pagar</label>
+                        <input type='text' size='25' value='$ ".number_format($medical_report['cantidad_unidades']*$medical_report['price'], 2, ',', '.')."' disabled />
+
+                        <br /><label>Observaciones</label>
+                        <textarea cols='50' disabled>".$medical_report['observations']."</textarea>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_payment_record($path, $actions, $epss, $payments) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_payment_record' method='POST' action='$path/payments'>
+
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Registrar pago de las EPS
+                        </span>
+
+                        <fieldset style='height:calc(100% - 43px); min-width:calc(30% - 10px);'>
+                            <legend>Nueva pago</legend>
+
+                            <br /><label>Fecha</label>
+                            <input type='date' name='date' value='".date('Y-m-d')."' />
+
+                            <br /><label>EPS</label>
+                            <select name='eps'>
+        ";
+        foreach ($epss as $eps) {
+            parent::$html .= "
+                                <option>".$eps['eps']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label>Código seguimiento</label>
+                            <input type='text' name='tracking_code' size='20' />
+
+                            <br /><label>Valor pagado</label>
+                            <input type='number' name='payment' step='0.1' min='0.1' max='99999999' value='0' />
+
+                            <br /><label>Observaciones</label>
+                            <textarea name='observations' cols='25'></textarea>
+
+                            <span class='actions'>
+        ";
+        foreach ($actions as $action) {
+            if ($action['type']=='form') {
+                parent::$html .= "
+                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </span>
+                        </fieldset>
+
+                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(70% - 10px);'>
+                            <legend>Labores</legend>
+
+                            <div style='height:calc(100% - 5px); overflow:auto;'>
+                                <table class='data'>
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>EPS<br/>Referencia</th>
+                                            <th class='quantity'>Pago<br/>Sin asignar</th>
+                                            <th class='centered'>Pendientes</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+        ";
+        if ($payments!=null && count($payments)>0) {
+            foreach ($payments as $payment) {
+                parent::$html .= "
+                                        <tr>
+                                            <td>".$payment['date']."</td>
+                                            <td>".$payment['eps']."<br/>".$payment['tracking_code']."</td>
+                                            <td class='quantity'>
+                                                $ ".number_format($payment['payment'], 0, ',', '.')."
+                                                <br/>
+                                                $ ".number_format($payment['unassigned'], 0, ',', '.')."
+                                            </td>
+                                            <td class='centered'>
+                ";
+                if ($payment['pending']!="") {
+                    foreach (explode(';', $payment['pending']) as $pending_payment) {
+                        $pending_payment = explode('|', $pending_payment);
+                        parent::$html .= "
+                                                <div style='border-bottom:1px solid silver;'>
+                                                    <span style='width:5em; padding:0.25em;'>".$pending_payment[1]."</span>
+                                                    <span style='width:12.5em; padding:0.25em;'>".$pending_payment[2]."</span>
+                                                    <span style='width:7.5em; padding:0.25em;'>$ ".number_format($pending_payment[3], 2, ',', '.')."</span>
+                        ";
+                        foreach ($actions as $action) {
+                            if ($action['type']=='table') {
+                                parent::$html .= "
+                                                    <a href='$path/pay/".$payment['payment_id']."/".$pending_payment[0]."'><i class='fas fa-money-check-alt action toggle on'></i></a>
+                                ";
+                            }
+                        }
+                        parent::$html .= "
+                                                </div>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                            </td>
+                                        </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                    </tbody>
+
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </fieldset>
+
+                        <!--
+                        <span class='actions'>
+                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                        </span>
+                        -->
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_filter($path, $filter) {
+        parent::$html .= "
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+
+                        <span class='select'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['status_options'] as $option) {
+            if (in_array($option['status'], $filter['status'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
+                                    <i class='fas ".$option['icon']."'></i>
+                                    ".$option['description']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
+                                    <i class='fas ".$option['icon']."'></i>
+                                    ".$option['description']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+                        <span class='actions'>
+                            <button name='action' value='SEARCH' title='Filter medical_report'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function list_medical_reports($path, $medical_reports, $actions) {
+        parent::$html .= "
+                <div class='content'>
+                    <table class='data'>
+                        <thead>
+                            <tr>
+                                <th></th>
+
+                                <!--
+                                <th>Reportó<br/>Fecha</th>
+                                -->
+
+                                <th>Trabajador</th>
+                                <th>Desde<br/>Hasta</th>
+                                <th>Diagnóstico</th>
+                                <th>EPS<br/>Radicado</th>
+                                <th>Valor<br/>Pagado</th>
+                                <th>Observaciones</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+        ";
+        if ($medical_reports!=null) {
+            foreach ($medical_reports as $medical_report) {
+                parent::$html .= "
+                            <tr>
+                                <td style='text-align:center;'><h1 class='status ".$medical_report['class']."' title='".$medical_report['title']."'><i class='fas ".$medical_report['icon']."'></i></h1></td>
+
+                                <!--
+                                <td>".$medical_report['username']."<br/>".$medical_report['creation_date']."</td>
+                                -->
+
+                                <td>".$medical_report['document_type']." ".$medical_report['document_number']."<br/>".$medical_report['name']."</td>
+                                <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
+                                <td>".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]<br/>".$medical_report['diagnosis_description']."</td>
+                                <td>
+                                    ".$medical_report['eps']."
+                                    <br/>
+                ";
+                if ($medical_report['tracking_code']!='') {
+                    parent::$html .= "
+                                    ".$medical_report['tracking_code']."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <form method='POST' action='$path/radicar'>
+                                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
+                                        <input type='hidden' name='observations' />
+                                        <input type='hidden' name='status' value='26' />
+                                        <input type='text' name='tracking_code' size='15' value='' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                    ";
+                }
+                parent::$html .= "
+                                <td>
+                                    $ ".number_format($medical_report['value'], 2, ',', '.')."
+        ";
+        if ($medical_report['payment']>0) {
+            parent::$html .= "
+                                    <br/>$ ".number_format($medical_report['payment'], 2, ',', '.')."
+            ";
+        }
+        parent::$html .= "
+                                </td>
+                                <td>".$medical_report['observations']."</td>
+                                <td class='actions'>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($medical_report['status'], $action['if_status']) && $action['type']=='card') {
+                        parent::$html .= "
+                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                            </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                </td>
+                            </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </tbody>
+                    </table>
+                </div>
+        ";
+    }
+}
+?>

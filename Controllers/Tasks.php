@@ -7,7 +7,7 @@ class Controller {
     public function start($server, $modules, $paths, $title, $appname) {
 
         include_once("./Models/Utilities.php");
-        include_once("./Models/Plants.php");
+        include_once("./Models/Products.php");
         include_once("./Models/Tasks.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Tasks.php");
@@ -70,6 +70,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['department'] = array(4,5);
 
                         $filter['status'] = array(2);
                         $workers = WorkersModel::get_workers($filter);
@@ -77,8 +78,9 @@ class Controller {
                         $filter['status'] = array(2);
                         $jobs = TasksModel::get_jobs();
 
+                        $filter['category'] = "Plantas";
                         $filter['status'] = array(2);
-                        $plants = PlantsModel::get_plants($filter);
+                        $plants = ProductsModel::get_products($filter);
 
                         TasksViews::open_container($title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);
@@ -123,20 +125,36 @@ class Controller {
                     TasksViews::close_container();
                 break;
 
-                case 'settings':
+                case 'jobs':
                     if (isset($_POST['action'])) {
-                        TasksModel::add_job(
-                            $_POST['internal_code'],
-                            $_POST['job_description'],
-                            $_POST['price']
-                        );
-                        echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['job_id']>0) {
+                            TasksModel::edit_job(
+                                $_POST['job_id'],
+                                $_POST['internal_code'],
+                                $_POST['job_description'],
+                                $_POST['price']
+                            );
+                            echo "<script>window.history.go(-2);</script>";
+                        }
+                        else {
+                            TasksModel::add_job(
+                                $_POST['internal_code'],
+                                $_POST['job_description'],
+                                $_POST['price']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                     }
                     else {
                         $jobs = TasksModel::get_jobs($status="(1,2)");
+                        $job = null;
+
+                        if (isset($paths[2]) && $paths[2]=='edit') {
+                            $job = TasksModel::get_job($paths[3])[0];
+                        }
 
                         TasksViews::open_container($title);
-                        TasksViews::form_settings($path, $jobs);
+                        TasksViews::form_jobs($path, $jobs, $job);
                         TasksViews::close_container();
                     }
                 break;

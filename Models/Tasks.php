@@ -98,8 +98,33 @@ class TasksModel {
 
         DB::insert(
             "
-                INSERT INTO jobs (internal_code, job_description, price, status)
+                INSERT IGNORE INTO jobs (internal_code, job_description, price, status)
                 VALUES ('$internal_code', '$job_description', $price, 2)
+            "
+        );
+    }
+
+    public static function edit_job($job_id, $internal_code, $job_description, $price) {
+
+        DB::insert(
+            "
+                UPDATE IGNORE jobs
+                SET
+                    internal_code='$internal_code',
+                    job_description='$job_description',
+                    price=$price
+                WHERE job_id=$job_id
+            "
+        );
+    }
+
+    public static function get_job($job_id) {
+
+        return DB::select(
+            "
+                SELECT job_id, internal_code, job_description, price
+                FROM jobs
+                WHERE job_id=$job_id
             "
         );
     }

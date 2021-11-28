@@ -71,17 +71,25 @@ class DispatchModel {
                     ";
                 break;*/
             }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(route_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
             if (isset($filter['product']) && $filter['product']!=='') {
                 $where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
+            }
+            if (isset($filter['client']) && $filter['client']!=='') {
+                $where .= " AND (
+                        LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                        OR
+                        referrals.referral_id LIKE '%".strtolower($filter['client'])."%'
+                    )
+                ";
             }
             if (isset($filter['section']) && $filter['section']!==null) {
                 $where .= " AND referral_items.section='".$filter['section']."'";
             }
             if (isset($filter['sections']) && $filter['sections']!==null) {
                 $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
-            }
-            if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= " AND LOWER(route_name) LIKE '%".strtolower($filter['zone'])."%'";
             }
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
@@ -98,6 +106,9 @@ class DispatchModel {
                     case 'route':
                         $order_by = "referral_items.status DESC, route_referrals.route_id ".$filter['order_asc'].", route_referrals.route_order ".$filter['order_asc'];
                     break;
+                    case 'ready':
+                        $order_by = "referral_items.status DESC, referral_items.ready ".$filter['order_asc'];
+                    break;
                     default:
                         $order_by = 'referral_items.status DESC, referral_items.section ASC';
                     break;
@@ -113,15 +124,17 @@ class DispatchModel {
                     SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
                     products.product_id, products.product_description, products.section,
                     route_referrals.route_order,
+                    zones.color,
                     routes.route_name
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
-                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
+                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
-                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id
+                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
                 LEFT JOIN routes ON routes.route_id=route_referrals.route_id AND routes.dispatch_date=referrals.referral_date
+                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 WHERE $where
-                GROUP BY referral_items.product_id, referral_items.referral_id
+                GROUP BY referral_items.product_id, referral_items.referral_id, referral_items.zone_id
                 ORDER BY $order_by
             "
         );

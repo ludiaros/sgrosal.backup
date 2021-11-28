@@ -5,26 +5,32 @@ if(!@include_once("Views/View.php")) {
 
 class InvoicingViews extends View {
 
-    public static function form_load_invoices($path, $root, $invoices) {
+    public static function form_load_invoices($path, $date_ini, $date_end, $root, $invoices, $reviewed_by) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_view_invoice' method='POST' action='$path/upload'>
+                    <form style='height:100%;' id='form_load_invoices' method='POST' action='$path/upload'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Sincronizar remisiones
                         </span>
-                        <label>Fecha de despacho</label>
-                        <input type='date' name='dispatch_date' min='".date('Y-m-d')."' value='".date('Y-m-d')."' />
+                        <input type='hidden' name='reviewed_by' value='$reviewed_by' />
 
-                        <div style='max-height:480px; overflow:auto;' >
+                        <br /><label>Periodo</label>
+                        <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
+                        <input type='date' id='date_end' name='date_end' max='$date_end' value='".$date_end."' />
+                        <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
+
+                        <div style='height:calc(100% - 120px); overflow:auto;'>
                             <table class='data'>
                                 <thead>
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>Remisión</th>
+                                        <th class='quantity'>Remisión - C.V.</th>
+                                        <th class='quantity'>Factura</th>
                                         <th class='quantity'>Fecha</th>
                                         <th class='quantity'>Nit</th>
                                         <th>Cliente</th>
+                                        <th>Items</th>
                                         <th>Archivo</th>
                                     </tr>
                                 </thead>
@@ -32,16 +38,20 @@ class InvoicingViews extends View {
         ";
         if (count($invoices)>0) {
             foreach ($invoices as $invoice) {
-                parent::$html .= "
+                if ($invoice['total_invoiced_items']>0) {
+                    parent::$html .= "
                                     <tr>
                                         <td class='centered'><input type='checkbox' name='invoices[]' value='".htmlentities(json_encode($invoice))."' checked/></td>
-                                        <td class='quantity'>".$invoice['invoice_id']."</td>
-                                        <td class='quantity'>".$invoice['sale_date']->format('Y-m-d')."</td>
+                                        <td class='quantity'>".$invoice['referral_id']." - ".$invoice['zone_id']."</td>
+                                        <td class='quantity'>".$invoice['invoice_type']." ".$invoice['invoice_number']."</td>
+                                        <td class='quantity'>".$invoice['invoice_date']->format('Y-m-d')."</td>
                                         <td class='quantity'>".$invoice['client_id']."</td>
                                         <td>".$invoice['client_name']."</td>
+                                        <td>".$invoice['total_invoiced_items']."</td>
                                         <td>".$invoice['file']."</td>
                                     </tr>
-                ";
+                    ";
+                }
             }
         }
         parent::$html .= "
@@ -57,115 +67,234 @@ class InvoicingViews extends View {
         ";
     }
 
-    public static function form_delete_invoice($path, $invoice) {
+    public static function form_review_invoice($path, $invoice, $invoice_items) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_view_invoice' method='POST' action='$path/delete'>
+                    <form style='height:100%;' id='form_review_invoice' method='POST' action='$path/review'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Borrar remisión
+                            Revisar remisión
                         </span>
 
                         <br/><label>ID Remisión</label>
-                        <input type='number' min='1' max='999999' name='invoice_id' value='".$invoice['invoice_id']."' readonly />
+                        <input type='number' min='1' max='999999' name='referral_id' value='".$invoice['referral_id']."' readonly />
+                        <input type='text' size='2' name='zone_id' value='".$invoice['zone_id']."' readonly />
 
                         <br/><label>Fecha</label>
-                        <input type='text' size='15' value='".$invoice['creation_date']."' readonly />
+                        <input type='text' size='15' value='".$invoice['referral_date']."' readonly />
 
                         <br/><label>Cliente</label>
                         <input type='text' size='75' value='".$invoice['client_name']."' readonly />
 
-                        <br/><label>Posición en ruta</label>
-                        <input type='text' size='20' value='".$invoice['zone_name']."' readonly />
-                        <input type='number' min='0' max='999' value='".$invoice['route_order']."' readonly />
+                        <br/><label>Observaciones</label>
+                        <textarea cols='50' readonly>".$invoice['salesman_observations']."</textarea>
+
+                        <br/><label>ID Devolución</label>
+                        <input type='text' name='return_code' size='20' value='".$invoice['return_code']."' />
                         </span>
 
                         <br/><label>Productos</label>
-                        <div style='max-height:480px; overflow:auto;' >
+                        <div style='height:calc(100% - 355px); overflow:auto;'>
                             <table class='data'>
                                 <thead>
                                     <th>COD.</th>
                                     <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
-                                    <th class='quantity'>Ext.</th>
-                                    <th class='quantity'>Prep.</th>
-                                    <th class='centerd'>Carg.</th>
+                                    <th class='quantity'>Despachado</th>
+                                    <th class='quantity'>Remisionado</th>
+                                    <th class='quantity'>Facturado</th>
                                 </thead>
 
                                 <tbody>
-                ";
-                foreach (explode(';', $invoice['items']) as $item) {
-                    $invoice_items = explode('|', $item);
-                    parent::$html .= "
+        ";
+        $requested = 0;
+        $dispatched = 0;
+        $amended = 0;
+        $invoiced = 0;
+        foreach ($invoice_items as $invoice_item) {
+            $requested = $invoice_item['quantity'];
+            $dispatched = $invoice_item['ready'];
+            $amended = $invoice_item['amended'];
+            $invoiced = $invoice_item['invoiced'];
+            parent::$html .= "
                                     <tr>
-                                        <td>".$invoice_items[0]."</td>
-                                        <td title='".$invoice_items[1]."'>
-                    ";
-                    if (isset($invoice_items[8]) && $invoice_items[8]=='21') {
-                        parent::$html .= "
-                                            <span class='enabled'>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <span class='disabled'>
-                        ";
-                    }
-                    parent::$html .= "
-                                            ".$invoice_items[1]."
-                    ";
-                    if ($invoice_items[3]!="") {
-                        parent::$html .= "
-                                            <br/>(".$invoice_items[3].")
-                        ";
-                    }
-                    parent::$html .= "
-                                            </span>
+                                        <td>".$invoice_item['product_id']."</td>
+                                        <td title='".$invoice_item['product_description']."' style='width:50em;'>
+                                            ".$invoice_item['product_description']."<br/>".$invoice_item['details']."
                                         </td>
-                                        <td>".$invoice_items[2]."</td>
-                    ";
-                    if ($invoice_items[5]<$invoice_items[4]) {
-                        parent::$html .= "
-                                        <td class='outcome'>".$invoice_items[5]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                        <td class='income'>".$invoice_items[5]."</td>
-                        ";
-                    }
-                    if ($invoice_items[6]<$invoice_items[4]) {
-                        parent::$html .= "
-                                        <td class='outcome'>".$invoice_items[6]." / ".$invoice_items[4]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                        <td class='income'>".$invoice_items[6]." / ".$invoice_items[4]."</td>
-                        ";
-                    }
-                    if ($invoice_items[7]>0) {
-                        parent::$html .= "
-                                        <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                        <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
-                        ";
-                    }
-                    parent::$html .= "
-                                    </tr>
-                    ";
-                }
+                                        <td>".$invoice_item['section']."</td>
+                                        <td class='quantity'>
+                                            <strong>".$invoice_item['ready']."</strong>
+                                        </td>
+            ";
+            if ($invoice_item['amended']==0 || ($invoice_item['amended']!=$invoice_item['quantity'] || $invoice_item['amended']!=$invoice_item['ready'])) {
                 parent::$html .= "
+                                        <td class='outcome'>
+                                            <strong>".$invoice_item['amended']."</strong>
+                                        </td>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                        <td class='income'>
+                                            <strong>".$invoice_item['amended']."</strong>
+                                        </td>
+                ";
+            }
+            if ($invoice_item['invoiced']==0 || $invoice_item['invoiced']!=$invoice_item['amended']) {
+                parent::$html .= "
+                                        <td class='outcome'>
+                                            <strong>".$invoice_item['invoiced']."</strong>
+                                        </td>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                        <td class='income'>
+                                            <strong>".$invoice_item['invoiced']."</strong>
+                                        </td>
+                ";
+            }
+            parent::$html .= "
+                                    </tr>
+                ";
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </div>
 
                         <span class='actions'>
-                            <button name='action' value='DELETE' title='Borrar remisión'><i class='fas fa-trash button delete'></i></button>
+                            <button name='action' value='APPROVE' title='Aprobar remisión'><i class='fas fa-check button approve'></i></button>
                         </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_view_invoice($path, $invoice, $invoice_items) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_view_invoice' method='POST' action='$path/view'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Ver remisión
+                        </span>
+
+                        <br/><label>ID Remisión</label>
+                        <input type='number' min='1' max='999999' name='referral_id' value='".$invoice['referral_id']."' disabled />
+                        <input type='text' size='2' name='zone_id' value='".$invoice['zone_id']."' disabled />
+
+                        <br/><label>Fecha</label>
+                        <input type='text' size='15' value='".$invoice['referral_date']."' disabled />
+
+                        <br/><label>Cliente</label>
+                        <input type='text' size='75' value='".$invoice['client_name']."' disabled />
+
+                        <br/><label>Posición en ruta</label>
+                        <input type='text' size='20' value='".$invoice['zone_name']."' disabled />
+                        <input type='number' min='0' max='999' value='".$invoice['route_order']."' disabled />
+                        </span>
+
+                        <br/><label>Productos</label>
+                        <div style='height:440px; overflow:auto;' >
+                            <table class='data'>
+                                <thead>
+                                    <th>COD.</th>
+                                    <th>DESCRIPCIÓN</th>
+                                    <th>SECC.</th>
+                                    <th class='quantity'>Inic.</th>
+                                    <th class='quantity'>Desp.</th>
+                                    <th class='quantity'>Corr.</th>
+                                    <th class='quantity'>Fact.</th>
+                                </thead>
+
+                                <tbody>
+        ";
+        $requested = 0;
+        $dispatched = 0;
+        $amended = 0;
+        $invoiced = 0;
+        foreach ($invoice_items as $invoice_item) {
+            $requested = $invoice_item['quantity'];
+            $dispatched = $invoice_item['ready'];
+            $amended = $invoice_item['amended'];
+            $invoiced = $invoice_item['invoiced'];
+            parent::$html .= "
+                                    <tr>
+                                        <td>".$invoice_item['product_id']."</td>
+                                        <td title='".$invoice_item['product_description']."' style='width:50em;'>
+                                            ".$invoice_item['product_description']."<br/>".$invoice_item['details']."
+                                        </td>
+                                        <td>".$invoice_item['section']."</td>
+                                        <td class='outcome'>
+                                            <strong>".$invoice_item['quantity']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['requested_value'], 2, ',' , '.')."
+                                        </td>
+            ";
+            if ($invoice_item['ready']!=$invoice_item['quantity']) {
+                parent::$html .= "
+                                        <td class='outcome'>
+                                            <strong>".$invoice_item['ready']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['dispatched_value'], 2, ',' , '.')."
+                                        </td>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                        <td class='income'>
+                                            <strong>".$invoice_item['ready']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['dispatched_value'], 2, ',' , '.')."
+                                        </td>
+                ";
+            }
+            if ($invoice_item['amended']==0 || ($invoice_item['amended']!=$invoice_item['quantity'] || $invoice_item['amended']!=$invoice_item['ready'])) {
+                parent::$html .= "
+                                        <td class='outcome'>
+                                            <strong>".$invoice_item['amended']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['amended_value'], 2, ',' , '.')."
+                                        </td>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                        <td class='income'>
+                                            <strong>".$invoice_item['amended']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['amended_value'], 2, ',' , '.')."
+                                        </td>
+                ";
+            }
+            if ($invoice_item['invoiced']==0 || $invoice_item['invoiced']!=$invoice_item['amended']) {
+                parent::$html .= "
+                                        <td class='outcome'>
+                                            <strong>".$invoice_item['invoiced']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['invoiced_value'], 2, ',' , '.')."
+                                        </td>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                        <td class='income'>
+                                            <strong>".$invoice_item['invoiced']."</strong>
+                                            <br/>
+                                            $ ".number_format($invoice_item['invoiced_value'], 2, ',' , '.')."
+                                        </td>
+                ";
+            }
+            parent::$html .= "
+                                    </tr>
+                ";
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
                     </form>
                 </div>
         ";
@@ -175,7 +304,8 @@ class InvoicingViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='invoice_date' value='".$filter['invoice_date']."' />
+                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
+                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
                         <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
                         <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
 
@@ -219,118 +349,106 @@ class InvoicingViews extends View {
 
     public static function list_invoices($path, $invoices, $actions) {
         parent::$html .= "
-                <div class='card-list'>
+                <div class='content'>
+                    <table class='data'>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Reportó<br/>Fecha</th>
+                                <th>Remisión (Zona)<br/>Factura</th>
+                                <th>NIT.<br/>Cliente</th>
+                                <th>Revisó<br/>Fecha</th>
+                                <th class='quantity' style='width:3em;'>Desp.</th>
+                                <th class='quantity' style='width:3em;'>Remi.</th>
+                                <th class='quantity' style='width:3em;'>Fact.</th>
+                                <th>ID Devol.</th>
+                                <th>Observaciones</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
         ";
         if ($invoices != null) {
             foreach ($invoices as $invoice) {
                 parent::$html .= "
-                    <div class='card big'>
-                        <span class='card-title'>
-                            <h1 class='status ".$invoice['class']."' title='".$invoice['title']."'><i class='fas ".$invoice['icon']."'></i> ".$invoice['invoice_id']." [".$invoice['creation_date']."]</h1>
-                            <i class='fas fa-store'></i> ".$invoice['client_name']."<br/>
-                            <i class='fas fa-route'></i> ".$invoice['zone_name']." [".$invoice['route_order']."]
-                        </span>
-
-                        <span class='card-table'>
-                            <table class='data small' id='invoice_items'>
-                                <thead>
-                                    <th>COD.</th>
-                                    <th>DESCRIPCIÓN</th>
-                                    <th>SECC.</th>
-                                    <th class='quantity'>Ext.</th>
-                                    <th class='quantity'>Prep.</th>
-                                    <th class='centerd'>Carg.</th>
-                                </thead>
-
-                                <tbody>
+                            <tr>
+                                <td style='text-align:center;'><h1 class='status ".$invoice['class']."' title='".$invoice['title']."'><i class='fas ".$invoice['icon']."'></i></h1></td>
+                                <td>".$invoice['reported_by_username']."<br/>".$invoice['referral_date']."</td>
+                                <td>
+                                    ".$invoice['referral_id']." (".$invoice['zone_id']." - ".$invoice['zone_name'].")
+                                    <br/>
+                                    ".$invoice['invoice_type']." ".$invoice['invoice_id']."</td>
+                                <td>NIT. ".$invoice['client_id']."<br/>".$invoice['client_name']."</td>
+                                <td>".$invoice['reviewed_by_username']."<br/>".$invoice['review_date']."</td>
+                                <td class='quantity'>".$invoice['ready']."</td>
                 ";
-                foreach (explode(';', $invoice['items']) as $item) {
-                    $invoice_items = explode('|', $item);
+                if ($invoice['amended']<$invoice['ready']) {
                     parent::$html .= "
-                                    <tr>
-                                        <td>".$invoice_items[0]."</td>
-                                        <td title='".$invoice_items[1]."'>
+                                <td class='outcome'>".$invoice['amended']."</td>
                     ";
-                    if ($invoice_items[8]=='21') {
-                        parent::$html .= "
-                                            <a class='enabled'>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <a class='disabled'>
-                        ";
-                    }
+                }
+                else {
                     parent::$html .= "
-                                                ".$invoice_items[1]."
+                                <td class='income'>".$invoice['amended']."</td>
                     ";
-                    if ($invoice_items[3]!="") {
-                        parent::$html .= "
-                                                <br/>(".$invoice_items[3].")
-                        ";
-                    }
+                }
+                if ($invoice['invoiced']<$invoice['amended']) {
                     parent::$html .= "
-                                            </a>
-                                        </td>
-                                        <td>".$invoice_items[2]."</td>
+                                <td class='outcome'>".$invoice['invoiced']."</td>
                     ";
-                    if ($invoice_items[5]<$invoice_items[4]) {
-                        parent::$html .= "
-                                        <td class='outcome'>".$invoice_items[5]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                        <td class='income'>".$invoice_items[5]."</td>
-                        ";
-                    }
-                    if ($invoice_items[6]<$invoice_items[4]) {
-                        parent::$html .= "
-                                        <td class='outcome'>".$invoice_items[6]." / ".$invoice_items[4]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                        <td class='income'>".$invoice_items[6]." / ".$invoice_items[4]."</td>
-                        ";
-                    }
-                    if ($invoice_items[7]>0) {
-                        parent::$html .= "
-                                        <td class='centered'><i class='fas fa-check-circle status enabled'></i></td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                        <td class='centered'><i class='fas fa-times-circle status disabled'></i></td>
-                        ";
-                    }
+                }
+                else {
                     parent::$html .= "
-                                    </tr>
+                                <td class='income'>".$invoice['invoiced']."</td>
                     ";
                 }
                 parent::$html .= "
-                                </tbody>
-                            </table>
-                        </span>
+                                <td>".$invoice['return_code']."</td>
 
-                        <span class='card-actions'>
+                                <td>
                 ";
+                if (true) {
+                    parent::$html .= "
+                                    <form method='POST' action='$path/observation'>
+                                        <input type='hidden' name='referral_id' value='".$invoice['referral_id']."'/>
+                                        <input type='hidden' name='zone_id' value='".$invoice['zone_id']."'/>
+                                        <textarea name='observations'>".$invoice['salesman_observations']."</textarea>
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <textarea name='observations' disabled>".$invoice['salesman_observations']."</textarea>
+                    ";
+                }
+                parent::$html .= "
+                                </td>
+
+                                <td class='actions'>
+                ";
+                if ($invoice['ready']==$invoice['amended'] && $invoice['amended']==$invoice['invoiced']&& $invoice['invoiced']>0 && $invoice['status']<24) {
+                    $invoice['status'] = 24;
+                }
                 foreach ($actions as $action) {
                     if (in_array($invoice['status'], $action['if_status']) && $action['type']=='card') {
                         parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
+                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                    </a>
                         ";
                     }
                 }
                 parent::$html .= "
-                        </span>
-                    </div>
-                ";
+                                </td>
+                            </tr>
+                        ";
             }
         }
         parent::$html .= "
+                        </tbody>
+                    </table>
                 </div>
         ";
     }

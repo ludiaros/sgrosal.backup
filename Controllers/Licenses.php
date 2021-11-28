@@ -1,0 +1,185 @@
+﻿<?php
+class Controller {
+
+    public function _construct() {
+    }
+
+    public function start($server, $modules, $paths, $title, $appname) {
+
+        include_once("./Models/Utilities.php");
+        include_once("./Models/Plants.php");
+        include_once("./Models/Licenses.php");
+        include_once("./Models/Workers.php");
+        include_once("./Views/Licenses.php");
+
+        $path = $modules[$paths[0]]['path'];
+        $actions = $modules[$paths[0]]['actions'];
+
+        if (isset($paths[1])) {
+
+            if ($paths[1]!='filter' && $paths[1]!='enable' && $paths[1]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch ($paths[1]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
+                case 'license':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!=0) {
+                            LicensesModel::add_license(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['start_date'],
+                                $_POST['end_date'],
+                                $_POST['type'].($_POST['paid']==0 ? "" : " pagada"),
+                                $_POST['motive'],
+                                $_POST['internal_reference'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+
+                        LicensesViews::open_container($title);
+                        LicensesViews::form_add_license($path, $workers);
+                        LicensesViews::close_container();
+                    }
+                break;
+
+                case 'permit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!=0) {// && $_POST['internal_reference']!='') {
+                            LicensesModel::add_license(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['start_date']." ".$_POST['start_hour'],
+                                $_POST['start_date']." ".$_POST['end_hour'],
+                                $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
+                                $_POST['motive'],
+                                $_POST['internal_reference'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+
+                        LicensesViews::open_container($title);
+                        LicensesViews::form_add_permit($path, $workers);
+                        LicensesViews::close_container();
+                    }
+                break;
+
+                case 'view':
+                    $license = LicensesModel::get_license($paths[2]);
+
+                    LicensesViews::open_container($title);
+                    LicensesViews::form_view_license($path, $license[0]);
+                    LicensesViews::close_container();
+                break;
+
+                case 'liquidate':
+                    if (isset($_POST['action'])) {
+                        LicensesViews::open_container($title);
+                        LicensesViews::pre($_POST);
+                        LicensesViews::close_container();
+                        LicensesModel::liquidate_licenses(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['license_ids']
+                        );
+                        //echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $period = LicensesModel::get_period();
+
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : $period[0]['date_ini']);
+                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
+                        $filter['status'] = array(29,30);
+                        $licenses = LicensesModel::get_licenses($filter);
+
+                        LicensesViews::open_container($title);
+                        LicensesViews::form_liquidate($path, $filter['date_ini'], $filter['date_end'], $licenses, $actions);
+                        LicensesViews::close_container();
+                    }
+                break;
+                case 'settings':
+                    if (isset($_POST['action'])) {
+                        LicensesModel::add_job(
+                            $_POST['internal_code'],
+                            $_POST['job_description'],
+                            $_POST['price']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $jobs = LicensesModel::get_jobs($status="(1,2)");
+
+                        LicensesViews::open_container($title);
+                        LicensesViews::form_settings($path, $jobs);
+                        LicensesViews::close_container();
+                    }
+                break;
+
+                default:
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+            }
+        }
+        else {
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29,30);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('licenses');
+
+            $licenses = LicensesModel::get_licenses($filter);
+
+            LicensesViews::open_container($title);
+            LicensesViews::form_actions($path, $actions);
+            LicensesViews::form_filter($path, $filter);
+            LicensesViews::list_licenses($path, $licenses, $actions);
+            //LicensesViews::form_pagination($path);
+            LicensesViews::close_container();
+        }
+
+        return LicensesViews::output(true);
+    }
+}
+?>

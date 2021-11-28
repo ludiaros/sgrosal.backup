@@ -3,6 +3,128 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class WorkersModel {
 
+    public static function get_exported_workers($root) {
+
+        require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
+
+        $workers = array();
+
+        $files = is_dir("$root") ? scandir("$root") : array();
+
+        foreach ($files as $file) {
+
+            if (!is_dir("$root/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
+
+                $spreadsheet = $reader->load("$root/$file");
+                $worksheet = $spreadsheet->getActiveSheet();
+
+                $highestRow = $worksheet->getHighestRow();
+
+                for ($row=2; $row<=$highestRow; ++$row) {
+
+                    $worker_id = $worksheet->getCellByColumnAndRow(1, $row)->getValue();
+                    $workers[$worker_id]['worker_id'] = $worker_id;
+                    $workers[$worker_id]['worker_name'] = $worksheet->getCellByColumnAndRow(2, $row)->getFormattedValue();
+
+                    $workers[$worker_id]['contract']['cargo'] = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['area'] = $worksheet->getCellByColumnAndRow(4, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['riesgo'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['eps'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['afp'] = $worksheet->getCellByColumnAndRow(7, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['ingreso'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(8, $row)->getValue())->format('Y-m-d');
+                    $workers[$worker_id]['contract']['extras'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+                }
+            }
+        }
+
+        return $workers;
+    }
+
+    public static function upload_workers($user_id, $workers) {
+
+        $new_workers = array();
+        $upd_workers = array();
+        $new_contracts = array();
+        //$upd_contracts = array();
+
+        foreach ($workers as $worker) {
+
+            $worker = json_decode($worker, true);
+            $contract = $worker['contract'];
+
+            $new_workers[$worker['worker_id']] = "
+                (
+                    'C.C.',
+                    '".$worker['worker_id']."',
+                    '".$worker['worker_name']."',
+                    '',
+                    '',
+                    '',
+                    $user_id, NOW(),
+                    2
+                )
+            ";
+
+            $upd_workers[$worker['worker_id']] = "
+                UPDATE IGNORE user_data
+                SET name='".$worker['worker_name']."'
+                WHERE document_number='".$worker['worker_id']."'
+            ";
+
+            $new_contracts[$worker['worker_id']] = "
+                (
+                    (SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."'),
+                    (SELECT position_id FROM department_positions WHERE position_name='".$contract['cargo']."'),
+                    (SELECT department_id FROM departments WHERE department_name='".$contract['area']."'),
+                    '".$contract['riesgo']."',
+                    '".$contract['eps']."',
+                    '".$contract['afp']."',
+                    '".$contract['ingreso']."',
+                    (SELECT contract_type_id FROM contract_types WHERE contract_type='".$contract['extras']."'),
+                    2
+                )
+            ";
+
+            $upd_contracts[$worker['worker_id']] = "
+                UPDATE IGNORE contract_information
+                SET
+                    position_id=(SELECT position_id FROM department_positions WHERE position_name='".$contract['cargo']."'),
+                    department_id=(SELECT department_id FROM departments WHERE department_name='".$contract['area']."'),
+                    risk_score='".$contract['riesgo']."',
+                    eps='".$contract['eps']."',
+                    afp='".$contract['afp']."'
+                WHERE worker_id=(SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."')
+            ";
+        }
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO user_data (document_type, document_number, name, photo, phones, email, created_by, creation_date, status)
+                VALUES ".implode(', ', $new_workers)."
+            "
+        );
+        DB::update(
+            "
+                ".implode(';', $upd_workers)."
+            ",
+            $multi=true
+        );
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO contract_information (worker_id, position_id, department_id, risk_score, eps, afp, start_date, payment_type_id, status)
+                VALUES ".implode(', ', $new_contracts)."
+            "
+        );
+        DB::update(
+            "
+                ".implode(';', $upd_contracts)."
+            ",
+            $multi=true
+        );
+    }
+
     public static function add_worker($created_by, $document_type, $document_number, $name, $phones, $email, $photo) {
 
         DB::insert(
@@ -42,6 +164,28 @@ class WorkersModel {
                 UPDATE user_data
                 SET status=1
                 WHERE user_data_id=$worker_id;
+            "
+        );
+    }
+
+    public static function get_departments() {
+
+        return DB::select(
+            "
+                SELECT department_id, department_name
+                FROM departments
+                WHERE status=2
+            "
+        );
+    }
+
+    public static function get_contract_types() {
+
+        return DB::select(
+            "
+                SELECT contract_type_id, contract_type
+                FROM contract_types
+                WHERE status=2
             "
         );
     }
@@ -88,6 +232,9 @@ class WorkersModel {
             if (isset($filter['workers']) && $filter['workers']!==null) {
                 $where .= " AND user_data.user_data_id IN (".implode(',', $filter['workers']).")";
             }
+            if (isset($filter['department']) && $filter['department']!==null) {
+                $where .= " AND (departments.department_id IS NULL OR departments.department_id IN (".implode(',', $filter['department'])."))";
+            }
         }
 
         return DB::select(
@@ -96,12 +243,18 @@ class WorkersModel {
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
                     user_data.phones, user_data.email,
+                    department_positions.position_name,
+                    departments.department_name,
+                    contract_types.contract_type,
+                    contract_information.eps, contract_information.afp, contract_information.risk_score,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
-                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
-                LEFT JOIN roles ON roles.role_id=user_accounts.role_id
+                LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id
+                LEFT JOIN department_positions ON department_positions.position_id=contract_information.position_id
+                LEFT JOIN departments ON departments.department_id=contract_information.department_id
+                LEFT JOIN contract_types ON contract_types.contract_type_id=contract_information.contract_type_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
-                WHERE $where AND (role_description IS NULL OR role_name='worker')
+                WHERE $where
                 ORDER BY $order_by
             ",
             $mode

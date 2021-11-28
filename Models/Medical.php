@@ -1,0 +1,198 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class MedicalModel {
+
+    public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations) {
+
+        DB::insert(
+            "
+                INSERT INTO medical_reports (
+                    worker_id,
+                    event_type,
+                    start_date,
+                    end_date,
+                    diagnosis_code,
+                    diagnosis_description,
+                    observations,
+                    eps,
+                    value,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    $worker_id,
+                    '$event_type',
+                    '$start_date',
+                    DATE_ADD('$start_date', INTERVAL $days DAY),
+                    '$diagnosis_code',
+                    '$diagnosis_description',
+                    '$observations',
+                    (SELECT eps FROM contract_information WHERE worker_id=$worker_id),
+                    ".$days*ceil(908526/30).",
+                    $created_by,
+                    NOW(),
+                    26
+                )
+            "
+        );
+    }
+
+    public static function edit_medical_report($report_id, $observations, $tracking_code, $status) {
+
+        DB::update(
+            "
+                UPDATE medical_reports
+                SET observations='$observations', tracking_code='$tracking_code', status=27
+                WHERE report_id=$report_id AND status=26 AND '$tracking_code'!=''
+            "
+        );
+    }
+
+    public static function add_payment($created_by, $date, $eps, $tracking_code, $payment, $observations) {
+
+        DB::insert(
+            "
+                INSERT INTO eps_payment_records (date, eps, tracking_code, payment, unassigned, observations, created_by, creation_date, status)
+                VALUES ('$date', '$eps', '$tracking_code', $payment, $payment, '$observations', $created_by, NOW(), 2)
+            "
+        );
+    }
+
+    public static function assign_payment($payment_id, $report_id) {
+
+        DB::update(
+            "
+                UPDATE medical_reports
+                LEFT JOIN eps_payment_records ON eps_payment_records.payment_id=$payment_id
+                SET
+                    eps_payment_records.unassigned=eps_payment_records.unassigned-medical_reports.value,
+                    medical_reports.payment=medical_reports.value,
+                    medical_reports.status=28
+                WHERE medical_reports.report_id=$report_id
+            "
+        );
+    }
+
+    public static function get_eps() {
+
+        return DB::select(
+            "
+                SELECT DISTINCT(eps)
+                FROM contract_information
+                ORDER BY eps
+            "
+        );
+    }
+
+    public static function get_eps_payments() {
+
+        return DB::select(
+            "
+                SELECT eps_payment_records.payment_id, eps_payment_records.date,
+                eps_payment_records.eps, eps_payment_records.tracking_code, eps_payment_records.payment, eps_payment_records.unassigned, eps_payment_records.observations,
+                GROUP_CONCAT(
+                    CONCAT(
+                        medical_reports.report_id, '|',
+                        medical_reports.end_date, '|',
+                        user_data.name, '|',
+                        medical_reports.value
+                    )
+                    SEPARATOR ';'
+                ) AS pending,
+                status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM eps_payment_records
+                LEFT JOIN medical_reports ON medical_reports.eps=eps_payment_records.eps AND medical_reports.status=27
+                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=eps_payment_records.status
+                WHERE unassigned>0
+                GROUP BY eps_payment_records.eps
+                ORDER BY date DESC
+            "
+        );
+    }
+
+    public static function get_medical_report($report_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    medical_reports.report_id, medical_reports.event_type,
+                    medical_reports.start_date, medical_reports.end_date,
+                    medical_reports.diagnosis_code, medical_reports.diagnosis_description,
+                    medical_reports.observations,
+                    medical_reports.eps, medical_reports.tracking_code,
+                    medical_reports.value, medical_reports.payment,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    medical_reports.status
+                FROM medical_reports
+                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                WHERE medical_reports.report_id=$report_id
+            "
+        );
+    }
+
+    public static function get_medical_reports($filter=null) {
+
+        $where = "1";
+        $order = "medical_reports.status ASC";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                /*case 'worker':
+                    $where .= "
+                        AND medical_reports.worker_id=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND medical_reports.start_date='".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND medical_reports.end_date='".$filter['date_end']."'";
+            }
+
+            if (isset($filter['worker']) && $filter['worker'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower($filter['worker'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND medical_reports.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    medical_reports.report_id, medical_reports.event_type,
+                    medical_reports.start_date, medical_reports.end_date,
+                    medical_reports.diagnosis_code, medical_reports.diagnosis_description,
+                    medical_reports.observations,
+                    medical_reports.eps, medical_reports.tracking_code,
+                    medical_reports.value, medical_reports.payment,
+                    medical_reports.created_by, medical_reports.creation_date,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_accounts.username,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM medical_reports
+                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=medical_reports.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=medical_reports.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+}
+?>

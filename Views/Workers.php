@@ -5,7 +5,56 @@ if(!@include_once("Views/View.php")) {
 
 class WorkersViews extends View {
 
-    public static function form_add_worker($path, $created_by) {
+    public static function form_load_workers($path, $root, $workers) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_view_referral' method='POST' action='$path/upload'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Sincronizar remisiones
+                        </span>
+
+                        <div style='height:calc(100% - 84px); overflow:auto;'>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th class='centered'><input id='check_all' type='checkbox' checked/></th>
+                                        <th class='quantity'>ID</th>
+                                        <th>Nombre</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        ";
+        if (count($workers)>0) {
+            foreach ($workers as $worker) {
+                parent::$html .= "
+                                    <tr>
+                                        <td class='centered'><input type='checkbox' name='workers[]' value='".htmlentities(json_encode($worker))."' checked/></td>
+                                        <td class='quantity'>".number_format($worker['worker_id'], 0, ',', '.')."</td>
+                                        <td>".$worker['contract']['cargo']."</td>
+                                        <td>".$worker['contract']['area']."</td>
+                                        <td>".$worker['contract']['eps']."</td>
+                                        <td>".$worker['contract']['afp']."</td>
+                                        <td>".$worker['contract']['riesgo']."</td>
+                                        <td>".$worker['contract']['ingreso']."</td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <span class='actions'>
+                            <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_add_worker($path, $created_by, $departments, $contract_types) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
@@ -18,26 +67,96 @@ class WorkersViews extends View {
 
                         <input type='hidden' name='created_by' value='$created_by' />
 
-                        <br /><label>Foto</label>
-                        <input type='file' accept='image/*' capture='camera' name='photo' />
+                        <fieldset>
+                            <legend>Datos personales</legend>
 
-                        <br /><label class='obligatory'>Identificación</label>
-                        <select name='document_type'>
-                            <option value='C.C.'>C.C.</option>
-                            <option value='C.E.'>C.E.</option>
-                            <option value='P.P.'>P.P.</option>
-                            <option value='NIT.'>NIT.</option>
-                        </select>
-                        <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
+                            <br /><label>Foto</label>
+                            <input type='file' accept='image/*' capture='camera' name='photo' />
 
-                        <br /><label class='obligatory'>Nombre del usuario</label>
-                        <input type='text' name='name' size='50' placeholder='Nombre completo del usuario...' required />
+                            <br /><label class='obligatory'>Identificación</label>
+                            <select name='document_type'>
+                                <option value='C.C.'>C.C.</option>
+                                <option value='C.E.'>C.E.</option>
+                                <option value='P.P.'>P.P.</option>
+                                <option value='NIT.'>NIT.</option>
+                            </select>
+                            <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
 
-                        <br /><label>Teléfono</label>
-                        <input type='number' name='phones' size='15' placeholder='Teléfono' />
+                            <br /><label class='obligatory'>Nombres</label>
+                            <input type='text' name='names' size='30' placeholder='Nombres completos...' required />
 
-                        <br /><label>Correo electrónico</label>
-                        <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                            <br /><label class='obligatory'>Apellidos</label>
+                            <input type='text' name='surnames' size='30' placeholder='Apellidos completos...' required />
+
+                            <br /><label>Dirección</label>
+                            <input type='text' name='address' size='50' placeholder='Dirección...' />
+
+                            <br /><label>Teléfono</label>
+                            <input type='number' name='phones' size='15' placeholder='Teléfono' />
+
+                            <br /><label>Correo electrónico</label>
+                            <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Contrato</legend>
+
+                            <br /><label class='obligatory'>Área</label>
+                            <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label>Periodo</label>
+                            <input type='date' name='start_date' value='".date('Y-m-d')."' />
+                            <input type='date' name='end_date' placeholder='Hasta...' />
+
+                            <br /><label>Cargo</label>
+                            <input type='text' name='department_position' size='50' placeholder='Cargo...' />
+
+                            <br /><label>Salario</label>
+                            <input type='number' name='email' min='1' max='99999999' />
+
+                            <br /><label>Pago extras</label>
+                            <select name='contract_type_id'>
+        ";
+        foreach ($contract_types as $contract_type) {
+            parent::$html .= "
+                                <option value='".$contract_type['contract_type_id']."'>".$contract_type['contract_type']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label>EPS</label>
+                            <input type='text' name='eps' size='25' placeholder='EPS...' />
+                            <select name='risk_score'>
+                                <option value='I'>RIESGO I</option>
+                                <option value='II'>RIESGO II</option>
+                                <option value='III'>RIESGO III</option>
+                                <option value='IIII'>RIESGO IIII</option>
+                            </select>
+
+                            <br /><label>Fondo de pensiones</label>
+                            <input type='text' name='afp' size='25' placeholder='AFP...' />
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Referencias</legend>
+
+                            <br /><label>Referencia familiar</label>
+                            <input type='text' name='personal_reference_name' size='30' placeholder='Nombre...' />
+                            <input type='text' name='personal_reference_phone' size='15' placeholder='Teléfono...' />
+
+                            <br /><label>Recomendado por</label>
+                            <input type='text' name='personal_reference_name' size='30' placeholder='Nombre...' />
+                            <input type='text' name='personal_reference_phone' size='15' placeholder='Teléfono...' />
+                        </fieldset>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
@@ -195,15 +314,19 @@ class WorkersViews extends View {
                             <i class='fas fa-id-card'></i> ".$worker['document_type']." ".$worker['document_number']."
                         </span>
 
-                        <!--
                         <span class='card-block'>
                             <img class='photo' alt='FOTO' src='".$worker['photo']."' />
                         </span>
-                        -->
 
                         <span class='card-block'>
+                            <!--
                             <span class='card-line'><i class='fas fa-phone'></i> ".$worker['phones']."</span>
                             <span class='card-line'><i class='fas fa-at'></i> ".$worker['email']."</span>
+                            -->
+                            <span class='card-line'><i class='fas fa-warehouse'></i> ".$worker['department_name']." (".$worker['position_name'].")</span>
+                            <span class='card-line'><i class='fas fa-notes-medical'></i> ".$worker['eps']."</span>
+                            <span class='card-line'><i class='fas fa-hand-holding-usd'></i> ".$worker['afp']."</span>
+                            <span class='card-line'><i class='fas fa-exclamation-circle'></i> RIESGO ".$worker['risk_score']."</span>
                         </span>
                 ";
 
