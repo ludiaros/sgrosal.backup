@@ -113,13 +113,13 @@ class PayrollModel {
         }
 
         $writer = new Xls($spreadsheet);
-        $writer->save("files/NOMINA_".$date_ini."_".$date_end.".xls");
+        $writer->save("files/REPORTE_".$date_ini."_".$date_end.".xls");
 
 
         DB::insert(
             "
                 INSERT INTO payroll (date_ini, date_end, export_file, status)
-                VALUES ('$date_ini', '$date_end', 'REPORTE_".$date_ini."_".$date_end.".xls', 2)
+                VALUES ('$date_ini', '$date_end', 'files/REPORTE_".$date_ini."_".$date_end.".xls', 2)
             "
         );
     }
