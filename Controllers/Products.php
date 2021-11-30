@@ -33,31 +33,60 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'section':
                     ProductsModel::update_section($_POST['product_id'], $_POST['section']);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'category':
                     ProductsModel::update_category($_POST['product_id'], $_POST['category_id']);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'packing':
                     ProductsModel::update_packing($_POST['product_id'], $_POST['packing']);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'edit':
-                    //ProductsViews::update_packing($_POST['product_id'], $_POST['packing']);
-                    //echo "<script>window.location.href = '$path';</script>";
-                break;
+                    if (isset($_POST['action'])) {
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $product = ProductsModel::get_product($paths[2]);
+
+                        $filter['status'] = array(2);
+                        $products = ProductsModel::get_products($filter);
+
+                        ProductsViews::open_container($title);
+                        ProductsViews::form_edit_product($path, $product[0], $products);
+                        ProductsViews::close_container();
+                    }
+                    break;
+
+                case 'transfer':
+                    if (isset($_POST['action'])) {
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $products = ProductsModel::get_products($filter);
+
+                        ProductsViews::open_container($title);
+                        ProductsViews::form_transfer_inventory($path, $products);
+                        ProductsViews::close_container();
+                    }
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
             }
         }
         else {
