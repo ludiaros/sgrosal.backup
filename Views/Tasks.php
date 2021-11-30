@@ -54,7 +54,6 @@ class TasksViews extends View {
                         </span>
                         V.U. $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
-
                         <br /><label>Planta</label>
                         <span class='select search' id='plants'>
                             <div class='select-title'>
