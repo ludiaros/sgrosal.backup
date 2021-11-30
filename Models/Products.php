@@ -209,8 +209,10 @@ class ProductsModel {
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.packing
+                    products.product_id, products.product_description, products.price, products.section, products.packing,
+                    product_categories.category_id, product_categories.category_name
                 FROM products
+                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
                 WHERE products.product_id=$id
             "
         );
