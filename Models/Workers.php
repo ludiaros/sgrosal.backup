@@ -125,12 +125,12 @@ class WorkersModel {
         );
     }
 
-    public static function add_worker($created_by, $document_type, $document_number, $name, $phones, $email, $photo) {
+    public static function add_worker($created_by, $document_type, $document_number, $names, $surnames, $address, $phone, $email, $photo) {
 
         DB::insert(
             "
-                INSERT INTO user_data (document_type, document_number, name, photo, phones, email, created_by, creation_date, status)
-                VALUES ('$document_type', '$document_number', '$name', '$photo', '$phones', '$email', $created_by, NOW(), 2)
+                INSERT INTO user_data (document_type, document_number, name, names, surnames, photo, address, phone, email, created_by, creation_date, status)
+                VALUES ('$document_type', '$document_number', '$names $surnames', '$names', '$surnames', '$photo', '$address', '$phone', '$email', $created_by, NOW(), 2)
             "
         );
     }

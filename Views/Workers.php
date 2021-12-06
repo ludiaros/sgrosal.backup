@@ -82,17 +82,15 @@ class WorkersViews extends View {
                             </select>
                             <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
 
-                            <br /><label class='obligatory'>Nombres</label>
-                            <input type='text' name='names' size='30' placeholder='Nombres completos...' required />
-
-                            <br /><label class='obligatory'>Apellidos</label>
-                            <input type='text' name='surnames' size='30' placeholder='Apellidos completos...' required />
+                            <br /><label class='obligatory'>Nombre</label>
+                            <input type='text' name='names' size='25' placeholder='Nombres completos...' required />
+                            <input type='text' name='surnames' size='25' placeholder='Apellidos completos...' required />
 
                             <br /><label>Dirección</label>
                             <input type='text' name='address' size='50' placeholder='Dirección...' />
 
                             <br /><label>Teléfono</label>
-                            <input type='number' name='phones' size='15' placeholder='Teléfono' />
+                            <input type='number' name='phone' size='15' placeholder='Teléfono' />ALTER TABLE `user_data` CHANGE `phone` `phone` VARCHAR(15) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL;
 
                             <br /><label>Correo electrónico</label>
                             <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
@@ -100,6 +98,10 @@ class WorkersViews extends View {
 
                         <fieldset>
                             <legend>Contrato</legend>
+
+                            <br /><label>Periodo</label>
+                            <input type='date' name='start_date' />
+                            <input type='date' name='end_date' />
 
                             <br /><label class='obligatory'>Área</label>
                             <select name='department_id'>
@@ -112,17 +114,11 @@ class WorkersViews extends View {
         parent::$html .= "
                             </select>
 
-                            <br /><label>Periodo</label>
-                            <input type='date' name='start_date' value='".date('Y-m-d')."' />
-                            <input type='date' name='end_date' placeholder='Hasta...' />
-
                             <br /><label>Cargo</label>
                             <input type='text' name='department_position' size='50' placeholder='Cargo...' />
 
-                            <br /><label>Salario</label>
-                            <input type='number' name='email' min='1' max='99999999' />
-
-                            <br /><label>Pago extras</label>
+                            <br /><label>Salario / Extras</label>
+                            <input type='number' name='payment' min='1' max='99999999' />
                             <select name='contract_type_id'>
         ";
         foreach ($contract_types as $contract_type) {
@@ -132,6 +128,7 @@ class WorkersViews extends View {
         }
         parent::$html .= "
                             </select>
+                            <input type='number' name='extras' min='0' max='99' value='0' />
 
                             <br /><label>EPS</label>
                             <input type='text' name='eps' size='25' placeholder='EPS...' />
@@ -149,13 +146,60 @@ class WorkersViews extends View {
                         <fieldset>
                             <legend>Referencias</legend>
 
-                            <br /><label>Referencia familiar</label>
-                            <input type='text' name='personal_reference_name' size='30' placeholder='Nombre...' />
-                            <input type='text' name='personal_reference_phone' size='15' placeholder='Teléfono...' />
+                            <input type='text' name='personal_reference_name' size='25' placeholder='Nombre...' />
+                            <input type='text' name='personal_reference_address' size='25' placeholder='Dirección...' />
+                            <input type='text' name='personal_reference_phone' size='10' placeholder='Teléfono...' />
+                            <input type='checkbox' name='personal_reference_phone' /> Recomendación
 
-                            <br /><label>Recomendado por</label>
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                            </span>
+
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Dirección</th>
+                                        <th>Teléfono</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Familiares a cargo</legend>
+
                             <input type='text' name='personal_reference_name' size='30' placeholder='Nombre...' />
-                            <input type='text' name='personal_reference_phone' size='15' placeholder='Teléfono...' />
+                            <input type='text' name='personal_reference_name' size='10' placeholder='Parentesco...' />
+                            <input type='date' name='personal_reference_phone' />
+
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                            </span>
+
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Parentesco</th>
+                                        <th>Edad<br/>Cumpleaños</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td><br/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </fieldset>
 
                         <span class='actions'>

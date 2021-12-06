@@ -62,8 +62,10 @@ class Controller {
                                 $_POST['created_by'],
                                 $_POST['document_type'],
                                 $_POST['document_number'],
-                                $_POST['name'],
-                                $_POST['phones'],
+                                $_POST['names'],
+                                $_POST['surnames'],
+                                $_POST['address'],
+                                $_POST['phone'],
                                 $_POST['email'],
                                 $photo_status
                             );
