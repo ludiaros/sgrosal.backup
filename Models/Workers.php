@@ -179,12 +179,12 @@ class WorkersModel {
         );
     }
 
-    public static function get_contract_types() {
+    public static function get_overtime_types() {
 
         return DB::select(
             "
-                SELECT contract_type_id, contract_type
-                FROM contract_types
+                SELECT overtime_type_id, overtime_type
+                FROM overtime_types
                 WHERE status=2
             "
         );
@@ -245,14 +245,14 @@ class WorkersModel {
                     user_data.phones, user_data.email,
                     department_positions.position_name,
                     departments.department_name,
-                    contract_types.contract_type,
+                    overtime_types.overtime_type,
                     contract_information.eps, contract_information.afp, contract_information.risk_score,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
                 LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id
                 LEFT JOIN department_positions ON department_positions.position_id=contract_information.position_id
                 LEFT JOIN departments ON departments.department_id=contract_information.department_id
-                LEFT JOIN contract_types ON contract_types.contract_type_id=contract_information.contract_type_id
+                LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
                 WHERE $where
                 ORDER BY $order_by
