@@ -84,10 +84,10 @@ class Controller {
                     }
                     else {
                         $departments = WorkersModel::get_departments();
-                        $contract_types = WorkersModel::get_contract_types();
+                        $overtime_types = WorkersModel::get_overtime_types();
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id'], $departments, $contract_types);
+                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id'], $departments, $overtime_types);
                         WorkersViews::close_container();
 
                         if (isset($paths[3]) && $paths[3]=='return') {
