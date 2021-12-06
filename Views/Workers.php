@@ -121,9 +121,9 @@ class WorkersViews extends View {
                             <input type='number' name='payment' min='1' max='99999999' />
                             <select name='contract_type_id'>
         ";
-        foreach ($contract_types as $contract_type) {
+        foreach ($overtime_types as $overtime_type) {
             parent::$html .= "
-                                <option value='".$contract_type['contract_type_id']."'>".$contract_type['contract_type']."</option>
+                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
             ";
         }
         parent::$html .= "
