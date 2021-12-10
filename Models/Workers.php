@@ -197,7 +197,7 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.phones, user_data.email
+                    user_data.address, user_data.phone, user_data.email
                 FROM user_data
                 LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
@@ -242,7 +242,7 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.phones, user_data.email,
+                    user_data.phone as phones, user_data.email,
                     department_positions.position_name,
                     departments.department_name,
                     overtime_types.overtime_type,

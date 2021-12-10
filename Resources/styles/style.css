@@ -609,7 +609,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
 @media only screen and (min-width: 1440px) {
 
-    body { font-size:13pt; }
+    body { font-size:12pt; }
 
     div.card-list div.card { display:inline-block; width:calc(33% - 15px); }
     div.card-list div.card.big { display:inline-block; width:calc(50% - 15px); }
@@ -634,7 +634,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
 @media only screen and (min-width: 1920px) {
 
-    body { font-size:15pt;}
+    body { font-size:13pt;}
 
     div.content { height:calc(100% - 142px); }
 

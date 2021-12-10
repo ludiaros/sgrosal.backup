@@ -54,7 +54,7 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_add_worker($path, $created_by, $departments, $contract_types) {
+    public static function form_add_worker($path, $created_by, $departments, $overtime_types) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
@@ -83,14 +83,109 @@ class WorkersViews extends View {
                             <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
 
                             <br /><label class='obligatory'>Nombre</label>
-                            <input type='text' name='names' size='25' placeholder='Nombres completos...' required />
-                            <input type='text' name='surnames' size='25' placeholder='Apellidos completos...' required />
+                            <input type='text' name='names' size='20' placeholder='Nombres completos...' required />
+                            <input type='text' name='surnames' size='20' placeholder='Apellidos completos...' required />
 
                             <br /><label>Dirección</label>
                             <input type='text' name='address' size='50' placeholder='Dirección...' />
 
                             <br /><label>Teléfono</label>
-                            <input type='number' name='phone' size='15' placeholder='Teléfono' />ALTER TABLE `user_data` CHANGE `phone` `phone` VARCHAR(15) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL;
+                            <input type='number' name='phone' size='15' placeholder='Teléfono' />
+
+                            <br /><label>Correo electrónico</label>
+                            <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Contrato</legend>
+
+                            <br /><label>Periodo</label>
+                            <input type='date' name='start_date' />
+                            <input type='date' name='end_date' />
+
+                            <br /><label class='obligatory'>Área</label>
+                            <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label>Cargo</label>
+                            <input type='text' name='department_position' size='50' placeholder='Cargo...' />
+
+                            <br /><label>Salario / Extras</label>
+                            <input type='number' name='payment' min='1' max='99999999' />
+                            <select name='contract_type_id'>
+        ";
+        foreach ($overtime_types as $overtime_type) {
+            parent::$html .= "
+                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+                            <input type='number' name='extras' min='0' max='99' value='0' />
+
+                            <br /><label>EPS</label>
+                            <input type='text' name='eps' size='25' placeholder='EPS...' />
+                            <select name='risk_score'>
+                                <option value='I'>RIESGO I</option>
+                                <option value='II'>RIESGO II</option>
+                                <option value='III'>RIESGO III</option>
+                                <option value='IIII'>RIESGO IIII</option>
+                            </select>
+
+                            <br /><label>Fondo de pensiones</label>
+                            <input type='text' name='afp' size='25' placeholder='AFP...' />
+                        </fieldset>
+
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_edit_worker($path, $worker, $departments, $overtime_types) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Agregar nuevo trabajador
+                        </span>
+
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <fieldset>
+                            <legend>Datos personales</legend>
+
+                            <br /><label>Foto</label>
+                            <input type='file' accept='image/*' capture='camera' name='photo' />
+
+                            <br /><label class='obligatory'>Identificación</label>
+                            <select name='document_type'>
+                                <option value='C.C.'>C.C.</option>
+                                <option value='C.E.'>C.E.</option>
+                                <option value='P.P.'>P.P.</option>
+                                <option value='NIT.'>NIT.</option>
+                            </select>
+                            <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
+
+                            <br /><label class='obligatory'>Nombre</label>
+                            <input type='text' name='names' size='20' placeholder='Nombres completos...' required />
+                            <input type='text' name='surnames' size='20' placeholder='Apellidos completos...' required />
+
+                            <br /><label>Dirección</label>
+                            <input type='text' name='address' size='50' placeholder='Dirección...' />
+
+                            <br /><label>Teléfono</label>
+                            <input type='number' name='phone' size='15' placeholder='Teléfono' />
 
                             <br /><label>Correo electrónico</label>
                             <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
@@ -144,12 +239,168 @@ class WorkersViews extends View {
                         </fieldset>
 
                         <fieldset>
+                            <legend>Anotaciones</legend>
+
+                            <input type='text' name='observation' size='50' placeholder='Observaciones...' />
+                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Reportó</th>
+                                        <th>Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2021-07-25</td>
+                                        <td>ludiaros</td>
+                                        <td>Testing...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
+
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_vacations($path, $worker, $vacations) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Agregar nuevo trabajador
+                        </span>
+
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <fieldset>
+                            <legend>Datos personales</legend>
+        ";
+
+        if ($worker['photo']!="") {
+            parent::$html .= "
+                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+            ";
+        }
+
+        parent::$html .= "
+                            <span class='data'>
+                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phone']."
+                                <br/>
+                                <i class='fas fa-at label'></i> ".$worker['email']."
+                            </span>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Vacaciones</legend>
+
+                            <br/><label>Periodo</label>
+                            <select>
+                                <option>YYYY-MM a YYYY-MM</option>
+                                <option>YYYY-MM a YYYY-MM</option>
+                            </select>
+
+                            <br/><label>Fecha</label>
+                            <input type='date' />
+
+                            <br/><label>Tiempo</label>
+                            <input type='number' min='1' max='15' /> Días
+
+                            <br/><label>Estado</label>
+                            <select>
+                                <option>Disfrutadas</option>
+                                <option>Adelantadas</option>
+                                <option>Laboradas</option>
+                            </select>
+
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                            </span>
+
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Periodo</th>
+                                        <th>Fecha</th>
+                                        <th>Tiempo</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </fieldset>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_references($path, $worker, $references) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Agregar nuevo trabajador
+                        </span>
+
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <fieldset>
+                            <legend>Datos personales</legend>
+        ";
+
+        if ($worker['photo']!="") {
+            parent::$html .= "
+                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+            ";
+        }
+
+        parent::$html .= "
+                            <span class='data'>
+                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phone']."
+                                <br/>
+                                <i class='fas fa-at label'></i> ".$worker['email']."
+                            </span>
+                        </fieldset>
+
+                        <fieldset>
                             <legend>Referencias</legend>
 
+                            <br/><label>Nombre</label>
                             <input type='text' name='personal_reference_name' size='25' placeholder='Nombre...' />
+
+                            <br/><label>Dirección</label>
                             <input type='text' name='personal_reference_address' size='25' placeholder='Dirección...' />
+
+                            <br/><label>Teléfono</label>
                             <input type='text' name='personal_reference_phone' size='10' placeholder='Teléfono...' />
-                            <input type='checkbox' name='personal_reference_phone' /> Recomendación
+
+                            <br/><label>Recomendación?</label>
+                            <input type='checkbox' name='personal_reference_phone' />
+                            <input type='text' name='personal_reference_phone' size='10' placeholder='Cargo...' />
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
@@ -161,6 +412,7 @@ class WorkersViews extends View {
                                         <th>Nombre</th>
                                         <th>Dirección</th>
                                         <th>Teléfono</th>
+                                        <th>Tipo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -168,17 +420,60 @@ class WorkersViews extends View {
                                         <td></td>
                                         <td></td>
                                         <td></td>
+                                        <td></td>
                                     </tr>
                                 </tbody>
                             </table>
+                        </fieldset>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_relatives($path, $worker, $relatives) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Agregar nuevo trabajador
+                        </span>
+
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <fieldset>
+                            <legend>Datos personales</legend>
+        ";
+
+        if ($worker['photo']!="") {
+            parent::$html .= "
+                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+            ";
+        }
+
+        parent::$html .= "
+                            <span class='data'>
+                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phone']."
+                                <br/>
+                                <i class='fas fa-at label'></i> ".$worker['email']."
+                            </span>
                         </fieldset>
 
                         <fieldset>
                             <legend>Familiares a cargo</legend>
 
-                            <input type='text' name='personal_reference_name' size='30' placeholder='Nombre...' />
-                            <input type='text' name='personal_reference_name' size='10' placeholder='Parentesco...' />
-                            <input type='date' name='personal_reference_phone' />
+                            <br/><label>Nombre</label>
+                            <input type='text' name='relative_name' size='30' placeholder='Nombre...' />
+
+                            <br/><label>Parentesco</label>
+                            <input type='text' name='relative_rel' size='10' placeholder='Parentesco...' />
+
+                            <br/><label>Fecha de nacimiento</label>
+                            <input type='date' name='relative_birthdate' />
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
@@ -201,44 +496,6 @@ class WorkersViews extends View {
                                 </tbody>
                             </table>
                         </fieldset>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
-    }
-
-    public static function form_edit_worker($path, $worker) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_edit_worker' method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar datos de tabajador
-                        </span>
-
-                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-
-                        <input type='hidden' name='user_data_id' value='".$worker['user_data_id']."' />
-                        <input type='hidden' name='photo' value='".$worker['photo']."' />
-
-                        <br /><label>Identificación</label>
-                        <input type='text' size='25' readonly='readonly' value='".$worker['document_type']." ".$worker['document_number']."' />
-
-                        <br /><label>Nombre del usuario</label>
-                        <input type='text' name='name' size='50' value='".$worker['name']."' />
-
-                        <br /><label>Teléfono</label>
-                        <input type='number' name='phones' size='15' value='".$worker['phones']."' />
-
-                        <br /><label>Correo electrónico</label>
-                        <input type='text' name='email' size='50' value='".$worker['email']."' />
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
                     </form>
                 </div>
         ";
@@ -271,6 +528,53 @@ class WorkersViews extends View {
                                 <br/>
                                 <i class='fas fa-at label'></i> ".$worker['email']."
                             </span>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Contrato</legend>
+
+                            <br /><label>Periodo</label>
+                            <input type='date' name='start_date' />
+                            <input type='date' name='end_date' />
+
+                            <br /><label class='obligatory'>Área</label>
+                            <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label>Cargo</label>
+                            <input type='text' name='department_position' size='50' placeholder='Cargo...' />
+
+                            <br /><label>Salario / Extras</label>
+                            <input type='number' name='payment' min='1' max='99999999' />
+                            <select name='contract_type_id'>
+        ";
+        foreach ($overtime_types as $overtime_type) {
+            parent::$html .= "
+                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
+                            <input type='number' name='extras' min='0' max='99' value='0' />
+
+                            <br /><label>EPS</label>
+                            <input type='text' name='eps' size='25' placeholder='EPS...' />
+                            <select name='risk_score'>
+                                <option value='I'>RIESGO I</option>
+                                <option value='II'>RIESGO II</option>
+                                <option value='III'>RIESGO III</option>
+                                <option value='IIII'>RIESGO IIII</option>
+                            </select>
+
+                            <br /><label>Fondo de pensiones</label>
+                            <input type='text' name='afp' size='25' placeholder='AFP...' />
                         </fieldset>
 
                         <fieldset>
@@ -356,6 +660,8 @@ class WorkersViews extends View {
                         <span class='card-title'>
                             <h1 class='status ".$worker['class']."' title='".$worker['title']."'><i class='fas ".$worker['icon']."'></i> ".$worker['name']."</h1>
                             <i class='fas fa-id-card'></i> ".$worker['document_type']." ".$worker['document_number']."
+
+                            <i style='float:right; color:#990000;' class='fas fa-umbrella-beach'></i>
                         </span>
 
                         <span class='card-block'>

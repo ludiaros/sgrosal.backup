@@ -61,10 +61,10 @@ class ReportViews extends View {
                             <form class='in-modal' method='POST' action='$path/filter'>
 
                                 <br /><label>Desde</label>
-                                <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
+                                <input type='date' id='date_ini' name='date_ini' max='".date('Y-m-d')."' value='".$filter['date_ini']."' />
 
                                 <br /><label>Hasta</label>
-                                <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
+                                <input type='date' id='date_end' name='date_end' max='".date('Y-m-d')."' value='".$filter['date_end']."' />
 
                                 <br /><label>Trabajador</label>
                                 <input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />

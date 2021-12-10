@@ -205,7 +205,7 @@ class UsersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.phones, user_data.email,
+                    user_data.phone AS phones, user_data.email,
                     user_accounts.user_id, user_accounts.username,
                     roles.role_description, roles.role_icon,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title

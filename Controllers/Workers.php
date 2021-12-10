@@ -122,9 +122,33 @@ class Controller {
                         $worker = WorkersModel::get_worker($paths[2]);
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_edit_worker($path, $worker[0]);
+                        WorkersViews::form_edit_worker($path, $worker[0], array(), array());
                         WorkersViews::close_container();
                     }
+                    break;
+
+                case 'vacations':
+                    $worker = WorkersModel::get_worker($paths[2]);
+
+                    WorkersViews::open_container($title);
+                    WorkersViews::form_vacations($path, $worker[0], null);
+                    WorkersViews::close_container();
+                    break;
+
+                case 'references':
+                    $worker = WorkersModel::get_worker($paths[2]);
+
+                    WorkersViews::open_container($title);
+                    WorkersViews::form_references($path, $worker[0], null);
+                    WorkersViews::close_container();
+                    break;
+
+                case 'relatives':
+                    $worker = WorkersModel::get_worker($paths[2]);
+
+                    WorkersViews::open_container($title);
+                    WorkersViews::form_relatives($path, $worker[0], null);
+                    WorkersViews::close_container();
                     break;
 
                 case 'view':
