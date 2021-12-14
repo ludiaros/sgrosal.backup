@@ -48,6 +48,7 @@ class AppModel {
                 $session['profile']['desc'] = $data[0]['role_description'];
 
                 $session['profile']['client_id'] = $data[0]['client_id'];
+                $session['profile']['zone_id'] = $data[0]['zone_id'];
 
                 $session['icon'] = $data[0]['role_icon'];
                 $session['path'] = $data[0]['default_path'];

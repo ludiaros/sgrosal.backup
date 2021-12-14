@@ -118,8 +118,8 @@ class WorkersViews extends View {
                             <input type='text' name='department_position' size='50' placeholder='Cargo...' />
 
                             <br /><label>Salario / Extras</label>
-                            <input type='number' name='payment' min='1' max='99999999' />
-                            <select name='contract_type_id'>
+                            <input type='number' name='wage' min='1' max='99999999' />
+                            <select name='overtime_type_id'>
         ";
         foreach ($overtime_types as $overtime_type) {
             parent::$html .= "
@@ -128,11 +128,11 @@ class WorkersViews extends View {
         }
         parent::$html .= "
                             </select>
-                            <input type='number' name='extras' min='0' max='99' value='0' />
+                            <input type='number' name='overtime' min='0' max='99' value='0' />
 
                             <br /><label>EPS</label>
                             <input type='text' name='eps' size='25' placeholder='EPS...' />
-                            <select name='risk_score'>
+                            <select name='risk_level'>
                                 <option value='I'>RIESGO I</option>
                                 <option value='II'>RIESGO II</option>
                                 <option value='III'>RIESGO III</option>
@@ -157,7 +157,7 @@ class WorkersViews extends View {
                     <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar nuevo trabajador
+                            Editar datos
                         </span>
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
@@ -189,6 +189,30 @@ class WorkersViews extends View {
 
                             <br /><label>Correo electrónico</label>
                             <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Anotaciones</legend>
+
+                            <input type='text' name='observation' size='50' placeholder='Observación...' />
+                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Reportó</th>
+                                        <th>Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2021-07-25</td>
+                                        <td>ludiaros</td>
+                                        <td>Testing...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </fieldset>
 
                         <fieldset>
@@ -238,30 +262,6 @@ class WorkersViews extends View {
                             <input type='text' name='afp' size='25' placeholder='AFP...' />
                         </fieldset>
 
-                        <fieldset>
-                            <legend>Anotaciones</legend>
-
-                            <input type='text' name='observation' size='50' placeholder='Observaciones...' />
-                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
-
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th>Reportó</th>
-                                        <th>Observaciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>2021-07-25</td>
-                                        <td>ludiaros</td>
-                                        <td>Testing...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </fieldset>
-
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
                         </span>
@@ -295,9 +295,13 @@ class WorkersViews extends View {
                             <span class='data'>
                                 <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['address']."
+                                <i class='fas fa-warehouse label'></i> ".$worker['department_name']." (".$worker['position_id'].")
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['phone']."
+                                <i class='fas fa-notes-medical label'></i> ".$worker['eps']." / ".$worker['afp']." - RIESGO ".$worker['risk_score']."
+                                <br/>
+                                <i class='fas fa-map-marked label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phones']."
                                 <br/>
                                 <i class='fas fa-at label'></i> ".$worker['email']."
                             </span>
@@ -307,22 +311,22 @@ class WorkersViews extends View {
                             <legend>Vacaciones</legend>
 
                             <br/><label>Periodo</label>
-                            <select>
-                                <option>YYYY-MM a YYYY-MM</option>
-                                <option>YYYY-MM a YYYY-MM</option>
+                            <select name='period'>
+                                <option>".(date('Y')+0)."-".explode('-', $worker['date_ini'])[1]."/".(date('Y')+1)."-".explode('-', $worker['date_ini'])[1]."</option>
+                                <option>".(date('Y')+1)."-".explode('-', $worker['date_ini'])[1]."/".(date('Y')+2)."-".explode('-', $worker['date_ini'])[1]."</option>
                             </select>
 
                             <br/><label>Fecha</label>
-                            <input type='date' />
+                            <input type='date' name='date_ini' />
 
                             <br/><label>Tiempo</label>
-                            <input type='number' min='1' max='15' /> Días
+                            <input type='number' name='days' min='1' max='15' /> Días
 
                             <br/><label>Estado</label>
                             <select>
-                                <option>Disfrutadas</option>
-                                <option>Adelantadas</option>
-                                <option>Laboradas</option>
+                                <option value='1'>Disfrutadas</option>
+                                <option value='2'>Adelantadas</option>
+                                <option value='3'>Laboradas</option>
                             </select>
 
                             <span class='actions'>
@@ -339,12 +343,20 @@ class WorkersViews extends View {
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if ($vacations!=null) {
+            foreach ($vacations as $vacation) {
+                parent::$html .= "
                                     <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <td>".$vacation['period']."</td>
+                                        <td>".$vacation['date_ini']."</td>
+                                        <td>".$vacation['days']."</td>
+                                        <td>".$vacation['status']."</td>
                                     </tr>
+                ";
+            }
+    }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </fieldset>
@@ -378,9 +390,13 @@ class WorkersViews extends View {
                             <span class='data'>
                                 <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['address']."
+                                <i class='fas fa-warehouse label'></i> ".$worker['department_name']." (".$worker['position_id'].")
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['phone']."
+                                <i class='fas fa-notes-medical label'></i> ".$worker['eps']." / ".$worker['afp']." - RIESGO ".$worker['risk_score']."
+                                <br/>
+                                <i class='fas fa-map-marked label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phones']."
                                 <br/>
                                 <i class='fas fa-at label'></i> ".$worker['email']."
                             </span>
@@ -455,9 +471,13 @@ class WorkersViews extends View {
                             <span class='data'>
                                 <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['address']."
+                                <i class='fas fa-warehouse label'></i> ".$worker['department_name']." (".$worker['position_id'].")
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['phone']."
+                                <i class='fas fa-notes-medical label'></i> ".$worker['eps']." / ".$worker['afp']." - RIESGO ".$worker['risk_score']."
+                                <br/>
+                                <i class='fas fa-map-marked label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phones']."
                                 <br/>
                                 <i class='fas fa-at label'></i> ".$worker['email']."
                             </span>
@@ -669,14 +689,11 @@ class WorkersViews extends View {
                         </span>
 
                         <span class='card-block'>
-                            <!--
+                            <span class='card-line'><i class='fas fa-warehouse'></i> ".$worker['department_name']." (".$worker['position_id'].")</span>
+                            <span class='card-line'><i class='fas fa-map-marked'></i> ".$worker['address']."</span>
                             <span class='card-line'><i class='fas fa-phone'></i> ".$worker['phones']."</span>
                             <span class='card-line'><i class='fas fa-at'></i> ".$worker['email']."</span>
-                            -->
-                            <span class='card-line'><i class='fas fa-warehouse'></i> ".$worker['department_name']." (".$worker['position_name'].")</span>
-                            <span class='card-line'><i class='fas fa-notes-medical'></i> ".$worker['eps']."</span>
-                            <span class='card-line'><i class='fas fa-hand-holding-usd'></i> ".$worker['afp']."</span>
-                            <span class='card-line'><i class='fas fa-exclamation-circle'></i> RIESGO ".$worker['risk_score']."</span>
+                            <span class='card-line'><i class='fas fa-notes-medical'></i> ".$worker['eps']." / ".$worker['afp']." - RIESGO ".$worker['risk_score']."</span>
                         </span>
                 ";
 

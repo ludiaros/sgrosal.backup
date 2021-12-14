@@ -125,6 +125,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
             $filter['client_id'] = $_SESSION[$appname]['profile']['client_id'];
+            $filter['zone_id'] = $_SESSION[$appname]['profile']['zone_id'];
 
             $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';

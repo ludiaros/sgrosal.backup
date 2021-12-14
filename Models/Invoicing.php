@@ -30,24 +30,29 @@ class InvoicingModel {
 
                     for ($row=2; $row<=$highestRow; ++$row) {
 
-                        $referral_date = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                        $invoice_date = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(24, $row)->getValue());
 
-                        if ($referral_date->getTimestamp()>=strtotime($date_ini.' 00:00:00') && $referral_date->getTimestamp()<=strtotime($date_end.' 23:59:59')) {
+                        if ($invoice_date->getTimestamp()>=strtotime($date_ini.' 00:00:00') && $invoice_date->getTimestamp()<=strtotime($date_end.' 23:59:59')) {
 
-                            $last_referral_id = $referral_id;
-                            $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+                        $last_referral_id = $referral_id;
+                        $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
 
-                            $referrals[$referral_id]['referral_id'] = $referral_id;
-                            $referrals[$referral_id]['referral_date'] = $referral_date;
-                            $referrals[$referral_id]['review_date'] = date('Y-m-d H:i:s');
-                            $referrals[$referral_id]['sale_date'] = $referral_date;
-                            $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
-                            $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
-                            $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
-                            $referrals[$referral_id]['invoice_type'] = $worksheet->getCellByColumnAndRow(22, $row)->getFormattedValue();
-                            $referrals[$referral_id]['invoice_number'] = $worksheet->getCellByColumnAndRow(23, $row)->getFormattedValue();
-                            $referrals[$referral_id]['invoice_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(24, $row)->getValue());
-                            $referrals[$referral_id]['file'] = "$zone/$file";
+                            if ($last_referral_id!=$referral_id) {
+
+                                $referrals[$referral_id]['referral_id'] = $referral_id;
+                                $referrals[$referral_id]['referral_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                                $referrals[$referral_id]['review_date'] = date('Y-m-d H:i:s');
+                                $referrals[$referral_id]['sale_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
+                                $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+                                $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
+                                $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
+                                $referrals[$referral_id]['invoice_type'] = $worksheet->getCellByColumnAndRow(22, $row)->getFormattedValue();
+                                $referrals[$referral_id]['invoice_number'] = $worksheet->getCellByColumnAndRow(23, $row)->getFormattedValue();
+                                $referrals[$referral_id]['invoice_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(24, $row)->getValue());
+                                $referrals[$referral_id]['file'] = "$zone/$file";
+
+                                $total_invoiced_items = 0;
+                            }
 
                             $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
                             $referrals[$referral_id]['products'][$product_id]['product_id'] = $product_id;
@@ -59,14 +64,13 @@ class InvoicingModel {
                             $referrals[$referral_id]['products'][$product_id]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
                             $referrals[$referral_id]['products'][$product_id]['details'] = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
 
-                            $total_invoiced_items = ($last_referral_id===$referral_id ? $total_invoiced_items + $referrals[$referral_id]['products'][$product_id]['invoiced'] : 0);
+                            $total_invoiced_items = $total_invoiced_items + $referrals[$referral_id]['products'][$product_id]['invoiced'];
                             $referrals[$referral_id]['total_invoiced_items'] = $total_invoiced_items;
                         }
                     }
                 }
             }
         }
-
         return $referrals;
     }
 

@@ -403,7 +403,11 @@ class ReferralsModel {
             switch ($filter['user_role']) {
                 case 'client':
                     $where .= "
-                        AND clients.client_id=".$filter['client_id']."
+                        AND (
+                            clients.client_id=".$filter['client_id']."
+                            AND
+                            clients.zone_id=".$filter['zone_id']."
+                        )
                     ";
                 break;
 

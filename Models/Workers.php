@@ -135,6 +135,24 @@ class WorkersModel {
         );
     }
 
+    public static function add_contract($document_type, $document_number, $start_date, $end_date, $department_id, $department_position, $wage, $overtime_type_id, $overtime, $eps, $afp, $risk_level) {
+
+        $worker = DB::select(
+            "
+                SELECT user_data_id
+                FROM user_data
+                WHERE document_type='$document_type' AND document_number='$document_number'
+            "
+        );
+
+        DB::insert(
+            "
+                INSERT INTO contract_information (worker_id, position_id, department_id, risk_score, eps, afp, start_date, end_date, wage, overtime_type_id, status)
+                VALUES (".$worker[0]['user_data_id'].", '$department_position', $department_id, '$risk_level', '$eps', '$afp', '$start_date', '$end_date', $wage, $overtime_type_id, 2)
+            "
+        );
+    }
+
     public static function edit_worker($user_data_id, $name, $phones, $email, $photo='') {
 
         DB::update(
@@ -197,10 +215,16 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.phone, user_data.email
+                    user_data.address, user_data.phone as phones, user_data.email,
+                    departments.department_name,
+                    overtime_types.overtime_type,
+                    contract_information.position_id, contract_information.eps, contract_information.afp, contract_information.risk_score,
+                    contract_information.start_date AS date_ini
                 FROM user_data
-                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
-                LEFT JOIN roles ON roles.role_id=user_accounts.role_id
+                LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id
+                LEFT JOIN department_positions ON department_positions.position_id=contract_information.position_id
+                LEFT JOIN departments ON departments.department_id=contract_information.department_id
+                LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
                 WHERE user_data.user_data_id=$worker_id
             "
         );
@@ -242,11 +266,10 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.phone as phones, user_data.email,
-                    department_positions.position_name,
+                    user_data.address, user_data.phone as phones, user_data.email,
                     departments.department_name,
                     overtime_types.overtime_type,
-                    contract_information.eps, contract_information.afp, contract_information.risk_score,
+                    contract_information.position_id, contract_information.eps, contract_information.afp, contract_information.risk_score,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
                 LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id

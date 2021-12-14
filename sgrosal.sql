@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 10, 2021 at 02:56 PM
+-- Generation Time: Dec 14, 2021 at 02:27 PM
 -- Server version: 10.4.20-MariaDB
 -- PHP Version: 8.0.8
 
@@ -379,7 +379,7 @@ INSERT INTO `clients` (`client_id`, `client_name`, `address`, `phone`, `zone_id`
 DROP TABLE IF EXISTS `contract_information`;
 CREATE TABLE `contract_information` (
   `worker_id` int(11) NOT NULL,
-  `position_id` int(11) NOT NULL,
+  `position_id` varchar(50) COLLATE utf8mb4_bin NOT NULL,
   `department_id` int(11) NOT NULL,
   `risk_score` varchar(4) COLLATE utf8mb4_bin NOT NULL,
   `eps` varchar(32) COLLATE utf8mb4_bin NOT NULL,
@@ -396,107 +396,109 @@ CREATE TABLE `contract_information` (
 --
 
 INSERT INTO `contract_information` (`worker_id`, `position_id`, `department_id`, `risk_score`, `eps`, `afp`, `start_date`, `end_date`, `wage`, `overtime_type_id`, `status`) VALUES
-(11, 10, 3, 'III', 'SANITAS', 'COLPENSIONES', '2018-11-01', NULL, 0, 2, 2),
-(12, 32, 5, 'III', 'NUEVA EPS', 'PORVENIR', '2019-01-03', NULL, 0, 4, 2),
-(13, 15, 4, 'III', 'NUEVA EPS', 'PORVENIR', '2020-10-27', NULL, 0, 3, 2),
-(14, 27, 4, 'III', 'SOS-EPS', 'PORVENIR', '2019-04-10', NULL, 0, 3, 2),
-(15, 27, 4, 'III', 'ASMET SALUD ', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
-(16, 15, 5, 'III', 'SANITAS', 'PORVENIR', '2019-01-03', NULL, 0, 4, 2),
-(17, 5, 1, 'I', 'SOS-EPS', 'PORVENIR', '2020-06-23', NULL, 0, 5, 2),
-(18, 12, 1, 'I', 'SANITAS', 'COLPENSIONES', '2019-04-05', NULL, 0, 5, 2),
-(19, 23, 1, 'I', 'SURA EPS', 'COLPENSIONES', '2018-11-01', NULL, 0, 5, 2),
-(20, 15, 5, 'III', 'EMSANAR', 'PORVENIR', '2020-09-01', NULL, 0, 4, 2),
-(21, 4, 2, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-09-01', NULL, 0, 2, 2),
-(23, 27, 5, 'III', 'EMSANAR', 'PORVENIR', '2020-10-27', NULL, 0, 4, 2),
-(24, 10, 3, 'III', 'COOMEVA EPS', 'COLPENSIONES', '2012-01-02', NULL, 0, 2, 2),
-(25, 7, 1, 'III', 'SANITAS', 'COLPENSIONES', '2018-11-01', NULL, 0, 5, 2),
-(26, 27, 4, 'III', 'MEDIMAS', 'PORVENIR', '2020-05-11', NULL, 0, 3, 2),
-(27, 27, 4, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-05-11', NULL, 0, 3, 2),
-(29, 15, 5, 'III', 'SANITAS', 'PORVENIR', '2018-11-01', NULL, 0, 4, 2),
-(32, 29, 2, 'III', 'SANITAS', 'PORVENIR', '2020-07-16', NULL, 0, 5, 2),
-(33, 26, 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2018-11-01', NULL, 0, 4, 2),
-(34, 30, 5, 'III', 'MEDIMAS', 'PORVENIR', '2020-01-21', NULL, 0, 4, 2),
-(35, 19, 2, 'I', 'COOMEVA EPS', 'PORVENIR', '2018-08-08', NULL, 0, 2, 2),
-(37, 32, 5, 'IIII', 'SANITAS', 'PORVENIR', '2018-11-30', NULL, 0, 5, 2),
-(38, 8, 1, 'I', 'NUEVA EPS', 'PORVENIR', '2020-09-01', NULL, 0, 5, 2),
-(40, 30, 5, 'III', 'COOMEVA EPS', 'COLPENSIONES', '2018-11-01', NULL, 0, 2, 2),
-(41, 26, 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-08-04', NULL, 0, 4, 2),
-(42, 32, 5, 'III', 'NUEVA EPS', 'COLPENSIONES', '2018-11-01', NULL, 0, 2, 2),
-(43, 15, 5, 'III', 'EMSANAR', 'PORVENIR', '2020-08-04', NULL, 0, 4, 2),
-(44, 15, 5, 'III', 'SOS-EPS', 'PORVENIR', '2021-01-18', NULL, 0, 4, 2),
-(48, 27, 4, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
-(49, 22, 4, 'III', 'SOS-EPS', 'PROTECCION', '2020-05-08', NULL, 0, 3, 2),
-(50, 15, 5, 'III', 'ASMET SALUD ', 'PORVENIR', '2020-12-18', NULL, 0, 4, 2),
-(51, 10, 3, 'III', 'SOS-EPS', 'PORVENIR', '2019-09-10', NULL, 0, 4, 2),
-(52, 4, 2, 'III', 'COOMEVA EPS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
-(53, 3, 2, 'III', 'SANITAS', 'PROTECCION', '2020-04-28', NULL, 0, 5, 2),
-(55, 15, 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-01-18', NULL, 0, 4, 2),
-(56, 27, 4, 'III', 'SOS-EPS', 'PORVENIR', '2019-04-15', NULL, 0, 3, 2),
-(57, 10, 3, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 4, 2),
-(58, 4, 2, 'III', 'EMSANAR', 'PORVENIR', '2020-06-23', NULL, 0, 2, 2),
-(60, 26, 2, 'I', 'NUEVA EPS', 'PORVENIR', '2018-02-18', NULL, 0, 4, 2),
-(61, 20, 2, 'IIII', 'SANITAS', 'PORVENIR', '2020-08-18', NULL, 0, 5, 2),
-(62, 26, 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2012-01-02', NULL, 0, 5, 2),
-(63, 20, 2, 'III', 'SANITAS', 'COLPENSIONES', '2012-01-02', NULL, 0, 5, 2),
-(64, 26, 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
-(65, 1, 5, 'III', 'EMSANAR', 'PORVENIR', '2019-03-18', NULL, 0, 4, 2),
-(67, 27, 4, 'III', 'SOS-EPS', 'COLPENSIONES', '2021-02-01', NULL, 0, 3, 2),
-(68, 16, 1, 'I', 'SOS-EPS', 'PORVENIR', '2018-06-12', NULL, 0, 5, 2),
-(70, 18, 5, 'III', 'SANITAS', 'PORVENIR', '2018-11-19', NULL, 0, 5, 2),
-(73, 14, 1, '', 'COOMEVA EPS', 'PORVENIR', '2020-12-11', NULL, 0, 5, 2),
-(76, 26, 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
-(77, 22, 4, 'III', 'EMSSANAR', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
-(78, 19, 2, 'I', 'SURA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 5, 2),
-(79, 28, 5, 'III', 'SANITAS', 'COLPENSIONES', '2018-08-03', NULL, 0, 5, 2),
-(80, 3, 2, 'III', 'SANITAS', 'PORVENIR', '2014-03-01', NULL, 0, 5, 2),
-(81, 4, 5, 'III', 'EMSANAR', 'PORVENIR', '2019-09-02', NULL, 0, 4, 2),
-(82, 28, 5, 'III', 'NUEVA EPS', 'PORVENIR', '2018-11-01', NULL, 0, 2, 2),
-(83, 4, 2, 'III', 'SANITAS', 'PORVENIR', '2018-02-01', NULL, 0, 2, 2),
-(84, 20, 2, 'IIII', 'SOS-EPS', 'PORVENIR', '2019-01-10', NULL, 0, 5, 2),
-(85, 26, 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
-(87, 27, 4, 'III', 'EMSANAR', 'PORVENIR', '2020-05-11', NULL, 0, 3, 2),
-(89, 27, 4, 'III', 'SOS-EPS', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
-(90, 27, 4, 'III', 'SANITAS', 'PORVENIR', '2020-08-11', NULL, 0, 3, 2),
-(92, 23, 1, 'I', 'SURA EPS', 'COLPENSIONES', '2015-01-02', NULL, 0, 5, 2),
-(93, 27, 4, 'III', 'EMSANAR', 'COLPENSIONES', '1970-01-01', NULL, 0, 3, 2),
-(95, 4, 2, 'III', 'SOS-EPS', 'PORVENIR', '2016-08-10', NULL, 0, 2, 2),
-(96, 26, 5, 'III', 'NUEVA EPS', 'PROTECCION', '2018-08-24', NULL, 0, 4, 2),
-(98, 21, 1, 'I', 'SANITAS', 'PORVENIR', '2012-08-13', NULL, 0, 5, 2),
-(99, 24, 3, 'III', 'COOMEVA EPS', 'COLPENSIONES', '2012-01-02', NULL, 0, 2, 2),
-(100, 4, 2, 'III', 'COOMEVA EPS', 'PORVENIR', '2018-05-21', NULL, 0, 2, 2),
-(101, 31, 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
-(103, 6, 1, 'III', 'NUEVA EPS', 'PORVENIR', '2020-12-04', NULL, 0, 5, 2),
-(104, 26, 5, 'III', 'EMSANAR', 'PORVENIR', '2020-01-09', NULL, 0, 2, 2),
-(105, 4, 2, 'III', 'SANITAS', 'PORVENIR', '2018-11-01', NULL, 0, 2, 2),
-(107, 13, 5, 'I', 'SANITAS', 'PORVENIR', '2017-01-10', NULL, 0, 5, 2),
-(108, 15, 4, 'III', 'NUEVA EPS', 'PORVENIR', '2021-01-18', NULL, 0, 3, 2),
-(109, 14, 1, 'I', 'EMSANAR', 'PORVENIR', '2020-09-02', NULL, 0, 5, 2),
-(110, 25, 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2012-01-02', NULL, 0, 5, 2),
-(111, 27, 4, 'III', 'NUEVA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
-(112, 3, 2, 'I', 'SANITAS', 'PORVENIR', '2018-09-24', NULL, 0, 5, 2),
-(113, 2, 1, 'I', 'NUEVA EPS', 'N/A', '2020-12-23', NULL, 0, 5, 2),
-(114, 17, 1, 'III', 'NUEVA EPS', 'PORVENIR', '2021-06-21', NULL, 0, 1, 2),
-(116, 2, 1, 'I', 'FAMISANAR', 'N/A', '2021-02-01', NULL, 0, 5, 2),
-(117, 27, 5, 'III', 'SANITAS', 'PORVENIR', '2021-03-16', NULL, 0, 3, 2),
-(123, 27, 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-06-21', NULL, 0, 3, 2),
-(125, 2, 1, 'III', 'COOMEVA EPS', 'N/A', '2021-06-21', NULL, 0, 1, 2),
-(126, 27, 3, 'III', 'EMSANAR', 'PORVENIR', '2021-02-22', NULL, 0, 2, 2),
-(128, 15, 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-03-23', NULL, 0, 4, 2),
-(131, 15, 5, 'III', 'SANITAS', 'PORVENIR', '2021-04-22', NULL, 0, 4, 2),
-(133, 27, 4, 'III', 'EMSANAR', 'PORVENIR', '2021-03-16', NULL, 0, 5, 2),
-(134, 11, 1, 'I', 'NUEVA EPS', 'PROTECCION', '2021-03-23', NULL, 0, 5, 2),
-(136, 6, 2, 'I', 'EMSANAR', 'PROTECCION', '2021-08-18', NULL, 0, 5, 2),
-(138, 27, 5, 'III', 'EMSANAR', 'PORVENIR', '2021-10-11', NULL, 0, 3, 2),
-(139, 27, 4, 'III', 'NUEVA EPS', 'PORVENIR', '2021-10-04', NULL, 0, 1, 2),
-(141, 27, 4, 'III', 'NUEVA EPS', 'PORVENIR', '2021-10-11', NULL, 0, 3, 2),
-(144, 28, 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-09-21', NULL, 0, 4, 2),
-(145, 27, 5, 'I', 'EMSANAR', 'PORVENIR', '2021-09-02', NULL, 0, 4, 2),
-(146, 28, 5, 'III', 'NUEVA EPS', 'PROTECCION', '2021-10-01', NULL, 0, 4, 2),
-(147, 2, 1, 'I', 'EMSANAR', 'N/A', '2021-09-01', NULL, 0, 5, 2),
-(148, 20, 2, 'III', 'SOS-EPS', 'PORVENIR', '2021-09-21', NULL, 0, 1, 2),
-(149, 2, 1, 'III', 'NUEVA EPS', 'N/A', '2021-10-01', NULL, 0, 1, 2),
-(150, 9, 1, 'I', 'SANITAS', 'PROTECCION', '2021-10-13', NULL, 0, 1, 2),
-(151, 20, 2, 'III', 'COOMEVA EPS', 'PROTECCION', '2021-09-18', NULL, 0, 1, 2);
+(1, 'CONTRATISTA EXTERNO', 6, 'NA', 'EMSSANAR', 'PORVENIR', '2021-08-01', NULL, 0, 0, 2),
+(11, '10', 3, 'III', 'SANITAS', 'COLPENSIONES', '2018-11-01', NULL, 0, 2, 2),
+(12, '32', 5, 'III', 'NUEVA EPS', 'PORVENIR', '2019-01-03', NULL, 0, 4, 2),
+(13, '15', 4, 'III', 'NUEVA EPS', 'PORVENIR', '2020-10-27', NULL, 0, 3, 2),
+(14, '27', 4, 'III', 'SOS-EPS', 'PORVENIR', '2019-04-10', NULL, 0, 3, 2),
+(15, '27', 4, 'III', 'ASMET SALUD ', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
+(16, '15', 5, 'III', 'SANITAS', 'PORVENIR', '2019-01-03', NULL, 0, 4, 2),
+(17, '5', 1, 'I', 'SOS-EPS', 'PORVENIR', '2020-06-23', NULL, 0, 5, 2),
+(18, '12', 1, 'I', 'SANITAS', 'COLPENSIONES', '2019-04-05', NULL, 0, 5, 2),
+(19, '23', 1, 'I', 'SURA EPS', 'COLPENSIONES', '2018-11-01', NULL, 0, 5, 2),
+(20, '15', 5, 'III', 'EMSANAR', 'PORVENIR', '2020-09-01', NULL, 0, 4, 2),
+(21, '4', 2, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-09-01', NULL, 0, 2, 2),
+(23, '27', 5, 'III', 'EMSANAR', 'PORVENIR', '2020-10-27', NULL, 0, 4, 2),
+(24, '10', 3, 'III', 'COOMEVA EPS', 'COLPENSIONES', '2012-01-02', NULL, 0, 2, 2),
+(25, '7', 1, 'III', 'SANITAS', 'COLPENSIONES', '2018-11-01', NULL, 0, 5, 2),
+(26, '27', 4, 'III', 'MEDIMAS', 'PORVENIR', '2020-05-11', NULL, 0, 3, 2),
+(27, '27', 4, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-05-11', NULL, 0, 3, 2),
+(29, '15', 5, 'III', 'SANITAS', 'PORVENIR', '2018-11-01', NULL, 0, 4, 2),
+(32, '29', 2, 'III', 'SANITAS', 'PORVENIR', '2020-07-16', NULL, 0, 5, 2),
+(33, '26', 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2018-11-01', NULL, 0, 4, 2),
+(34, '30', 5, 'III', 'MEDIMAS', 'PORVENIR', '2020-01-21', NULL, 0, 4, 2),
+(35, '19', 2, 'I', 'COOMEVA EPS', 'PORVENIR', '2018-08-08', NULL, 0, 2, 2),
+(37, '32', 5, 'IIII', 'SANITAS', 'PORVENIR', '2018-11-30', NULL, 0, 5, 2),
+(38, '8', 1, 'I', 'NUEVA EPS', 'PORVENIR', '2020-09-01', NULL, 0, 5, 2),
+(40, '30', 5, 'III', 'COOMEVA EPS', 'COLPENSIONES', '2018-11-01', NULL, 0, 2, 2),
+(41, '26', 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-08-04', NULL, 0, 4, 2),
+(42, '32', 5, 'III', 'NUEVA EPS', 'COLPENSIONES', '2018-11-01', NULL, 0, 2, 2),
+(43, '15', 5, 'III', 'EMSANAR', 'PORVENIR', '2020-08-04', NULL, 0, 4, 2),
+(44, '15', 5, 'III', 'SOS-EPS', 'PORVENIR', '2021-01-18', NULL, 0, 4, 2),
+(48, '27', 4, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
+(49, '22', 4, 'III', 'SOS-EPS', 'PROTECCION', '2020-05-08', NULL, 0, 3, 2),
+(50, '15', 5, 'III', 'ASMET SALUD ', 'PORVENIR', '2020-12-18', NULL, 0, 4, 2),
+(51, '10', 3, 'III', 'SOS-EPS', 'PORVENIR', '2019-09-10', NULL, 0, 4, 2),
+(52, '4', 2, 'III', 'COOMEVA EPS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
+(53, '3', 2, 'III', 'SANITAS', 'PROTECCION', '2020-04-28', NULL, 0, 5, 2),
+(55, '15', 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-01-18', NULL, 0, 4, 2),
+(56, '27', 4, 'III', 'SOS-EPS', 'PORVENIR', '2019-04-15', NULL, 0, 3, 2),
+(57, '10', 3, 'III', 'COOMEVA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 4, 2),
+(58, '4', 2, 'III', 'EMSANAR', 'PORVENIR', '2020-06-23', NULL, 0, 2, 2),
+(60, '26', 2, 'I', 'NUEVA EPS', 'PORVENIR', '2018-02-18', NULL, 0, 4, 2),
+(61, '20', 2, 'IIII', 'SANITAS', 'PORVENIR', '2020-08-18', NULL, 0, 5, 2),
+(62, '26', 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2012-01-02', NULL, 0, 5, 2),
+(63, '20', 2, 'III', 'SANITAS', 'COLPENSIONES', '2012-01-02', NULL, 0, 5, 2),
+(64, '26', 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
+(65, '1', 5, 'III', 'EMSANAR', 'PORVENIR', '2019-03-18', NULL, 0, 4, 2),
+(67, '27', 4, 'III', 'SOS-EPS', 'COLPENSIONES', '2021-02-01', NULL, 0, 3, 2),
+(68, '16', 1, 'I', 'SOS-EPS', 'PORVENIR', '2018-06-12', NULL, 0, 5, 2),
+(70, '18', 5, 'III', 'SANITAS', 'PORVENIR', '2018-11-19', NULL, 0, 5, 2),
+(73, '14', 1, '', 'COOMEVA EPS', 'PORVENIR', '2020-12-11', NULL, 0, 5, 2),
+(76, '26', 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
+(77, '22', 4, 'III', 'EMSSANAR', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
+(78, '19', 2, 'I', 'SURA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 5, 2),
+(79, '28', 5, 'III', 'SANITAS', 'COLPENSIONES', '2018-08-03', NULL, 0, 5, 2),
+(80, '3', 2, 'III', 'SANITAS', 'PORVENIR', '2014-03-01', NULL, 0, 5, 2),
+(81, '4', 5, 'III', 'EMSANAR', 'PORVENIR', '2019-09-02', NULL, 0, 4, 2),
+(82, '28', 5, 'III', 'NUEVA EPS', 'PORVENIR', '2018-11-01', NULL, 0, 2, 2),
+(83, '4', 2, 'III', 'SANITAS', 'PORVENIR', '2018-02-01', NULL, 0, 2, 2),
+(84, '20', 2, 'IIII', 'SOS-EPS', 'PORVENIR', '2019-01-10', NULL, 0, 5, 2),
+(85, '26', 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
+(87, '27', 4, 'III', 'EMSANAR', 'PORVENIR', '2020-05-11', NULL, 0, 3, 2),
+(89, '27', 4, 'III', 'SOS-EPS', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
+(90, '27', 4, 'III', 'SANITAS', 'PORVENIR', '2020-08-11', NULL, 0, 3, 2),
+(92, '23', 1, 'I', 'SURA EPS', 'COLPENSIONES', '2015-01-02', NULL, 0, 5, 2),
+(93, '27', 4, 'III', 'EMSANAR', 'COLPENSIONES', '1970-01-01', NULL, 0, 3, 2),
+(95, '4', 2, 'III', 'SOS-EPS', 'PORVENIR', '2016-08-10', NULL, 0, 2, 2),
+(96, '26', 5, 'III', 'NUEVA EPS', 'PROTECCION', '2018-08-24', NULL, 0, 4, 2),
+(98, '21', 1, 'I', 'SANITAS', 'PORVENIR', '2012-08-13', NULL, 0, 5, 2),
+(99, '24', 3, 'III', 'COOMEVA EPS', 'COLPENSIONES', '2012-01-02', NULL, 0, 2, 2),
+(100, '4', 2, 'III', 'COOMEVA EPS', 'PORVENIR', '2018-05-21', NULL, 0, 2, 2),
+(101, '31', 5, 'III', 'SANITAS', 'PORVENIR', '2012-01-02', NULL, 0, 2, 2),
+(103, '6', 1, 'III', 'NUEVA EPS', 'PORVENIR', '2020-12-04', NULL, 0, 5, 2),
+(104, '26', 5, 'III', 'EMSANAR', 'PORVENIR', '2020-01-09', NULL, 0, 2, 2),
+(105, '4', 2, 'III', 'SANITAS', 'PORVENIR', '2018-11-01', NULL, 0, 2, 2),
+(107, '13', 5, 'I', 'SANITAS', 'PORVENIR', '2017-01-10', NULL, 0, 5, 2),
+(108, '15', 4, 'III', 'NUEVA EPS', 'PORVENIR', '2021-01-18', NULL, 0, 3, 2),
+(109, '14', 1, 'I', 'EMSANAR', 'PORVENIR', '2020-09-02', NULL, 0, 5, 2),
+(110, '25', 5, 'III', 'COOMEVA EPS', 'PORVENIR', '2012-01-02', NULL, 0, 5, 2),
+(111, '27', 4, 'III', 'NUEVA EPS', 'PORVENIR', '2020-05-08', NULL, 0, 3, 2),
+(112, '3', 2, 'I', 'SANITAS', 'PORVENIR', '2018-09-24', NULL, 0, 5, 2),
+(113, '2', 1, 'I', 'NUEVA EPS', 'N/A', '2020-12-23', NULL, 0, 5, 2),
+(114, '17', 1, 'III', 'NUEVA EPS', 'PORVENIR', '2021-06-21', NULL, 0, 1, 2),
+(116, '2', 1, 'I', 'FAMISANAR', 'N/A', '2021-02-01', NULL, 0, 5, 2),
+(117, '27', 5, 'III', 'SANITAS', 'PORVENIR', '2021-03-16', NULL, 0, 3, 2),
+(123, '27', 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-06-21', NULL, 0, 3, 2),
+(125, '2', 1, 'III', 'COOMEVA EPS', 'N/A', '2021-06-21', NULL, 0, 1, 2),
+(126, '27', 3, 'III', 'EMSANAR', 'PORVENIR', '2021-02-22', NULL, 0, 2, 2),
+(128, '15', 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-03-23', NULL, 0, 4, 2),
+(131, '15', 5, 'III', 'SANITAS', 'PORVENIR', '2021-04-22', NULL, 0, 4, 2),
+(133, '27', 4, 'III', 'EMSANAR', 'PORVENIR', '2021-03-16', NULL, 0, 5, 2),
+(134, '11', 1, 'I', 'NUEVA EPS', 'PROTECCION', '2021-03-23', NULL, 0, 5, 2),
+(136, '6', 2, 'I', 'EMSANAR', 'PROTECCION', '2021-08-18', NULL, 0, 5, 2),
+(138, '27', 5, 'III', 'EMSANAR', 'PORVENIR', '2021-10-11', NULL, 0, 3, 2),
+(139, '27', 4, 'III', 'NUEVA EPS', 'PORVENIR', '2021-10-04', NULL, 0, 1, 2),
+(141, '27', 4, 'III', 'NUEVA EPS', 'PORVENIR', '2021-10-11', NULL, 0, 3, 2),
+(144, '28', 5, 'III', 'NUEVA EPS', 'PORVENIR', '2021-09-21', NULL, 0, 4, 2),
+(145, '27', 5, 'I', 'EMSANAR', 'PORVENIR', '2021-09-02', NULL, 0, 4, 2),
+(146, '28', 5, 'III', 'NUEVA EPS', 'PROTECCION', '2021-10-01', NULL, 0, 4, 2),
+(147, '2', 1, 'I', 'EMSANAR', 'N/A', '2021-09-01', NULL, 0, 5, 2),
+(148, '20', 2, 'III', 'SOS-EPS', 'PORVENIR', '2021-09-21', NULL, 0, 1, 2),
+(149, '2', 1, 'III', 'NUEVA EPS', 'N/A', '2021-10-01', NULL, 0, 1, 2),
+(150, '9', 1, 'I', 'SANITAS', 'PROTECCION', '2021-10-13', NULL, 0, 1, 2),
+(151, '20', 2, 'III', 'COOMEVA EPS', 'PROTECCION', '2021-09-18', NULL, 0, 1, 2),
+(659, 'Auxiliar administrativo', 1, 'I', 'EMSSANAR', 'COLPENSIONES', '2022-01-01', '2023-12-31', 1000000, 2, 2);
 
 -- --------------------------------------------------------
 
@@ -26625,6 +26627,7 @@ CREATE TABLE `user_accounts` (
   `password` char(255) COLLATE utf8_bin NOT NULL,
   `user_data_id` int(11) NOT NULL,
   `client_id` bigint(20) DEFAULT NULL,
+  `zone_id` varchar(2) COLLATE utf8_bin DEFAULT NULL,
   `role_id` int(11) NOT NULL,
   `status` tinyint(4) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
@@ -26633,21 +26636,25 @@ CREATE TABLE `user_accounts` (
 -- Dumping data for table `user_accounts`
 --
 
-INSERT INTO `user_accounts` (`user_id`, `username`, `password`, `user_data_id`, `client_id`, `role_id`, `status`) VALUES
-(1, 'ludiaros', '21b40643d0406b35c9c2d5ddae30685aa28f30b2', 1, 0, 1, 0),
-(3, 'andreabd', 'c2e0325c1e3cec62992acba5b3880f90df7cc84f', 107, 0, 2, 2),
-(4, 'williamv', '7d456f1778303672bc4d7eef83f9750660322a0e', 110, 0, 5, 2),
-(5, 'asmedbb', 'c2e0325c1e3cec62992acba5b3880f90df7cc84f', 19, 0, 2, 2),
-(6, 'angelamrc', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 18, 0, 4, 2),
-(7, 'rubendob', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 103, 0, 8, 2),
-(8, 'yhonjts', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 112, 0, 6, 2),
-(9, 'luisarh', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 80, 0, 6, 2),
-(10, 'javieradv', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 53, 0, 6, 2),
-(11, 'mairalaa', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 136, 0, 7, 2),
-(12, 'practicante', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 0, 9, 2),
-(13, 'eloisaakp', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 38, 0, 10, 2),
-(14, 'sanjoaquin', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 900367275, 11, 2),
-(15, 'angelamhy', '2d69624b0132a6641cc4a53cb025d7ca0aa052e0', 17, 0, 8, 2);
+INSERT INTO `user_accounts` (`user_id`, `username`, `password`, `user_data_id`, `client_id`, `zone_id`, `role_id`, `status`) VALUES
+(1, 'ludiaros', '21b40643d0406b35c9c2d5ddae30685aa28f30b2', 1, 0, '', 1, 0),
+(3, 'andreabd', 'c2e0325c1e3cec62992acba5b3880f90df7cc84f', 107, 0, '', 2, 2),
+(4, 'williamv', '7d456f1778303672bc4d7eef83f9750660322a0e', 110, 0, '', 5, 2),
+(5, 'asmedbb', 'c2e0325c1e3cec62992acba5b3880f90df7cc84f', 19, 0, '', 2, 2),
+(6, 'angelamrc', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 18, 0, '', 4, 2),
+(7, 'rubendob', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 103, 0, '', 8, 2),
+(8, 'yhonjts', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 112, 0, '', 6, 2),
+(9, 'luisarh', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 80, 0, '', 6, 2),
+(10, 'javieradv', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 53, 0, '', 6, 2),
+(11, 'mairalaa', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 136, 0, '', 7, 2),
+(12, 'practicante', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 0, '', 9, 2),
+(13, 'eloisaakp', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 38, 0, '', 10, 2),
+(14, 'angelamhy', '2d69624b0132a6641cc4a53cb025d7ca0aa052e0', 17, 0, '', 8, 2),
+(15, 'sanjoaquin', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 900367275, '56', 11, 2),
+(16, 'bosquetropical', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 900367275, '05', 11, 2),
+(17, 'rosalvivero', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 900485012, '.', 11, 2),
+(18, 'rosalagricola', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 901352762, '40', 11, 2),
+(20, 'eljazmin', 'b2ee60370ad57d9bc3877e9024c507ab99303a64', 0, 38863093, '.', 11, 2);
 
 -- --------------------------------------------------------
 
@@ -26678,7 +26685,7 @@ CREATE TABLE `user_data` (
 
 INSERT INTO `user_data` (`user_data_id`, `document_type`, `document_number`, `name`, `names`, `surnames`, `photo`, `address`, `phone`, `email`, `created_by`, `creation_date`, `status`) VALUES
 (0, 'C.C.', '0', '- SIN DEFINIR -', '', '', '', NULL, '', '', 1, '2021-10-19 09:58:13', 2),
-(1, 'C.C.', '1115068427', 'Luis Didier Arias Osorio', '', '', 'uploads/photo_2021-07-29_20-36-25.jpg', NULL, '', '', 1, '2021-08-27 09:30:13', 2),
+(1, 'C.C.', '1115068427', 'Luis Didier Arias Osorio', '', '', 'uploads/photo_2021-07-29_20-36-25.jpg', 'Buga', '3174244265', 'ludiaros@outlook.com', 1, '2021-08-27 09:30:13', 2),
 (11, 'C.C.', '94388908', 'Alexander Castro Ramirez', '', '', '', NULL, '', '', 1, '2021-08-04 23:50:02', 2),
 (12, 'C.C.', '8022184008091980', 'Amilcar Jesus Salcedo Leon', '', '', '', NULL, '', '', 1, '2021-08-04 23:50:02', 2),
 (13, 'C.C.', '14799657', 'Ancizar Julian Galeano Gallo', '', '', '', NULL, '', '', 1, '2021-08-04 23:50:02', 2),
@@ -26790,7 +26797,24 @@ INSERT INTO `user_data` (`user_data_id`, `document_type`, `document_number`, `na
 (651, 'C.C.', '1193073453', 'YOHANI ANDRES CARDONA GIRALDO', '', '', '', NULL, '', '', 3, '2021-11-22 16:09:53', 2),
 (652, 'C.C.', '1116272656', 'SILVIO ANGEL DOMINGUEZ RAMOS', '', '', '', NULL, '', '', 3, '2021-11-26 14:16:11', 2),
 (653, 'C.C.', '1006465522', 'Brandon Stiven Rubio Gutierrrez', '', '', NULL, NULL, NULL, NULL, 3, '2021-12-09 15:42:37', 2),
-(654, 'C.C.', '1116252553', 'Cristian Camilo Mendoza Arias', '', '', NULL, NULL, NULL, NULL, 3, '2021-12-09 15:42:37', 2);
+(654, 'C.C.', '1116252553', 'Cristian Camilo Mendoza Arias', '', '', NULL, NULL, NULL, NULL, 3, '2021-12-09 15:42:37', 2),
+(659, 'C.C.', '135792468', 'Vivi Alvarez', 'Vivi', 'Alvarez', 'uploads/8180_FAV3.jpeg', 'Cali', '0', '', 1, '2021-12-13 21:10:18', 2),
+(660, 'C.C.', '1113313311', 'Jose Stiwar Yossa', 'Jose Stiwar', 'Yossa', '', '', '', '', 1, '2021-12-14 07:36:11', 2);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `vacations`
+--
+
+DROP TABLE IF EXISTS `vacations`;
+CREATE TABLE `vacations` (
+  `worker_id` int(11) NOT NULL,
+  `period` varchar(25) COLLATE utf8mb4_bin NOT NULL,
+  `date_ini` date NOT NULL,
+  `days` tinyint(4) NOT NULL,
+  `status` smallint(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- --------------------------------------------------------
 
@@ -27127,13 +27151,13 @@ ALTER TABLE `tasks`
 -- AUTO_INCREMENT for table `user_accounts`
 --
 ALTER TABLE `user_accounts`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `user_data`
 --
 ALTER TABLE `user_data`
-  MODIFY `user_data_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=655;
+  MODIFY `user_data_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=661;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -57,7 +57,7 @@ class Controller {
                     if (isset($_POST['action'])) {
                         header('Access-Control-Allow-Origin: *');
                         $photo_status = Utilities::save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='') {
+                        if ($_POST['document_number']!='' && $_POST['names']!='' && $_POST['surnames']!='') {
                             WorkersModel::add_worker(
                                 $_POST['created_by'],
                                 $_POST['document_type'],
@@ -68,6 +68,21 @@ class Controller {
                                 $_POST['phone'],
                                 $_POST['email'],
                                 $photo_status
+                            );
+
+                            WorkersModel::add_contract(
+                                $_POST['document_type'],
+                                $_POST['document_number'],
+                                $_POST['start_date'],
+                                $_POST['end_date'],
+                                $_POST['department_id'],
+                                $_POST['department_position'],
+                                $_POST['wage'],
+                                $_POST['overtime_type_id'],
+                                $_POST['overtime'],
+                                $_POST['eps'],
+                                $_POST['afp'],
+                                $_POST['risk_level']
                             );
                             if (isset($_SESSION[$appname][$path]['return'])) {
                                 unset($_SESSION[$appname][$path]['return']);

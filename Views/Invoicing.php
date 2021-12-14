@@ -38,20 +38,18 @@ class InvoicingViews extends View {
         ";
         if (count($invoices)>0) {
             foreach ($invoices as $invoice) {
-                if ($invoice['total_invoiced_items']>0) {
-                    parent::$html .= "
-                                    <tr>
-                                        <td class='centered'><input type='checkbox' name='invoices[]' value='".htmlentities(json_encode($invoice))."' checked/></td>
-                                        <td class='quantity'>".$invoice['referral_id']." - ".$invoice['zone_id']."</td>
-                                        <td class='quantity'>".$invoice['invoice_type']." ".$invoice['invoice_number']."</td>
-                                        <td class='quantity'>".$invoice['invoice_date']->format('Y-m-d')."</td>
-                                        <td class='quantity'>".$invoice['client_id']."</td>
-                                        <td>".$invoice['client_name']."</td>
-                                        <td>".$invoice['total_invoiced_items']."</td>
-                                        <td>".$invoice['file']."</td>
-                                    </tr>
-                    ";
-                }
+                parent::$html .= "
+                                <tr>
+                                    <td class='centered'><input type='checkbox' name='invoices[]' value='".htmlentities(json_encode($invoice))."' checked/></td>
+                                    <td class='quantity'>".$invoice['referral_id']." - ".$invoice['zone_id']."</td>
+                                    <td class='quantity'>".$invoice['invoice_type']." ".$invoice['invoice_number']."</td>
+                                    <td class='quantity'>".$invoice['invoice_date']->format('Y-m-d')."</td>
+                                    <td class='quantity'>".$invoice['client_id']."</td>
+                                    <td>".$invoice['client_name']."</td>
+                                    <td>".$invoice['total_invoiced_items']."</td>
+                                    <td>".$invoice['file']."</td>
+                                </tr>
+                ";
             }
         }
         parent::$html .= "
