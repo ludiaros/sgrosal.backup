@@ -1,0 +1,15 @@
+Remisiones
+- Filtrar por rango de fechas
+
+Extracción
+- Buscador por empleado
+- Filtrar por rango de fechas
+
+Despacho
+- Filtrar por rango de fechas
+
+Facturación
+- Contador de errores en despacho (comparar si 0 con remisionado y facturado)
+- Agregar campo id devolucion
+
+Personal
