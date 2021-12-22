@@ -1,0 +1,18 @@
+Remisiones
+- Filtrar por rango de fechas
+- Lista de observaciones de cliente y agregar respuestas
+
+Extracción
+- Buscador por empleado
+- Filtrar por rango de fechas
+
+Despacho
+- Filtrar por rango de fechas
+
+Facturación
+- Contador de errores en despacho (comparar si 0 con remisionado y facturado)
+- Agregar campo id devolucion
+- Agregar formato para asignar a conductor rangos de talonario (devolucion)
+
+Personal
+- Contratos en tabla
