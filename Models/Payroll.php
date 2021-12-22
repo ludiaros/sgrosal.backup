@@ -23,7 +23,7 @@ class PayrollModel {
                     status
                 )
                 SELECT
-                    user_data.user_data_id,
+                    tasks.worker_id,
                     DATE(NOW()),
                     'Reajuste',
                     ABS(task_payment.total+base_deductions.total) AS net_total,
@@ -32,8 +32,6 @@ class PayrollModel {
                     NOW(),
                     7
                 FROM tasks
-
-                LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
 
                 LEFT JOIN (
                     SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
@@ -54,7 +52,7 @@ class PayrollModel {
                     (day BETWEEN '$date_ini' AND '$date_end')
                     AND
                     tasks.status=4
-                GROUP BY user_data.user_data_id
+                GROUP BY tasks.worker_id
                 HAVING net_total!=0
             "
         );
@@ -163,7 +161,7 @@ class PayrollModel {
         return DB::select(
             "
                 SELECT
-                    user_data.user_data_id,
+                    tasks.worker_id,
                     MIN(tasks.day) AS date_from, MAX(tasks.day) AS date_to,
                     task_payment.total AS earnings, other_payments.total AS other_earnings,
                     base_deductions.total AS deductions,
@@ -194,7 +192,7 @@ class PayrollModel {
                 ) AS other_payments ON other_payments.worker_id=tasks.worker_id
 
                 WHERE tasks.status=4 AND (tasks.day BETWEEN '$date_ini' AND '$date_end') AND $worker_ids
-                GROUP BY user_data.user_data_id
+                GROUP BY tasks.worker_id
             "
         );
     }
