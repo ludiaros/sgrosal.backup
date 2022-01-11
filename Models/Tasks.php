@@ -3,6 +3,42 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class TasksModel {
 
+    public static function update_prices($file) {
+
+        if(in_array($file["type"], ['text/xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])){
+
+            move_uploaded_file($_FILES['file']['tmp_name'], '../files/'.$file['name']);
+
+            require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+
+            $spreadsheet = $reader->load('../files/'.$file['name']);
+            $worksheet = $spreadsheet->getSheet(0);
+
+            $highestRow = $worksheet->getHighestRow();
+
+            $updates = array();
+
+            for ($row=2; $row<=$highestRow; ++$row) {
+
+                $internal_code = $worksheet->getCellByColumnAndRow(1, $row)->getFormattedValue();
+                $job_description = $worksheet->getCellByColumnAndRow(2, $row)->getFormattedValue();
+                $price = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+
+
+                $updates[] = "
+                    UPDATE IGNORE jobs
+                    SET old_price=price, price=$price
+                    WHERE internal_code='$internal_code' AND job_description='$job_description'
+                ";
+            }
+
+            DB::update(implode('; ', $updates), $multi=true);
+
+            DB::log_query();
+        }
+    }
+
     public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations) {
 
         $cantidad_formateada = $cantidad_ingresada;

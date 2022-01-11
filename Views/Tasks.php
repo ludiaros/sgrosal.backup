@@ -5,6 +5,26 @@ if(!@include_once("Views/View.php")) {
 
 class TasksViews extends View {
 
+    public static function form_upload_prices($path) {
+        parent::$html .= "
+                <div id='form_upload_prices' class='form-action'>
+                    <form method='POST' action='$path/upload' enctype='multipart/form-data' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Actualizar precios
+                        </span>
+
+                        <label>Seleccionar archivo</label>
+                        <input type='file' name='file' accept='.xlsx'>
+
+                        <span class='actions'>
+                            <button name='action' value='UPLOAD' title='Abrir'><i class='fas fa-upload button upload'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_add_task($path, $workers, $jobs, $plants) {
         parent::$html .= "
                 <div id='form_add_task' class='form-action'>
