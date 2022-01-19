@@ -45,8 +45,13 @@ class Controller {
                     }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            if (isset($_POST['referral_date'])) {
-                                $_SESSION[$appname][$path]['filter']['referral_date'] = $_POST['referral_date'];
+                            if (isset($_POST['referral_date_ini'])) {
+                                if ($_POST['referral_date_ini']!="") {
+                                    $_SESSION[$appname][$path]['filter']['referral_date_ini'] = $_POST['referral_date_ini'];
+                                }
+                                if ($_POST['referral_date_end']!="") {
+                                    $_SESSION[$appname][$path]['filter']['referral_date_end'] = $_POST['referral_date_end'];
+                                }
                             }
                             else {
                                 $_SESSION[$appname][$path]['filter'][$_POST['index']]['zone'] = $_POST['zone'];
@@ -55,8 +60,9 @@ class Controller {
                             }
                         }
                         if ($_POST['action']=="CLEAR") {
-                            if (isset($_POST['referral_date'])) {
-                                unset($_SESSION[$appname][$path]['filter']['referral_date']);
+                            if (isset($_POST['referral_date_ini'])) {
+                                unset($_SESSION[$appname][$path]['filter']['referral_date_ini']);
+                                unset($_SESSION[$appname][$path]['filter']['referral_date_end']);
                             }
                             else {
                                 unset($_SESSION[$appname][$path]['filter'][$_POST['index']]['zone']);
@@ -140,7 +146,8 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['referral_date'] = isset($session[$path]['filter']['referral_date']) ? $session[$path]['filter']['referral_date'] : date('Y-m-d');
+            $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d');
+            $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $sections = ProductsModel::get_sections($filter);
             $_SESSION[$appname][$path]['filter']['screens'] = isset($session[$path]['filter']['screens']) ? $session[$path]['filter']['screens'] : 2;
 

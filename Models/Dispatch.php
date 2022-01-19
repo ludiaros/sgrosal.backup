@@ -91,8 +91,11 @@ class DispatchModel {
             if (isset($filter['sections']) && $filter['sections']!==null) {
                 $where .= " AND referral_items.section IN ('".implode("', '", $filter['sections'])."')";
             }
-            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referrals.referral_date<='".$filter['referral_date_end']."'";
             }
 
             if (isset($filter['order_by']) && $filter['order_by']!=='') {

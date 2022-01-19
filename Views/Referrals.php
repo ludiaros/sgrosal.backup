@@ -394,7 +394,8 @@ class ReferralsViews extends View {
 
                 <div class='form-filter' style='clear:none;'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='referral_date' value='".$filter['referral_date']."' />
+                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
+                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
                         <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
                         <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
 

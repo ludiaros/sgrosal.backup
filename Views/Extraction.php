@@ -84,7 +84,8 @@ class ExtractionViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='referral_date' value='".$filter['referral_date']."' />
+                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
+                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
@@ -267,7 +268,7 @@ class ExtractionViews extends View {
                             <form class='filter' method='POST' action='$path/filter'>
                                 <fieldset>
                                     <legend>Tareas asignadas</legend>
-                                    <input type='text' name='keyword' size='50' placeholder='Buscar por producto/sección' value='".$filter['keyword']."' />
+                                    <input type='text' name='keyword' size='50' placeholder='Buscar por producto/sección/empleado' value='".$filter['keyword']."' />
                                     <button name='action' value='SEARCH TASKS' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR TASKS' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>

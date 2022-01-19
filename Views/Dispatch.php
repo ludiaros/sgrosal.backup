@@ -9,7 +9,8 @@ class DispatchViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='referral_date' value='".$filter['referral_date']."' />
+                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
+                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>

@@ -424,8 +424,11 @@ class ReferralsModel {
                 break;
             }
 
-            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referral_date='".$filter['referral_date']."'";
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
             }
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where .= "

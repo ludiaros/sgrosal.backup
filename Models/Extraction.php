@@ -116,17 +116,10 @@ class ExtractionModel {
                         extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
                         OR
                         LOWER(ext_products.products) LIKE '%".strtolower($filter['keyword'])."%'
+                        OR
+                        LOWER(user_data.name) LIKE '%".strtolower($filter['keyword'])."%'
                     )
                 ";
-                /*$where .= "
-                    AND (
-                        extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
-                        OR
-                        LOWER(ext_products.products) LIKE '%".strtolower($filter['keyword'])."%'
-                        OR
-                        LOWER(workers) LIKE '%".strtolower($filter['keyword'])."%'
-                    )
-                ";*/
             }
         }
 
