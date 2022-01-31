@@ -11,6 +11,7 @@ class Controller {
         include_once("./Models/Utilities.php");
         include_once("./Models/Reports.php");
         include_once("./Models/Tasks.php");
+        include_once("./Models/Workers.php");
         include_once("./Views/Reports.php");
 
         $path = $modules[$paths[0]]['path'];
@@ -78,10 +79,13 @@ class Controller {
 
             $tasks = TasksModel::get_tasks($filter);
 
+            $filter['status'] = array(2);
+            $workers = WorkersModel::get_workers($filter);
+
             ReportViews::open_container($title);
             ReportViews::form_actions($path, $actions);
             ReportViews::form_filter($path, $filter);
-            ReportViews::form_filter_modal($path, $filter);
+            ReportViews::form_filter_modal($path, $filter, $workers);
             ReportViews::list_tasks($path, $tasks, $actions);
             //ReportViews::form_pagination($path);
             ReportViews::close_container();

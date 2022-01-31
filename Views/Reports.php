@@ -48,7 +48,7 @@ class ReportViews extends View {
         ";
     }
 
-    public static function form_filter_modal($path, $filter) {
+    public static function form_filter_modal($path, $filter, $workers) {
         parent::$html .= "
                 <div id='modal-box' class='modal'>
                     <div class='modal-box-content'>
@@ -61,12 +61,29 @@ class ReportViews extends View {
                             <form class='in-modal' method='POST' action='$path/filter'>
 
                                 <br /><label>Desde</label>
-                                <input type='date' id='date_ini' name='date_ini' max='".date('Y-m-d')."' value='".$filter['date_ini']."' />
+                                <input type='date' id='date_ini' name='date_ini' value='".$filter['date_ini']."' />
 
                                 <br /><label>Hasta</label>
-                                <input type='date' id='date_end' name='date_end' max='".date('Y-m-d')."' value='".$filter['date_end']."' />
+                                <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
 
                                 <br /><label>Trabajador</label>
+                                <span class='select search' id='workers'>
+                                    <div class='select-title'>
+                                        <input type='hidden' id='worker_id' name='worker_id' />
+                                        <input id='worker_id_visible' type='text' size='75' placeholder='Seleccione trabajador...' />
+                                    </div>
+
+                                    <div class='select-content'>
+                ";
+                foreach ($workers as $worker) {
+                    parent::$html .= "
+                                        <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                    ";
+                }
+                parent::$html .= "
+                                    </div>
+                                </span>
+
                                 <input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
 
                                 <br /><label>Labor</label>

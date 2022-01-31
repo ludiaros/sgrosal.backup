@@ -254,9 +254,14 @@ class ReferralsModel {
                     )
                 ";
             }
-            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referral_date='".$filter['referral_date']."'";
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
             }
+
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+
             if (isset($filter['zone']) && $filter['zone']!=='') {
                 $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
             }
@@ -395,7 +400,7 @@ class ReferralsModel {
         );
     }
 
-    public static function get_referrals($filter=null, $where="1", $order_by='referrals.referral_id DESC') {
+    public static function get_referrals($filter=null, $where="1", $order_by='referrals.status DESC, referrals.referral_id') {
 
         self::update_referral_status();
 
@@ -424,6 +429,9 @@ class ReferralsModel {
                 break;
             }
 
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referral_date='".$filter['referral_date']."'";
+            }
             if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
                 $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
             }
@@ -549,6 +557,14 @@ class ReferralsModel {
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
             }
+
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referrals.referral_date<='".$filter['referral_date_end']."'";
+            }
+
             if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
                 $having = "HAVING (SUM(quantity)-SUM(extracting))>0";
             }

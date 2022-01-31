@@ -28,8 +28,8 @@ class TasksModel {
 
                 $updates[] = "
                     UPDATE IGNORE jobs
-                    SET old_price=price, price=$price
-                    WHERE internal_code='$internal_code' AND job_description='$job_description'
+                    SET job_description='$job_description', old_price=price, price=$price
+                    WHERE internal_code='$internal_code'
                 ";
             }
 

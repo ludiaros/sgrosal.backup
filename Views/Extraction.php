@@ -13,17 +13,13 @@ class ExtractionViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ver ticket
                         </span>
-
                         <div class='printable'>
                             <br/><label>Fecha: </label>
                             <span>".date('Y-m-d')."</span>
-
                             <br/><label>Hora inicio: </label>
                             <span>".date('h:i:s A')."</span>
-
                             <br/><label>Seccion(es): </label>
                             <span>".implode(', ', $sections)."</span>
-
                             <br/><label>Responsables: </label>
                             <span style='display:inline-block;'>
         ";
@@ -36,7 +32,6 @@ class ExtractionViews extends View {
         }
         parent::$html .= "
                             </span>
-
                             <table class='data'>
                                 <thead>
                                     <tr>
@@ -86,7 +81,6 @@ class ExtractionViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -132,11 +126,9 @@ class ExtractionViews extends View {
         parent::$html .= "
                                 </fieldset>
                             </form>
-
                             <form id='form_assign_worker' method='POST' action='$path/filter' autocomplete='off'>
                                 <fieldset>
                                     <legend>Empleados asignados</legend>
-
                                     <span class='select workers' id='workers'>
                                         <div class='select-title'>
                                             <input type='hidden' id='worker_id' name='worker_id' />
@@ -152,7 +144,6 @@ class ExtractionViews extends View {
         parent::$html .= "
                                         </div>
                                     </span>
-
                                     <button name='action' value='ADD' title='Filter'><i class='fas fa-plus action filter add'></i></button>
                                     <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                     <br/>
@@ -171,7 +162,6 @@ class ExtractionViews extends View {
                                 </fieldset>
                             </form>
                         </span>
-
                         <span class='card-table sections'>
                             <table class='data small'>
                                 <thead>
@@ -247,7 +237,6 @@ class ExtractionViews extends View {
         parent::$html .= "
                             </table>
                         </span>
-
                         <span class='card-actions'>
         ";
         foreach ($actions as $action) {
@@ -262,7 +251,6 @@ class ExtractionViews extends View {
         parent::$html .= "
                         </span>
                     </div>
-
                     <div class='card complete extractions'>
                         <span class='card-title'>
                             <form class='filter' method='POST' action='$path/filter'>
@@ -274,7 +262,6 @@ class ExtractionViews extends View {
                                 </fieldset>
                             </form>
                         </span>
-
                         <span class='card-table extractions'>
                             <table class='data small' id='extraction_tasks'>
                                 <thead>
@@ -309,7 +296,6 @@ class ExtractionViews extends View {
                                                 </div>
                                             </span>
                                         </td>
-
                                         <td>
                 ";
                 $workers = explode(';', $extraction['workers']);
@@ -337,7 +323,6 @@ class ExtractionViews extends View {
 
                 parent::$html .= "
                                         </td>
-
                                         <td>".$extraction['start_time']."<br/>".$extraction['end_time']."</td>
                                         <td class='actions'>
                 ";
