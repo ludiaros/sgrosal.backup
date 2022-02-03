@@ -8,3 +8,39 @@ Facturación
 
 Personal
 - Contratos en tabla
+
+Comisiones
+- Vendedores normales:
+  Suman (VENTAS - CONTADO CLIENTES, CREDITO ANTICIPO o PAGO POR... Se excluyen los CREDITO... 1%) (RECAUDOS 1%)
+  Restan (DEVOLUCIONES COD DV...)
+
+- Bonsai / Kokedama:
+  Suman ventas contado
+
+- Vendedores principales:
+  Suman Mismas condiciones
+  Restan DEVOLUCIONES GENERALES Dividido entre el numero de vendedores principales
+
+- Subcoordinador:
+  Suma 1% de sus ventas y recaudos
+  Suma 0.2% de las ventas de los vendedores principales
+  
+ - Cajera:
+  Suma 0.3% de las ventas de los vendedores principales
+  
+- Coordinador general:
+  Suma VENTAS tipo FRP1, FRP2 / RECAUDOS FER1, FER2
+  Resta DEVOLUCIONES DVPR, DVP2
+
+- Peces:
+  Suma VENTAS FER4, FVAC
+  Resta DVPE
+
+- Otros viveros:
+  1.5% Mismas condiciones de los vendedores normales
+
+- Coordinadores:
+
+
+- Vendedores externos:
+  
