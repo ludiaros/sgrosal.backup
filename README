@@ -1,12 +1,15 @@
+Rutas
+- Agregar tabla con lista de vehículos
+- Agregar buscador por rango de fechas
+- Agregar accion para asignar talonarios
+
 Remisiones
 - Lista de observaciones de cliente y agregar respuestas
+- Revisar problema de rendimiento
 
 Facturación
-- Contador de errores en despacho (comparar si 0 con remisionado y facturado)
+- Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
-
-Personal
-- Contratos en tabla
 
 Comisiones
 - Vendedores normales:
