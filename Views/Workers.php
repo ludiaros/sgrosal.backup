@@ -151,10 +151,10 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_edit_worker($path, $worker, $departments, $overtime_types) {
+    public static function form_edit_worker($path, $worker) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                    <form id='form_add_worker' method='POST' action='$path/edit' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Editar datos
@@ -162,33 +162,33 @@ class WorkersViews extends View {
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
 
+                        <input type='hidden' name='user_data_id' value='".$worker['user_data_id']."' />
+
                         <fieldset>
                             <legend>Datos personales</legend>
-
+        ";
+        if ($worker['photo']!="") {
+            parent::$html .= "
                             <br /><label>Foto</label>
-                            <input type='file' accept='image/*' capture='camera' name='photo' />
-
-                            <br /><label class='obligatory'>Identificación</label>
-                            <select name='document_type'>
-                                <option value='C.C.'>C.C.</option>
-                                <option value='C.E.'>C.E.</option>
-                                <option value='P.P.'>P.P.</option>
-                                <option value='NIT.'>NIT.</option>
-                            </select>
-                            <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
+                            <img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+            ";
+        }
+        parent::$html .= "
+                            <br /><label>Identificación</label>
+                            <input type='text' name='document' value='".$worker['document_type']." ".$worker['document_number']."' readonly />
 
                             <br /><label class='obligatory'>Nombre</label>
-                            <input type='text' name='names' size='20' placeholder='Nombres completos...' required />
-                            <input type='text' name='surnames' size='20' placeholder='Apellidos completos...' required />
+                            <input type='text' name='names' size='20' value='".$worker['names']."' required />
+                            <input type='text' name='surnames' size='20' value='".$worker['surnames']."' required />
 
                             <br /><label>Dirección</label>
-                            <input type='text' name='address' size='50' placeholder='Dirección...' />
+                            <input type='text' name='address' size='50' value='".$worker['address']."' />
 
                             <br /><label>Teléfono</label>
-                            <input type='number' name='phone' size='15' placeholder='Teléfono' />
+                            <input type='number' name='phone' size='15' value='".$worker['phone']."' />
 
                             <br /><label>Correo electrónico</label>
-                            <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                            <input type='text' name='email' size='50' value='".$worker['email']."' />
                         </fieldset>
 
                         <fieldset>
@@ -215,55 +215,8 @@ class WorkersViews extends View {
                             </table>
                         </fieldset>
 
-                        <fieldset>
-                            <legend>Contrato</legend>
-
-                            <br /><label>Periodo</label>
-                            <input type='date' name='start_date' />
-                            <input type='date' name='end_date' />
-
-                            <br /><label class='obligatory'>Área</label>
-                            <select name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-
-                            <br /><label>Cargo</label>
-                            <input type='text' name='department_position' size='50' placeholder='Cargo...' />
-
-                            <br /><label>Salario / Extras</label>
-                            <input type='number' name='payment' min='1' max='99999999' />
-                            <select name='contract_type_id'>
-        ";
-        foreach ($overtime_types as $overtime_type) {
-            parent::$html .= "
-                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-                            <input type='number' name='extras' min='0' max='99' value='0' />
-
-                            <br /><label>EPS</label>
-                            <input type='text' name='eps' size='25' placeholder='EPS...' />
-                            <select name='risk_score'>
-                                <option value='I'>RIESGO I</option>
-                                <option value='II'>RIESGO II</option>
-                                <option value='III'>RIESGO III</option>
-                                <option value='IIII'>RIESGO IIII</option>
-                            </select>
-
-                            <br /><label>Fondo de pensiones</label>
-                            <input type='text' name='afp' size='25' placeholder='AFP...' />
-                        </fieldset>
-
                         <span class='actions'>
-                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                         </span>
                     </form>
                 </div>
@@ -273,13 +226,15 @@ class WorkersViews extends View {
     public static function form_vacations($path, $worker, $vacations) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                    <form id='form_add_worker' method='POST' action='$path/vacations' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Agregar nuevo trabajador
                         </span>
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <input type='hidden' name='worker_id' value='".$worker['user_data_id']."' />
 
                         <fieldset>
                             <legend>Datos personales</legend>
@@ -310,20 +265,20 @@ class WorkersViews extends View {
                         <fieldset>
                             <legend>Vacaciones</legend>
 
-                            <br/><label>Periodo</label>
-                            <select name='period'>
-                                <option>".(date('Y')+0)."-".explode('-', $worker['date_ini'])[1]."/".(date('Y')+1)."-".explode('-', $worker['date_ini'])[1]."</option>
-                                <option>".(date('Y')+1)."-".explode('-', $worker['date_ini'])[1]."/".(date('Y')+2)."-".explode('-', $worker['date_ini'])[1]."</option>
-                            </select>
-
                             <br/><label>Fecha</label>
                             <input type='date' name='date_ini' />
+
+                            <br/><label>Periodo</label>
+                            <select name='period'>
+                                <option>".(date('Y')+0)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+1)."-".explode('-', $worker['hiring_date'])[1]."</option>
+                                <option>".(date('Y')+1)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+2)."-".explode('-', $worker['hiring_date'])[1]."</option>
+                            </select>
 
                             <br/><label>Tiempo</label>
                             <input type='number' name='days' min='1' max='15' /> Días
 
                             <br/><label>Estado</label>
-                            <select>
+                            <select name='status'>
                                 <option value='1'>Disfrutadas</option>
                                 <option value='2'>Adelantadas</option>
                                 <option value='3'>Laboradas</option>
@@ -336,8 +291,8 @@ class WorkersViews extends View {
                             <table class='data'>
                                 <thead>
                                     <tr>
-                                        <th>Periodo</th>
                                         <th>Fecha</th>
+                                        <th>Periodo</th>
                                         <th>Tiempo</th>
                                         <th>Estado</th>
                                     </tr>
@@ -348,14 +303,14 @@ class WorkersViews extends View {
             foreach ($vacations as $vacation) {
                 parent::$html .= "
                                     <tr>
-                                        <td>".$vacation['period']."</td>
                                         <td>".$vacation['date_ini']."</td>
-                                        <td>".$vacation['days']."</td>
+                                        <td>".$vacation['period']."</td>
+                                        <td>".$vacation['days']." días</td>
                                         <td>".$vacation['status']."</td>
                                     </tr>
                 ";
             }
-    }
+        }
         parent::$html .= "
                                 </tbody>
                             </table>
@@ -368,13 +323,15 @@ class WorkersViews extends View {
     public static function form_references($path, $worker, $references) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                    <form id='form_add_worker' method='POST' action='$path/references' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Agregar nuevo trabajador
                         </span>
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <input type='hidden' name='worker_id' value='".$worker['user_data_id']."' />
 
                         <fieldset>
                             <legend>Datos personales</legend>
@@ -406,17 +363,21 @@ class WorkersViews extends View {
                             <legend>Referencias</legend>
 
                             <br/><label>Nombre</label>
-                            <input type='text' name='personal_reference_name' size='25' placeholder='Nombre...' />
+                            <input type='text' name='ref_name' size='50' placeholder='Nombre...' />
 
                             <br/><label>Dirección</label>
-                            <input type='text' name='personal_reference_address' size='25' placeholder='Dirección...' />
+                            <input type='text' name='ref_address' size='50' placeholder='Dirección...' />
 
                             <br/><label>Teléfono</label>
-                            <input type='text' name='personal_reference_phone' size='10' placeholder='Teléfono...' />
+                            <input type='text' name='ref_phone' size='10' placeholder='Teléfono...' />
 
-                            <br/><label>Recomendación?</label>
-                            <input type='checkbox' name='personal_reference_phone' />
-                            <input type='text' name='personal_reference_phone' size='10' placeholder='Cargo...' />
+                            <br/><label>Tipo</label>
+                            <select name='type'>
+                                <option>Familiar</option>
+                                <option>Personal</option>
+                                <option>Recomendación</option>
+                            </select>
+                            <input type='text' name='details' size='25' placeholder='Detalles...' />
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
@@ -429,15 +390,25 @@ class WorkersViews extends View {
                                         <th>Dirección</th>
                                         <th>Teléfono</th>
                                         <th>Tipo</th>
+                                        <th>Detalles</th>
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if ($references!=null) {
+            foreach ($references as $reference) {
+                parent::$html .= "
                                     <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <td>".$reference['ref_name']."</td>
+                                        <td>".$reference['ref_address']."</td>
+                                        <td>".$reference['ref_phone']." días</td>
+                                        <td>".$reference['type']."</td>
+                                        <td>".$reference['details']."</td>
                                     </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </fieldset>
@@ -449,13 +420,15 @@ class WorkersViews extends View {
     public static function form_relatives($path, $worker, $relatives) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/add' enctype='multipart/form-data'>
+                    <form id='form_add_worker' method='POST' action='$path/relatives' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Agregar nuevo trabajador
                         </span>
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <input type='hidden' name='worker_id' value='".$worker['user_data_id']."' />
 
                         <fieldset>
                             <legend>Datos personales</legend>
@@ -487,13 +460,13 @@ class WorkersViews extends View {
                             <legend>Familiares a cargo</legend>
 
                             <br/><label>Nombre</label>
-                            <input type='text' name='relative_name' size='30' placeholder='Nombre...' />
+                            <input type='text' name='rel_name' size='30' placeholder='Nombre...' />
 
                             <br/><label>Parentesco</label>
-                            <input type='text' name='relative_rel' size='10' placeholder='Parentesco...' />
+                            <input type='text' name='relationship' size='10' placeholder='Parentesco...' />
 
                             <br/><label>Fecha de nacimiento</label>
-                            <input type='date' name='relative_birthdate' />
+                            <input type='date' name='birthdate' />
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
@@ -508,11 +481,20 @@ class WorkersViews extends View {
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if ($relatives!=null) {
+            foreach ($relatives as $relative) {
+                $birthdate = explode('-', $relative['birthdate']);
+                parent::$html .= "
                                     <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td><br/></td>
+                                        <td>".$relative['rel_name']."</td>
+                                        <td>".$relative['relationship']."</td>
+                                        <td>".date('Y') - $birthdate[0]." Años<br/>".$birthdate[2]."-".$birthdate[1]."</td>
                                     </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </fieldset>

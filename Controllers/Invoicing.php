@@ -60,6 +60,13 @@ class Controller {
                     }
                     break;
 
+                case 'return':
+                    if ($_POST['return_code']!="") {
+                        InvoicingModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['return_code']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'observation':
                     if ($_POST['observations']!="") {
                         InvoicingModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['observations']);

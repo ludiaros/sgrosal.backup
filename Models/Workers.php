@@ -135,6 +135,17 @@ class WorkersModel {
         );
     }
 
+    public static function edit_worker($user_data_id, $names, $surnames, $address, $phone, $email) {
+
+        DB::update(
+            "
+                UPDATE user_data
+                SET names='$names', surnames='$surnames', address='$address', phone='$phone', email='$email'
+                WHERE user_data_id=$user_data_id;
+            "
+        );
+    }
+
     public static function add_contract($document_type, $document_number, $start_date, $end_date, $department_id, $department_position, $wage, $overtime_type_id, $overtime, $eps, $afp, $risk_level) {
 
         $worker = DB::select(
@@ -149,17 +160,6 @@ class WorkersModel {
             "
                 INSERT INTO contract_information (worker_id, position_id, department_id, risk_score, eps, afp, start_date, end_date, wage, overtime_type_id, status)
                 VALUES (".$worker[0]['user_data_id'].", '$department_position', $department_id, '$risk_level', '$eps', '$afp', '$start_date', '$end_date', $wage, $overtime_type_id, 2)
-            "
-        );
-    }
-
-    public static function edit_worker($user_data_id, $name, $phones, $email, $photo='') {
-
-        DB::update(
-            "
-                UPDATE user_data
-                SET name='$name', photo='$photo', phones='$phones', email='$email'
-                WHERE user_data_id=$user_data_id;
             "
         );
     }
@@ -182,6 +182,69 @@ class WorkersModel {
                 UPDATE user_data
                 SET status=1
                 WHERE user_data_id=$worker_id;
+            "
+        );
+    }
+
+    public static function add_vacation($worker_id, $date_ini, $period, $days, $status) {
+
+        DB::insert(
+            "
+                INSERT INTO vacations (worker_id, date_ini, period, days, status)
+                VALUES ($worker_id, '$date_ini', '$period', $days, $status)
+            "
+        );
+    }
+
+    public static function get_vacations($worker_id) {
+
+        return DB::select(
+            "
+                SELECT date_ini, period, days, status
+                FROM vacations
+                WHERE worker_id=$worker_id
+            "
+        );
+    }
+
+    public static function add_reference($worker_id, $ref_name, $ref_address, $ref_phone, $type, $details) {
+
+        DB::insert(
+            "
+                INSERT INTO personal_references (worker_id, ref_name, ref_address, ref_phone, type, details)
+                VALUES ($worker_id, '$ref_name', '$ref_address', '$ref_phone', '$type', '$details')
+            "
+        );
+    }
+
+    public static function get_references($worker_id) {
+
+        return DB::select(
+            "
+                SELECT ref_name, ref_address, ref_phone, type, details
+                FROM personal_references
+                WHERE worker_id=$worker_id
+            "
+        );
+    }
+
+    public static function add_relative($worker_id, $rel_name, $relationship, $birthdate) {
+
+        DB::insert(
+            "
+                INSERT INTO relatives (worker_id, rel_name, relationship, birthdate)
+                VALUES ($worker_id, '$rel_name', '$relationship', '$birthdate')
+            "
+        );
+    }
+
+    public static function get_relatives($worker_id) {
+
+        return DB::select(
+            "
+                SELECT rel_name, relationship, birthdate
+                FROM relatives
+                WHERE worker_id=$worker_id
             "
         );
     }
@@ -214,8 +277,9 @@ class WorkersModel {
             "
                 SELECT
                     user_data.user_data_id,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.phone as phones, user_data.email,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.names, user_data.surnames, user_data.photo,
+                    user_data.address, user_data.phone, user_data.phone as phones, user_data.email,
+                    user_data.hiring_date,
                     departments.department_name,
                     overtime_types.overtime_type,
                     contract_information.position_id, contract_information.eps, contract_information.afp, contract_information.risk_score,

@@ -57,6 +57,17 @@ class RoutesModel {
         }
     }
 
+    public static function add_driver($route_id, $plate, $driver) {
+
+        DB::update(
+            "
+                UPDATE routes
+                SET plate='$plate', driver='$driver'
+                WHERE routes.route_id=$route_id
+            "
+        );
+    }
+
     public static function delete_route($route_id) {
 
         DB::delete(
@@ -91,8 +102,11 @@ class RoutesModel {
                     ";
                 break;
             }
-            if (isset($filter['dispatch_date']) && $filter['dispatch_date']!==null) {
-                $where .= " AND dispatch_date='".$filter['dispatch_date']."'";
+            if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
+                $where .= " AND dispatch_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!=='') {
+                $where .= " AND dispatch_date<='".$filter['date_end']."'";
             }
         }
 

@@ -290,13 +290,28 @@ class ReferralsModel {
         return $result;
     }
 
-    public static function update_referral_status() {
+    public static function update_referral_status($filter) {
+
+        $where = 1;
+
+        if ($filter!=null) {
+
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referral_date='".$filter['referral_date']."'";
+            }
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+        }
 
         DB::update(
             "
                 UPDATE referrals
                 SET status=14
-                WHERE referrals.status=13 AND referrals.referral_id IN (
+                WHERE $where AND referrals.status=13 AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     GROUP BY referral_id
                     HAVING SUM(extracting)>0
@@ -308,7 +323,7 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=15
-                WHERE (referrals.status=13 OR referrals.status=14) AND referrals.referral_id IN (
+                WHERE $where AND (referrals.status=13 OR referrals.status=14) AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     WHERE status=21
                     GROUP BY referral_id
@@ -321,7 +336,7 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=16
-                WHERE (referrals.status=13 OR referrals.status=14 OR referrals.status=15) AND referrals.referral_id IN (
+                WHERE $where AND (referrals.status=13 OR referrals.status=14 OR referrals.status=15) AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     WHERE status=21
                     GROUP BY referral_id
@@ -400,9 +415,12 @@ class ReferralsModel {
         );
     }
 
-    public static function get_referrals($filter=null, $where="1", $order_by='referrals.status DESC, referrals.referral_id') {
+    public static function get_referrals($filter=null) {
 
-        self::update_referral_status();
+        $where = "1";
+        $order = "referrals.status DESC, referrals.referral_id";
+
+        self::update_referral_status($filter);
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -465,7 +483,7 @@ class ReferralsModel {
             }
 
             if (isset($filter['order_by']) && $filter['order_by']!==null) {
-                $order_by = $filter['order_by'];
+                $order = $filter['order_by'];
             }
         }
 
@@ -501,7 +519,7 @@ class ReferralsModel {
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE $where
                 GROUP BY referrals.referral_id, referrals.zone_id, clients.client_id
-                ORDER BY $order_by
+                ORDER BY $order
             "
         );
     }

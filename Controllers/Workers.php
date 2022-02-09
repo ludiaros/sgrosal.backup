@@ -113,57 +113,94 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['name']!='') {
-                            WorkersModel::edit_worker(
-                                $_POST['user_data_id'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $_POST['photo']
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                        }
-                        else {
-                            echo "<script>window.history.go(-1);</script>";
-                        }
+                        WorkersModel::edit_worker(
+                            $_POST['user_data_id'],
+                            $_POST['names'],
+                            $_POST['surnames'],
+                            $_POST['address'],
+                            $_POST['phone'],
+                            $_POST['email']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $worker = WorkersModel::get_worker($paths[2]);
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_edit_worker($path, $worker[0], array(), array());
+                        WorkersViews::form_edit_worker($path, $worker[0]);
                         WorkersViews::close_container();
                     }
                     break;
 
-                case 'vacations':
+                /*case 'observations':
                     $worker = WorkersModel::get_worker($paths[2]);
 
                     WorkersViews::open_container($title);
                     WorkersViews::form_vacations($path, $worker[0], null);
                     WorkersViews::close_container();
+                    break;*/
+
+                case 'vacations':
+                    if (isset($_POST['action'])) {
+                        WorkersModel::add_vacation(
+                            $_POST['worker_id'],
+                            $_POST['date_ini'],
+                            $_POST['period'],
+                            $_POST['days'],
+                            $_POST['status']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $worker = WorkersModel::get_worker($paths[2]);
+                        $vacations = WorkersModel::get_vacations($paths[2]);
+
+                        WorkersViews::open_container($title);
+                        WorkersViews::form_vacations($path, $worker[0], $vacations);
+                        WorkersViews::close_container();
+                    }
                     break;
 
                 case 'references':
-                    $worker = WorkersModel::get_worker($paths[2]);
+                    if (isset($_POST['action'])) {
+                        WorkersModel::add_reference(
+                            $_POST['worker_id'],
+                            $_POST['ref_name'],
+                            $_POST['ref_address'],
+                            $_POST['ref_phone'],
+                            $_POST['type'],
+                            $_POST['details']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $worker = WorkersModel::get_worker($paths[2]);
+                        $references = WorkersModel::get_references($paths[2]);
 
-                    WorkersViews::open_container($title);
-                    WorkersViews::form_references($path, $worker[0], null);
-                    WorkersViews::close_container();
+                        WorkersViews::open_container($title);
+                        WorkersViews::form_references($path, $worker[0], $references);
+                        WorkersViews::close_container();
+                    }
                     break;
 
                 case 'relatives':
-                    $worker = WorkersModel::get_worker($paths[2]);
+                    if (isset($_POST['action'])) {
+                        WorkersModel::add_relative(
+                            $_POST['worker_id'],
+                            $_POST['rel_name'],
+                            $_POST['relationship'],
+                            $_POST['birthdate']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $worker = WorkersModel::get_worker($paths[2]);
+                        $relatives = WorkersModel::get_relatives($paths[2]);
 
-                    WorkersViews::open_container($title);
-                    WorkersViews::form_relatives($path, $worker[0], null);
-                    WorkersViews::close_container();
+                        WorkersViews::open_container($title);
+                        WorkersViews::form_relatives($path, $worker[0], $relatives);
+                        WorkersViews::close_container();
+                    }
                     break;
 
                 case 'view':

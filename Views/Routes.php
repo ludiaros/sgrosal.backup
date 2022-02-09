@@ -9,7 +9,8 @@ class RoutesViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
@@ -27,7 +28,7 @@ class RoutesViews extends View {
                     <div class='card complete'>
                         <form method='POST' action='$path/add'>
                             <span class='card-title'>
-                                <input type='date' name='dispatch_date' value='".date('Y-m-d')."' />
+                                <input type='date' name='dispatch_date' value='".date('Y-m-d')."' readonly />
                                 <input type='text' name='route_name' size='25' placeholder='Nombre de la ruta' />
                             </span>
 

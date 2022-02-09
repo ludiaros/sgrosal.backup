@@ -216,17 +216,31 @@ class InvoicingModel {
         );
     }
 
-    public static function update_referral_status($user_id) {
+    public static function update_referral_status($filter) {
+
+        $where = 1;
+
+        if ($filter!=null) {
+
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+        }
 
         DB::update(
             "
                 UPDATE
                     referrals
                 SET
-                    reviewed_by=$user_id,
+                    reviewed_by=".$filter['user_id'].",
                     review_date='".date('Y-m-d H:i:s')."',
                     status=25
                 WHERE
+                    $where
+                    AND
                     referrals.status<25
                     AND
                     referrals.referral_id IN (
@@ -234,6 +248,20 @@ class InvoicingModel {
                         GROUP BY referral_id
                         HAVING SUM(ready)>0 AND SUM(ready)=SUM(amended) AND SUM(amended)=SUM(invoiced)
                     )
+            "
+        );
+    }
+
+    public static function add_return_code($referral_id, $zone_id, $return_code) {
+
+        DB::update(
+            "
+                UPDATE
+                    referrals
+                SET
+                    return_code='$return_code'
+                WHERE
+                    referral_id=$referral_id AND zone_id='$zone_id'
             "
         );
     }
@@ -306,7 +334,7 @@ class InvoicingModel {
         $where = "1";
         $order = "referrals.status DESC";
 
-        self::update_referral_status($filter['user_id']);
+        self::update_referral_status($filter);
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
