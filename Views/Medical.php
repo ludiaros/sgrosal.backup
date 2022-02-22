@@ -339,6 +339,7 @@ class MedicalViews extends View {
                                 <th>EPS<br/>Radicado</th>
                                 <th>Valor<br/>Pagado</th>
                                 <th>Observaciones</th>
+                                <th>Consecutivo</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -390,6 +391,13 @@ class MedicalViews extends View {
         parent::$html .= "
                                 </td>
                                 <td>".$medical_report['observations']."</td>
+                                <td>
+                                    <form method='POST' action='$path/register'>
+                                        <input type='hidden' name='referral_id' value='".$medical_report['report_id']."' />
+                                        <input type='text' name='internal_reference' value='"./*$medical_report['report_id'].*/"' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                                </td>
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
