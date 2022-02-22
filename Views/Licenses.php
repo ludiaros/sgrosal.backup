@@ -434,13 +434,14 @@ class LicensesViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>ID<br/>Consecutivo</th>
+                                <th>ID</th>
                                 <th>Reportó</th>
                                 <th>Trabajador</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>Tiempo</th>
                                 <th>Tipo<br />Motivo</th>
                                 <th>Observaciones</th>
+                                <th>Consecutivo</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -452,7 +453,7 @@ class LicensesViews extends View {
                 parent::$html .= "
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$license['class']."' title='".$license['title']."'><i class='fas ".$license['icon']."'></i></h1></td>
-                                <td>".$license['license_id']."<br />".$license['internal_reference']."</td>
+                                <td>".$license['license_id']."</td>
                                 <td>".$license['username']."<br />".$license['creation_date']."</td>
                                 <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
                 ";
@@ -471,6 +472,12 @@ class LicensesViews extends View {
                 parent::$html .= "
                                 <td>".$license['type']."<br />".$license['motive']."</td>
                                 <td><span title='".$license['observations']."'>".$license['observations']."</span></td>
+                                <td>
+                                    <form method='POST' action='$path/register'>
+                                        <input type='hidden' name='referral_id' value='".$license['license_id']."' />
+                                        <input type='text' name='internal_reference' value='".$license['internal_reference']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form></td>
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
