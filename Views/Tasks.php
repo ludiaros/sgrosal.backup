@@ -78,14 +78,14 @@ class TasksViews extends View {
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' value='1' />
-                                <input id='plant_id_visible' type='text' size='75' value='[] Sin definir' />
+                                <input id='plant_id_visible' type='text' size='75' value='- Sin definir -' />
                             </div>
 
                             <div class='select-content'>
         ";
         foreach ($plants as $plant) {
             parent::$html .= "
-                                <option class='plant_ids' value='".$plant['product_id']."'>[".$plant['product_id']."] ".$plant['product_description']."</option>
+                                <option class='plant_ids' value='".$plant['plant_id']."'>".$plant['common_name']."</option>
             ";
         }
         parent::$html .= "

@@ -8,6 +8,7 @@ class Controller {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Products.php");
+        include_once("./Models/Plants.php");
         include_once("./Models/Tasks.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Tasks.php");
@@ -80,7 +81,7 @@ class Controller {
 
                         $filter['category'] = "Plantas";
                         $filter['status'] = array(2);
-                        $plants = ProductsModel::get_products($filter);
+                        $plants = PlantsModel::get_plants($filter);
 
                         TasksViews::open_container($title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);

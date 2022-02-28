@@ -204,7 +204,21 @@ class ProductsModel {
         );
     }
 
-    public static function get_product($id) {
+    public static function get_materials($product_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    product_materials.product_id, product_materials.material_id, product_materials.observations,
+                    products.product_description, products.packing,
+                FROM product_materials
+                LEFT JOIN products ON products.product_id=product_materials.material_id
+                WHERE product_materials.product_id=$product_id
+            "
+        );
+    }
+
+    public static function get_product($product_id) {
 
         return DB::select(
             "
@@ -213,7 +227,7 @@ class ProductsModel {
                     product_categories.category_id, product_categories.category_name
                 FROM products
                 LEFT JOIN product_categories ON product_categories.category_id=products.category_id
-                WHERE products.product_id=$id
+                WHERE products.product_id=$product_id
             "
         );
     }

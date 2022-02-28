@@ -3,7 +3,7 @@ if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
 class ProductsViews extends View {
 
-    public static function form_edit_product($path, $product, $products) {
+    public static function form_edit_product($path, $product, $products, $materials) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_product' method='POST' action='$path/edit'>
@@ -63,9 +63,8 @@ class ProductsViews extends View {
                                 </div>
                             </span>
 
-                            <br /><label>Usa / Genera</label>
-                            <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad usada...' />
-                            <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad generada...' />
+                            <br /><label>Empaque</label>
+                            <input type='text' name='packing' placeholder='Bolsa/Tipo...' />
 
                             <br /><label>Anotaciones</label>
                             <textarea name='observation' cols='50' placeholder='Anotaciones...'></textarea>
@@ -78,18 +77,29 @@ class ProductsViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Código<br/>Descripción</th>
-                                        <th>Empaque<br/>Anotaciones</th>
-                                        <th class='quantity'>Usa<br/>Genera</th>
+                                        <th>Empaque</th>
+                                        <th>Anotaciones</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
+        ";
+        if ($materials!=null && count($materials)>0) {
+            foreach ($materials as $material) {
+                parent::$html .= "
                                     <tr>
-                                        <td>10000000000<br/>PLANTA X VARIANTE Y ANOTACIONES Z B00</td>
-                                        <td>B00<br/>Notas u observaciones adicionales</td>
-                                        <td class='quantity'>99<br/>99</td>
+                                        <td>".$material['material_id']."<br/>".$material['product_description']."</td>
+                                        <td>".$material['packing']."</td>
+                                        <td>".$material['observations']."</td>
                                     </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
+
+                                <tfoot>
+                                </tfoot>
                             </table>
                         </fieldset>
                     </form>
@@ -241,21 +251,16 @@ class ProductsViews extends View {
                                 </td>
 
                                 <td>
+                                    <!--
                                     <span class='select'>
                                         <div class='select-title'><i class='fas fa-caret-down'></i>5600 unidades</div>
                                         <div class='select-content'>
                                             <span title=''>Producción: 5000</span>
                                             <span title=''>Despacho: 500</span>
                                             <span title=''>Punto de venta: 100</span>
-                ";
-                /*foreach (explode(';', $extraction['products']) as $product) {
-                    parent::$html .= "
-                                            <span title='$product'>$product</span>
-                    ";
-                }*/
-                parent::$html .= "
                                         </div>
                                     </span>
+                                    -->
                                 </td>
 
                                 <td>
