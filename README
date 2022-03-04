@@ -14,6 +14,8 @@ Remisiones
 - Lista de observaciones de cliente y agregar respuestas
 
 Extracción
+- Agregar tareas de mantenimiento como una seccion aparte
+- Separar el buscador en empleado y producto/seccion/bolsa
 - La siguiente consulta genera problemas de rendimiento en el fragmento indicado:
                 SELECT
                     extraction_tasks.extraction_id,
