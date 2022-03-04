@@ -5,166 +5,139 @@ if(!@include_once("Views/View.php")) {
 
 class ObligationsViews extends View {
 
-    public static function form_load_obligations($path, $date_ini, $date_end, $root, $obligations, $reviewed_by) {
+    public static function form_add_obligation($path, $created_by, $departments, $workers) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form style='height:100%;' id='form_load_obligations' method='POST' action='$path/upload'>
+                    <form id='form_add_obligation' method='POST' action='$path/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Sincronizar remisiones
+                            Agregar obligación
                         </span>
-                        <input type='hidden' name='reviewed_by' value='$reviewed_by' />
 
-                        <br /><label>Periodo</label>
-                        <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
-                        <input type='date' id='date_end' name='date_end' max='$date_end' value='".$date_end."' />
-                        <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
 
-                        <div style='height:calc(100% - 120px); overflow:auto;'>
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>Remisión - C.V.</th>
-                                        <th class='quantity'>Factura</th>
-                                        <th class='quantity'>Fecha</th>
-                                        <th class='quantity'>Nit</th>
-                                        <th>Cliente</th>
-                                        <th>Items</th>
-                                        <th>Archivo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                        <input type='hidden' name='created_by' value='$created_by' />
+
+                        <br /><label class='obligatory'>Descripción</label>
+                        <input type='text' name='obligation_description' size='50' placeholder='Descripción...' required />
+
+                        <br /><label class='obligatory'>Tipo</label>
+                        <input type='text' name='obligation_type' size='50' placeholder='Tipo...' required />
+
+                        <br /><label class='obligatory'>Área</label>
+                        <select name='department_id'>
         ";
-        if (count($obligations)>0) {
-            foreach ($obligations as $obligation) {
-                parent::$html .= "
-                                <tr>
-                                    <td class='centered'><input type='checkbox' name='obligations[]' value='".htmlentities(json_encode($obligation))."' checked/></td>
-                                    <td class='quantity'>".$obligation['referral_id']." - ".$obligation['zone_id']."</td>
-                                    <td class='quantity'>".$obligation['obligation_type']." ".$obligation['obligation_number']."</td>
-                                    <td class='quantity'>".$obligation['obligation_date']->format('Y-m-d')."</td>
-                                    <td class='quantity'>".$obligation['client_id']."</td>
-                                    <td>".$obligation['client_name']."</td>
-                                    <td>".$obligation['total_obligationd_items']."</td>
-                                    <td>".$obligation['file']."</td>
-                                </tr>
-                ";
-            }
+        foreach ($departments as $department) {
+            parent::$html .= "
+                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
         }
         parent::$html .= "
-                                </tbody>
-                            </table>
-                        </div>
+                        </select>
+
+                        <br /><label>Trabajador</label>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' />
+                                <input id='worker_id_visible' type='text' size='75' placeholder='Seleccione trabajador...' autocomplete='off' />
+                            </div>
+
+                            <div class='select-content'>
+                ";
+                foreach ($workers as $worker) {
+                    parent::$html .= "
+                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                    ";
+                }
+                parent::$html .= "
+                            </div>
+                        </span>
+
+                        <br /><label>Observaciones</label>
+                        <textarea name='observations' cols='50'></textarea>
 
                         <span class='actions'>
-                            <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
+                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
                         </span>
                     </form>
                 </div>
         ";
     }
 
-    public static function form_review_obligation($path, $obligation, $obligation_items) {
+    public static function form_obligation_payments($path, $obligation, $payments) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form style='height:100%;' id='form_review_obligation' method='POST' action='$path/review'>
+                    <form style='height:100%;' id='form_obligation_payments' method='POST' action='$path/payment'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Revisar remisión
+                            Configurar labores
                         </span>
 
-                        <br/><label>ID Remisión</label>
-                        <input type='number' min='1' max='999999' name='referral_id' value='".$obligation['referral_id']."' readonly />
-                        <input type='text' size='2' name='zone_id' value='".$obligation['zone_id']."' readonly />
 
-                        <br/><label>Fecha</label>
-                        <input type='text' size='15' value='".$obligation['referral_date']."' readonly />
+                        <fieldset style='height:calc(100% - 43px); min-width:calc(40% - 10px);'>
+                            <legend>Agregar pago</legend>
 
-                        <br/><label>Cliente</label>
-                        <input type='text' size='75' value='".$obligation['client_name']."' readonly />
+                            <br /><label>Periodo</label>
+                            <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
+                            <input type='text' value='".$obligation['obligation_description']."' readonly />
 
-                        <br/><label>Observaciones</label>
-                        <textarea cols='50' readonly>".$obligation['salesman_observations']."</textarea>
+                            <br /><label>Periodo</label>
+                            <input type='date' name='date_ini' value='".date('Y-m-d', strtotime($obligation['expiration_date'].' +1 DAYS'))."' />
+                            <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date'].' +1 YEARS'))."' />
 
-                        <br/><label>ID Devolución</label>
-                        <input type='text' name='return_code' size='20' value='".$obligation['return_code']."' />
-                        </span>
+                            <br /><label>Observaciones</label>
+                            <textarea name='observations' cols='50'></textarea>
 
-                        <br/><label>Productos</label>
-                        <div style='height:calc(100% - 355px); overflow:auto;'>
-                            <table class='data'>
-                                <thead>
-                                    <th>COD.</th>
-                                    <th>DESCRIPCIÓN</th>
-                                    <th>SECC.</th>
-                                    <th class='quantity'>Despachado</th>
-                                    <th class='quantity'>Remisionado</th>
-                                    <th class='quantity'>Facturado</th>
-                                </thead>
+                            <br /><label>Soporte</label>
+                            <input type='file' name='file' accept='image/*' capture='camera' />
 
-                                <tbody>
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                            </span>
+                        </fieldset>
+
+                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(60% - 10px);'>
+                            <legend>Pagos</legend>
+
+                            <div style='height:calc(100% - 5px); overflow:auto;' >
+                                <table class='data'>
+                                    <thead>
+                                        <tr>
+                                            <th>Periodo</th>
+                                            <th>Reportó<br/>Fecha</th>
+                                            <th>Observaciones</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
         ";
-        $requested = 0;
-        $dispatched = 0;
-        $amended = 0;
-        $obligationd = 0;
-        foreach ($obligation_items as $obligation_item) {
-            $requested = $obligation_item['quantity'];
-            $dispatched = $obligation_item['ready'];
-            $amended = $obligation_item['amended'];
-            $obligationd = $obligation_item['obligationd'];
-            parent::$html .= "
-                                    <tr>
-                                        <td>".$obligation_item['product_id']."</td>
-                                        <td title='".$obligation_item['product_description']."' style='width:50em;'>
-                                            ".$obligation_item['product_description']."<br/>".$obligation_item['details']."
-                                        </td>
-                                        <td>".$obligation_item['section']."</td>
-                                        <td class='quantity'>
-                                            <strong>".$obligation_item['ready']."</strong>
-                                        </td>
-            ";
-            if ($obligation_item['amended']==0 || ($obligation_item['amended']!=$obligation_item['quantity'] || $obligation_item['amended']!=$obligation_item['ready'])) {
+        if ($payments!=null && count($payments)>0) {
+            foreach ($payments as $payment) {
                 parent::$html .= "
-                                        <td class='outcome'>
-                                            <strong>".$obligation_item['amended']."</strong>
-                                        </td>
+                                        <tr>
+                                            <td>".$payment['date_ini']."<br/>".$payment['date_end']."</td>
+                                            <td>".$payment['username']."<br/>".$payment['creation_date']."</td>
+                                            <td>".$payment['observations']."</td>
+                                            <td></td>
+                                        </tr>
                 ";
             }
-            else {
-                parent::$html .= "
-                                        <td class='income'>
-                                            <strong>".$obligation_item['amended']."</strong>
-                                        </td>
-                ";
-            }
-            if ($obligation_item['obligationd']==0 || $obligation_item['obligationd']!=$obligation_item['amended']) {
-                parent::$html .= "
-                                        <td class='outcome'>
-                                            <strong>".$obligation_item['obligationd']."</strong>
-                                        </td>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                        <td class='income'>
-                                            <strong>".$obligation_item['obligationd']."</strong>
-                                        </td>
-                ";
-            }
-            parent::$html .= "
-                                    </tr>
-                ";
         }
         parent::$html .= "
-                                </tbody>
-                            </table>
-                        </div>
+                                    </tbody>
 
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </fieldset>
+
+                        <!--
                         <span class='actions'>
-                            <button name='action' value='APPROVE' title='Aprobar remisión'><i class='fas fa-check button approve'></i></button>
+                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                         </span>
+                        -->
                     </form>
                 </div>
         ";
@@ -352,15 +325,13 @@ class ObligationsViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Reportó<br/>Fecha</th>
-                                <th>Remisión (Zona)<br/>Factura</th>
-                                <th>NIT.<br/>Cliente</th>
-                                <th>Revisó<br/>Fecha</th>
-                                <th class='quantity' style='width:3em;'>Desp.</th>
-                                <th class='quantity' style='width:3em;'>Remi.</th>
-                                <th class='quantity' style='width:3em;'>Fact.</th>
-                                <th>ID Devol.</th>
+                                <th>Descripción</th>
+                                <th>Tipo</th>
+                                <th>Área</th>
+                                <th>Responsable</th>
+                                <th>Vence</th>
                                 <th>Observaciones</th>
+                                <th>Consecutivo</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -372,63 +343,30 @@ class ObligationsViews extends View {
                 parent::$html .= "
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$obligation['class']."' title='".$obligation['title']."'><i class='fas ".$obligation['icon']."'></i></h1></td>
-                                <td>".$obligation['reported_by_username']."<br/>".$obligation['referral_date']."</td>
-                                <td>
-                                    ".$obligation['referral_id']." (".$obligation['zone_id']." - ".$obligation['zone_name'].")
-                                    <br/>
-                                    ".$obligation['obligation_type']." ".$obligation['obligation_id']."</td>
-                                <td>NIT. ".$obligation['client_id']."<br/>".$obligation['client_name']."</td>
-                                <td>".$obligation['reviewed_by_username']."<br/>".$obligation['review_date']."</td>
-                                <td class='quantity'>".$obligation['ready']."</td>
-                ";
-                if ($obligation['amended']<$obligation['ready']) {
-                    parent::$html .= "
-                                <td class='outcome'>".$obligation['amended']."</td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='income'>".$obligation['amended']."</td>
-                    ";
-                }
-                if ($obligation['obligationd']<$obligation['amended']) {
-                    parent::$html .= "
-                                <td class='outcome'>".$obligation['obligationd']."</td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='income'>".$obligation['obligationd']."</td>
-                    ";
-                }
-                parent::$html .= "
-                                <td>".$obligation['return_code']."</td>
+                                <td>".$obligation['obligation_description']."</td>
+                                <td>".$obligation['obligation_type']."</td>
+                                <td>".$obligation['department_name']."</td>
+                                <td>".$obligation['name']."</td>
+                                <td>".$obligation['expiration_date']."</td>
 
                                 <td>
-                ";
-                if (true) {
-                    parent::$html .= "
                                     <form method='POST' action='$path/observation'>
-                                        <input type='hidden' name='referral_id' value='".$obligation['referral_id']."'/>
-                                        <input type='hidden' name='zone_id' value='".$obligation['zone_id']."'/>
-                                        <textarea name='observations'>".$obligation['salesman_observations']."</textarea>
+                                        <input type='hidden' name='referral_id' value='".$obligation['obligation_id']."'/>
+                                        <textarea name='observations'>".$obligation['observations']."</textarea>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                    <textarea name='observations' disabled>".$obligation['salesman_observations']."</textarea>
-                    ";
-                }
-                parent::$html .= "
+                                </td>
+
+                                <td>
+                                    <form method='POST' action='$path/register'>
+                                        <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
+                                        <input type='text' name='internal_reference' value='".$obligation['internal_reference']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
                                 </td>
 
                                 <td class='actions'>
                 ";
-                if ($obligation['ready']==$obligation['amended'] && $obligation['amended']==$obligation['obligationd']&& $obligation['obligationd']>0 && $obligation['status']<24) {
-                    $obligation['status'] = 24;
-                }
                 foreach ($actions as $action) {
                     if (in_array($obligation['status'], $action['if_status']) && $action['type']=='card') {
                         parent::$html .= "

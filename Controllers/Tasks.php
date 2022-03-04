@@ -81,7 +81,7 @@ class Controller {
 
                         $filter['category'] = "Plantas";
                         $filter['status'] = array(2);
-                        $plants = PlantsModel::get_plants($filter);
+                        $plants = ProductsModel::get_products($filter);
 
                         TasksViews::open_container($title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);

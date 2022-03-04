@@ -74,7 +74,12 @@ class TasksViews extends View {
                         </span>
                         V.U. $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
-                        <br /><label>Planta</label>
+                        <br /><label>Seccion - Lote - Mesa</label>
+                        <input type='number' name='seccion' min='0' max='9999' value='0' />
+                        <input type='number' name='lote' min='0' max='9999' value='0' />
+                        <input type='number' name='mesa' min='0' max='9999' value='0' />
+
+                        <br /><label>Destino</label>
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' value='1' />
@@ -85,20 +90,35 @@ class TasksViews extends View {
         ";
         foreach ($plants as $plant) {
             parent::$html .= "
-                                <option class='plant_ids' value='".$plant['plant_id']."'>".$plant['common_name']."</option>
+                                <option class='plant_ids' value='".$plant['product_id']."'>[".$plant['product_id']."] ".$plant['product_description']."</option>
             ";
         }
         parent::$html .= "
                             </div>
                         </span>
 
+                        <br /><label>Producido</label>
+                        <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
 
-                        <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='number' name='seccion' min='0' max='9999' value='0' />
-                        <input type='number' name='lote' min='0' max='9999' value='0' />
-                        <input type='number' name='mesa' min='0' max='9999' value='0' />
+                        <br /><label>Origen</label>
+                        <span class='select search' id='plants'>
+                            <div class='select-title'>
+                                <input type='hidden' id='plant_id' name='plant_id' value='1' />
+                                <input id='plant_id_visible' type='text' size='75' value='- Sin definir -' />
+                            </div>
 
-                        <br /><label>Cantidad</label>
+                            <div class='select-content'>
+        ";
+        foreach ($plants as $plant) {
+            parent::$html .= "
+                                <option class='plant_ids' value='".$plant['product_id']."'>[".$plant['product_id']."] ".$plant['product_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
+
+                        <br /><label>Utilizado</label>
                         <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
 
                         <br /><label>Observaciones</label>

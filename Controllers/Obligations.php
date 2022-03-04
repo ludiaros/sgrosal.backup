@@ -11,6 +11,7 @@ class Controller {
         include_once("./Models/Utilities.php");
         include_once("./Models/Obligations.php");
         include_once("./Models/Referrals.php");
+        include_once("./Models/Workers.php");
         include_once("./Views/Obligations.php");
 
         $path = $modules[$paths[0]]['path'];
@@ -35,72 +36,75 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'upload':
-                    if (isset($_POST['action']) && $_POST['action']=='UPLOAD') {
-                        ObligationsModel::upload_obligations(
-                            $_POST['reviewed_by'],
-                            $_POST['obligations']
-                        );
-                        echo "<script>window.location.href = '$path';</script>";
-                    }
-                    else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                        $zone_dirs = ReferralsModel::get_zone_dirs($filter);
-
-                        $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime(' -1 week')));
-                        $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime(' -1 day')));
-
-                        $root = "D:/Facturación";
-                        $obligations = ObligationsModel::get_exported_obligations($root, $zone_dirs, $date_ini, $date_end);
-
-                        ObligationsViews::open_container($title);
-                        ObligationsViews::form_load_obligations($path, $date_ini, $date_end, $root, $obligations, $_SESSION[$appname]['profile']['id']);
-                        ObligationsViews::close_container();
-                    }
-                    break;
-
-                case 'return':
-                    if ($_POST['return_code']!="") {
-                        ObligationsModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['return_code']);
-                    }
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'observation':
-                    if ($_POST['observations']!="") {
-                        ObligationsModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['observations']);
-                    }
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'approve':
-                    ObligationsModel::approve_obligation($_SESSION[$appname]['profile']['id'], $paths[2], $paths[3], '');
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'review':
+                case 'add':
                     if (isset($_POST['action'])) {
-                        if ($_POST['return_code']!=="") {
-                            ObligationsModel::approve_obligation($_SESSION[$appname]['profile']['id'], $_POST['referral_id'], $_POST['zone_id'], $_POST['return_code']);
+                        if ($_POST['obligation_description']!='') {
+                            ObligationsModel::add_obligation(
+                                //$_POST['created_by'],
+                                $_POST['obligation_description'],
+                                $_POST['obligation_type'],
+                                $_POST['department_id'],
+                                $_POST['worker_id'],
+                                $_POST['observations']
+                            );
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
+                            //ERROR MESSAGE
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
-                        $obligation = ObligationsModel::get_obligation($paths[2], $paths[3]);
-                        $obligation_items = ObligationsModel::get_obligation_items($paths[2], $paths[3]);
+                        $departments = WorkersModel::get_departments();
+                        $workers = WorkersModel::get_workers();
 
                         ObligationsViews::open_container($title);
-                        ObligationsViews::form_review_obligation($path, $obligation[0], $obligation_items);
+                        ObligationsViews::form_add_obligation($path, $_SESSION[$appname]['profile']['id'], $departments, $workers);
+                        ObligationsViews::close_container();
+                    }
+                    break;
+
+                case 'observation':
+                    if ($_POST['observations']!="") {
+                        ObligationsModel::add_observation($_POST['obligation_id'], $_POST['observations']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'register':
+                    if ($_POST['internal_reference']!="") {
+                        ObligationsModel::add_internal_reference($_POST['obligation_id'], $_POST['internal_reference']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'payment':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['date_ini']!='' && $_POST['date_end']!='') {
+                            ObligationsModel::add_payment(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['obligation_id'],
+                                $_POST['date_ini'],
+                                $_POST['date_end'],
+                                $_POST['observations'],
+                                $_POST['file']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $obligation = ObligationsModel::get_obligation($paths[2]);
+                        $payments = ObligationsModel::get_obligation_payments($paths[2]);
+
+                        ObligationsViews::open_container($title);
+                        ObligationsViews::form_obligation_payments($path, $obligation[0], $payments);
                         ObligationsViews::close_container();
                     }
                     break;
 
                 case 'view':
-                    $obligation = ObligationsModel::get_obligation($paths[2], $paths[3]);
+                    $obligation = ObligationsModel::get_obligation($paths[2]);
                     $obligation_items = ObligationsModel::get_obligation_items($paths[2], $paths[3]);
 
                     ObligationsViews::open_container($title);
@@ -127,9 +131,9 @@ class Controller {
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(16,23,24);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(33,34,35);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('invoicing');
+            $filter['status_options'] = Utilities::get_status_descriptions('obligations');
 
             $obligations = ObligationsModel::get_obligations($filter);
 

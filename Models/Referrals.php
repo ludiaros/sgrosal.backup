@@ -313,7 +313,7 @@ class ReferralsModel {
                 SET status=14
                 WHERE $where AND referrals.status=13 AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
-                    GROUP BY referral_id
+                    GROUP BY referral_id, zone_id
                     HAVING SUM(extracting)>0
                 )
             "
@@ -326,7 +326,7 @@ class ReferralsModel {
                 WHERE $where AND (referrals.status=13 OR referrals.status=14) AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     WHERE status=21
-                    GROUP BY referral_id
+                    GROUP BY referral_id, zone_id
                     HAVING SUM(extracting)=SUM(quantity)
                 )
             "
@@ -339,8 +339,8 @@ class ReferralsModel {
                 WHERE $where AND (referrals.status=13 OR referrals.status=14 OR referrals.status=15) AND referrals.referral_id IN (
                     SELECT referral_id FROM referral_items
                     WHERE status=21
-                    GROUP BY referral_id
-                    HAVING SUM(ready)=SUM(quantity)
+                    GROUP BY referral_id, zone_id
+                    HAVING SUM(ready)>=SUM(quantity)
                 )
             "
         );

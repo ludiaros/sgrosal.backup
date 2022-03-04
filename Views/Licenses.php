@@ -477,7 +477,8 @@ class LicensesViews extends View {
                                         <input type='hidden' name='referral_id' value='".$license['license_id']."' />
                                         <input type='text' name='internal_reference' value='".$license['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
-                                    </form></td>
+                                    </form>
+                                </td>
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
