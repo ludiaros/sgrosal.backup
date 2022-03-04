@@ -15,7 +15,7 @@ Remisiones
 
 Extracción
 - Agregar tareas de mantenimiento como una seccion aparte
-- Separar el buscador en empleado y producto/seccion/bolsa
+- Separar el buscador en empleado y producto/seccion/BOLSA (agregar)
 - La siguiente consulta genera problemas de rendimiento en el fragmento indicado:
                 SELECT
                     extraction_tasks.extraction_id,
