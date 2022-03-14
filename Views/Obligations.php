@@ -21,6 +21,10 @@ class ObligationsViews extends View {
                         <br /><label class='obligatory'>Descripción</label>
                         <input type='text' name='obligation_description' size='50' placeholder='Descripción...' required />
 
+                        <br /><label class='obligatory'>Tiempo de alerta</label>
+                        <input type='number' name='alert_time' min='1' max='30' value='15' placeholder='Alerta...' required />
+                        <label>Días antes</label>
+
                         <br /><label class='obligatory'>Tipo</label>
                         <input type='text' name='obligation_type' size='50' placeholder='Tipo...' required />
 
@@ -34,24 +38,6 @@ class ObligationsViews extends View {
         }
         parent::$html .= "
                         </select>
-
-                        <br /><label>Trabajador</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='75' placeholder='Seleccione trabajador...' autocomplete='off' />
-                            </div>
-
-                            <div class='select-content'>
-                ";
-                foreach ($workers as $worker) {
-                    parent::$html .= "
-                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
-                    ";
-                }
-                parent::$html .= "
-                            </div>
-                        </span>
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' cols='50'></textarea>
@@ -77,7 +63,7 @@ class ObligationsViews extends View {
                         <fieldset style='height:calc(100% - 43px); min-width:calc(40% - 10px);'>
                             <legend>Agregar pago</legend>
 
-                            <br /><label>Periodo</label>
+                            <br /><label>Descripción</label>
                             <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
                             <input type='text' value='".$obligation['obligation_description']."' readonly />
 
@@ -85,11 +71,21 @@ class ObligationsViews extends View {
                             <input type='date' name='date_ini' value='".date('Y-m-d', strtotime($obligation['expiration_date'].' +1 DAYS'))."' />
                             <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date'].' +1 YEARS'))."' />
 
+                            <br /><label>Valor</label>
+                            <input type='number' name='paid' placeholder='Valor...' />
+
+                            <br /><label>Proveedor</label>
+                            <input type='text' name='provider' size='50' placeholder='Proveedor...' />
+
+                            <br /><label>Contacto</label>
+                            <input type='text' name='contact_name' size='30' placeholder='Contacto...' />
+                            <input type='text' name='contact_phone' size='10' placeholder='Teléfono...' />
+
                             <br /><label>Observaciones</label>
                             <textarea name='observations' cols='50'></textarea>
 
-                            <br /><label>Soporte</label>
-                            <input type='file' name='file' accept='image/*' capture='camera' />
+                            <br /><label>Consecutivo</label>
+                            <input type='text' name='internal_reference' size='15' placeholder='ID...' />
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
@@ -105,7 +101,10 @@ class ObligationsViews extends View {
                                         <tr>
                                             <th>Periodo</th>
                                             <th>Reportó<br/>Fecha</th>
+                                            <th>Proveedor<br/>Valor</th>
+                                            <th>Contacto</th>
                                             <th>Observaciones</th>
+                                            <th>Referencia</th>
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -118,7 +117,10 @@ class ObligationsViews extends View {
                                         <tr>
                                             <td>".$payment['date_ini']."<br/>".$payment['date_end']."</td>
                                             <td>".$payment['username']."<br/>".$payment['creation_date']."</td>
+                                            <td>".$payment['provider']."<br/>$ ".number_format($payment['paid'], 0, ',', '.')."</td>
+                                            <td>".$payment['contact_name']."<br/>".$payment['contact_phone']."</td>
                                             <td>".$payment['observations']."</td>
+                                            <td>".$payment['internal_reference']."</td>
                                             <td></td>
                                         </tr>
                 ";
@@ -275,10 +277,10 @@ class ObligationsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
+                        <!--
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
-                        <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
+                        -->
 
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
@@ -331,7 +333,6 @@ class ObligationsViews extends View {
                                 <th>Responsable</th>
                                 <th>Vence</th>
                                 <th>Observaciones</th>
-                                <th>Consecutivo</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -353,14 +354,6 @@ class ObligationsViews extends View {
                                     <form method='POST' action='$path/observation'>
                                         <input type='hidden' name='referral_id' value='".$obligation['obligation_id']."'/>
                                         <textarea name='observations'>".$obligation['observations']."</textarea>
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                                </td>
-
-                                <td>
-                                    <form method='POST' action='$path/register'>
-                                        <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
-                                        <input type='text' name='internal_reference' value='".$obligation['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

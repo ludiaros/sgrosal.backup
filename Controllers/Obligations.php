@@ -40,11 +40,11 @@ class Controller {
                     if (isset($_POST['action'])) {
                         if ($_POST['obligation_description']!='') {
                             ObligationsModel::add_obligation(
-                                //$_POST['created_by'],
+                                $_POST['created_by'],
                                 $_POST['obligation_description'],
+                                $_POST['alert_time'],
                                 $_POST['obligation_type'],
                                 $_POST['department_id'],
-                                $_POST['worker_id'],
                                 $_POST['observations']
                             );
                             echo "<script>window.location.href = '$path';</script>";
@@ -86,8 +86,12 @@ class Controller {
                                 $_POST['obligation_id'],
                                 $_POST['date_ini'],
                                 $_POST['date_end'],
+                                $_POST['paid'],
+                                $_POST['provider'],
+                                $_POST['contact_name'],
+                                $_POST['contact_phone'],
                                 $_POST['observations'],
-                                $_POST['file']
+                                $_POST['internal_reference']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -131,7 +135,7 @@ class Controller {
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(33,34,35);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(34,35);
 
             $filter['status_options'] = Utilities::get_status_descriptions('obligations');
 

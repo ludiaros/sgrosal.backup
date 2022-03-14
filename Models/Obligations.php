@@ -3,29 +3,29 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ObligationsModel {
 
-    public static function add_obligation($obligation_description, $obligation_type, $department_id, $worker_id, $observations) {
+    public static function add_obligation($created_by, $obligation_description, $alert_time, $obligation_type, $department_id, $observations) {
 
         DB::insert(
             "
-                INSERT INTO obligations (obligation_description, obligation_type, department_id, department_head, observations, status)
-                VALUES ('$obligation_description', '$obligation_type', $department_id, $worker_id, '$observations', 2)
+                INSERT INTO obligations (obligation_description, alert_time, obligation_type, department_id, created_by, observations, status)
+                VALUES ('$obligation_description', $alert_time, '$obligation_type', $department_id, $created_by, '$observations', 34)
             "
         );
     }
 
-    public static function add_payment($created_by, $obligation_id, $date_ini, $date_end, $observations, $file) {
+    public static function add_payment($created_by, $obligation_id, $date_ini, $date_end, $paid, $provider, $contact_name, $contact_phone, $observations, $internal_reference) {
 
         DB::insert(
             "
-                INSERT INTO obligation_payments (obligation_id, date_ini, date_end, observations, file, created_by, creation_date, status)
-                VALUES ($obligation_id, '$date_ini', '$date_end', '$observations', '$file', $created_by, NOW(), 2)
+                INSERT INTO obligation_payments (obligation_id, date_ini, date_end, paid, provider, contact_name, contact_phone, observations, internal_reference, created_by, creation_date, status)
+                VALUES ($obligation_id, '$date_ini', '$date_end', $paid, '$provider', '$contact_name', '$contact_phone', '$observations', '$internal_reference', $created_by, NOW(), 2)
             "
         );
 
         DB::update(
             "
                 UPDATE obligations
-                SET expiration_date='$date_end'
+                SET expiration_date='$date_end', status=33
                 WHERE  obligation_id=$obligation_id
             "
         );
@@ -59,6 +59,42 @@ class ObligationsModel {
         );
     }
 
+    public static function update_obligation_status($filter) {
+
+        $where = 1;
+
+        if ($filter!=null) {
+
+            if (isset($filter['status']) && $filter['status']!==null) {
+                $where .= " AND obligations.status IN (".implode(', ', $filter['status']).")";
+            }
+        }
+
+        DB::update(
+            "
+                UPDATE obligations
+                SET status=33
+                WHERE $where AND obligations.status>32 AND obligations.status!=33 AND CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE obligations
+                SET status=34
+                WHERE $where AND obligations.status>32 AND obligations.status!=34 AND CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE obligations
+                SET status=35
+                WHERE $where AND obligations.status>32 AND obligations.status!=35 AND obligations.expiration_date<CURDATE()
+            "
+        );
+    }
+
     public static function get_obligation($obligation_id) {
 
         return DB::select(
@@ -67,10 +103,10 @@ class ObligationsModel {
                     obligations.obligation_id, obligations.obligation_description, obligations.obligation_type,
                     obligations.expiration_date, obligations.observations, obligations.internal_reference,
                     departments.department_name,
-                    user_data.name
+                    user_accounts.username
                 FROM obligations
                 LEFT JOIN departments ON departments.department_id=obligations.department_id
-                LEFT JOIN user_data ON user_data.user_data_id=obligations.department_head
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.created_by
                 WHERE obligations.obligation_id=$obligation_id
             "
         );
@@ -81,13 +117,20 @@ class ObligationsModel {
         $where = "1";
         $order = "obligations.status ASC";
 
+        self::update_obligation_status($filter);
+
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                case 'salesman':
+                case 'devel':
                     $where .= "
-                        AND zones.salesman=".$filter['user_id']."
                     ";
                 break;
+
+                default:
+                    $where .= "
+                        AND obligations.created_by=".$filter['user_id']."
+                    ";
+
             }
             if (isset($filter['status']) && $filter['status']!==null) {
                 $where .= " AND obligations.status IN (".implode(',', $filter['status']).")";
@@ -107,7 +150,8 @@ class ObligationsModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM obligations
                 LEFT JOIN departments ON departments.department_id=obligations.department_id
-                LEFT JOIN user_data ON user_data.user_data_id=obligations.department_head
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN status_descriptions ON obligations.status=status_descriptions.status
                 WHERE $where
                 ORDER BY $order
@@ -123,7 +167,9 @@ class ObligationsModel {
             "
                 SELECT
                     obligation_payments.obligation_id,
-                    obligation_payments.date_ini, obligation_payments.date_end, obligation_payments.observations, obligation_payments.file,
+                    obligation_payments.date_ini, obligation_payments.date_end,
+                    obligation_payments.provider, obligation_payments.paid, obligation_payments.contact_name, obligation_payments.contact_phone,
+                    obligation_payments.observations, obligation_payments.internal_reference,
                     obligation_payments.creation_date,
                     user_accounts.username,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title

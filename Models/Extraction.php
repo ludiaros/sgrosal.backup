@@ -101,11 +101,11 @@ class ExtractionModel {
                     ";
                 break;*/
             }
-            if (isset($filter['start_time']) && $filter['start_time']!==null) {
-                $where .= " AND extraction_tasks.start_time>='".$filter['start_time']." 00:00:00'";
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!==null) {
+                $where .= " AND extraction_tasks.start_time>='".$filter['referral_date_ini']." 00:00:00'";
             }
-            if (isset($filter['end_time']) && $filter['end_time']!==null) {
-                $where .= " AND extraction_tasks.end_time<='".$filter['end_time']." 23:59:59'";
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!==null) {
+                $where .= " AND (extraction_tasks.end_time IS NULL OR extraction_tasks.end_time<='".$filter['referral_date_end']." 23:59:59')";
             }
             if (isset($filter['product']) && $filter['product']!==null) {
                 //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
