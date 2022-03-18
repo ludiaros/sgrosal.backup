@@ -59,6 +59,22 @@ class ObligationsModel {
         );
     }
 
+    public static function approve_obligation($obligation_id, $user_id) {
+
+        DB::update(
+            "
+                UPDATE
+                    obligations
+                SET
+                    status=34,
+                    reviewed_by=$user_id,
+                    review_date=NOW()
+                WHERE
+                    obligation_id=$obligation_id
+            "
+        );
+    }
+
     public static function update_obligation_status($filter) {
 
         $where = 1;
@@ -70,27 +86,27 @@ class ObligationsModel {
             }
         }
 
-        DB::update(
+        /*DB::update(
             "
                 UPDATE obligations
                 SET status=33
                 WHERE $where AND obligations.status>32 AND obligations.status!=33 AND CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
-        );
-
-        DB::update(
-            "
-                UPDATE obligations
-                SET status=34
-                WHERE $where AND obligations.status>32 AND obligations.status!=34 AND CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
-            "
-        );
+        );*/
 
         DB::update(
             "
                 UPDATE obligations
                 SET status=35
-                WHERE $where AND obligations.status>32 AND obligations.status!=35 AND obligations.expiration_date<CURDATE()
+                WHERE $where AND obligations.status>32 AND obligations.status!=35 AND CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE obligations
+                SET status=36
+                WHERE $where AND obligations.status>32 AND obligations.status!=36 AND obligations.expiration_date<CURDATE()
             "
         );
     }

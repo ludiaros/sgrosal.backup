@@ -48,8 +48,8 @@ class LicensesViews extends View {
                         <input type='radio' name='paid' value='0' checked /> No
                         <input type='radio' name='paid' value='1' /> Si
 
-                        <br /><label>Consecutivo</label>
-                        <input type='text' size='20' name='internal_reference' placeholder='Consecutivo...' />
+                        <br /><label>Planilla</label>
+                        <input type='text' size='20' name='spreadsheet_id' placeholder='Nro planilla...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='56'></textarea>
@@ -106,8 +106,8 @@ class LicensesViews extends View {
                         <input type='radio' name='paid' value='0' checked /> No
                         <input type='radio' name='paid' value='1' /> Si
 
-                        <br /><label>Consecutivo</label>
-                        <input type='text' size='20' name='internal_reference' placeholder='Consecutivo...' />
+                        <br /><label>Planilla</label>
+                        <input type='text' size='20' name='spreadsheet_id' placeholder='Nro planilla...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
@@ -436,11 +436,13 @@ class LicensesViews extends View {
                                 <th></th>
                                 <th>ID</th>
                                 <th>Reportó</th>
+                                <th>Aprobó</th>
                                 <th>Trabajador</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>Tiempo</th>
                                 <th>Tipo<br />Motivo</th>
                                 <th>Observaciones</th>
+                                <th>Planilla</th>
                                 <th>Consecutivo</th>
                                 <th></th>
                             </tr>
@@ -454,7 +456,8 @@ class LicensesViews extends View {
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$license['class']."' title='".$license['title']."'><i class='fas ".$license['icon']."'></i></h1></td>
                                 <td>".$license['license_id']."</td>
-                                <td>".$license['username']."<br />".$license['creation_date']."</td>
+                                <td>".$license['created_by']."<br />".$license['creation_date']."</td>
+                                <td>".$license['approved_by']."<br />".$license['approval_date']."</td>
                                 <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
                 ";
                 if (strpos($license['type'], "Licencia")!==false) {
@@ -473,9 +476,16 @@ class LicensesViews extends View {
                                 <td>".$license['type']."<br />".$license['motive']."</td>
                                 <td><span title='".$license['observations']."'>".$license['observations']."</span></td>
                                 <td>
+                                    <form method='POST' action='$path/spreadsheet'>
+                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
+                                        <input type='text' name='spreadsheet_id' size='5' value='".$license['spreadsheet_id']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                                </td>
+                                <td>
                                     <form method='POST' action='$path/register'>
-                                        <input type='hidden' name='referral_id' value='".$license['license_id']."' />
-                                        <input type='text' name='internal_reference' value='".$license['internal_reference']."' />
+                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
+                                        <input type='text' name='internal_reference' size='15' value='".$license['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

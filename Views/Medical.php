@@ -393,8 +393,8 @@ class MedicalViews extends View {
                                 <td>".$medical_report['observations']."</td>
                                 <td>
                                     <form method='POST' action='$path/register'>
-                                        <input type='hidden' name='referral_id' value='".$medical_report['report_id']."' />
-                                        <input type='text' name='internal_reference' value='"./*$medical_report['report_id'].*/"' />
+                                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
+                                        <input type='text' name='internal_reference' value='".$medical_report['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

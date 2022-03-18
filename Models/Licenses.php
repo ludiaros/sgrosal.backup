@@ -3,12 +3,12 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class LicensesModel {
 
-    public static function add_license($created_by, $worker_id, $start_date, $end_date, $type, $motive, $internal_reference, $observations) {
+    public static function add_license($created_by, $worker_id, $start_date, $end_date, $type, $motive, $spreadsheet_id, $observations) {
 
         DB::insert(
             "
-                INSERT INTO licenses (worker_id, start_date, end_date, type, motive, internal_reference, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', '$end_date', '$type', '$motive', '$internal_reference', '$observations', $created_by, NOW(), 29)
+                INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
+                VALUES ($worker_id, '$start_date', '$end_date', '$type', '$motive', '$spreadsheet_id', '$observations', $created_by, NOW(), 29)
             "
         );
     }
@@ -25,7 +25,7 @@ class LicensesModel {
                 WHERE
                     licenses.license_id IN (".implode(',', $license_ids).")
                     AND
-                    licenses.status=29 OR licenses.status=30
+                    licenses.status=30
             "
         );
         DB::log_query();
@@ -37,6 +37,50 @@ class LicensesModel {
             "
                 INSERT INTO jobs (internal_code, job_description, price, status)
                 VALUES ('$internal_code', '$job_description', $price, 2)
+            "
+        );
+    }
+
+    public static function add_spreadsheet_reference($license_id, $spreadsheet_id) {
+
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
+                    spreadsheet_id='$spreadsheet_id'
+                WHERE
+                    license_id=$license_id
+            "
+        );
+    }
+
+    public static function add_internal_reference($license_id, $internal_reference) {
+
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
+                    internal_reference='$internal_reference'
+                WHERE
+                    license_id=$license_id
+            "
+        );
+    }
+
+    public static function approve_license($license_id, $user_id) {
+
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
+                    status=30,
+                    approved_by=$user_id,
+                    approval_date=NOW()
+                WHERE
+                    license_id=$license_id
             "
         );
     }
@@ -94,14 +138,16 @@ class LicensesModel {
                 SELECT
                     licenses.license_id,
                     licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date) AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
-                    licenses.type, licenses.motive, licenses.internal_reference, licenses.observations,
+                    licenses.type, licenses.motive, licenses.spreadsheet_id, licenses.internal_reference, licenses.observations,
                     licenses.creation_date,
                     licenses.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
-                    user_accounts.username
+                    created.username AS created_by,
+                    approved.username AS approved_by
                 FROM licenses
                 LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
                 WHERE licenses.license_id=$license_id
             "
         );
@@ -151,15 +197,18 @@ class LicensesModel {
                 SELECT
                     licenses.license_id,
                     licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date) AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
-                    licenses.type, licenses.motive, licenses.internal_reference, licenses.observations,
+                    licenses.type, licenses.motive, licenses.spreadsheet_id, licenses.internal_reference, licenses.observations,
                     licenses.creation_date,
+                    licenses.approval_date,
                     licenses.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
-                    user_accounts.username,
+                    created.username AS created_by,
+                    approved.username AS approved_by,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM licenses
                 LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
                 WHERE $where
                 ORDER BY $order

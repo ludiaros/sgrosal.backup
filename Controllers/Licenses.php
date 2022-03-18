@@ -44,7 +44,7 @@ class Controller {
                                 $_POST['end_date'],
                                 $_POST['type'].($_POST['paid']==0 ? "" : " pagada"),
                                 $_POST['motive'],
-                                $_POST['internal_reference'],
+                                $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
                             echo "<script>window.location.href = '$path';</script>";
@@ -77,7 +77,7 @@ class Controller {
                                 $_POST['start_date']." ".$_POST['end_hour'],
                                 $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
                                 $_POST['motive'],
-                                $_POST['internal_reference'],
+                                $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
                             echo "<script>window.location.href = '$path';</script>";
@@ -99,6 +99,25 @@ class Controller {
                         LicensesViews::close_container();
                     }
                 break;
+
+                case 'register':
+                    if ($_POST['internal_reference']!="") {
+                        LicensesModel::add_internal_reference($_POST['license_id'], $_POST['internal_reference']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'spreadsheet':
+                    if ($_POST['spreadsheet_id']!="") {
+                        LicensesModel::add_spreadsheet_reference($_POST['license_id'], $_POST['spreadsheet_id']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'approve':
+                    LicensesModel::approve_license($paths[2], $_SESSION[$appname]['profile']['id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'view':
                     $license = LicensesModel::get_license($paths[2]);
@@ -126,7 +145,7 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : $period[0]['date_ini']);
                         $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
-                        $filter['status'] = array(29,30);
+                        $filter['status'] = array(30);
                         $licenses = LicensesModel::get_licenses($filter);
 
                         LicensesViews::open_container($title);
@@ -134,6 +153,7 @@ class Controller {
                         LicensesViews::close_container();
                     }
                 break;
+
                 case 'settings':
                     if (isset($_POST['action'])) {
                         LicensesModel::add_job(

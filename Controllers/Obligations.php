@@ -116,6 +116,11 @@ class Controller {
                     ObligationsViews::close_container();
                     break;
 
+                case 'approve':
+                    ObligationsModel::approve_obligation($paths[2], $_SESSION[$appname]['profile']['id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -135,7 +140,7 @@ class Controller {
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(34,35);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(33,34,35,36);
 
             $filter['status_options'] = Utilities::get_status_descriptions('obligations');
 

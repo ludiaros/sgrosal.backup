@@ -50,6 +50,20 @@ class MedicalModel {
         );
     }
 
+    public static function add_internal_reference($report_id, $internal_reference) {
+
+        DB::update(
+            "
+                UPDATE
+                    medical_reports
+                SET
+                    internal_reference='$internal_reference'
+                WHERE
+                    report_id=$report_id
+            "
+        );
+    }
+
     public static function add_payment($created_by, $date, $eps, $tracking_code, $payment, $observations) {
 
         DB::insert(
@@ -180,7 +194,7 @@ class MedicalModel {
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
-                    medical_reports.value, medical_reports.payment,
+                    medical_reports.value, medical_reports.payment, medical_reports.internal_reference,
                     medical_reports.created_by, medical_reports.creation_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,

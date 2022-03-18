@@ -31,17 +31,17 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'enable':
                     MedicalModel::enable_job($paths[2]);
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
 
                 case 'disable':
                     MedicalModel::disable_job($paths[2]);
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
 
                 case 'add':
                     if (isset($_POST['action'])) {
@@ -74,7 +74,7 @@ class Controller {
                         MedicalViews::form_add_medical_report($path, $workers);
                         MedicalViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'radicar':
                     if (true) {
@@ -90,7 +90,7 @@ class Controller {
                         //ERROR MESSAGE
                         echo "<script>window.history.go(-1);</script>";
                     }
-                break;
+                    break;
 
                 case 'edit':
                     if (isset($_POST['action'])) {
@@ -115,7 +115,14 @@ class Controller {
                         MedicalViews::form_edit_medical_report($path, $medical_report[0]);
                         MedicalViews::close_container();
                     }
-                break;
+                    break;
+
+                case 'register':
+                    if ($_POST['internal_reference']!="") {
+                        MedicalModel::add_internal_reference($_POST['report_id'], $_POST['internal_reference']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'view':
                     $medical_report = MedicalModel::get_medical_report($paths[2]);
@@ -123,7 +130,7 @@ class Controller {
                     MedicalViews::open_container($title);
                     MedicalViews::form_view_medical_report($path, $medical_report[0]);
                     MedicalViews::close_container();
-                break;
+                    break;
 
                 case 'payments':
                     if (isset($_POST['action'])) {
@@ -145,7 +152,7 @@ class Controller {
                         MedicalViews::form_payment_record($path, $actions, $epss, $payments);
                         MedicalViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'pay':
                     /*MedicalViews::open_container($title);
