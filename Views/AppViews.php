@@ -30,6 +30,53 @@ class AppViews {
         ";
     }
 
+    public static function form_messages_resume($path, $comment_resume) {
+        self::$html .= "
+                <div id='modal-box' class='modal'>
+                    <div class='modal-box-content'>
+                        <div class='modal-box-header'>
+                            <span id='modal-box-close'>&times;</span>
+                            <h1 id='modal-box-title'>Búsqueda avanzada</h1>
+                        </div>
+
+                        <div class='modal-box-body'>
+                            <form class='in-modal' method='POST' action='$path/filter'>
+
+                                <table class='data'>
+                                    <thead>
+                                        <th>ID - Zona</th>
+                                        <th class='quantity'>Mensajes pendientes</th>
+                                        <th></th>
+                                    </thead>
+        ";
+        foreach ($comment_resume as $referral) {
+            self::$html .= "
+                                    <tr>
+                                        <td>".$referral['referral_id']." - ".$referral['zone_id']."</td>
+                                        <td class='quantity'>".$referral['unread']."</td>
+                                        <td class='actions'>
+                                            <a href='$path/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
+                                                <i class='fas fa-eye view'></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+            ";
+        }
+        self::$html .= "
+                                </table>
+
+                                <span class='actions'>
+                                    <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search button search'></i></button>
+                                    <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser button clear'></i></button>
+                                </span>
+                            </form>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+        ";
+    }
+
     public static function make_header($home, $text, $name=null, $user=null, $role=null) {
 
         self::$html .= "
@@ -48,6 +95,8 @@ class AppViews {
                     <span id='user'>$name</span>
                     <span id='role'>$user [$role]</span>
                 </a>
+
+                <a id='notifications'><i class='fas fa-comment action notifications'></i><span id='notification-count'>0</span></a>
 
                 <!--
                 <a id='notifications' href='$home/requests'><i class='fas fa-envelope action notifications'></i><span id='notification-count'>0</span></a>

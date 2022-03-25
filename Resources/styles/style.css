@@ -270,6 +270,8 @@ i.button.approve { background:#009900; }
 i.button.approve::after { content:" APROBAR"; }
 i.button.create { background:#33AAAA; }
 i.button.create::after { content:" CREAR"; }
+i.button.send { background:#33AAAA; }
+i.button.send::after { content:""; }
 i.button.upload { background:#33AAAA; }
 i.button.upload::after { content:" SUBIR"; }
 i.button.xls { background:#33AA33; }
@@ -375,15 +377,16 @@ span.status.inactive { border-color:#00AA00; }
 span.status.starting { border-color:#AAAA00; }
 span.status.running { border-color:#00AA00; }
 
-span#modal-filter { display:inline-block; margin-right:10px; padding:4px 10px; background-color: white; border:1px solid silver; }
-
-span.obligatory { color:#AA0000; font-size:0.8em; }
+span.comment { display:block; margin:4px; padding:5px 10px; border-radius:5px; background:#DDEEEE; }
 
 span.item { display:inline-block; padding:2px 4px; margin:1px 0; font-size:0.8em; border:1px solid silver; border-radius:3px; }
 span.item { max-width:14em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
 span.item i { font-size:0.7em; padding:2px; color:#330000; }
 
+span.obligatory { color:#AA0000; font-size:0.8em; }
+
 span#info a:hover { text-decoration:underline; }
+span#modal-filter { display:inline-block; margin-right:10px; padding:4px 10px; background-color: white; border:1px solid silver; }
 
 table { margin:0; padding:0; }
 table.data { width:100%; border-collapse:collapse; background:white; border:1px solid silver; }

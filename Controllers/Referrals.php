@@ -82,15 +82,21 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        //$referral = ReferralsModel::delete_referral($_POST['referral_id'], $_POST['zone_id']);
-                        echo "<script>window.location.href = '$path';</script>";
+                        ReferralsModel::add_comment(
+                            $_POST['referral_id'],
+                            $_POST['zone_id'],
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['comment']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
                     }
                     else {
                         if ($paths[3]=='') { $paths[3] = '.'; }
                         $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
+                        $comments = ReferralsModel::get_comments_by_referral($paths[2], $paths[3]);
 
                         ReferralsViews::open_container($title);
-                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['role'], $referral[0]);
+                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
                         ReferralsViews::close_container();
                     }
                 break;

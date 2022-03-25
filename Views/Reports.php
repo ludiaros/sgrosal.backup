@@ -134,6 +134,7 @@ class ReportViews extends View {
                 </div>
         ";
     }
+
     public static function form_filter($path, $filter) {
         parent::$html .= "
                 <div class='form-filter'>

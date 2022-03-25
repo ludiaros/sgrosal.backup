@@ -238,12 +238,22 @@ window.addEvent(
         }
 
         if ($('modal-box')!=null) {
-            $('modal-filter').addEvent(
-                'click',
-                function() {
-                    $('modal-box').setStyle('display', 'block');
-                }
-            );
+            if ($('notifications')!=null) {
+                $('notifications').addEvent(
+                    'click',
+                    function() {
+                        $('modal-box').setStyle('display', 'block');
+                    }
+                );
+            }
+            if ($('modal-filter')!=null) {
+                $('modal-filter').addEvent(
+                    'click',
+                    function() {
+                        $('modal-box').setStyle('display', 'block');
+                    }
+                );
+            }
 
             $('modal-box-close').addEvent(
                 'click',

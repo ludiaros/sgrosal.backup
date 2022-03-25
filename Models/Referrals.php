@@ -193,6 +193,41 @@ class ReferralsModel {
         );
     }
 
+    public static function add_item($referral_id, $zone_id, $product_id, $quantity, $details) {
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                VALUES (
+                    $referral_id,
+                    '$zone_id',
+                    '$product_id',
+                    '',
+                    '$details',
+                    $quantity,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    NOW(),
+                    21
+                )
+            "
+        );
+    }
+
+    public static function add_comment($referral_id, $zone_id, $user_id, $comment) {
+
+        DB::insert(
+            "
+                INSERT INTO referral_comments (referral_id, zone_id, comment, created_by, creation_date, status)
+                VALUES ($referral_id, '$zone_id', '$comment', $user_id, NOW(), 2)
+            "
+        );
+    }
+
     public static function get_zone_dirs($filter) {
 
         $where = "1";
@@ -524,31 +559,6 @@ class ReferralsModel {
         );
     }
 
-    public static function add_item($referral_id, $zone_id, $product_id, $quantity, $details) {
-
-        DB::insert(
-            "
-                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
-                VALUES (
-                    $referral_id,
-                    '$zone_id',
-                    '$product_id',
-                    '',
-                    '$details',
-                    $quantity,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    NOW(),
-                    21
-                )
-            "
-        );
-    }
-
     public static function get_referral_items($filter=null) {
 
         $where = "1";
@@ -604,6 +614,35 @@ class ReferralsModel {
                 GROUP BY referral_items.product_id, referral_items.details
                 $having
                 ORDER BY $order_by
+            "
+        );
+    }
+
+    public static function get_comments_by_referral($referral_id, $zone_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    referral_comments.comment_id, referral_comments.comment, referral_comments.creation_date,
+                    user_accounts.username,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM referral_comments
+                LEFT JOIN user_accounts ON user_accounts.user_id=referral_comments.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=referral_comments.status
+                WHERE referral_comments.referral_id=$referral_id AND referral_comments.zone_id='$zone_id'
+            "
+        );
+    }
+
+    public static function get_comments_resume() {
+
+        return DB::select(
+            "
+                SELECT
+                    referral_comments.referral_id, referral_comments.zone_id, COUNT(referral_comments.comment_id) AS unread
+                FROM referral_comments
+                WHERE referral_comments.status=2
+                GROUP BY referral_comments.referral_id, referral_comments.zone_id
             "
         );
     }

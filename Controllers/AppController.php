@@ -2,6 +2,8 @@
 include"./Models/AppModel.php";
 include"./Views/AppViews.php";
 
+include"./Models/Referrals.php";
+
 $paths = AppModel::getURL();
 $appname = $_INFO['name'];
 
@@ -211,7 +213,9 @@ switch ($paths[0]) {
 
         $controller = AppModel::get_controller($paths, $modules, $role);
         if ($controller != null) {
+            $comment_resume = ReferralsModel::get_comments_resume();
             AppViews::make_header($_INFO['home'], "", $name, $user, $desc);
+            AppViews::form_messages_resume($_INFO['home'], $comment_resume);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
             AppViews::open_content_area();
             if (!@include_once($controller)) {

@@ -107,123 +107,126 @@ class ReferralsViews extends View {
         ";
     }
 
-    public static function form_edit_referral($path, $role, $referral) {
+    public static function form_edit_referral($path, $role, $referral, $comments) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_view_referral' method='POST' action='$path/edit'>
+                    <form style='height:calc(100% - 48px);' id='form_view_referral' method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Editar remisión
                         </span>
 
-                        <br/><label>ID Remisión</label>
-                        <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
-                        <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
-                        <input type='text' size='20' value='".$referral['zone_name']."' readonly />
+                        <fieldset style='height:calc(100% - 43px); min-width:calc(65% - 10px);'>
+                            <legend>Remisión</legend>
 
-                        <br/><label>Fecha</label>
-                        <input type='text' size='15' value='".$referral['creation_date']."' readonly />
+                            <br/><label>ID Remisión</label>
+                            <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
+                            <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
+                            <input type='text' size='20' value='".$referral['zone_name']."' readonly />
 
-                        <br/><label>Cliente</label>
-                        <input type='text' size='75' value='".$referral['client_name']."' readonly />
+                            <br/><label>Fecha</label>
+                            <input type='text' size='15' value='".$referral['creation_date']."' readonly />
 
-                        <br/><label>Observaciones cliente</label>
+                            <br/><label>Cliente</label>
+                            <input type='text' size='75' value='".$referral['client_name']."' readonly />
+
+                            <br/><label>Observaciones cliente</label>
                 ";
 
                 if ($role=='client') {
                     parent::$html .= "
-                        <textarea cols='50'>".$referral['client_observations']."</textarea>
+                            <textarea cols='50'>".$referral['client_observations']."</textarea>
                     ";
                 }
                 else {
                     parent::$html .= "
-                        <textarea cols='50' readonly>".$referral['client_observations']."</textarea>
+                            <textarea cols='50' readonly>".$referral['client_observations']."</textarea>
                     ";
                 }
 
                 parent::$html .= "
-                        <br/><label>Respuesta</label>
+                            <br/><label>Respuesta</label>
                 ";
 
                 if ($role=='practicante') {
                     parent::$html .= "
-                        <textarea cols='50'>".$referral['salesman_observations']."</textarea>
+                            <textarea cols='50'>".$referral['salesman_observations']."</textarea>
                     ";
                 }
                 else {
                     parent::$html .= "
-                        <textarea cols='50' readonly>".$referral['salesman_observations']."</textarea>
+                            <textarea cols='50' readonly>".$referral['salesman_observations']."</textarea>
                     ";
                 }
 
                 parent::$html .= "
 
-                        <br/><label>Productos</label>
-                        <div style='max-height:480px; overflow:auto;' >
-                            <table class='data'>
-                                <thead>
-                                    <th>COD.</th>
-                                    <th>DESCRIPCIÓN</th>
-                                    <th>SECC.</th>
-                                    <th class='quantity'>Ext.</th>
-                                    <th class='quantity'>Prep.</th>
-                                    <th class='quantity'>Valor</th>
-                                </thead>
+                            <br/><label>Productos</label>
+                            <div style='max-height:calc(100% - 272px); overflow:auto;' >
+                                <table class='data'>
+                                    <thead>
+                                        <th>COD.</th>
+                                        <th>DESCRIPCIÓN</th>
+                                        <th>SECC.</th>
+                                        <th class='quantity'>Ext.</th>
+                                        <th class='quantity'>Prep.</th>
+                                        <th class='quantity'>Valor</th>
+                                    </thead>
 
-                                <tbody>
+                                    <tbody>
                 ";
                 foreach (explode(';', $referral['items']) as $item) {
                     $referral_items = explode('|', $item);
                     parent::$html .= "
-                                    <tr>
-                                        <td>".$referral_items[0]."</td>
-                                        <td title='".$referral_items[1]."'>
+                                        <tr>
+                                            <td>".$referral_items[0]."</td>
+                                            <td title='".$referral_items[1]."'>
                     ";
                     if (isset($referral_items[9]) && $referral_items[9]=='21') {
                         parent::$html .= "
-                                            <span class='enabled'>
+                                                <span class='enabled'>
                         ";
                     }
                     if (isset($referral_items[9]) && $referral_items[9]=='20') {
                         parent::$html .= "
-                                            <span class='disabled'>
+                                                <span class='disabled'>
                         ";
                     }
                     parent::$html .= "
-                                            ".$referral_items[1]."
+                                                ".$referral_items[1]."
                     ";
                     if ($referral_items[3]!="") {
                         parent::$html .= "
-                                            <br/>(".$referral_items[3].")
+                                                <br/>(".$referral_items[3].")
                         ";
                     }
                     parent::$html .= "
-                                            </span>
-                                        </td>
-                                        <td>".$referral_items[2]."</td>
+                                                </span>
+                                            </td>
+                                            <td>".$referral_items[2]."</td>
                     ";
                     if ($referral_items[5]<$referral_items[4]) {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[5]."</td>
+                                            <td class='outcome'>".$referral_items[5]."</td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[5]."</td>
+                                            <td class='income'>".$referral_items[5]."</td>
                         ";
                     }
                     if ($referral_items[6]<$referral_items[4]) {
                         parent::$html .= "
-                                        <td class='outcome'>".$referral_items[6]." / ".$referral_items[4]."</td>
+                                            <td class='outcome'>".$referral_items[6]." / ".$referral_items[4]."</td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                        <td class='income'>".$referral_items[6]." / ".$referral_items[4]."</td>
+                                            <td class='income'>".$referral_items[6]." / ".$referral_items[4]."</td>
                         ";
                     }
                     parent::$html .= "
-                                        <td class='quantity'>$ ".number_format($referral_items[8], 0, ',', '.')."</td>
+                                            <td class='quantity'>$ ".number_format($referral_items[8], 0, ',', '.')."</td>
                     ";
                     /*if ($referral_items[7]>0) {
                         parent::$html .= "
@@ -236,13 +239,34 @@ class ReferralsViews extends View {
                         ";
                     }*/
                     parent::$html .= "
-                                    </tr>
+                                        </tr>
                     ";
                 }
                 parent::$html .= "
-                                </tbody>
-                            </table>
-                        </div>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </fieldset>
+
+                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(35% - 10px);'>
+                            <legend>Comentarios</legend>
+
+                            <input type='text' name='comment' size='50' placeholder='Comentario...' />
+                            <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
+
+                            <hr/>
+                ";
+                if ($comments!=null) {
+                    foreach ($comments as $comment) {
+                        parent::$html .= "
+                            <span class='comment'>
+                                ".substr($comment['creation_date'], 0, 16)." ".$comment['username']."<br/>".$comment['comment']."
+                            </span>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                        </fieldset>
 
                         <span class='actions'>
                             <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
