@@ -213,7 +213,7 @@ switch ($paths[0]) {
 
         $controller = AppModel::get_controller($paths, $modules, $role);
         if ($controller != null) {
-            $comment_resume = ReferralsModel::get_comments_resume();
+            $comment_resume = ReferralsModel::get_comments_resume($_SESSION[$_INFO['name']]['profile']);
             AppViews::make_header($_INFO['home'], "", $name, $user, $desc);
             AppViews::form_messages_resume($_INFO['home'], $comment_resume);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
