@@ -634,7 +634,7 @@ class ReferralsModel {
         );
     }
 
-    public static function get_comments_resume() {
+    public static function get_comments_resume($filter) {
 
         return DB::select(
             "
