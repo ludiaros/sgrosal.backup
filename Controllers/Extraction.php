@@ -64,10 +64,16 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers']);
                         }
                         if ($_POST['action']=="SEARCH TASKS") {
-                            $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter']['product'] = $_POST['product'];
+                            $_SESSION[$appname][$path]['filter']['section'] = $_POST['section'];
+                            $_SESSION[$appname][$path]['filter']['worker'] = $_POST['worker'];
+                            $_SESSION[$appname][$path]['filter']['packing'] = $_POST['packing'];
                         }
                         if ($_POST['action']=="CLEAR TASKS") {
-                            unset($_SESSION[$appname][$path]['filter']['keyword']);
+                            unset($_SESSION[$appname][$path]['filter']['product']);
+                            unset($_SESSION[$appname][$path]['filter']['section']);
+                            unset($_SESSION[$appname][$path]['filter']['worker']);
+                            unset($_SESSION[$appname][$path]['filter']['packing']);
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
@@ -132,7 +138,10 @@ class Controller {
             $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d');
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['product'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['product'] : '';
+            $filter['section'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['section'] : '';
+            $filter['worker'] = isset($session[$path]['filter']['worker']) ? $session[$path]['filter']['worker'] : '';
+            $filter['packing'] = isset($session[$path]['filter']['packing']) ? $session[$path]['filter']['packing'] : '';
             // $filter['start_time'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d');
             // $filter['end_time'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['no_pending'] = isset($session[$path]['filter']['no_pending']) ? $session[$path]['filter']['no_pending'] : true;

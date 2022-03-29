@@ -284,38 +284,54 @@ window.addEvent(
             );
         }
         /************************************************************************************************************************************/
-        var update_pending_requests = function(event) {
-            var req = new Request(
-                {
-                    url: 'Controllers/ControllerAJAX.php',
-                    method: 'POST',
-                    onRequest: function() {
-                    },
-                    onSuccess: function(response) {
-                        if (response!=null && response!='') {
-                            var pending_requests = Object.getLength(JSON.decode(response.trim()));
-                            var current_count = Number($('notification-count').get('text'));
-                            if (pending_requests > current_count) {
+        if ($('notification-count')!=null) {
+            var get_comments = function(event) {
+                var request = new Request(
+                    {
+                        //url: 'http://181.52.244.110:81/sgrosal/api.php/comments',
+                        url: 'http://localhost/sgrosal/api.php/comments',
+                        method: 'POST',
+                        onRequest: function() {
+                        },
+                        onSuccess: function(response) {
+                            if (response!=null && response!='') {
+                                response = JSON.decode(response.trim());
+                                var pending_requests = Object.getLength(response.comments);
+                                var current_count = Number($('notification-count').get('text'));
+
                                 $('notification-count').set('text', pending_requests);
-                                $('notification-count').setStyle('background', 'red');
+                                $('notification-count').setStyle('color', '#880000');
+
+                                var output = "";
+                                for (var i=0; i<pending_requests; i++) {
+                                    output += "<tr>";
+                                    output += "<td>" + response.comments[i].referral_id + " - " + response.comments[i].zone_id + "</td>";
+                                    output += "<td class='quantity'>" + response.comments[i].unread + "</td>";
+                                    output += "<td class='actions'>";
+                                    output += "<a href='" + window.location.origin + "/sgrosal/referrals/edit/" + response.comments[i].referral_id + "/" + response.comments[i].zone_id +"'>";
+                                    output += "<i class='fas fa-eye view'></i>";
+                                    output += "</a>";
+                                    output += "</td>";
+                                    output += "</tr>";
+                                }
+
+                                $('comments-resume').tBodies[0].set('html', output);
                             }
-
+                            else {
+                                $('notification-count').setStyle('color', '#004400');
+                            }
+                        },
+                        onFailure: function(){
                         }
-                        else {
-                            $('notification-count').setStyle('background', 'lime');
-                        }
-                    },
-                    onFailure: function(){
                     }
-                }
-            );
+                );
 
-            req.send('action=NOTIFICATION');
+                request.send();
+            }
+
+            get_comments();
+            var intervalID = get_comments.periodical(5000);
         }
-
-        /*update_pending_requests();
-
-        var intervalID = update_pending_requests.periodical(1000);*/
         /************************************************************************************************************************************/
 
         /************************************************************************************************************************************/

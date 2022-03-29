@@ -256,7 +256,10 @@ class ExtractionViews extends View {
                             <form class='filter' method='POST' action='$path/filter'>
                                 <fieldset>
                                     <legend>Tareas asignadas</legend>
-                                    <input type='text' name='keyword' size='50' placeholder='Buscar por producto/sección/empleado' value='".$filter['keyword']."' />
+                                    <input type='text' name='product' size='25' placeholder='Producto' value='".$filter['product']."' />
+                                    <input type='text' name='section' size='5' placeholder='Sección' value='".$filter['section']."' />
+                                    <input type='text' name='worker' size='25' placeholder='Empleado' value='".$filter['worker']."' />
+                                    <input type='hidden' name='packing' size='5' placeholder='Empaque' value='".$filter['packing']."' />
                                     <button name='action' value='SEARCH TASKS' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR TASKS' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>

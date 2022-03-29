@@ -17,21 +17,25 @@ include "./Models/AppModel.php";
 
 $paths = AppModel::getURL();
 
-$data = json_decode(file_get_contents('php://input'), true);
-if (isset($data['uid']) && isset($data['pwd'])) {
-    $session = AppModel::api_login($data['uid'], $data['pwd']);
-}
-else {
-    header("HTTP/1.1 200 OK");
-    echo '{"error":"Datos vacíos"}';
-    die();
-}
-/*
-file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
-file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
-file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND);
-*/
 if (isset($paths[1])) {
+
+    $data = json_decode(file_get_contents('php://input'), true);
+    if (isset($data['uid']) && isset($data['pwd'])) {
+        $session = AppModel::api_login($data['uid'], $data['pwd']);
+    }
+    else {
+        /*
+        header("HTTP/1.1 200 OK");
+        echo '{"error":"Datos vacíos"}';
+        die();
+        */
+    }
+    /*
+    file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
+    file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
+    file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND);
+    */
+
     switch ($paths[1]) {
         case 'login':
             if (isset($session['error']) && $session['error']=="ok") {
@@ -44,7 +48,17 @@ if (isset($paths[1])) {
                 echo '{"error":"El dispositivo no existe"}';
                 exit(0);
             }
-        break;
+            break;
+
+        case 'comments':
+            include"./Models/Referrals.php";
+
+            $data['comments'] = ReferralsModel::get_comments_resume();
+
+            header("HTTP/1.1 200 OK");
+            echo json_encode($data);
+            exit(0);
+            break;
 
         case 'syncfromserver':
             if (isset($session['error']) && $session['error']=="ok") {
@@ -94,7 +108,7 @@ if (isset($paths[1])) {
                 echo json_encode($session);
                 exit(0);
             }
-        break;
+            break;
 
         case 'add':
             if ($paths[2]=='worker') {
@@ -137,13 +151,13 @@ if (isset($paths[1])) {
                 echo json_encode($data);
                 exit(0);
             }
-        break;
+            break;
 
         default:
             header("HTTP/1.1 400 Bad request");
             echo '{"error":"Bad request"}';
             exit(0);
-        break;
+            break;
     }
     exit(0);
 }

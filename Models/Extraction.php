@@ -107,9 +107,6 @@ class ExtractionModel {
             if (isset($filter['referral_date_end']) && $filter['referral_date_end']!==null) {
                 $where .= " AND (extraction_tasks.end_time IS NULL OR extraction_tasks.end_time<='".$filter['referral_date_end']." 23:59:59')";
             }
-            if (isset($filter['product']) && $filter['product']!==null) {
-                //$where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
-            }
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (
@@ -121,6 +118,21 @@ class ExtractionModel {
                     )
                 ";
             }
+
+            if (isset($filter['product']) && $filter['product']!=='') {
+                $where .= " AND LOWER(ext_products.products) LIKE '%".strtolower($filter['product'])."%'";
+            }
+            if (isset($filter['section']) && $filter['section']!=='') {
+                $where .= " AND extraction_tasks.section_id LIKE '%".$filter['section']."%'";
+            }
+            if (isset($filter['worker']) && $filter['worker']!=='') {
+                $where .= " LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'";
+            }
+            /*
+            if (isset($filter['packing']) && $filter['packing']!=='') {
+                $where .= " AND LOWER(ext_products.products) LIKE '%".strtolower($filter['packing'])."%'";
+            }
+            */
         }
 
         return DB::select(
@@ -146,6 +158,27 @@ class ExtractionModel {
                 ORDER BY $order_by
             "
         );
+                /*
+                SELECT
+                    extraction_tasks.extraction_id,
+                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
+                    SUM(extraction_products.quantity) AS total,
+                    GROUP_CONCAT(
+                        CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')')
+                        SEPARATOR ';'
+                    ) AS products,
+                    GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM extraction_tasks
+                LEFT JOIN extraction_products ON extraction_products.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN products ON products.product_id=extraction_products.product_id
+                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
+                WHERE 1 AND extraction_tasks.extraction_id=3666
+                GROUP BY extraction_tasks.extraction_id
+                ORDER BY extraction_tasks.status ASC , extraction_tasks.extraction_id ASC
+                */
     }
 }
 ?>

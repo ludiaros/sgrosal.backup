@@ -42,15 +42,18 @@ class AppViews {
                         <div class='modal-box-body'>
                             <form class='in-modal' method='POST' action='$path/filter'>
 
-                                <table class='data'>
+                                <table class='data' id='comments-resume'>
                                     <thead>
                                         <th>ID - Zona</th>
                                         <th class='quantity'>Mensajes pendientes</th>
                                         <th></th>
                                     </thead>
+
+                                    <tbody>
         ";
-        foreach ($comment_resume as $referral) {
-            self::$html .= "
+        if ($comment_resume!=null) {
+            foreach ($comment_resume as $referral) {
+                self::$html .= "
                                     <tr>
                                         <td>".$referral['referral_id']." - ".$referral['zone_id']."</td>
                                         <td class='quantity'>".$referral['unread']."</td>
@@ -60,9 +63,11 @@ class AppViews {
                                             </a>
                                         </td>
                                     </tr>
-            ";
+                ";
+            }
         }
         self::$html .= "
+                                    </tbody>
                                 </table>
 
                                 <span class='actions'>
