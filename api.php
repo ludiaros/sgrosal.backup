@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] == "OPTIONS") {
     die();
 }
 
+include "./Config/settings.php";
 include "./Models/AppModel.php";
 
 $paths = AppModel::getURL();
@@ -52,8 +53,10 @@ if (isset($paths[1])) {
 
         case 'comments':
             include"./Models/Referrals.php";
-
-            $data['comments'] = ReferralsModel::get_comments_resume();
+            //session_start();
+            $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
+            $filter['role'] = $_SESSION[$_INFO['name']]['profile']['role'];
+            $data['comments'] = ReferralsModel::get_comments_resume($filter);
 
             header("HTTP/1.1 200 OK");
             echo json_encode($data);
