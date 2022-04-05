@@ -123,7 +123,7 @@ class Controller {
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-
+                    
                 case 'view':
                     $medical_report = MedicalModel::get_medical_report($paths[2]);
 

@@ -158,7 +158,6 @@ class ProductsModel {
                 FROM products
                 WHERE $where
                 ORDER BY $order_by
-
             "
         );
     }
@@ -169,8 +168,12 @@ class ProductsModel {
         $having = "";
 
         if ($filter!=null) {
-            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referrals.referral_date<='".$filter['referral_date_end']."'";
             }
             if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
                 $having = "HAVING (SUM(quantity)-SUM(extracting))>0";
@@ -179,6 +182,10 @@ class ProductsModel {
 
         return DB::select(
             "
+                SELECT 'JDT' AS section
+                UNION
+                SELECT 'MTO' AS section
+                UNION
                 SELECT DISTINCT(products.section) AS section
                 FROM referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
@@ -186,8 +193,7 @@ class ProductsModel {
                 WHERE $where
                 GROUP BY referral_items.product_id
                 $having
-                ORDER BY products.section
-
+                ORDER BY section
             ",
             $mode='COLUMNASKEY'
         );
@@ -204,21 +210,7 @@ class ProductsModel {
         );
     }
 
-    public static function get_materials($product_id) {
-
-        return DB::select(
-            "
-                SELECT
-                    product_materials.product_id, product_materials.material_id, product_materials.observations,
-                    products.product_description, products.packing,
-                FROM product_materials
-                LEFT JOIN products ON products.product_id=product_materials.material_id
-                WHERE product_materials.product_id=$product_id
-            "
-        );
-    }
-
-    public static function get_product($product_id) {
+    public static function get_product($id) {
 
         return DB::select(
             "
@@ -227,7 +219,7 @@ class ProductsModel {
                     product_categories.category_id, product_categories.category_name
                 FROM products
                 LEFT JOIN product_categories ON product_categories.category_id=products.category_id
-                WHERE products.product_id=$product_id
+                WHERE products.product_id=$id
             "
         );
     }
@@ -280,24 +272,18 @@ class ProductsModel {
         );
 /*
         foreach ($products as $item) {
-
             $id = $item['product_id'];
             $description = $item['product_description'];
             $words = explode(' ', $description);
             $packing = $words[count($words)-1];
-
             if (strlen($packing)>6) { $packing = ""; }
-
             if (strpos($description, 'BONSAI')!==false) { $packing = "BONSAI"; }
             if (strpos($description, 'BOLSA')!==false) { $packing = "BOLSA"; }
-
             if (strpos($description, 'B14')!==false) { $packing = "B14"; }
-
             if ($packing==='GRS') { $packing = $words[count($words)-2].$words[count($words)-1]; }
             if ($packing==='GR') { $packing = $words[count($words)-2].$words[count($words)-1]; }
             if ($packing==='KG') { $packing = $words[count($words)-2].$words[count($words)-1]; }
             if ($packing==='CM') { $packing = $words[count($words)-2].$words[count($words)-1]; }
-
             DB::update("UPDATE products SET packing='$packing' WHERE product_id='$id'");
         }
 */

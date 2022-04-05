@@ -333,6 +333,7 @@ class ObligationsViews extends View {
                                 <th>Responsable</th>
                                 <th>Vence</th>
                                 <th>Observaciones</th>
+                                <th>Revisó</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -342,7 +343,7 @@ class ObligationsViews extends View {
         if ($obligations != null) {
             foreach ($obligations as $obligation) {
                 parent::$html .= "
-                            <tr>
+                            <tr class='".$obligation['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$obligation['class']."' title='".$obligation['title']."'><i class='fas ".$obligation['icon']."'></i></h1></td>
                                 <td>".$obligation['obligation_description']."</td>
                                 <td>".$obligation['obligation_type']."</td>
@@ -357,6 +358,7 @@ class ObligationsViews extends View {
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
+                                <td>".$obligation['username']."<br/>".$obligation['review_date']."</td>
 
                                 <td class='actions'>
                 ";

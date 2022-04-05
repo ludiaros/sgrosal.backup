@@ -1,4 +1,4 @@
-﻿<?php
+﻿﻿<?php
 error_reporting(-1);
 
 class Controller {
@@ -58,13 +58,12 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $product = ProductsModel::get_product($paths[2]);
-                        $materials = ProductsModel::get_materials($paths[2]);
 
                         $filter['status'] = array(2);
                         $products = ProductsModel::get_products($filter);
 
                         ProductsViews::open_container($title);
-                        ProductsViews::form_edit_product($path, $product[0], $products, $materials);
+                        ProductsViews::form_edit_product($path, $product[0], $products);
                         ProductsViews::close_container();
                     }
                     break;

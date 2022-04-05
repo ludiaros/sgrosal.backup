@@ -323,6 +323,9 @@ class WorkersModel {
             if (isset($filter['department']) && $filter['department']!==null) {
                 $where .= " AND (departments.department_id IS NULL OR departments.department_id IN (".implode(',', $filter['department'])."))";
             }
+            if (isset($filter['position']) && $filter['position']!==null) {
+                $where .= " AND contract_information.position_id IN (".implode(',', $filter['position']).")";
+            }
         }
 
         return DB::select(

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class InvoicingModel {
@@ -18,7 +18,7 @@ class InvoicingModel {
 
             foreach ($files as $file) {
 
-                if (!is_dir("$root/$zone/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
+                if (!is_dir("$root/$zone/$file") && (pathinfo($file, PATHINFO_EXTENSION)=='xls' || pathinfo($file, PATHINFO_EXTENSION)=='XLS')) {
 
                     $spreadsheet = $reader->load("$root/$zone/$file");
                     $worksheet = $spreadsheet->getActiveSheet();
@@ -216,52 +216,24 @@ class InvoicingModel {
         );
     }
 
-    public static function update_referral_status($filter) {
-
-        $where = 1;
-
-        if ($filter!=null) {
-
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
-            }
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
-                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
-            }
-        }
+    public static function update_referral_status($user_id) {
 
         DB::update(
             "
                 UPDATE
                     referrals
                 SET
-                    reviewed_by=".$filter['user_id'].",
+                    reviewed_by=$user_id,
                     review_date='".date('Y-m-d H:i:s')."',
                     status=25
                 WHERE
-                    $where
-                    AND
-                    referrals.status<25
+                    (referrals.status=23 OR referrals.status=24)
                     AND
                     referrals.referral_id IN (
                         SELECT referral_id FROM referral_items
-                        GROUP BY referral_id
+                        GROUP BY referral_id, zone_id
                         HAVING SUM(ready)>0 AND SUM(ready)=SUM(amended) AND SUM(amended)=SUM(invoiced)
                     )
-            "
-        );
-    }
-
-    public static function add_return_code($referral_id, $zone_id, $return_code) {
-
-        DB::update(
-            "
-                UPDATE
-                    referrals
-                SET
-                    return_code='$return_code'
-                WHERE
-                    referral_id=$referral_id AND zone_id='$zone_id'
             "
         );
     }
@@ -274,6 +246,20 @@ class InvoicingModel {
                     referrals
                 SET
                     salesman_observations='$observations'
+                WHERE
+                    referral_id=$referral_id AND zone_id='$zone_id'
+            "
+        );
+    }
+
+    public static function add_return_code($referral_id, $zone_id, $return_code) {
+
+        DB::update(
+            "
+                UPDATE
+                    referrals
+                SET
+                    return_code='$return_code'
                 WHERE
                     referral_id=$referral_id AND zone_id='$zone_id'
             "
@@ -332,9 +318,9 @@ class InvoicingModel {
     public static function get_invoices($filter=null) {
 
         $where = "1";
-        $order = "referrals.status DESC";
+        $order = "referrals.status ASC";
 
-        self::update_referral_status($filter);
+        self::update_referral_status($filter['user_id']);
 
         if ($filter!=null) {
             switch ($filter['user_role']) {

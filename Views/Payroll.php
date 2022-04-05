@@ -1,4 +1,4 @@
-﻿<?php
+﻿﻿<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -13,12 +13,10 @@ class PayrollViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Generar nómina
                         </span>
-
                         <br /><label>Periodo</label>
                         <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
                         <input type='date' id='date_end' name='date_end' value='".$date_end."' />
                         <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
-
                         <div style='height:calc(100% - 145px); overflow:auto;'>
                             <table class='data'>
                                 <thead>
@@ -33,7 +31,6 @@ class PayrollViews extends View {
                                         <th></th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
         ";
         $total_earnings = 0;
@@ -100,7 +97,6 @@ class PayrollViews extends View {
         }
         parent::$html .= "
                                 </tbody>
-
                                 <tfoot>
                                     <tr class='totals'>
                                         <td></td>
@@ -141,7 +137,6 @@ class PayrollViews extends View {
                                 </tfoot>
                             </table>
                         </div>
-
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
                         </span>
@@ -154,32 +149,25 @@ class PayrollViews extends View {
         parent::$html .= "
                 <div id='form_settings' class='form-action'>
                     <form method='POST' action='$path/settings'>
-
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Configurar parámetros de nómina
                         </span>
-
                         <fieldset>
                             <legend>Nuevo parámetro</legend>
-
                             <br /><label>Descripción</label>
                             <input type='text' name='parameter_description' size='50' />
-
                             <br /><label>Tipo</label>
                             <select name='modifier'>
                                 <option value='-1'>Descuento</option>
                                 <option value='1'>Incremento</option>
                             </select>
-
                             <br /><label>Valor</label>
                             <input type='number' name='value' step='0.1' min='0.1' max='99999999' value='0' />
-
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                             </span>
                         </fieldset>
-
                         <fieldset>
                             <legend>Parámetros</legend>
                             <table class='data'>
@@ -189,7 +177,6 @@ class PayrollViews extends View {
                                         <th class='quantity'>Valor</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
         ";
         if ($payroll_parameters!=null && count($payroll_parameters)>0) {
@@ -217,12 +204,10 @@ class PayrollViews extends View {
         }
         parent::$html .= "
                                 </tbody>
-
                                 <tfoot>
                                 </tfoot>
                             </table>
                         </fieldset>
-
                         <!--
                         <span class='actions'>
                             <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
@@ -238,7 +223,6 @@ class PayrollViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -260,7 +244,6 @@ class PayrollViews extends View {
                                 <th></th>
                             </tr>
                         </thead>
-
                         <tbody>
         ";
         if ($payrolls!=null) {
@@ -270,7 +253,6 @@ class PayrollViews extends View {
                                 <td>".$payroll['date_ini']."</td>
                                 <td>".$payroll['date_end']."</td>
                                 <td><a href='".$path."/../".$payroll['export_file']."'>".$payroll['export_file']."</a></td>
-
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {

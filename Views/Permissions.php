@@ -1,4 +1,4 @@
-ï»¿<?php
+<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -10,13 +10,11 @@ class PermissionsViews extends View {
                 <div id='form_execute_sql' class='form-action'>
                     <form method='POST' action='$path/sql'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrÃ¡s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar labor
                         </span>
-
                         <br /><label>SQL</label>
                         <textarea name='command' placeholder='Comandos SQL...' cols='75' rows='10'>$command</textarea>
-
                         <br /><label>Resultados</label>
                         <table class='data'>
         ";
@@ -38,7 +36,6 @@ class PermissionsViews extends View {
             parent::$html .= "
                                 </tr>
                             </thead>
-
                             <tbody>
             ";
             foreach ($result as $row) {
@@ -59,9 +56,7 @@ class PermissionsViews extends View {
             ";
         }
         parent::$html .= "
-
                         </table>
-
                         <span class='actions'>
                             <button name='action' value='EXECUTE' title='Ejecutar'><i class='fas fa-play button execute'></i></button>
                         </span>
@@ -73,8 +68,7 @@ class PermissionsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='keyword' placeholder='DescripciÃ³n...' value='".$filter['keyword']."' />
-
+                        <input type='text' size='25' name='keyword' placeholder='Descripción...' value='".$filter['keyword']."' />
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -90,7 +84,6 @@ class PermissionsViews extends View {
                     <div class='card complete workers'>
                         <span class='card-title'>
                         </span>
-
                         <span class='card-table workers'>
                             <table class='data small'>
                                 <thead>
@@ -119,7 +112,6 @@ class PermissionsViews extends View {
                                             <br/>
                                             ".$user['name']."
                                         </td>
-
                                         <td class='actions'>
                 ";
                 foreach ($actions as $action) {
@@ -142,16 +134,14 @@ class PermissionsViews extends View {
                             </table>
                         </span>
                     </div>
-
                     <div class='card complete permissions'>
                         <span class='card-title'>
                         </span>
-
                         <span class='card-table permissions'>
                             <table class='data small' id='modules'>
                                 <thead>
                                     <tr>
-                                        <th rowspan='2' class='module_name'>MÃ³dulo</th>
+                                        <th rowspan='2' class='module_name'>Módulo</th>
                                         <th colspan='".count($roles)."'>Roles</th>
                                     </tr>
                                     <tr>
@@ -164,7 +154,6 @@ class PermissionsViews extends View {
                 parent::$html .= "
                                     <tr>
                                 </thead>
-
                                 <tbody>
         ";
         if ($modules!=null && count($modules)>0) {
@@ -193,7 +182,6 @@ class PermissionsViews extends View {
                                                 <input type='hidden' name='module_id' value='".$module['module_id']."' />
                                                 <button><i class='fas fa-toggle-off action toggle off'></i></button>
                                             </form>
-
                         ";
                     }
                     parent::$html .= "

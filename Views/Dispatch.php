@@ -1,4 +1,4 @@
-﻿<?php
+?<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -11,7 +11,6 @@ class DispatchViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -63,14 +62,13 @@ class DispatchViews extends View {
             parent::$html .= "
                                 </fieldset>
                             </form>
-
                             <form method='POST' action='$path/filter'>
                                 <fieldset>
                                     <legend>Buscar item</legend>
                                     <input type='hidden' name='index' value='$i' />
                                     <input type='text' name='zone' size='15' value='".$dispatch_resume['filter']['zone']."' placeholder='Zona' />
                                     <input type='text' name='product' size='20' value='".$dispatch_resume['filter']['product']."' placeholder='Producto' />
-                                    <input type='text' name='client' size='20' value='".$dispatch_resume['filter']['client']."' placeholder='Cliente/Remisión' />
+                                    <input type='text' name='client' size='20' value='".$dispatch_resume['filter']['client']."' placeholder='Cliente/Remisi�n' />
                                     <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>
@@ -139,7 +137,6 @@ class DispatchViews extends View {
                 parent::$html .= "
                                     </tr>
                                 </thead>
-
                                 <tbody>
                 ";
                 foreach ($dispatch_resume['data'] as $item) {
@@ -213,7 +210,6 @@ class DispatchViews extends View {
                     }
                     parent::$html .= "
                                         </td>
-
                                         <td class='actions'>
                     ";
                     parent::$html .= "

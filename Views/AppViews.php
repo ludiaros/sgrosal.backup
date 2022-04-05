@@ -1,4 +1,4 @@
-Ôªø<?php
+<?php
 class AppViews {
 
     static $html = "";
@@ -32,16 +32,15 @@ class AppViews {
 
     public static function form_messages_resume($path, $comment_resume) {
         self::$html .= "
-                <div id='modal-box' class='modal'>
+                <div id='modal-box-notifications' class='modal'>
                     <div class='modal-box-content'>
                         <div class='modal-box-header'>
                             <span id='modal-box-close'>&times;</span>
-                            <h1 id='modal-box-title'>B√∫squeda avanzada</h1>
+                            <h1 id='modal-box-title'>Notificaciones</h1>
                         </div>
 
                         <div class='modal-box-body'>
                             <form class='in-modal' method='POST' action='$path/filter'>
-
                                 <table class='data' id='comments-resume'>
                                     <thead>
                                         <th>ID - Zona</th>
@@ -54,26 +53,21 @@ class AppViews {
         if ($comment_resume!=null) {
             foreach ($comment_resume as $referral) {
                 self::$html .= "
-                                    <tr>
-                                        <td>".$referral['referral_id']." - ".$referral['zone_id']."</td>
-                                        <td class='quantity'>".$referral['unread']."</td>
-                                        <td class='actions'>
-                                            <a href='$path/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
-                                                <i class='fas fa-eye view'></i>
-                                            </a>
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td>".$referral['referral_id']." - ".$referral['zone_id']."</td>
+                                            <td class='quantity'>".$referral['unread']."</td>
+                                            <td class='actions'>
+                                                <a href='$path/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
+                                                    <i class='fas fa-eye view'></i>
+                                                </a>
+                                            </td>
+                                        </tr>
                 ";
             }
         }
         self::$html .= "
                                     </tbody>
                                 </table>
-
-                                <span class='actions'>
-                                    <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search button search'></i></button>
-                                    <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser button clear'></i></button>
-                                </span>
                             </form>
                         </div>
                         </div>
@@ -82,7 +76,9 @@ class AppViews {
         ";
     }
 
-    public static function make_header($home, $text, $name=null, $user=null, $role=null) {
+    public static function make_header($home, $text, $name=null, $user=null, $role=null, $comment_resume=null) {
+
+        self::form_messages_resume($home, $comment_resume);
 
         self::$html .= "
         <header>
@@ -100,9 +96,18 @@ class AppViews {
                     <span id='user'>$name</span>
                     <span id='role'>$user [$role]</span>
                 </a>
-
+            ";
+            if ($comment_resume!=null) {
+                self::$html .= "
+                <a id='notifications'><i class='fas fa-comment action notifications'></i><span id='notification-count'>".count($comment_resume)."</span></a>
+                ";
+            }
+            else  {
+                self::$html .= "
                 <a id='notifications'><i class='fas fa-comment action notifications'></i><span id='notification-count'>0</span></a>
-
+                ";
+            }
+            self::$html .= "
                 <!--
                 <a id='notifications' href='$home/requests'><i class='fas fa-envelope action notifications'></i><span id='notification-count'>0</span></a>
                 -->
@@ -187,7 +192,7 @@ class AppViews {
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 404
                     </span>
-                    <span class='error'>El m√≥dulo no existe</span>
+                    <span class='error'>El mÛdulo no existe</span>
                 </form>
             </div>
         </main>
@@ -207,7 +212,7 @@ class AppViews {
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 401
                     </span>
-                <span style='padding:10px;'>El m√≥dulo no es accesible</span>
+                <span style='padding:10px;'>El mÛdulo no es accesible</span>
                 </form>
             </div>
         </main>
@@ -220,7 +225,7 @@ class AppViews {
             <h1 class='title'>&nbsp;</h1>
             <div class='form-action inline'>
                 <form id='login' method='POST' action='$path/password'>
-                    <span class='form-title'>Recuperar contrase√±a</span>
+                    <span class='form-title'>Recuperar contraseÒa</span>
 
                     <label>Nombre de usuario</label>
                     <input type='text' name='user' size='50' placeholder='User name...' />
@@ -299,9 +304,9 @@ class AppViews {
                         <br /><label class='obligatory'>Nombre de usuario</label>
                         <input type='text' name='username' size='25' placeholder='Nombre de usuario...' />
 
-                        <br /><label class='obligatory'>Contrase√±a</label>
-                        <input type='password' name='password1' size='25' placeholder='Contrase√±a...' />
-                        <input type='password' name='password2' size='25' placeholder='Repetir contrase√±a...' />
+                        <br /><label class='obligatory'>ContraseÒa</label>
+                        <input type='password' name='password1' size='25' placeholder='ContraseÒa...' />
+                        <input type='password' name='password2' size='25' placeholder='Repetir contraseÒa...' />
                     </fieldset>
 
                     <fieldset>
@@ -312,17 +317,17 @@ class AppViews {
 
                         <br /><label class='obligatory'>Documento de identidad</label>
                         <select name='document_type'>
-                            <option value='C.C.'>C.C. Cedula de ciudadan√≠a</option>
-                            <option value='C.E.'>C.E. Cedula de Extranjer√≠a</option>
+                            <option value='C.C.'>C.C. Cedula de ciudadanÌa</option>
+                            <option value='C.E.'>C.E. Cedula de ExtranjerÌa</option>
                             <option value='P.P.'>P.P. Pasaporte</option>
-                            <option value='NIT.'>NIT. Identificaci√≥n Tributaria</option>
+                            <option value='NIT.'>NIT. IdentificaciÛn Tributaria</option>
                         </select>
-                        <input type='text' name='document_number' size='25' placeholder='N√∫mero de documento...' />
+                        <input type='text' name='document_number' size='25' placeholder='N˙mero de documento...' />
 
                         <br /><label class='obligatory'>Nombre</label>
                         <input type='text' name='name' size='50' placeholder='Nombre completo del usuario...' />
 
-                        <br /><label class='obligatory'>G√©nero</label>
+                        <br /><label class='obligatory'>GÈnero</label>
                         <input type='radio' name='gender' value='1' /> Femenino
                         <input type='radio' name='gender' value='2' /> Masculino
                         <input type='radio' name='gender' value='0' checked='checked' /> Otro
@@ -330,16 +335,16 @@ class AppViews {
                         <br /><label>Fecha de nacimiento</label>
                         <input type='date' name='birth_date' placeholder='Fecha de nacimiento...' />
 
-                        <br /><label>Tel√©fono</label>
-                        <input type='number' name='phones' size='15' placeholder='Tel√©fono' />
+                        <br /><label>TelÈfono</label>
+                        <input type='number' name='phones' size='15' placeholder='TelÈfono' />
 
-                        <br /><label>Correo electr√≥nico</label>
-                        <input type='text' name='email' size='50' placeholder='Correo electr√≥nico...' />
+                        <br /><label>Correo electrÛnico</label>
+                        <input type='text' name='email' size='50' placeholder='Correo electrÛnico...' />
 
-                        <br /><label>Direcci√≥n</label>
-                        <input type='text' name='address' size='50' placeholder='Direcci√≥n...' />
+                        <br /><label>DirecciÛn</label>
+                        <input type='text' name='address' size='50' placeholder='DirecciÛn...' />
 
-                        <br /><label class='obligatory'>Localizaci√≥n</label>
+                        <br /><label class='obligatory'>LocalizaciÛn</label>
                         <select id='country' name='country'>
         ";
         foreach ($countries as $country) {
@@ -365,7 +370,7 @@ class AppViews {
                     </fieldset>
 
                     <span class='actions'>
-                        Al hacer click en Registrarse, aceptas los <a class='standard-link' href='$path/terms'>t√©rminos y condiciones</a> y la <a class='standard-link' href='$path/privacy'>pol√≠tica de privacidad</a>.
+                        Al hacer click en Registrarse, aceptas los <a class='standard-link' href='$path/terms'>tÈrminos y condiciones</a> y la <a class='standard-link' href='$path/privacy'>polÌtica de privacidad</a>.
                         <br/>
                         <button name='action' value='REGISTER' title='Registrarse'><i class='fas fa-plus button register'></i></button>
                     </span>
@@ -378,7 +383,7 @@ class AppViews {
     public static function form_contact($path) {
         self::$html .= "
         <main class='unlogged'>
-            <h1 class='title'>Cont√°ctenos</h1>
+            <h1 class='title'>Cont·ctenos</h1>
             <div class='form-action inline'>
                 <form id='form_contact' method='POST' action='$path/contact'>
                     <span class='form-title'>
@@ -394,8 +399,8 @@ class AppViews {
                     <br /><label class='obligatory'>Asunto</label>
                     <input type='text' name='subject' size='50' placeholder='Asunto...' />
 
-                    <br /><label>Correo electr√≥nico</label>
-                    <input type='text' name='email' size='50' placeholder='Correo electr√≥nico...' />
+                    <br /><label>Correo electrÛnico</label>
+                    <input type='text' name='email' size='50' placeholder='Correo electrÛnico...' />
 
                     <br /><label class='obligatory'>Mensaje</label>
                     <textarea name='message' cols='50' placeholder='Mensaje...'></textarea>

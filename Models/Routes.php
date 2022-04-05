@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class RoutesModel {
@@ -56,6 +56,17 @@ class RoutesModel {
             );
         }
     }
+    
+    public static function get_vehicles() {
+        
+        return DB::select(
+            "
+                SELECT plate, description
+                FROM vehicles
+                WHERE status=2
+            "
+        );
+    }
 
     public static function add_driver($route_id, $plate, $driver) {
 
@@ -67,7 +78,7 @@ class RoutesModel {
             "
         );
     }
-
+    
     public static function delete_route($route_id) {
 
         DB::delete(
@@ -115,6 +126,7 @@ class RoutesModel {
                 SELECT
                     routes.route_id,
                     routes.dispatch_date, routes.route_name,
+                    routes.plate, routes.driver,
                     GROUP_CONCAT(CONCAT(referrals.referral_id, ' - ', clients.client_name, ' [', route_referrals.route_order, ' | ', route_referrals.original_order, ']') ORDER BY route_referrals.route_order SEPARATOR ';') AS clients,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM routes

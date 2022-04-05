@@ -3,7 +3,7 @@ if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
 class ProductsViews extends View {
 
-    public static function form_edit_product($path, $product, $products, $materials) {
+    public static function form_edit_product($path, $product, $products) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_product' method='POST' action='$path/edit'>
@@ -11,47 +11,34 @@ class ProductsViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Editar datos del producto
                         </span>
-
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-
                         <fieldset>
                             <legend>Datos del producto</legend>
-
                             <br /><label>Código</label>
                             <input type='text' name='product_id' size='20' readonly='readonly' value='".$product['product_id']."' />
-
-
                             <br /><label>Descripción</label>
                             <input type='text' size='50' readonly='readonly' value='".$product['product_description']."' />
-
                             <br /><label>Sección</label>
                             <input type='text' name='section' size='4' value='".$product['section']."' />
-
                             <br /><label>Categoría</label>
                             <select name='category'>
                             </select>
-
                             <br /><label>Empaque</label>
                             <input type='text' name='packing' size='6' value='".$product['packing']."' />
-
                             <br /><label>Unidades en stock</label>
                             <input type='text' name='stock' min='0' max='999999999' value='999999999' />
-
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                             </span>
                         </fieldset>
-
                         <fieldset>
                             <legend>Insumos</legend>
-
                             <br /><label class='obligatory'>Producto</label>
                             <span class='select search' id='products'>
                                 <div class='select-title'>
                                     <input type='hidden' id='product_id' name='product_id' value='1' />
                                     <input id='product_id_visible' type='text' size='50' />
                                 </div>
-
                                 <div class='select-content'>
         ";
         foreach ($products as $products) {
@@ -62,44 +49,29 @@ class ProductsViews extends View {
         parent::$html .= "
                                 </div>
                             </span>
-
-                            <br /><label>Empaque</label>
-                            <input type='text' name='packing' placeholder='Bolsa/Tipo...' />
-
+                            <br /><label>Usa / Genera</label>
+                            <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad usada...' />
+                            <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad generada...' />
                             <br /><label>Anotaciones</label>
                             <textarea name='observation' cols='50' placeholder='Anotaciones...'></textarea>
-
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                             </span>
-
                             <table class='data'>
                                 <thead>
                                     <tr>
                                         <th>Código<br/>Descripción</th>
-                                        <th>Empaque</th>
-                                        <th>Anotaciones</th>
+                                        <th>Empaque<br/>Anotaciones</th>
+                                        <th class='quantity'>Usa<br/>Genera</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
-        ";
-        if ($materials!=null && count($materials)>0) {
-            foreach ($materials as $material) {
-                parent::$html .= "
                                     <tr>
-                                        <td>".$material['material_id']."<br/>".$material['product_description']."</td>
-                                        <td>".$material['packing']."</td>
-                                        <td>".$material['observations']."</td>
+                                        <td>10000000000<br/>PLANTA X VARIANTE Y ANOTACIONES Z B00</td>
+                                        <td>B00<br/>Notas u observaciones adicionales</td>
+                                        <td class='quantity'>99<br/>99</td>
                                     </tr>
-                ";
-            }
-        }
-        parent::$html .= "
                                 </tbody>
-
-                                <tfoot>
-                                </tfoot>
                             </table>
                         </fieldset>
                     </form>
@@ -115,16 +87,13 @@ class ProductsViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Transferir inventario
                         </span>
-
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-
                         <br /><label class='obligatory'>Producto</label>
                         <span class='select search' id='products'>
                             <div class='select-title'>
                                 <input type='hidden' id='product_id' name='product_id' value='1' />
                                 <input id='product_id_visible' type='text' size='75' />
                             </div>
-
                             <div class='select-content'>
         ";
         foreach ($products as $products) {
@@ -135,7 +104,6 @@ class ProductsViews extends View {
         parent::$html .= "
                             </div>
                         </span>
-
                         <br /><label class='obligatory'>Área de origen</label>
                         <select>
                             <option>Compra</option>
@@ -143,7 +111,6 @@ class ProductsViews extends View {
                             <option>Despacho</option>
                             <option>Punto de venta</option>
                         </select>
-
                         <br /><label class='obligatory'>Área destino</label>
                         <select>
                             <option>Salida</option>
@@ -151,13 +118,10 @@ class ProductsViews extends View {
                             <option>Despacho</option>
                             <option>Punto de venta</option>
                         </select>
-
                         <br /><label class='obligatory'>Cantidad</label>
                         <input type='number' name='quantity' placeholder='Cantidad transferida...' />
-
                         <br /><label>Observaciones</label>
                         <textarea name='observations' cols='50' placeholder='Observaciones...'></textarea>
-
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
                         </span>
@@ -171,7 +135,6 @@ class ProductsViews extends View {
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
                         <input type='text' size='30' name='keyword' placeholder='ID/Nombre/Sección/Categoría...' value='".$filter['keyword']."' />
-
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -198,7 +161,6 @@ class ProductsViews extends View {
                                 <th></th>
                             </tr>
                         </thead>
-
                         <tbody>
         ";
         if ($products!=null) {
@@ -239,7 +201,6 @@ class ProductsViews extends View {
                                         </select>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
-
                                 </td>
                                 <td>
                                     <form method='POST' action='$path/packing'>
@@ -249,20 +210,23 @@ class ProductsViews extends View {
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
-
                                 <td>
-                                    <!--
                                     <span class='select'>
                                         <div class='select-title'><i class='fas fa-caret-down'></i>5600 unidades</div>
                                         <div class='select-content'>
                                             <span title=''>Producción: 5000</span>
                                             <span title=''>Despacho: 500</span>
                                             <span title=''>Punto de venta: 100</span>
+                ";
+                /*foreach (explode(';', $extraction['products']) as $product) {
+                    parent::$html .= "
+                                            <span title='$product'>$product</span>
+                    ";
+                }*/
+                parent::$html .= "
                                         </div>
                                     </span>
-                                    -->
                                 </td>
-
                                 <td>
                 ";
                 foreach ($actions as $action) {

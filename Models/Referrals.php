@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class ReferralsModel {
@@ -224,6 +224,16 @@ class ReferralsModel {
             "
                 INSERT INTO referral_comments (referral_id, zone_id, comment, created_by, creation_date, status)
                 VALUES ($referral_id, '$zone_id', '$comment', $user_id, NOW(), 2)
+            "
+        );
+    }
+
+    public static function end_incidence($referral_id, $zone_id) {
+
+        DB::insert(
+            "
+                UPDATE referral_comments SET status=3
+                WHERE referral_id=$referral_id AND zone_id='$zone_id' AND status=2
             "
         );
     }
@@ -636,12 +646,43 @@ class ReferralsModel {
 
     public static function get_comments_resume($filter) {
 
+        $where = "referral_comments.status=2";
+
+        if ($filter!=null) {
+            switch ($filter['role']) {
+                case 'devel':
+                    $where .= "
+                        AND true
+                    ";
+                break;
+
+                case 'client':
+                    $where .= "
+                        AND referrals.client_id=".$filter['client_id']."
+                    ";
+                break;
+
+                case 'salesman':
+                    $where .= "
+                        AND zones.salesman=".$filter['id']."
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND false
+                    ";
+            }
+        }
+
         return DB::select(
             "
                 SELECT
                     referral_comments.referral_id, referral_comments.zone_id, COUNT(referral_comments.comment_id) AS unread
                 FROM referral_comments
-                WHERE referral_comments.status=2
+                LEFT JOIN referrals ON referrals.referral_id=referral_comments.referral_id AND referrals.zone_id=referral_comments.zone_id
+                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
+                WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
             "
         );

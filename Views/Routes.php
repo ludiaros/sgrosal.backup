@@ -11,7 +11,6 @@ class RoutesViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' name='date_end' value='".$filter['date_end']."' />
-
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -21,11 +20,11 @@ class RoutesViews extends View {
         ";
     }
 
-    public static function list_referrals_and_routes($path, $filter, $referrals, $routes, $actions) {
+    public static function list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions) {
 
         parent::$html .= "
                 <div class='card-list complete'>
-                    <div class='card complete'>
+                    <div class='card complete referrals'>
                         <form method='POST' action='$path/add'>
                             <span class='card-title'>
                                 <input type='date' name='dispatch_date' value='".date('Y-m-d')."' readonly />
@@ -38,9 +37,12 @@ class RoutesViews extends View {
                                         <tr>
                                             <th class='centered'><input id='check_all' type='checkbox' checked/></th>
                                             <th class='centered'>#</th>
-                                            <th>Remisión - Cliente</th>
-                                            <th>Zona</th>
-                                            <th>Orden - Subzona</th>
+                                            <th>
+                                                Remisión - Zona
+                                                <br />
+                                                Cliente
+                                            </th>
+                                            <!--<th>Orden - Subzona</th>-->
                                         </tr>
                                     </thead>
 
@@ -55,9 +57,12 @@ class RoutesViews extends View {
                                             <td class='centered'><input type='checkbox' name='referrals[]' value='".$referral['referral_id']."' checked/></td>
                                             <td class='centered'><input type='number' min=1 max='999' step='0.1' name='positions[".$referral['referral_id']."]' value='$i' /></td>
                                             <!--<td class='quantity'>$i</td>-->
-                                            <td><span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['client_name']."</span></td>
-                                            <td>".$referral['zone_name']."</td>
-                                            <td>".$referral['route_order']." - ".$referral['subzone']."</td>
+                                            <td>
+                                                <span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['zone_name']."</span>
+                                                <br />
+                                                ".$referral['client_name']."
+                                            </td>
+                                            <!--<td>".$referral['route_order']." - ".$referral['subzone']."</td>-->
                                         </tr>
                 ";
             }
@@ -83,7 +88,7 @@ class RoutesViews extends View {
                         </form>
                     </div>
 
-                    <div class='card complete'>
+                    <div class='card complete routes'>
                         <span class='card-title'>
                             <!--
                             <form class='filter' method='POST' action='$path/filter'>
@@ -99,6 +104,7 @@ class RoutesViews extends View {
                                     <tr>
                                         <th>Fecha<br/>Nombre</th>
                                         <th>Remisión - Cliente [Pos. | O.P.]</th>
+                                        <th>Vehículo<br/>Conductor</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -119,6 +125,34 @@ class RoutesViews extends View {
                     ";
                 }
                 parent::$html .= "
+                                        </td>
+                                        <td>
+                                            <form method='POST' action='$path/driver'>
+                                                <select name='plate'>
+                                                    <option title=''>- Seleccione -</option>
+                ";
+                foreach ($vehicles as $vehicle) {
+                    parent::$html .= "
+                                                    <option title='".$vehicle['description']."'>".$vehicle['plate']." (".$vehicle['description'].")</option>
+                    ";
+                }
+                parent::$html .= "
+                                                </select>
+                                                <br/>
+                                                <select name='driver'>
+                                                    <option title=''>- Seleccione -</option>
+                ";
+                foreach ($workers as $worker) {
+                    parent::$html .= "
+                                                    <option title='".$worker['user_data_id']."'>".$worker['name']."</option>
+                    ";
+                }
+                parent::$html .= "
+                                                </select>
+                                                <br/>
+                                                <!--<input type='text' name='driver' size='20' placeholder='Conductor' value='".$route['driver']."' />-->
+                                                <button><i class='fas fa-save action table plus'></i></button>
+                                            </form>
                                         </td>
                                         <td class='actions'>
                 ";

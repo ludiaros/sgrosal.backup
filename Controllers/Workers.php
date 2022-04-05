@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 error_reporting(-1);
 
 class Controller {
@@ -44,7 +44,7 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $root = "D:/Nómina";
+                        $root = "D:/N�mina";
                         $workers = WorkersModel::get_exported_workers($root);
 
                         WorkersViews::open_container($title);
@@ -134,7 +134,6 @@ class Controller {
 
                 /*case 'observations':
                     $worker = WorkersModel::get_worker($paths[2]);
-
                     WorkersViews::open_container($title);
                     WorkersViews::form_vacations($path, $worker[0], null);
                     WorkersViews::close_container();

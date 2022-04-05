@@ -287,14 +287,14 @@ class ExtractionViews extends View {
                                             ".$extraction['section_id']."
                                             <br/>
                                             <span class='select'>
-                                                <div class='select-title'><i class='fas fa-caret-down'></i>".$extraction['total']." items</div>
+                                                <div class='select-title'><i class='fas fa-caret-down'></i>"./*$extraction['total'].*/" items</div>
                                                 <div class='select-content'>
                 ";
-                foreach (explode(';', $extraction['products']) as $product) {
+                /*foreach (explode(';', $extraction['products']) as $product) {
                     parent::$html .= "
                                                     <span title='$product'>$product</span>
                     ";
-                }
+                }*/
                 parent::$html .= "
                                                 </div>
                                             </span>

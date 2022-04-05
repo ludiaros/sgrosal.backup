@@ -1,4 +1,4 @@
-ï»¿<?php
+<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -10,7 +10,7 @@ class LicensesViews extends View {
                 <div class='form-action'>
                     <form id='form_add_license' method='POST' action='$path/license' autocomplete='off'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrÃ¡s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar licencia
                         </span>
 
@@ -34,22 +34,22 @@ class LicensesViews extends View {
                             </div>
                         </span>
 
-                        <br /><label>DuraciÃ³n</label>
+                        <br /><label>Duración</label>
                         <input type='date' name='start_date' />
                         <input type='date' name='end_date' />
 
                         <br /><label>Motivo</label>
                         <select name='motive'>
                             <option>Personal</option>
-                            <option>Cita mÃ©dica</option>
+                            <option>Cita médica</option>
                         </select>
 
                         <br /><label>Remunerada?</label>
                         <input type='radio' name='paid' value='0' checked /> No
                         <input type='radio' name='paid' value='1' /> Si
 
-                        <br /><label>Planilla</label>
-                        <input type='text' size='20' name='spreadsheet_id' placeholder='Nro planilla...' />
+                        <br /><label>Consecutivo</label>
+                        <input type='text' size='20' name='internal_reference' placeholder='Consecutivo...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='56'></textarea>
@@ -67,7 +67,7 @@ class LicensesViews extends View {
                 <div class='form-action'>
                     <form id='form_add_permit' method='POST' action='$path/permit' autocomplete='off'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrÃ¡s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar permiso
                         </span>
 
@@ -91,7 +91,7 @@ class LicensesViews extends View {
                             </div>
                         </span>
 
-                        <br /><label>DuraciÃ³n</label>
+                        <br /><label>Duración</label>
                         <input type='date' name='start_date' />
                         <input type='time' name='start_hour' />
                         <input type='time' name='end_hour' />
@@ -99,15 +99,15 @@ class LicensesViews extends View {
                         <br /><label>Motivo</label>
                         <select name='motive'>
                             <option>Personal</option>
-                            <option>Cita mÃ©dica</option>
+                            <option>Cita médica</option>
                         </select>
 
                         <br /><label>Remunerado?</label>
                         <input type='radio' name='paid' value='0' checked /> No
                         <input type='radio' name='paid' value='1' /> Si
 
-                        <br /><label>Planilla</label>
-                        <input type='text' size='20' name='spreadsheet_id' placeholder='Nro planilla...' />
+                        <br /><label>Consecutivo</label>
+                        <input type='text' size='20' name='internal_reference' placeholder='Consecutivo...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
@@ -125,7 +125,7 @@ class LicensesViews extends View {
                 <div id='form_editar_license' class='form-action'>
                     <form method='POST' action='$path/edit'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrÃ¡s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Editar labor
                         </span>
 
@@ -211,7 +211,7 @@ class LicensesViews extends View {
                 if (strpos($license['type'], "Licencia")!==false) {
                     parent::$html .= "
                                         <td>".substr($license['start_date'], 0, 10)."<br />".substr($license['end_date'], 0, 10)."</td>
-                                        <td>".$license['days']." DÃ­as</td>
+                                        <td>".$license['days']." Días</td>
                     ";
                 }
                 else {
@@ -258,7 +258,7 @@ class LicensesViews extends View {
                 <div id='form_add_license' class='form-action'>
                     <form method='POST' action='$path/view'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrÃ¡s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Ver labor
                         </span>
 
@@ -309,7 +309,7 @@ class LicensesViews extends View {
                         <fieldset>
                             <legend>Nueva labor</legend>
 
-                            <br /><label>CÃ³digo interno</label>
+                            <br /><label>Código interno</label>
                             <input type='text' name='internal_code' size='10' />
 
                             <br /><label>Descripcion</label>
@@ -329,7 +329,7 @@ class LicensesViews extends View {
                                 <thead>
                                     <tr>
                                         <th>ID</th>
-                                        <th>DescripciÃ³n</th>
+                                        <th>Descripción</th>
                                         <th class='quantity'>V.U.</th>
                                         <th></th>
                                     </tr>
@@ -426,7 +426,7 @@ class LicensesViews extends View {
                 </div>
         ";
     }
-
+    
     public static function list_licenses($path, $licenses, $actions) {
         parent::$html .= "
                 <div class='content'>
@@ -435,8 +435,8 @@ class LicensesViews extends View {
                             <tr>
                                 <th></th>
                                 <th>ID</th>
-                                <th>ReportÃ³</th>
-                                <th>AprobÃ³</th>
+                                <th>Reportó</th>
+                                <th>Aprobó</th>
                                 <th>Trabajador</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>Tiempo</th>
@@ -447,7 +447,6 @@ class LicensesViews extends View {
                                 <th></th>
                             </tr>
                         </thead>
-
                         <tbody>
         ";
         if ($licenses!=null && count($licenses)>0) {
@@ -463,7 +462,7 @@ class LicensesViews extends View {
                 if (strpos($license['type'], "Licencia")!==false) {
                     parent::$html .= "
                                 <td>".substr($license['start_date'], 0, 10)."<br />".substr($license['end_date'], 0, 10)."</td>
-                                <td>".$license['days']." DÃ­as</td>
+                                <td>".$license['days']." Días</td>
                     ";
                 }
                 else {

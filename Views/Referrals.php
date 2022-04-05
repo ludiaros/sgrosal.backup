@@ -1,4 +1,4 @@
-ï»¿<?php
+<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -21,7 +21,7 @@ class ReferralsViews extends View {
                                 <thead>
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>RemisiÃ³n</th>
+                                        <th class='quantity'>Remisión</th>
                                         <th class='quantity'>C.V.</th>
                                         <th class='quantity'>Fecha</th>
                                         <th class='quantity'>Nit</th>
@@ -113,13 +113,13 @@ class ReferralsViews extends View {
                     <form style='height:calc(100% - 48px);' id='form_view_referral' method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar remisiÃ³n
+                            Editar remisión
                         </span>
 
                         <fieldset style='height:calc(100% - 43px); min-width:calc(65% - 10px);'>
-                            <legend>RemisiÃ³n</legend>
+                            <legend>Remisión</legend>
 
-                            <br/><label>ID RemisiÃ³n</label>
+                            <br/><label>ID Remisión</label>
                             <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
                             <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
                             <input type='text' size='20' value='".$referral['zone_name']."' readonly />
@@ -130,43 +130,12 @@ class ReferralsViews extends View {
                             <br/><label>Cliente</label>
                             <input type='text' size='75' value='".$referral['client_name']."' readonly />
 
-                            <br/><label>Observaciones cliente</label>
-                ";
-
-                if ($role=='client') {
-                    parent::$html .= "
-                            <textarea cols='50'>".$referral['client_observations']."</textarea>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                            <textarea cols='50' readonly>".$referral['client_observations']."</textarea>
-                    ";
-                }
-
-                parent::$html .= "
-                            <br/><label>Respuesta</label>
-                ";
-
-                if ($role=='practicante') {
-                    parent::$html .= "
-                            <textarea cols='50'>".$referral['salesman_observations']."</textarea>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                            <textarea cols='50' readonly>".$referral['salesman_observations']."</textarea>
-                    ";
-                }
-
-                parent::$html .= "
-
                             <br/><label>Productos</label>
                             <div style='max-height:calc(100% - 272px); overflow:auto;' >
                                 <table class='data'>
                                     <thead>
                                         <th>COD.</th>
-                                        <th>DESCRIPCIÃ“N</th>
+                                        <th>DESCRIPCIÓN</th>
                                         <th>SECC.</th>
                                         <th class='quantity'>Ext.</th>
                                         <th class='quantity'>Prep.</th>
@@ -250,10 +219,20 @@ class ReferralsViews extends View {
 
                         <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(35% - 10px);'>
                             <legend>Comentarios</legend>
-
+                ";
+                //if ($referral['read']>0) {
+                    parent::$html .= "
                             <input type='text' name='comment' size='50' placeholder='Comentario...' />
                             <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
-
+                    ";
+                
+                    if ($role=='administrator' || $role=='devel') {
+                        parent::$html .= "
+                            <br/>&nbsp;<button name='action' value='END' title='Finalizar incidencia'><i class='fas fa-stop button end'></i></button>
+                        ";
+                    }
+                //}
+                parent::$html .= "
                             <hr/>
                 ";
                 if ($comments!=null) {
@@ -282,10 +261,10 @@ class ReferralsViews extends View {
                     <form id='form_view_referral' method='POST' action='$path/delete'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Borrar remisiÃ³n
+                            Borrar remisión
                         </span>
 
-                        <br/><label>ID RemisiÃ³n</label>
+                        <br/><label>ID Remisión</label>
                         <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
                         <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
 
@@ -295,7 +274,7 @@ class ReferralsViews extends View {
                         <br/><label>Cliente</label>
                         <input type='text' size='75' value='".$referral['client_name']."' readonly />
 
-                        <br/><label>PosiciÃ³n en ruta</label>
+                        <br/><label>Posición en ruta</label>
                         <input type='text' size='20' value='".$referral['zone_name']."' readonly />
                         <input type='number' min='0' max='999' value='".$referral['route_order']."' readonly />
                         </span>
@@ -305,7 +284,7 @@ class ReferralsViews extends View {
                             <table class='data'>
                                 <thead>
                                     <th>COD.</th>
-                                    <th>DESCRIPCIÃ“N</th>
+                                    <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
                                     <th class='quantity'>Ext.</th>
                                     <th class='quantity'>Prep.</th>
@@ -387,7 +366,7 @@ class ReferralsViews extends View {
                         </div>
 
                         <span class='actions'>
-                            <button name='action' value='DELETE' title='Borrar remisiÃ³n'><i class='fas fa-trash button delete'></i></button>
+                            <button name='action' value='DELETE' title='Borrar remisión'><i class='fas fa-trash button delete'></i></button>
                         </span>
                     </form>
                 </div>
@@ -397,7 +376,7 @@ class ReferralsViews extends View {
     public static function form_filter($path, $totals, $filter) {
         parent::$html .= "
                 <div class='form-filter' style='display:flex; float:left; clear:none;'>
-                    Total del dÃ­a:&nbsp;
+                    Total del día:&nbsp;
         ";
         if ($totals['value_ready']<$totals['value_requested']) {
             parent::$html .= "
@@ -420,7 +399,7 @@ class ReferralsViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-                        <input type='text' size='25' name='client' placeholder='RemisiÃ³n / cliente...' value='".$filter['client']."' />
+                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
                         <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
 
                         <span class='select'>
@@ -480,7 +459,7 @@ class ReferralsViews extends View {
                             <table class='data small' id='referral_items'>
                                 <thead>
                                     <th>COD.</th>
-                                    <th>DESCRIPCIÃ“N</th>
+                                    <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
                                     <th class='quantity'>Valor</th>
                                     <th class='quantity'>Ext.</th>

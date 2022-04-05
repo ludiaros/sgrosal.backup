@@ -32,7 +32,7 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'license':
                     if (isset($_POST['action'])) {
@@ -65,7 +65,7 @@ class Controller {
                         LicensesViews::form_add_license($path, $workers);
                         LicensesViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'permit':
                     if (isset($_POST['action'])) {
@@ -98,8 +98,8 @@ class Controller {
                         LicensesViews::form_add_permit($path, $workers);
                         LicensesViews::close_container();
                     }
-                break;
-
+                    break;
+                
                 case 'register':
                     if ($_POST['internal_reference']!="") {
                         LicensesModel::add_internal_reference($_POST['license_id'], $_POST['internal_reference']);
@@ -118,15 +118,15 @@ class Controller {
                     LicensesModel::approve_license($paths[2], $_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-
+                    
                 case 'view':
                     $license = LicensesModel::get_license($paths[2]);
 
                     LicensesViews::open_container($title);
                     LicensesViews::form_view_license($path, $license[0]);
                     LicensesViews::close_container();
-                break;
-
+                    break;
+                    
                 case 'liquidate':
                     if (isset($_POST['action'])) {
                         LicensesViews::open_container($title);
@@ -152,8 +152,8 @@ class Controller {
                         LicensesViews::form_liquidate($path, $filter['date_ini'], $filter['date_end'], $licenses, $actions);
                         LicensesViews::close_container();
                     }
-                break;
-
+                    break;
+                
                 case 'settings':
                     if (isset($_POST['action'])) {
                         LicensesModel::add_job(
@@ -170,11 +170,11 @@ class Controller {
                         LicensesViews::form_settings($path, $jobs);
                         LicensesViews::close_container();
                     }
-                break;
+                    break;
 
                 default:
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
             }
         }
         else {

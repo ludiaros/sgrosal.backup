@@ -107,6 +107,11 @@ class Controller {
                     }
                     break;
 
+                case 'approve':
+                    ObligationsModel::approve_obligation($paths[2], $_SESSION[$appname]['profile']['id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+                    
                 case 'view':
                     $obligation = ObligationsModel::get_obligation($paths[2]);
                     $obligation_items = ObligationsModel::get_obligation_items($paths[2], $paths[3]);
@@ -114,11 +119,6 @@ class Controller {
                     ObligationsViews::open_container($title);
                     ObligationsViews::form_view_obligation($path, $obligation[0], $obligation_items);
                     ObligationsViews::close_container();
-                    break;
-
-                case 'approve':
-                    ObligationsModel::approve_obligation($paths[2], $_SESSION[$appname]['profile']['id']);
-                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:

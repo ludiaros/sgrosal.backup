@@ -8,7 +8,7 @@ class ObligationsModel {
         DB::insert(
             "
                 INSERT INTO obligations (obligation_description, alert_time, obligation_type, department_id, created_by, observations, status)
-                VALUES ('$obligation_description', $alert_time, '$obligation_type', $department_id, $created_by, '$observations', 34)
+                VALUES ('$obligation_description', $alert_time, '$obligation_type', $department_id, $created_by, '$observations', 35)
             "
         );
     }
@@ -96,17 +96,27 @@ class ObligationsModel {
 
         DB::update(
             "
-                UPDATE obligations
-                SET status=35
-                WHERE $where AND obligations.status>32 AND obligations.status!=35 AND CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+                UPDATE 
+                    obligations
+                SET 
+                    status=35,
+                    reviewed_by=NULL,
+                    review_date=NULL
+                WHERE 
+                    $where AND obligations.status>32 AND obligations.status!=35 AND CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
         );
 
         DB::update(
             "
-                UPDATE obligations
-                SET status=36
-                WHERE $where AND obligations.status>32 AND obligations.status!=36 AND obligations.expiration_date<CURDATE()
+                UPDATE 
+                    obligations
+                SET 
+                    status=36,
+                    reviewed_by=NULL,
+                    review_date=NULL
+                WHERE 
+                    $where AND obligations.status>32 AND obligations.status!=36 AND obligations.expiration_date<CURDATE()
             "
         );
     }
@@ -161,12 +171,14 @@ class ObligationsModel {
                 SELECT
                     obligations.obligation_id, obligations.obligation_description, obligations.obligation_type,
                     obligations.expiration_date, obligations.observations, obligations.internal_reference,
+                    obligations.review_date,
                     departments.department_name,
                     user_data.name,
+                    user_accounts.username,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM obligations
                 LEFT JOIN departments ON departments.department_id=obligations.department_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.created_by
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.reviewed_by
                 LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN status_descriptions ON obligations.status=status_descriptions.status
                 WHERE $where

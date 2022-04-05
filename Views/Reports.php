@@ -67,25 +67,26 @@ class ReportViews extends View {
                                 <input type='date' id='date_end' name='date_end' value='".$filter['date_end']."' />
 
                                 <br /><label>Trabajador</label>
-                                <span class='select search' id='workers'>
+                                <span class='select search' id='search-worker'>
                                     <div class='select-title'>
-                                        <input type='hidden' id='worker_id' name='worker_id' />
-                                        <input id='worker_id_visible' type='text' size='75' placeholder='Seleccione trabajador...' />
+                                        <input id='worker' name='worker' type='text' size='75' placeholder='Seleccione trabajador...' autocomplete='off' />
                                     </div>
 
                                     <div class='select-content'>
                 ";
                 foreach ($workers as $worker) {
                     parent::$html .= "
-                                        <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                                        <option class='worker_ids' value='".$worker['name']."'>".$worker['name']."</option>
                     ";
                 }
                 parent::$html .= "
                                     </div>
                                 </span>
 
-                                <input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
-
+                                <!--
+								<input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+								-->
+								
                                 <br /><label>Labor</label>
                                 <input type='text' size='25' name='labor' placeholder='Labor' value='".$filter['labor']."' />
 
@@ -134,7 +135,6 @@ class ReportViews extends View {
                 </div>
         ";
     }
-
     public static function form_filter($path, $filter) {
         parent::$html .= "
                 <div class='form-filter'>

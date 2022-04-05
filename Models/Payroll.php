@@ -32,20 +32,17 @@ class PayrollModel {
                     NOW(),
                     7
                 FROM tasks
-
                 LEFT JOIN (
                     SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
                     FROM tasks
                     WHERE (day>='$date_ini' AND day<='$date_end') AND status=4
                     GROUP BY tasks.worker_id
                 ) AS task_payment ON task_payment.worker_id=tasks.worker_id
-
                 CROSS JOIN (
                     SELECT SUM(value*modifier) AS total, status
                     FROM payroll_parameters
                     WHERE status=7
                 ) AS base_deductions
-
                 WHERE
                     tasks.worker_id IN (".implode(',', $worker_ids).")
                     AND
@@ -170,27 +167,23 @@ class PayrollModel {
                     1 AS status
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
-
                 LEFT JOIN (
                     SELECT tasks.worker_id, SUM(tasks.cantidad_unidades*tasks.precio_unidad) AS total
                     FROM tasks
                     WHERE (day BETWEEN '$date_ini' AND '$date_end') AND status=4
                     GROUP BY tasks.worker_id
                 ) AS task_payment ON task_payment.worker_id=tasks.worker_id
-
                 CROSS JOIN (
                     SELECT SUM(value*modifier) AS total, status
                     FROM payroll_parameters
                     WHERE status=7
                 ) AS base_deductions
-
                 LEFT JOIN (
                     SELECT worker_id, SUM(value*modifier) AS total
                     FROM payroll_others
                     WHERE status=7
                     GROUP BY worker_id
                 ) AS other_payments ON other_payments.worker_id=tasks.worker_id
-
                 WHERE tasks.status=4 AND (tasks.day BETWEEN '$date_ini' AND '$date_end') AND $worker_ids
                 GROUP BY tasks.worker_id
             "

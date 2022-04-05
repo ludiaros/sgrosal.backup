@@ -26,12 +26,22 @@ class ExtractionModel {
         );
 
         if ($extraction_task===null) {
-            DB::insert(
-                "
-                    INSERT INTO extraction_tasks(section_id, start_time, status)
-                    VALUES ('".implode(',', $section)."', '$start_time', 17)
-                "
-            );
+            if (in_array('JDT', $section)) {
+                DB::insert(
+                    "
+                        INSERT INTO extraction_tasks(section_id, start_time, end_time, status)
+                        VALUES ('".implode(',', $section)."', '$date 08:00:00', '$date 18:00:00', 18)
+                    "
+                );
+            }
+            else {
+                DB::insert(
+                    "
+                        INSERT INTO extraction_tasks(section_id, start_time, status)
+                        VALUES ('".implode(',', $section)."', '$start_time', 17)
+                    "
+                );
+            }
 
             $extraction_task = DB::select(
                 "
@@ -140,16 +150,16 @@ class ExtractionModel {
                 SELECT
                     extraction_tasks.extraction_id,
                     extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    ext_products.total, ext_products.products,
+                    /*ext_products.total, ext_products.products,*/
                     GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM extraction_tasks
-                LEFT JOIN (
+                /*LEFT JOIN (
                     SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
                     FROM extraction_products, products
                     WHERE extraction_products.product_id=products.product_id
                     GROUP BY extraction_products.extraction_id
-                ) AS ext_products ON ext_products.extraction_id=extraction_tasks.extraction_id
+                ) AS ext_products ON ext_products.extraction_id=extraction_tasks.extraction_id*/
                 LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
                 LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status

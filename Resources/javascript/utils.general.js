@@ -26,6 +26,54 @@ window.addEvent(
             );
         }
 
+        if ($('search-worker')!=null) {
+
+            $('worker').focus();
+
+            $$('option.worker_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('worker').value = e.innerHTML;
+                            $$('div.select-content')[0].setStyle('display', 'none');
+                        }
+                    );
+                }
+            );
+
+            $('worker').addEvent(
+                'click',
+                function() {
+                    $('worker').select();
+                    var div = $('search-worker').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('search-worker').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('search-worker').getElement('div.select-content').setStyle('display', 'none');
+                    }
+                }
+            );
+
+            $('worker').addEvent(
+                'keyup',
+                function() {
+                    if ($('search-worker').getElement('div.select-content').getStyle('display')=='none') {
+                        $('search-worker').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    $$('option.worker_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('worker').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('worker_id_visible')!=null) {
 
             $('worker_id_visible').focus();
@@ -238,14 +286,6 @@ window.addEvent(
         }
 
         if ($('modal-box')!=null) {
-            if ($('notifications')!=null) {
-                $('notifications').addEvent(
-                    'click',
-                    function() {
-                        $('modal-box').setStyle('display', 'block');
-                    }
-                );
-            }
             if ($('modal-filter')!=null) {
                 $('modal-filter').addEvent(
                     'click',
@@ -255,21 +295,24 @@ window.addEvent(
                 );
             }
 
-            $('modal-box-close').addEvent(
-                'click',
-                function() {
-                    $('modal-box').setStyle('display', 'none');
-                }
-            );
+            $('modal-box-close').addEvent('click', function() { $('modal-box').setStyle('display', 'none'); });
 
-            $('modal-box').addEvent(
-                'click',
-                function(event) {
-                    if (event.target == $('modal-box')) {
-                        $('modal-box').setStyle('display', 'none');
+            $('modal-box').addEvent('click', function(event) { if (event.target == $('modal-box')) { $('modal-box').setStyle('display', 'none'); } });
+        }
+
+        if ($('modal-box-notifications')!=null) {
+            if ($('notifications')!=null) {
+                $('notifications').addEvent(
+                    'click',
+                    function() {
+                        $('modal-box-notifications').setStyle('display', 'block');
                     }
-                }
-            );
+                );
+            }
+
+            $('modal-box-close').addEvent('click', function() { $('modal-box-notifications').setStyle('display', 'none'); });
+
+            $('modal-box-notifications').addEvent('click', function(event) { if (event.target == $('modal-box-notifications')) { $('modal-box-notifications').setStyle('display', 'none'); } });
         }
 
         var toggler = document.getElementsByClassName("caret");
@@ -288,14 +331,13 @@ window.addEvent(
             var get_comments = function(event) {
                 var request = new Request(
                     {
-                        //url: 'http://181.52.244.110:81/sgrosal/api.php/comments',
-                        url: 'http://localhost/sgrosal/api.php/comments',
+                        url: window.location.origin + "/sgrosal/api.php/comments",
                         method: 'POST',
                         onRequest: function() {
                         },
                         onSuccess: function(response) {
-                            if (response!=null && response!='') {
-                                response = JSON.decode(response.trim());
+                            response = JSON.decode(response.trim());
+                            if (response.comments!=null && response.comments!='') {
                                 var pending_requests = Object.getLength(response.comments);
                                 var current_count = Number($('notification-count').get('text'));
 
@@ -318,7 +360,10 @@ window.addEvent(
                                 $('comments-resume').tBodies[0].set('html', output);
                             }
                             else {
+                                $('notification-count').set('text', '0');
                                 $('notification-count').setStyle('color', '#004400');
+
+                                $('comments-resume').tBodies[0].set('html', '');
                             }
                         },
                         onFailure: function(){

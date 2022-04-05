@@ -1,4 +1,4 @@
-Ôªø<?php
+<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -73,27 +73,27 @@ class WorkersViews extends View {
                             <br /><label>Foto</label>
                             <input type='file' accept='image/*' capture='camera' name='photo' />
 
-                            <br /><label class='obligatory'>Identificaci√≥n</label>
+                            <br /><label class='obligatory'>IdentificaciÛn</label>
                             <select name='document_type'>
                                 <option value='C.C.'>C.C.</option>
                                 <option value='C.E.'>C.E.</option>
                                 <option value='P.P.'>P.P.</option>
                                 <option value='NIT.'>NIT.</option>
                             </select>
-                            <input type='text' name='document_number' size='25' placeholder='N√∫mero de documento...' required />
+                            <input type='text' name='document_number' size='25' placeholder='N˙mero de documento...' required />
 
                             <br /><label class='obligatory'>Nombre</label>
                             <input type='text' name='names' size='20' placeholder='Nombres completos...' required />
                             <input type='text' name='surnames' size='20' placeholder='Apellidos completos...' required />
 
-                            <br /><label>Direcci√≥n</label>
-                            <input type='text' name='address' size='50' placeholder='Direcci√≥n...' />
+                            <br /><label>DirecciÛn</label>
+                            <input type='text' name='address' size='50' placeholder='DirecciÛn...' />
 
-                            <br /><label>Tel√©fono</label>
-                            <input type='number' name='phone' size='15' placeholder='Tel√©fono' />
+                            <br /><label>TelÈfono</label>
+                            <input type='number' name='phone' size='15' placeholder='TelÈfono' />
 
-                            <br /><label>Correo electr√≥nico</label>
-                            <input type='text' name='email' size='50' placeholder='Correo electr√≥nico...' />
+                            <br /><label>Correo electrÛnico</label>
+                            <input type='text' name='email' size='50' placeholder='Correo electrÛnico...' />
                         </fieldset>
 
                         <fieldset>
@@ -103,7 +103,7 @@ class WorkersViews extends View {
                             <input type='date' name='start_date' />
                             <input type='date' name='end_date' />
 
-                            <br /><label class='obligatory'>√Årea</label>
+                            <br /><label class='obligatory'>¡rea</label>
                             <select name='department_id'>
         ";
         foreach ($departments as $department) {
@@ -174,34 +174,34 @@ class WorkersViews extends View {
             ";
         }
         parent::$html .= "
-                            <br /><label>Identificaci√≥n</label>
+                            <br /><label>IdentificaciÛn</label>
                             <input type='text' name='document' value='".$worker['document_type']." ".$worker['document_number']."' readonly />
 
                             <br /><label class='obligatory'>Nombre</label>
                             <input type='text' name='names' size='20' value='".$worker['names']."' required />
                             <input type='text' name='surnames' size='20' value='".$worker['surnames']."' required />
 
-                            <br /><label>Direcci√≥n</label>
+                            <br /><label>DirecciÛn</label>
                             <input type='text' name='address' size='50' value='".$worker['address']."' />
 
-                            <br /><label>Tel√©fono</label>
+                            <br /><label>TelÈfono</label>
                             <input type='number' name='phone' size='15' value='".$worker['phone']."' />
 
-                            <br /><label>Correo electr√≥nico</label>
+                            <br /><label>Correo electrÛnico</label>
                             <input type='text' name='email' size='50' value='".$worker['email']."' />
                         </fieldset>
 
                         <fieldset>
                             <legend>Anotaciones</legend>
 
-                            <input type='text' name='observation' size='50' placeholder='Observaci√≥n...' />
+                            <input type='text' name='observation' size='50' placeholder='ObservaciÛn...' />
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
 
                             <table class='data'>
                                 <thead>
                                     <tr>
                                         <th>Fecha</th>
-                                        <th>Report√≥</th>
+                                        <th>ReportÛ</th>
                                         <th>Observaciones</th>
                                     </tr>
                                 </thead>
@@ -275,7 +275,7 @@ class WorkersViews extends View {
                             </select>
 
                             <br/><label>Tiempo</label>
-                            <input type='number' name='days' min='1' max='15' /> D√≠as
+                            <input type='number' name='days' min='1' max='15' /> DÌas
 
                             <br/><label>Estado</label>
                             <select name='status'>
@@ -305,7 +305,7 @@ class WorkersViews extends View {
                                     <tr>
                                         <td>".$vacation['date_ini']."</td>
                                         <td>".$vacation['period']."</td>
-                                        <td>".$vacation['days']." d√≠as</td>
+                                        <td>".$vacation['days']." dÌas</td>
                                         <td>".$vacation['status']."</td>
                                     </tr>
                 ";
@@ -365,17 +365,17 @@ class WorkersViews extends View {
                             <br/><label>Nombre</label>
                             <input type='text' name='ref_name' size='50' placeholder='Nombre...' />
 
-                            <br/><label>Direcci√≥n</label>
-                            <input type='text' name='ref_address' size='50' placeholder='Direcci√≥n...' />
+                            <br/><label>DirecciÛn</label>
+                            <input type='text' name='ref_address' size='50' placeholder='DirecciÛn...' />
 
-                            <br/><label>Tel√©fono</label>
-                            <input type='text' name='ref_phone' size='10' placeholder='Tel√©fono...' />
+                            <br/><label>TelÈfono</label>
+                            <input type='text' name='ref_phone' size='10' placeholder='TelÈfono...' />
 
                             <br/><label>Tipo</label>
                             <select name='type'>
                                 <option>Familiar</option>
                                 <option>Personal</option>
-                                <option>Recomendaci√≥n</option>
+                                <option>RecomendaciÛn</option>
                             </select>
                             <input type='text' name='details' size='25' placeholder='Detalles...' />
 
@@ -387,8 +387,8 @@ class WorkersViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Nombre</th>
-                                        <th>Direcci√≥n</th>
-                                        <th>Tel√©fono</th>
+                                        <th>DirecciÛn</th>
+                                        <th>TelÈfono</th>
                                         <th>Tipo</th>
                                         <th>Detalles</th>
                                     </tr>
@@ -401,7 +401,7 @@ class WorkersViews extends View {
                                     <tr>
                                         <td>".$reference['ref_name']."</td>
                                         <td>".$reference['ref_address']."</td>
-                                        <td>".$reference['ref_phone']." d√≠as</td>
+                                        <td>".$reference['ref_phone']." dÌas</td>
                                         <td>".$reference['type']."</td>
                                         <td>".$reference['details']."</td>
                                     </tr>
@@ -477,7 +477,7 @@ class WorkersViews extends View {
                                     <tr>
                                         <th>Nombre</th>
                                         <th>Parentesco</th>
-                                        <th>Edad<br/>Cumplea√±os</th>
+                                        <th>Edad<br/>CumpleaÒos</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -489,7 +489,7 @@ class WorkersViews extends View {
                                     <tr>
                                         <td>".$relative['rel_name']."</td>
                                         <td>".$relative['relationship']."</td>
-                                        <td>".date('Y') - $birthdate[0]." A√±os<br/>".$birthdate[2]."-".$birthdate[1]."</td>
+                                        <td>".(date('Y') - $birthdate[0])." AÒos<br/>".$birthdate[2]."-".$birthdate[1]."</td>
                                     </tr>
                 ";
             }
@@ -539,7 +539,7 @@ class WorkersViews extends View {
                             <input type='date' name='start_date' />
                             <input type='date' name='end_date' />
 
-                            <br /><label class='obligatory'>√Årea</label>
+                            <br /><label class='obligatory'>¡rea</label>
                             <select name='department_id'>
         ";
         foreach ($departments as $department) {
@@ -589,7 +589,7 @@ class WorkersViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Fecha</th>
-                                        <th>Report√≥</th>
+                                        <th>ReportÛ</th>
                                         <th>Observaciones</th>
                                     </tr>
                                 </thead>

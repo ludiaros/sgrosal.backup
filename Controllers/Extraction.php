@@ -111,8 +111,13 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers']);
                             unset($_SESSION[$appname][$path]['filter']['sections']);
 
-                            echo "<script>window.print();</script>";
-                            //echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            if (in_array('JDT', $filter['sections']) || in_array('MTO', $filter['sections']) || in_array('DSC', $filter['sections'])) {
+                                //echo "<script>window.location.href = '$path';</script>";
+                            }
+                            else {
+                                echo "<script>window.print();</script>";
+                                //echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
                         }
                         else {
                             echo "<script>window.location.href = '$path';</script>";

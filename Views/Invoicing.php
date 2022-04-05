@@ -1,4 +1,4 @@
-ï»¿<?php
+<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -14,18 +14,16 @@ class InvoicingViews extends View {
                             Sincronizar remisiones
                         </span>
                         <input type='hidden' name='reviewed_by' value='$reviewed_by' />
-
                         <br /><label>Periodo</label>
                         <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
                         <input type='date' id='date_end' name='date_end' max='$date_end' value='".$date_end."' />
                         <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
-
                         <div style='height:calc(100% - 120px); overflow:auto;'>
                             <table class='data'>
                                 <thead>
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>RemisiÃ³n - C.V.</th>
+                                        <th class='quantity'>Remisión - C.V.</th>
                                         <th class='quantity'>Factura</th>
                                         <th class='quantity'>Fecha</th>
                                         <th class='quantity'>Nit</th>
@@ -56,7 +54,6 @@ class InvoicingViews extends View {
                                 </tbody>
                             </table>
                         </div>
-
                         <span class='actions'>
                             <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
                         </span>
@@ -71,38 +68,31 @@ class InvoicingViews extends View {
                     <form style='height:100%;' id='form_review_invoice' method='POST' action='$path/review'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Revisar remisiÃ³n
+                            Revisar remisión
                         </span>
-
-                        <br/><label>ID RemisiÃ³n</label>
+                        <br/><label>ID Remisión</label>
                         <input type='number' min='1' max='999999' name='referral_id' value='".$invoice['referral_id']."' readonly />
                         <input type='text' size='2' name='zone_id' value='".$invoice['zone_id']."' readonly />
-
                         <br/><label>Fecha</label>
                         <input type='text' size='15' value='".$invoice['referral_date']."' readonly />
-
                         <br/><label>Cliente</label>
                         <input type='text' size='75' value='".$invoice['client_name']."' readonly />
-
                         <br/><label>Observaciones</label>
                         <textarea cols='50' readonly>".$invoice['salesman_observations']."</textarea>
-
-                        <br/><label>ID DevoluciÃ³n</label>
+                        <br/><label>ID Devolución</label>
                         <input type='text' name='return_code' size='20' value='".$invoice['return_code']."' />
                         </span>
-
                         <br/><label>Productos</label>
                         <div style='height:calc(100% - 355px); overflow:auto;'>
                             <table class='data'>
                                 <thead>
                                     <th>COD.</th>
-                                    <th>DESCRIPCIÃ“N</th>
+                                    <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
                                     <th class='quantity'>Despachado</th>
                                     <th class='quantity'>Remisionado</th>
                                     <th class='quantity'>Facturado</th>
                                 </thead>
-
                                 <tbody>
         ";
         $requested = 0;
@@ -161,9 +151,8 @@ class InvoicingViews extends View {
                                 </tbody>
                             </table>
                         </div>
-
                         <span class='actions'>
-                            <button name='action' value='APPROVE' title='Aprobar remisiÃ³n'><i class='fas fa-check button approve'></i></button>
+                            <button name='action' value='APPROVE' title='Aprobar remisión'><i class='fas fa-check button approve'></i></button>
                         </span>
                     </form>
                 </div>
@@ -176,37 +165,31 @@ class InvoicingViews extends View {
                     <form id='form_view_invoice' method='POST' action='$path/view'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver remisiÃ³n
+                            Ver remisión
                         </span>
-
-                        <br/><label>ID RemisiÃ³n</label>
+                        <br/><label>ID Remisión</label>
                         <input type='number' min='1' max='999999' name='referral_id' value='".$invoice['referral_id']."' disabled />
                         <input type='text' size='2' name='zone_id' value='".$invoice['zone_id']."' disabled />
-
                         <br/><label>Fecha</label>
                         <input type='text' size='15' value='".$invoice['referral_date']."' disabled />
-
                         <br/><label>Cliente</label>
                         <input type='text' size='75' value='".$invoice['client_name']."' disabled />
-
-                        <br/><label>PosiciÃ³n en ruta</label>
+                        <br/><label>Posición en ruta</label>
                         <input type='text' size='20' value='".$invoice['zone_name']."' disabled />
                         <input type='number' min='0' max='999' value='".$invoice['route_order']."' disabled />
                         </span>
-
                         <br/><label>Productos</label>
                         <div style='height:440px; overflow:auto;' >
                             <table class='data'>
                                 <thead>
                                     <th>COD.</th>
-                                    <th>DESCRIPCIÃ“N</th>
+                                    <th>DESCRIPCIÓN</th>
                                     <th>SECC.</th>
                                     <th class='quantity'>Inic.</th>
                                     <th class='quantity'>Desp.</th>
                                     <th class='quantity'>Corr.</th>
                                     <th class='quantity'>Fact.</th>
                                 </thead>
-
                                 <tbody>
         ";
         $requested = 0;
@@ -304,9 +287,8 @@ class InvoicingViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-                        <input type='text' size='25' name='client' placeholder='RemisiÃ³n / cliente...' value='".$filter['client']."' />
+                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
                         <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
-
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
                             <div class='select-content'>
@@ -335,7 +317,6 @@ class InvoicingViews extends View {
                                 <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
                             </div>
                         </span>
-
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -352,11 +333,11 @@ class InvoicingViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>ReportÃ³<br/>Fecha</th>
-                                <th>RemisiÃ³n (Zona)<br/>Factura</th>
+                                <th>Reportó<br/>Fecha</th>
+                                <th>Remisión (Zona)<br/>Factura</th>
                                 <th>NIT.<br/>Cliente</th>
-                                <th>RevisÃ³<br/>Fecha</th>
-                                <th class='quantity' style='width:3em;'>Desp.</th>
+                                <th>Revisó<br/>Fecha</th>
+                                <!--<th class='quantity' style='width:3em;'>Desp.</th>-->
                                 <th class='quantity' style='width:3em;'>Remi.</th>
                                 <th class='quantity' style='width:3em;'>Fact.</th>
                                 <th>ID Devol.</th>
@@ -364,13 +345,12 @@ class InvoicingViews extends View {
                                 <th></th>
                             </tr>
                         </thead>
-
                         <tbody>
         ";
         if ($invoices != null) {
             foreach ($invoices as $invoice) {
                 parent::$html .= "
-                            <tr>
+                            <tr class='".$invoice['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$invoice['class']."' title='".$invoice['title']."'><i class='fas ".$invoice['icon']."'></i></h1></td>
                                 <td>".$invoice['reported_by_username']."<br/>".$invoice['referral_date']."</td>
                                 <td>
@@ -379,9 +359,9 @@ class InvoicingViews extends View {
                                     ".$invoice['invoice_type']." ".$invoice['invoice_id']."</td>
                                 <td>NIT. ".$invoice['client_id']."<br/>".$invoice['client_name']."</td>
                                 <td>".$invoice['reviewed_by_username']."<br/>".$invoice['review_date']."</td>
-                                <td class='quantity'>".$invoice['ready']."</td>
+                                <!--<td class='quantity'>".$invoice['ready']."</td>-->
                 ";
-                if ($invoice['amended']<$invoice['ready']) {
+                if ($invoice['amended']!=$invoice['ready']) {
                     parent::$html .= "
                                 <td class='outcome'>".$invoice['amended']."</td>
                     ";
@@ -402,8 +382,15 @@ class InvoicingViews extends View {
                     ";
                 }
                 parent::$html .= "
-                                <td>".$invoice['return_code']."</td>
-
+                                <td>
+                                    <form method='POST' action='$path/return'>
+                                        <input type='hidden' name='referral_id' value='".$invoice['referral_id']."' />
+                                        <input type='hidden' name='zone_id' value='".$invoice['zone_id']."' />
+                                        <input type='text' name='return_code' size='5' placeholder='ID Devol.' value='".$invoice['return_code']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                                </td>
+                                
                                 <td>
                 ";
                 if (true) {
@@ -423,7 +410,6 @@ class InvoicingViews extends View {
                 }
                 parent::$html .= "
                                 </td>
-
                                 <td class='actions'>
                 ";
                 if ($invoice['ready']==$invoice['amended'] && $invoice['amended']==$invoice['invoiced']&& $invoice['invoiced']>0 && $invoice['status']<24) {

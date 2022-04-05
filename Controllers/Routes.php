@@ -11,6 +11,7 @@ class Controller {
         include_once("./Models/Clients.php");
         include_once("./Models/Referrals.php");
         include_once("./Models/Routes.php");
+        include_once("./Models/Workers.php");
         include_once("./Views/Routes.php");
 
         $path = $modules[$paths[0]]['path'];
@@ -60,7 +61,7 @@ class Controller {
                     RoutesModel::add_driver($_POST['route_id'], $_POST['plate'], $_POST['driver']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-
+                    
                 case 'delete':
                     RoutesModel::delete_route($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -87,7 +88,7 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            $session = $_SESSION[$appname];
+             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
@@ -96,17 +97,20 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d');
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['not_routed'] = isset($session[$path]['filter']['not_routed']) ? $session[$path]['filter']['not_routed'] : true;
+            $filter['position'] = isset($session[$path]['filter']['position']) ? $session[$path]['filter']['position'] : array(20, 32);
             $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order ASC";
 
             //$filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
             $referrals = ReferralsModel::get_referrals($filter);
             $routes = RoutesModel::get_routes($filter);
+            $vehicles = RoutesModel::get_vehicles();
+            $workers = WorkersModel::get_workers($filter);
 
             RoutesViews::open_container($title);
             RoutesViews::form_actions($path, $actions);
             RoutesViews::form_filter($path, $filter);
-            RoutesViews::list_referrals_and_routes($path, $filter, $referrals, $routes, $actions);
+            RoutesViews::list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions);
             //RoutesViews::form_pagination($path);
             RoutesViews::close_container();
         }

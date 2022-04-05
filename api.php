@@ -18,25 +18,23 @@ include "./Models/AppModel.php";
 
 $paths = AppModel::getURL();
 
-if (isset($paths[1])) {
-
-    $data = json_decode(file_get_contents('php://input'), true);
-    if (isset($data['uid']) && isset($data['pwd'])) {
-        $session = AppModel::api_login($data['uid'], $data['pwd']);
-    }
-    else {
-        /*
-        header("HTTP/1.1 200 OK");
-        echo '{"error":"Datos vacíos"}';
-        die();
-        */
-    }
+$data = json_decode(file_get_contents('php://input'), true);
+if (isset($data['uid']) && isset($data['pwd'])) {
+    $session = AppModel::api_login($data['uid'], $data['pwd']);
+}
+else {
     /*
-    file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
-    file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
-    file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND);
+    header("HTTP/1.1 200 OK");
+    echo '{"error":"Datos vacíos"}';
+    die();
     */
-
+}
+/*
+file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
+file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
+file_put_contents("api.log", "   Data: ".print_r($data, true)."\n", FILE_APPEND);
+*/
+if (isset($paths[1])) {
     switch ($paths[1]) {
         case 'login':
             if (isset($session['error']) && $session['error']=="ok") {
@@ -62,7 +60,7 @@ if (isset($paths[1])) {
             echo json_encode($data);
             exit(0);
             break;
-
+            
         case 'syncfromserver':
             if (isset($session['error']) && $session['error']=="ok") {
                 include"./Models/Utilities.php";
@@ -137,7 +135,7 @@ if (isset($paths[1])) {
 
                 $result = TasksModel::add_task(
                     $session['profile']['id'],
-                    $data['task']['day'],
+                    substr($data['task']['day'], 0, 10),
                     $data['task']['worker_id'],
                     $data['task']['job_id'],
                     $data['task']['plant_id'],

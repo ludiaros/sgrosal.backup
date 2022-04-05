@@ -1,4 +1,4 @@
-﻿<?php
+?<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
 class DispatchModel {
@@ -113,7 +113,7 @@ class DispatchModel {
                         $order_by = "referral_items.status DESC, referral_items.ready ".$filter['order_asc'];
                     break;
                     default:
-                        $order_by = 'referral_items.status DESC, referral_items.section ASC';
+                        $order_by = "referral_items.status DESC, referral_items.section ASC";
                     break;
                 }
             }

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 error_reporting(-1);
 
 class Controller {
@@ -51,7 +51,7 @@ class Controller {
                         $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime(' -1 week')));
                         $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime(' -1 day')));
 
-                        $root = "D:/Facturación";
+                        $root = "D:/Facturaci�n";
                         $invoices = InvoicingModel::get_exported_invoices($root, $zone_dirs, $date_ini, $date_end);
 
                         InvoicingViews::open_container($title);
@@ -62,7 +62,7 @@ class Controller {
 
                 case 'return':
                     if ($_POST['return_code']!="") {
-                        InvoicingModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['return_code']);
+                        InvoicingModel::add_return_code($_POST['referral_id'], $_POST['zone_id'], $_POST['return_code']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -127,7 +127,7 @@ class Controller {
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(16,23,24);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(23,24);
 
             $filter['status_options'] = Utilities::get_status_descriptions('invoicing');
 

@@ -56,7 +56,7 @@ class ClientsViews extends View {
                                         <input type='hidden' name='client_id' value='".$client['client_id']."' />
                                         <input type='hidden' name='zone_id' value='".$client['zone_id']."' />
                                         <input style='width:auto;' type='text' name='subzone' size='20' value='".$client['subzone']."' />
-                                        [<input type='number' min=1 max='999' step='0.1' name='route_order' value='".$client['route_order']."' />]
+                                        [<input type='number' min='0' max='999' step='0.1' name='route_order' value='".$client['route_order']."' />]
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
