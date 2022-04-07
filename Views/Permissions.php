@@ -7,8 +7,8 @@ class PermissionsViews extends View {
 
     public static function form_execute_sql($path, $command, $result) {
         parent::$html .= "
-                <div id='form_execute_sql' class='form-action'>
-                    <form method='POST' action='$path/sql'>
+                <div class='form-action'>
+                    <form id='form_execute_sql' method='POST' action='$path/sql'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar labor
@@ -16,47 +16,54 @@ class PermissionsViews extends View {
                         <br /><label>SQL</label>
                         <textarea name='command' placeholder='Comandos SQL...' cols='75' rows='10'>$command</textarea>
                         <br /><label>Resultados</label>
-                        <table class='data'>
+                        <div>
+                            <table class='data small'>
         ";
         if (!is_array($result)) {
             parent::$html .= "
-                            <span>MySQL return: $result</span>
+                                <thead>
+                                    <tr>
+                                        <th><span>MySQL return: $result</span></th>
+                                    </tr>
+                                </thead>
             ";
         }
         else {
             parent::$html .= "
-                            <thead>
-                                <tr>
+                                <thead>
+                                    <tr>
             ";
             foreach ($result[0] as $key=>$value) {
                 parent::$html .= "
-                                    <th>$key</th>
+                                        <th>$key</th>
                 ";
             }
             parent::$html .= "
-                                </tr>
-                            </thead>
-                            <tbody>
+                                    </tr>
+                                </thead>
+                                <tbody>
             ";
             foreach ($result as $row) {
                 parent::$html .= "
-                                <tr>
+                                    <tr>
                 ";
                 foreach ($row as $value) {
                     parent::$html .= "
-                                    <td>$value</td>
+                                        <td>$value</td>
                     ";
                 }
                 parent::$html .= "
-                                </tr>
+                                    </tr>
                 ";
             }
             parent::$html .= "
-                            </tbody>
+                                </tbody>
             ";
         }
         parent::$html .= "
-                        </table>
+                            </table>
+                        </div>
+
                         <span class='actions'>
                             <button name='action' value='EXECUTE' title='Ejecutar'><i class='fas fa-play button execute'></i></button>
                         </span>

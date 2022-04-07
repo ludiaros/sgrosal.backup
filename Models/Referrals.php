@@ -576,6 +576,49 @@ class ReferralsModel {
         $order_by = 'referral_items.section ASC, products.product_description ASC';
 
         if ($filter!=null) {
+
+            if (isset($filter['sections'])) {
+                if (in_array('DDM', $filter['sections'])) {
+                    return array(
+                        array(
+                            'details'=>'',
+                            'quantity'=>'1',
+                            'extracting'=>'0',
+                            'ready'=>'0',
+                            'product_id'=>'1',
+                            'product_description'=>'DESCARGUE DE MATERIAL',
+                            'section'=>'DDM'
+                        )
+                    );
+                }
+                if (in_array('JDT', $filter['sections'])) {
+                    return array(
+                        array(
+                            'details'=>'',
+                            'quantity'=>'1',
+                            'extracting'=>'0',
+                            'ready'=>'0',
+                            'product_id'=>'2',
+                            'product_description'=>'JEFE DE TURNO',
+                            'section'=>'JDT'
+                        )
+                    );
+                }
+                if (in_array('LDM', $filter['sections'])) {
+                    return array(
+                        array(
+                            'details'=>'',
+                            'quantity'=>'1',
+                            'extracting'=>'0',
+                            'ready'=>'0',
+                            'product_id'=>'3',
+                            'product_description'=>'LABORES DE MANTENIMIENTO',
+                            'section'=>'LDM'
+                        )
+                    );
+                }
+            }
+
             switch ($filter['user_role']) {
                 /*case 'user':
                     $where .= "
@@ -586,7 +629,7 @@ class ReferralsModel {
             if (isset($filter['product']) && $filter['product']!==null) {
                 $where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
-            if (isset($filter['section']) && $filter['section']!==null) {
+            if (isset($filter['section']) && $filter['section']!=='') {
                 $where .= " AND products.section='".$filter['section']."'";
             }
             if (isset($filter['sections']) && $filter['sections']!==null) {
@@ -604,7 +647,7 @@ class ReferralsModel {
             }
 
             if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
-                $having = "HAVING (SUM(quantity)-SUM(extracting))>0";
+                $having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
             }
         }
 

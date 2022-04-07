@@ -19,8 +19,10 @@ class WorkersViews extends View {
                                 <thead>
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>ID</th>
-                                        <th>Nombre</th>
+                                        <th class='quantity'>Documento<br/>Nombre</th>
+                                        <th>Cargo<br/>Area</th>
+                                        <th>EPS<br/>AFP</th>
+                                        <th>Ingreso</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -30,12 +32,9 @@ class WorkersViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td class='centered'><input type='checkbox' name='workers[]' value='".htmlentities(json_encode($worker))."' checked/></td>
-                                        <td class='quantity'>".number_format($worker['worker_id'], 0, ',', '.')."</td>
-                                        <td>".$worker['contract']['cargo']."</td>
-                                        <td>".$worker['contract']['area']."</td>
-                                        <td>".$worker['contract']['eps']."</td>
-                                        <td>".$worker['contract']['afp']."</td>
-                                        <td>".$worker['contract']['riesgo']."</td>
+                                        <td class='quantity'>".number_format($worker['worker_id'], 0, ',', '.')."<br/>".$worker['surnames']." ".$worker['names']."</td>
+                                        <td>".$worker['contract']['cargo']."<br/>".$worker['contract']['area']."</td>
+                                        <td>".$worker['contract']['eps']."<br/>".$worker['contract']['afp']."</td>
                                         <td>".$worker['contract']['ingreso']."</td>
                                     </tr>
                 ";
@@ -671,7 +670,7 @@ class WorkersViews extends View {
                         </span>
 
                         <span class='card-block'>
-                            <span class='card-line'><i class='fas fa-warehouse'></i> ".$worker['department_name']." (".$worker['position_id'].")</span>
+                            <span class='card-line'><i class='fas fa-warehouse'></i> ".$worker['department_name']." (".$worker['position_name'].")</span>
                             <span class='card-line'><i class='fas fa-map-marked'></i> ".$worker['address']."</span>
                             <span class='card-line'><i class='fas fa-phone'></i> ".$worker['phones']."</span>
                             <span class='card-line'><i class='fas fa-at'></i> ".$worker['email']."</span>

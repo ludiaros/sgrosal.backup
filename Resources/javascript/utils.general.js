@@ -375,7 +375,7 @@ window.addEvent(
             }
 
             get_comments();
-            var intervalID = get_comments.periodical(5000);
+            var intervalID = get_comments.periodical(30000);
         }
         /************************************************************************************************************************************/
 

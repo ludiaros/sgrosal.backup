@@ -33,6 +33,13 @@ class ExtractionModel {
                         VALUES ('".implode(',', $section)."', '$date 08:00:00', '$date 18:00:00', 18)
                     "
                 );
+                $extraction_task = DB::select(
+                    "
+                        SELECT extraction_id
+                        FROM extraction_tasks
+                        WHERE section_id='".implode(',', $section)."' AND start_time='$date 08:00:00'
+                    "
+                );
             }
             else {
                 DB::insert(
@@ -41,15 +48,14 @@ class ExtractionModel {
                         VALUES ('".implode(',', $section)."', '$start_time', 17)
                     "
                 );
+                $extraction_task = DB::select(
+                    "
+                        SELECT extraction_id
+                        FROM extraction_tasks
+                        WHERE section_id='".implode(',', $section)."' AND start_time='$start_time'
+                    "
+                );
             }
-
-            $extraction_task = DB::select(
-                "
-                    SELECT extraction_id
-                    FROM extraction_tasks
-                    WHERE section_id='".implode(',', $section)."' AND start_time='$start_time'
-                "
-            );
         }
 
         $inserts = array();
@@ -112,37 +118,44 @@ class ExtractionModel {
                 break;*/
             }
             if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!==null) {
-                $where .= " AND extraction_tasks.start_time>='".$filter['referral_date_ini']." 00:00:00'";
+                $where .= "
+                    AND extraction_tasks.start_time>='".$filter['referral_date_ini']." 00:00:00'
+                ";
             }
             if (isset($filter['referral_date_end']) && $filter['referral_date_end']!==null) {
-                $where .= " AND (extraction_tasks.end_time IS NULL OR extraction_tasks.end_time<='".$filter['referral_date_end']." 23:59:59')";
-            }
-            if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
-                    AND (
-                        extraction_tasks.section_id LIKE '%".$filter['keyword']."%'
-                        OR
-                        LOWER(ext_products.products) LIKE '%".strtolower($filter['keyword'])."%'
-                        OR
-                        LOWER(user_data.name) LIKE '%".strtolower($filter['keyword'])."%'
+                    AND (extraction_tasks.end_time IS NULL OR extraction_tasks.end_time<='".$filter['referral_date_end']." 23:59:59')
+                ";
+            }
+            if (isset($filter['product']) && $filter['product']!=='') {
+                $where .= "
+                    AND extraction_tasks.extraction_id IN (
+                        SELECT
+                            extraction_products.extraction_id
+                        FROM
+                            extraction_products, products
+                        WHERE
+                            extraction_products.product_id=products.product_id
+                            AND (
+                                products.product_id LIKE '%".strtolower($filter['product'])."%'
+                                OR
+                                LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'
+                                OR
+                                LOWER(products.packing) LIKE '%".strtolower($filter['product'])."%'
+                            )
                     )
                 ";
             }
-
-            if (isset($filter['product']) && $filter['product']!=='') {
-                $where .= " AND LOWER(ext_products.products) LIKE '%".strtolower($filter['product'])."%'";
-            }
             if (isset($filter['section']) && $filter['section']!=='') {
-                $where .= " AND extraction_tasks.section_id LIKE '%".$filter['section']."%'";
+                $where .= "
+                    AND extraction_tasks.section_id LIKE '%".$filter['section']."%'
+                ";
             }
             if (isset($filter['worker']) && $filter['worker']!=='') {
-                $where .= " LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'";
+                $where .= "
+                    AND LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
+                ";
             }
-            /*
-            if (isset($filter['packing']) && $filter['packing']!=='') {
-                $where .= " AND LOWER(ext_products.products) LIKE '%".strtolower($filter['packing'])."%'";
-            }
-            */
         }
 
         return DB::select(
@@ -150,16 +163,9 @@ class ExtractionModel {
                 SELECT
                     extraction_tasks.extraction_id,
                     extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    /*ext_products.total, ext_products.products,*/
                     GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM extraction_tasks
-                /*LEFT JOIN (
-                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
-                    FROM extraction_products, products
-                    WHERE extraction_products.product_id=products.product_id
-                    GROUP BY extraction_products.extraction_id
-                ) AS ext_products ON ext_products.extraction_id=extraction_tasks.extraction_id*/
                 LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
                 LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
@@ -168,27 +174,27 @@ class ExtractionModel {
                 ORDER BY $order_by
             "
         );
-                /*
+    }
+
+    public static function get_extraction_products($extraction_ids) {
+
+        $where = "extraction_id IN (".implode(', ', $extraction_ids).")";
+
+        $result = DB::select(
+            "
                 SELECT
-                    extraction_tasks.extraction_id,
-                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
+                    extraction_products.extraction_id,
                     SUM(extraction_products.quantity) AS total,
-                    GROUP_CONCAT(
-                        CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')')
-                        SEPARATOR ';'
-                    ) AS products,
-                    GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM extraction_tasks
-                LEFT JOIN extraction_products ON extraction_products.extraction_id=extraction_tasks.extraction_id
+                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
+                FROM extraction_products
                 LEFT JOIN products ON products.product_id=extraction_products.product_id
-                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
-                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
-                WHERE 1 AND extraction_tasks.extraction_id=3666
-                GROUP BY extraction_tasks.extraction_id
-                ORDER BY extraction_tasks.status ASC , extraction_tasks.extraction_id ASC
-                */
+                WHERE $where
+                GROUP BY extraction_products.extraction_id
+            ",
+            'FIRSTCOLUMNASKEY'
+        );
+        //DB::log_query();
+        return $result;
     }
 }
 ?>

@@ -168,7 +168,7 @@ class ProductsModel {
         $having = "";
 
         if ($filter!=null) {
-            
+
             if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
                 $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
             }
@@ -176,22 +176,24 @@ class ProductsModel {
                 $where .= " AND referrals.referral_date<='".$filter['referral_date_end']."'";
             }
             if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
-                $having = "HAVING (SUM(quantity)-SUM(extracting))>0";
+                $having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
             }
         }
 
         return DB::select(
             "
+                SELECT 'DDM' AS section
+                UNION
                 SELECT 'JDT' AS section
                 UNION
-                SELECT 'MTO' AS section
+                SELECT 'LDM' AS section
                 UNION
                 SELECT DISTINCT(products.section) AS section
                 FROM referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 WHERE $where
-                GROUP BY referral_items.product_id
+                GROUP BY referral_items.product_id, referral_items.details
                 $having
                 ORDER BY section
             ",

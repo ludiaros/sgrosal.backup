@@ -134,6 +134,14 @@ class DB {
                             }
                         break;
 
+                        case 'FIRSTCOLUMNASKEY'://VALUE=>VALUE
+                            self::$result = array();
+
+                            while($row = $r->fetch_row()) {
+                                self::$result[$row[0]] = $row;
+                            }
+                        break;
+
                         default://STANDARD
                             self::$result = array();
 

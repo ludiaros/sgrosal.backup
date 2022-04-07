@@ -5,7 +5,7 @@ if(!@include_once("Views/View.php")) {
 
 class ExtractionViews extends View {
 
-    public static function form_view_ticket($path, $sections, $extraction_products, $workers) {
+    public static function form_view_ticket($path, $sections, $items, $workers) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_ticket' method='POST' action='$path/view'>
@@ -41,11 +41,11 @@ class ExtractionViews extends View {
                                     </tr>
                                 </thead>
         ";
-        if ($extraction_products!=null) {
+        if ($items!=null) {
             parent::$html .= "
                                 <tbody>
             ";
-            foreach ($extraction_products as $item) {
+            foreach ($items as $item) {
                 parent::$html .= "
                                     <tr>
                                         <td>".$item['section']."</td>
@@ -90,7 +90,7 @@ class ExtractionViews extends View {
         ";
     }
 
-    public static function list_extraction_products($path, $extraction_products, $filter, $workers, $workers_assigned, $sections, $extractions, $actions) {
+    public static function list_extraction_products($path, $items, $filter, $workers, $workers_assigned, $sections, $extractions, $extraction_products, $actions) {
         parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete sections'>
@@ -174,11 +174,11 @@ class ExtractionViews extends View {
                                     </tr>
                                 </thead>
         ";
-        if ($extraction_products!=null) {
+        if ($items!=null) {
             parent::$html .= "
                                 <tbody>
             ";
-            foreach ($extraction_products as $item) {
+            foreach ($items as $item) {
                 parent::$html .= "
                                     <tr>
                                         <td>".$item['section']."</td>
@@ -256,10 +256,9 @@ class ExtractionViews extends View {
                             <form class='filter' method='POST' action='$path/filter'>
                                 <fieldset>
                                     <legend>Tareas asignadas</legend>
+                                    <input type='text' name='section' size='4' placeholder='Sección' value='".$filter['section']."' />
                                     <input type='text' name='product' size='25' placeholder='Producto' value='".$filter['product']."' />
-                                    <input type='text' name='section' size='5' placeholder='Sección' value='".$filter['section']."' />
                                     <input type='text' name='worker' size='25' placeholder='Empleado' value='".$filter['worker']."' />
-                                    <input type='hidden' name='packing' size='5' placeholder='Empaque' value='".$filter['packing']."' />
                                     <button name='action' value='SEARCH TASKS' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR TASKS' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>
@@ -281,15 +280,21 @@ class ExtractionViews extends View {
                                 <tbody>
             ";
             foreach ($extractions as $extraction) {
+
                 parent::$html .= "
                                     <tr>
                                         <td>
                                             ".$extraction['section_id']."
                                             <br/>
                                             <span class='select'>
-                                                <div class='select-title'><i class='fas fa-caret-down'></i>"./*$extraction['total'].*/" items</div>
+                                                <div class='select-title'><i class='fas fa-caret-down'></i>".$extraction_products[$extraction['extraction_id']][1]." items</div>
                                                 <div class='select-content'>
                 ";
+                foreach (explode(';', $extraction_products[$extraction['extraction_id']][2]) as $product) {
+                    parent::$html .= "
+                                                    <span title='$product'>$product</span>
+                    ";
+                }
                 /*foreach (explode(';', $extraction['products']) as $product) {
                     parent::$html .= "
                                                     <span title='$product'>$product</span>

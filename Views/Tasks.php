@@ -206,13 +206,13 @@ class TasksViews extends View {
     public static function form_jobs($path, $jobs, $job) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form style='height:100%;' id='form_settings' method='POST' action='$path/jobs'>
+                    <form id='form_settings' method='POST' action='$path/jobs'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Configurar labores
                         </span>
 
-                        <fieldset style='height:calc(100% - 43px); min-width:calc(40% - 10px);'>
+                        <fieldset id='job'>
         ";
         if ($job!=null) {
             parent::$html .= "
@@ -255,9 +255,9 @@ class TasksViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(60% - 10px);'>
+                        <fieldset id='jobs'>
                             <legend>Labores</legend>
-                            <div style='height:calc(100% - 5px); overflow:auto;' >
+                            <div>
                                 <table class='data'>
                                     <thead>
                                         <tr>

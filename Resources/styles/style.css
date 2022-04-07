@@ -47,7 +47,7 @@ a.warning { color:#CC6600; }
 button { cursor:pointer; border:none; background:transparent; padding:0; border-radius:5px; }
 button:hover i { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 
-button.section { width:4.25em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
+button.section { width:5em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
 button.section i { font-size:0.9em; }
 button.section.enabled { border-bottom:1px solid #004040; }
 button.section.enabled i { color:#004040; }
@@ -183,6 +183,14 @@ form fieldset legend { text-align:center; color:#006600; }
 
 form#login { margin-top:128px; }
 form#login label { display:block; }
+
+form#form_execute_sql { height:100%; }
+form#form_execute_sql > div { height:calc(100% - 315px); overflow:auto; }
+
+form#form_settings { height:100%; }
+form#form_settings > fieldset#job { height:calc(100% - 43px); min-width:calc(40% - 10px); }
+form#form_settings > fieldset#jobs { height:calc(100% - 43px); float:right; min-width:calc(60% - 10px); }
+form#form_settings > fieldset#jobs > div { height:calc(100% - 5px); overflow:auto; }
 
 h1.status.inactive { color:#660000; }
 h1.status.disabled { color:#AA0000; }

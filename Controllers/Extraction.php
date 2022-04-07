@@ -61,19 +61,17 @@ class Controller {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
                         if ($_POST['action']=="CLEAR") {
-                            unset($_SESSION[$appname][$path]['filter']['workers']);
+                            unset($_SESSION[$appname][$path]['filter']);
                         }
                         if ($_POST['action']=="SEARCH TASKS") {
                             $_SESSION[$appname][$path]['filter']['product'] = $_POST['product'];
                             $_SESSION[$appname][$path]['filter']['section'] = $_POST['section'];
                             $_SESSION[$appname][$path]['filter']['worker'] = $_POST['worker'];
-                            $_SESSION[$appname][$path]['filter']['packing'] = $_POST['packing'];
                         }
                         if ($_POST['action']=="CLEAR TASKS") {
                             unset($_SESSION[$appname][$path]['filter']['product']);
                             unset($_SESSION[$appname][$path]['filter']['section']);
                             unset($_SESSION[$appname][$path]['filter']['worker']);
-                            unset($_SESSION[$appname][$path]['filter']['packing']);
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
@@ -143,10 +141,9 @@ class Controller {
             $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d');
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
-            $filter['product'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['product'] : '';
-            $filter['section'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['section'] : '';
+            $filter['product'] = isset($session[$path]['filter']['product']) ? $session[$path]['filter']['product'] : '';
+            $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
             $filter['worker'] = isset($session[$path]['filter']['worker']) ? $session[$path]['filter']['worker'] : '';
-            $filter['packing'] = isset($session[$path]['filter']['packing']) ? $session[$path]['filter']['packing'] : '';
             // $filter['start_time'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d');
             // $filter['end_time'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['no_pending'] = isset($session[$path]['filter']['no_pending']) ? $session[$path]['filter']['no_pending'] : true;
@@ -160,14 +157,16 @@ class Controller {
             $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array(-1);
             $workers_assigned = WorkersModel::get_workers($filter);
 
-            $products = ReferralsModel::get_referral_items($filter);
+            $items = ReferralsModel::get_referral_items($filter);
             $sections = ProductsModel::get_sections($filter);
             $extractions = ExtractionModel::get_extraction_tasks($filter);
+
+            $products = ($extractions===null ? null : ExtractionModel::get_extraction_products(array_column($extractions, 'extraction_id')));
 
             ExtractionViews::open_container($title);
             ExtractionViews::form_actions($path, $actions);
             ExtractionViews::form_filter($path, $filter);
-            ExtractionViews::list_extraction_products($path, $products, $filter, $workers, $workers_assigned, $sections, $extractions, $actions);
+            ExtractionViews::list_extraction_products($path, $items, $filter, $workers, $workers_assigned, $sections, $extractions, $products, $actions);
             //ExtractionViews::form_pagination($path);
             ExtractionViews::close_container();
         }

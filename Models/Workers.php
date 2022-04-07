@@ -6,7 +6,7 @@ class WorkersModel {
     public static function get_exported_workers($root) {
 
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
-        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
 
         $workers = array();
 
@@ -14,26 +14,34 @@ class WorkersModel {
 
         foreach ($files as $file) {
 
-            if (!is_dir("$root/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
+            if (!is_dir("$root/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xlsx') {
 
                 $spreadsheet = $reader->load("$root/$file");
                 $worksheet = $spreadsheet->getActiveSheet();
 
                 $highestRow = $worksheet->getHighestRow();
 
-                for ($row=2; $row<=$highestRow; ++$row) {
+                for ($row=3; $row<=$highestRow; ++$row) {
 
-                    $worker_id = $worksheet->getCellByColumnAndRow(1, $row)->getValue();
+                    $worker_id = $worksheet->getCellByColumnAndRow(2, $row)->getValue();
                     $workers[$worker_id]['worker_id'] = $worker_id;
-                    $workers[$worker_id]['worker_name'] = $worksheet->getCellByColumnAndRow(2, $row)->getFormattedValue();
 
-                    $workers[$worker_id]['contract']['cargo'] = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['area'] = $worksheet->getCellByColumnAndRow(4, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['riesgo'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['eps'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['afp'] = $worksheet->getCellByColumnAndRow(7, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['ingreso'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(8, $row)->getValue())->format('Y-m-d');
-                    $workers[$worker_id]['contract']['extras'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+                    $workers[$worker_id]['surnames'] = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+                    $workers[$worker_id]['names'] = $worksheet->getCellByColumnAndRow(4, $row)->getFormattedValue();
+                    $workers[$worker_id]['birthdate'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+                    $workers[$worker_id]['address'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
+                    $workers[$worker_id]['phone'] = $worksheet->getCellByColumnAndRow(7, $row)->getFormattedValue();
+                    $workers[$worker_id]['email'] = $worksheet->getCellByColumnAndRow(8, $row)->getFormattedValue();
+
+                    $workers[$worker_id]['contract']['cargo'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['area'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['riesgo'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['eps'] = $worksheet->getCellByColumnAndRow(12, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['afp'] = $worksheet->getCellByColumnAndRow(13, $row)->getFormattedValue();
+                    $workers[$worker_id]['contract']['ingreso'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
+                    //$workers[$worker_id]['contract']['ingreso'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(14, $row)->getValue())->format('Y-m-d');
+                    $workers[$worker_id]['contract']['sueldo'] = $worksheet->getCellByColumnAndRow(16, $row)->getValue();
+                    $workers[$worker_id]['contract']['extras'] = $worksheet->getCellByColumnAndRow(17, $row)->getFormattedValue();
                 }
             }
         }
@@ -57,30 +65,43 @@ class WorkersModel {
                 (
                     'C.C.',
                     '".$worker['worker_id']."',
-                    '".$worker['worker_name']."',
+                    '".$worker['names']." ".$worker['surnames']."',
+                    '".$worker['names']."',
+                    '".$worker['surnames']."',
                     '',
-                    '',
-                    '',
-                    $user_id, NOW(),
+                    '".$worker['address']."',
+                    '".$worker['phone']."',
+                    '".$worker['email']."',
+                    $user_id,
+                    NOW(),
                     2
                 )
             ";
 
             $upd_workers[$worker['worker_id']] = "
-                UPDATE IGNORE user_data
-                SET name='".$worker['worker_name']."'
-                WHERE document_number='".$worker['worker_id']."'
+                UPDATE IGNORE
+                    user_data
+                SET
+                    name='".$worker['names']." ".$worker['surnames']."',
+                    names='".$worker['names']."',
+                    surnames='".$worker['surnames']."',
+                    address='".$worker['address']."',
+                    phone='".$worker['phone']."',
+                    email='".$worker['email']."'
+                WHERE
+                    document_number='".$worker['worker_id']."'
             ";
 
             $new_contracts[$worker['worker_id']] = "
                 (
                     (SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."'),
-                    (SELECT position_id FROM department_positions WHERE position_name='".$contract['cargo']."'),
-                    (SELECT department_id FROM departments WHERE department_name='".$contract['area']."'),
+                    (SELECT position_id FROM department_positions WHERE UPPER(position_name)='".strtoupper($contract['cargo'])."'),
+                    (SELECT department_id FROM departments WHERE UPPER(department_name)='".strtoupper($contract['area'])."'),
                     '".$contract['riesgo']."',
                     '".$contract['eps']."',
                     '".$contract['afp']."',
                     '".$contract['ingreso']."',
+                    ".$contract['sueldo'].",
                     (SELECT contract_type_id FROM contract_types WHERE contract_type='".$contract['extras']."'),
                     2
                 )
@@ -89,18 +110,21 @@ class WorkersModel {
             $upd_contracts[$worker['worker_id']] = "
                 UPDATE IGNORE contract_information
                 SET
-                    position_id=(SELECT position_id FROM department_positions WHERE position_name='".$contract['cargo']."'),
-                    department_id=(SELECT department_id FROM departments WHERE department_name='".$contract['area']."'),
+                    position_id=(SELECT position_id FROM department_positions WHERE UPPER(position_name)='".strtoupper($contract['cargo'])."'),
+                    department_id=(SELECT department_id FROM departments WHERE UPPER(department_name)='".strtoupper($contract['area'])."'),
                     risk_score='".$contract['riesgo']."',
                     eps='".$contract['eps']."',
-                    afp='".$contract['afp']."'
+                    afp='".$contract['afp']."',
+                    start_date='".$contract['ingreso']."',
+                    wage=".$contract['sueldo']."
+                    overtime_type_id=(SELECT contract_type_id FROM contract_types WHERE contract_type='".$contract['extras']."')
                 WHERE worker_id=(SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."')
             ";
         }
 
         DB::insert(
             "
-                INSERT IGNORE INTO user_data (document_type, document_number, name, photo, phones, email, created_by, creation_date, status)
+                INSERT IGNORE INTO user_data (document_type, document_number, name, names, surnames, photo, address, phone, email, created_by, creation_date, status)
                 VALUES ".implode(', ', $new_workers)."
             "
         );
@@ -113,7 +137,7 @@ class WorkersModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO contract_information (worker_id, position_id, department_id, risk_score, eps, afp, start_date, payment_type_id, status)
+                INSERT IGNORE INTO contract_information (worker_id, position_id, department_id, risk_score, eps, afp, start_date, wage, overtime_type_id, status)
                 VALUES ".implode(', ', $new_contracts)."
             "
         );
@@ -335,8 +359,9 @@ class WorkersModel {
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
                     user_data.address, user_data.phone as phones, user_data.email,
                     departments.department_name,
+                    department_positions.position_name,
                     overtime_types.overtime_type,
-                    contract_information.position_id, contract_information.eps, contract_information.afp, contract_information.risk_score,
+                    contract_information.eps, contract_information.afp, contract_information.risk_score,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
                 LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id
