@@ -16,10 +16,11 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -34,7 +35,12 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'upload':
                     if (isset($_POST['action'])) {
@@ -57,7 +63,7 @@ class Controller {
                         ReferralsViews::form_load_referrals($path, $root, $referrals);
                         ReferralsViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'add':
                     if (isset($_POST['action'])) {
@@ -79,7 +85,7 @@ class Controller {
                         ReferralsViews::form_add_item($path, $referral[0], $products);
                         ReferralsViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'edit':
                     if (isset($_POST['action'])) {
@@ -109,7 +115,7 @@ class Controller {
                         ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
                         ReferralsViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'delete':
                     if (isset($_POST['action'])) {
@@ -124,11 +130,11 @@ class Controller {
                         ReferralsViews::form_delete_referral($path, $referral[0]);
                         ReferralsViews::close_container();
                     }
-                break;
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
             }
         }
         else {
@@ -154,11 +160,15 @@ class Controller {
             $referrals = ReferralsModel::get_referrals($filter);
             $totals = ReferralsModel::get_totals($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $referrals);
+            $referrals = $paginator['slice'];
+
             ReferralsViews::open_container($title);
             ReferralsViews::form_actions($path, $actions);
             ReferralsViews::form_filter($path, $totals[0], $filter);
             ReferralsViews::list_referrals($path, $referrals, $actions);
-            //ReferralsViews::form_pagination($path);
+            ReferralsViews::form_pagination($path, $paginator);
             ReferralsViews::close_container();
         }
 
