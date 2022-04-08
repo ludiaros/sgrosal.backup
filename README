@@ -6,6 +6,7 @@ Web
 
 Personal
 + Sincronizar lista de empleados con contratos
+- Exportar empleados a excel
 
 Planillas
 - Modificar app con cantidad y producto de origen y destino
@@ -30,6 +31,10 @@ Extracción
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
+
+Incapacidades
+- Registrado, Radicado, Aprobado, Pagado (40, 41, 42, 43)
+- 
 
 Comisiones
 - Vendedores normales:
