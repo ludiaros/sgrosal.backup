@@ -162,13 +162,13 @@ class Controller {
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $referrals);
-            $referrals = $paginator['slice'];
+            //$referrals = $paginator['slice'];
 
             ReferralsViews::open_container($title);
             ReferralsViews::form_actions($path, $actions);
             ReferralsViews::form_filter($path, $totals[0], $filter);
             ReferralsViews::list_referrals($path, $referrals, $actions);
-            ReferralsViews::form_pagination($path, $paginator);
+            //ReferralsViews::form_pagination($path, $paginator);
             ReferralsViews::close_container();
         }
 
