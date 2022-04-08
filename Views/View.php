@@ -72,20 +72,27 @@ class View {
         self::$html .= "
             <footer>
         ";
-        if ($paginator['page']>1) {
+        if ($paginator['results']==0) {
             self::$html .= "
-                <a href='$path/page/1'><i class='fas fa-angles-left'></i></a>
-                <a href='$path/page/".($paginator['page']-1)."'><i class='fas fa-angle-left'></i></a>
+                <span>No se encontraron registros</span>
             ";
         }
-        self::$html .= "
-                <span>Mostrando resultados <b>".$paginator['from']."</b> a <b>".$paginator['to']."</b> de <b>".$paginator['results']."</b></span>
-        ";
-        if ($paginator['page']<$paginator['pages']) {
+        else {
+            if ($paginator['page']>1) {
+                self::$html .= "
+                <a href='$path/page/1'><i class='fas fa-angles-left'></i></a>
+                <a href='$path/page/".($paginator['page']-1)."'><i class='fas fa-angle-left'></i></a>
+                ";
+            }
             self::$html .= "
+                <span>Mostrando resultados <b>".$paginator['from']."</b> a <b>".$paginator['to']."</b> de <b>".$paginator['results']."</b></span>
+            ";
+            if ($paginator['page']<$paginator['pages']) {
+                self::$html .= "
                 <a href='$path/page/".($paginator['page']+1)."'><i class='fas fa-chevron-right'></i></a>
                 <a href='$path/page/".$paginator['pages']."'><i class='fas fa-angles-right'></i></a>
-            ";
+                ";
+            }
         }
         self::$html .= "
             </footer>
