@@ -45,13 +45,17 @@ class Utilities {
 
     public static function get_pagination($page, $pages, $array) {
 
+        $page = ($page>ceil(count($array)/$pages) ? 1 : $page);
+        $slice = array_chunk($array, $pages)[$page-1];
+        $start = (($page-1)*$pages)+1;
+
         return array(
             'results' => count($array),
             'pages' => ceil(count($array)/$pages),
             'page' => $page,
-            'from' => (($page-1)*$pages)+1,
-            'to' => $page*$pages,
-            'slice' => array_chunk($array, $pages)[$page-1]
+            'from' => $start,
+            'to' => $start+count($slice)-1,
+            'slice' => $slice
         );
     }
 
