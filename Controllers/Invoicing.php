@@ -16,10 +16,11 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -33,6 +34,11 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
                     }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[2];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -134,11 +140,15 @@ class Controller {
 
             $invoices = InvoicingModel::get_invoices($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $invoices);
+            $invoices = $paginator['slice'];
+
             InvoicingViews::open_container($title);
             InvoicingViews::form_actions($path, $actions);
             InvoicingViews::form_filter($path, $filter);
             InvoicingViews::list_invoices($path, $invoices, $actions);
-            //InvoicingViews::form_pagination($path);
+            InvoicingViews::form_pagination($path, $paginator);
             InvoicingViews::close_container();
         }
 
