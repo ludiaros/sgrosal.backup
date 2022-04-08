@@ -4,15 +4,16 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Medical.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Medical.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
 
         if (isset($paths[1])) {
 
@@ -123,7 +124,7 @@ class Controller {
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                    
+
                 case 'view':
                     $medical_report = MedicalModel::get_medical_report($paths[2]);
 

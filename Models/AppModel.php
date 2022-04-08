@@ -119,6 +119,7 @@ class AppModel {
                     modules.module,
                     modules.path,
                     modules.file,
+                    modules.pages,
                     modules.shortname,
                     modules.name,
                     modules.description,
@@ -146,9 +147,10 @@ class AppModel {
 
             $modules[$row['module']]['path']            = $home.'/'.$row['path'];
             $modules[$row['module']]['file']            = $row['file'];
+            $modules[$row['module']]['pages']           = $row['pages'];
             $modules[$row['module']]['icon']            = $row['icon'];
-            $modules[$row['module']]['shortname']       = utf8_encode($row['shortname']);
             $modules[$row['module']]['name']            = utf8_encode($row['name']);
+            $modules[$row['module']]['shortname']       = utf8_encode($row['shortname']);
             $modules[$row['module']]['description']     = utf8_encode($row['description']);
             $modules[$row['module']]['access_to']       = explode(',', $row['access_to']);
             $modules[$row['module']]['visible_to']      = explode(',', $row['visible_to']);

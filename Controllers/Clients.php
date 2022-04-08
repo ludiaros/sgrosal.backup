@@ -6,14 +6,15 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Clients.php");
         include_once("./Views/Clients.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
 
         if (isset($paths[1])) {
 
@@ -56,7 +57,7 @@ class Controller {
         }
         else {
 
-            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 

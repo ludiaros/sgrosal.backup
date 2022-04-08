@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Permissions.php");
         include_once("./Models/Users.php");
@@ -12,8 +12,9 @@ class Controller {
         include_once("./Views/Permissions.php");
         include_once("./Views/Users.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
 
         if (isset($paths[1])) {
 

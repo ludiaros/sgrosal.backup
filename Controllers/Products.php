@@ -6,18 +6,20 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Products.php");
         include_once("./Views/Products.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -32,6 +34,11 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
                     }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[2];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -91,7 +98,7 @@ class Controller {
         }
         else {
 
-            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -107,11 +114,15 @@ class Controller {
             $products = ProductsModel::get_products($filter);
             $categories = ProductsModel::get_categories($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $products);
+            $products = $paginator['slice'];
+
             ProductsViews::open_container($title);
             ProductsViews::form_actions($path, $actions);
             ProductsViews::form_filter($path, $filter);
             ProductsViews::list_products($path, $products, $categories, $actions);
-            //ProductsViews::form_pagination($path);
+            ProductsViews::form_pagination($path, $paginator);
             ProductsViews::close_container();
         }
 

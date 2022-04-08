@@ -43,6 +43,18 @@ class Utilities {
         }
     }
 
+    public static function get_pagination($page, $pages, $array) {
+
+        return array(
+            'results' => count($array),
+            'pages' => ceil(count($array)/$pages),
+            'page' => $page,
+            'from' => (($page-1)*$pages)+1,
+            'to' => $page*$pages,
+            'slice' => array_chunk($array, $pages)[$page-1]
+        );
+    }
+
     public static function get_status_descriptions($module) {
 
         return DB::select(

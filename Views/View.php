@@ -67,24 +67,27 @@ class View {
         ";
     }
 
-    public static function form_pagination($path) {
+    public static function form_pagination($path, $paginator) {
 
         self::$html .= "
             <footer>
-                <span>
-                    <a href=''><i class='fas fa-chevron-left'></i></a>
-                    <a href=''>1</a>
-                    <a href=''>2</a>
-                    <a href=''>3</a>
-                    <a href=''>4</a>
-                    <a href=''><i class='fas fa-chevron-right'></i></a>
-                    Mostrar
-                    <select>
-                        <option>9</option>
-                        <option>12</option>
-                        <option>15</option>
-                    </select>
-                </span>
+        ";
+        if ($paginator['page']>1) {
+            self::$html .= "
+                <a href='$path/page/1'><i class='fas fa-angles-left'></i></a>
+                <a href='$path/page/".($paginator['page']-1)."'><i class='fas fa-angle-left'></i></a>
+            ";
+        }
+        self::$html .= "
+                <span>Mostrando resultados <b>".$paginator['from']."</b> a <b>".$paginator['to']."</b> de <b>".$paginator['results']."</b></span>
+        ";
+        if ($paginator['page']<$paginator['pages']) {
+            self::$html .= "
+                <a href='$path/page/".($paginator['page']+1)."'><i class='fas fa-chevron-right'></i></a>
+                <a href='$path/page/".$paginator['pages']."'><i class='fas fa-angles-right'></i></a>
+            ";
+        }
+        self::$html .= "
             </footer>
         ";
     }

@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Clients.php");
         include_once("./Models/Referrals.php");
@@ -14,8 +14,9 @@ class Controller {
         include_once("./Models/Workers.php");
         include_once("./Views/Routes.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
 
         if (isset($paths[1])) {
 
@@ -61,7 +62,7 @@ class Controller {
                     RoutesModel::add_driver($_POST['route_id'], $_POST['plate'], $_POST['driver']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                    
+
                 case 'delete':
                     RoutesModel::delete_route($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -84,7 +85,7 @@ class Controller {
         }
         else {
 
-            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 

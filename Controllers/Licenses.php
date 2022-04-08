@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Plants.php");
@@ -12,8 +12,9 @@ class Controller {
         include_once("./Models/Workers.php");
         include_once("./Views/Licenses.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
 
         if (isset($paths[1])) {
 
@@ -99,7 +100,7 @@ class Controller {
                         LicensesViews::close_container();
                     }
                     break;
-                
+
                 case 'register':
                     if ($_POST['internal_reference']!="") {
                         LicensesModel::add_internal_reference($_POST['license_id'], $_POST['internal_reference']);
@@ -118,7 +119,7 @@ class Controller {
                     LicensesModel::approve_license($paths[2], $_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                    
+
                 case 'view':
                     $license = LicensesModel::get_license($paths[2]);
 
@@ -126,7 +127,7 @@ class Controller {
                     LicensesViews::form_view_license($path, $license[0]);
                     LicensesViews::close_container();
                     break;
-                    
+
                 case 'liquidate':
                     if (isset($_POST['action'])) {
                         LicensesViews::open_container($title);
@@ -153,7 +154,7 @@ class Controller {
                         LicensesViews::close_container();
                     }
                     break;
-                
+
                 case 'settings':
                     if (isset($_POST['action'])) {
                         LicensesModel::add_job(

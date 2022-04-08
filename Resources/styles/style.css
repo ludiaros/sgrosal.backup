@@ -30,6 +30,11 @@ main.unlogged > * { text-align:left; }
 main > h1.title { border-bottom:1px solid #006633; margin-right:10px; color:#006633; font-size:1.2em; font-weight:bold; }
 main > div { margin:0 auto; padding:0; }
 
+footer { font-size:1.25em; }
+footer { display:inline-block; position:fixed; bottom:10px; left:105px; z-index:99; }
+footer a:hover { opacity:0.5; }
+footer span { color:#003300; }
+
 object { display:block; width:100%; }
 
 a { color:#006633; text-decoration:none; cursor:pointer; }
@@ -66,7 +71,7 @@ button.radio:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 button.radio:hover i { opacity:1; box-shadow:none; }
 
 div.card-list { height:inherit; clear:both; text-align:center; }
-div.card-list div.card { height:auto; display:inline-block; margin:0 5px 5px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:10px 0 10px 0; border:1px solid silver; }
+div.card-list div.card { height:auto; display:inline-block; margin:7px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:10px 0 10px 0; border:1px solid silver; }
 div.card-list div.card fieldset { display:block; }
 div.card-list div.card span.card-title { display:block; padding:5px 10px 5px 10px; background:#F3F6F6; border-bottom:1px solid silver; border-radius:15px 0 0 0; }
 div.card-list div.card span.card-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

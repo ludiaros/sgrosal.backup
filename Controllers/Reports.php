@@ -6,7 +6,7 @@ class Controller {
     public static function _construct() {
     }
 
-    public static function start($server, $modules, $paths, $title, $appname) {
+    public static function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Reports.php");
@@ -14,12 +14,14 @@ class Controller {
         include_once("./Models/Workers.php");
         include_once("./Views/Reports.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -34,7 +36,12 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'view':
                     $task = TasksModel::get_task($paths[2]);
@@ -42,22 +49,22 @@ class Controller {
                     ReportViews::open_container($title);
                     ReportViews::form_view_task($path, $task[0]);
                     ReportViews::close_container();
-                break;
+                    break;
 
                 case 'pdf':
                     ReportViews::open_container($title);
                     ReportViews::pdf_export($path);
                     ReportViews::close_container();
                     //header("Location: ../export");
-                break;
+                    break;
 
                 case 'xls':
                     header("Location: ../export/index.php?type=xls");
-                break;
+                    break;
 
                 default:
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
             }
         }
         else {
@@ -75,6 +82,7 @@ class Controller {
             $filter['plant']    = isset($session[$path]['filter']['plant'])     ? $session[$path]['filter']['plant']    : '';
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(5);
 
+
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 
             $tasks = TasksModel::get_tasks($filter);
@@ -82,12 +90,16 @@ class Controller {
             $filter['status'] = array(2);
             $workers = WorkersModel::get_workers($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $tasks);
+            $tasks = $paginator['slice'];
+
             ReportViews::open_container($title);
             ReportViews::form_actions($path, $actions);
             ReportViews::form_filter($path, $filter);
             ReportViews::form_filter_modal($path, $filter, $workers);
             ReportViews::list_tasks($path, $tasks, $actions);
-            //ReportViews::form_pagination($path);
+            ReportViews::form_pagination($path, $paginator);
             ReportViews::close_container();
 
             $_SESSION['export']['data'] = $tasks;

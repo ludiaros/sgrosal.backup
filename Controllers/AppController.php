@@ -16,7 +16,7 @@ switch ($paths[0]) {
         else {
             header("Location: ".$_INFO['default-location']);
         }
-    break;
+        break;
 
     case 'index.php':
         if (isset($_SESSION[$_INFO['name']]['default-path'])) {
@@ -25,7 +25,12 @@ switch ($paths[0]) {
         else {
             header("Location: ".$_INFO['default-location']);
         }
-    break;
+        break;
+
+    case 'reload':
+        $_SESSION[$_INFO['name']]['modules'] = AppModel::get_modules($_INFO['home'], $_SESSION[$_INFO['name']]['profile']['role']);
+        header("Location: ".$_SESSION[$_INFO['name']]['default-path']);
+        break;
 
     case 'login':
         if (isset($_POST['action'])) {
@@ -223,7 +228,7 @@ switch ($paths[0]) {
             }
             else {
                 $c = new Controller();
-                AppViews::add( $c->start($server, $modules, $paths, $modules[$paths[0]]['name'], $_INFO['name']) );
+                AppViews::add( $c->start($server, $modules[$paths[0]], $paths, $_INFO['name']) );
             }
             AppViews::close_content_area();
         }

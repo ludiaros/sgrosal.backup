@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $modules, $paths, $title, $appname) {
+    public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Obligations.php");
@@ -14,8 +14,9 @@ class Controller {
         include_once("./Models/Workers.php");
         include_once("./Views/Obligations.php");
 
-        $path = $modules[$paths[0]]['path'];
-        $actions = $modules[$paths[0]]['actions'];
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
 
         if (isset($paths[1])) {
 
@@ -111,7 +112,7 @@ class Controller {
                     ObligationsModel::approve_obligation($paths[2], $_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                    
+
                 case 'view':
                     $obligation = ObligationsModel::get_obligation($paths[2]);
                     $obligation_items = ObligationsModel::get_obligation_items($paths[2], $paths[3]);
@@ -128,7 +129,7 @@ class Controller {
         }
         else {
 
-            if (!in_array($_SESSION[$appname]['profile']['role'], $modules[$paths[0]]['visible_to'])) {
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
