@@ -45,18 +45,30 @@ class Utilities {
 
     public static function get_pagination($page, $pages, $array) {
 
-        $page = ($page>ceil(count($array)/$pages) ? 1 : $page);
-        $slice = array_chunk($array, $pages)[$page-1];
-        $start = (($page-1)*$pages)+1;
+        if ($array!=null) {
+            $page = ($page>ceil(count($array)/$pages) ? 1 : $page);
+            $slice = array_chunk($array, $pages)[$page-1];
+            $start = (($page-1)*$pages)+1;
 
-        return array(
-            'results' => count($array),
-            'pages' => ceil(count($array)/$pages),
-            'page' => $page,
-            'from' => $start,
-            'to' => $start+count($slice)-1,
-            'slice' => $slice
-        );
+            return array(
+                'results' => count($array),
+                'pages' => ceil(count($array)/$pages),
+                'page' => $page,
+                'from' => $start,
+                'to' => $start+count($slice)-1,
+                'slice' => $slice
+            );
+        }
+        else {
+            return array(
+                'results' => 0,
+                'pages' => 1,
+                'page' => 1,
+                'from' => 0,
+                'to' => 0,
+                'slice' => null
+            );
+        }
     }
 
     public static function get_status_descriptions($module) {
