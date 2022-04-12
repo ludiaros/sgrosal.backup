@@ -1,44 +1,40 @@
+Lista de cambios:
+
+Web
++ Arreglar css y funciones de javascript con errores
++ Agregar paginacion de resultados en reportes e inventario
+
+Personal
++ Sincronizar lista de empleados con contratos
+- Exportar empleados a excel
+
 Planillas
 - Modificar app con cantidad y producto de origen y destino
 
 Inventario
-- Historial de movimientos
++ Historial de movimientos
+
+Rutas
+- Agregar conductor y vehiculo a la ruta
 
 Remisiones
-- Lista de observaciones de cliente y agregar respuestas
++ Lista de observaciones de cliente y agregar respuestas
++ Agregar control de acceso en las notificaciones de remisiones
 
 Extracción
-- Agregar tareas de mantenimiento como una seccion aparte
-- Agregar jefe de despacho
-- Separar el buscador en empleado y producto/seccion/BOLSA (agregar)
-- La siguiente consulta genera problemas de rendimiento en el fragmento indicado:
-                SELECT
-                    extraction_tasks.extraction_id,
-                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    ext_products.total, ext_products.products,
-                    GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM extraction_tasks
-                
-                ***************************************************************************************************************************************************************
-                LEFT JOIN (
-                    SELECT SUM(extraction_products.quantity) AS total, extraction_products.extraction_id, GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
-                    FROM extraction_products, products
-                    WHERE extraction_products.product_id=products.product_id
-                    GROUP BY extraction_products.extraction_id
-                ) AS ext_products ON ext_products.extraction_id=extraction_tasks.extraction_id
-                ***************************************************************************************************************************************************************
-                
-                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
-                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
-                WHERE 1 AND extraction_tasks.start_time>='2022-02-08 00:00:00' AND extraction_tasks.end_time<='2022-02-08 23:59:59'
-                GROUP BY extraction_tasks.extraction_id
-                ORDER BY extraction_tasks.status ASC , extraction_tasks.extraction_id ASC
-                
++ Agregar labor LDM (labores de mantenimiento)
++ Agregar labor JDT (jefe de turno en despacho)
++ Separar el buscador en empleado y producto/seccion/BOLSA (agregar)
++ Mejorar rendimiento del modulo extraccion
++ Agregar labor DDM (descargue de material)
+
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
+
+Incapacidades
+- Registrado, Radicado, Aprobado, Pagado (40, 41, 42, 43)
+- 
 
 Comisiones
 - Vendedores normales:
