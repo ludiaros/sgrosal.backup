@@ -75,7 +75,7 @@ class PermissionsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='keyword' placeholder='Descripción...' value='".$filter['keyword']."' />
+                        <input type='text' size='25' name='keyword' placeholder='Descripci&oacute;n...' value='".$filter['keyword']."' />
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -88,14 +88,13 @@ class PermissionsViews extends View {
     public static function list_modules($path, $users, $roles, $modules, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
-                    <div class='card complete workers'>
+                    <div class='card complete users'>
                         <span class='card-title'>
                         </span>
-                        <span class='card-table workers'>
+                        <span class='card-table users'>
                             <table class='data small'>
                                 <thead>
                                     <tr>
-                                        <th></th>
                                         <th>ID - Username<br/>Rol<br/>Nombre</th>
                                         <th></th>
                                     </tr>
@@ -106,15 +105,9 @@ class PermissionsViews extends View {
             foreach ($users as $user) {
                 parent::$html .= "
                                     <tr>
-                                        <!--
-                                        <span class='card-block'>
-                                            <img class='photo' alt='FOTO' src='".$user['photo']."' />
-                                        </span>
-                                        -->
-                                        <td style='text-align:center;'><h1 class='status ".$user['class']."' title='".$user['title']."'><i class='fas ".$user['icon']."'></i></h1></td>
                                         <td>
-                                            ".$user['user_id']." - ".$user['username']."
-                                            <br/>
+                                            <img class='photo small' alt='FOTO' src='".$user['photo']."' />
+                                            <h1 class='status ".$user['class']."'>".$user['user_id']." - ".$user['username']."</h1>
                                             ".$user['role_description']."
                                             <br/>
                                             ".$user['name']."
@@ -148,7 +141,7 @@ class PermissionsViews extends View {
                             <table class='data small' id='modules'>
                                 <thead>
                                     <tr>
-                                        <th rowspan='2' class='module_name'>Módulo</th>
+                                        <th rowspan='2' class='module_name'>M&oacute;dulo</th>
                                         <th colspan='".count($roles)."'>Roles</th>
                                     </tr>
                                     <tr>
@@ -167,7 +160,7 @@ class PermissionsViews extends View {
             foreach ($modules as $module) {
                 parent::$html .= "
                                     <tr class='module'>
-                                        <td class='module_name'><i class='fas ".$module['icon']."'></i> [".$module['module_id']."] ".$module['name']."</td>
+                                        <td class='module_name'><i class='fas ".$module['icon']."'></i> ".$module['name']." (".$module['module_id'].")</td>
                 ";
                 foreach ($roles as $role) {
                     parent::$html .= "

@@ -235,11 +235,12 @@ class MedicalViews extends View {
                         parent::$html .= "
                                                 <div style='border-bottom:1px solid silver;'>
                                                     <span style='width:5em; padding:0.25em;'>".$pending_payment[1]."</span>
-                                                    <span style='width:12.5em; padding:0.25em;'>".$pending_payment[2]."</span>
-                                                    <span style='width:7.5em; padding:0.25em;'>$ ".number_format($pending_payment[3], 2, ',', '.')."</span>
+                                                    <span style='width:13.5em; padding:0.25em;'>".$pending_payment[2]."</span>
+                                                    <span style='width:7.5em; padding:5px;'>$ ".number_format($pending_payment[3], 2, ',', '.')."</span>
                         ";
                         foreach ($actions as $action) {
-                            if ($action['type']=='table') {
+                            if (in_array($pending_payment[4], $action['if_status']) && $action['type']=='table') {
+                            //if ($action['type']=='table' && $action['if_status']=='table') {
                                 parent::$html .= "
                                                     <a href='$path/pay/".$payment['payment_id']."/".$pending_payment[0]."'><i class='fas fa-money-check-alt action toggle on'></i></a>
                                 ";
@@ -358,14 +359,18 @@ class MedicalViews extends View {
 
                                 <td>".$medical_report['document_type']." ".$medical_report['document_number']."<br/>".$medical_report['name']."</td>
                                 <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
-                                <td>".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]<br/>".$medical_report['diagnosis_description']."</td>
+                                <td>
+                                    ".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]
+                                    <br/>
+                                    <span style='max-width:25em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
+                                </td>
                                 <td>
                                     ".$medical_report['eps']."
                                     <br/>
                 ";
                 if ($medical_report['tracking_code']!='') {
                     parent::$html .= "
-                                    ".$medical_report['tracking_code']."</td>
+                                    ".$medical_report['tracking_code']."
                     ";
                 }
                 else {
@@ -373,30 +378,38 @@ class MedicalViews extends View {
                                     <form method='POST' action='$path/radicar'>
                                         <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
                                         <input type='hidden' name='observations' />
-                                        <input type='hidden' name='status' value='26' />
-                                        <input type='text' name='tracking_code' size='15' value='' />
+                                        <input type='text' name='tracking_code' size='10' value='' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                     ";
                 }
                 parent::$html .= "
+                                </td>
                                 <td>
                                     $ ".number_format($medical_report['value'], 2, ',', '.')."
+                                    <br/>
+                                    $ ".number_format($medical_report['payment'], 2, ',', '.')."
         ";
-        if ($medical_report['payment']>0) {
-            parent::$html .= "
-                                    <br/>$ ".number_format($medical_report['payment'], 2, ',', '.')."
-            ";
-        }
         parent::$html .= "
                                 </td>
                                 <td>".$medical_report['observations']."</td>
                                 <td>
+                                                ";
+                if ($medical_report['internal_reference']!='') {
+                    parent::$html .= "
+                                    ".$medical_report['internal_reference']."
+                    ";
+                }
+                else {
+                    parent::$html .= "
                                     <form method='POST' action='$path/register'>
                                         <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
-                                        <input type='text' name='internal_reference' value='".$medical_report['internal_reference']."' />
+                                        <input type='text' name='internal_reference' size='10' value='".$medical_report['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
+                    ";
+                }
+                parent::$html .= "
                                 </td>
                                 <td class='actions'>
                 ";

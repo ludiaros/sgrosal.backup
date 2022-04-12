@@ -14,10 +14,11 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[1])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='enable' && $paths[1]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -34,14 +35,9 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'enable':
-                    MedicalModel::enable_job($paths[2]);
-                    echo "<script>window.history.go(-1);</script>";
-                    break;
-
-                case 'disable':
-                    MedicalModel::disable_job($paths[2]);
-                    echo "<script>window.history.go(-1);</script>";
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'add':
@@ -82,8 +78,7 @@ class Controller {
                         MedicalModel::edit_medical_report(
                             $_POST['report_id'],
                             $_POST['observations'],
-                            $_POST['tracking_code'],
-                            $_POST['status']
+                            $_POST['tracking_code']
                         );
                         echo "<script>window.location.href = '$path';</script>";
                     }
@@ -177,17 +172,21 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(26,27);
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(40,41);
 
             $filter['status_options'] = Utilities::get_status_descriptions('medical');
 
             $medical_reports = MedicalModel::get_medical_reports($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $medical_reports);
+            $medical_reports = $paginator['slice'];
+
             MedicalViews::open_container($title);
             MedicalViews::form_actions($path, $actions);
             MedicalViews::form_filter($path, $filter);
             MedicalViews::list_medical_reports($path, $medical_reports, $actions);
-            //MedicalViews::form_pagination($path);
+            MedicalViews::form_pagination($path, $paginator);
             MedicalViews::close_container();
         }
 

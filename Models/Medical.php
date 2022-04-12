@@ -5,6 +5,8 @@ class MedicalModel {
 
     public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations) {
 
+        $days_debt = ($days>2 && $event_type!='A.T.' ? $days-2: $days);
+
         DB::insert(
             "
                 INSERT INTO medical_reports (
@@ -26,28 +28,28 @@ class MedicalModel {
                     $worker_id,
                     '$event_type',
                     '$start_date',
-                    DATE_ADD('$start_date', INTERVAL $days DAY),
+                    DATE_ADD('$start_date', INTERVAL ".($days-1)." DAY),
                     '$diagnosis_code',
                     '$diagnosis_description',
                     '$observations',
                     (SELECT eps FROM contract_information WHERE worker_id=$worker_id),
                     '',
-                    ".$days*ceil(908526/30).",
+                    ".$days_debt."*CEIL((SELECT wage FROM contract_information WHERE worker_id=$worker_id)/30),
                     $created_by,
                     NOW(),
-                    26
+                    40
                 )
             "
         );
     }
 
-    public static function edit_medical_report($report_id, $observations, $tracking_code, $status) {
+    public static function edit_medical_report($report_id, $observations, $tracking_code) {
 
         DB::update(
             "
                 UPDATE medical_reports
-                SET observations='$observations', tracking_code='$tracking_code', status=27
-                WHERE report_id=$report_id AND status=26 AND '$tracking_code'!=''
+                SET observations='$observations', tracking_code='$tracking_code', status=41
+                WHERE report_id=$report_id AND status=40 AND '$tracking_code'!=''
             "
         );
     }
@@ -59,7 +61,8 @@ class MedicalModel {
                 UPDATE
                     medical_reports
                 SET
-                    internal_reference='$internal_reference'
+                    internal_reference='$internal_reference',
+                    status=42
                 WHERE
                     report_id=$report_id
             "
@@ -85,7 +88,7 @@ class MedicalModel {
                 SET
                     eps_payment_records.unassigned=eps_payment_records.unassigned-medical_reports.value,
                     medical_reports.payment=medical_reports.value,
-                    medical_reports.status=28
+                    medical_reports.status=43
                 WHERE medical_reports.report_id=$report_id
             "
         );
@@ -113,18 +116,19 @@ class MedicalModel {
                         medical_reports.report_id, '|',
                         medical_reports.end_date, '|',
                         user_data.name, '|',
-                        medical_reports.value
+                        medical_reports.value, '|',
+                        medical_reports.status
                     )
                     SEPARATOR ';'
                 ) AS pending,
                 status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM eps_payment_records
-                LEFT JOIN medical_reports ON medical_reports.eps=eps_payment_records.eps AND medical_reports.status=27
+                LEFT JOIN medical_reports ON medical_reports.eps=eps_payment_records.eps AND (medical_reports.status=42 OR medical_reports.status=43)
                 LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=eps_payment_records.status
                 WHERE unassigned>0
                 GROUP BY eps_payment_records.eps
-                ORDER BY date DESC
+                ORDER BY eps_payment_records.payment_id DESC
             "
         );
     }
@@ -196,7 +200,7 @@ class MedicalModel {
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
-                    medical_reports.value, medical_reports.payment, medical_reports.internal_reference,
+                    medical_reports.value, IFNULL(0, medical_reports.payment) AS payment, medical_reports.internal_reference,
                     medical_reports.created_by, medical_reports.creation_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
