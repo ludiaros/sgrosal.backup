@@ -12,8 +12,8 @@ class ExtractionModel {
         DB::update(
             "
                 UPDATE extraction_tasks
-                SET status=19
-                WHERE section_id='".implode(',', $section)."' AND status=17 AND start_time<'$datetime'
+                SET status=12
+                WHERE section_id='".implode(',', $section)."' AND status=10 AND start_time<'$datetime'
             "
         );
 
@@ -21,7 +21,7 @@ class ExtractionModel {
             "
                 SELECT extraction_id
                 FROM extraction_tasks
-                WHERE section_id='".implode(',', $section)."' AND status=17
+                WHERE section_id='".implode(',', $section)."' AND status=10
             "
         );
 
@@ -30,7 +30,7 @@ class ExtractionModel {
                 DB::insert(
                     "
                         INSERT INTO extraction_tasks(section_id, start_time, end_time, status)
-                        VALUES ('".implode(',', $section)."', '$date 08:00:00', '$date 18:00:00', 18)
+                        VALUES ('".implode(',', $section)."', '$date 08:00:00', '$date 18:00:00', 9)
                     "
                 );
                 $extraction_task = DB::select(
@@ -45,7 +45,7 @@ class ExtractionModel {
                 DB::insert(
                     "
                         INSERT INTO extraction_tasks(section_id, start_time, status)
-                        VALUES ('".implode(',', $section)."', '$start_time', 17)
+                        VALUES ('".implode(',', $section)."', '$start_time', 10)
                     "
                 );
                 $extraction_task = DB::select(
@@ -98,7 +98,7 @@ class ExtractionModel {
         DB::update(
             "
                 UPDATE extraction_tasks
-                SET end_time=NOW(), status=18
+                SET end_time=NOW(), status=11
                 WHERE extraction_id=$extraction_id
             "
         );
