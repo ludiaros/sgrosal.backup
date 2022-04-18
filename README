@@ -1,40 +1,20 @@
-Lista de cambios:
+Revisar:
+> Error al exportar la base de datos
 
-Web
-+ Arreglar css y funciones de javascript con errores
-+ Agregar paginacion de resultados en reportes e inventario
+Pendientes:
 
 Personal
-+ Sincronizar lista de empleados con contratos
 - Exportar empleados a excel
 
 Planillas
 - Modificar app con cantidad y producto de origen y destino
 
-Inventario
-+ Historial de movimientos
-
 Rutas
 - Agregar conductor y vehiculo a la ruta
-
-Remisiones
-+ Lista de observaciones de cliente y agregar respuestas
-+ Agregar control de acceso en las notificaciones de remisiones
-
-Extracción
-+ Agregar labor LDM (labores de mantenimiento)
-+ Agregar labor JDT (jefe de turno en despacho)
-+ Separar el buscador en empleado y producto/seccion/BOLSA (agregar)
-+ Mejorar rendimiento del modulo extraccion
-+ Agregar labor DDM (descargue de material)
 
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
-
-Incapacidades
-- Registrado, Radicado, Aprobado, Pagado (40, 41, 42, 43)
-- 
 
 Comisiones
 - Vendedores normales:
