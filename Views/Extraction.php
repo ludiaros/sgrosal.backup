@@ -282,7 +282,7 @@ class ExtractionViews extends View {
             foreach ($extractions as $extraction) {
 
                 parent::$html .= "
-                                    <tr>
+                                    <tr class='".$extraction['class']."'>
                                         <td>
                                             ".$extraction['section_id']."
                                             <br/>
@@ -295,11 +295,6 @@ class ExtractionViews extends View {
                                                     <span title='$product'>$product</span>
                     ";
                 }
-                /*foreach (explode(';', $extraction['products']) as $product) {
-                    parent::$html .= "
-                                                    <span title='$product'>$product</span>
-                    ";
-                }*/
                 parent::$html .= "
                                                 </div>
                                             </span>
