@@ -49,7 +49,7 @@ class LicensesViews extends View {
                         <input type='radio' name='paid' value='1' /> Si
 
                         <br /><label>Consecutivo</label>
-                        <input type='text' size='20' name='internal_reference' placeholder='Consecutivo...' />
+                        <input type='text' size='20' name='spreadsheet_id' placeholder='Consecutivo...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='56'></textarea>
@@ -107,7 +107,7 @@ class LicensesViews extends View {
                         <input type='radio' name='paid' value='1' /> Si
 
                         <br /><label>Consecutivo</label>
-                        <input type='text' size='20' name='internal_reference' placeholder='Consecutivo...' />
+                        <input type='text' size='20' name='spreadsheet_id' placeholder='Consecutivo...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
@@ -426,7 +426,7 @@ class LicensesViews extends View {
                 </div>
         ";
     }
-    
+
     public static function list_licenses($path, $licenses, $actions) {
         parent::$html .= "
                 <div class='content'>
@@ -435,8 +435,8 @@ class LicensesViews extends View {
                             <tr>
                                 <th></th>
                                 <th>ID</th>
-                                <th>Reportó</th>
-                                <th>Aprobó</th>
+                                <th>Report&oacute;</th>
+                                <th>Aprob&oacute;</th>
                                 <th>Trabajador</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>Tiempo</th>
@@ -462,7 +462,7 @@ class LicensesViews extends View {
                 if (strpos($license['type'], "Licencia")!==false) {
                     parent::$html .= "
                                 <td>".substr($license['start_date'], 0, 10)."<br />".substr($license['end_date'], 0, 10)."</td>
-                                <td>".$license['days']." Días</td>
+                                <td>".$license['days']." D&iacute;as</td>
                     ";
                 }
                 else {

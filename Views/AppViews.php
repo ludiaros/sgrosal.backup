@@ -166,7 +166,7 @@ class AppViews {
                         ";
                     }
                     self::$html .= "
-                    <i class='fas ".$module['icon']."'></i>
+                    <i class='fa-solid ".$module['icon']."'></i>
                     <span>".utf8_decode(trim($module['shortname']))."</span>
                 </a>
                     ";

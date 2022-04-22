@@ -76,12 +76,12 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'stop':
                     ExtractionModel::stop_extraction_task($paths[2]);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'print':
                     if (isset($_SESSION[$appname][$path]['filter'])) {
@@ -122,11 +122,11 @@ class Controller {
                             echo "<script>window.location.href = '$path';</script>";
                         }
                     }
-                break;
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
             }
         }
         else {

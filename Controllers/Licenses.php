@@ -43,12 +43,12 @@ class Controller {
                                 $_POST['worker_id'],
                                 $_POST['start_date'],
                                 $_POST['end_date'],
-                                $_POST['type'].($_POST['paid']==0 ? "" : " pagada"),
+                                $_POST['type'].($_POST['paid']==0 ? "" : " remunerada"),
                                 $_POST['motive'],
                                 $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
-                            echo "<script>window.location.href = '$path';</script>";
+                            //echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             //ERROR MESSAGE
@@ -146,7 +146,7 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : $period[0]['date_ini']);
                         $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
-                        $filter['status'] = array(30);
+                        $filter['status'] = array(29,30);
                         $licenses = LicensesModel::get_licenses($filter);
 
                         LicensesViews::open_container($title);
@@ -184,7 +184,7 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
-            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29,30);
 

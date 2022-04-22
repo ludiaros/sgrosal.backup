@@ -92,13 +92,13 @@ class Controller {
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $tasks);
-            $tasks = $paginator['slice'];
+            $paged_tasks = $paginator['slice'];
 
             ReportViews::open_container($title);
             ReportViews::form_actions($path, $actions);
             ReportViews::form_filter($path, $filter);
             ReportViews::form_filter_modal($path, $filter, $workers);
-            ReportViews::list_tasks($path, $tasks, $actions);
+            ReportViews::list_tasks($path, $paged_tasks, $actions);
             ReportViews::form_pagination($path, $paginator);
             ReportViews::close_container();
 

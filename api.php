@@ -60,11 +60,12 @@ if (isset($paths[1])) {
             echo json_encode($data);
             exit(0);
             break;
-            
+
         case 'syncfromserver':
             if (isset($session['error']) && $session['error']=="ok") {
                 include"./Models/Utilities.php";
                 include"./Models/Workers.php";
+                include"./Models/Licenses.php";
                 include"./Models/Plants.php";
                 include"./Models/Tasks.php";
                 include"./Models/Reports.php";
@@ -100,6 +101,12 @@ if (isset($paths[1])) {
                 $filter['status']   = array(5);
                 $data['reports'] = TasksModel::get_tasks($filter);
 
+                $filter['date_ini'] = '';
+                $filter['date_end'] = '';
+                $filter['worker']   = '';
+                $filter['status']   = array(29,30,31);
+                $data['licenses'] = LicensesModel::get_licenses($filter);
+
                 header("HTTP/1.1 200 OK");
                 echo json_encode($data);
                 exit(0);
@@ -123,6 +130,44 @@ if (isset($paths[1])) {
                     $data['worker']['phones'],
                     $data['worker']['email'],
                     $data['worker']['photo']
+                );
+
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
+            }
+
+            if ($paths[2]=='license') {
+                include"./Models/Licenses.php";
+
+                LicensesModel::add_license(
+                    $session['profile']['id'],
+                    $data['license']['worker_id'],
+                    $data['license']['start_date'],
+                    $data['license']['end_date'],
+                    "Licencia".($data['license']['type']==false ? "" : " remunerada"),
+                    $data['license']['motive'],
+                    "",
+                    $data['license']['observations']
+                );
+
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
+            }
+
+            if ($paths[2]=='permit') {
+                include"./Models/Licenses.php";
+
+                LicensesModel::add_license(
+                    $session['profile']['id'],
+                    $data['license']['worker_id'],
+                    $data['license']['start_date'],
+                    $data['license']['end_date'],
+                    "Permiso",
+                    $data['license']['motive'],
+                    "",
+                    $data['license']['observations']
                 );
 
                 header("HTTP/1.1 200 OK");

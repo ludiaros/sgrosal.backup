@@ -474,7 +474,7 @@ class ReferralsModel {
                         AND (
                             clients.client_id=".$filter['client_id']."
                             AND
-                            clients.zone_id=".$filter['zone_id']."
+                            clients.zone_id='".$filter['zone_id']."'
                         )
                     ";
                 break;
@@ -698,14 +698,36 @@ class ReferralsModel {
                         AND true
                     ";
                 break;
-
-                case 'client':
+                
+                case 'administrator':
                     $where .= "
-                        AND referrals.client_id=".$filter['client_id']."
+                        AND true
+                    ";
+                break;
+                
+                case 'dispatcher':
+                    $where .= "
+                        AND true
+                    ";
+                break;
+                
+                case 'assistant':
+                    $where .= "
+                        AND true
                     ";
                 break;
 
-                case 'salesman':
+                case 'client':
+                    $where .= "
+                        AND (
+                            referrals.client_id=".$filter['client_id']."
+                            AND
+                            referrals.zone_id='".$filter['zone_id']."'
+                        )
+                    ";
+                break;
+
+                case 'scholar':
                     $where .= "
                         AND zones.salesman=".$filter['id']."
                     ";

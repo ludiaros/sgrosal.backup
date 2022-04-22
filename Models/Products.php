@@ -250,6 +250,9 @@ class ProductsModel {
                     )
                 ";
             }
+            if (isset($filter['section']) && $filter['section'] != null) {
+                $where .= " AND products.section IN (".implode(',', $filter['section']).")";
+            }
             if (isset($filter['category']) && $filter['category'] != null) {
                 $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
             }

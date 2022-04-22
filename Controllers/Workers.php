@@ -45,7 +45,7 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $root = "D:/Nómina";
+                        $root = "D:/htdocs/Personal";
                         $workers = WorkersModel::get_exported_workers($root);
 
                         WorkersViews::open_container($title);

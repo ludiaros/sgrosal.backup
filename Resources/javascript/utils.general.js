@@ -144,6 +144,21 @@ window.addEvent(
                 }
             );
 
+            $$('div.product_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('product_id_visible').value = e.innerHTML;
+                            $('product_id').value = e.value;
+                            //$('price').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
+                            $$('div.select-content')[0].setStyle('display', 'none');
+                            $('form_assign_product').submit();
+                        }
+                    );
+                }
+            );
+
             $('product_id_visible').addEvent(
                 'click',
                 function() {
@@ -166,6 +181,14 @@ window.addEvent(
                         $('products').getElement('div.select-content').setStyle('display', 'block');
                     }
                     $$('option.product_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('product_id_visible').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                    $$('div.product_ids').each(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('product_id_visible').value.toLowerCase())) {
@@ -295,7 +318,7 @@ window.addEvent(
                 );
             }
 
-            $('modal-box-close').addEvent('click', function() { $('modal-box').setStyle('display', 'none'); });
+            $('modal-box').getElement('span#modal-box-close').addEvent('click', function() { $('modal-box').setStyle('display', 'none'); });
 
             $('modal-box').addEvent('click', function(event) { if (event.target == $('modal-box')) { $('modal-box').setStyle('display', 'none'); } });
         }
@@ -309,24 +332,25 @@ window.addEvent(
                     }
                 );
             }
-
-            $('modal-box-close').addEvent('click', function() { $('modal-box-notifications').setStyle('display', 'none'); });
+            $('modal-box-notifications').getElement('span#modal-box-close').addEvent('click', function() { $('modal-box-notifications').setStyle('display', 'none'); });
 
             $('modal-box-notifications').addEvent('click', function(event) { if (event.target == $('modal-box-notifications')) { $('modal-box-notifications').setStyle('display', 'none'); } });
         }
 
-        var toggler = document.getElementsByClassName("caret");
-        var i;
-        for (i = 0; i < toggler.length; i++) {
-            toggler[i].addEventListener(
-                "click",
-                function() {
-                    this.parentElement.querySelector(".nested").classList.toggle("active");
-                    this.classList.toggle("caret-down");
-                }
-            );
+        if (document.getElementsByClassName("caret")!=null) {
+            var toggler = document.getElementsByClassName("caret");
+            var i;
+            for (i = 0; i < toggler.length; i++) {
+                toggler[i].addEventListener(
+                    "click",
+                    function() {
+                        this.parentElement.querySelector(".nested").classList.toggle("active");
+                        this.classList.toggle("caret-down");
+                    }
+                );
+            }
         }
-        /************************************************************************************************************************************/
+
         if ($('notification-count')!=null) {
             var get_comments = function(event) {
                 var request = new Request(
@@ -377,38 +401,6 @@ window.addEvent(
             get_comments();
             var intervalID = get_comments.periodical(30000);
         }
-        /************************************************************************************************************************************/
-
-        /************************************************************************************************************************************/
-        /*var get_states = function(event) {
-
-            var req = new Request(
-                {
-                    url: 'Controllers/ControllerAJAX.php',
-                    method: 'POST',
-                    onRequest: function() {
-                    },
-                    onSuccess: function(response) {
-                        if (response!=null && response!='') {
-                            sessionStorage.setItem("territories", JSON.parse(response.trim()));
-                        }
-                    },
-                    onFailure: function() {
-                    }
-                }
-            );
-
-            if ($('route_list')!=null) {
-                req.send('action=TERRITORIES');
-            }
-        }
-
-        get_states();
-
-        if ($('country_id')!=null) {
-            territories = sessionStorage.getItem("territories");
-        }*/
-        /************************************************************************************************************************************/
 
         /*
         const sortable = new Draggable.Sortable(
