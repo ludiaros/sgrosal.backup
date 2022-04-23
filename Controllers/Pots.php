@@ -42,7 +42,6 @@ class Controller {
                     break;
 
                 case 'requests':
-
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -50,14 +49,32 @@ class Controller {
                     $filter['section'] = array("'CEM'");
                     $products = ProductsModel::get_products($filter);
 
+                    $filter['status'] = array();
+                    $requests = PotsModel::get_pots_requests($filter);
+
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, 'Pedidos');
-                    PotsViews::list_requests($path, $products, null, $actions);
+                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::list_requests($path, $products, $requests, $actions);
                     PotsViews::close_container();
+
+                    if (isset($paths[2])) {
+                        switch ($paths[2]) {
+                            case 'add':
+                                if (isset($_POST['action'])) {
+                                    PotsModel::add_pot_request(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $_POST['product_id'],
+                                        $_POST['observations'],
+                                        $_POST['quantity']
+                                    );
+                                }
+                                echo "<script>window.history.go(-1);</script>";
+                                break;
+                        }
+                    }
                     break;
 
                 case 'supplies':
-
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -66,13 +83,12 @@ class Controller {
                     $products = ProductsModel::get_products($filter);
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, 'Insumos');
+                    PotsViews::menu_steps($path, $actions, $paths[1]);
                     //PotsViews::list_requests($path, $products, null, $actions);
                     PotsViews::close_container();
                     break;
 
                 case 'production':
-
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -84,14 +100,31 @@ class Controller {
                     $workers_assigned = WorkersModel::get_workers($filter);
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, 'Producci&oacute;n');
+                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::list_production_orders($path, $paths[1], $filter, $workers, $workers_assigned, $actions);
+                    PotsViews::close_container();
+                    break;
+
+                case 'inventory':
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['department'] = array(2,3,4,5);
+                    $workers = WorkersModel::get_workers($filter);
+
+                    $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array(-1);
+                    $workers_assigned = WorkersModel::get_workers($filter);
+
+                    PotsViews::open_container($title);
+                    PotsViews::menu_steps($path, $actions, $paths[1]);
                     PotsViews::list_production_orders($path, $paths[1], $filter, $workers, $workers_assigned, $actions);
                     PotsViews::close_container();
                     break;
 
                 case 'deliveries':
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, 'Entregas');
+                    PotsViews::menu_steps($path, $actions, $paths[1]);
                     PotsViews::close_container();
                     break;
 
