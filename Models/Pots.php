@@ -3,6 +3,16 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PotsModel {
 
+    public static function add_pot_request($created_by, $product_id, $observations, $quantity) {
+
+        return DB::insert(
+            "
+                INSERT INTO pots_requests (product_id, observations, price, quantity, making, completed, created_by, creation_date, status)
+                VALUES ('$product_id', '$observations', 0, $quantity, 0, 0, $created_by, NOW(), 100)
+            "
+        );
+    }
+
     public static function add_extraction_task($section, $products, $workers) {
 
         $start_time = date('Y-m-d H:i:s');
@@ -104,10 +114,10 @@ class PotsModel {
         );
     }
 
-    public static function get_extraction_tasks($filter=null) {
+    public static function get_pots_requests($filter=null) {
 
         $where = "1";
-        $order_by = "extraction_tasks.status ASC , extraction_tasks.extraction_id ASC";
+        $order = "pots_requests.request_id ASC";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -117,43 +127,9 @@ class PotsModel {
                     ";
                 break;*/
             }
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!==null) {
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
                 $where .= "
-                    AND extraction_tasks.start_time>='".$filter['referral_date_ini']." 00:00:00'
-                ";
-            }
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!==null) {
-                $where .= "
-                    AND (extraction_tasks.end_time IS NULL OR extraction_tasks.end_time<='".$filter['referral_date_end']." 23:59:59')
-                ";
-            }
-            if (isset($filter['product']) && $filter['product']!=='') {
-                $where .= "
-                    AND extraction_tasks.extraction_id IN (
-                        SELECT
-                            extraction_products.extraction_id
-                        FROM
-                            extraction_products, products
-                        WHERE
-                            extraction_products.product_id=products.product_id
-                            AND (
-                                products.product_id LIKE '%".strtolower($filter['product'])."%'
-                                OR
-                                LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'
-                                OR
-                                LOWER(products.packing) LIKE '%".strtolower($filter['product'])."%'
-                            )
-                    )
-                ";
-            }
-            if (isset($filter['section']) && $filter['section']!=='') {
-                $where .= "
-                    AND extraction_tasks.section_id LIKE '%".$filter['section']."%'
-                ";
-            }
-            if (isset($filter['worker']) && $filter['worker']!=='') {
-                $where .= "
-                    AND LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
+                    AND extraction_tasks.start_time>='".$filter['referral_date_ini']."
                 ";
             }
         }
@@ -161,17 +137,17 @@ class PotsModel {
         return DB::select(
             "
                 SELECT
-                    extraction_tasks.extraction_id,
-                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
+                    pots_requests.request_id, pots_requests.observations, pots_requests.price, pots_requests.quantity, pots_requests.making, pots_requests.completed, pots_requests.creation_date,
+                    products.product_id, products.product_description,
+                    user_data.names, user_data.surnames,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM extraction_tasks
-                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
-                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
+                FROM pots_requests
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=pots_requests.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
-                GROUP BY extraction_tasks.extraction_id
-                ORDER BY $order_by
+                ORDER BY $order
             "
         );
     }
@@ -180,7 +156,7 @@ class PotsModel {
 
         $where = "extraction_id IN (".implode(', ', $extraction_ids).")";
 
-        $result = DB::select(
+        return DB::select(
             "
                 SELECT
                     extraction_products.extraction_id,
@@ -193,8 +169,6 @@ class PotsModel {
             ",
             'FIRSTCOLUMNASKEY'
         );
-        //DB::log_query();
-        return $result;
     }
 }
 ?>
