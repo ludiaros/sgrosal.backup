@@ -9,11 +9,9 @@ class PotsViews extends View {
         parent::$html .= "
                 <div class='global-actions steps-menu'>
         ";
-        $i=0;
-        foreach ($actions as $index=>$action) {
+        foreach ($actions as $action) {
             if ($action['type']=='step') {
-                $i++;
-                if ($action['action_title']==$current) {
+                if ($action['action']==$current) {
                     parent::$html .= "
                         <a class='step selected' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                             <i class='fas ".$action['action_icon']."'></i>
@@ -24,7 +22,10 @@ class PotsViews extends View {
                 }
                 else {
                     parent::$html .= "
-                        <a class='step' href='".eval($action['action_path'])."' title='".$action['action_title']."'>".$action['action_title']."</a>
+                        <a class='step' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                            <i class='fas ".$action['action_icon']."'></i>
+                            ".$action['action_title']."
+                        </a>
                         <i class='fas fa-angles-right'></i>
                     ";
                 }
@@ -53,7 +54,7 @@ class PotsViews extends View {
     public static function list_requests($path, $products, $requests, $actions) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_settings' method='POST' action='$path/requests'>
+                    <form id='form_settings' method='POST' action='$path/requests/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Configurar labores
@@ -66,7 +67,7 @@ class PotsViews extends View {
                             <span class='select search' id='products'>
                                 <div class='select-title'>
                                     <input type='hidden' id='product_id' name='product_id' />
-                                    <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' />
+                                    <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' />
                                 </div>
 
                                 <div class='select-content'>
@@ -74,9 +75,8 @@ class PotsViews extends View {
         foreach ($products as $product) {
             parent::$html .= "
                                     <div class='product_ids' value='".$product['product_id']."'>
-                                        [".$product['product_id']."]
-                                        <br/>
-                                        ".$product['product_description']."
+                                        <span>".$product['product_id']."</span>
+                                        <span>".$product['product_description']."</span>
                                     </div>
             ";
         }
@@ -88,7 +88,7 @@ class PotsViews extends View {
                             <input type='number' name='quantity' min='1' max='999999' value='1' />
 
                             <br /><label>Observaciones</label>
-                            <textarea name='observaciones' cols='50'></textarea>
+                            <textarea name='observations' cols='50'></textarea>
 
                             <span class='actions'>
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
@@ -108,53 +108,31 @@ class PotsViews extends View {
                                     </thead>
 
                                     <tbody>
+        ";
+        if ($requests!==null) {
+            foreach ($requests as $request) {
+                parent::$html .= "
                                         <tr>
                                             <td>
-                                                2022-02-21 10:45:12
+                                                ".$request['creation_date']."
                                                 <br/>
-                                                YHON JAWER TABORDA SERNA
+                                                ".$request['names']." ".$request['surnames']."
                                             </td>
                                             <td>
                                                 <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
-                                                    <a class='warning'>97220000000000<br/>JARDINERA 100x40x40 (detalles)</a>
+                                                    <a class='".$request['class']."'>
+                                                        ".$request['product_id']."<br/>".$request['product_description']." (".$request['observations'].")
+                                                    </a>
                                                 </span>
                                             </td>
-                                            <td class='quantity'>$ 39.600</td>
-                                            <td class='income'>2</td>
-                                            <td class='outcome'>4 / 6</td>
+                                            <td class='quantity'>$ ".number_format($request['price'], 2, ',', '.')."</td>
+                                            <td class='".($request['making']==0 ? 'outcome' : 'income')."'>".$request['making']."</td>
+                                            <td class='".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>".$request['completed']." de ".$request['quantity']."</td>
                                         </tr>
-
-                                        <tr>
-                                            <td>
-                                                2022-02-21 10:46:01
-                                                <br/>
-                                                YHON JAWER TABORDA SERNA
-                                            </td>
-                                            <td>
-                                                <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
-                                                    <a class='enabled'>1620000000000<br/>MATERA CUADRADA CEMENTO N.04 (78X37X26)</a>
-                                                </span>
-                                            </td>
-                                            <td class='quantity'>$ 58.300</td>
-                                            <td class='outcome'>0</td>
-                                            <td class='income'>6 / 6</td>
-                                        </tr>
-
-                                        <tr>
-                                            <td>
-                                                2022-02-21 10:46:01
-                                                <br/>
-                                                YHON JAWER TABORDA SERNA
-                                            </td>
-                                            <td>
-                                                <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
-                                                    <a class='disabled'>1644000000000<br/>PAILA LISA  CEMENTO N.01</a>
-                                                </span>
-                                            </td>
-                                            <td class='quantity'>$ 24.900</td>
-                                            <td class='outcome'>0</td>
-                                            <td class='outcome'>0 / 23</td>
-                                        </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                     </tbody>
                                 </table>
                             </div>
