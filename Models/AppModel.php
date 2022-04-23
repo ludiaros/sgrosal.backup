@@ -155,6 +155,7 @@ class AppModel {
             $modules[$row['module']]['access_to']       = explode(',', $row['access_to']);
             $modules[$row['module']]['visible_to']      = explode(',', $row['visible_to']);
 
+            $modules[$row['module']]['actions'][$row['action']]['action']           = $row['action'];
             $modules[$row['module']]['actions'][$row['action']]['action_path']      = $row['action_path'];
             $modules[$row['module']]['actions'][$row['action']]['action_icon']      = $row['action_icon'];
             $modules[$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
