@@ -149,11 +149,11 @@ window.addEvent(
                     e.addEvent(
                         'click',
                         function() {
-                            $('product_id_visible').value = e.innerHTML;
-                            $('product_id').value = e.value;
+                            $('product_id_visible').value = e.getElementsByTagName('span')[1].innerHTML;
+                            $('product_id').value = e.getElementsByTagName('span')[0].innerHTML;
                             //$('price').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
                             $$('div.select-content')[0].setStyle('display', 'none');
-                            $('form_assign_product').submit();
+                            //$('form_assign_product').submit();
                         }
                     );
                 }
