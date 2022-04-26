@@ -204,7 +204,7 @@ class MedicalViews extends View {
                             <legend>Labores</legend>
 
                             <div style='height:calc(100% - 5px); overflow:auto;'>
-                                <table class='data'>
+                                <table class='data' id='payment-records'>
                                     <thead>
                                         <tr>
                                             <th>Fecha</th>
@@ -233,7 +233,7 @@ class MedicalViews extends View {
                     foreach (explode(';', $payment['pending']) as $pending_payment) {
                         $pending_payment = explode('|', $pending_payment);
                         parent::$html .= "
-                                                <div style='border-bottom:1px solid silver;'>
+                                                <div style='border-bottom:1px solid silver; clear:both;'>
                                                     <span style='width:5em; padding:0.25em;'>".$pending_payment[1]."</span>
                                                     <span style='width:13.5em; padding:0.25em;'>".$pending_payment[2]."</span>
                                                     <span style='width:7.5em; padding:5px;'>$ ".number_format($pending_payment[3], 2, ',', '.')."</span>
@@ -242,7 +242,10 @@ class MedicalViews extends View {
                             if (in_array($pending_payment[4], $action['if_status']) && $action['type']=='table') {
                             //if ($action['type']=='table' && $action['if_status']=='table') {
                                 parent::$html .= "
-                                                    <a href='$path/pay/".$payment['payment_id']."/".$pending_payment[0]."'><i class='fas fa-money-check-alt action toggle on'></i></a>
+                                                        <a href='$path/pay/".$payment['payment_id']."/".$pending_payment[0]."'>
+                                                            <i class='fas fa-money-check-alt action toggle on'></i>
+                                                        </a>
+                                                    <br/>
                                 ";
                             }
                         }
