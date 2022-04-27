@@ -15,6 +15,7 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[1])) {
 
@@ -74,11 +75,15 @@ class Controller {
             $clients = ClientsModel::get_clients($filter);
             $zones = ClientsModel::get_zones($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $clients);
+            $paged_clients = $paginator['slice'];
+
             ClientsViews::open_container($title);
             ClientsViews::form_actions($path, $actions);
             ClientsViews::form_filter($path, $filter);
-            ClientsViews::list_clients($path, $clients, $zones, $actions);
-            //ClientsViews::form_pagination($path);
+            ClientsViews::list_clients($path, $paged_clients, $zones, $actions);
+            ClientsViews::form_pagination($path, $paginator);
             ClientsViews::close_container();
         }
 

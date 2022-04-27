@@ -128,13 +128,21 @@ class RoutesViews extends View {
                                         </td>
                                         <td>
                                             <form method='POST' action='$path/driver'>
+                                                <input type='hidden' name='route_id' value='".$route['route_id']."' />
                                                 <select name='plate'>
                                                     <option title=''>- Seleccione -</option>
                 ";
                 foreach ($vehicles as $vehicle) {
-                    parent::$html .= "
-                                                    <option title='".$vehicle['description']."'>".$vehicle['plate']." (".$vehicle['description'].")</option>
-                    ";
+                    if ($vehicle['plate']===$route['plate']) {
+                        parent::$html .= "
+                                                    <option selected>".$vehicle['plate']." (".$vehicle['description'].")</option>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                                    <option>".$vehicle['plate']." (".$vehicle['description'].")</option>
+                        ";
+                    }
                 }
                 parent::$html .= "
                                                 </select>
@@ -143,9 +151,16 @@ class RoutesViews extends View {
                                                     <option title=''>- Seleccione -</option>
                 ";
                 foreach ($workers as $worker) {
-                    parent::$html .= "
+                    if (trim($worker['name'])===trim($route['driver'])) {
+                        parent::$html .= "
+                                                    <option title='".$worker['user_data_id']."' selected>".$worker['name']."</option>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
                                                     <option title='".$worker['user_data_id']."'>".$worker['name']."</option>
-                    ";
+                        ";
+                    }
                 }
                 parent::$html .= "
                                                 </select>

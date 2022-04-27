@@ -44,6 +44,7 @@ class AppViews {
                                 <table class='data' id='comments-resume'>
                                     <thead>
                                         <th>ID - Zona</th>
+                                        <th>Cliente</th>
                                         <th class='quantity'>Mensajes pendientes</th>
                                         <th></th>
                                     </thead>
@@ -55,6 +56,7 @@ class AppViews {
                 self::$html .= "
                                         <tr>
                                             <td>".$referral['referral_id']." - ".$referral['zone_id']."</td>
+                                            <td>".$referral['client_name']."</td>
                                             <td class='quantity'>".$referral['unread']."</td>
                                             <td class='actions'>
                                                 <a href='$path/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>

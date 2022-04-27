@@ -98,7 +98,7 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d');
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['not_routed'] = isset($session[$path]['filter']['not_routed']) ? $session[$path]['filter']['not_routed'] : true;
-            $filter['position'] = isset($session[$path]['filter']['position']) ? $session[$path]['filter']['position'] : array(20, 32);
+            $filter['position'] = isset($session[$path]['filter']['position']) ? $session[$path]['filter']['position'] : array(21, 36);
             $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order ASC";
 
             //$filter['status_options'] = Utilities::get_status_descriptions('dispatch');

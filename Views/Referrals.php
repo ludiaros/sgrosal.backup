@@ -130,8 +130,11 @@ class ReferralsViews extends View {
                             <br/><label>Cliente</label>
                             <input type='text' size='75' value='".$referral['client_name']."' readonly />
 
+                            <br/><label>Ruta [Veh&iacute;culo]</label>
+                            <input type='text' size='75' value='".$referral['route_name']." [".$referral['plate']." - ".$referral['driver']."]' readonly />
+
                             <br/><label>Productos</label>
-                            <div style='max-height:calc(100% - 272px); overflow:auto;' >
+                            <div style='max-height:calc(100% - 218px); overflow:auto;' >
                                 <table class='data'>
                                     <thead>
                                         <th>COD.</th>
@@ -225,7 +228,7 @@ class ReferralsViews extends View {
                             <input type='text' name='comment' size='50' placeholder='Comentario...' />
                             <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
                     ";
-                
+
                     if ($role=='administrator' || $role=='devel') {
                         parent::$html .= "
                             <br/>&nbsp;<button name='action' value='END' title='Finalizar incidencia'><i class='fas fa-stop button end'></i></button>
@@ -273,11 +276,6 @@ class ReferralsViews extends View {
 
                         <br/><label>Cliente</label>
                         <input type='text' size='75' value='".$referral['client_name']."' readonly />
-
-                        <br/><label>Posición en ruta</label>
-                        <input type='text' size='20' value='".$referral['zone_name']."' readonly />
-                        <input type='number' min='0' max='999' value='".$referral['route_order']."' readonly />
-                        </span>
 
                         <br/><label>Productos</label>
                         <div style='max-height:480px; overflow:auto;' >

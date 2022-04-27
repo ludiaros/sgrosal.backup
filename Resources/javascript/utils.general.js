@@ -372,6 +372,7 @@ window.addEvent(
                                 for (var i=0; i<pending_requests; i++) {
                                     output += "<tr>";
                                     output += "<td>" + response.comments[i].referral_id + " - " + response.comments[i].zone_id + "</td>";
+                                    output += "<td>" + response.comments[i].client_name + "</td>";
                                     output += "<td class='quantity'>" + response.comments[i].unread + "</td>";
                                     output += "<td class='actions'>";
                                     output += "<a href='" + window.location.origin + "/sgrosal/referrals/edit/" + response.comments[i].referral_id + "/" + response.comments[i].zone_id +"'>";

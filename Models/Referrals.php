@@ -430,6 +430,7 @@ class ReferralsModel {
                     referrals.client_observations, referrals.salesman_observations,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
+                    routes.route_name, routes.plate, routes.driver,
                     SUM(referral_items.ready*products.price) AS value_ready,
                     SUM(referral_items.quantity*products.price) AS value_total,
                     GROUP_CONCAT(
@@ -451,6 +452,8 @@ class ReferralsModel {
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
+                LEFT JOIN routes ON routes.route_id=route_referrals.route_id
                 LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
@@ -698,19 +701,19 @@ class ReferralsModel {
                         AND true
                     ";
                 break;
-                
+
                 case 'administrator':
                     $where .= "
                         AND true
                     ";
                 break;
-                
+
                 case 'dispatcher':
                     $where .= "
                         AND true
                     ";
                 break;
-                
+
                 case 'assistant':
                     $where .= "
                         AND true
@@ -743,9 +746,12 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referral_comments.referral_id, referral_comments.zone_id, COUNT(referral_comments.comment_id) AS unread
+                    referral_comments.referral_id, referral_comments.zone_id,
+                    COUNT(referral_comments.comment_id) AS unread,
+                    clients.client_name
                 FROM referral_comments
                 LEFT JOIN referrals ON referrals.referral_id=referral_comments.referral_id AND referrals.zone_id=referral_comments.zone_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
