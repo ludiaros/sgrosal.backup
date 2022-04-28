@@ -233,20 +233,29 @@ class MedicalViews extends View {
                     foreach (explode(';', $payment['pending']) as $pending_payment) {
                         $pending_payment = explode('|', $pending_payment);
                         parent::$html .= "
-                                                <div style='border-bottom:1px solid silver; clear:both;'>
-                                                    <span style='width:5em; padding:0.25em;'>".$pending_payment[1]."</span>
-                                                    <span style='width:13.5em; padding:0.25em;'>".$pending_payment[2]."</span>
-                                                    <span style='width:7.5em; padding:5px;'>$ ".number_format($pending_payment[3], 2, ',', '.')."</span>
+                                                <div style='float:left; width:100%; clear:both; border-bottom:1px solid silver;'>
+                                                    <span style='width:6em; padding:0.25em;'>[".$pending_payment[1]."]</span>
+                                                    <span style='width:15em; padding:0.25em; text-align:left;'>".$pending_payment[2]."</span>
+                                                    <span style='width:7.5em; padding:5px; text-align:right;'>$ ".number_format($pending_payment[3], 2, ',', '.')."</span>
                         ";
                         foreach ($actions as $action) {
-                            if (in_array($pending_payment[4], $action['if_status']) && $action['type']=='table') {
-                            //if ($action['type']=='table' && $action['if_status']=='table') {
-                                parent::$html .= "
+                            if ($action['type']=='table') {
+                                if (in_array($pending_payment[4], $action['if_status'])) {
+                                    parent::$html .= "
                                                         <a href='$path/pay/".$payment['payment_id']."/".$pending_payment[0]."'>
                                                             <i class='fas fa-money-check-alt action toggle on'></i>
                                                         </a>
                                                     <br/>
-                                ";
+                                    ";
+                                }
+                                else {
+                                    parent::$html .= "
+                                                        <a>
+                                                            <i class='fas fa-money-check-alt action toggle off'></i>
+                                                        </a>
+                                                    <br/>
+                                    ";
+                                }
                             }
                         }
                         parent::$html .= "
