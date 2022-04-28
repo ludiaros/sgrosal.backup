@@ -116,7 +116,7 @@ class ReferralsViews extends View {
                             Editar remisión
                         </span>
 
-                        <fieldset style='height:calc(100% - 43px); min-width:calc(65% - 10px);'>
+                        <fieldset style='height:calc(100% - 46px); min-width:calc(65% - 10px);'>
                             <legend>Remisión</legend>
 
                             <br/><label>ID Remisión</label>
@@ -131,10 +131,13 @@ class ReferralsViews extends View {
                             <input type='text' size='75' value='".$referral['client_name']."' readonly />
 
                             <br/><label>Ruta [Veh&iacute;culo]</label>
-                            <input type='text' size='75' value='".$referral['route_name']." [".$referral['plate']." - ".$referral['driver']."]' readonly />
+                            <input type='text' size='75' value='".$referral['route_id']." - ".$referral['route_name']." [".$referral['plate']." - ".$referral['driver']."]' readonly />
+
+                            <br/><label>Jefe de turno</label>
+                            <input type='text' size='75' value='".$referral['worker_name']."' readonly />
 
                             <br/><label>Productos</label>
-                            <div style='max-height:calc(100% - 218px); overflow:auto;' >
+                            <div style='max-height:calc(100% - 275px); overflow:auto;' >
                                 <table class='data'>
                                     <thead>
                                         <th>COD.</th>
@@ -220,7 +223,7 @@ class ReferralsViews extends View {
                             </div>
                         </fieldset>
 
-                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(35% - 10px);'>
+                        <fieldset style='height:calc(100% - 46px); float:right; min-width:calc(35% - 10px);'>
                             <legend>Comentarios</legend>
                 ";
                 //if ($referral['read']>0) {
