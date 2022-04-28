@@ -430,7 +430,8 @@ class ReferralsModel {
                     referrals.client_observations, referrals.salesman_observations,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
-                    routes.route_name, routes.plate, routes.driver,
+                    routes.route_id, routes.route_name, routes.plate, routes.driver,
+                    user_data.name AS worker_name,
                     SUM(referral_items.ready*products.price) AS value_ready,
                     SUM(referral_items.quantity*products.price) AS value_total,
                     GROUP_CONCAT(
@@ -456,6 +457,9 @@ class ReferralsModel {
                 LEFT JOIN routes ON routes.route_id=route_referrals.route_id
                 LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN extraction_tasks ON DATE(extraction_tasks.start_time)=referrals.referral_date AND extraction_tasks.section_id='JDT'
+                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
                 GROUP BY referrals.referral_id, clients.client_id, clients.zone_id
@@ -748,11 +752,17 @@ class ReferralsModel {
                 SELECT
                     referral_comments.referral_id, referral_comments.zone_id,
                     COUNT(referral_comments.comment_id) AS unread,
-                    clients.client_name
+                    clients.client_name,
+                    user_data.name AS worker_name,
+                    routes.plate, routes.driver
                 FROM referral_comments
                 LEFT JOIN referrals ON referrals.referral_id=referral_comments.referral_id AND referrals.zone_id=referral_comments.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
-                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
+                LEFT JOIN extraction_tasks ON DATE(extraction_tasks.start_time)=referrals.referral_date AND extraction_tasks.section_id='JDT'
+                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
+                LEFT JOIN routes ON routes.route_id=route_referrals.route_id
                 WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
             "
