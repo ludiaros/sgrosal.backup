@@ -69,7 +69,7 @@ class ReportViews extends View {
                                 <br /><label>Trabajador</label>
                                 <span class='select search' id='search-worker'>
                                     <div class='select-title'>
-                                        <input id='worker' name='worker' type='text' size='75' placeholder='Seleccione trabajador...' autocomplete='off' />
+                                        <input id='worker' name='worker' type='text' size='50' placeholder='Seleccione trabajador...' autocomplete='off' />
                                     </div>
 
                                     <div class='select-content'>
@@ -84,9 +84,9 @@ class ReportViews extends View {
                                 </span>
 
                                 <!--
-								<input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
-								-->
-								
+                                <input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+                                -->
+
                                 <br /><label>Labor</label>
                                 <input type='text' size='25' name='labor' placeholder='Labor' value='".$filter['labor']."' />
 
