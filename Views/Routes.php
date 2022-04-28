@@ -135,12 +135,12 @@ class RoutesViews extends View {
                 foreach ($vehicles as $vehicle) {
                     if ($vehicle['plate']===$route['plate']) {
                         parent::$html .= "
-                                                    <option selected>".$vehicle['plate']." (".$vehicle['description'].")</option>
+                                                    <option value='".$vehicle['plate']."' selected>".$vehicle['plate']." (".$vehicle['description'].")</option>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                                    <option>".$vehicle['plate']." (".$vehicle['description'].")</option>
+                                                    <option value='".$vehicle['plate']."'>".$vehicle['plate']." (".$vehicle['description'].")</option>
                         ";
                     }
                 }
