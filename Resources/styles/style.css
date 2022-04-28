@@ -134,7 +134,7 @@ div.screen-divide-1 div.card.complete span.card-table { display:block; padding:1
 div.screen-divide-2 div.card.complete span.card-table { display:block; padding:1px; margin:0 auto; height:398px; overflow:auto; }
 div.screen-divide-4 div.card.complete span.card-table { display:block; padding:1px; margin:0 auto; height:138px; overflow:auto; }
 
-div.global-actions { display:inline-block; position:fixed; bottom:10px; right:10px; z-index:99; }
+div.global-actions { display:inline-block; position:fixed; bottom:10px; right:10px; z-index:50; }
 
 div.global-actions.steps-menu { text-align:center; border:1px solid silver; }
 div.global-actions.steps-menu > a.step { display:inline-block; width:7.5em; font-size:1.75em; font-weight:bold; vertical-align:middle; color:#004040; }
@@ -145,7 +145,7 @@ div.global-actions.steps-menu > i.selected { padding:1px; background:#004040; co
 
 /* MODAL BOX*/
 /* The Modal (background) */
-div.modal { display:none; position:fixed; z-index:5; padding-top:100px; left:0; top:0; width:100%; height:100%; }
+div.modal { display:none; position:fixed; z-index:99; padding-top:100px; left:0; top:0; width:100%; height:100%; }
 div.modal { background-color:rgb(0,0,0); background-color:rgba(0,0,0,0.6); }
 
 div.modules { margin-top:15px; }
