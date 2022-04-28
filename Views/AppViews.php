@@ -43,8 +43,8 @@ class AppViews {
                             <form class='in-modal' method='POST' action='$path/filter'>
                                 <table class='data' id='comments-resume'>
                                     <thead>
-                                        <th>ID - Zona</th>
-                                        <th>Cliente</th>
+                                        <th>ID - Zona<br/>Cliente</th>
+                                        <th>Jefe de turno<br/>Veh&iacute;culo</th>
                                         <th class='quantity'>Mensajes pendientes</th>
                                         <th></th>
                                     </thead>
@@ -55,8 +55,8 @@ class AppViews {
             foreach ($comment_resume as $referral) {
                 self::$html .= "
                                         <tr>
-                                            <td>".$referral['referral_id']." - ".$referral['zone_id']."</td>
-                                            <td>".$referral['client_name']."</td>
+                                            <td>".$referral['referral_id']." - ".$referral['zone_id']."<br/>".$referral['client_name']."</td>
+                                            <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
                                             <td class='quantity'>".$referral['unread']."</td>
                                             <td class='actions'>
                                                 <a href='$path/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
@@ -113,6 +113,8 @@ class AppViews {
                 <!--
                 <a id='notifications' href='$home/requests'><i class='fas fa-envelope action notifications'></i><span id='notification-count'>0</span></a>
                 -->
+
+                <a href='$home/reload'><i class='fas fa-rotate action logout'></i></a>
 
                 <a href='$home/logout'><i class='fas fa-power-off action logout'></i></a>
             </span>
