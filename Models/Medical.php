@@ -5,7 +5,26 @@ class MedicalModel {
 
     public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations) {
 
-        $days_debt = ($days>2 && $event_type!='A.T.' ? $days-2: $days);
+        $smdlv = 1000000/30;
+
+        $contract = DB::select(
+            "
+                SELECT wage, eps
+                FROM contract_information
+                WHERE worker_id=$worker_id
+            "
+        );
+
+        if ($event_type=='A.T.') {
+            $days_debt = $days;
+            $payment = $contract[0]['wage']/30;
+            $eps = 'SURA';
+        }
+        else {
+            $days_debt = ($days>2 ? $days-2: $days);
+            $payment = ($contract[0]['wage']*2/3/30>$smdlv ? $contract[0]['wage']*2/3/30 : $smdlv);
+            $eps = $contract[0]['eps'];
+        }
 
         DB::insert(
             "
@@ -32,9 +51,9 @@ class MedicalModel {
                     '$diagnosis_code',
                     '$diagnosis_description',
                     '$observations',
-                    (SELECT eps FROM contract_information WHERE worker_id=$worker_id),
+                    '$eps',
                     '',
-                    ".$days_debt."*CEIL((SELECT wage FROM contract_information WHERE worker_id=$worker_id)/30),
+                    $days_debt*$payment,
                     $created_by,
                     NOW(),
                     40
@@ -116,14 +135,14 @@ class MedicalModel {
                         medical_reports.report_id, '|',
                         medical_reports.end_date, '|',
                         user_data.name, '|',
-                        medical_reports.value, '|',
+                        medical_reports.value-medical_reports.payment, '|',
                         medical_reports.status
                     )
                     SEPARATOR ';'
                 ) AS pending,
                 status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM eps_payment_records
-                LEFT JOIN medical_reports ON medical_reports.eps=eps_payment_records.eps AND (medical_reports.status=42 OR medical_reports.status=43)
+                LEFT JOIN medical_reports ON medical_reports.eps=eps_payment_records.eps AND medical_reports.status=42
                 LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=eps_payment_records.status
                 WHERE unassigned>0
@@ -200,7 +219,7 @@ class MedicalModel {
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
-                    medical_reports.value, IFNULL(0, medical_reports.payment) AS payment, medical_reports.internal_reference,
+                    medical_reports.value, medical_reports.payment, medical_reports.internal_reference,
                     medical_reports.created_by, medical_reports.creation_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
