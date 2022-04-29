@@ -9,7 +9,7 @@ class MedicalModel {
 
         $contract = DB::select(
             "
-                SELECT wage, eps
+                SELECT wage, eps, arl
                 FROM contract_information
                 WHERE worker_id=$worker_id
             "
@@ -18,11 +18,13 @@ class MedicalModel {
         if ($event_type=='A.T.') {
             $days_debt = $days;
             $payment = $contract[0]['wage']/30;
-            $eps = 'SURA';
+            $payroll = 0;
+            $eps = $contract[0]['arl'];
         }
         else {
-            $days_debt = ($days>2 ? $days-2: $days);
+            $days_debt = ($days>2 ? $days-2: 0);
             $payment = ($contract[0]['wage']*2/3/30>$smdlv ? $contract[0]['wage']*2/3/30 : $smdlv);
+            $payroll = ($days>2 ? 2: $days);
             $eps = $contract[0]['eps'];
         }
 
@@ -39,6 +41,7 @@ class MedicalModel {
                     eps,
                     tracking_code,
                     value,
+                    payroll,
                     created_by,
                     creation_date,
                     status
@@ -54,6 +57,7 @@ class MedicalModel {
                     '$eps',
                     '',
                     $days_debt*$payment,
+                    $payroll*$payment,
                     $created_by,
                     NOW(),
                     40
@@ -160,7 +164,7 @@ class MedicalModel {
                 LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
                 LEFT JOIN eps_payment_records ON eps_payment_records.eps=medical_reports.eps AND eps_payment_records.unassigned>1
                 LEFT JOIN status_descriptions ON status_descriptions.status=eps_payment_records.status
-                WHERE medical_reports.status=42
+                WHERE medical_reports.status=42 AND medical_reports.value>0
                 GROUP BY medical_reports.report_id
                 ORDER BY medical_reports.eps, eps_payments DESC, pending DESC
             "
@@ -231,10 +235,13 @@ class MedicalModel {
                 SELECT
                     medical_reports.report_id, medical_reports.event_type,
                     medical_reports.start_date, medical_reports.end_date,
+                    DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1 AS days,
+                    IF(event_type='E.G.', GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0), DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1) AS eps_days,
+                    IF(event_type='E.G.', LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2), 0) AS payroll_days,
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
-                    medical_reports.value, medical_reports.payment, medical_reports.internal_reference,
+                    medical_reports.value, medical_reports.payroll, medical_reports.payment, medical_reports.internal_reference,
                     medical_reports.created_by, medical_reports.creation_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
