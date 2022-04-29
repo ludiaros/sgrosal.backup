@@ -242,16 +242,27 @@ class MedicalViews extends View {
                     foreach (explode(';', $payment['eps_payments']) as $unassigned_payment) {
                         $unassigned_payment = explode('|', $unassigned_payment);
                         parent::$html .= "
-                                                <div style='margin-top:5px; padding:5px; text-align:left;'>
+                                                <div style='margin:5px 10px; padding:5px 10px 10px 10px; text-align:left; background:#F0F0F0; border-radius:5px;'>
                                                     <span style='width:20em;'>
                                                         [".$unassigned_payment[1]."]
                                                         ".$unassigned_payment[2]."
                                                         - ".$unassigned_payment[3]."
                                                         <br/>
                                                         <span style='padding-right:0.5em;'>Disponible: </span>
-                                                        <span style='color:red;'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
+                        ";
+                        if ($unassigned_payment[5]<($payment['pending']-1)) {
+                            parent::$html .= "
+                                                        <span style='font-weight:bold; color:red;'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
+                            ";
+                        }
+                        else {
+                            parent::$html .= "
+                                                        <span style='font-weight:bold; color:green;'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
+                            ";
+                        }
+                        parent::$html .= "
                                                         <span style='padding:0 0.5em;'> de </span>
-                                                        <span style='color:green;'>$ ".number_format($unassigned_payment[4], 0, ',', '.')."</span>
+                                                        <span style='font-weight:bold;'>$ ".number_format($unassigned_payment[4], 0, ',', '.')."</span>
                                                     </span>
                         ";
                         foreach ($actions as $action) {
@@ -259,7 +270,7 @@ class MedicalViews extends View {
                                 //if ($unassigned_payment[5]>0 && $payment['pending']<=$unassigned_payment[5]) {
                                     parent::$html .= "
                                                     <a href='$path/pay/".$payment['report_id']."/".$unassigned_payment[0]."'>
-                                                        <i class='fas fa-money-check-alt action pay'></i>
+                                                        <i class='fas fa-money-bill-transfer action big pay'></i>
                                                     </a>
                                     ";
                                 //}
