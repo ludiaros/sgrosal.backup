@@ -242,8 +242,8 @@ class MedicalViews extends View {
                     foreach (explode(';', $payment['eps_payments']) as $unassigned_payment) {
                         $unassigned_payment = explode('|', $unassigned_payment);
                         parent::$html .= "
-                                                <div style='margin:5px 10px; padding:5px 10px 10px 10px; text-align:left; background:#F0F0F0; border-radius:5px;'>
-                                                    <span style='width:20em;'>
+                                                <div class='payment'>
+                                                    <span>
                                                         [".$unassigned_payment[1]."]
                                                         ".$unassigned_payment[2]."
                                                         - ".$unassigned_payment[3]."
@@ -252,17 +252,17 @@ class MedicalViews extends View {
                         ";
                         if ($unassigned_payment[5]<($payment['pending']-1)) {
                             parent::$html .= "
-                                                        <span style='font-weight:bold; color:red;'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
+                                                        <span class='quantity outcome'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
                             ";
                         }
                         else {
                             parent::$html .= "
-                                                        <span style='font-weight:bold; color:green;'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
+                                                        <span class='quantity income'>$ ".number_format($unassigned_payment[5], 0, ',', '.')."</span>
                             ";
                         }
                         parent::$html .= "
                                                         <span style='padding:0 0.5em;'> de </span>
-                                                        <span style='font-weight:bold;'>$ ".number_format($unassigned_payment[4], 0, ',', '.')."</span>
+                                                        <span class='quantity'>$ ".number_format($unassigned_payment[4], 0, ',', '.')."</span>
                                                     </span>
                         ";
                         foreach ($actions as $action) {
@@ -509,10 +509,11 @@ class MedicalViews extends View {
                                 -->
 
                                 <th>Empleado</th>
-                                <th>Desde<br/>Hasta</th>
                                 <th>Diagnóstico</th>
+                                <th>Desde<br/>Hasta</th>
                                 <th>EPS<br/>Radicado</th>
-                                <th>Valor<br/>Pagado</th>
+                                <th>D&iacute;as EMP.<br/>Valor</th>
+                                <th>D&iacute;as EPS<br/>Valor [Recibido]</th>
                                 <th>Observaciones</th>
                                 <th>Consecutivo</th>
                                 <th></th>
@@ -532,12 +533,12 @@ class MedicalViews extends View {
                                 -->
 
                                 <td>".$medical_report['document_type']." ".$medical_report['document_number']."<br/>".$medical_report['name']."</td>
-                                <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
                                 <td>
                                     ".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]
                                     <br/>
                                     <span style='max-width:25em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
                                 </td>
+                                <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
                                 <td>
                                     ".$medical_report['eps']."
                                     <br/>
@@ -560,11 +561,40 @@ class MedicalViews extends View {
                 parent::$html .= "
                                 </td>
                                 <td>
-                                    $ ".number_format($medical_report['value'], 2, ',', '.')."
+
+                ";
+                if ($medical_report['payroll_days']>0) {
+                    parent::$html .= "
+                                    ".$medical_report['payroll_days']." D&iacute;as
                                     <br/>
-                                    $ ".number_format($medical_report['payment'], 2, ',', '.')."
-        ";
-        parent::$html .= "
+                                    <span class='quantity'>$ ".number_format($medical_report['payroll'], 2, ',', '.')."</span>
+
+                    ";
+                }
+                parent::$html .= "
+                                </td>
+                                <td>
+
+                ";
+                if ($medical_report['eps_days']>0) {
+                    parent::$html .= "
+                                    ".$medical_report['eps_days']." D&iacute;as
+                                    <br/>
+                                    <span class='quantity'>$ ".number_format($medical_report['value'], 2, ',', '.')."</span>
+
+                    ";
+                    if (abs($medical_report['payment']-$medical_report['value'])<1) {
+                        parent::$html .= "
+                                    <span class='quantity income'>&nbsp;[$ ".number_format($medical_report['payment'], 2, ',', '.')."]</span>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                    <span class='quantity outcome'>&nbsp;[$ ".number_format($medical_report['payment'], 2, ',', '.')."]</span>
+                        ";
+                    }
+                }
+                parent::$html .= "
                                 </td>
                                 <td>".$medical_report['observations']."</td>
                                 <td>
