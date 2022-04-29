@@ -142,7 +142,7 @@ class Controller {
                     }
                     else {
                         $epss = MedicalModel::get_eps();
-                        $payments = MedicalModel::get_eps_payments();
+                        $payments = MedicalModel::get_pending_payments();//get_eps_payments();
 
                         MedicalViews::open_container($title);
                         MedicalViews::form_payment_record($path, $actions, $epss, $payments);
