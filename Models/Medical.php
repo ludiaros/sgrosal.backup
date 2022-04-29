@@ -98,16 +98,25 @@ class MedicalModel {
         );
     }
 
-    public static function assign_payment($payment_id, $report_id) {
+    public static function assign_payment($report_id, $payment_id) {
+
+        $values = DB::select(
+            "
+                SELECT medical_reports.value, medical_reports.payment, eps_payment_records.unassigned
+                FROM medical_reports
+                INNER JOIN eps_payment_records ON eps_payment_records.payment_id=$payment_id
+                WHERE medical_reports.report_id=$report_id
+            "
+        );
 
         DB::update(
             "
                 UPDATE medical_reports
-                LEFT JOIN eps_payment_records ON eps_payment_records.payment_id=$payment_id
+                INNER JOIN eps_payment_records ON eps_payment_records.payment_id=$payment_id
                 SET
-                    eps_payment_records.unassigned=eps_payment_records.unassigned-medical_reports.value,
-                    medical_reports.payment=medical_reports.value,
-                    medical_reports.status=43
+                    eps_payment_records.unassigned=".$values[0]['unassigned']."-LEAST(".$values[0]['value']."-".$values[0]['payment'].", ".$values[0]['unassigned']."),
+                    medical_reports.payment=".$values[0]['payment']."+LEAST(".$values[0]['value']."-".$values[0]['payment'].", ".$values[0]['unassigned']."),
+                    medical_reports.status=IF(ABS(medical_reports.payment-medical_reports.value)<1, 43, 42)
                 WHERE medical_reports.report_id=$report_id
             "
         );
@@ -124,30 +133,36 @@ class MedicalModel {
         );
     }
 
-    public static function get_eps_payments() {
+    public static function get_pending_payments() {
 
         return DB::select(
             "
-                SELECT eps_payment_records.payment_id, eps_payment_records.date,
-                eps_payment_records.eps, eps_payment_records.tracking_code, eps_payment_records.payment, eps_payment_records.unassigned, eps_payment_records.observations,
-                GROUP_CONCAT(
-                    CONCAT(
-                        medical_reports.report_id, '|',
-                        medical_reports.end_date, '|',
-                        user_data.name, '|',
-                        medical_reports.value-medical_reports.payment, '|',
-                        medical_reports.status
-                    )
-                    SEPARATOR ';'
-                ) AS pending,
-                status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM eps_payment_records
-                LEFT JOIN medical_reports ON medical_reports.eps=eps_payment_records.eps AND medical_reports.status=42
+                SELECT
+                    medical_reports.report_id,
+                    user_data.document_number, user_data.name,
+                    medical_reports.start_date, DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1 AS days,
+                    medical_reports.eps, medical_reports.tracking_code,
+                    medical_reports.value-medical_reports.payment AS pending, medical_reports.value,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            eps_payment_records.payment_id, '|',
+                            eps_payment_records.date, '|',
+                            eps_payment_records.eps, '|',
+                            eps_payment_records.tracking_code, '|',
+                            eps_payment_records.payment, '|',
+                            eps_payment_records.unassigned, '|',
+                            eps_payment_records.observations
+                        )
+                        SEPARATOR ';'
+                    ) AS eps_payments,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM medical_reports
                 LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                LEFT JOIN eps_payment_records ON eps_payment_records.eps=medical_reports.eps AND eps_payment_records.unassigned>1
                 LEFT JOIN status_descriptions ON status_descriptions.status=eps_payment_records.status
-                WHERE unassigned>0
-                GROUP BY eps_payment_records.eps
-                ORDER BY eps_payment_records.payment_id DESC
+                WHERE medical_reports.status=42
+                GROUP BY medical_reports.report_id
+                ORDER BY medical_reports.eps, eps_payments DESC, pending DESC
             "
         );
     }
