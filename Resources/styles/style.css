@@ -229,7 +229,8 @@ i.money-sign { font-weight:bold; padding-right:2px; }
 i.action { padding:8px 10px; }
 i.action:hover { box-shadow:1px 1px 2px #333333; opacity: 0.5; }
 i.action::after { font:bold 1em Cantarell, Arial, Sans; }
-i.action.card { padding:5px 10px; width:16px; margin:2px 5px 2px 0; font-size:16px; border-radius:5px 0;}
+i.action.big { padding:4px 5px; font-size:1.5em; border-radius:5px 0; }
+i.action.card { padding:5px 10px; width:16px; margin:2px 5px 2px 0; font-size:16px; border-radius:5px 0; }
 i.action.global { width:24px; padding:14px 10px; font-size:16px; color:white; border-radius:50%; text-align:center; }
 i.action.filter { font-size:16px; color:white; border-radius:10%; padding:4px 8px; }
 i.action.table { font-size:12px; width:12px; color:white; border-radius:10%; padding:4px 8px; }
