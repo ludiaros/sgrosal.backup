@@ -210,7 +210,7 @@ class MedicalViews extends View {
                                             <th>Empleado</th>
                                             <th>Inicio<br/>Tiempo</th>
                                             <th>EPS<br/>Radicado</th>
-                                            <th class='quantity'>Pendiente<br/></th>
+                                            <th class='quantity'>Pendiente<br/>Total</th>
                                             <th class='centered'>Pagos</th>
                                         </tr>
                                     </thead>
