@@ -495,7 +495,7 @@ table#modules tbody tr td i { width:16px; margin-right:5px; text-align:center; }
 table#modules tbody tr td i.action { width:auto; margin:0 auto; padding:0 10px; }
 
 table#payment-records tbody tr td span { max-width:17.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
-table#payment-records tbody tr td div.payment { margin:5px 10px; padding:5px 10px 10px 10px; text-align:left; background:#E9F9E9; border-radius:5px; }
+table#payment-records tbody tr td div.payment { margin:5px 5px 5px 50px; padding:5px 10px 10px 10px; text-align:left; background:#E9F9E9; border-radius:5px; }
 table#payment-records tbody tr td div.payment > span { width:25em; }
 
 table#production-items tbody tr td.actions form { font-size:0.9em; }
