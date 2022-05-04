@@ -13,6 +13,52 @@ class PotsModel {
         );
     }
 
+    public static function add_production_order($created_by, $casts) {
+
+        $update_assignated_casts = array();
+        $update_requests = array();
+        $insert_orders = array();
+
+        foreach ($casts as $cast) {
+            if ($cast['value']>0) {
+                $update_assignated_casts[] = "
+                    UPDATE pots_casts_assignation
+                    SET available=available-".$cast['value']."
+                    WHERE worker_id='".$cast['worker_id']."' AND cast_id='".$cast['cast_id']."'
+                ";
+                $update_requests[] = "
+                    UPDATE pots_requests
+                    SET making=making+".$cast['value']."
+                    WHERE request_id='".$cast['request_id']."'
+                ";
+                $insert_orders[] = "
+                    ('".$cast['product_id']."', '".$cast['observations']."', ".$cast['worker_id'].", ".$cast['cast_id'].", ".$cast['value'].", NOW(), 2)
+                ";
+            }
+        }
+
+        if (count($update_assignated_casts)>0) {
+            DB::update(
+                implode(';', $update_assignated_casts),
+                $multi=true
+            );
+        }
+
+        if (count($update_requests)>0) {
+            DB::update(
+                implode(';', $update_requests),
+                $multi=true
+            );
+        }
+
+        if (count($insert_orders)>0) {
+            DB::insert(
+                "INSERT INTO pots_production_orders (product_id, observations, worker_id, cast_id, quantity, start_date, status) VALUES ".implode(',', $insert_orders),
+                $multi=true
+            );
+        }
+    }
+
     public static function add_extraction_task($section, $products, $workers) {
 
         $start_time = date('Y-m-d H:i:s');
@@ -160,8 +206,8 @@ class PotsModel {
             "
                 SELECT
                     pots_requests.request_id, pots_requests.observations,
-                    SUM(pots_requests.quantity) AS quantity, SUM(pots_requests.making) AS making, SUM(pots_requests.completed) AS completed,
-                    products.product_description,
+                    pots_requests.quantity, pots_requests.making, pots_requests.completed,
+                    products.product_id, products.product_description,
                     casts_assignation.casts, casts_assignation.available, casts_assignation.assigned,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
@@ -173,14 +219,47 @@ class PotsModel {
                         cast_id,
                         SUM(pots_casts_assignation.available) AS available,
                         SUM(pots_casts_assignation.assigned) AS assigned,
-                        GROUP_CONCAT(CONCAT(user_data.name, '|', pots_casts_assignation.available, '|', pots_casts_assignation.assigned) SEPARATOR ';') AS casts
+                        GROUP_CONCAT(
+                            CONCAT(
+                                user_data.name, '|',
+                                pots_casts_assignation.available, '|',
+                                pots_casts_assignation.assigned, '|',
+                                pots_casts_assignation.worker_id, '|',
+                                pots_casts_assignation.cast_id
+                            )
+                            SEPARATOR ';'
+                        ) AS casts
                     FROM pots_casts_assignation
                     LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
                     GROUP BY cast_id
                 ) AS casts_assignation ON casts_assignation.cast_id=pots_casts_used.cast_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
-                GROUP BY pots_requests.product_id, pots_requests.observations
+                GROUP BY pots_requests.request_id
+                ORDER BY pots_requests.request_id ASC
+            "
+        );
+    }
+
+    public static function get_production_orders() {
+
+        $where = "1";
+
+        return DB::select(
+            "
+                SELECT
+                    pots_production_orders.order_id, pots_production_orders.observations, pots_production_orders.quantity,
+                    pots_production_orders.start_date, pots_production_orders.end_date,
+                    products.product_id, products.product_description,
+                    pots_casts.cast_description,
+                    user_data.name,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM pots_production_orders
+                LEFT JOIN products ON products.product_id=pots_production_orders.product_id
+                LEFT JOIN pots_casts ON pots_casts.cast_id=pots_production_orders.cast_id
+                LEFT JOIN user_data ON user_data.user_data_id=pots_production_orders.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=pots_production_orders.status
+                WHERE $where
             "
         );
     }
