@@ -91,17 +91,33 @@ class Controller {
                     break;
 
                 case 'production':
+
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     $products = PotsModel::get_product_queue($filter);
+                    $orders = PotsModel::get_production_orders($filter);
 
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[1]);
                     PotsViews::form_filter($path, $filter);
-                    PotsViews::list_production_orders($path, $filter, $products, $actions);
+                    PotsViews::list_production_orders($path, $filter, $products, $orders, $actions);
                     PotsViews::close_container();
+
+                    if (isset($paths[2])) {
+                        switch ($paths[2]) {
+                            case 'add':
+                                if (isset($_POST['action'])) {
+                                    PotsModel::add_production_order(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $_POST['casts']
+                                    );
+                                }
+                                echo "<script>window.history.go(-1);</script>";
+                                break;
+                        }
+                    }
                     break;
 
                 case 'inventory':
