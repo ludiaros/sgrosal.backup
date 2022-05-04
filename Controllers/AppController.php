@@ -220,11 +220,10 @@ switch ($paths[0]) {
         if ($controller != null) {
             $comment_resume = ReferralsModel::get_comments_resume($_SESSION[$_INFO['name']]['profile']);
             AppViews::make_header($_INFO['home'], "", $name, $user, $desc, $comment_resume);
-            //AppViews::form_messages_resume($_INFO['home'], $comment_resume);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
             AppViews::open_content_area();
             if (!@include_once($controller)) {
-                AppViews::error404($_INFO['home']);//header("Location: ".$_INFO['error-404']);
+                AppViews::error404($_INFO['home']);
             }
             else {
                 $c = new Controller();
