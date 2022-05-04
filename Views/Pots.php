@@ -202,8 +202,6 @@ class PotsViews extends View {
                         parent::$html .= "
                                                     <div>
                                                         <span id='worker'>".$cast[0]."</span>
-                                                        <input type='hidden' name='casts[$i][product_id]' value='".$product['product_id']."' />
-                                                        <input type='hidden' name='casts[$i][observations]' value='".$product['observations']."' />
                                                         <input type='hidden' name='casts[$i][request_id]' value='".$product['request_id']."' />
                                                         <input type='hidden' name='casts[$i][worker_id]' value='".$cast[3]."' />
                                                         <input type='hidden' name='casts[$i][cast_id]' value='".$cast[4]."' />
@@ -247,7 +245,8 @@ class PotsViews extends View {
                             <table class='data small' id='extraction_tasks'>
                                 <thead>
                                     <tr>
-                                        <th>[Cantidad] Producto (Anotaciones)<br/>Molde</th>
+                                        <th class='quantity'>Cantidad</th>
+                                        <th>Producto (Anotaciones)<br/>Molde</th>
                                         <th>Responsable</th>
                                         <th>Hora inicio<br/>Hora fin</th>
                                         <th class='actions'></th>
@@ -259,17 +258,24 @@ class PotsViews extends View {
             foreach ($orders as $order) {
                 parent::$html .= "
                                     <tr>
+                                        <td class='quantity'>".$order['quantity']."</td>
                                         <td>
-                                            [".$order['quantity']."] ".$order['product_description']." (".$order['observations'].")
+                                            ".$order['product_description']." (".$order['observations'].")
                                             <br/>
                                             MOLDE: ".$order['cast_description']."
                                         </td>
                                         <td>".$order['name']."</td>
                                         <td>".$order['start_date']."<br/>".$order['end_date']."</td>
                                         <td class='actions'>
-                                            <a href='' title='Finalizar tarea'>
+                ";
+                if ($order['status']==2) {
+                    parent::$html .= "
+                                            <a href='$path/production/finalize/".$order['order_id']."' title='Finalizar tarea'>
                                                 <i class='fas fa-stopwatch action table stop'></i>
                                             </a>
+                    ";
+                }
+                parent::$html .= "
                                         </td>
                                     </tr>
                 ";
