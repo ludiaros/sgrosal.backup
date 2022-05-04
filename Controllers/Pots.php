@@ -54,6 +54,7 @@ class Controller {
 
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::form_filter($path, $filter);
                     PotsViews::list_requests($path, $products, $requests, $actions);
                     PotsViews::close_container();
 
@@ -84,6 +85,7 @@ class Controller {
 
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::form_filter($path, $filter);
                     //PotsViews::list_requests($path, $products, null, $actions);
                     PotsViews::close_container();
                     break;
@@ -93,15 +95,12 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $filter['department'] = array(2,3,4,5);
-                    $workers = WorkersModel::get_workers($filter);
-
-                    $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array(-1);
-                    $workers_assigned = WorkersModel::get_workers($filter);
+                    $products = PotsModel::get_product_queue($filter);
 
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[1]);
-                    PotsViews::list_production_orders($path, $paths[1], $filter, $workers, $workers_assigned, $actions);
+                    PotsViews::form_filter($path, $filter);
+                    PotsViews::list_production_orders($path, $filter, $products, $actions);
                     PotsViews::close_container();
                     break;
 
