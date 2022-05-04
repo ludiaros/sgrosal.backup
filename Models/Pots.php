@@ -162,6 +162,7 @@ class PotsModel {
                     pots_requests.request_id, pots_requests.observations,
                     SUM(pots_requests.quantity) AS quantity, SUM(pots_requests.making) AS making, SUM(pots_requests.completed) AS completed,
                     products.product_description,
+                    SUM(pots_casts_assignation.assigned-pots_casts_assignation.available) AS assigned,
                     GROUP_CONCAT(CONCAT(user_data.name, '|', pots_casts_assignation.available) SEPARATOR ';') AS casts,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
