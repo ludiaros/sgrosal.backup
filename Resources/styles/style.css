@@ -432,6 +432,7 @@ table.data thead { position:sticky; top:0; outline:1px solid silver; }
 table.data thead tr th { padding:5px; background:#FEFEFE; font-weight:bold; text-transform:uppercase; vertical-align:top; text-align:left; }
 table.data thead tr th.centered { text-align:center; }
 table.data thead tr th.quantity { text-align:right; }
+table.data thead tr th.actions { text-align:center; }
 table.data thead tr th a.sorter { color:black; cursor:pointer; white-space:nowrap; }
 table.data thead tr th a.sorter:hover { text-decoration:underline; }
 table.data thead tr th span.sorter { font-weight:bold; cursor:pointer; }
@@ -500,8 +501,9 @@ table#payment-records tbody tr td span { max-width:17.5em; white-space:nowrap; o
 table#payment-records tbody tr td div.payment { margin:5px 5px 5px 50px; padding:5px 10px 10px 10px; text-align:left; background:#E9F9E9; border-radius:5px; }
 table#payment-records tbody tr td div.payment > span { width:25em; }
 
-table#production-items tbody tr td span.select { max-width:312px; width:312px; }
-table#production-items tbody tr td.actions form { font-size:0.9em; }
+table#production-items tbody tr td span.select { max-width:25em; width:25em; float:right; }
+table#production-items tbody tr td.actions form { }
+table#production-items tbody tr td.actions form span#worker { width:20em; text-align:left; }
 table#production-items tbody tr td.actions form div:nth-child(odd) { background:#E0E0E0; }
 table#production-items tbody tr td.actions form button i { padding:2px 10px; }
 
