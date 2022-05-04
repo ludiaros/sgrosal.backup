@@ -162,7 +162,7 @@ class PotsModel {
                     pots_requests.request_id, pots_requests.observations,
                     SUM(pots_requests.quantity) AS quantity, SUM(pots_requests.making) AS making, SUM(pots_requests.completed) AS completed,
                     products.product_description,
-                    casts_assignation.casts, casts_assignation.assigned,
+                    casts_assignation.casts, casts_assignation.available, casts_assignation.assigned,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
                     pots_requests
@@ -171,7 +171,8 @@ class PotsModel {
                 LEFT JOIN (
                     SELECT
                         cast_id,
-                        SUM(pots_casts_assignation.assigned-pots_casts_assignation.available) AS assigned,
+                        SUM(pots_casts_assignation.available) AS available,
+                        SUM(pots_casts_assignation.assigned) AS assigned,
                         GROUP_CONCAT(CONCAT(user_data.name, '|', pots_casts_assignation.available, '|', pots_casts_assignation.assigned) SEPARATOR ';') AS casts
                     FROM pots_casts_assignation
                     LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
