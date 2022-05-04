@@ -32,7 +32,7 @@ class PotsModel {
                     WHERE request_id='".$cast['request_id']."'
                 ";
                 $insert_orders[] = "
-                    ('".$cast['product_id']."', '".$cast['observations']."', ".$cast['worker_id'].", ".$cast['cast_id'].", ".$cast['value'].", NOW(), 2)
+                    ('".$cast['request_id']."', ".$cast['worker_id'].", ".$cast['cast_id'].", ".$cast['value'].", NOW(), 2)
                 ";
             }
         }
@@ -53,8 +53,50 @@ class PotsModel {
 
         if (count($insert_orders)>0) {
             DB::insert(
-                "INSERT INTO pots_production_orders (product_id, observations, worker_id, cast_id, quantity, start_date, status) VALUES ".implode(',', $insert_orders),
+                "
+                    INSERT INTO pots_production_orders (request_id, worker_id, cast_id, quantity, start_date, status)
+                    VALUES ".implode(',', $insert_orders)."
+                ",
                 $multi=true
+            );
+        }
+    }
+
+
+    public static function finalize_production_order($order_id) {
+
+        $order = DB::select(
+            "
+                SELECT order_id, request_id, worker_id, cast_id, quantity
+                FROM pots_production_orders
+                WHERE order_id=$order_id
+            "
+        );
+
+        if ($order!==null) {
+
+            DB::update(
+                "
+                    UPDATE pots_production_orders
+                    SET end_date=NOW(), status=3
+                    WHERE order_id=".$order[0]['order_id']."
+                "
+            );
+
+            DB::update(
+                "
+                    UPDATE pots_requests
+                    SET making=making-".$order[0]['quantity'].", completed=completed+".$order[0]['quantity']."
+                    WHERE request_id=".$order[0]['request_id']."
+                "
+            );
+
+            DB::update(
+                "
+                    UPDATE pots_casts_assignation
+                    SET available=available+".$order[0]['quantity']."
+                    WHERE worker_id=".$order[0]['worker_id']." AND cast_id=".$order[0]['cast_id']."
+                "
             );
         }
     }
@@ -248,14 +290,15 @@ class PotsModel {
         return DB::select(
             "
                 SELECT
-                    pots_production_orders.order_id, pots_production_orders.observations, pots_production_orders.quantity,
+                    pots_production_orders.order_id, pots_production_orders.quantity,
                     pots_production_orders.start_date, pots_production_orders.end_date,
-                    products.product_id, products.product_description,
+                    products.product_id, products.product_description, pots_requests.observations,
                     pots_casts.cast_description,
                     user_data.name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM pots_production_orders
-                LEFT JOIN products ON products.product_id=pots_production_orders.product_id
+                LEFT JOIN pots_requests ON pots_requests.request_id=pots_production_orders.request_id
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
                 LEFT JOIN pots_casts ON pots_casts.cast_id=pots_production_orders.cast_id
                 LEFT JOIN user_data ON user_data.user_data_id=pots_production_orders.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_production_orders.status
