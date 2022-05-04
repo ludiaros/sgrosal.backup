@@ -116,6 +116,15 @@ class Controller {
                                 }
                                 echo "<script>window.history.go(-1);</script>";
                                 break;
+
+                            case 'finalize':
+                                if (isset($paths[3])) {
+                                    PotsModel::finalize_production_order(
+                                        $paths[3]
+                                    );
+                                }
+                                echo "<script>window.history.go(-1);</script>";
+                                break;
                         }
                     }
                     break;
