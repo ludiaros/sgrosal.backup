@@ -162,15 +162,21 @@ class PotsModel {
                     pots_requests.request_id, pots_requests.observations,
                     SUM(pots_requests.quantity) AS quantity, SUM(pots_requests.making) AS making, SUM(pots_requests.completed) AS completed,
                     products.product_description,
-                    SUM(pots_casts_assignation.assigned-pots_casts_assignation.available) AS assigned,
-                    GROUP_CONCAT(CONCAT(user_data.name, '|', pots_casts_assignation.available) SEPARATOR ';') AS casts,
+                    casts_assignation.casts, casts_assignation.assigned,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
                     pots_requests
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
                 LEFT JOIN pots_casts_used ON pots_casts_used.product_id=products.product_id
-                LEFT JOIN pots_casts_assignation ON pots_casts_assignation.cast_id=pots_casts_used.cast_id
-                LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
+                LEFT JOIN (
+                    SELECT
+                        cast_id,
+                        SUM(pots_casts_assignation.assigned-pots_casts_assignation.available) AS assigned,
+                        GROUP_CONCAT(CONCAT(user_data.name, '|', pots_casts_assignation.available, '|', pots_casts_assignation.assigned) SEPARATOR ';') AS casts
+                    FROM pots_casts_assignation
+                    LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
+                    GROUP BY cast_id
+                ) AS casts_assignation ON casts_assignation.cast_id=pots_casts_used.cast_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
                 GROUP BY pots_requests.product_id, pots_requests.observations
