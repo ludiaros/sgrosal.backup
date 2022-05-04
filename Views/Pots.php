@@ -154,7 +154,7 @@ class PotsViews extends View {
         ";
     }
 
-    public static function list_production_orders($path, $filter, $products, $actions) {
+    public static function list_production_orders($path, $filter, $products, $orders, $actions) {
         parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete pot-sections'>
@@ -190,22 +190,34 @@ class PotsViews extends View {
                                         <td>".$product['product_description']." (".$product['observations'].")</td>
                                         <td class='quantity'>".($product['quantity']-$product['making'])."</td>
                                         <td class='actions'>
-                                            <form>
+                                            <form id='assign_cast' method='POST' action='$path/production/add' style='margin:0 auto;'>
                                                 <span class='select'>
                                                     <div class='select-title'><i class='fas fa-caret-down'></i> ".($product['assigned']-$product['available'])." de ".$product['assigned']." moldes asignados</div>
                                                     <div class='select-content'>
                 ";
+                $i=0;
                 foreach (explode(';', $product['casts']) as $cast) {
                     $cast = explode('|', $cast);
-                    parent::$html .= "
-                                                    <div><span id='worker'>".$cast[0]."</span><input type='number' min='0' max='".$cast[1]."' value='0' /> de ".$cast[1]." (".$cast[2].")</div>
-                    ";
+                    if ($cast[1]>0) {
+                        parent::$html .= "
+                                                    <div>
+                                                        <span id='worker'>".$cast[0]."</span>
+                                                        <input type='hidden' name='casts[$i][product_id]' value='".$product['product_id']."' />
+                                                        <input type='hidden' name='casts[$i][observations]' value='".$product['observations']."' />
+                                                        <input type='hidden' name='casts[$i][request_id]' value='".$product['request_id']."' />
+                                                        <input type='hidden' name='casts[$i][worker_id]' value='".$cast[3]."' />
+                                                        <input type='hidden' name='casts[$i][cast_id]' value='".$cast[4]."' />
+                                                        <input type='number' name='casts[$i][value]' min='0' max='".$cast[1]."' value='0' />
+                                                        de ".$cast[1]."
+                                                    </div>
+                        ";
+                        $i++;
+                    }
                 }
                 parent::$html .= "
                                                     <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save'></i></button>
                                                     </div>
                                                 </span>
-
                                             </form>
                                         </td>
                                     </tr>
@@ -235,19 +247,35 @@ class PotsViews extends View {
                             <table class='data small' id='extraction_tasks'>
                                 <thead>
                                     <tr>
-                                        <th>Sección<br/>Items</th>
-                                        <th>Responsables</th>
+                                        <th>[Cantidad] Producto (Anotaciones)<br/>Molde</th>
+                                        <th>Responsable</th>
                                         <th>Hora inicio<br/>Hora fin</th>
                                         <th class='actions'></th>
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if ($orders!==null) {
+            foreach ($orders as $order) {
+                parent::$html .= "
                                     <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td class='actions'></td>
+                                        <td>
+                                            [".$order['quantity']."] ".$order['product_description']." (".$order['observations'].")
+                                            <br/>
+                                            MOLDE: ".$order['cast_description']."
+                                        </td>
+                                        <td>".$order['name']."</td>
+                                        <td>".$order['start_date']."<br/>".$order['end_date']."</td>
+                                        <td class='actions'>
+                                            <a href='' title='Finalizar tarea'>
+                                                <i class='fas fa-stopwatch action table stop'></i>
+                                            </a>
+                                        </td>
                                     </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </span>
