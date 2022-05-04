@@ -14,19 +14,25 @@ class PotsViews extends View {
                 if ($action['action']==$current) {
                     parent::$html .= "
                         <a class='step selected' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                            <i class='fas ".$action['action_icon']."'></i>
-                            ".$action['action_title']."
+                            <span>
+                                <i class='fas ".$action['action_icon']." icon'></i>
+                                <br/>
+                                ".$action['action_title']."
+                            </span>
+                            <i class='fas fa-angles-right arrow selected'></i>
                         </a>
-                        <i class='fas fa-angles-right selected'></i>
                     ";
                 }
                 else {
                     parent::$html .= "
                         <a class='step' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                            <i class='fas ".$action['action_icon']."'></i>
-                            ".$action['action_title']."
+                            <span>
+                                <i class='fas ".$action['action_icon']." icon'></i>
+                                <br/>
+                                ".$action['action_title']."
+                            </span>
+                            <i class='fas fa-angles-right arrow'></i>
                         </a>
-                        <i class='fas fa-angles-right'></i>
                     ";
                 }
             }
@@ -40,8 +46,8 @@ class PotsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
-                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
+                        <input type='date' name='referral_date_ini' value='' />
+                        <input type='date' name='referral_date_end' value='' />
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -53,50 +59,56 @@ class PotsViews extends View {
 
     public static function list_requests($path, $products, $requests, $actions) {
         parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_settings' method='POST' action='$path/requests/add'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Configurar labores
+                <div class='card-list complete'>
+                    <div class='card complete' style='width:calc(45% - 20px);'>
+                        <span class='card-title'>
+                            <h1 class='title'>Solicitar producto</h1>
                         </span>
 
-                        <fieldset id='job'>
-                            <legend>Solicitar producto</legend>
+                        <span class='card-block'>
+                            <div class='form-action'>
+                                <form method='POST' action='$path/requests/add' style='margin:0 auto;'>
+                                    <br /><label>Producto</label>
+                                    <span class='select search' id='products'>
+                                        <div class='select-title'>
+                                            <input type='hidden' id='product_id' name='product_id' />
+                                            <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' />
+                                        </div>
 
-                            <br /><label>Producto</label>
-                            <span class='select search' id='products'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='product_id' name='product_id' />
-                                    <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' />
-                                </div>
-
-                                <div class='select-content'>
+                                        <div class='select-content'>
         ";
         foreach ($products as $product) {
             parent::$html .= "
-                                    <div class='product_ids' value='".$product['product_id']."'>
-                                        <span>".$product['product_id']."</span>
-                                        <span>".$product['product_description']."</span>
-                                    </div>
+                                            <div class='product_ids' value='".$product['product_id']."'>
+                                                <span>".$product['product_id']."</span>
+                                                <span>".$product['product_description']."</span>
+                                            </div>
             ";
         }
         parent::$html .= "
-                                </div>
-                            </span>
+                                        </div>
+                                    </span>
 
-                            <br /><label>Cantidad</label>
-                            <input type='number' name='quantity' min='1' max='999999' value='1' />
+                                    <br /><label>Cantidad</label>
+                                    <input type='number' name='quantity' min='1' max='999999' value='1' />
 
-                            <br /><label>Observaciones</label>
-                            <textarea name='observations' cols='50'></textarea>
+                                    <br /><label>Observaciones</label>
+                                    <textarea name='observations' cols='50'></textarea>
 
-                            <span class='actions'>
-                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                            </span>
-                        </fieldset>
+                                    <span class='actions'>
+                                        <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                                    </span>
+                                </form>
+                            </div>
+                        </span>
+                    </div>
 
-                        <fieldset id='jobs'>
-                            <legend>Pedidos</legend>
+                    <div class='card complete' style='width:calc(55% - 20px);'>
+                        <span class='card-title'>
+                            <h1 class='title'>Solicitudes</h1>
+                        </span>
+
+                        <span class='card-table'>
                             <div>
                                 <table class='data small' id='referral_items'>
                                     <thead>
@@ -119,7 +131,7 @@ class PotsViews extends View {
                                                 ".$request['names']." ".$request['surnames']."
                                             </td>
                                             <td>
-                                                <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
+                                                <span style='width:30em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
                                                     <a class='".$request['class']."'>
                                                         ".$request['product_id']."<br/>".$request['product_description']." (".$request['observations'].")
                                                     </a>
@@ -136,21 +148,15 @@ class PotsViews extends View {
                                     </tbody>
                                 </table>
                             </div>
-                        </fieldset>
-
-                        <!--
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                         </span>
-                        -->
-                    </form>
+                    </div>
                 </div>
         ";
     }
 
-    public static function list_production_orders($path, $action, $filter, $workers, $workers_assigned, $actions) {
+    public static function list_production_orders($path, $filter, $products, $actions) {
         parent::$html .= "
-                <div class='card-list full-height'>
+                <div class='card-list complete'>
                     <div class='card complete pot-sections'>
                         <span class='card-title'>
                             <form method='POST' action='$path/filter'>
@@ -162,44 +168,6 @@ class PotsViews extends View {
                                     <button class='section pots enabled' name='uncheck' value='MATE'><i class='fas fa-check-square'></i> Materas</button>
                                 </fieldset>
                             </form>
-
-                            <!--
-                            <form id='form_assign_worker' method='POST' action='$path/filter' autocomplete='off'>
-                                <fieldset>
-                                    <legend>Empleados asignados</legend>
-                                    <span class='select workers' id='workers'>
-                                        <div class='select-title'>
-                                            <input type='hidden' id='worker_id' name='worker_id' />
-                                            <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione trabajador...' />
-                                        </div>
-                                        <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                            <option class='worker_ids' value='".$worker['user_data_id']."'>".$worker['name']."</option>
-            ";
-        }
-        parent::$html .= "
-                                        </div>
-                                    </span>
-                                    <button name='action' value='ADD' title='Filter'><i class='fas fa-plus action filter add'></i></button>
-                                    <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                                    <br/>
-        ";
-        if ($workers_assigned!=null) {
-            foreach ($workers_assigned as $worker) {
-                parent::$html .= "
-                                    <span class='item'>
-                                        <button name='delete' value='".$worker['user_data_id']."' title='Clear filter'><i class='fas fa-times-circle'></i></button>
-                                        ".$worker['name']."
-                                    </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                </fieldset>
-                            </form>
-                            -->
                         </span>
 
                         <span class='card-table pot-sections'>
@@ -213,90 +181,32 @@ class PotsViews extends View {
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if ($products!==null) {
+            foreach ($products as $product) {
+                parent::$html .= "
                                     <tr>
-                                        <td>JARD</td>
-                                        <td>JARDINERA MEDIA LUNA #3</td>
-                                        <td class='quantity'>10</td>
+                                        <td></td>
+                                        <td>".$product['product_description']." (".$product['observations'].")</td>
+                                        <td class='quantity'>".($product['quantity']-$product['making'])."</td>
                                         <td class='actions'>
                                             <form>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
+                ";
+                foreach (explode(';', $product['casts']) as $cast) {
+                    $cast = explode('|', $cast);
+                    parent::$html .= "
+                                                <div><span style='width:25em; text-align:left;'>".$cast[0]."</span><input type='number' min='0' max='99' value='0' /> de ".$cast[1]."</div>
+                    ";
+                }
+                parent::$html .= "
                                                 <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
                                             </form>
                                         </td>
                                     </tr>
-
-                                    <tr>
-                                        <td>JARD</td>
-                                        <td>JARDINERA 104X35X50</td>
-                                        <td class='quantity'>10</td>
-                                        <td class='actions'>
-                                            <form>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button></div>
-                                            </form>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td>BOMB</td>
-                                        <td>BOMBONERA CEMENTO N.1</td>
-                                        <td class='quantity'>10</td>
-                                        <td class='actions'>
-                                            <form>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button></div>
-                                            </form>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td>PEDE</td>
-                                        <td>PEDESTAL CEMENTO N.01 (59X30)</td>
-                                        <td class='quantity'>10</td>
-                                        <td class='actions'>
-                                            <form>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button></div>
-                                            </form>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td>MATE</td>
-                                        <td>MATERA CUADRADA 80X40X40</td>
-                                        <td class='quantity'>10</td>
-                                        <td class='actions'>
-                                            <form>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><span>AAAAAAAA BBBBBBBB CCCCCCCC DDDDDDDD</span><input type='number' min='0' max='99' value='0' /> de 2</div>
-                                                <div><button name='action' value='SAVE' title='Filter shift'><i class='fas fa-save'></i></button></div>
-                                            </form>
-                                        </td>
-                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </span>
