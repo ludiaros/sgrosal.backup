@@ -136,12 +136,14 @@ div.screen-divide-4 div.card.complete span.card-table { display:block; padding:1
 
 div.global-actions { display:inline-block; position:fixed; bottom:10px; right:10px; z-index:50; }
 
-div.global-actions.steps-menu { text-align:center; border:1px solid silver; }
-div.global-actions.steps-menu > a.step { display:inline-block; width:7.5em; font-size:1.75em; font-weight:bold; vertical-align:middle; color:#004040; }
-div.global-actions.steps-menu > a.step > i {  font-size:0.7em; }
+div.global-actions.steps-menu { text-align:center; }
+div.global-actions.steps-menu > a.step { display:inline-block; padding:5px; font-size:1em; font-weight:bold; vertical-align:middle; color:#004040; }
 div.global-actions.steps-menu > a.step.selected { background:#004040; color:white; }
-div.global-actions.steps-menu > i { font-size:2em; font-weight:bold; vertical-align:middle; color:#004040; }
-div.global-actions.steps-menu > i.selected { padding:1px; background:#004040; color:white; }
+div.global-actions.steps-menu > a.step > span { display:inline-block;  width:6em; float:left; }
+div.global-actions.steps-menu > a.step > span i.icon {  font-size:1em; }
+div.global-actions.steps-menu > a.step > i.arrow { font-size:2.5em; vertical-align:middle; float:right; }
+/*div.global-actions.steps-menu > i { padding:1px 5px; font-size:2em; font-weight:bold; vertical-align:middle; color:#004040; }
+div.global-actions.steps-menu > i.selected { background:#004040; color:white; }*/
 
 /* MODAL BOX*/
 /* The Modal (background) */
@@ -387,10 +389,10 @@ span.quantity { font-weight:bold; }
 span.quantity.income { color:green; }
 span.quantity.outcome { color:red; }
 
-span.select { position:relative; display:inline-block; z-index:5; margin-right:10px; width:10em; background-color:white; border:1px solid silver; }
+span.select { position:relative; display:inline-block; margin-right:10px; width:10em; background-color:white; border:1px solid silver; }
 span.select:hover { box-shadow:1px 1px 2px #AAEEFF; }
 span.select div.select-title { padding:2px 5px; cursor:pointer; }
-span.select div.select-content { display:none; position:absolute; width:100%; z-index:1; background-color:white; outline:1px solid silver; }
+span.select div.select-content { display:none; position:absolute; width:100%; z-index:25; background-color:white; outline:1px solid silver; }
 span.select div.select-content input { margin:2px 5px; }
 span.select div.select-content span { display:block; margin:2px 5px; }
 span.select div.select-content button { display:block; margin:2px 5px; width:calc(100% - 10px); background:#AAAAAA; }
