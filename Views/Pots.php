@@ -190,16 +190,23 @@ class PotsViews extends View {
                                         <td>".$product['product_description']." (".$product['observations'].")</td>
                                         <td class='quantity'>".($product['quantity']-$product['making'])."</td>
                                         <td class='actions'>
+
                                             <form>
+                                                <span class='select'>
+                                                    <div class='select-title'><i class='fas fa-caret-down'></i> ".$product['assigned']." moldes asignados</div>
+                                                    <div class='select-content'>
                 ";
                 foreach (explode(';', $product['casts']) as $cast) {
                     $cast = explode('|', $cast);
                     parent::$html .= "
-                                                <div><span style='width:25em; text-align:left;'>".$cast[0]."</span><input type='number' min='0' max='99' value='0' /> de ".$cast[1]."</div>
+                                                    <div><span style='width:25em; text-align:left;'>".$cast[0]."</span><input type='number' min='0' max='".$cast[1]."' value='0' /> de ".$cast[1]."</div>
                     ";
                 }
                 parent::$html .= "
-                                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                                                    <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save'></i></button>
+                                                    </div>
+                                                </span>
+
                                             </form>
                                         </td>
                                     </tr>
