@@ -1,16 +1,3 @@
-Salud ocupacional:
-UPDATE medical_reports SET end_date=DATE_SUB(end_date, INTERVAL 2 DAY) WHERE worker_id!=23;
-UPDATE medical_reports
-LEFT JOIN contract_information ON contract_information.worker_id=medical_reports.worker_id
-SET
-  value=GREATEST(2/3*IFNULL(wage,0)/30, 1000000/30)*GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0),
-  payroll=GREATEST(2/3*IFNULL(wage,0)/30, 1000000/30)*LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2)
-WHERE event_type='E.G.'
-  
-
-Revisar:
-> Error al exportar la base de datos
-
 Pendientes:
 
 Personal
@@ -25,6 +12,15 @@ Rutas
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
+
+Incapacidades
+UPDATE medical_reports SET end_date=DATE_SUB(end_date, INTERVAL 2 DAY) WHERE worker_id!=23;
+UPDATE medical_reports
+LEFT JOIN contract_information ON contract_information.worker_id=medical_reports.worker_id
+SET
+  value=GREATEST(2/3*IFNULL(wage,0)/30, 1000000/30)*GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0),
+  payroll=GREATEST(2/3*IFNULL(wage,0)/30, 1000000/30)*LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2)
+WHERE event_type='E.G.'
 
 Comisiones
 - Vendedores normales:
