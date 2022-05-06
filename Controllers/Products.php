@@ -9,6 +9,7 @@ class Controller {
     public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
+        include_once("./Models/Plants.php");
         include_once("./Models/Products.php");
         include_once("./Views/Products.php");
 
@@ -49,6 +50,11 @@ class Controller {
 
                 case 'category':
                     ProductsModel::update_category($_POST['product_id'], $_POST['category_id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'plant':
+                    ProductsModel::update_plant($_POST['product_id'], $_POST['plant_id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -113,6 +119,7 @@ class Controller {
 
             $products = ProductsModel::get_products($filter);
             $categories = ProductsModel::get_categories($filter);
+            $plants = PlantsModel::get_plants($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $products);
@@ -121,7 +128,7 @@ class Controller {
             ProductsViews::open_container($title);
             ProductsViews::form_actions($path, $actions);
             ProductsViews::form_filter($path, $filter);
-            ProductsViews::list_products($path, $products, $categories, $actions);
+            ProductsViews::list_products($path, $products, $categories, $plants, $actions);
             ProductsViews::form_pagination($path, $paginator);
             ProductsViews::close_container();
         }

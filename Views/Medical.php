@@ -267,20 +267,11 @@ class MedicalViews extends View {
                         ";
                         foreach ($actions as $action) {
                             if ($action['type']=='table') {
-                                //if ($unassigned_payment[5]>0 && $payment['pending']<=$unassigned_payment[5]) {
-                                    parent::$html .= "
-                                                    <a href='$path/pay/".$payment['report_id']."/".$unassigned_payment[0]."'>
-                                                        <i class='fas fa-money-bill-transfer action big pay'></i>
-                                                    </a>
-                                    ";
-                                //}
-                                /*else {
-                                    parent::$html .= "
-                                                    <a>
-                                                        <i class='fas fa-money-check-alt action disable-pay'></i>
-                                                    </a>
-                                    ";
-                                }*/
+                                parent::$html .= "
+                                                <a href='$path/pay/".$payment['report_id']."/".$unassigned_payment[0]."'>
+                                                    <i class='fas fa-money-bill-transfer action big pay'></i>
+                                                </a>
+                                ";
                             }
                         }
                         parent::$html .= "

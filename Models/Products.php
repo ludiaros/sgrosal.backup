@@ -111,6 +111,17 @@ class ProductsModel {
         );
     }
 
+    public static function update_plant($product_id, $plant_id) {
+
+        DB::update(
+            "
+                UPDATE products
+                SET plant_id=$plant_id
+                WHERE product_id=$product_id;
+            "
+        );
+    }
+
     public static function update_packing($product_id, $packing) {
 
         DB::update(
@@ -266,9 +277,11 @@ class ProductsModel {
                 SELECT
                     products.product_id, products.product_description, products.price, products.section, products.packing,
                     product_categories.category_id, product_categories.category_name,
+                    plants.plant_id,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
                 LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                LEFT JOIN plants ON plants.plant_id=products.plant_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
                 ORDER BY $order_by

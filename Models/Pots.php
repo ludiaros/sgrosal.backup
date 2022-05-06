@@ -13,6 +13,17 @@ class PotsModel {
         );
     }
 
+    public static function update_pot_request($created_by, $request_id, $observations, $quantity) {
+
+        return DB::update(
+            "
+                UPDATE pots_requests
+                SET observations='$observations', quantity=$quantity
+                WHERE request_id=$request_id
+            "
+        );
+    }
+
     public static function add_production_order($created_by, $casts) {
 
         $update_assignated_casts = array();
@@ -28,7 +39,7 @@ class PotsModel {
                 ";
                 $update_requests[] = "
                     UPDATE pots_requests
-                    SET making=making+".$cast['value']."
+                    SET making=making+".$cast['value'].", status=101
                     WHERE request_id='".$cast['request_id']."'
                 ";
                 $insert_orders[] = "
@@ -88,6 +99,14 @@ class PotsModel {
                     UPDATE pots_requests
                     SET making=making-".$order[0]['quantity'].", completed=completed+".$order[0]['quantity']."
                     WHERE request_id=".$order[0]['request_id']."
+                "
+            );
+
+            DB::update(
+                "
+                    UPDATE pots_requests
+                    SET status=102
+                    WHERE request_id=".$order[0]['request_id']." AND quantity=completed
                 "
             );
 
@@ -202,6 +221,37 @@ class PotsModel {
         );
     }
 
+    public static function get_workers() {
+
+        return DB::select(
+            "
+                SELECT
+                    DISTINCT(pots_casts_assignation.worker_id),
+                    user_data.name
+                FROM pots_casts_assignation
+                LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
+            "
+        );
+    }
+
+    public static function get_pot_request($request_id) {
+
+        $where = "request_id=$request_id";
+
+        return DB::select(
+            "
+                SELECT
+                    pots_requests.request_id, pots_requests.observations, pots_requests.price,
+                    pots_requests.quantity, pots_requests.making, pots_requests.completed,
+                    pots_requests.creation_date,
+                    products.product_id, products.product_description
+                FROM pots_requests
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
+                WHERE $where
+            "
+        );
+    }
+
     public static function get_pots_requests($filter=null) {
 
         $where = "1";
@@ -242,44 +292,54 @@ class PotsModel {
 
     public static function get_product_queue($filter=null) {
 
-        $where = "1";
+        $where = "pots_requests.quantity-pots_requests.making-pots_requests.completed>0";
 
         return DB::select(
             "
                 SELECT
-                    pots_requests.request_id, pots_requests.observations,
+                    pots_requests.request_id, DATE(creation_date) AS request_date, pots_requests.observations,
                     pots_requests.quantity, pots_requests.making, pots_requests.completed,
                     products.product_id, products.product_description,
-                    casts_assignation.casts, casts_assignation.available, casts_assignation.assigned,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
                     pots_requests
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
-                LEFT JOIN pots_casts_used ON pots_casts_used.product_id=products.product_id
-                LEFT JOIN (
-                    SELECT
-                        cast_id,
-                        SUM(pots_casts_assignation.available) AS available,
-                        SUM(pots_casts_assignation.assigned) AS assigned,
-                        GROUP_CONCAT(
-                            CONCAT(
-                                user_data.name, '|',
-                                pots_casts_assignation.available, '|',
-                                pots_casts_assignation.assigned, '|',
-                                pots_casts_assignation.worker_id, '|',
-                                pots_casts_assignation.cast_id
-                            )
-                            SEPARATOR ';'
-                        ) AS casts
-                    FROM pots_casts_assignation
-                    LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
-                    GROUP BY cast_id
-                ) AS casts_assignation ON casts_assignation.cast_id=pots_casts_used.cast_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
                 GROUP BY pots_requests.request_id
                 ORDER BY pots_requests.request_id ASC
             "
+        );
+    }
+
+    public static function get_available_casts() {
+
+        $where = "pots_casts_assignation.available>0";
+
+        return DB::select(
+            "
+                SELECT
+                    products.product_id,
+                    SUM(pots_casts_assignation.available) AS available,
+                    SUM(pots_casts_assignation.assigned) AS assigned,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            pots_casts_assignation.available, '|',
+                            pots_casts_assignation.assigned, '|',
+                            pots_casts_assignation.worker_id, '|',
+                            pots_casts_assignation.cast_id, '|',
+                            pots_casts.cast_description
+                        )
+                        SEPARATOR ';'
+                    ) AS casts
+                FROM pots_casts_assignation
+                LEFT JOIN pots_casts ON pots_casts.cast_id=pots_casts_assignation.cast_id
+                LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts_assignation.cast_id
+                LEFT JOIN products ON products.product_id=pots_casts_used.product_id
+                WHERE $where
+                GROUP BY products.product_id
+            ",
+            'FIRSTCOLUMNASKEY'
         );
     }
 

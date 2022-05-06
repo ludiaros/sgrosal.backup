@@ -144,10 +144,10 @@ class ProductsViews extends View {
         ";
     }
 
-    public static function list_products($path, $products, $categories, $actions) {
+    public static function list_products($path, $products, $categories, $plants, $actions) {
         parent::$html .= "
                 <div class='content'>
-                    <table class='data'>
+                    <table class='data' id='inventory'>
                         <thead>
                             <tr>
                                 <th></th>
@@ -155,7 +155,8 @@ class ProductsViews extends View {
                                 <th>Descripción</th>
                                 <!--<th>Precio</th>-->
                                 <th>Sección</th>
-                                <th>Categoría</th>
+                                <!--<th>Categor&iacute;a</th>-->
+                                <th>Planta</th>
                                 <th>Empaque</th>
                                 <th>Unidades</th>
                                 <th></th>
@@ -179,6 +180,7 @@ class ProductsViews extends View {
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
+                                <!--
                                 <td>
                                     <form method='POST' action='$path/category'>
                                         <i class='fas fa-box-open'></i>
@@ -202,21 +204,46 @@ class ProductsViews extends View {
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
+                                -->
                                 <td>
-                                    <form method='POST' action='$path/packing'>
+                                    <form method='POST' action='$path/plant'>
                                         <i class='fas fa-box-open'></i>
                                         <input type='hidden' name='product_id' value='".$product['product_id']."' />
-                                        <input type='text' name='packing' size='5' value='".$product['packing']."' />
+                                        <select name='plant_id'>
+                ";
+                foreach ($plants as $plant) {
+                    if ($product['plant_id']==$plant['plant_id']) {
+                        parent::$html .= "
+                                            <option value='".$plant['plant_id']."' selected>".$plant['common_name']."</option>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                            <option value='".$plant['plant_id']."'>".$plant['common_name']."</option>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                        </select>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
                                 <td>
+                                    <form method='POST' action='$path/packing'>
+                                        <i class='fas fa-box-open'></i>
+                                        <input type='hidden' name='product_id' value='".$product['product_id']."' />
+                                        <input type='text' name='packing' size='10' value='".$product['packing']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <!--
                                     <span class='select'>
                                         <div class='select-title'><i class='fas fa-caret-down'></i>5600 unidades</div>
                                         <div class='select-content'>
-                                            <span title=''>Producción: 5000</span>
-                                            <span title=''>Despacho: 500</span>
-                                            <span title=''>Punto de venta: 100</span>
+                                            <span><span>Producción: </span><span>5000</span></span>
+                                            <span><span>Despacho: </span><span>500</span></span>
+                                            <span><span>Punto de venta: </span><span>100</span></span>
                 ";
                 /*foreach (explode(';', $extraction['products']) as $product) {
                     parent::$html .= "
@@ -226,6 +253,7 @@ class ProductsViews extends View {
                 parent::$html .= "
                                         </div>
                                     </span>
+                                    -->
                                 </td>
                                 <td>
                 ";

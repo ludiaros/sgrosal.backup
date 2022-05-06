@@ -392,13 +392,15 @@ span.quantity.outcome { color:red; }
 span.select { position:relative; display:inline-block; margin-right:10px; width:10em; background-color:white; border:1px solid silver; }
 span.select:hover { box-shadow:1px 1px 2px #AAEEFF; }
 span.select div.select-title { padding:2px 5px; cursor:pointer; }
-span.select div.select-content { display:none; position:absolute; width:100%; z-index:25; background-color:white; outline:1px solid silver; }
-span.select div.select-content input { margin:2px 5px; }
-span.select div.select-content span { display:block; margin:2px 5px; }
-span.select div.select-content button { display:block; margin:2px 5px; width:calc(100% - 10px); background:#AAAAAA; }
-span.select div.select-content div { padding:4px; }
-span.select div.select-content div:nth-child(odd) { background:#E0E0E0; }
-span.select div.select-content div:hover { cursor:pointer; background:#C0C0C0; }
+span.select div.select-content { display:none; position:absolute; width:inherit; z-index:25; background-color:white; outline:1px solid silver; }
+span.select div.select-content > input { margin:2px 5px; }
+span.select div.select-content > span { display:block; padding:5px; border:1px solid silver; }
+span.select div.select-content > span:nth-child(odd)  { background:#E0E0E0; }
+span.select div.select-content > button { display:block; margin:5px; width:calc(100% - 10px); background:#AAAAAA; }
+span.select div.select-content > button > i{ display:inline-block; padding:5px; width:calc(100% - 20px); height:auto; font-size:1.25em; }
+span.select div.select-content > div { padding:5px; border:1px solid silver; }
+span.select div.select-content > div:hover { cursor:pointer; background:silver; }
+span.select div.select-content > div:nth-child(odd) { background:#E0E0E0; }
 span.select:hover div.select-content { display:block; }
 
 span.select.search { width:auto; border:none; }
@@ -464,8 +466,9 @@ table.data tbody tr td span { float:left; max-width:15em; white-space:nowrap; ov
 table.data tbody tr td span:hover { width:auto; }
 table.data tbody tr td span.small_resume { max-width:12.5em; }
 table.data tbody tr td span.warning { max-width:max-content; font-weight:bold; color:#CC6633; }
-table.data tbody tr td div.select-content { position:relative; width:inherit; }
-table.data tbody tr td div.select-content span { font-size:0.85em; }
+table.data tbody tr td span.select { float:left; width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
+table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; text-align:right; }
 table.data tfoot tr td.income { color:#006600; white-space:nowrap; }
@@ -485,6 +488,10 @@ table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
 table#extraction_tasks tbody tr td span { display:block; clear:both; min-width:212px; width:auto; }
 
+table#inventory tbody tr td span.select div.select-content { margin:0; padding:0; }
+table#inventory tbody tr td span.select div.select-content > span { width:100%; margin:0; padding:0; font-size:1em; }
+table#inventory tbody tr td span.select div.select-content > span span:nth-child(1) { width:60%; }
+
 table#modules * { margin:0; padding:0; }
 table#modules thead tr th { text-align:center; }
 table#modules thead tr th i { font-size:1.25em; }
@@ -501,10 +508,13 @@ table#payment-records tbody tr td span { max-width:17.5em; white-space:nowrap; o
 table#payment-records tbody tr td div.payment { margin:5px 5px 5px 50px; padding:5px 10px 10px 10px; text-align:left; background:#E9F9E9; border-radius:5px; }
 table#payment-records tbody tr td div.payment > span { width:25em; }
 
-table#production-items tbody tr td span.select { max-width:25em; width:25em; float:right; }
-table#production-items tbody tr td.actions form { }
-table#production-items tbody tr td.actions form span#worker { width:20em; text-align:left; }
-table#production-items tbody tr td.actions form div:nth-child(odd) { background:#E0E0E0; }
+table#production-items tbody tr td.actions form span.select { max-width:20em; width:20em; float:right; border:1px solid transparent; }
+table#production-items tbody tr td.actions form span.select:hover { border:1px solid silver; }
+table#production-items tbody tr td.actions form span.select div.select-title { background:white; }
+table#production-items tbody tr td.actions form span.select div.select-content { text-align:left; }
+table#production-items tbody tr td.actions form span.select div.select-content div { padding-bottom:10px; border-bottom:2px solid silver; }
+table#production-items tbody tr td.actions form span.select div.select-content div span { width:14em; max-width:14em; }
+table#production-items tbody tr td.actions form span.select div.select-content div select { width:100%; }
 table#production-items tbody tr td.actions form button i { padding:2px 10px; }
 
 table#referral_items {}

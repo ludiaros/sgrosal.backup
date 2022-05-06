@@ -46,8 +46,8 @@ class PotsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='referral_date_ini' value='' />
-                        <input type='date' name='referral_date_end' value='' />
+                        <input type='date' name='date_ini' value='' />
+                        <input type='date' name='date_end' value='' />
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -57,7 +57,7 @@ class PotsViews extends View {
         ";
     }
 
-    public static function list_requests($path, $products, $requests, $actions) {
+    public static function list_requests($path, $products, $requests, $request, $actions) {
         parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete' style='width:calc(45% - 20px);'>
@@ -67,12 +67,27 @@ class PotsViews extends View {
 
                         <span class='card-block'>
                             <div class='form-action'>
-                                <form method='POST' action='$path/requests/add' style='margin:0 auto;'>
+        ";
+        if ($request!=null) {
+            parent::$html .= "
+                                <form method='POST' action='$path/requests/editrequest' style='margin:0 auto;'>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <form method='POST' action='$path/requests/addrequest' style='margin:0 auto;'>
+            ";
+        }
+        parent::$html .= "
+                                    <br /><label>ID</label>
+                                    <input type='number' name='request_id' min='0' max='999999' value='".($request!=null ? $request['request_id'] : '0')."' readonly />
+                                    <a href='$path/requests'><i class='fas fa-eraser action table clear'></i></a>
+
                                     <br /><label>Producto</label>
                                     <span class='select search' id='products'>
                                         <div class='select-title'>
-                                            <input type='hidden' id='product_id' name='product_id' />
-                                            <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' />
+                                            <input type='hidden' id='product_id' name='product_id' value='".($request!=null ? $request['product_id'] : '')."' />
+                                            <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' value='".($request!=null ? $request['product_description'] : '')."' ".($request!=null ? 'readonly' : '')." autocomplete='off' />
                                         </div>
 
                                         <div class='select-content'>
@@ -81,7 +96,8 @@ class PotsViews extends View {
             parent::$html .= "
                                             <div class='product_ids' value='".$product['product_id']."'>
                                                 <span>".$product['product_id']."</span>
-                                                <span>".$product['product_description']."</span>
+                                                <br/>
+                                                <span style='width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$product['product_description']."</span>
                                             </div>
             ";
         }
@@ -90,14 +106,31 @@ class PotsViews extends View {
                                     </span>
 
                                     <br /><label>Cantidad</label>
-                                    <input type='number' name='quantity' min='1' max='999999' value='1' />
+                                    <input type='number' name='quantity' min='".($request!=null ? $request['quantity'] : '1')."' max='999999' value='".($request!=null ? $request['quantity'] : '1')."' />
 
                                     <br /><label>Observaciones</label>
-                                    <textarea name='observations' cols='50'></textarea>
+                                    <textarea name='observations' cols='50' placeholder='Observaciones...'>".($request!=null ? $request['observations'] : '')."</textarea>
 
+        ";
+        if (isset($actions['addrequest'])) {
+            parent::$html .= "
                                     <span class='actions'>
+            ";
+            if ($request!=null) {
+                parent::$html .= "
+                                        <button name='action' value='UPDATE' title='Actualizar registro'><i class='fas fa-redo button update'></i></button>
+                    ";
+                }
+                else {
+                    parent::$html .= "
                                         <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+                ";
+            }
+            parent::$html .= "
                                     </span>
+            ";
+        }
+        parent::$html .= "
                                 </form>
                             </div>
                         </span>
@@ -117,6 +150,7 @@ class PotsViews extends View {
                                         <th class='quantity'>Valor</th>
                                         <th class='quantity'>Prod.</th>
                                         <th class='quantity'>Comp.</th>
+                                        <th class='actions'></th>
                                     </thead>
 
                                     <tbody>
@@ -124,7 +158,7 @@ class PotsViews extends View {
         if ($requests!==null) {
             foreach ($requests as $request) {
                 parent::$html .= "
-                                        <tr>
+                                        <tr class='".$request['class']."'>
                                             <td>
                                                 ".$request['creation_date']."
                                                 <br/>
@@ -132,14 +166,25 @@ class PotsViews extends View {
                                             </td>
                                             <td>
                                                 <span style='width:30em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
-                                                    <a class='".$request['class']."'>
-                                                        ".$request['product_id']."<br/>".$request['product_description']." (".$request['observations'].")
-                                                    </a>
+                                                    ".$request['product_id']."<br/>".$request['product_description']." (".$request['observations'].")
                                                 </span>
                                             </td>
                                             <td class='quantity'>$ ".number_format($request['price'], 2, ',', '.')."</td>
                                             <td class='".($request['making']==0 ? 'outcome' : 'income')."'>".$request['making']."</td>
                                             <td class='".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>".$request['completed']." de ".$request['quantity']."</td>
+                                            <td class='actions'>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($request['status'], $action['if_status']) && $action['type']=='table') {
+                        parent::$html .= "
+                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                    </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                            </td>
                                         </tr>
                 ";
             }
@@ -154,14 +199,14 @@ class PotsViews extends View {
         ";
     }
 
-    public static function list_production_orders($path, $filter, $products, $orders, $actions) {
+    public static function list_production_orders($path, $filter, $products, $orders, $casts, $workers, $actions) {
         parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete pot-sections'>
                         <span class='card-title'>
+                            <h1>Tipo</h1>
                             <form method='POST' action='$path/filter'>
                                 <fieldset>
-                                    <legend>Tipo</legend>
                                     <button class='section pots enabled' name='uncheck' value='JARD'><i class='fas fa-check-square'></i> Jardineras</button>
                                     <button class='section pots enabled' name='uncheck' value='BOMB'><i class='fas fa-check-square'></i> Bomboneras</button>
                                     <button class='section pots enabled' name='uncheck' value='PEDE'><i class='fas fa-check-square'></i> Pedestales</button>
@@ -175,8 +220,8 @@ class PotsViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Tipo</th>
-                                        <th>Producto<br/>(Detalles)</th>
                                         <th class='quantity'>Cant.</th>
+                                        <th>[Fecha] - ID<br/>Producto (Detalles)</th>
                                         <th class='actions'>Asignado</th>
                                     </tr>
                                 </thead>
@@ -187,34 +232,64 @@ class PotsViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td></td>
-                                        <td>".$product['product_description']." (".$product['observations'].")</td>
-                                        <td class='quantity'>".($product['quantity']-$product['making'])."</td>
+                                        <td class='quantity'>".($product['quantity']-$product['making']-$product['completed'])."</td>
+                                        <td>[".$product['request_date']."] - ".$product['request_id']."<br/>".$product['product_description']." (".$product['observations'].")</td>
                                         <td class='actions'>
-                                            <form id='assign_cast' method='POST' action='$path/production/add' style='margin:0 auto;'>
+                                            <form id='assign_cast' method='POST' action='$path/production/addorder' style='margin:0 auto;'>
                                                 <span class='select'>
-                                                    <div class='select-title'><i class='fas fa-caret-down'></i> ".($product['assigned']-$product['available'])." de ".$product['assigned']." moldes asignados</div>
-                                                    <div class='select-content'>
                 ";
-                $i=0;
-                foreach (explode(';', $product['casts']) as $cast) {
-                    $cast = explode('|', $cast);
-                    if ($cast[1]>0) {
-                        parent::$html .= "
-                                                    <div>
-                                                        <span id='worker'>".$cast[0]."</span>
-                                                        <input type='hidden' name='casts[$i][request_id]' value='".$product['request_id']."' />
-                                                        <input type='hidden' name='casts[$i][worker_id]' value='".$cast[3]."' />
-                                                        <input type='hidden' name='casts[$i][cast_id]' value='".$cast[4]."' />
-                                                        <input type='number' name='casts[$i][value]' min='0' max='".$cast[1]."' value='0' />
-                                                        de ".$cast[1]."
-                                                    </div>
-                        ";
-                        $i++;
+                $id = $product['product_id'];
+                if (!isset($casts[$id])) {
+                    parent::$html .= "
+                                                    <div class='select-title'><a class='empty'>Sin moldes disponibles</a></div>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                                    <div class='select-title'><i class='fas fa-caret-down'></i> ".($casts[$id][2]-$casts[$id][1])." de ".$casts[$id][2]." moldes asignados</div>
+                                                    <div class='select-content'>
+                    ";
+                    $i=0;
+                    foreach (explode(';', $casts[$id][3]) as $cast) {
+                        $cast = explode('|', $cast);
+                        if ($cast[0]!='' && $cast[1]>0) {
+                            parent::$html .= "
+                                                        <div>
+                                                            <input type='hidden' name='casts[$i][request_id]' value='".$product['request_id']."' />
+                                                            <input type='hidden' name='casts[$i][cast_id]' value='".$cast[3]."' />
+                                                            <span>MOLDE: ".$cast[4]."</span>
+                                                            <input type='number' name='casts[$i][value]' min='0' max='".$cast[0]."' value='".$cast[0]."' />
+                                                            de ".$cast[0]."
+                                                            <br/>
+                                                            <select id='worker' name='casts[$i][worker_id]'>
+                            ";
+                            if ($workers!==null) {
+                                foreach ($workers as $worker) {
+                                    if ($cast[2]==$worker['worker_id']) {
+                                        parent::$html .= "
+                                                                <option value='".$worker['worker_id']."' selected>".$worker['name']."</option>
+                                        ";
+                                    }
+                                    else {
+                                        parent::$html .= "
+                                                                <option value='".$worker['worker_id']."'>".$worker['name']."</option>
+                                        ";
+                                    }
+                                }
+                            }
+                            parent::$html .= "
+                                                            </select>
+                                                        </div>
+                            ";
+                            $i++;
+                        }
                     }
+                    parent::$html .= "
+                                                        <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save'></i></button>
+                                                    </div>
+                    ";
                 }
                 parent::$html .= "
-                                                    <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save'></i></button>
-                                                    </div>
                                                 </span>
                                             </form>
                                         </td>
@@ -226,26 +301,18 @@ class PotsViews extends View {
                                 </tbody>
                             </table>
                         </span>
-                        <span class='card-actions'>
-        ";
-        foreach ($actions as $action) {
-            if (/*in_array($item['status'], $action['if_status']) && */$action['type']=='card') {
-                parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </span>
                     </div>
+
                     <div class='card complete extractions'>
+                        <span class='card-title'>
+                            <h1 class='title'>&Oacute;rdenes en producci&oacute;n</h1>
+                        </span>
+
                         <span class='card-table extractions'>
                             <table class='data small' id='extraction_tasks'>
                                 <thead>
                                     <tr>
-                                        <th class='quantity'>Cantidad</th>
+                                        <th class='quantity'>Cant.</th>
                                         <th>Producto (Anotaciones)<br/>Molde</th>
                                         <th>Responsable</th>
                                         <th>Hora inicio<br/>Hora fin</th>
@@ -268,12 +335,14 @@ class PotsViews extends View {
                                         <td>".$order['start_date']."<br/>".$order['end_date']."</td>
                                         <td class='actions'>
                 ";
-                if ($order['status']==2) {
-                    parent::$html .= "
-                                            <a href='$path/production/finalize/".$order['order_id']."' title='Finalizar tarea'>
-                                                <i class='fas fa-stopwatch action table stop'></i>
-                                            </a>
-                    ";
+                foreach ($actions as $action) {
+                    if (in_array($order['status'], $action['if_status']) && $action['type']=='table') {
+                        parent::$html .= "
+                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                    </a>
+                        ";
+                    }
                 }
                 parent::$html .= "
                                         </td>
@@ -284,6 +353,15 @@ class PotsViews extends View {
         parent::$html .= "
                                 </tbody>
                             </table>
+                        </span>
+                        <span class='card-actions'>
+        ";
+        if (isset($actions['print'])) {
+            parent::$html .= "
+                            <a href='$path/print' title='Imprimir &oacute;rdenes de producci&oacute;n'><i class='fas fa-print action card print'></i></a>
+            ";
+        }
+        parent::$html .= "
                         </span>
                     </div>
                 </div>
