@@ -1,4 +1,4 @@
-Salud ocupacionl:
+Salud ocupacional:
 UPDATE medical_reports SET end_date=DATE_SUB(end_date, INTERVAL 2 DAY) WHERE worker_id!=23;
 UPDATE medical_reports
 LEFT JOIN contract_information ON contract_information.worker_id=medical_reports.worker_id
@@ -61,3 +61,7 @@ Comisiones
 
 - Vendedores externos:
   
+Sugerencias Andrea:
+- Editar o eliminar destajos desde la aplicacion
+- Rol Administrador que pueda revisar las contraseñas de los otros usuarios
+- Modulo o boton el cual permita cargar los destajos correspondientes o los empleados disponibles en excel, a la base de datos.
