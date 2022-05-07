@@ -89,7 +89,7 @@ class Controller {
                         $payroll = PayrollModel::get_payroll($paths[3]);
                         PayrollModel::export_liquidation($payroll[0]);
                         echo "<script>
-                            window.location.href = '$path/../".$payroll[0]['export_file']."';
+                            window.location.href = '$path/../../".$payroll[0]['export_file']."';
                             setTimeout(function() { window.location.href = '$path'; }, 1000);
                         </script>";
                     }
