@@ -108,7 +108,7 @@ class PermissionsViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td>
-                                            <img class='photo small' alt='FOTO' src='".$user['photo']."' />
+                                            <img class='photo small' alt='FOTO' src='../".$user['photo']."' />
                                             <h1 class='status ".$user['class']."'>".$user['user_id']." - ".$user['username']."</h1>
                                             ".$user['role_description']."
                                             <br/>
