@@ -17,13 +17,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='enable' && $paths[1]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -37,12 +37,12 @@ class Controller {
                 break;
 
                 case 'enable':
-                    TasksModel::enable_job($paths[2]);
+                    TasksModel::enable_job($paths[3]);
                     echo "<script>window.history.go(-1);</script>";
                 break;
 
                 case 'disable':
-                    TasksModel::disable_job($paths[2]);
+                    TasksModel::disable_job($paths[3]);
                     echo "<script>window.history.go(-1);</script>";
                 break;
 
@@ -124,7 +124,7 @@ class Controller {
                         }
                     }
                     else {
-                        $task = TasksModel::get_task($paths[2]);
+                        $task = TasksModel::get_task($paths[3]);
 
                         TasksViews::open_container($title);
                         TasksViews::form_edit_task($path, $task[0]);
@@ -133,7 +133,7 @@ class Controller {
                 break;
 
                 case 'view':
-                    $task = TasksModel::get_task($paths[2]);
+                    $task = TasksModel::get_task($paths[3]);
 
                     TasksViews::open_container($title);
                     TasksViews::form_view_task($path, $task[0]);
@@ -168,8 +168,8 @@ class Controller {
                         $jobs = TasksModel::get_jobs($filter);
                         $job = null;
 
-                        if (isset($paths[2]) && $paths[2]=='edit') {
-                            $job = TasksModel::get_job($paths[3])[0];
+                        if (isset($paths[3]) && $paths[3]=='edit') {
+                            $job = TasksModel::get_job($paths[4])[0];
                         }
 
                         TasksViews::open_container($title);

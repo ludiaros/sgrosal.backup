@@ -116,6 +116,11 @@ class AppModel {
         $data = DB::select(
             "
                 SELECT
+                    groups.path AS groupname,
+                    groups.icon,
+                    groups.shortname,
+                    groups.access_to,
+                    groups.visible_to,
                     modules.module,
                     modules.path,
                     modules.file,
@@ -134,39 +139,40 @@ class AppModel {
                     module_actions.type,
                     module_actions.if_status,
                     module_actions.action_access_to
-                FROM modules
+                FROM groups
+                LEFT JOIN modules ON modules.group_id=groups.group_id
                 LEFT JOIN module_actions ON module_actions.module_id=modules.module_id
-                WHERE access_to LIKE '%$role%'
+                WHERE modules.access_to LIKE '%$role%'
                 ORDER BY modules.module_id, module_actions.action_id
             "
         );
 
-        $modules = array();
+        $groups = array();
 
         foreach ($data as $row) {
 
-            $modules[$row['module']]['path']            = $home.'/'.$row['path'];
-            $modules[$row['module']]['file']            = $row['file'];
-            $modules[$row['module']]['pages']           = $row['pages'];
-            $modules[$row['module']]['icon']            = $row['icon'];
-            $modules[$row['module']]['name']            = utf8_encode($row['name']);
-            $modules[$row['module']]['shortname']       = utf8_encode($row['shortname']);
-            $modules[$row['module']]['description']     = utf8_encode($row['description']);
-            $modules[$row['module']]['access_to']       = explode(',', $row['access_to']);
-            $modules[$row['module']]['visible_to']      = explode(',', $row['visible_to']);
+            $modules[$row['groupname']][$row['module']]['path']            = $home.'/'.$row['groupname'].'/'.$row['path'];
+            $modules[$row['groupname']][$row['module']]['file']            = $row['file'];
+            $modules[$row['groupname']][$row['module']]['pages']           = $row['pages'];
+            $modules[$row['groupname']][$row['module']]['icon']            = $row['icon'];
+            $modules[$row['groupname']][$row['module']]['name']            = utf8_encode($row['name']);
+            $modules[$row['groupname']][$row['module']]['shortname']       = utf8_encode($row['shortname']);
+            $modules[$row['groupname']][$row['module']]['description']     = utf8_encode($row['description']);
+            $modules[$row['groupname']][$row['module']]['access_to']       = explode(',', $row['access_to']);
+            $modules[$row['groupname']][$row['module']]['visible_to']      = explode(',', $row['visible_to']);
 
-            $modules[$row['module']]['actions'][$row['action']]['action']           = $row['action'];
-            $modules[$row['module']]['actions'][$row['action']]['action_path']      = $row['action_path'];
-            $modules[$row['module']]['actions'][$row['action']]['action_icon']      = $row['action_icon'];
-            $modules[$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
-            $modules[$row['module']]['actions'][$row['action']]['action_title']     = utf8_encode($row['action_title']);
-            $modules[$row['module']]['actions'][$row['action']]['type']             = $row['type'];
-            $modules[$row['module']]['actions'][$row['action']]['if_status']        = explode(',', $row['if_status']);
-            $modules[$row['module']]['actions'][$row['action']]['action_access_to'] = explode(',', $row['action_access_to']);
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action']           = $row['action'];
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action_path']      = $row['action_path'];
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action_icon']      = $row['action_icon'];
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action_title']     = utf8_encode($row['action_title']);
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['type']             = $row['type'];
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['if_status']        = explode(',', $row['if_status']);
+            $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action_access_to'] = explode(',', $row['action_access_to']);
 
-            if (!in_array($role, $modules[$row['module']]['actions'][$row['action']]['action_access_to'])) {
+            if (!in_array($role, $modules[$row['groupname']][$row['module']]['actions'][$row['action']]['action_access_to'])) {
 
-                unset($modules[$row['module']]['actions'][$row['action']]);
+                unset($modules[$row[$row['groupname']]['module']]['actions'][$row['action']]);
             }
         }
 
@@ -179,9 +185,9 @@ class AppModel {
 
         $file = null;
 
-        if (isset($paths[0]) && isset($modules[$paths[0]])) {
-            if (in_array($role, $modules[$paths[0]]['access_to'])) {
-                $file = $modules[$paths[0]]['file'];
+        if (isset($paths[1]) && isset($modules[$paths[0]][$paths[1]])) {
+            if (in_array($role, $modules[$paths[0]][$paths[1]]['access_to'])) {
+                $file = $modules[$paths[0]][$paths[1]]['file'];
             }
             else {
                 return false;

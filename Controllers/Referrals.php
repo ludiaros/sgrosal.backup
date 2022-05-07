@@ -18,13 +18,13 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -38,7 +38,7 @@ class Controller {
                     break;
 
                 case 'page':
-                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -77,8 +77,8 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        if ($paths[3]=='') { $paths[3] = '.'; }
-                        $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
+                        if ($paths[4]=='') { $paths[4] = '.'; }
+                        $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
                         $products = ProductsModel::get_products();
 
                         ReferralsViews::open_container($title);
@@ -107,9 +107,9 @@ class Controller {
                         }
                     }
                     else {
-                        if ($paths[3]=='') { $paths[3] = '.'; }
-                        $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
-                        $comments = ReferralsModel::get_comments_by_referral($paths[2], $paths[3]);
+                        if ($paths[4]=='') { $paths[4] = '.'; }
+                        $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
+                        $comments = ReferralsModel::get_comments_by_referral($paths[3], $paths[4]);
 
                         ReferralsViews::open_container($title);
                         ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
@@ -123,8 +123,8 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        if ($paths[3]=='') { $paths[3] = '.'; }
-                        $referral = ReferralsModel::get_referral($paths[2], $paths[3]);
+                        if ($paths[4]=='') { $paths[4] = '.'; }
+                        $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
 
                         ReferralsViews::open_container($title);
                         ReferralsViews::form_delete_referral($path, $referral[0]);

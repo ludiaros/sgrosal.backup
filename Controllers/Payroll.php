@@ -14,13 +14,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -85,8 +85,8 @@ class Controller {
                     break;
 
                 case 'export':
-                    if (isset($paths[2])) {
-                        $payroll = PayrollModel::get_payroll($paths[2]);
+                    if (isset($paths[3])) {
+                        $payroll = PayrollModel::get_payroll($paths[3]);
                         PayrollModel::export_liquidation($payroll[0]);
                         echo "<script>
                             window.location.href = '$path/../".$payroll[0]['export_file']."';
@@ -97,9 +97,9 @@ class Controller {
                     break;
 
                 case 'view':
-                    if (isset($paths[2])) {
-                        $payroll = PayrollModel::get_payroll($paths[2]);
-                        $payroll_resume = PayrollModel::get_payroll_resume($paths[2]);
+                    if (isset($paths[3])) {
+                        $payroll = PayrollModel::get_payroll($paths[3]);
+                        $payroll_resume = PayrollModel::get_payroll_resume($paths[3]);
 
                         PayrollViews::open_container($title);
                         PayrollViews::view_payroll($path, $payroll[0], $payroll_resume, $actions);

@@ -16,13 +16,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='enable' && $paths[1]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -116,12 +116,12 @@ class Controller {
                     break;
 
                 case 'approve':
-                    LicensesModel::approve_license($paths[2], $_SESSION[$appname]['profile']['id']);
+                    LicensesModel::approve_license($paths[3], $_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'view':
-                    $license = LicensesModel::get_license($paths[2]);
+                    $license = LicensesModel::get_license($paths[3]);
 
                     LicensesViews::open_container($title);
                     LicensesViews::form_view_license($path, $license[0]);

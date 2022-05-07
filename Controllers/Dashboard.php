@@ -24,13 +24,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            /*if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            /*if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }*/
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['document_number']!='' && $_POST['name']!='') {
@@ -66,7 +66,7 @@ class Controller {
                         $dashboard_views->form_add_user($path, $countries, $states, $_SESSION[$appname]['profile']['id']);
                         $dashboard_views->close_container();
 
-                        if (isset($paths[3]) && $paths[3]=='return') {
+                        if (isset($paths[4]) && $paths[4]=='return') {
                             $_SESSION[$appname][$path]['return'] = true;
                         }
                     }
@@ -103,7 +103,7 @@ class Controller {
                         $countries = $utilities->get_countries();
                         $states = $utilities->get_states(null);
 
-                        $data = $dashboard_model->get_user($paths[2]);
+                        $data = $dashboard_model->get_user($paths[3]);
 
                         $dashboard_views->open_container($title);
                         $dashboard_views->form_edit_user($path, $countries, $states, $data[0]);
@@ -116,12 +116,12 @@ class Controller {
                 break;
 
                 case 'enable':
-                    $dashboard_model->enable_account($paths[2]);
+                    $dashboard_model->enable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'disable':
-                    $dashboard_model->disable_account($paths[2]);
+                    $dashboard_model->disable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

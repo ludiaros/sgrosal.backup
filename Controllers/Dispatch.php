@@ -18,13 +18,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['checkall'])) {
                         foreach (explode(',', $_POST['checkall']) as $section) {
@@ -76,8 +76,8 @@ class Controller {
                 break;
 
                 case 'sort':
-                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_by'] = $paths[2];
-                    $_SESSION[$appname][$path]['filter'][$paths[4]]['order_asc'] = ($paths[3]=='ASC' ? 'DESC' : 'ASC');
+                    $_SESSION[$appname][$path]['filter'][$paths[5]]['order_by'] = $paths[3];
+                    $_SESSION[$appname][$path]['filter'][$paths[5]]['order_asc'] = ($paths[4]=='ASC' ? 'DESC' : 'ASC');
                     //DispatchViews::open_container($title);
                     //DispatchViews::pre(print_r($paths, true));
                     //DispatchViews::close_container();
@@ -85,12 +85,12 @@ class Controller {
                 break;
 
                 case 'delete':
-                    DispatchModel::mark_unavailable($paths[2], $paths[3]);
+                    DispatchModel::mark_unavailable($paths[3], $paths[4]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
                 case 'restore':
-                    DispatchModel::mark_available($paths[2], $paths[3]);
+                    DispatchModel::mark_available($paths[3], $paths[4]);
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

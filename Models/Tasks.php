@@ -130,6 +130,17 @@ class TasksModel {
         );
     }
 
+    public static function delete_task($deleted_by, $task_id) {
+
+        DB::update(
+            "
+                UPDATE tasks
+                SET status=6, updated_by=$deleted_by, update_date=NOW()
+                WHERE task_id=$task_id;
+            "
+        );
+    }
+
     public static function add_job($internal_code, $job_description, $price) {
 
         DB::insert(

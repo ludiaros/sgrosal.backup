@@ -156,24 +156,26 @@ class AppViews {
                     <img id='logo' alt='RNM' src='$home/Resources/img/logo.png' />
                 </a>
         ";
-        foreach ($modules as $im=>$module) {
-            if (isset($module['description']) && isset($module['shortname'])) {
-                if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
-                    if ($paths[0]==$im) {
-                        self::$html .= "
+        foreach ($modules as $ig=>$group) {
+            foreach ($group as $im=>$module) {
+                if (isset($module['description']) && isset($module['shortname'])) {
+                    if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
+                        if ($paths[0]==$im) {
+                            self::$html .= "
                 <a class='menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
-                        ";
-                    }
-                    else {
-                        self::$html .= "
+                            ";
+                        }
+                        else {
+                            self::$html .= "
                 <a class='menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
-                        ";
-                    }
-                    self::$html .= "
+                            ";
+                        }
+                        self::$html .= "
                     <i class='fa-solid ".$module['icon']."'></i>
                     <span>".utf8_decode(trim($module['shortname']))."</span>
                 </a>
-                    ";
+                        ";
+                    }
                 }
             }
         }

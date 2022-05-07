@@ -18,13 +18,13 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     //ProductsModel::update_prices("./files/prices");
                     if (isset($_POST['action'])) {
@@ -39,7 +39,7 @@ class Controller {
                     break;
 
                 case 'page':
-                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -70,7 +70,7 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $product = ProductsModel::get_product($paths[2]);
+                        $product = ProductsModel::get_product($paths[3]);
 
                         $filter['status'] = array(2);
                         $products = ProductsModel::get_products($filter);

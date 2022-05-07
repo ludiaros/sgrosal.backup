@@ -16,13 +16,13 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -36,7 +36,7 @@ class Controller {
                     break;
 
                 case 'page':
-                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -105,7 +105,7 @@ class Controller {
                         }
                     }
                     else {
-                        $medical_report = MedicalModel::get_medical_report($paths[2]);
+                        $medical_report = MedicalModel::get_medical_report($paths[3]);
 
                         MedicalViews::open_container($title);
                         MedicalViews::form_edit_medical_report($path, $medical_report[0]);
@@ -121,7 +121,7 @@ class Controller {
                     break;
 
                 case 'view':
-                    $medical_report = MedicalModel::get_medical_report($paths[2]);
+                    $medical_report = MedicalModel::get_medical_report($paths[3]);
 
                     MedicalViews::open_container($title);
                     MedicalViews::form_view_medical_report($path, $medical_report[0]);
@@ -155,7 +155,7 @@ class Controller {
                     MedicalViews::pre($paths);
                     MedicalViews::close_container();*/
 
-                    MedicalModel::assign_payment($paths[2], $paths[3]);
+                    MedicalModel::assign_payment($paths[3], $paths[4]);
                     echo "<script>window.history.go(-1);</script>";
                     break;
 

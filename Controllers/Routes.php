@@ -18,13 +18,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -64,17 +64,17 @@ class Controller {
                     break;
 
                 case 'delete':
-                    RoutesModel::delete_route($paths[2]);
+                    RoutesModel::delete_route($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'enable':
-                    RoutesModel::enable_account($paths[2]);
+                    RoutesModel::enable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'disable':
-                    RoutesModel::disable_account($paths[2]);
+                    RoutesModel::disable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

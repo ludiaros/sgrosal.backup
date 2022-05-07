@@ -200,6 +200,22 @@ if (isset($paths[1])) {
             }
             break;
 
+        case 'delete':
+            if ($paths[2]=='task') {
+                include"./Models/Tasks.php";
+
+                $result = TasksModel::delete_task(
+                    $session['profile']['id'],
+                    $data['task']['task_id']
+                );
+                $data['task']['result'] = $result;
+
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
+            }
+            break;
+
         default:
             header("HTTP/1.1 400 Bad request");
             echo '{"error":"Bad request"}';

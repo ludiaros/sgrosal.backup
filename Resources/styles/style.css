@@ -654,6 +654,15 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card { display:inline-block; width:calc(33% - 15px); }
     div.card-list div.card.big { display:inline-block; width:calc(100% - 30px); }
     div.card-list div.card.complete { display:inline-block; width:calc(100% - 30px); }
+    div.card-list div.card.complete span.card-table.users { height:calc(100% - 2em); }
+    div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 2em); }
+    div.card-list div.card.complete span.card-table.dispatch { height:calc(100% - 128px); }
+    div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
+    div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
+    div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
+    div.card-list div.card.complete span.card-table.sections { height:calc(100% - 162px); }
+    div.card-list div.card.complete span.card-table.pot-sections { height:calc(100% - 96px); }
+    div.card-list div.card.complete span.card-table.workers { height:calc(100% - 16px); }
 
     div.screen-divide-1 div.card.complete { display:inline-block; width:calc(100% - 30px); }
     div.screen-divide-2 div.card.complete { }
@@ -697,16 +706,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.complete.referrals { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.routes { display:inline-block; width:calc(60% - 20px); }
 
-    div.card-list div.card.complete span.card-table.dispatch { height:calc(100% - 128px); }
-    div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
-    div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
-    div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
-    div.card-list div.card.complete span.card-table.sections { height:calc(100% - 162px); }
-    div.card-list div.card.complete span.card-table.pot-sections { height:calc(100% - 96px); }
-    div.card-list div.card.complete span.card-table.workers { height:calc(100% - 16px); }
-    div.card-list div.card.complete span.card-table.users { height:calc(100% - 16px); }
-    div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 16px); }
-
     div.screen-divide-1 div.card.complete { }
     div.screen-divide-2 div.card.complete { }
     div.screen-divide-4 div.card.complete { }
@@ -729,15 +728,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.complete.permissions { display:inline-block; width:calc(70% - 20px); }
     div.card-list div.card.complete.referrals { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.routes { display:inline-block; width:calc(60% - 20px); }
-
-    div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
-    div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
-    div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
-    div.card-list div.card.complete span.card-table.sections { height:calc(100% - 162px); }
-    div.card-list div.card.complete span.card-table.pot-sections { height:calc(100% - 96px); }
-    div.card-list div.card.complete span.card-table.workers { height:calc(100% - 256px); }
-    div.card-list div.card.complete span.card-table.users { height:calc(100% - 256px); }
-    div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 256px); }
 
     div.screen-divide-1 div.card.complete { display:inline-block; width:calc(100% - 30px); }
     div.screen-divide-2 div.card.complete { }

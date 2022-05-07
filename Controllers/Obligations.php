@@ -18,13 +18,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -99,8 +99,8 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $obligation = ObligationsModel::get_obligation($paths[2]);
-                        $payments = ObligationsModel::get_obligation_payments($paths[2]);
+                        $obligation = ObligationsModel::get_obligation($paths[3]);
+                        $payments = ObligationsModel::get_obligation_payments($paths[3]);
 
                         ObligationsViews::open_container($title);
                         ObligationsViews::form_obligation_payments($path, $obligation[0], $payments);
@@ -109,13 +109,13 @@ class Controller {
                     break;
 
                 case 'approve':
-                    ObligationsModel::approve_obligation($paths[2], $_SESSION[$appname]['profile']['id']);
+                    ObligationsModel::approve_obligation($paths[3], $_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'view':
-                    $obligation = ObligationsModel::get_obligation($paths[2]);
-                    $obligation_items = ObligationsModel::get_obligation_items($paths[2], $paths[3]);
+                    $obligation = ObligationsModel::get_obligation($paths[3]);
+                    $obligation_items = ObligationsModel::get_obligation_items($paths[3], $paths[4]);
 
                     ObligationsViews::open_container($title);
                     ObligationsViews::form_view_obligation($path, $obligation[0], $obligation_items);

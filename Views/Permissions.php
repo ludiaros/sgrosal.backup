@@ -11,7 +11,7 @@ class PermissionsViews extends View {
                     <form id='form_execute_sql' method='POST' action='$path/sql'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar labor
+                            Ejecutar SQL
                         </span>
                         <br /><label>SQL</label>
                         <textarea name='command' placeholder='Comandos SQL...' cols='75' rows='10'>$command</textarea>
@@ -90,7 +90,9 @@ class PermissionsViews extends View {
                 <div class='card-list full-height'>
                     <div class='card complete users'>
                         <span class='card-title'>
+                            <h1 class='title'>Usuarios</h1>
                         </span>
+
                         <span class='card-table users'>
                             <table class='data small'>
                                 <thead>
@@ -136,7 +138,9 @@ class PermissionsViews extends View {
                     </div>
                     <div class='card complete permissions'>
                         <span class='card-title'>
+                            <h1 class='title'>Permisos</h1>
                         </span>
+
                         <span class='card-table permissions'>
                             <table class='data small' id='modules'>
                                 <thead>

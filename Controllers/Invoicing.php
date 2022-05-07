@@ -18,13 +18,13 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && $paths[1]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -38,7 +38,7 @@ class Controller {
                     break;
 
                 case 'page':
-                    $_SESSION[$appname][$path]['page'] = $paths[2];
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -82,7 +82,7 @@ class Controller {
                     break;
 
                 case 'approve':
-                    InvoicingModel::approve_invoice($_SESSION[$appname]['profile']['id'], $paths[2], $paths[3], '');
+                    InvoicingModel::approve_invoice($_SESSION[$appname]['profile']['id'], $paths[3], $paths[4], '');
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -97,8 +97,8 @@ class Controller {
                         }
                     }
                     else {
-                        $invoice = InvoicingModel::get_invoice($paths[2], $paths[3]);
-                        $invoice_items = InvoicingModel::get_invoice_items($paths[2], $paths[3]);
+                        $invoice = InvoicingModel::get_invoice($paths[3], $paths[4]);
+                        $invoice_items = InvoicingModel::get_invoice_items($paths[3], $paths[4]);
 
                         InvoicingViews::open_container($title);
                         InvoicingViews::form_review_invoice($path, $invoice[0], $invoice_items);
@@ -107,8 +107,8 @@ class Controller {
                     break;
 
                 case 'view':
-                    $invoice = InvoicingModel::get_invoice($paths[2], $paths[3]);
-                    $invoice_items = InvoicingModel::get_invoice_items($paths[2], $paths[3]);
+                    $invoice = InvoicingModel::get_invoice($paths[3], $paths[4]);
+                    $invoice_items = InvoicingModel::get_invoice_items($paths[3], $paths[4]);
 
                     InvoicingViews::open_container($title);
                     InvoicingViews::form_view_invoice($path, $invoice[0], $invoice_items);

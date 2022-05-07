@@ -16,13 +16,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -73,7 +73,7 @@ class Controller {
                         UsersViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
                         UsersViews::close_container();
 
-                        if (isset($paths[3]) && $paths[3]=='return') {
+                        if (isset($paths[4]) && $paths[4]=='return') {
                             $_SESSION[$appname][$path]['return'] = true;
                         }
                     }
@@ -103,7 +103,7 @@ class Controller {
                         }
                     }
                     else {
-                        $user = UsersModel::get_user($paths[2]);
+                        $user = UsersModel::get_user($paths[3]);
 
                         UsersViews::open_container($title);
                         UsersViews::form_edit_user($path, $user[0]);
@@ -112,7 +112,7 @@ class Controller {
                     break;
 
                 case 'view':
-                    $user = UsersModel::get_user($paths[2]);
+                    $user = UsersModel::get_user($paths[3]);
 
                     UsersViews::open_container($title);
                     UsersViews::form_view_user($path, $user[0]);
@@ -120,30 +120,30 @@ class Controller {
                     break;
 
                 case 'enable':
-                    UsersModel::enable_account($paths[2]);
+                    UsersModel::enable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'disable':
-                    UsersModel::disable_account($paths[2]);
+                    UsersModel::disable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'on':
-                    if ($paths[2]=="module") {
+                    if ($paths[3]=="module") {
                         PermissionsModel::enable_module($_POST['module_id'], $_POST['role_name']);
                     }
-                    if ($paths[2]=="action") {
+                    if ($paths[3]=="action") {
                         PermissionsModel::enable_action($_POST['action_id'], $_POST['role_name']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'off':
-                    if ($paths[2]=="module") {
+                    if ($paths[3]=="module") {
                         PermissionsModel::disable_module($_POST['module_id'], $_POST['role_name']);
                     }
-                    if ($paths[2]=="action") {
+                    if ($paths[3]=="action") {
                         PermissionsModel::disable_action($_POST['action_id'], $_POST['role_name']);
                     }
                     echo "<script>window.location.href = '$path';</script>";

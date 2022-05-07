@@ -16,13 +16,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -106,7 +106,7 @@ class Controller {
                         WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id'], $departments, $overtime_types);
                         WorkersViews::close_container();
 
-                        if (isset($paths[3]) && $paths[3]=='return') {
+                        if (isset($paths[4]) && $paths[4]=='return') {
                             $_SESSION[$appname][$path]['return'] = true;
                         }
                     }
@@ -125,7 +125,7 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $worker = WorkersModel::get_worker($paths[2]);
+                        $worker = WorkersModel::get_worker($paths[3]);
 
                         WorkersViews::open_container($title);
                         WorkersViews::form_edit_worker($path, $worker[0]);
@@ -152,8 +152,8 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $worker = WorkersModel::get_worker($paths[2]);
-                        $vacations = WorkersModel::get_vacations($paths[2]);
+                        $worker = WorkersModel::get_worker($paths[3]);
+                        $vacations = WorkersModel::get_vacations($paths[3]);
 
                         WorkersViews::open_container($title);
                         WorkersViews::form_vacations($path, $worker[0], $vacations);
@@ -174,8 +174,8 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $worker = WorkersModel::get_worker($paths[2]);
-                        $references = WorkersModel::get_references($paths[2]);
+                        $worker = WorkersModel::get_worker($paths[3]);
+                        $references = WorkersModel::get_references($paths[3]);
 
                         WorkersViews::open_container($title);
                         WorkersViews::form_references($path, $worker[0], $references);
@@ -194,8 +194,8 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $worker = WorkersModel::get_worker($paths[2]);
-                        $relatives = WorkersModel::get_relatives($paths[2]);
+                        $worker = WorkersModel::get_worker($paths[3]);
+                        $relatives = WorkersModel::get_relatives($paths[3]);
 
                         WorkersViews::open_container($title);
                         WorkersViews::form_relatives($path, $worker[0], $relatives);
@@ -204,7 +204,7 @@ class Controller {
                     break;
 
                 case 'view':
-                    $worker = WorkersModel::get_worker($paths[2]);
+                    $worker = WorkersModel::get_worker($paths[3]);
 
                     WorkersViews::open_container($title);
                     WorkersViews::form_view_worker($path, $worker[0]);
@@ -212,12 +212,12 @@ class Controller {
                     break;
 
                 case 'enable':
-                    WorkersModel::enable_worker($paths[2]);
+                    WorkersModel::enable_worker($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'disable':
-                    WorkersModel::disable_worker($paths[2]);
+                    WorkersModel::disable_worker($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

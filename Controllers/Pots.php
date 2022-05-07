@@ -18,13 +18,13 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-        if (isset($paths[1])) {
+        if (isset($paths[2])) {
 
-            if ($paths[1]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[1]]['action_access_to'])) {
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            switch ($paths[1]) {
+            switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['worker_id'])) {
                         if (!isset($_SESSION[$appname][$path]['filter']['workers']) || !in_array($_POST['worker_id'], $_SESSION[$appname][$path]['filter']['workers'])) {
@@ -54,8 +54,8 @@ class Controller {
 
                     $request = null;
 
-                    if (isset($paths[2])) {
-                        switch ($paths[2]) {
+                    if (isset($paths[3])) {
+                        switch ($paths[3]) {
                             case 'addrequest':
                                 if (isset($_POST['action'])) {
                                     PotsModel::add_pot_request(
@@ -64,7 +64,7 @@ class Controller {
                                         $_POST['observations'],
                                         $_POST['quantity']
                                     );
-                                    echo "<script>window.location.href = '$path/".$paths[1]."';</script>";
+                                    echo "<script>window.location.href = '$path/".$paths[2]."';</script>";
                                 }
                                 break;
 
@@ -76,15 +76,15 @@ class Controller {
                                         $_POST['observations'],
                                         $_POST['quantity']
                                     );
-                                    echo "<script>window.location.href = '$path/".$paths[1]."';</script>";
+                                    echo "<script>window.location.href = '$path/".$paths[2]."';</script>";
                                 }
-                                $request = PotsModel::get_pot_request($paths[3])[0];
+                                $request = PotsModel::get_pot_request($paths[4])[0];
                                 break;
                         }
                     }
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::menu_steps($path, $actions, $paths[2]);
                     PotsViews::form_filter($path, $filter);
                     PotsViews::list_requests($path, $products, $requests, $request, $actions);
                     PotsViews::close_container();
@@ -99,7 +99,7 @@ class Controller {
                     $products = ProductsModel::get_products($filter);
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::menu_steps($path, $actions, $paths[2]);
                     PotsViews::form_filter($path, $filter);
                     //PotsViews::list_requests($path, $products, null, $actions);
                     PotsViews::close_container();
@@ -115,8 +115,8 @@ class Controller {
                     $casts = PotsModel::get_available_casts();
                     $workers = PotsModel::get_workers();
 
-                    if (isset($paths[2])) {
-                        switch ($paths[2]) {
+                    if (isset($paths[3])) {
+                        switch ($paths[3]) {
                             case 'addorder':
                                 if (isset($_POST['action'])) {
                                     PotsModel::add_production_order(
@@ -128,9 +128,9 @@ class Controller {
                                 break;
 
                             case 'finalize':
-                                if (isset($paths[3])) {
+                                if (isset($paths[4])) {
                                     PotsModel::finalize_production_order(
-                                        $paths[3]
+                                        $paths[4]
                                     );
                                 }
                                 echo "<script>window.history.go(-1);</script>";
@@ -139,7 +139,7 @@ class Controller {
                     }
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::menu_steps($path, $actions, $paths[2]);
                     PotsViews::form_filter($path, $filter);
                     PotsViews::list_production_orders($path, $filter, $products, $orders, $casts, $workers, $actions);
                     PotsViews::close_container();
@@ -151,7 +151,7 @@ class Controller {
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::menu_steps($path, $actions, $paths[2]);
                     PotsViews::form_filter($path, $filter);
                     PotsViews::close_container();
                     break;
@@ -162,7 +162,7 @@ class Controller {
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     PotsViews::open_container($title);
-                    PotsViews::menu_steps($path, $actions, $paths[1]);
+                    PotsViews::menu_steps($path, $actions, $paths[2]);
                     PotsViews::form_filter($path, $filter);
                     PotsViews::close_container();
                     break;

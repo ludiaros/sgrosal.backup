@@ -65,9 +65,9 @@ class WorkersModel {
                 (
                     'C.C.',
                     '".$worker['worker_id']."',
-                    '".$worker['names']." ".$worker['surnames']."',
-                    '".$worker['names']."',
-                    '".$worker['surnames']."',
+                    '".trim($worker['names']." ".$worker['surnames'])."',
+                    '".trim($worker['names'])."',
+                    '".trim($worker['surnames'])."',
                     '',
                     '".$worker['address']."',
                     '".$worker['phone']."',
@@ -82,9 +82,9 @@ class WorkersModel {
                 UPDATE IGNORE
                     user_data
                 SET
-                    name='".$worker['names']." ".$worker['surnames']."',
-                    names='".$worker['names']."',
-                    surnames='".$worker['surnames']."',
+                    name='".trim($worker['names']." ".$worker['surnames'])."',
+                    names='".trim($worker['names'])."',
+                    surnames='".trim($worker['surnames'])."',
                     address='".$worker['address']."',
                     phone='".$worker['phone']."',
                     email='".$worker['email']."'
