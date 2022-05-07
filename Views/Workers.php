@@ -169,7 +169,7 @@ class WorkersViews extends View {
         if ($worker['photo']!="") {
             parent::$html .= "
                             <br /><label>Foto</label>
-                            <img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+                            <img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
             ";
         }
         parent::$html .= "
@@ -241,7 +241,7 @@ class WorkersViews extends View {
 
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
             ";
         }
 
@@ -338,7 +338,7 @@ class WorkersViews extends View {
 
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
             ";
         }
 
@@ -435,7 +435,7 @@ class WorkersViews extends View {
 
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
             ";
         }
 
@@ -517,7 +517,7 @@ class WorkersViews extends View {
 
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$worker['photo']."' />
+                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
             ";
         }
 
@@ -666,7 +666,7 @@ class WorkersViews extends View {
                         </span>
 
                         <span class='card-block'>
-                            <img class='photo' alt='FOTO' src='".$worker['photo']."' />
+                            <img class='photo' alt='FOTO' src='../".$worker['photo']."' />
                         </span>
 
                         <span class='card-block'>
