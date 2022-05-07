@@ -5,7 +5,7 @@ class DB {
     private static $user = "root";
     private static $pass = "";
     private static $db = "sgrosal";
-    private static $debug = false;
+    private static $debug = true;
     private static $log_file = __DIR__."/db.log";
 
     private static $connection = null;
@@ -183,11 +183,15 @@ class DB {
             die("Connection failed: " . self::$connection->connect_error);
         }
 
-        if ($multi) {
+        if (strpos(strtoupper($sql), ";")!==false) {
             self::$result = $connection->multi_query($sql);
         }
         else {
             self::$result = $connection->query($sql);
+        }
+
+        if (self::$result===false) {
+            self::$result = $connection->error;
         }
 
         $connection->close();
@@ -212,11 +216,15 @@ class DB {
             die("Connection failed: " . self::$connection->connect_error);
         }
 
-        if ($multi) {
+        if (strpos(strtoupper($sql), ";")!==false) {
             self::$result = $connection->multi_query($sql);
         }
         else {
             self::$result = $connection->query($sql);
+        }
+
+        if (self::$result===false) {
+            self::$result = $connection->error;
         }
 
         $connection->close();

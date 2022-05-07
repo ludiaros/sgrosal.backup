@@ -35,16 +35,15 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'liquidate':
                     if (isset($_POST['action']) && $_POST['action']=='CREATE') {
-                        PayrollModel::export_liquidation(
-                            $_POST['date_ini'],
-                            $_POST['date_end'],
-                            $_POST['worker_ids']
-                        );
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         PayrollModel::add_liquidation(
+                            $filter,
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['date_ini'],
                             $_POST['date_end'],
@@ -53,16 +52,19 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         $period = PayrollModel::get_period();
                         $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : $period[0]['date_ini']);
                         $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
-                        $liquidation_resume = PayrollModel::get_liquidation_resume($date_ini, $date_end);
+                        $liquidation_resume = PayrollModel::get_liquidation_resume($filter, $date_ini, $date_end);
 
                         PayrollViews::open_container($title);
                         PayrollViews::form_liquidate($path, $date_ini, $date_end, $liquidation_resume, $actions);
                         PayrollViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'settings':
                     if (isset($_POST['action'])) {
@@ -80,11 +82,34 @@ class Controller {
                         PayrollViews::form_settings($path, $payroll_parameters);
                         PayrollViews::close_container();
                     }
-                break;
+                    break;
+
+                case 'export':
+                    if (isset($paths[2])) {
+                        $payroll = PayrollModel::get_payroll($paths[2]);
+                        PayrollModel::export_liquidation($payroll[0]);
+                        echo "<script>
+                            window.location.href = '$path/../".$payroll[0]['export_file']."';
+                            setTimeout(function() { window.location.href = '$path'; }, 1000);
+                        </script>";
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'view':
+                    if (isset($paths[2])) {
+                        $payroll = PayrollModel::get_payroll($paths[2]);
+                        $payroll_resume = PayrollModel::get_payroll_resume($paths[2]);
+
+                        PayrollViews::open_container($title);
+                        PayrollViews::view_payroll($path, $payroll[0], $payroll_resume, $actions);
+                        PayrollViews::close_container();
+                    }
+                    break;
 
                 default:
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
             }
         }
         else {
@@ -94,7 +119,7 @@ class Controller {
 
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
 
-            $payrolls = PayrollModel::get_payrolls();
+            $payrolls = PayrollModel::get_payrolls($filter);
 
             PayrollViews::open_container($title);
             PayrollViews::form_actions($path, $actions);

@@ -145,6 +145,139 @@ class PayrollViews extends View {
         ";
     }
 
+    public static function view_payroll($path, $payroll, $payroll_resume, $actions) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_liquidate' method='POST' action='$path'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Resumen de n&oacute;mina
+                        </span>
+                        <div style='height:calc(100% - 50px); overflow:auto;'>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th style='vertical-align:middle; text-align:center;'><input id='check_all' type='checkbox' checked/></th>
+                                        <th>Periodo</th>
+                                        <th>Trabajador</th>
+                                        <th class='quantity'>Destajo</th>
+                                        <th class='quantity'>Prestaciones</th>
+                                        <th class='quantity'>Otros</th>
+                                        <th class='quantity'>Balance</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        ";
+        $total_earnings = 0;
+        $total_deductions = 0;
+        $total_other_earnings = 0;
+        $net_total = 0;
+        if ($payroll_resume!=null && count($payroll_resume)>0) {
+            foreach ($payroll_resume as $payroll) {
+                $total_earnings += $payroll['earnings'];
+                $total_deductions += $payroll['deductions'];
+                $total_other_earnings += $payroll['other_earnings'];
+                $net_total += $payroll['net_total'];
+                parent::$html .= "
+                                    <tr>
+                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='worker_ids[]' value='".$payroll['worker_id']."' checked /></td>
+                                        <td>".$payroll['date_from']."<br />".$payroll['date_to']."</td>
+                                        <td>".$payroll['document_type']." ".$payroll['document_number']."<br />".$payroll['worker_id']." - ".$payroll['name']."</td>
+                                        <td class='income'>$ ".number_format($payroll['earnings'], 2, ',', '.')."</td>
+                                        <td class='outcome'>$ ".number_format($payroll['deductions'], 2, ',', '.')."</td>
+                ";
+
+                if (intval($payroll['other_earnings'])<0) {
+                    parent::$html .= "
+                                        <td class='outcome'>$ ".number_format($payroll['other_earnings'], 2, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <td class='income'>$ ".number_format($payroll['other_earnings'], 2, ',', '.')."</td>
+                    ";
+                }
+
+                parent::$html .= "
+                ";
+
+                if (intval($payroll['net_total'])<0) {
+                    parent::$html .= "
+                                        <td class='outcome'>$ ".number_format($payroll['net_total'], 2, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <td class='income'>$ ".number_format($payroll['net_total'], 2, ',', '.')."</td>
+                    ";
+                }
+
+                parent::$html .= "
+                                        <td class='actions'>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($payroll['status'], $action['if_status']) && $action['type']=='card') {
+                        parent::$html .= "
+                                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                            </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                        </td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                                <tfoot>
+                                    <tr class='totals'>
+                                        <td></td>
+                                        <td></td>
+                                        <td>TOTAL</td>
+                                        <td class='income'>$ ".number_format($total_earnings, 2, ',', '.')."</td>
+                                        <td class='outcome'>$ ".number_format($total_deductions, 2, ',', '.')."</td>
+                ";
+
+                if (intval($total_other_earnings)<0) {
+                    parent::$html .= "
+                                        <td class='outcome'>$ ".number_format($total_other_earnings, 2, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <td class='income'>$ ".number_format($total_other_earnings, 2, ',', '.')."</td>
+                    ";
+                }
+
+                parent::$html .= "
+                ";
+
+                if (intval($net_total)<0) {
+                    parent::$html .= "
+                                        <td class='outcome'>$ ".number_format($net_total, 2, ',', '.')."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <td class='income'>$ ".number_format($net_total, 2, ',', '.')."</td>
+                    ";
+                }
+
+                parent::$html .= "
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_settings($path, $payroll_parameters) {
         parent::$html .= "
                 <div id='form_settings' class='form-action'>
@@ -238,9 +371,11 @@ class PayrollViews extends View {
                     <table class='data'>
                         <thead>
                             <tr>
+                                <th>ID</th>
                                 <th>Desde</th>
                                 <th>Hasta</th>
-                                <th>Exportar</th>
+                                <th>Pagos<br/>Total</th>
+                                <th>Report&oacute;<br/>Fecha</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -250,13 +385,15 @@ class PayrollViews extends View {
             foreach ($payrolls as $payroll) {
                 parent::$html .= "
                             <tr>
+                                <td>".$payroll['payroll_id']."</td>
                                 <td>".$payroll['date_ini']."</td>
                                 <td>".$payroll['date_end']."</td>
-                                <td><a href='".$path."/../".$payroll['export_file']."'>".$payroll['export_file']."</a></td>
+                                <td>".$payroll['workers']."<br/><span class='quantity income'>$ ".number_format($payroll['total'], 0, ',', '.')."</span></td>
+                                <td>".$payroll['name']."<br/>".$payroll['creation_date']."</td>
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
-                    if (in_array($payroll['status'], $action['if_status']) && $action['type']=='card') {
+                    if (in_array($payroll['status'], $action['if_status']) && $action['type']=='table') {
                         parent::$html .= "
                                     <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                         <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>

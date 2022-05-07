@@ -78,7 +78,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
 
                         $filter['status'] = array(2);
-                        $jobs = TasksModel::get_jobs();
+                        $jobs = TasksModel::get_jobs($filter);
 
                         $filter['category'] = "Plantas";
                         $filter['status'] = array(2);
@@ -161,7 +161,11 @@ class Controller {
                         }
                     }
                     else {
-                        $jobs = TasksModel::get_jobs($status="(1,2)");
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $jobs = TasksModel::get_jobs($filter);
                         $job = null;
 
                         if (isset($paths[2]) && $paths[2]=='edit') {

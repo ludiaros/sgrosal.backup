@@ -165,13 +165,46 @@ class TasksModel {
         );
     }
 
-    public static function get_jobs($status="(2)", $order="status DESC, internal_code ASC", $mode=null) {
+    public static function get_jobs($filter=null, $mode=null) {
+
+        $where = "1";
+        $order = "status DESC, internal_code ASC";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'supervisor':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
+                case 'assistant':
+                    $where .= "
+                        AND jobs.department_id=6
+                    ";
+                break;
+
+                default:
+                    $where .= " AND false";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null) {
+                $where .= " AND jobs.status IN (".implode(',', $filter['status']).")";
+            }
+        }
 
         return DB::select(
             "
                 SELECT job_id, internal_code, job_description, price, status
                 FROM jobs
-                WHERE status IN $status
+                WHERE $where
                 ORDER BY $order
             ",
             $mode
@@ -224,30 +257,35 @@ class TasksModel {
     }
 
     public static function get_tasks($filter=null, $where="1", $order_by='tasks.task_id DESC') {
-/*
-        DB::update("update tasks set cantidad_ingresada=replace(concat(floor(rand()*(10-8)+8), '*50+', floor(rand()*(50-0)+0)), '+0', '') where task_id>74");
 
-        $tasks = DB::select("select task_id, cantidad_ingresada from tasks");
-
-        foreach ($tasks as $task) {
-            $cantidad = $task['cantidad_ingresada'];
-            $cantidad = str_replace("+1", "", $cantidad);
-            if (strpos($task['cantidad_ingresada'], "+")!==false) {
-                $cantidad = "(".$task['cantidad_ingresada'];
-                $cantidad = str_replace("+", ")+", $cantidad);
-            }
-            DB::update("update tasks set cantidad_unidades=".eval("return $cantidad;")." where task_id=".$task['task_id']);
-        }
-*/
         if ($filter!=null) {
 
             switch ($filter['user_role']) {
 
-                /*case 'worker':
+                case 'devel':
                     $where .= "
-                        AND tasks.worker_id=".$filter['user_id']."
                     ";
-                break;*/
+                break;
+
+                case 'supervisor':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
+                case 'assistant':
+                    $where .= "
+                        AND jobs.department_id=6
+                    ";
+                break;
+
+                case 'accountant':
+                    $where .= "
+                    ";
+                break;
+
+                default:
+                    $where .= " AND false";
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {

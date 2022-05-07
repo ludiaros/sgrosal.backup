@@ -82,7 +82,8 @@ if (isset($paths[1])) {
                 $filter['status'] = array(1,2,3);
                 $data['plants'] = PlantsModel::get_plants($filter, $where="1", $order_by='plants.plant_id ASC', $mode='INDEXED');
 
-                $data['jobs'] = TasksModel::get_jobs($status='(2)', $order="internal_code", $mode='INDEXED');
+                $filter['status'] = array(2);
+                $data['jobs'] = TasksModel::get_jobs($filter, $mode='INDEXED');
 
                 $filter['date_ini'] = '';
                 $filter['date_end'] = date('Y-m-d');
