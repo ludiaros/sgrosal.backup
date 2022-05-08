@@ -18,11 +18,22 @@ nav {  box-shadow:3px 3px 6px #c0c0c0; }
 nav > span { display:block; width:100%;  padding:10px 0; text-align:center; color:#006600; border-bottom:2px solid #BBCCCC; }
 nav > span.menu-toggle i:hover { cursor:pointer; color:#117744; }
 nav img#logo { display:block; width:calc(100% - 30px); margin:0 auto; padding:5px 0 10px 0; }
-nav a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; }
-nav a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
-nav a.menu-item i { display:block; font-size:16px; }
-nav a.menu-item span { display:block; font-size:0.75em; }
-nav a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
+nav div.menu a.menu-group { display:block; color:#008040; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; font-weight:bold; }
+nav div.menu a.menu-group i { display:block; font-size:16px; }
+nav div.menu a.menu-group span { display:block; font-size:0.75em; }
+nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
+nav div.menu div.submenu { display:none; }
+nav div.menu div.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
+nav div.menu div.submenu a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
+nav div.menu div.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
+nav div.menu div.submenu a.menu-item i { display:block; font-size:16px; }
+nav div.menu div.submenu a.menu-item span { display:block; font-size:0.75em; }
+nav div.menu:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:3px solid #993333; }
+nav div.menu:hover div.submenu { display:block; border:3px solid #993333; }
+nav div.menu.selected a.menu-group { border:3px solid #002010; }
+nav div.menu.selected div.submenu { display:block; border:3px solid #002010; }
+nav div.menu.selected:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:3px solid #993333; }
+nav div.menu.selected:hover div.submenu { display:block; border:3px solid #993333; }
 
 main { height:calc(100% - 30px); }
 main.unlogged { text-align:center; }

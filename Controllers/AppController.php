@@ -29,7 +29,7 @@ switch ($paths[0]) {
 
     case 'reload':
         $_SESSION[$_INFO['name']]['modules'] = AppModel::get_modules($_INFO['home'], $_SESSION[$_INFO['name']]['profile']['role']);
-        //header("Location: ".$_SESSION[$_INFO['name']]['default-path']);
+        header("Location: ".$_SESSION[$_INFO['name']]['default-path']);
         break;
 
     case 'login':

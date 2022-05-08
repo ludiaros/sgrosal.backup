@@ -59,7 +59,7 @@ class AppViews {
                                             <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
                                             <td class='quantity'>".$referral['unread']."</td>
                                             <td class='actions'>
-                                                <a href='$path/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
+                                                <a href='$path/sales/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
                                                     <i class='fas fa-eye view'></i>
                                                 </a>
                                             </td>
@@ -157,27 +157,51 @@ class AppViews {
                 </a>
         ";
         foreach ($modules as $ig=>$group) {
+            if ($paths[0]==$ig) {
+                self::$html .= "
+                <div class='menu selected'>
+                    <a class='menu-group selected' title='".trim($group['groupname'])."'>
+                        <i class='fa-solid ".$group['groupicon']."'></i>
+                        <span>".utf8_decode(trim($group['groupname']))."</span>
+                    </a>
+                    <div class='submenu'>
+                ";
+            }
+            else {
+                self::$html .= "
+                <div class='menu'>
+                    <a class='menu-group' title='".trim($group['groupname'])."'>
+                        <i class='fa-solid ".$group['groupicon']."'></i>
+                        <span>".utf8_decode(trim($group['groupname']))."</span>
+                    </a>
+                    <div class='submenu'>
+                ";
+            }
             foreach ($group as $im=>$module) {
                 if (isset($module['description']) && isset($module['shortname'])) {
                     if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
-                        if ($paths[0]==$im) {
+                        if (isset($paths[1]) && $paths[1]==$im) {
                             self::$html .= "
-                <a class='menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
+                        <a class='menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
                             ";
                         }
                         else {
                             self::$html .= "
-                <a class='menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
+                        <a class='menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
                             ";
                         }
                         self::$html .= "
-                    <i class='fa-solid ".$module['icon']."'></i>
-                    <span>".utf8_decode(trim($module['shortname']))."</span>
-                </a>
+                            <i class='fa-solid ".$module['icon']."'></i>
+                            <span>".utf8_decode(trim($module['shortname']))."</span>
+                        </a>
                         ";
                     }
                 }
             }
+            self::$html .= "
+                    </div>
+                </div>
+            ";
         }
         self::$html .= "
             </div>

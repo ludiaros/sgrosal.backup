@@ -379,7 +379,7 @@ window.addEvent(
                                     output += "<td>" + response.comments[i].worker_name + "<br/>" + response.comments[i].plate + " - " + response.comments[i].driver + "</td>";
                                     output += "<td class='quantity'>" + response.comments[i].unread + "</td>";
                                     output += "<td class='actions'>";
-                                    output += "<a href='" + window.location.origin + "/sgrosal/referrals/edit/" + response.comments[i].referral_id + "/" + response.comments[i].zone_id +"'>";
+                                    output += "<a href='" + window.location.origin + "/sgrosal/sales/referrals/edit/" + response.comments[i].referral_id + "/" + response.comments[i].zone_id +"'>";
                                     output += "<i class='fas fa-eye view'></i>";
                                     output += "</a>";
                                     output += "</td>";
