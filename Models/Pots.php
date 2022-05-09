@@ -252,6 +252,29 @@ class PotsModel {
         );
     }
 
+    public static function get_categories($filter=null) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+
+            /*if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
+            }*/
+        }
+
+        return DB::select(
+            "
+                SELECT DISTINCT(product_categories.category_name) AS category
+                FROM pots_requests
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                WHERE $where
+            ",
+            $mode='COLUMNASKEY'
+        );
+    }
+
     public static function get_pots_requests($filter=null) {
 
         $where = "1";
@@ -294,6 +317,19 @@ class PotsModel {
 
         $where = "pots_requests.quantity-pots_requests.making-pots_requests.completed>0";
 
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                /*case 'user':
+                    $where .= "
+                        AND user_accounts.referrals_id=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['sections']) && $filter['sections']!==null) {
+                $where .= " AND product_categories.category_name IN ('".implode("', '", $filter['sections'])."')";
+            }
+        }
         return DB::select(
             "
                 SELECT
@@ -304,6 +340,7 @@ class PotsModel {
                 FROM
                     pots_requests
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
                 GROUP BY pots_requests.request_id

@@ -78,7 +78,7 @@ class LicensesModel {
                 SET
                     end_date='$start_date $end_hour'
                 WHERE
-                    license_id=$license_id
+                    license_id=$license_id  AND TIMEDIFF('$start_date $end_hour', start_date)>'00:00:00'
             "
         );
     }

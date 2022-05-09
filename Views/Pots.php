@@ -46,8 +46,8 @@ class PotsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='' />
-                        <input type='date' name='date_end' value='' />
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -199,18 +199,41 @@ class PotsViews extends View {
         ";
     }
 
-    public static function list_production_orders($path, $filter, $products, $orders, $casts, $workers, $actions) {
+    public static function list_production_orders($path, $filter, $products, $categories, $orders, $casts, $workers, $actions) {
         parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete pot-sections'>
                         <span class='card-title'>
-                            <h1>Tipo</h1>
+                            <h1>Pendientes</h1>
                             <form method='POST' action='$path/filter'>
                                 <fieldset>
-                                    <button class='section pots enabled' name='uncheck' value='JARD'><i class='fas fa-check-square'></i> Jardineras</button>
-                                    <button class='section pots enabled' name='uncheck' value='BOMB'><i class='fas fa-check-square'></i> Bomboneras</button>
-                                    <button class='section pots enabled' name='uncheck' value='PEDE'><i class='fas fa-check-square'></i> Pedestales</button>
-                                    <button class='section pots enabled' name='uncheck' value='MATE'><i class='fas fa-check-square'></i> Materas</button>
+                                    <legend>Sección</legend>
+        ";
+        if ($filter['checkall']) {
+            parent::$html .= "
+                                <button class='category enabled' name='uncheckall' value='".($categories==null?'':implode(',', $categories))."'><i class='fas fa-check-square'></i> *</button>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <button class='category disabled' name='checkall' value='".($categories==null?'':implode(',', $categories))."'><i class='fas fa-square'></i> *</button>
+            ";
+        }
+        if ($categories!=null) {
+            foreach ($categories as $category) {
+                if ($filter['sections']!==null && in_array($category, $filter['sections'], true)) {
+                    parent::$html .= "
+                                    <button class='category enabled' name='uncheck' value='".$category."'><i class='fas fa-check-square'></i> ".$category."</button>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <button class='category disabled' name='check' value='".$category."'><i class='fas fa-square'></i> ".$category."</button>
+                    ";
+                }
+            }
+        }
+        parent::$html .= "
                                 </fieldset>
                             </form>
                         </span>

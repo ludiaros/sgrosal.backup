@@ -26,6 +26,24 @@ class Controller {
 
             switch ($paths[2]) {
                 case 'filter':
+                    if (isset($_POST['checkall'])) {
+                        foreach (explode(',', $_POST['checkall']) as $section) {
+                            $_SESSION[$appname][$path]['filter']['sections'][$section] = $section;
+                            $_SESSION[$appname][$path]['filter']['checkall'] = true;
+                        }
+                    }
+                    if (isset($_POST['uncheckall'])) {
+                        foreach (explode(',', $_POST['uncheckall']) as $section) {
+                            unset($_SESSION[$appname][$path]['filter']['sections'][$section]);
+                            unset($_SESSION[$appname][$path]['filter']['checkall']);
+                        }
+                    }
+                    if (isset($_POST['check'])) {
+                        $_SESSION[$appname][$path]['filter']['sections'][$_POST['check']] = $_POST['check'];
+                    }
+                    if (isset($_POST['uncheck'])) {
+                        unset($_SESSION[$appname][$path]['filter']['sections'][$_POST['uncheck']]);
+                    }
                     if (isset($_POST['worker_id'])) {
                         if (!isset($_SESSION[$appname][$path]['filter']['workers']) || !in_array($_POST['worker_id'], $_SESSION[$appname][$path]['filter']['workers'])) {
                             if ($_POST['worker_id']!="") {
@@ -45,6 +63,9 @@ class Controller {
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+                    $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
 
                     $filter['section'] = array("'CEM'");
                     $products = ProductsModel::get_products($filter);
@@ -95,6 +116,9 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                    $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+                    $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+
                     $filter['section'] = array("'CEM'");
                     $products = ProductsModel::get_products($filter);
 
@@ -110,6 +134,12 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                    $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
+                    $filter['checkall'] = isset($session[$path]['filter']['checkall']) ? $session[$path]['filter']['checkall'] : false;
+                    $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+                    $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+
+                    $categories = PotsModel::get_categories($filter);
                     $products = PotsModel::get_product_queue($filter);
                     $orders = PotsModel::get_production_orders($filter);
                     $casts = PotsModel::get_available_casts();
@@ -141,7 +171,7 @@ class Controller {
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[2]);
                     PotsViews::form_filter($path, $filter);
-                    PotsViews::list_production_orders($path, $filter, $products, $orders, $casts, $workers, $actions);
+                    PotsViews::list_production_orders($path, $filter, $products, $categories, $orders, $casts, $workers, $actions);
                     PotsViews::close_container();
                     break;
 
@@ -149,6 +179,9 @@ class Controller {
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+                    $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
 
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[2]);
@@ -160,6 +193,9 @@ class Controller {
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+                    $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
 
                     PotsViews::open_container($title);
                     PotsViews::menu_steps($path, $actions, $paths[2]);

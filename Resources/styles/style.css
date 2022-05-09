@@ -64,6 +64,16 @@ a.warning { color:#CC6600; }
 button { cursor:pointer; border:none; background:transparent; padding:0; border-radius:5px; }
 button:hover i { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 
+button.category { width:8em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
+button.category.pots { width:10em; }
+button.category i { font-size:0.9em; }
+button.category.enabled { border-bottom:1px solid #004040; }
+button.category.enabled i { color:#004040; }
+button.category.disabled { }
+button.category.disabled i { color:#C9C9C9; }
+button.category:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
+button.category:hover i { opacity:1; box-shadow:none; }
+
 button.section { width:5em; padding-left:2px; text-align:left; border-radius:0; font-size:0.75em; }
 button.section.pots { width:10em; }
 button.section i { font-size:0.9em; }
