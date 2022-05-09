@@ -78,7 +78,7 @@ class DispatchViews extends View {
             if ($dispatch_resume['data']!=null) {
                 parent::$html .= "
                         <span class='card-table dispatch'>
-                            <table id='dispatch_resume' class='data small'>
+                            <table class='data small' id='dispatch-resume'>
                                 <thead>
                                     <tr>
                 ";
@@ -144,28 +144,30 @@ class DispatchViews extends View {
                                     <tr>
                                         <td>".$item['section']."</td>
                                         <td title='".$item['product_description']."'>
+                                            <span id='product'>
                     ";
                     if ($item['status']=='21') {
                         parent::$html .= "
-                                            <a class='enabled' href='$path/delete/".$item['referral_id']."/".$item['product_id']."'>".$item['product_description']."</a>
+                                                <a class='enabled' href='$path/delete/".$item['referral_id']."/".$item['product_id']."'>".$item['product_description']."</a>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                            <a class='disabled' href='$path/restore/".$item['referral_id']."/".$item['product_id']."'>".$item['product_description']."</a>
+                                                <a class='disabled' href='$path/restore/".$item['referral_id']."/".$item['product_id']."'>".$item['product_description']."</a>
                         ";
                     }
                     if ($item['details']!='') {
                         parent::$html .= "
-                                            <br/><span class='warning' title='".$item['details']."'>(".$item['details'].")</span>
+                                                <br/><span class='warning' title='".$item['details']."'>(".$item['details'].")</span>
                         ";
                     }
                     parent::$html .= "
+                                            </span>
                                         </td>
                                         <td>
                                             <span style='color:".$item['color'].";'>".$item['route_name']." [".$item['route_order']."]</span>
                                             <br/>
-                                            <span title='".$item['referral_id']." - ".$item['client_name']."'>".$item['client_name']."</span>
+                                            <span id='client' title='".$item['referral_id']." - ".$item['client_name']."'>".$item['client_name']."</span>
                                         </td>
                     ";
                     if (intval($item['extracting'])<intval($item['quantity'])) {

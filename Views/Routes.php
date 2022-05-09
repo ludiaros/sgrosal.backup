@@ -103,7 +103,7 @@ class RoutesViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Fecha<br/>Nombre</th>
-                                        <th>Remisión - Cliente [Pos. | O.P.]</th>
+                                        <th>[#] Remisión - Cliente</th>
                                         <th>Vehículo<br/>Conductor</th>
                                         <th></th>
                                     </tr>
@@ -121,7 +121,7 @@ class RoutesViews extends View {
                 $clients = explode(';', $route['clients']);
                 foreach ($clients as $client) {
                     parent::$html .= "
-                                            <div>".$client."</div>
+                                            <div title='".$client."'>".$client."</div>
                     ";
                 }
                 parent::$html .= "

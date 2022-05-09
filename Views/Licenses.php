@@ -461,14 +461,40 @@ class LicensesViews extends View {
                 ";
                 if (strpos($license['type'], "Licencia")!==false) {
                     parent::$html .= "
-                                <td>".substr($license['start_date'], 0, 10)."<br />".substr($license['end_date'], 0, 10)."</td>
+                                <td>
+                                    ".substr($license['start_date'], 0, 10)."
+                                    <br />
+                                    ".substr($license['end_date'], 0, 10)."
+                                </td>
                                 <td>".$license['days']." D&iacute;as</td>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                <td>".$license['start_date']."<br />".$license['end_date']."</td>
-                                <td>".substr($license['time'], 0, 5)." Horas</td>
+                                <td>
+                                    ".substr($license['start_date'], 0, 16)."
+                                    <br />
+                    ";
+                    if ($license['end_date']!='') {
+                        parent::$html .= "
+                                    ".substr($license['end_date'], 0, 16)."
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                    <form method='POST' action='$path/time'>
+                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
+                                        <input type='hidden' name='start_date' value='".substr($license['start_date'], 0, 10)."' >
+                                        <input type='time' name='end_hour' min='".substr($license['start_date'], 11)."' value='".substr($license['start_date'], 11, 2).":".substr($license['start_date'], 14, 2)."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                        ";
+                    }
+                    parent::$html .= "
+                                </td>
+                                <td>
+                                    ".($license['end_date']!='' ? substr($license['time'], 0, 5)." Horas" : "")."
+                                </td>
                     ";
                 }
                 parent::$html .= "
@@ -484,7 +510,7 @@ class LicensesViews extends View {
                                 <td>
                                     <form method='POST' action='$path/register'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='internal_reference' size='15' value='".$license['internal_reference']."' />
+                                        <input type='text' name='internal_reference' size='10' value='".$license['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

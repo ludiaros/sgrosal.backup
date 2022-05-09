@@ -28,12 +28,12 @@ nav div.menu div.submenu a.menu-item:hover { background:#009933; color:#FFFFFF; 
 nav div.menu div.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
 nav div.menu div.submenu a.menu-item i { display:block; font-size:16px; }
 nav div.menu div.submenu a.menu-item span { display:block; font-size:0.75em; }
-nav div.menu:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:3px solid #993333; }
-nav div.menu:hover div.submenu { display:block; border:3px solid #993333; }
+nav div.menu:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
+nav div.menu:hover div.submenu { display:block; border:3px solid #990000; }
 nav div.menu.selected a.menu-group { border:3px solid #002010; }
 nav div.menu.selected div.submenu { display:block; border:3px solid #002010; }
-nav div.menu.selected:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:3px solid #993333; }
-nav div.menu.selected:hover div.submenu { display:block; border:3px solid #993333; }
+nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
+nav div.menu.selected:hover div.submenu { display:block; border:3px solid #990000; }
 
 main { height:calc(100% - 30px); }
 main.unlogged { text-align:center; }
@@ -488,12 +488,13 @@ table.data tfoot tr td.quantity { color:#001100; white-space:nowrap; }
 
 table.small { font-size:0.95em; }
 
-table#dispatch_resume tr { margin:0; padding:0; }
-table#dispatch_resume td { margin:0 3px; padding:1px 5px; }
-table#dispatch_resume td { vertical-align:middle; max-width:17.5em; }
-table#dispatch_resume td * { margin:0 auto; padding:0; }
-table#dispatch_resume td input { width:3.5em; padding:3px 0; }
-table#dispatch_resume td button i { padding:5px; }
+table#dispatch-resume tbody tr { margin:0; padding:0; }
+table#dispatch-resume tbody tr td { margin:0 3px; padding:1px 5px; }
+table#dispatch-resume tbody tr td { vertical-align:middle; }
+table#dispatch-resume tbody tr td span#product { width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+table#dispatch-resume tbody tr td span#client { width:11.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
+table#dispatch-resume tbody tr td input { width:3.5em; padding:3px 0; }
+table#dispatch-resume tbody tr td button i { padding:5px; }
 
 table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
@@ -532,6 +533,7 @@ table#referral_items {}
 table#referral_items td span { max-width:512px;}
 
 table#routes tbody tr td { vertical-align:top; }
+table#routes tbody tr td div { width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 textarea { padding:2px 3px; margin-right:10px; border:1px solid silver; vertical-align:top; }
 textarea:hover { box-shadow:1px 1px 2px #AAEEFF; }
@@ -567,7 +569,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
     img.logo.big { width:156px; }
 
-    header { width:100%; right:0; padding:5px; border-radius:0; }
+    header { width:100%; right:0; padding:5px; border-radius:0; background:white; }
     header span#logo { display:inline; }
     header span#logo img { height:32px; margin:4px 0 0 15px; padding:0; position:absolute; }
 
@@ -578,6 +580,14 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     nav a.menu-item span { display:inline; font-size:1em; }
     nav:hover div.menu-items { display:block; }
     nav a.menu-item { padding:10px 5px 10px 20px; }
+    nav div.menu a.menu-group {  display:none; }
+    nav div.menu div.submenu { display:block; border:none; }
+    nav div.menu:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:none; }
+    nav div.menu:hover div.submenu { display:block; border:none; }
+    nav div.menu.selected a.menu-group {  display:none; }
+    nav div.menu.selected div.submenu { display:block; border:none; }
+    nav div.menu.selected:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:none; }
+    nav div.menu.selected:hover div.submenu { display:block; border:none; }
 
     main { height:calc(100% - 128px); padding:10px; margin-top:72px; border-radius:5px; }
     main#login h1.title { display:none; }

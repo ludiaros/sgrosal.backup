@@ -140,8 +140,8 @@ class AppModel {
                     module_actions.if_status,
                     module_actions.action_access_to
                 FROM groups
-                LEFT JOIN modules ON modules.group_id=groups.group_id
-                LEFT JOIN module_actions ON module_actions.module_id=modules.module_id
+                INNER JOIN modules ON modules.group_id=groups.group_id
+                INNER JOIN module_actions ON module_actions.module_id=modules.module_id
                 WHERE modules.access_to LIKE '%$role%'
                 ORDER BY modules.module_id, module_actions.action_id
             "

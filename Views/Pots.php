@@ -165,7 +165,7 @@ class PotsViews extends View {
                                                 ".$request['names']." ".$request['surnames']."
                                             </td>
                                             <td>
-                                                <span style='width:30em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
+                                                <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
                                                     ".$request['product_id']."<br/>".$request['product_description']." (".$request['observations'].")
                                                 </span>
                                             </td>

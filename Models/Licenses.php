@@ -8,7 +8,7 @@ class LicensesModel {
         DB::insert(
             "
                 INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', '$end_date', '$type', '$motive', '$spreadsheet_id', '$observations', $created_by, NOW(), 29)
+                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '$type', '$motive', '$spreadsheet_id', '$observations', $created_by, NOW(), 29)
             "
         );
     }
@@ -69,6 +69,20 @@ class LicensesModel {
         );
     }
 
+    public static function add_end_time($license_id, $start_date, $end_hour) {
+
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
+                    end_date='$start_date $end_hour'
+                WHERE
+                    license_id=$license_id
+            "
+        );
+    }
+
     public static function approve_license($license_id, $user_id) {
 
         DB::update(
@@ -80,7 +94,7 @@ class LicensesModel {
                     approved_by=$user_id,
                     approval_date=NOW()
                 WHERE
-                    license_id=$license_id
+                    license_id=$license_id AND end_date IS NOT NULL
             "
         );
     }
@@ -126,7 +140,7 @@ class LicensesModel {
             "
                 SELECT MIN(DATE(start_date)) AS date_ini, '".date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'))."' AS date_end
                 FROM licenses
-                WHERE status=29
+                WHERE status=30
             "
         );
     }
@@ -170,11 +184,11 @@ class LicensesModel {
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
-                $where .= " AND licenses.start_date>='".$filter['date_ini']."'";
+                $where .= " AND licenses.start_date>='".$filter['date_ini']." 00:00:00'";
             }
 
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
-                $where .= " AND licenses.end_date<='".$filter['date_end']."'";
+                $where .= " AND licenses.end_date<='".$filter['date_end']." 23:59:59'";
             }
 
             if (isset($filter['worker']) && $filter['worker'] != '') {
@@ -196,7 +210,7 @@ class LicensesModel {
             "
                 SELECT
                     licenses.license_id,
-                    licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date) AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
+                    licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
                     licenses.type, licenses.motive, licenses.spreadsheet_id, licenses.internal_reference, licenses.observations,
                     licenses.creation_date,
                     licenses.approval_date,

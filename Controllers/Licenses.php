@@ -48,7 +48,7 @@ class Controller {
                                 $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
-                            //echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             //ERROR MESSAGE
@@ -75,7 +75,7 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],
                                 $_POST['start_date']." ".$_POST['start_hour'],
-                                $_POST['start_date']." ".$_POST['end_hour'],
+                                $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
                                 $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
                                 $_POST['motive'],
                                 $_POST['spreadsheet_id'],
@@ -106,6 +106,13 @@ class Controller {
                         LicensesModel::add_internal_reference($_POST['license_id'], $_POST['internal_reference']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'time':
+                    if ($_POST['end_hour']!="") {
+                        LicensesModel::add_end_time($_POST['license_id'], $_POST['start_date'], $_POST['end_hour']);
+                    }
+                    //echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'spreadsheet':
@@ -146,7 +153,7 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : $period[0]['date_ini']);
                         $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
-                        $filter['status'] = array(29,30);
+                        $filter['status'] = array(30);
                         $licenses = LicensesModel::get_licenses($filter);
 
                         LicensesViews::open_container($title);
