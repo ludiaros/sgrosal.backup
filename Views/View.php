@@ -67,6 +67,43 @@ class View {
         ";
     }
 
+    public static function menu_steps($path, $actions, $current) {
+        self::$html .= "
+                <div class='global-actions steps-menu'>
+        ";
+        foreach ($actions as $action) {
+            if ($action['type']=='step') {
+                if ($action['action']==$current) {
+                    self::$html .= "
+                        <a class='step selected' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                            <span>
+                                <i class='fas ".$action['action_icon']." icon'></i>
+                                <br/>
+                                ".$action['action_title']."
+                            </span>
+                            <i class='fas fa-angles-right arrow selected'></i>
+                        </a>
+                    ";
+                }
+                else {
+                    self::$html .= "
+                        <a class='step' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                            <span>
+                                <i class='fas ".$action['action_icon']." icon'></i>
+                                <br/>
+                                ".$action['action_title']."
+                            </span>
+                            <i class='fas fa-angles-right arrow'></i>
+                        </a>
+                    ";
+                }
+            }
+        }
+        self::$html .= "
+                </div>
+        ";
+    }
+
     public static function form_pagination($path, $paginator) {
 
         self::$html .= "

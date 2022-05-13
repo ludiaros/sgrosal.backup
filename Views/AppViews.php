@@ -164,7 +164,7 @@ class AppViews {
                         <i class='fa-solid ".$group['groupicon']."'></i>
                         <span>".utf8_decode(trim($group['groupname']))."</span>
                     </a>
-                    <div class='submenu'>
+                    <span class='submenu'>
                 ";
             }
             else {
@@ -174,7 +174,7 @@ class AppViews {
                         <i class='fa-solid ".$group['groupicon']."'></i>
                         <span>".utf8_decode(trim($group['groupname']))."</span>
                     </a>
-                    <div class='submenu'>
+                    <span class='submenu'>
                 ";
             }
             foreach ($group as $im=>$module) {
@@ -199,7 +199,7 @@ class AppViews {
                 }
             }
             self::$html .= "
-                    </div>
+                    </span>
                 </div>
             ";
         }

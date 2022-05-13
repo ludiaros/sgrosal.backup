@@ -100,7 +100,7 @@ if (isset($paths[1])) {
                 $filter['mesa']     = '';
                 $filter['plant']    = '';
                 $filter['status']   = array(5);
-                $data['reports'] = TasksModel::get_tasks($filter);
+                $data['reports'] = null;//TasksModel::get_tasks($filter);
 
                 $filter['date_ini'] = '';
                 $filter['date_end'] = '';

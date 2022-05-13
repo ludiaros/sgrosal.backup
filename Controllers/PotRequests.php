@@ -1,0 +1,109 @@
+﻿<?php
+error_reporting(-1);
+
+class Controller {
+
+    public function _construct() {
+    }
+
+    public function start($server, $module, $paths, $appname) {
+
+        include_once("./Models/Utilities.php");
+        include_once("./Models/Workers.php");
+        include_once("./Models/Products.php");
+        include_once("./Models/PotRequests.php");
+        include_once("./Views/PotRequests.php");
+
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
+
+        if (isset($paths[2])) {
+
+            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch ($paths[2]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        PotRequestsModel::add_pot_request(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['product_id'],
+                            $_POST['observations'],
+                            $_POST['quantity']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['quantity']>0) {
+                            PotRequestsModel::update_pot_request(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['request_id'],
+                                $_POST['observations'],
+                                $_POST['quantity']
+                            );
+                        }
+                    }
+                    else {
+                        $_SESSION[$appname][$path]['filter']['request'] = $paths[3];
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                default:
+                    echo "<script>window.history.go(-1);</script>";
+                    break;
+            }
+        }
+        else {
+
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+
+            $filter['section'] = array("'CEM'");
+            $products = ProductsModel::get_products($filter);
+
+            $filter['status'] = array();
+            $requests = PotRequestsModel::get_requests($filter);
+
+            $filter['request'] = isset($session[$path]['filter']['request']) ? $session[$path]['filter']['request'] : 0;
+            $request = ($filter['request']!=0 ? PotRequestsModel::get_pot_request($filter['request'])[0] : null);
+
+            PotRequestsViews::open_container($title);
+            //PotRequestsViews::menu_steps($path, $code);
+            PotRequestsViews::form_filter($path, $filter);
+            PotRequestsViews::list_requests($path, $products, $requests, $request, $actions);
+            PotRequestsViews::close_container();
+
+            $_SESSION[$appname][$path]['filter']['request'] = 0;
+        }
+
+        return PotRequestsViews::output(true);
+    }
+}
+?>

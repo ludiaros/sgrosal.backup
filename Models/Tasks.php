@@ -42,7 +42,11 @@ class TasksModel {
     public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations) {
 
         $cantidad_formateada = $cantidad_ingresada;
-        if (strpos($cantidad_ingresada, "+")!==false) {
+        if (strpos($cantidad_ingresada, ':')!==false) {
+            $time = explode(':', $cantidad_ingresada);
+            $cantidad_formateada = $time[0] + ($time[1]/60);
+        }
+        if (strpos($cantidad_ingresada, '+')!==false) {
             $cantidad_formateada = "($cantidad_ingresada";
             $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
         }
@@ -74,7 +78,7 @@ class TasksModel {
                     $lote,
                     $mesa,
                     '$cantidad_ingresada',
-                    ".eval("return $cantidad_ingresada;").",
+                    ".eval("return $cantidad_formateada;").",
                     $precio_unidad,
                     '$observations',
                     $created_by,
@@ -113,6 +117,16 @@ class TasksModel {
         $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
         if ($status!=null) { $status = ", status=$status"; }
 
+        $cantidad_formateada = $cantidad_ingresada;
+        if (strpos($cantidad_ingresada, ':')!==false) {
+            $time = explode(':', $cantidad_ingresada);
+            $cantidad_formateada = $time[0] + ($time[1]/60);
+        }
+        if (strpos($cantidad_ingresada, '+')!==false) {
+            $cantidad_formateada = "($cantidad_ingresada";
+            $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
+        }
+
         DB::update(
             "
                 UPDATE tasks
@@ -121,7 +135,7 @@ class TasksModel {
                     lote=$lote,
                     mesa=$mesa,
                     cantidad_ingresada='$cantidad_ingresada',
-                    cantidad_unidades=".eval("return $cantidad_ingresada;").",
+                    cantidad_unidades=".eval("return $cantidad_formateada;").",
                     observations='$observations'
                     $precio_unidad
                     $status
@@ -145,8 +159,8 @@ class TasksModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO jobs (internal_code, job_description, price, status)
-                VALUES ('$internal_code', '$job_description', $price, 2)
+                INSERT IGNORE INTO jobs (internal_code, job_description, price, department_id, status)
+                VALUES ('$internal_code', '$job_description', $price, 5, 2)
             "
         );
     }

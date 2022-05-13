@@ -22,18 +22,18 @@ nav div.menu a.menu-group { display:block; color:#008040; border-bottom:1px soli
 nav div.menu a.menu-group i { display:block; font-size:16px; }
 nav div.menu a.menu-group span { display:block; font-size:0.75em; }
 nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
-nav div.menu div.submenu { display:none; }
-nav div.menu div.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
-nav div.menu div.submenu a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
-nav div.menu div.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
-nav div.menu div.submenu a.menu-item i { display:block; font-size:16px; }
-nav div.menu div.submenu a.menu-item span { display:block; font-size:0.75em; }
+nav div.menu span.submenu { display:none; }
+nav div.menu span.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
+nav div.menu span.submenu a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
+nav div.menu span.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
+nav div.menu span.submenu a.menu-item i { display:block; font-size:16px; }
+nav div.menu span.submenu a.menu-item span { display:block; font-size:0.75em; }
 nav div.menu:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
-nav div.menu:hover div.submenu { display:block; border:3px solid #990000; }
+nav div.menu:hover span.submenu { display:block; border:3px solid #990000; }
 nav div.menu.selected a.menu-group { border:3px solid #002010; }
-nav div.menu.selected div.submenu { display:block; border:3px solid #002010; }
+nav div.menu.selected span.submenu { display:block; border:3px solid #002010; }
 nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
-nav div.menu.selected:hover div.submenu { display:block; border:3px solid #990000; }
+nav div.menu.selected:hover span.submenu { display:block; border:3px solid #990000; }
 
 main { height:calc(100% - 30px); }
 main.unlogged { text-align:center; }
@@ -128,7 +128,8 @@ div.form-action { height:inherit; padding:0; margin:0; display:block; }
 div.form-action.inline { padding:0; margin:0 auto; display:inline-block; }
 div.form-action > form { max-height:calc(100% - 32px); display:block; margin:0 10px 10px 0; padding:0; border-radius:5px; border:1px solid silver; background:white; box-shadow:3px 3px 6px #c0c0c0; }
 div.form-action > form > div.table { max-height:640px; margin:0; padding:0; overflow:auto; }
-div.form-action > form label { display:inline-block; margin:10px 15px 0 15px; width:156px; }
+div.form-action > form label { display:inline-block; margin:10px 15px 0 15px; width:10em; }
+div.form-action > form label.small { display:inline-block; margin:10px 15px 0 15px; width:6em; }
 div.form-action > form span.form-title { display:block; margin:0 auto; padding:5px 10px; z-index:0; }
 div.form-action > form span.form-title {  border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
 div.form-action > form span.form-line { display:flex; }
@@ -692,7 +693,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
     div.card-list div.card.complete span.card-table.sections { height:calc(100% - 162px); }
-    div.card-list div.card.complete span.card-table.pot-sections { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.workers { height:calc(100% - 16px); }
 
     div.screen-divide-1 div.card.complete { display:inline-block; width:calc(100% - 30px); }
@@ -708,7 +708,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.big { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete.pot-sections { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.extractions { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.workers { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.users { display:inline-block; width:calc(30% - 20px); }
@@ -729,7 +728,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.big { display:inline-block; width:calc(50% - 15px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete.pot-sections { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.extractions { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.workers { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.users { display:inline-block; width:calc(30% - 20px); }
@@ -752,7 +750,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.big { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }
-    div.card-list div.card.complete.pot-sections { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.extractions { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.workers { display:inline-block; width:calc(40% - 20px); }
     div.card-list div.card.complete.users { display:inline-block; width:calc(30% - 20px); }

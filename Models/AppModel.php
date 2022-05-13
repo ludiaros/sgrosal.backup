@@ -141,7 +141,7 @@ class AppModel {
                     module_actions.action_access_to
                 FROM groups
                 INNER JOIN modules ON modules.group_id=groups.group_id
-                INNER JOIN module_actions ON module_actions.module_id=modules.module_id
+                LEFT JOIN module_actions ON module_actions.module_id=modules.module_id
                 WHERE modules.access_to LIKE '%$role%'
                 ORDER BY modules.module_id, module_actions.action_id
             "
@@ -155,7 +155,7 @@ class AppModel {
             $modules[$row['grouppath']]['groupicon']    = $row['groupicon'];
             $modules[$row['grouppath']]['groupname']    = $row['groupname'];
 
-            $modules[$row['grouppath']][$row['module']]['path']            = $home.'/'.$row['grouppath'].'/'.$row['path'];
+            $modules[$row['grouppath']][$row['module']]['code']            = $row['module'];
             $modules[$row['grouppath']][$row['module']]['path']            = $home.'/'.$row['grouppath'].'/'.$row['path'];
             $modules[$row['grouppath']][$row['module']]['file']            = $row['file'];
             $modules[$row['grouppath']][$row['module']]['pages']           = $row['pages'];

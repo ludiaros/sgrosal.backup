@@ -19,7 +19,7 @@ class Controller {
 
         if (isset($paths[2])) {
 
-            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -34,26 +34,31 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'order':
                     ClientsModel::set_route_order($_POST['client_id'], $_POST['zone_id'], $_POST['subzone'], $_POST['route_order']);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'enable':
                     ClientsModel::enable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'disable':
                     ClientsModel::disable_account($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
             }
         }
         else {

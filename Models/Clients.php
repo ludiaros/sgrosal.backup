@@ -62,7 +62,13 @@ class ClientsModel {
                 ";
             }
             if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+                $where .= "
+                    AND (
+                        LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'
+                        OR
+                        zones.zone_id='".$filter['zone']."'
+                    )
+                ";
             }
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND clients.status IN (".implode(',', $filter['status']).")";
