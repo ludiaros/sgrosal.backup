@@ -3,14 +3,14 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PotDeliveriesModel {
 
-    public static function add_delivery($created_by, $product_id, $observations, $quantity) {
+    public static function add_delivery($created_by, $product_id, $zone_id, $worker_id, $delivered, $observations) {
 
         return DB::insert(
             "
-                INSERT INTO pots_requests (product_id, observations, price, quantity, making, completed, created_by, creation_date, status)
-                VALUES ('$product_id', '$observations', 0, $quantity, 0, 0, $created_by, NOW(), 100)
+                INSERT INTO pots_deliveries(product_id, zone_id, delivered, taken_by, created_by, creation_date)
+                VALUES ('$product_id', '$zone_id', $delivered, $worker_id, $created_by, NOW())
             "
-        );
+        );DB::log_query();
     }
 
     public static function update_delivery($created_by, $request_id, $observations, $quantity) {
@@ -26,20 +26,27 @@ class PotDeliveriesModel {
 
     public static function get_delivery($delivery) {
 
-        $where = "product_id='".$delivery[0]."' AND zone_id='".$delivery[1]."'";
+        $where = "pots_requests.product_id='".$delivery[0]."' AND pots_requests.zone_id='".$delivery[1]."'";
 
         return DB::select(
             "
                 SELECT
-                    pots_requests.product_id, pots_requests.zone_id, GROUP_CONCAT(pots_requests.observations SEPARATOR ' ') AS observations,
-                    SUM(pots_requests.completed) AS quantity, SUM(IFNULL(pots_deliveries.delivered,0))/COUNT(pots_requests.request_id) AS delivered,
+                    pots_requests.product_id, pots_requests.zone_id,
+                    SUM(pots_requests.completed) AS quantity, SUM(deliveries.delivered) AS delivered,
                     zones_for_pots.zone_id, zones_for_pots.zone_name,
                     products.product_id, products.product_description
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
-                LEFT JOIN pots_deliveries ON pots_deliveries.product_id=pots_requests.product_id AND pots_deliveries.zone_id=pots_requests.zone_id
+                LEFT JOIN (
+                    SELECT
+                        pots_deliveries.product_id, pots_deliveries.zone_id,
+                        SUM(pots_deliveries.delivered) AS delivered
+                    FROM pots_deliveries
+                    GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
+                ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
                 WHERE $where
+                GROUP BY pots_requests.product_id, pots_requests.zone_id
             "
         );
     }
@@ -47,7 +54,7 @@ class PotDeliveriesModel {
     public static function get_deliveries($filter=null) {
 
         $where = "pots_requests.completed>0";
-        $order = "SUM(IFNULL(pots_deliveries.delivered,0))/COUNT(pots_requests.request_id)<SUM(pots_requests.completed) DESC";
+        $order = "SUM(IFNULL(deliveries.delivered,0))<SUM(pots_requests.completed) DESC";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -67,23 +74,30 @@ class PotDeliveriesModel {
         return DB::select(
             "
                 SELECT
-                    pots_requests.product_id, pots_requests.zone_id, GROUP_CONCAT(pots_requests.observations SEPARATOR ' ') AS observations,
-                    SUM(pots_requests.completed) AS quantity, SUM(IFNULL(pots_deliveries.delivered,0))/COUNT(pots_requests.request_id) AS delivered,
+                    pots_requests.product_id, pots_requests.zone_id,
+                    GROUP_CONCAT(pots_requests.observations SEPARATOR ' ') AS observations,
+                    SUM(pots_requests.completed) AS quantity, SUM(deliveries.delivered) AS delivered,
                     zones_for_pots.zone_id, zones_for_pots.zone_name, zones_for_pots.color,
-                    products.product_id, products.product_description/*,
-                    GROUP_CONCAT(
-                        CONCAT(
-
-                        )
-                        SEPARATOR ';'
-                    ) AS deliveries*/
+                    products.product_id, products.product_description
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
-                LEFT JOIN pots_deliveries ON pots_deliveries.product_id=pots_requests.product_id AND pots_deliveries.zone_id=pots_requests.zone_id
+                LEFT JOIN (
+                    SELECT
+                        pots_deliveries.product_id, pots_deliveries.zone_id,
+                        SUM(IFNULL(pots_deliveries.delivered, 0)) AS delivered
+                        /*GROUP_CONCAT(
+                            CONCAT(
+
+                            )
+                            SEPARATOR ';'
+                    ) AS deliveries*/
+                    FROM pots_deliveries
+                    GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
+                ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
                 WHERE $where
                 GROUP BY pots_requests.product_id, pots_requests.zone_id
-                /*HAVING SUM(IFNULL(pots_deliveries.delivered,0))/COUNT(pots_requests.request_id)<SUM(pots_requests.completed)*/
+                /*HAVING SUM(IFNULL(deliveries.delivered,0))<SUM(pots_requests.completed)*/
                 ORDER BY $order
             "
         );
