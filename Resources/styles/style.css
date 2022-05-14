@@ -442,8 +442,12 @@ span.select.workers div.select-content option:hover { background:silver; cursor:
 span.select.tasks { width:25em; padding:0; }
 span.select.tasks div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
 span.select.tasks div.select-content span { max-width:inherit; width:calc(100% - 12px); }
-/*span.select.workers:hover div.select-content { display:none; }
-span.select.workers div.select-content option:hover { background:silver; cursor:pointer; }*/
+
+span.select.deliveries { width:25em; padding:0; }
+span.select.deliveries div.select-title { float:right; }
+span.select.deliveries div.select-title span { margin:0 5px; }
+span.select.deliveries div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
+span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 12px); }
 
 span.status { margin:1px 5px; border:none; }
 span.status > img { width:24px; height:24px; }
