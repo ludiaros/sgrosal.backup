@@ -40,7 +40,7 @@ class Controller {
                     break;
 
                 case 'deliver':
-                    $_SESSION[$appname][$path]['filter']['delivery'] = $paths[3];
+                    $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -65,8 +65,8 @@ class Controller {
             $filter['status'] = array();
             $deliveries = PotDeliveriesModel::get_deliveries($filter);
 
-            $filter['delivery'] = isset($session[$path]['filter']['delivery']) ? $session[$path]['filter']['delivery'] : 0;
-            $delivery = ($filter['delivery']!=0 ? PotDeliveriesModel::get_delivery($filter['delivery'])[0] : null);
+            $filter['delivery'] = isset($session[$path]['filter']['delivery']) ? $session[$path]['filter']['delivery'] : null;
+            $delivery = ($filter['delivery']!=null ? PotDeliveriesModel::get_delivery($filter['delivery'])[0] : null);
 
             PotDeliveriesViews::open_container($title);
             //PotDeliveriesViews::menu_steps($path, $code);
