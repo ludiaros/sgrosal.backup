@@ -24,21 +24,21 @@ class PotDeliveriesModel {
         );
     }
 
-    public static function get_delivery($request_id) {
+    public static function get_delivery($delivery) {
 
-        $where = "request_id=$request_id";
+        $where = "product_id='".$delivery[0]."' AND zone_id='".$delivery[1]."'";
 
         return DB::select(
             "
                 SELECT
-                    pots_requests.request_id, pots_requests.observations,
-                    pots_requests.quantity,
-                    pots_requests.creation_date,
+                    pots_requests.product_id, pots_requests.zone_id, GROUP_CONCAT(pots_requests.observations SEPARATOR ' ') AS observations,
+                    SUM(pots_requests.completed) AS quantity, SUM(IFNULL(pots_deliveries.delivered,0))/COUNT(pots_requests.request_id) AS delivered,
                     zones_for_pots.zone_id, zones_for_pots.zone_name,
                     products.product_id, products.product_description
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN pots_deliveries ON pots_deliveries.product_id=pots_requests.product_id AND pots_deliveries.zone_id=pots_requests.zone_id
                 WHERE $where
             "
         );
