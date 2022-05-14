@@ -258,7 +258,7 @@ i.action.card { padding:5px 10px; width:16px; margin:2px 5px 2px 0; font-size:16
 i.action.global { width:24px; padding:14px 10px; font-size:16px; color:white; border-radius:50%; text-align:center; }
 i.action.filter { font-size:16px; color:white; border-radius:10%; padding:4px 8px; }
 i.action.table { font-size:12px; width:12px; color:white; border-radius:10%; padding:4px 8px; }
-i.action.toggle { padding:5px; margin:0; border:none; border-radius:0; font-size:24px; }
+i.action.toggle { padding:5px; margin:0; border:none; border-radius:0; font-size:22px; }
 i.action.toggle:hover { box-shadow:none; }
 
 i.action.back { padding:8px 10px; background:#006633; color:white; border-radius:10%; }
