@@ -47,7 +47,7 @@ class PotDeliveriesViews extends View {
                                     <span class='select workers' id='workers'>
                                         <div class='select-title'>
                                             <input type='hidden' id='worker_id' name='worker_id' />
-                                            <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione trabajador...' />
+                                            <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione trabajador...' required autocomplete='off' />
                                         </div>
                                         <div class='select-content'>
         ";
@@ -61,7 +61,7 @@ class PotDeliveriesViews extends View {
                                     </span>
 
                                     <br /><label class='small'>Entregado</label>
-                                    <input type='number' name='delivered' min='1' max='".($delivery!=null ? $delivery['quantity']-$delivery['delivered'] : '9999')."' value='".($delivery!=null ? $delivery['quantity']-$delivery['delivered'] : '0')."' />
+                                    <input type='number' name='delivered' min='1' max='".($delivery!=null ? $delivery['quantity']-$delivery['delivered'] : '9999')."' value='".($delivery!=null ? $delivery['quantity']-$delivery['delivered'] : '0')."' required />
 
                                     <br /><label class='small'>Observaciones</label>
                                     <textarea name='observations' cols='50' placeholder='Observaciones...'></textarea>
@@ -109,7 +109,28 @@ class PotDeliveriesViews extends View {
                                                     ".$delivery['product_id']."<br/>".$delivery['product_description']."
                                                 </span>
                                             </td>
-                                            <td class='".($delivery['delivered']<$delivery['quantity'] ? 'outcome' : 'income')."'>".(int) $delivery['delivered']." de ".$delivery['quantity']."</td>
+                                            <td>
+                                                <span class='select deliveries'>
+                                                    <div class='select-title'>
+                                                        <i class='fas fa-caret-down'></i>
+                                                        <span class='quantity ".($delivery['delivered']<$delivery['quantity'] ? 'outcome' : 'income')."'>
+                                                            ".(int) $delivery['delivered']." de ".$delivery['quantity']."
+                                                        </span>
+                                                    </div>
+                                                    <div class='select-content'>
+                ";
+                foreach (explode(';', $delivery['list']) as $list) {
+                    if ($list!='') {
+                        $data = explode('|', $list);
+                        parent::$html .= "
+                                                        <span><b>".$data[1]." Unidades</b> [".$data[2]."]<br/>".$data[0]."</span>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                                    </div>
+                                                </span>
+                                            </td>
                                             <td class='actions'>
                 ";
                 if (isset($actions['deliver'])) {
