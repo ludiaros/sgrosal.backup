@@ -40,7 +40,19 @@ class Controller {
                     break;
 
                 case 'deliver':
-                    $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
+                    if (isset($_POST['action'])) {
+                        PotDeliveriesModel::add_delivery(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['product_id'],
+                            $_POST['zone_id'],
+                            $_POST['worker_id'],
+                            $_POST['delivered'],
+                            $_POST['observations']
+                        );
+                    }
+                    else {
+                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -62,6 +74,9 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-1 months"));
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
 
+            $filter['department'] = array(2,3,4,5);
+            $workers = WorkersModel::get_workers($filter);
+
             $filter['status'] = array();
             $deliveries = PotDeliveriesModel::get_deliveries($filter);
 
@@ -71,7 +86,7 @@ class Controller {
             PotDeliveriesViews::open_container($title);
             //PotDeliveriesViews::menu_steps($path, $code);
             PotDeliveriesViews::form_filter($path, $filter);
-            PotDeliveriesViews::list_deliveries($path, $deliveries, $delivery, $actions);
+            PotDeliveriesViews::list_deliveries($path, $workers, $deliveries, $delivery, $actions);
             PotDeliveriesViews::close_container();
 
             unset($_SESSION[$appname][$path]['filter']['delivery']);
