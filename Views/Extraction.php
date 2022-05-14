@@ -120,7 +120,7 @@ class ExtractionViews extends View {
                                         <td>".$worker['name']."</td>
                                         <td>
                                             <span class='select tasks'>
-                                                <div class='select-title'><i class='fas fa-caret-down'></i> ".count(explode(';', $worker['tasks']))." Tareas (".$worker['work_time'].")</div>
+                                                <div class='select-title'><i class='fas fa-caret-down'></i> ".count(explode(';', $worker['tasks']))." Tareas reportadas<!--(".$worker['work_time'].")--></div>
                                                 <div class='select-content'>
                 ";
                 foreach (explode(';', $worker['tasks']) as $tasks) {
