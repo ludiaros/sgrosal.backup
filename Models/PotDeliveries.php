@@ -76,7 +76,7 @@ class PotDeliveriesModel {
                 SELECT
                     pots_requests.product_id, pots_requests.zone_id,
                     GROUP_CONCAT(pots_requests.observations SEPARATOR ' ') AS observations,
-                    SUM(pots_requests.completed) AS quantity, SUM(deliveries.delivered) AS delivered,
+                    SUM(pots_requests.completed) AS quantity, deliveries.delivered,
                     deliveries.list,
                     zones_for_pots.zone_id, zones_for_pots.zone_name, zones_for_pots.color,
                     products.product_id, products.product_description
