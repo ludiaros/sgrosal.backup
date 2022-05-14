@@ -104,6 +104,52 @@ class ExtractionModel {
         );
     }
 
+    public static function get_workers_by_day($date_ini, $date_end) {
+
+        $where = "(extraction_tasks.status=9 OR extraction_tasks.status=11)";
+
+        if ($date_ini!='') {
+            $where .= " AND DATE(extraction_tasks.start_time)>='$date_ini'";
+        }
+        if ($date_end!='') {
+            $where .= " AND DATE(extraction_tasks.end_time)<='$date_end'";
+        }
+
+        $result = DB::select(
+            "
+                SELECT
+                    DATE(extraction_tasks.start_time) AS task_date,
+                    user_data.name,
+                    SEC_TO_TIME(
+                        SUM(
+                            TIME_TO_SEC(IF(extraction_tasks.status=9, NOW(), extraction_tasks.end_time))
+                            -
+                            TIME_TO_SEC(IF(extraction_tasks.status=9, NOW(), extraction_tasks.start_time))
+                        )
+                    ) AS work_time,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            extraction_tasks.extraction_id, '|',
+                            extraction_tasks.section_id, '|',
+                            extraction_tasks.start_time, '|',
+                            extraction_tasks.end_time, '|',
+                            TIMEDIFF(extraction_tasks.end_time, extraction_tasks.start_time)
+                        )
+                        ORDER BY extraction_tasks.status ASC
+                        SEPARATOR ';'
+                    ) AS tasks
+                FROM extraction_workers
+                INNER JOIN extraction_tasks ON extraction_tasks.extraction_id=extraction_workers.extraction_id
+                INNER JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                WHERE $where
+                GROUP BY DATE(extraction_tasks.start_time), extraction_workers.worker_id
+                ORDER BY DATE(extraction_tasks.start_time) DESC
+            "
+        );
+        //DB::log_query();
+        return $result;
+    }
+
     public static function get_extraction_tasks($filter=null) {
 
         $where = "1";

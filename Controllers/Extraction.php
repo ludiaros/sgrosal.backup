@@ -78,6 +78,19 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'workers':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d'));
+                    $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
+                    $workers = ExtractionModel::get_workers_by_day($date_ini, $date_end);
+
+                    ExtractionViews::open_container($title);
+                    ExtractionViews::form_view_workers($path, $date_ini, $date_end, $workers);
+                    ExtractionViews::close_container();
+                    break;
+
                 case 'stop':
                     ExtractionModel::stop_extraction_task($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -110,7 +123,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers']);
                             unset($_SESSION[$appname][$path]['filter']['sections']);
 
-                            if (in_array('JDT', $filter['sections']) || in_array('MTO', $filter['sections']) || in_array('DSC', $filter['sections'])) {
+                            if (in_array('JDT', $filter['sections']) || in_array('LDM', $filter['sections']) || in_array('DDM', $filter['sections'])) {
                                 //echo "<script>window.location.href = '$path';</script>";
                             }
                             else {

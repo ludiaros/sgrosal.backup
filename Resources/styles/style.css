@@ -274,7 +274,7 @@ i.action.import { background:#33AAAA; }
 i.action.liquidate { background:#33AA33; }
 i.action.settings { background:#999933; }
 
-i.action.account { color:#999933; box-shadow:1px 1px 2px #999933;  }
+i.action.account { color:#999933; box-shadow:1px 1px 2px #999933; }
 i.action.cares { color:#009900; box-shadow:1px 1px 2px #009900; }
 i.action.disable { color:#996666; box-shadow:1px 1px 2px #996666; }
 i.action.delete { color:#996666; box-shadow:1px 1px 2px #996666; }
@@ -438,6 +438,12 @@ span.select.workers div.select-content { position:relative; width:100%; max-heig
 span.select.workers:hover div.select-content { display:none; }
 span.select.workers div.select-content option:hover { background:silver; cursor:pointer; }
 
+span.select.tasks { width:25em; padding:0; }
+span.select.tasks div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
+span.select.tasks div.select-content span { max-width:inherit; width:calc(100% - 12px); }
+/*span.select.workers:hover div.select-content { display:none; }
+span.select.workers div.select-content option:hover { background:silver; cursor:pointer; }*/
+
 span.status { margin:1px 5px; border:none; }
 span.status > img { width:24px; height:24px; }
 span.status.disabled { border-color:#AA0000; }
@@ -506,6 +512,8 @@ table#dispatch-resume tbody tr td span#product { width:15em; white-space:nowrap;
 table#dispatch-resume tbody tr td span#client { width:11.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
 table#dispatch-resume tbody tr td input { width:3.5em; padding:3px 0; }
 table#dispatch-resume tbody tr td button i { padding:5px; }
+
+table#extraction-workers tbody tr { border-top:none; border-bottom:none; }
 
 table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
@@ -670,6 +678,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     main > div.card-list { max-height:calc(100% - 128px); overflow:auto; }
     main > div.card-list.complete { max-height:calc(100% - 108px); overflow:auto; }
     main > div.card-list.full-height { max-height:calc(100% - 64px); overflow:auto; }
+    main > div.card-list.full-height-no-borders { max-height:100%; overflow:auto; }
     main > div.form-action { max-height:calc(100% - 24px); overflow:auto; }
 
     main form span { display:inline-block; }

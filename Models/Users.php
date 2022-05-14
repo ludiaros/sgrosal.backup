@@ -172,6 +172,8 @@ class UsersModel {
 
     public static function get_users($filter=null, $where="1", $order_by='user_data.user_data_id DESC') {
 
+        $order = "user_accounts.username";
+
         if ($filter!=null) {
             switch ($filter['user_role']) {
                 /*case 'user':
@@ -214,7 +216,7 @@ class UsersModel {
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
                 LEFT JOIN status_descriptions ON user_accounts.status=status_descriptions.status
                 WHERE $where AND role_description IS NOT NULL
-                ORDER BY $order_by
+                ORDER BY $order
             "
         );
     }

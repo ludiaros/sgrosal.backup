@@ -43,6 +43,7 @@ class Controller {
                         PotRequestsModel::add_pot_request(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['product_id'],
+                            $_POST['zone_id'],
                             $_POST['observations'],
                             $_POST['quantity']
                         );
@@ -82,8 +83,9 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-1 months"));
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
             $filter['section'] = array("'CEM'");
             $products = ProductsModel::get_products($filter);
@@ -94,10 +96,12 @@ class Controller {
             $filter['request'] = isset($session[$path]['filter']['request']) ? $session[$path]['filter']['request'] : 0;
             $request = ($filter['request']!=0 ? PotRequestsModel::get_pot_request($filter['request'])[0] : null);
 
+            $zones = PotRequestsModel::get_zones($filter);
+
             PotRequestsViews::open_container($title);
             //PotRequestsViews::menu_steps($path, $code);
             PotRequestsViews::form_filter($path, $filter);
-            PotRequestsViews::list_requests($path, $products, $requests, $request, $actions);
+            PotRequestsViews::list_requests($path, $products, $requests, $request, $zones, $actions);
             PotRequestsViews::close_container();
 
             $_SESSION[$appname][$path]['filter']['request'] = 0;

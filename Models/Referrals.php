@@ -752,7 +752,7 @@ class ReferralsModel {
                 SELECT
                     referral_comments.referral_id, referral_comments.zone_id,
                     COUNT(referral_comments.comment_id) AS unread,
-                    clients.client_name,
+                    IFNULL(clients.alt_name, clients.client_name) AS client_name,
                     user_data.name AS worker_name,
                     routes.plate, routes.driver
                 FROM referral_comments

@@ -75,6 +75,84 @@ class ExtractionViews extends View {
         ";
     }
 
+    public static function form_view_workers($path, $date_ini, $date_end, $workers) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_view_referral' method='POST' action='$path/workers'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Empleados por d&iacute;a
+                        </span>
+
+                        <label>Fecha de labores</label>
+                        <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
+                        <input type='date' id='date_end' name='date_end' value='".$date_end."' />
+                        <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
+
+                        <div style='width:calc(50% - 20px); height:calc(100% - 84px); overflow:auto;'>
+                            <table class='data' id='extraction-workers'>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Empleado</th>
+                                        <th>Tareas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        ";
+        if ($workers!=null) {
+            $last_date = null;
+            foreach ($workers as $worker) {
+                if ($worker['task_date']!=$last_date) {
+                    $last_date = $worker['task_date'];
+                    parent::$html .= "
+                                    <tr style='border-top:5px solid silver;' class='".(strpos($worker['tasks'], 'JDT')!==false ? 'enabled' : '')."'>
+                                        <td>".$worker['task_date']."</td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <tr class='".(strpos($worker['tasks'], 'JDT')!==false ? 'enabled' : '')."'>
+                                    <td></td>
+                    ";
+                }
+                parent::$html .= "
+                                        <td>".$worker['name']."</td>
+                                        <td>
+                                            <span class='select tasks'>
+                                                <div class='select-title'><i class='fas fa-caret-down'></i> ".count(explode(';', $worker['tasks']))." Tareas (".$worker['work_time'].")</div>
+                                                <div class='select-content'>
+                ";
+                foreach (explode(';', $worker['tasks']) as $tasks) {
+                    $task = explode('|', $tasks);
+                    if (count($task)>1 && $task[3]!=='0000-00-00 00:00:00' && $task[1]!='JDT') {
+                        parent::$html .= "
+                                                    <span>Seccion(es): ".$task[1]."<br/>Tiempo: ".$task[4]." Horas (".substr($task[2], 11, 5)." a ".substr($task[3], 11, 5).")</span>
+                        ";
+                    }
+                    if ($task[1]=='JDT') {
+                        parent::$html .= "
+                                                    <span>JEFE DE TURNO<br/>Tiempo: ".substr($task[2], 11, 5)." a ".substr($task[3], 11, 5)."</span>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                                </div>
+                                            </span>
+                                        </td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_filter($path, $filter) {
         parent::$html .= "
                 <div class='form-filter'>

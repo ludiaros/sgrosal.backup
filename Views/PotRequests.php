@@ -20,7 +20,7 @@ class PotRequestsViews extends View {
         ";
     }
 
-    public static function list_requests($path, $products, $requests, $request, $actions) {
+    public static function list_requests($path, $products, $requests, $request, $zones, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
                     <div class='card complete' style='width:calc(45% - 20px);'>
@@ -45,6 +45,26 @@ class PotRequestsViews extends View {
                                     <br /><label class='small'>ID</label>
                                     <input type='number' name='request_id' min='0' max='999999' value='".($request!=null ? $request['request_id'] : '0')."' readonly />
                                     <a href='$path'><i class='fas fa-eraser action table clear'></i></a>
+
+                                    <br /><label class='small'>Zona</label>
+                                    <select name='zone_id'>
+        ";
+        if ($zones!=null) {
+            foreach ($zones as $id=>$zone) {
+                if ($request!=null && $request['zone_id']==$id) {
+                    parent::$html .= "
+                                        <option value='$id' selected>$zone</option>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                        <option value='$id'>$zone</option>
+                    ";
+                }
+            }
+        }
+        parent::$html .= "
+                                    </select>
 
                                     <br /><label class='small'>Producto</label>
                                     <span class='select search' id='products'>
@@ -128,6 +148,8 @@ class PotRequestsViews extends View {
                                                 ".$request['creation_date']."
                                                 <br/>
                                                 ".$request['names']." ".$request['surnames']."
+                                                <br/>
+                                                [".$request['zone_name']."]
                                             </td>
                                             <td>
                                                 <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>

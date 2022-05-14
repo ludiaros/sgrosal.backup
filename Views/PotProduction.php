@@ -63,8 +63,7 @@ class PotProductionViews extends View {
                             <table class='data small' id='production-items'>
                                 <thead>
                                     <tr>
-                                        <th>Tipo</th>
-                                        <th class='quantity'>Cant.</th>
+                                        <th class='quantity'>Cnt.</th>
                                         <th>[Fecha] - ID<br/>Producto (Detalles)</th>
                                         <th class='actions'>Asignado</th>
                                     </tr>
@@ -75,7 +74,6 @@ class PotProductionViews extends View {
             foreach ($products as $product) {
                 parent::$html .= "
                                     <tr>
-                                        <td></td>
                                         <td class='quantity'>".($product['quantity']-$product['making']-$product['completed'])."</td>
                                         <td>[".$product['request_date']."] - ".$product['request_id']."<br/>".$product['product_description']." (".$product['observations'].")</td>
                                         <td class='actions'>
