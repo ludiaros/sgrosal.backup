@@ -72,7 +72,7 @@ class TasksViews extends View {
         parent::$html .= "
                             </div>
                         </span>
-                        <br /><label>V.U.</label>
+                        <br /><label>Precio por unidad</label>
                         $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
                         <br /><label>Planta</label>
@@ -235,7 +235,7 @@ class TasksViews extends View {
                             <input type='text' name='internal_code' size='4' value='".($job!=null ? $job['internal_code'] : '')."' />
 
                             <br /><label>Descripcion</label>
-                            <textarea name='job_description' cols='50'>".($job!=null ? $job['job_description'] : '')."</textarea>
+                            <textarea name='job_description' cols='30'>".($job!=null ? $job['job_description'] : '')."</textarea>
 
                             <br /><label>Precio por unidad</label>
                             $ <input type='number' name='price' step='0.1' min='0' max='999999' value='".($job!=null ? $job['price'] : '')."' />
