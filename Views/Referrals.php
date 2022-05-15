@@ -245,7 +245,9 @@ class ReferralsViews extends View {
                     foreach ($comments as $comment) {
                         parent::$html .= "
                             <span class='comment' style=''>
-                                ".substr($comment['creation_date'], 0, 16)." ".$comment['username']."<br/>".$comment['comment']."
+                                <em><b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
+                                <br/>
+                                ".$comment['comment']."
                             </span>
                         ";
                     }
