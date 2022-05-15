@@ -35,6 +35,7 @@ nav div.menu.selected span.submenu { display:block; border:3px solid #002010; ba
 nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
 nav div.menu.selected:hover span.submenu { display:block; border:3px solid #990000; }
 nav div.menu.selected span.submenu a.menu-item:hover { background:#990000; }
+
 main { height:calc(100% - 30px); }
 main.unlogged { text-align:center; }
 main.unlogged > * { text-align:left; }
@@ -560,6 +561,8 @@ table#referral_items td span { max-width:512px;}
 table#routes tbody tr td { vertical-align:top; }
 table#routes tbody tr td div { width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
+table#tasks tbody tr td span { max-width:20em;}
+
 textarea { padding:2px 3px; margin-right:10px; border:1px solid silver; vertical-align:top; }
 textarea:hover { box-shadow:1px 1px 2px #AAEEFF; }
 
@@ -577,8 +580,8 @@ ul#treeview li.second-level { margin-left:25px; padding:2px; background:#F6F6F6;
 ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; margin-bottom:2px; }
 
 /* Add Animation */
-@-webkit-keyframes animatetop { from {top:-300px; opacity:0}  to {top:0; opacity:1} }
-@keyframes animatetop { from {top:-300px; opacity:0} to {top:0; opacity:1} }
+@-webkit-keyframes animatetop { from {top:-500px; opacity:0}  to {top:0; opacity:1} }
+@keyframes animatetop { from {top:-500px; opacity:0} to {top:0; opacity:1} }
 
 @media only screen and (max-width: 800px) {
 
@@ -601,18 +604,18 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     nav { display:block; width:100%; position:fixed; top:48px; z-index:99; }
     nav img#logo {display:none; }
     nav div.menu-items { display:none; }
-    nav a.menu-item i { display:inline; font-size:1em; }
-    nav a.menu-item span { display:inline; font-size:1em; }
     nav:hover div.menu-items { display:block; }
+
     nav a.menu-item { padding:10px 5px 10px 20px; }
-    nav div.menu a.menu-group {  display:none; }
-    nav div.menu div.submenu { display:block; border:none; }
-    nav div.menu:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:none; }
-    nav div.menu:hover div.submenu { display:block; border:none; }
-    nav div.menu.selected a.menu-group {  display:none; }
-    nav div.menu.selected div.submenu { display:block; border:none; }
-    nav div.menu.selected:hover a.menu-group { background:#993333; color:#FFFFFF; text-decoration:none; border:none; }
-    nav div.menu.selected:hover div.submenu { display:block; border:none; }
+
+    nav div.menu a.menu-group { display:none; }
+    nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
+    nav div.menu span.submenu { display:block; }
+    nav div.menu span.submenu a.menu-item { display:block; color:#006633; text-align:center; padding:15px 0; }
+    nav div.menu span.submenu a.menu-item:hover { background:#990000; color:#FFFFFF; text-decoration:none; }
+    nav div.menu span.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
+    nav div.menu span.submenu a.menu-item i { display:inline; font-size:1em; }
+    nav div.menu span.submenu a.menu-item span { display:inline; font-size:1.25em; }
 
     main { height:calc(100% - 128px); padding:10px; margin-top:72px; border-radius:5px; }
     main#login h1.title { display:none; }
