@@ -216,7 +216,7 @@ class ExtractionViews extends View {
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                            <option class='worker_ids' value='".$worker['user_data_id']."'>".$worker['name']."</option>
+                                            <span class='worker_ids' data-value='".$worker['user_data_id']."'>".$worker['name']."</span>
             ";
         }
         parent::$html .= "
