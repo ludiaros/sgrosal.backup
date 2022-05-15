@@ -162,7 +162,7 @@ class ReportViews extends View {
     public static function list_tasks($path, $tasks, $actions) {
         parent::$html .= "
                 <div class='content'>
-                    <table class='data'>
+                    <table class='data' id='tasks'>
                         <thead>
                             <tr>
                                 <th></th>
