@@ -248,7 +248,7 @@ class MedicalViews extends View {
                                                         ".$unassigned_payment[2]."
                                                         - ".$unassigned_payment[3]."
                                                         <br/>
-                                                        <span style='padding-right:0.5em;'>Disponible: </span>
+                                                        <span style='padding-right:0.25em;'>Disp.: </span>
                         ";
                         if ($unassigned_payment[5]<($payment['pending']-1)) {
                             parent::$html .= "
@@ -261,7 +261,7 @@ class MedicalViews extends View {
                             ";
                         }
                         parent::$html .= "
-                                                        <span style='padding:0 0.5em;'> de </span>
+                                                        <span style='padding:0 0.25em;'> de </span>
                                                         <span class='quantity'>$ ".number_format($unassigned_payment[4], 0, ',', '.')."</span>
                                                     </span>
                         ";
