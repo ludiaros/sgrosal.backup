@@ -20,7 +20,7 @@ nav > span.menu-toggle i:hover { cursor:pointer; color:#117744; }
 nav img#logo { display:block; width:calc(100% - 30px); margin:0 auto; padding:5px 0 10px 0; }
 nav div.menu a.menu-group { display:block; color:#008040; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
 nav div.menu a.menu-group i { display:block; font-size:1em; }
-nav div.menu a.menu-group span { display:block; font-size:0.8em; }
+nav div.menu a.menu-group span { display:block; font-size:0.75em; }
 nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
 nav div.menu span.submenu { display:none; }
 nav div.menu span.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
@@ -302,9 +302,10 @@ i.action.pay.with-text::after { content:" PAGAR"; }
 i.action.search { background:#AAAAAA; }
 i.action.clear { background:#996666; }
 i.action.open { background:#33AA33; }
-i.action.logout { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
 i.action.login { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
+i.action.logout { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
 i.action.notifications { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
+i.action.settings { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
 
 i.button { padding:5px 15px; font-size:16px; color:white; border-radius:3px; }
 i.button:hover { box-shadow:1px 1px 2px #333333; opacity: 0.5; }
@@ -420,6 +421,8 @@ span.select div.select-content { display:none; position:absolute; width:inherit;
 span.select div.select-content > input { margin:2px 5px; }
 span.select div.select-content > span { display:block; padding:5px; border:1px solid silver; }
 span.select div.select-content > span:nth-child(odd)  { background:#E0E0E0; }
+span.select div.select-content > span:hover  { background:#C0C0C0; }
+span.select div.select-content > option:nth-child(odd)  { background:#E0E0E0; }
 span.select div.select-content > button { display:block; margin:5px; width:calc(100% - 10px); background:#AAAAAA; }
 span.select div.select-content > button > i{ display:inline-block; padding:5px; width:calc(100% - 20px); height:auto; font-size:1.25em; }
 span.select div.select-content > div { padding:5px; border:1px solid silver; }
