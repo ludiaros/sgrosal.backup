@@ -273,7 +273,7 @@ i.action.add { background:#33AAAA; }
 i.action.export { background:#33AAAA; }
 i.action.import { background:#33AAAA; }
 i.action.liquidate { background:#33AA33; }
-i.action.settings { background:#999933; }
+i.action.jobs { background:#999933; }
 
 i.action.account { color:#999933; box-shadow:1px 1px 2px #999933; }
 i.action.cares { color:#009900; box-shadow:1px 1px 2px #009900; }
@@ -452,7 +452,7 @@ span.select.deliveries { width:25em; padding:0; }
 span.select.deliveries div.select-title { float:right; }
 span.select.deliveries div.select-title span { margin:0 5px; }
 span.select.deliveries div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
-span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 12px); }
+span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 13px); }
 
 span.status { margin:1px 5px; border:none; }
 span.status > img { width:24px; height:24px; }
@@ -546,8 +546,9 @@ table#modules tbody tr td i { width:16px; margin-right:5px; text-align:center; }
 table#modules tbody tr td i.action { width:auto; margin:0 auto; padding:0 10px; }
 
 table#payment-records tbody tr td span { max-width:17.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
-table#payment-records tbody tr td div.payment { margin:5px 5px 5px 50px; padding:5px 10px 10px 10px; text-align:left; background:#E9F9E9; border-radius:5px; }
-table#payment-records tbody tr td div.payment > span { width:25em; }
+table#payment-records tbody tr td div.payment { display:block; float:right; margin:5px; padding:10px; text-align:left; background:#E9F9E9; border-radius:5px; }
+table#payment-records tbody tr td div.payment > span { float:left; margin-right:1em; }
+table#payment-records tbody tr td div.payment > a { float:right; }
 
 table#production-items tbody tr td.actions form span.select { max-width:20em; width:20em; float:right; border:1px solid transparent; }
 table#production-items tbody tr td.actions form span.select:hover { border:1px solid silver; }
