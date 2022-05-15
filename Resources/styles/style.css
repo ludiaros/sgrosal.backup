@@ -18,23 +18,23 @@ nav {  box-shadow:3px 3px 6px #c0c0c0; }
 nav > span { display:block; width:100%;  padding:10px 0; text-align:center; color:#006600; border-bottom:2px solid #BBCCCC; }
 nav > span.menu-toggle i:hover { cursor:pointer; color:#117744; }
 nav img#logo { display:block; width:calc(100% - 30px); margin:0 auto; padding:5px 0 10px 0; }
-nav div.menu a.menu-group { display:block; color:#008040; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; font-weight:bold; }
-nav div.menu a.menu-group i { display:block; font-size:16px; }
-nav div.menu a.menu-group span { display:block; font-size:0.75em; }
+nav div.menu a.menu-group { display:block; color:#008040; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
+nav div.menu a.menu-group i { display:block; font-size:1em; }
+nav div.menu a.menu-group span { display:block; font-size:0.8em; }
 nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
 nav div.menu span.submenu { display:none; }
 nav div.menu span.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
-nav div.menu span.submenu a.menu-item:hover { background:#009933; color:#FFFFFF; text-decoration:none; }
+nav div.menu span.submenu a.menu-item:hover { background:#990000; color:#FFFFFF; text-decoration:none; }
 nav div.menu span.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
-nav div.menu span.submenu a.menu-item i { display:block; font-size:16px; }
-nav div.menu span.submenu a.menu-item span { display:block; font-size:0.75em; }
+nav div.menu span.submenu a.menu-item i { display:block; font-size:1em; }
+nav div.menu span.submenu a.menu-item span { display:block; font-size:0.8em; }
 nav div.menu:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
 nav div.menu:hover span.submenu { display:block; border:3px solid #990000; }
-nav div.menu.selected a.menu-group { border:3px solid #002010; }
-nav div.menu.selected span.submenu { display:block; border:3px solid #002010; }
+nav div.menu.selected a.menu-group { border:3px solid #002010; font-weight:bold; }
+nav div.menu.selected span.submenu { display:block; border:3px solid #002010; background:rgba(0, 128, 32, 0.1); font-weight:bold; }
 nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
 nav div.menu.selected:hover span.submenu { display:block; border:3px solid #990000; }
-
+nav div.menu.selected span.submenu a.menu-item:hover { background:#990000; }
 main { height:calc(100% - 30px); }
 main.unlogged { text-align:center; }
 main.unlogged > * { text-align:left; }
@@ -433,9 +433,10 @@ span.select.search div.select-content { width:100%; max-height:192px; overflow:a
 span.select.search div.select-content option:hover { background:silver; }
 span.select.search:hover div.select-content { display:none; }
 
-span.select.workers { position:absolute; display:inline-block; width:auto; padding:0; z-index:5; border:none; vertical-align:top; }
+span.select.workers { position:absolute; display:inline-block; width:auto; padding:0; border:none; vertical-align:top; }
+span.select.workers div.select-title { padding:0; }
 span.select.workers div.select-title input { margin:0; }
-span.select.workers div.select-content { position:relative; width:100%; max-height:192px; overflow:auto; }
+span.select.workers div.select-content { width:100%; max-height:192px; overflow:auto; clear:both; }
 span.select.workers:hover div.select-content { display:none; }
 span.select.workers div.select-content option:hover { background:silver; cursor:pointer; }
 
@@ -703,7 +704,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     div.card-list div.card.complete span.card-table.users { height:calc(100% - 2em); }
     div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 2em); }
     div.card-list div.card.complete span.card-table.dispatch { height:calc(100% - 128px); }
-    div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 96px); }
+    div.card-list div.card.complete span.card-table.extractions { height:calc(100% - 62px); }
     div.card-list div.card.complete span.card-table.referrals { height:calc(100% - 96px); }
     div.card-list div.card.complete span.card-table.routes { height:calc(100% - 16px); }
     div.card-list div.card.complete span.card-table.sections { height:calc(100% - 162px); }

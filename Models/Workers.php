@@ -65,11 +65,11 @@ class WorkersModel {
                 (
                     'C.C.',
                     '".$worker['worker_id']."',
-                    '".trim($worker['names']." ".$worker['surnames'])."',
-                    '".trim($worker['names'])."',
-                    '".trim($worker['surnames'])."',
+                    '".htmlentities(trim($worker['names']." ".$worker['surnames']))."',
+                    '".htmlentities(trim($worker['names']))."',
+                    '".htmlentities(trim($worker['surnames']))."',
                     '',
-                    '".$worker['address']."',
+                    '".htmlentities(trim($worker['address']))."',
                     '".$worker['phone']."',
                     '".$worker['email']."',
                     $user_id,
@@ -82,10 +82,10 @@ class WorkersModel {
                 UPDATE IGNORE
                     user_data
                 SET
-                    name='".trim($worker['names']." ".$worker['surnames'])."',
-                    names='".trim($worker['names'])."',
-                    surnames='".trim($worker['surnames'])."',
-                    address='".$worker['address']."',
+                    name='".htmlentities(trim($worker['names']." ".$worker['surnames']))."',
+                    names='".htmlentities(trim($worker['names']))."',
+                    surnames='".htmlentities(trim($worker['surnames']))."',
+                    address='".htmlentities(trim($worker['address']))."',
                     phone='".$worker['phone']."',
                     email='".$worker['email']."'
                 WHERE
@@ -153,8 +153,33 @@ class WorkersModel {
 
         DB::insert(
             "
-                INSERT INTO user_data (document_type, document_number, name, names, surnames, photo, address, phone, email, created_by, creation_date, status)
-                VALUES ('$document_type', '$document_number', '$names $surnames', '$names', '$surnames', '$photo', '$address', '$phone', '$email', $created_by, NOW(), 2)
+                INSERT INTO user_data (
+                    document_type,
+                    document_number,
+                    name,
+                    names,
+                    surnames,
+                    photo,
+                    address,
+                    phone,
+                    email,
+                    created_by,
+                    creation_date,
+                    status)
+                VALUES (
+                    '$document_type',
+                    '$document_number',
+                    '".htmlentities("$names $surnames")."',
+                    '".htmlentities($names)."',
+                    '".htmlentities($surnames)."',
+                    '$photo',
+                    '".htmlentities($address)."',
+                    '$phone',
+                    '$email',
+                    $created_by,
+                    NOW(),
+                    2
+                )
             "
         );
     }
@@ -332,7 +357,7 @@ class WorkersModel {
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
                 $where .= "
                     AND (
-                        LOWER(user_data.name) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
                         OR
                         document_number LIKE '%".strtolower($filter['keyword'])."%'
                     )

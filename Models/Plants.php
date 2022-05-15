@@ -63,9 +63,9 @@ class PlantsModel {
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
                 $where .= "
                     AND (
-                        LOWER(plants.scientific_name) LIKE '%".$filter['keyword']."%'
+                        LOWER(plants.scientific_name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
                         OR
-                        LOWER(plants.common_name) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(plants.common_name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
                     )
                 ";
             }

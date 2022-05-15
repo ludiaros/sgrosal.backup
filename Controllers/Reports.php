@@ -59,7 +59,7 @@ class Controller {
                     break;
 
                 case 'xls':
-                    header("Location: ../export/index.php?type=xls");
+                    header("Location: ../../export/index.php?type=xls");
                     break;
 
                 default:
@@ -72,16 +72,15 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';//date('Y-m-d');
-            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
-            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['labor']    = isset($session[$path]['filter']['labor'])     ? $session[$path]['filter']['labor']    : '';
-            $filter['seccion']  = isset($session[$path]['filter']['seccion'])   ? $session[$path]['filter']['seccion']  : '';
-            $filter['lote']     = isset($session[$path]['filter']['lote'])      ? $session[$path]['filter']['lote']     : '';
-            $filter['mesa']     = isset($session[$path]['filter']['mesa'])      ? $session[$path]['filter']['mesa']     : '';
-            $filter['plant']    = isset($session[$path]['filter']['plant'])     ? $session[$path]['filter']['plant']    : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(5);
-
+            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
+            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+            $filter['labor']        = isset($session[$path]['filter']['labor'])         ? $session[$path]['filter']['labor']        : '';
+            $filter['seccion']      = isset($session[$path]['filter']['seccion'])       ? $session[$path]['filter']['seccion']      : '';
+            $filter['lote']         = isset($session[$path]['filter']['lote'])          ? $session[$path]['filter']['lote']         : '';
+            $filter['mesa']         = isset($session[$path]['filter']['mesa'])          ? $session[$path]['filter']['mesa']         : '';
+            $filter['plant']        = isset($session[$path]['filter']['plant'])         ? $session[$path]['filter']['plant']        : '';
+            $filter['task_status']  = isset($session[$path]['filter']['task_status'])   ? $session[$path]['filter']['task_status']  : array(4,5);
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
 

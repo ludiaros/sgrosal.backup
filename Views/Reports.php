@@ -69,7 +69,7 @@ class ReportViews extends View {
                                 <br /><label>Trabajador</label>
                                 <span class='select search' id='search-worker'>
                                     <div class='select-title'>
-                                        <input id='worker' name='worker' type='text' size='50' placeholder='Seleccione trabajador...' autocomplete='off' />
+                                        <input id='worker' name='worker' type='text' size='50' placeholder='Seleccione trabajador...' value='".$filter['worker']."' autocomplete='off' />
                                     </div>
 
                                     <div class='select-content'>
@@ -82,10 +82,6 @@ class ReportViews extends View {
                 parent::$html .= "
                                     </div>
                                 </span>
-
-                                <!--
-                                <input type='text' size='25' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
-                                -->
 
                                 <br /><label>Labor</label>
                                 <input type='text' size='25' name='labor' placeholder='Labor' value='".$filter['labor']."' />
@@ -102,10 +98,10 @@ class ReportViews extends View {
                                 <span class='options'>
         ";
         foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
+            if (in_array($option['status'], $filter['task_status'])) {
                 parent::$html .= "
                                     <span>
-                                        <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
+                                        <input type='checkbox' name='task_status[]' value='".$option['status']."' checked />
                                         <i class='fas ".$option['icon']."'></i>
                                         ".$option['description']."
                                     </span>
@@ -114,7 +110,7 @@ class ReportViews extends View {
             else {
                 parent::$html .= "
                                     <span >
-                                        <input type='checkbox' name='status[]' value='".$option['status']."' />
+                                        <input type='checkbox' name='task_status[]' value='".$option['status']."' />
                                         <i class='fas ".$option['icon']."'></i>
                                         ".$option['description']."
                                     </span>

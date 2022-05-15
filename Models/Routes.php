@@ -10,7 +10,7 @@ class RoutesModel {
         $status = DB::insert(
             "
                 INSERT INTO routes (route_name, dispatch_date, creation_date, created_by, status)
-                VALUES ('$route_name', '$dispatch_date', NOW(), $created_by, 2)
+                VALUES ('".htmlentities($route_name)."', '$dispatch_date', NOW(), $created_by, 2)
             "
         );
 
@@ -22,7 +22,7 @@ class RoutesModel {
                     SELECT routes.route_id, referrals.referral_id, referrals.zone_id, 0, clients.route_order
                     FROM routes, referrals, clients
                     WHERE
-                        routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
+                        routes.route_name='".htmlentities($route_name)."' AND routes.dispatch_date='$dispatch_date'
                         AND
                         referrals.client_id=clients.client_id
                         AND
@@ -73,7 +73,7 @@ class RoutesModel {
         DB::update(
             "
                 UPDATE routes
-                SET plate='$plate', driver='$driver'
+                SET plate='$plate', driver='".htmlentities($driver)."'
                 WHERE routes.route_id=$route_id
             "
         );

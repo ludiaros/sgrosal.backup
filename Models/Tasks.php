@@ -28,7 +28,7 @@ class TasksModel {
 
                 $updates[] = "
                     UPDATE IGNORE jobs
-                    SET job_description='$job_description', old_price=price, price=$price
+                    SET job_description='".htmlentities(trim($job_description))."', old_price=price, price=$price
                     WHERE internal_code='$internal_code'
                 ";
             }
@@ -80,7 +80,7 @@ class TasksModel {
                     '$cantidad_ingresada',
                     ".eval("return $cantidad_formateada;").",
                     $precio_unidad,
-                    '$observations',
+                    '".htmlentities($observations)."',
                     $created_by,
                     NOW(),
                     4
@@ -136,7 +136,7 @@ class TasksModel {
                     mesa=$mesa,
                     cantidad_ingresada='$cantidad_ingresada',
                     cantidad_unidades=".eval("return $cantidad_formateada;").",
-                    observations='$observations'
+                    observations='".htmlentities($observations)."'
                     $precio_unidad
                     $status
                 WHERE task_id=$task_id;
@@ -160,7 +160,7 @@ class TasksModel {
         DB::insert(
             "
                 INSERT IGNORE INTO jobs (internal_code, job_description, price, department_id, status)
-                VALUES ('$internal_code', '$job_description', $price, 5, 2)
+                VALUES ('$internal_code', '".htmlentities($job_description)."', $price, 5, 2)
             "
         );
     }
@@ -172,7 +172,7 @@ class TasksModel {
                 UPDATE IGNORE jobs
                 SET
                     internal_code='$internal_code',
-                    job_description='$job_description',
+                    job_description='".htmlentities($job_description)."',
                     price=$price
                 WHERE job_id=$job_id
             "
@@ -324,7 +324,7 @@ class TasksModel {
             if (isset($filter['worker']) && $filter['worker'] != '') {
                 $where .= "
                     AND (
-                        LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
+                        LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['worker']))."%'
                         OR
                         user_data.document_number LIKE '%".strtolower($filter['worker'])."%'
                     )
@@ -334,9 +334,9 @@ class TasksModel {
             if (isset($filter['labor']) && $filter['labor'] != '') {
                 $where .= "
                     AND (
-                        LOWER(jobs.job_description) LIKE '%".strtolower($filter['labor'])."%'
+                        LOWER(jobs.job_description) LIKE '%".strtolower(htmlentities($filter['labor']))."%'
                         OR
-                        LOWER(tasks.observations) LIKE '%".strtolower($filter['labor'])."%'
+                        LOWER(tasks.observations) LIKE '%".strtolower(htmlentities($filter['labor']))."%'
                     )";
             }
 
@@ -353,11 +353,15 @@ class TasksModel {
             }
 
             if (isset($filter['plant']) && $filter['plant'] != '') {
-                $where .= " AND (LOWER(plants.common_name) LIKE '%".strtolower($filter['plant'])."%')";
+                $where .= " AND (LOWER(plants.common_name) LIKE '%".strtolower(htmlentities($filter['plant']))."%')";
             }
 
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
                 $where .= " AND tasks.status IN (".implode(',', $filter['status']).")";
+            }
+
+            if (isset($filter['task_status']) && $filter['task_status'] != null && count($filter['task_status'])>0) {
+                $where .= " AND tasks.status IN (".implode(',', $filter['task_status']).")";
             }
         }
 
