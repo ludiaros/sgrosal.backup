@@ -99,6 +99,11 @@ class AppViews {
                     <span id='role'>$user [$role]</span>
                 </a>
             ";
+            if ($role=='Development') {
+                self::$html .= "
+                <a id='settings' href='$home/devel/permissions'><i class='fas fa-gears action settings'></i></a>
+                ";
+            }
             if ($comment_resume!=null) {
                 self::$html .= "
                 <a id='notifications'><i class='fas fa-comment action notifications'></i><span id='notification-count'>".count($comment_resume)."</span></a>
@@ -157,51 +162,53 @@ class AppViews {
                 </a>
         ";
         foreach ($modules as $ig=>$group) {
-            if ($paths[0]==$ig) {
-                self::$html .= "
+            if (in_array($role, $group['visible_to'])) {
+                if ($paths[0]==$ig) {
+                    self::$html .= "
                 <div class='menu selected'>
                     <a class='menu-group selected' title='".trim($group['groupname'])."'>
                         <i class='fa-solid ".$group['groupicon']."'></i>
                         <span>".utf8_decode(trim($group['groupname']))."</span>
                     </a>
                     <span class='submenu'>
-                ";
-            }
-            else {
-                self::$html .= "
+                    ";
+                }
+                else {
+                    self::$html .= "
                 <div class='menu'>
                     <a class='menu-group' title='".trim($group['groupname'])."'>
                         <i class='fa-solid ".$group['groupicon']."'></i>
                         <span>".utf8_decode(trim($group['groupname']))."</span>
                     </a>
                     <span class='submenu'>
-                ";
-            }
-            foreach ($group as $im=>$module) {
-                if (isset($module['description']) && isset($module['shortname'])) {
-                    if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
-                        if (isset($paths[1]) && $paths[1]==$im) {
-                            self::$html .= "
+                    ";
+                }
+                foreach ($group as $im=>$module) {
+                    if (isset($module['description']) && isset($module['shortname'])) {
+                        if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
+                            if (isset($paths[1]) && $paths[1]==$im) {
+                                self::$html .= "
                         <a class='menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
-                            ";
-                        }
-                        else {
-                            self::$html .= "
+                                ";
+                            }
+                            else {
+                                self::$html .= "
                         <a class='menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
-                            ";
-                        }
-                        self::$html .= "
+                                ";
+                            }
+                            self::$html .= "
                             <i class='fa-solid ".$module['icon']."'></i>
                             <span>".utf8_decode(trim($module['shortname']))."</span>
                         </a>
-                        ";
+                            ";
+                        }
                     }
                 }
-            }
-            self::$html .= "
+                self::$html .= "
                     </span>
                 </div>
-            ";
+                ";
+            }
         }
         self::$html .= "
             </div>
