@@ -119,8 +119,8 @@ class AppModel {
                     groups.path AS grouppath,
                     groups.icon AS groupicon,
                     groups.shortname AS groupname,
-                    groups.access_to,
-                    groups.visible_to,
+                    groups.access_to AS group_access_to,
+                    groups.visible_to AS group_visible_to,
                     modules.module,
                     modules.path,
                     modules.file,
@@ -154,6 +154,8 @@ class AppModel {
             $modules[$row['grouppath']]['grouppath']    = $row['grouppath'];
             $modules[$row['grouppath']]['groupicon']    = $row['groupicon'];
             $modules[$row['grouppath']]['groupname']    = $row['groupname'];
+            $modules[$row['grouppath']]['access_to']    = explode(',', $row['group_access_to']);
+            $modules[$row['grouppath']]['visible_to']   = explode(',', $row['group_visible_to']);
 
             $modules[$row['grouppath']][$row['module']]['code']            = $row['module'];
             $modules[$row['grouppath']][$row['module']]['path']            = $home.'/'.$row['grouppath'].'/'.$row['path'];
@@ -209,6 +211,8 @@ class AppModel {
                 'grouppath' => '',
                 'groupicon' => 'fa-sign-in',
                 'groupname' => 'Ingresar',
+                'access_to' => array('unlogged'),
+                'visible_to' => array('unlogged'),
                 'login' => array(
                     'path' => "$home/login",
                     'icon' => "fa-sign-in-alt",
