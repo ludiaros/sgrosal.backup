@@ -40,15 +40,15 @@ class TasksViews extends View {
                         <br /><label>Trabajador</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='75' placeholder='Seleccione trabajador...' />
+                                <input type='hidden' id='worker_id' name='worker_id' value='' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
                             </div>
 
                             <div class='select-content'>
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
             ";
         }
         parent::$html .= "
@@ -59,33 +59,34 @@ class TasksViews extends View {
                         <span class='select search' id='jobs'>
                             <div class='select-title'>
                                 <input type='hidden' id='job_id' name='job_id' />
-                                <input id='job_id_visible' type='text' size='75' placeholder='Seleccione labor...' />
+                                <input id='job_id_visible' type='text' size='50' placeholder='Seleccione labor...' />
                             </div>
 
                             <div class='select-content'>
         ";
         foreach ($jobs as $job) {
             parent::$html .= "
-                                <option class='job_ids' value='".$job['job_id']."'>[".$job['internal_code']."] ".$job['job_description']." (V.U $ ".$job['price'].")</option>
+                                <span class='job_ids' data-value='".$job['job_id']."'>[".$job['internal_code']."]<br/>".$job['job_description']."<br/>(V.U $ ".$job['price'].")</span>
             ";
         }
         parent::$html .= "
                             </div>
                         </span>
-                        V.U. $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
+                        <br /><label>V.U.</label>
+                        $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
                         <br /><label>Planta</label>
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' value='1' />
-                                <input id='plant_id_visible' type='text' size='75' value='- Sin definir -' />
+                                <input id='plant_id_visible' type='text' size='50' value='- Sin definir -' />
                             </div>
 
                             <div class='select-content'>
         ";
         foreach ($plants as $plant) {
             parent::$html .= "
-                                <option class='plant_ids' value='".$plant['plant_id']."'>".$plant['common_name']."</option>
+                                <span class='plant_ids' data-value='".$plant['plant_id']."'>".$plant['common_name']."</span>
             ";
         }
         parent::$html .= "
@@ -102,7 +103,7 @@ class TasksViews extends View {
                         <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
 
                         <br /><label>Observaciones</label>
-                        <textarea name='observations' placeholder='Observaciones...' cols='56'></textarea>
+                        <textarea name='observations' placeholder='Observaciones...' cols='45'></textarea>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
