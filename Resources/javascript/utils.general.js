@@ -78,15 +78,15 @@ window.addEvent(
 
             $('worker_id_visible').focus();
 
-            $$('option.worker_ids').each(
+            $$('span.worker_ids').each(
                 function(e) {
                     e.addEvent(
                         'click',
                         function() {
-                            $('worker_id_visible').value = e.innerHTML;
-                            $('worker_id').value = e.value;
+                            $('worker_id_visible').value = e.innerHTML.replace("<br>", " ");
+                            $('worker_id').value = e.get('data-value');
                             $$('div.select-content')[0].setStyle('display', 'none');
-                            $('form_assign_worker').submit();
+                            if ($('form_assign_worker')!=null) { $('form_assign_worker').submit(); }
                         }
                     );
                 }
@@ -113,7 +113,7 @@ window.addEvent(
                     if ($('workers').getElement('div.select-content').getStyle('display')=='none') {
                         $('workers').getElement('div.select-content').setStyle('display', 'block');
                     }
-                    $$('option.worker_ids').each(
+                    $$('span.worker_ids').each(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('worker_id_visible').value.toLowerCase())) {
@@ -129,13 +129,13 @@ window.addEvent(
 
             if (!$('product_id_visible').get('readonly')) { $('product_id_visible').focus(); }
 
-            $$('option.product_ids').each(
+            $$('span.product_ids').each(
                 function(e) {
                     e.addEvent(
                         'click',
                         function() {
-                            $('product_id_visible').value = e.innerHTML;
-                            $('product_id').value = e.value;
+                            $('product_id_visible').value = e.innerHTML.replace("<br>", " ");
+                            $('product_id').value = e.get('data-value');
                             //$('price').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
                             $$('div.select-content')[0].setStyle('display', 'none');
                             $('form_assign_product').submit();
@@ -184,7 +184,7 @@ window.addEvent(
                             $('products').getElement('div.select-content').setStyle('display', 'block');
                         }
                     }
-                    $$('option.product_ids').each(
+                    $$('span.product_ids').each(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('product_id_visible').value.toLowerCase())) {
@@ -205,27 +205,27 @@ window.addEvent(
         }
 
         if ($('form_add_task')!=null) {
-            $$('option.worker_ids').each(
+            $$('span.worker_ids').each(
                 function(e) {
                     e.addEvent(
                         'click',
                         function() {
-                            $('worker_id_visible').value = e.innerHTML;
-                            $('worker_id').value = e.value;
+                            $('worker_id_visible').value = e.innerHTML.replace("<br>", " ");
+                            $('worker_id').value = e.get('data-value');
                             $$('div.select-content')[0].setStyle('display', 'none');
                         }
                     );
                 }
             );
 
-            $$('option.job_ids').each(
+            $$('span.job_ids').each(
                 function(e) {
                     e.addEvent(
                         'click',
                         function() {
 
-                            $('job_id_visible').value = e.innerHTML;
-                            $('job_id').value = e.value;
+                            $('job_id_visible').value = e.innerHTML.replaceAll('<br>', ' ');
+                            $('job_id').value = e.get('data-value');
                             $$('div.select-content')[1].setStyle('display', 'none');
 
                             $('precio_unidad').readOnly = true;
@@ -239,13 +239,13 @@ window.addEvent(
                 }
             );
 
-            $$('option.plant_ids').each(
+            $$('span.plant_ids').each(
                 function(e) {
                     e.addEvent(
                         'click',
                         function() {
-                            $('plant_id_visible').value = e.innerHTML;
-                            $('plant_id').value = e.value;
+                            $('plant_id_visible').value = e.innerHTML.replace("<br>", " ");
+                            $('plant_id').value = e.get('data-value');
                             $$('div.select-content')[2].setStyle('display', 'none');
                         }
                     );
@@ -285,7 +285,7 @@ window.addEvent(
                 'keyup',
                 function() {
                     $('job_id').value = "";
-                    $$('option.job_ids').each(
+                    $$('span.job_ids').each(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('job_id_visible').value.toLowerCase())) {
@@ -300,7 +300,7 @@ window.addEvent(
                 'keyup',
                 function() {
                     $('plant_id').value = "";
-                    $$('option.plant_ids').each(
+                    $$('span.plant_ids').each(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('plant_id_visible').value.toLowerCase())) {
