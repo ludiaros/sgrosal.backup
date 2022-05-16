@@ -163,11 +163,13 @@ class PotRequestsViews extends View {
                 ";
                 foreach ($actions as $action) {
                     if (in_array($request['status'], $action['if_status']) && $action['type']=='table') {
-                        parent::$html .= "
+                        if ($action['action']=='edit' && in_array($request['zone_id'], array_flip($zones))) {
+                            parent::$html .= "
                                     <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                         <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
                                     </a>
-                        ";
+                            ";
+                        }
                     }
                 }
                 parent::$html .= "
