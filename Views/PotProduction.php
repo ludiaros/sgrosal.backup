@@ -59,7 +59,7 @@ class PotProductionViews extends View {
                             </form>
                         </span>
 
-                        <span class='card-table pot-sections'>
+                        <span class='card-table production'>
                             <table class='data small' id='production-items'>
                                 <thead>
                                     <tr>
