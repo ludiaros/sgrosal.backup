@@ -22,13 +22,6 @@ $data = json_decode(file_get_contents('php://input'), true);
 if (isset($data['uid']) && isset($data['pwd'])) {
     $session = AppModel::api_login($data['uid'], $data['pwd']);
 }
-else {
-    /*
-    header("HTTP/1.1 200 OK");
-    echo '{"error":"Datos vacíos"}';
-    die();
-    */
-}
 /*
 file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
 file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
@@ -217,8 +210,8 @@ if (isset($paths[1])) {
             break;
 
         default:
-            header("HTTP/1.1 400 Bad request");
-            echo '{"error":"Bad request"}';
+            header("HTTP/1.1 200 OK");
+            echo '{"message":"Server online"}';
             exit(0);
             break;
     }
