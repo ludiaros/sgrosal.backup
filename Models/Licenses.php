@@ -176,11 +176,27 @@ class LicensesModel {
 
             switch ($filter['user_role']) {
 
-                /*case 'worker':
+                case 'devel':
                     $where .= "
-                        AND licenses.worker_id=".$filter['user_id']."
                     ";
-                break;*/
+                break;
+
+                case 'administrator':
+                    $where .= "
+                    ";
+                break;
+
+                case 'supervisor':
+                    $where .= "
+                        AND roles.role_name='".$filter['user_role']."'
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND (licenses.worker_id=".$filter['user_id']." OR licenses.created_by=".$filter['user_id'].")
+                    ";
+                break;
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
@@ -222,6 +238,7 @@ class LicensesModel {
                 FROM licenses
                 LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
+                LEFT JOIN roles ON roles.role_id=created.role_id
                 LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
                 WHERE $where
