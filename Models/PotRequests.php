@@ -96,6 +96,17 @@ class PotRequestsModel {
                     ";
                 break;
 
+                case 'pots':
+                    $where .= "
+                    ";
+                break;
+
+                /*case 'pots':
+                    $where .= "
+                        AND pots_requests.zone_id IN (".implode(', ', $filter['zones']).")
+                    ";
+                break;*/
+
                 default:
                     $where .= "
                         AND pots_requests.created_by=".$filter['user_id']."
