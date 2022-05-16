@@ -122,6 +122,8 @@ div.card-list div.card.complete span.card-table.sections { height:calc(100% - 16
 div.card-list div.card.complete span.card-table.workers { height:calc(100% - 164px); }
 div.card-list div.card.complete span.card-table.users { height:calc(100% - 164px); }
 div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 164px); }
+div.card-list div.card.complete span.card-table.orders { height:calc(100% - 76px); }
+div.card-list div.card.complete span.card-table.production { height:calc(100% - 74px); }
 
 div.content { display:block; clear:both; }
 
