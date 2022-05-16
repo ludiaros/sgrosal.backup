@@ -85,7 +85,7 @@ class PotProductionModel {
                 "
                     UPDATE pots_requests
                     SET status=102
-                    WHERE request_id=".$order[0]['request_id']." AND quantity=completed
+                    WHERE request_id=".$order[0]['request_id']." AND completed>=quantity AND status!=102
                 "
             );
 
