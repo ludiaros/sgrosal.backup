@@ -87,6 +87,9 @@ class Controller {
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
+            $zones = PotRequestsModel::get_zones($filter);
+            $filter['zones'] = array_flip($zones);
+
             $filter['section'] = array("'CEM'");
             $products = ProductsModel::get_products($filter);
 
@@ -95,8 +98,6 @@ class Controller {
 
             $filter['request'] = isset($session[$path]['filter']['request']) ? $session[$path]['filter']['request'] : 0;
             $request = ($filter['request']!=0 ? PotRequestsModel::get_pot_request($filter['request'])[0] : null);
-
-            $zones = PotRequestsModel::get_zones($filter);
 
             PotRequestsViews::open_container($title);
             //PotRequestsViews::menu_steps($path, $code);
