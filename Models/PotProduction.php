@@ -205,6 +205,7 @@ class PotProductionModel {
     public static function get_production_orders() {
 
         $where = "1";
+        $order = "pots_production_orders.status ASC, pots_production_orders.start_date ASC";
 
         return DB::select(
             "
@@ -222,6 +223,7 @@ class PotProductionModel {
                 LEFT JOIN user_data ON user_data.user_data_id=pots_production_orders.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_production_orders.status
                 WHERE $where
+                ORDER BY $order
             "
         );
     }

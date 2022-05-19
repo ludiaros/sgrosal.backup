@@ -3,14 +3,37 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PotDeliveriesModel {
 
-    public static function add_delivery($created_by, $product_id, $zone_id, $worker_id, $delivered, $observations) {
+    public static function add_delivery($created_by, $product_id, $zone_id, $destination_zone, $worker_id, $delivered, $observations) {
 
-        return DB::insert(
+        /*DB::insert(
             "
-                INSERT INTO pots_deliveries(product_id, zone_id, delivered, taken_by, created_by, creation_date)
-                VALUES ('$product_id', '$zone_id', $delivered, $worker_id, $created_by, NOW())
+                INSERT INTO pots_deliveries(product_id, zone_id, destination_zone, delivered, taken_by, created_by, creation_date)
+                VALUES ('$product_id', '$zone_id', '$destination_zone', $delivered, $worker_id, $created_by, NOW())
             "
-        );DB::log_query();
+        );*/
+
+        if($zone_id!==$destination_zone) {
+            $requests = DB::select(
+                "
+                    SELECT *
+                    FROM pots_requests
+                    WHERE product_id=$product_id AND zone_id=$zone_id
+                    ORDER BY creation_date DESC
+                "
+            );
+            DB::log_query();
+            foreach ($requests as $request) {
+                $available = $request['completed'];
+                $discounted = max($delivered-$available, 0);
+                $delivered = $delivered - $discounted;
+                $completed = $available - $discounted;
+                DB::fake(
+                    "
+                        $available, $discounted, $delivered
+                    "
+                );
+            }
+        }
     }
 
     public static function update_delivery($created_by, $request_id, $observations, $quantity) {
@@ -32,7 +55,7 @@ class PotDeliveriesModel {
             "
                 SELECT
                     pots_requests.product_id, pots_requests.zone_id,
-                    SUM(pots_requests.completed) AS quantity, SUM(deliveries.delivered) AS delivered,
+                    SUM(pots_requests.completed) AS completed, deliveries.delivered,
                     zones_for_pots.zone_id, zones_for_pots.zone_name,
                     products.product_id, products.product_description
                 FROM pots_requests
@@ -92,13 +115,15 @@ class PotDeliveriesModel {
                                 CONCAT(
                                     user_data.name, '|',
                                     pots_deliveries.delivered, '|',
-                                    pots_deliveries.creation_date
+                                    pots_deliveries.creation_date, '|',
+                                    zones_for_pots.zone_name
                                 )
                             )
                             SEPARATOR ';'
                     ) AS list
                     FROM pots_deliveries
                     LEFT JOIN user_data ON user_data.user_data_id=pots_deliveries.taken_by
+                    LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_deliveries.destination_zone
                     GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
                 WHERE $where

@@ -45,15 +45,16 @@ class Controller {
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['product_id'],
                             $_POST['zone_id'],
+                            $_POST['destination_zone'],
                             $_POST['worker_id'],
                             $_POST['delivered'],
                             $_POST['observations']
                         );
                     }
                     else {
-                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
-                    }
+                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], urldecode($paths[4]));
                     echo "<script>window.location.href = '$path';</script>";
+                    }
                     break;
 
                 default:
@@ -77,6 +78,8 @@ class Controller {
             $filter['department'] = array(2,3,4,5);
             $workers = WorkersModel::get_workers($filter);
 
+            $zones = PotRequestsModel::get_zones(null);
+
             $filter['status'] = array();
             $deliveries = PotDeliveriesModel::get_deliveries($filter);
 
@@ -86,7 +89,7 @@ class Controller {
             PotDeliveriesViews::open_container($title);
             //PotDeliveriesViews::menu_steps($path, $code);
             PotDeliveriesViews::form_filter($path, $filter);
-            PotDeliveriesViews::list_deliveries($path, $workers, $deliveries, $delivery, $actions);
+            PotDeliveriesViews::list_deliveries($path, $workers, $zones, $deliveries, $delivery, $actions);
             PotDeliveriesViews::close_container();
 
             unset($_SESSION[$appname][$path]['filter']['delivery']);

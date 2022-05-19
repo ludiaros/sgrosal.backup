@@ -27,7 +27,7 @@ class LicensesViews extends View {
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</span>
             ";
         }
         parent::$html .= "
@@ -84,7 +84,7 @@ class LicensesViews extends View {
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                <option class='worker_ids' value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</option>
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</span>
             ";
         }
         parent::$html .= "
@@ -92,7 +92,7 @@ class LicensesViews extends View {
                         </span>
 
                         <br /><label>Duración</label>
-                        <input type='date' name='start_date' />
+                        <input type='date' name='start_date' value=".date('Y-m-d')." />
                         <input type='time' name='start_hour' />
                         <input type='time' name='end_hour' />
 
@@ -430,7 +430,7 @@ class LicensesViews extends View {
     public static function list_licenses($path, $licenses, $actions) {
         parent::$html .= "
                 <div class='content'>
-                    <table class='data'>
+                    <table class='data' id='licenses'>
                         <thead>
                             <tr>
                                 <th></th>
@@ -472,20 +472,24 @@ class LicensesViews extends View {
                 else {
                     parent::$html .= "
                                 <td>
-                                    ".substr($license['start_date'], 0, 16)."
-                                    <br />
                     ";
                     if ($license['end_date']!='') {
                         parent::$html .= "
+                                    ".substr($license['start_date'], 0, 16)."
+                                    <br />
                                     ".substr($license['end_date'], 0, 16)."
                         ";
                     }
                     else {
                         parent::$html .= "
+                                    ".substr($license['start_date'], 0, 10)."
+                                    <br/>
                                     <form method='POST' action='$path/time'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
                                         <input type='hidden' name='start_date' value='".substr($license['start_date'], 0, 10)."' >
-                                        <input type='time' name='end_hour' min='".substr($license['start_date'], 11)."' value='".substr($license['start_date'], 11, 2).":".substr($license['start_date'], 14, 2)."' />
+                                        <input type='time' name='start_hour' value='".substr($license['start_date'], 11)."' />
+                                        <br/>
+                                        <input type='time' name='end_hour' min='".substr($license['start_date'], 11)."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                         ";
@@ -503,14 +507,14 @@ class LicensesViews extends View {
                                 <td>
                                     <form method='POST' action='$path/spreadsheet'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='spreadsheet_id' size='5' value='".$license['spreadsheet_id']."' />
+                                        <input type='text' name='spreadsheet_id' size='4' value='".$license['spreadsheet_id']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
                                 <td>
                                     <form method='POST' action='$path/register'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='internal_reference' size='10' value='".$license['internal_reference']."' />
+                                        <input type='text' name='internal_reference' size='8' value='".$license['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

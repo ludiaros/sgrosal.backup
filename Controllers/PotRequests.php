@@ -63,7 +63,7 @@ class Controller {
                         }
                     }
                     else {
-                        $_SESSION[$appname][$path]['filter']['request'] = $paths[3];
+                        $_SESSION[$appname][$path]['filter']['request'] = array($paths[3], $paths[4]);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -96,8 +96,8 @@ class Controller {
             $filter['status'] = array();
             $requests = PotRequestsModel::get_requests($filter);
 
-            $filter['request'] = isset($session[$path]['filter']['request']) ? $session[$path]['filter']['request'] : 0;
-            $request = ($filter['request']!=0 ? PotRequestsModel::get_pot_request($filter['request'])[0] : null);
+            $filter['request'] = isset($session[$path]['filter']['request']) ? $session[$path]['filter']['request'] : null;
+            $request = ($filter['request']!=null ? PotRequestsModel::get_pot_request($filter['request'])[0] : null);
 
             PotRequestsViews::open_container($title);
             //PotRequestsViews::menu_steps($path, $code);
@@ -105,7 +105,7 @@ class Controller {
             PotRequestsViews::list_requests($path, $products, $requests, $request, $zones, $actions);
             PotRequestsViews::close_container();
 
-            $_SESSION[$appname][$path]['filter']['request'] = 0;
+            unset($_SESSION[$appname][$path]['filter']['request']);
         }
 
         return PotRequestsViews::output(true);

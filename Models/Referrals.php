@@ -223,7 +223,7 @@ class ReferralsModel {
         DB::insert(
             "
                 INSERT INTO referral_comments (referral_id, zone_id, comment, created_by, creation_date, status)
-                VALUES ($referral_id, '$zone_id', '$comment', $user_id, NOW(), 2)
+                VALUES ($referral_id, '$zone_id', '".htmlentities($comment)."', $user_id, NOW(), 2)
             "
         );
     }

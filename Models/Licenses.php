@@ -8,7 +8,7 @@ class LicensesModel {
         DB::insert(
             "
                 INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '$type', '$motive', '$spreadsheet_id', '$observations', $created_by, NOW(), 29)
+                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '$type', '$motive', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
             "
         );
     }
@@ -28,7 +28,6 @@ class LicensesModel {
                     licenses.status=30
             "
         );
-        DB::log_query();
     }
 
     public static function add_motive($internal_code, $job_description, $price) {
@@ -69,18 +68,33 @@ class LicensesModel {
         );
     }
 
-    public static function add_end_time($license_id, $start_date, $end_hour) {
+    public static function add_end_time($license_id, $start_date, $start_hour, $end_hour) {
 
-        DB::update(
-            "
-                UPDATE
-                    licenses
-                SET
-                    end_date='$start_date $end_hour'
-                WHERE
-                    license_id=$license_id  AND TIMEDIFF('$start_date $end_hour', start_date)>'00:00:00'
-            "
-        );
+        if ($end_hour=="") {
+            DB::update(
+                "
+                    UPDATE
+                        licenses
+                    SET
+                        start_date='$start_date $start_hour'
+                    WHERE
+                        license_id=$license_id AND start_date!='$start_date $start_hour'
+                "
+            );
+        }
+        else {
+            DB::update(
+                "
+                    UPDATE
+                        licenses
+                    SET
+                        start_date='$start_date $start_hour',
+                        end_date='$start_date $end_hour'
+                    WHERE
+                        license_id=$license_id  AND TIMEDIFF('$start_date $end_hour', start_date)>'00:00:00'
+                "
+            );
+        }
     }
 
     public static function approve_license($license_id, $user_id) {
@@ -238,7 +252,6 @@ class LicensesModel {
                 FROM licenses
                 LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
-                LEFT JOIN roles ON roles.role_id=created.role_id
                 LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
                 WHERE $where

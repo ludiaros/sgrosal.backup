@@ -20,7 +20,7 @@ class PotDeliveriesViews extends View {
         ";
     }
 
-    public static function list_deliveries($path, $workers, $deliveries, $delivery, $actions) {
+    public static function list_deliveries($path, $workers, $zones, $deliveries, $delivery, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
                     <div class='card complete' style='width:calc(45% - 20px);'>
@@ -43,8 +43,21 @@ class PotDeliveriesViews extends View {
                                     <br /><label class='small'>Zona</label>
                                     <input type='text' size='15' value='".($delivery!=null ? $delivery['zone_name'] : '')."' readonly />
 
+                                    <br /><label class='small'>Destino</label>
+                                    <select name='destination_zone'>
+        ";
+        if ($zones!=null) {
+            foreach ($zones as $id=>$zone) {
+                parent::$html .= "
+                                        <option value='$id'>$zone</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                                    </select>
+
                                     <br /><label class='small'>Recibi&oacute;</label>
-                                    <span class='select workers' id='workers'>
+                                    <span class='select workers' id='workers' style='margin:8px 0 0 8px;'>
                                         <div class='select-title'>
                                             <input type='hidden' id='worker_id' name='worker_id' />
                                             <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione trabajador...' required autocomplete='off' />
@@ -61,7 +74,7 @@ class PotDeliveriesViews extends View {
                                     </span>
 
                                     <br /><label class='small'>Entregado</label>
-                                    <input type='number' name='delivered' min='1' max='".($delivery!=null ? $delivery['quantity']-$delivery['delivered'] : '9999')."' value='".($delivery!=null ? $delivery['quantity']-$delivery['delivered'] : '0')."' required />
+                                    <input type='number' name='delivered' min='1' max='".($delivery!=null ? $delivery['completed']-$delivery['delivered'] : '9999')."' value='".($delivery!=null ? $delivery['completed']-$delivery['delivered'] : '0')."' required />
 
                                     <br /><label class='small'>Observaciones</label>
                                     <textarea name='observations' cols='50' placeholder='Observaciones...'></textarea>
@@ -106,7 +119,7 @@ class PotDeliveriesViews extends View {
                                             <td>".$delivery['zone_name']."</td>
                                             <td>
                                                 <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
-                                                    ".$delivery['product_id']."<br/>".$delivery['product_description']."
+                                                    [".$delivery['product_id']."]<br/>".$delivery['product_description']."
                                                 </span>
                                             </td>
                                             <td>
@@ -123,7 +136,7 @@ class PotDeliveriesViews extends View {
                     if ($list!='') {
                         $data = explode('|', $list);
                         parent::$html .= "
-                                                        <span><b>".$data[1]." Unidades</b> [".$data[2]."]<br/>".$data[0]."</span>
+                                                        <span>[".$data[2]."]<br/>".$data[0]."<br/><b>".$data[1]." Unidades</b> para <b>".$data[3]."</b></span>
                         ";
                     }
                 }
@@ -136,7 +149,7 @@ class PotDeliveriesViews extends View {
                 if (isset($actions['deliver'])) {
                     if ($delivery['delivered']<$delivery['quantity']) {
                         parent::$html .= "
-                                                <a href='$path/deliver/".$delivery['product_id']."/".$delivery['zone_id']."' title='Reportar entrega'>
+                                                <a href='$path/deliver/".$delivery['product_id']."/".urlencode(strval($delivery['zone_id']))."' title='Reportar entrega'>
                                                     <i class='fas fa-truck-ramp-box action table deliver'></i>
                                                 </a>
                         ";

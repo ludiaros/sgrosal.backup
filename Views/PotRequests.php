@@ -43,34 +43,15 @@ class PotRequestsViews extends View {
         }
         parent::$html .= "
                                     <br /><label class='small'>ID</label>
-                                    <input type='number' name='request_id' min='0' max='999999' value='".($request!=null ? $request['request_id'] : '0')."' readonly />
+                                    <input type='text' name='product_id' size='15' value='".($request!=null ? $request['product_id'] : '')."' readonly />
+                                    <input type='text' name='zone_id' size='4' value='".($request!=null ? $request['zone_id'] : '')."' readonly />
                                     <a href='$path'><i class='fas fa-eraser action table clear'></i></a>
-
-                                    <br /><label class='small'>Zona</label>
-                                    <select name='zone_id'>
-        ";
-        if ($zones!=null) {
-            foreach ($zones as $id=>$zone) {
-                if ($request!=null && $request['zone_id']==$id) {
-                    parent::$html .= "
-                                        <option value='$id' selected>$zone</option>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                        <option value='$id'>$zone</option>
-                    ";
-                }
-            }
-        }
-        parent::$html .= "
-                                    </select>
 
                                     <br /><label class='small'>Producto</label>
                                     <span class='select search' id='products'>
                                         <div class='select-title'>
                                             <input type='hidden' id='product_id' name='product_id' value='".($request!=null ? $request['product_id'] : '')."' />
-                                            <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' value='".($request!=null ? $request['product_description'] : '')."' ".($request!=null ? 'readonly' : '')." autocomplete='off' />
+                                            <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' value='".($request!=null ? $request['product_description'] : '')."' ".($request!=null ? 'readonly' : '')." autocomplete='off' required />
                                         </div>
 
                                         <div class='select-content'>
@@ -88,13 +69,44 @@ class PotRequestsViews extends View {
                                         </div>
                                     </span>
 
+                                    <br /><label class='small'>Zona</label>
+        ";
+        if ($request!=null) {
+                    parent::$html .= "
+                                    <input type='hidden' name='zone_id' value='".$request['zone_id']."'/>
+                                    <input type='text' size='15' value='".$request['zone_name']."' readonly />
+                    ";
+        }
+        else {
+            parent::$html .= "
+                                    <select name='zone_id'>
+            ";
+            if ($zones!=null) {
+                foreach ($zones as $id=>$zone) {
+                    if ($request!=null && $request['zone_id']==$id) {
+                        parent::$html .= "
+                                        <option value='$id' selected>$zone</option>
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
+                                        <option value='$id'>$zone</option>
+                        ";
+                    }
+                }
+            }
+            parent::$html .= "
+                                    </select>
+            ";
+        }
+        parent::$html .= "
                                     <br /><label class='small'>Cantidad</label>
                                     <input type='number' name='previous' min='0' max='9999' value='".($request!=null ? $request['quantity'] : '0')."' readonly />
                                     +
                                     <input type='number' name='quantity' min='1' max='9999' value='1' />
 
                                     <br /><label class='small'>Observaciones</label>
-                                    <textarea name='observations' cols='50' placeholder='Observaciones...'>".($request!=null ? $request['observations'] : '')."</textarea>
+                                    <textarea name='observations' cols='50' placeholder='Observaciones...'></textarea>
 
         ";
         if (isset($actions['add'])) {
@@ -130,9 +142,9 @@ class PotRequestsViews extends View {
                             <div>
                                 <table class='data small' id='referral-items'>
                                     <thead>
-                                        <th>Fecha<br/>Solicitó</th>
+                                        <th>Zona</th>
                                         <th>C&oacute;digo<br/>Descripci&oacute;n</th>
-                                        <th class='quantity'>Valor</th>
+                                        <th class='quantity'>Pedidos</th>
                                         <th class='quantity'>Prod.</th>
                                         <th class='quantity'>Comp.</th>
                                         <th class='actions'></th>
@@ -142,23 +154,27 @@ class PotRequestsViews extends View {
         ";
         if ($requests!==null) {
             foreach ($requests as $request) {
+                $request['status'] = 100;
+                $request['class'] = 'disabled';
+                if ($request['making']>0) {
+                    $request['status'] = 101;
+                    $request['class'] = 'warning';
+                }
+                if ($request['completed']>=$request['quantity']) {
+                    $request['status'] = 102;
+                    $request['class'] = 'enabled';
+                }
                 parent::$html .= "
                                         <tr class='".$request['class']."'>
-                                            <td>
-                                                ".$request['creation_date']."
-                                                <br/>
-                                                ".$request['names']." ".$request['surnames']."
-                                                <br/>
-                                                [".$request['zone_name']."]
-                                            </td>
+                                            <td>".$request['zone_name']."</td>
                                             <td>
                                                 <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
-                                                    ".$request['product_id']."<br/>".$request['product_description']." (".$request['observations'].")
+                                                    ".$request['product_id']."<br/>".$request['product_description']."
                                                 </span>
                                             </td>
-                                            <td class='quantity'>$ ".number_format($request['price'], 2, ',', '.')."</td>
-                                            <td class='".($request['making']==0 ? 'outcome' : 'income')."'>".$request['making']."</td>
-                                            <td class='".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>".$request['completed']." de ".$request['quantity']."</td>
+                                            <td></td>
+                                            <td class='".($request['making']==0 ? 'outcome' : 'income')."'>".(int)$request['making']."</td>
+                                            <td class='".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>".(int)$request['completed']." de ".(int)$request['quantity']."</td>
                                             <td class='actions'>
                 ";
                 foreach ($actions as $action) {
