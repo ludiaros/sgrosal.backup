@@ -13,13 +13,12 @@ class PotRequestsModel {
         );
     }
 
-    public static function update_pot_request($created_by, $request_id, $observations, $quantity) {
+    public static function update_pot_request($created_by, $product_id, $zone_id, $observations, $quantity) {
 
-        return DB::update(
+        return DB::insert(
             "
-                UPDATE pots_requests
-                SET observations='$observations', quantity=quantity+$quantity
-                WHERE request_id=$request_id
+                INSERT INTO pots_requests (product_id, zone_id, observations, price, quantity, making, completed, created_by, creation_date, status)
+                VALUES ('$product_id', '$zone_id', '$observations', 0, $quantity, 0, 0, $created_by, NOW(), 100)
             "
         );
     }
