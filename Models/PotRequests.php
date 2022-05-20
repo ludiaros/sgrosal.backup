@@ -177,7 +177,11 @@ class PotRequestsModel {
             "
                 SELECT
                     pots_requests.product_id, pots_requests.zone_id,
-                    SUM(pots_requests.quantity) AS quantity, SUM(pots_requests.making) AS making, SUM(pots_requests.completed)-IFNULL(deliveries.delivered, 0) AS completed, deliveries.delivered,
+                    SUM(pots_requests.quantity) AS quantity,
+                    SUM(pots_requests.making) AS making,
+                    SUM(pots_requests.completed) AS completed,
+                    deliveries.delivered,
+                    SUM(pots_requests.completed)-IFNULL(deliveries.delivered, 0) AS available,
                     deliveries.list,
                     zones_for_pots.zone_id, zones_for_pots.zone_name, zones_for_pots.color,
                     products.product_id, products.product_description
@@ -202,7 +206,7 @@ class PotRequestsModel {
                     FROM pots_deliveries
                     LEFT JOIN user_data ON user_data.user_data_id=pots_deliveries.taken_by
                     LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_deliveries.destination_zone
-                    WHERE pots_deliveries.zone_id!=pots_deliveries.destination_zone
+                    /*WHERE pots_deliveries.zone_id!=pots_deliveries.destination_zone*/
                     GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
                 WHERE $where
