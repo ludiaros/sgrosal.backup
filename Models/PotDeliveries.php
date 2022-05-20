@@ -18,20 +18,17 @@ class PotDeliveriesModel {
                     SELECT *
                     FROM pots_requests
                     WHERE product_id=$product_id AND zone_id=$zone_id
-                    ORDER BY creation_date ASC
+                    ORDER BY creation_date DESC
                 "
             );
-
             $updates = array();
             foreach ($requests as $request) {
-                $available = $request['completed'];
-                $discounted = min($available, $delivered);
+                $discounted = min($request['completed'], $delivered);
                 $delivered = $delivered - $discounted;
-                $completed = $available - $discounted;
                 if ($discounted==0) { break; }
                 $updates[] = "
                     UPDATE pots_requests
-                    SET completed=$completed
+                    SET quantity=quantity+$discounted
                     WHERE request_id=".$request['request_id']."
                 ";
             }
