@@ -140,13 +140,12 @@ class PotRequestsViews extends View {
 
                         <span class='card-table'>
                             <div>
-                                <table class='data small' id='referral-items'>
+                                <table class='data small' id='pots-requests'>
                                     <thead>
                                         <th>Zona</th>
                                         <th>C&oacute;digo<br/>Descripci&oacute;n</th>
                                         <th class='quantity'>Pedidos</th>
-                                        <th class='quantity'>Prod.</th>
-                                        <th class='quantity'>Comp.</th>
+                                        <th class='quantity small'>Prd/Dsp/Cmp/Ttl</th>
                                         <th class='actions'></th>
                                     </thead>
 
@@ -156,7 +155,7 @@ class PotRequestsViews extends View {
             foreach ($requests as $request) {
                 $request['status'] = 100;
                 $request['class'] = 'disabled';
-                if ($request['making']>0) {
+                if ($request['making']>0 || $request['completed']>0) {
                     $request['status'] = 101;
                     $request['class'] = 'warning';
                 }
@@ -173,8 +172,23 @@ class PotRequestsViews extends View {
                                                 </span>
                                             </td>
                                             <td></td>
-                                            <td class='".($request['making']==0 ? 'outcome' : 'income')."'>".(int)$request['making']."</td>
-                                            <td class='".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>".(int)$request['completed']." de ".(int)$request['quantity']."</td>
+                                            <td class='quantity'>
+                                                <span class='quantity ".($request['available']<=0 ? 'outcome' : 'income')."'>
+                                                    ".(int)$request['available']."
+                                                </span>
+                                                /
+                                                <span class='quantity ".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>
+                                                    ".(int)$request['completed']."
+                                                </span>
+                                                /
+                                                <span class='quantity ".($request['making']==0 ? 'outcome' : 'income')."'>
+                                                    ".(int)$request['making']."
+                                                </span>
+                                                /
+                                                <span class='quantity'>
+                                                    ".(int)$request['quantity']."
+                                                </span>
+                                            </td>
                                             <td class='actions'>
                 ";
                 foreach ($actions as $action) {
