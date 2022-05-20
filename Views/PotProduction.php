@@ -98,10 +98,11 @@ class PotProductionViews extends View {
                     $i=0;
                     foreach (explode(';', $casts[$id][3]) as $cast) {
                         $cast = explode('|', $cast);
-                        if ($cast[0]!='' && $cast[1]>0) {
+                        if ($cast[0]!='' && $cast[0]>0 && $cast[1]>0) {
                             parent::$html .= "
                                                         <div>
                                                             <input type='hidden' name='casts[$i][request_id]' value='".$product['request_id']."' />
+                                                            <input type='hidden' name='casts[$i][assigned_to]' value='".$cast[2]."' />
                                                             <input type='hidden' name='casts[$i][cast_id]' value='".$cast[3]."' />
                                                             <span>MOLDE: ".$cast[4]."</span>
                                                             <input type='number' name='casts[$i][value]' min='0' max='".$cast[0]."' value='".$cast[0]."' />
