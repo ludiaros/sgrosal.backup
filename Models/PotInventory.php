@@ -11,7 +11,9 @@ class PotInventoryModel {
             "
                 SELECT
                     pots_requests.product_id, pots_requests.zone_id,
-                    SUM(pots_requests.quantity) AS requested, SUM(pots_requests.making) AS making, SUM(pots_requests.completed) AS completed,
+                    SUM(pots_requests.quantity) AS quantity,
+                    SUM(pots_requests.making) AS making,
+                    SUM(pots_requests.completed) AS completed,
                     SUM(pots_deliveries.delivered) AS delivered,
                     zones_for_pots.zone_id, zones_for_pots.zone_name,
                     products.product_id, products.product_description
@@ -49,8 +51,11 @@ class PotInventoryModel {
             "
                 SELECT
                     pots_requests.product_id, pots_requests.zone_id,
-                    SUM(pots_requests.quantity) AS requested, SUM(pots_requests.making) AS making, SUM(pots_requests.completed) AS completed,
-                    SUM(pots_requests.completed-deliveries.delivered) AS available, SUM(deliveries.delivered) AS delivered,
+                    SUM(pots_requests.quantity) AS quantity,
+                    SUM(pots_requests.making) AS making,
+                    SUM(pots_requests.completed) AS completed,
+                    deliveries.delivered,
+                    SUM(pots_requests.completed)-deliveries.delivered AS available,
                     zones_for_pots.zone_id, zones_for_pots.zone_name,
                     products.product_id, products.product_description,
                     product_categories.category_name
