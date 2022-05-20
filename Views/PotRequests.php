@@ -145,7 +145,7 @@ class PotRequestsViews extends View {
                                         <th>Zona</th>
                                         <th>C&oacute;digo<br/>Descripci&oacute;n</th>
                                         <th class='quantity'>Pedidos</th>
-                                        <th class='quantity small'>Prd/Dsp/Cmp/Ttl</th>
+                                        <th class='quantity small'>Disponible<br/>Cmp/Prd/Ttl</th>
                                         <th class='actions'></th>
                                     </thead>
 
@@ -173,19 +173,19 @@ class PotRequestsViews extends View {
                                             </td>
                                             <td></td>
                                             <td class='quantity'>
-                                                <span class='quantity ".($request['available']<=0 ? 'outcome' : 'income')."'>
+                                                <span class='quantity big ".($request['available']<=0 ? 'outcome' : 'income')."'>
                                                     ".(int)$request['available']."
                                                 </span>
-                                                /
-                                                <span class='quantity ".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>
+                                                <br/>
+                                                <span class='quantity small ".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>
                                                     ".(int)$request['completed']."
                                                 </span>
                                                 /
-                                                <span class='quantity ".($request['making']==0 ? 'outcome' : 'income')."'>
+                                                <span class='quantity small ".($request['making']==0 ? 'outcome' : 'income')."'>
                                                     ".(int)$request['making']."
                                                 </span>
                                                 /
-                                                <span class='quantity'>
+                                                <span class='quantity small'>
                                                     ".(int)$request['quantity']."
                                                 </span>
                                             </td>
