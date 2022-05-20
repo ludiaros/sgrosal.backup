@@ -56,7 +56,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers'][$_POST['delete']]);
                         }
                     }
-                    echo "<script>window.history.go(-1);</script>";
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'add':
@@ -66,18 +66,18 @@ class Controller {
                             $_POST['casts']
                         );
                     }
-                    echo "<script>window.history.go(-1);</script>";
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'finalize':
                     if (isset($paths[3])) {
                         PotProductionModel::finalize_production_order($paths[3]);
                     }
-                    echo "<script>window.history.go(-1);</script>";
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:
-                    echo "<script>window.history.go(-1);</script>";
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
             }
         }
