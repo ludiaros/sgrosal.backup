@@ -146,6 +146,7 @@ class Controller {
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['client_id'] = $_SESSION[$appname]['profile']['client_id'];
             $filter['zone_id'] = $_SESSION[$appname]['profile']['zone_id'];
 
