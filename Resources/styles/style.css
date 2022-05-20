@@ -413,6 +413,8 @@ span.message.error { background:#FFAA55; color:#ffffff; }
 span.obligatory { color:#AA0000; font-size:0.8em; }
 
 span.quantity { font-weight:bold; }
+span.quantity.big { font-weight:bold; font-size:1.2em; }
+span.quantity.small { font-weight:normal; font-size:0.8em; }
 span.quantity.income { color:green; }
 span.quantity.outcome { color:red; }
 
