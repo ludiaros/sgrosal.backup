@@ -472,6 +472,7 @@ table { margin:0; padding:0; }
 table.data { width:100%; border-collapse:collapse; background:white; border:1px solid silver; }
 table.data thead { position:sticky; top:0; outline:1px solid silver; }
 table.data thead tr th { padding:5px; background:#FEFEFE; font-weight:bold; text-transform:uppercase; vertical-align:top; text-align:left; }
+table.data thead tr th.small { font-size:0.8em; }
 table.data thead tr th.centered { text-align:center; }
 table.data thead tr th.quantity { text-align:right; }
 table.data thead tr th.actions { text-align:center; }
@@ -554,6 +555,9 @@ table#payment-records tbody tr td span { max-width:17.5em; white-space:nowrap; o
 table#payment-records tbody tr td div.payment { display:block; float:right; margin:5px; padding:10px; text-align:left; background:#E9F9E9; border-radius:5px; }
 table#payment-records tbody tr td div.payment > span { float:left; margin-right:1em; }
 table#payment-records tbody tr td div.payment > a { float:right; }
+
+table#pots-requests tbody tr td.quantity { text-align:right; }
+table#pots-requests tbody tr td.quantity span.quantity { float:none; }
 
 table#production-items tbody tr td.actions form span.select { max-width:17.5em; width:17.5em; float:right; border:1px solid transparent; }
 table#production-items tbody tr td.actions form span.select:hover { border:1px solid silver; }
