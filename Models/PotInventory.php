@@ -66,8 +66,21 @@ class PotInventoryModel {
                 LEFT JOIN (
                     SELECT
                         pots_deliveries.product_id, pots_deliveries.zone_id,
-                        SUM(IFNULL(pots_deliveries.delivered, 0)) AS delivered
+                        SUM(IFNULL(pots_deliveries.delivered, 0)) AS delivered,
+                        GROUP_CONCAT(
+                            CONCAT(
+                                CONCAT(
+                                    user_data.name, '|',
+                                    pots_deliveries.delivered, '|',
+                                    pots_deliveries.creation_date, '|',
+                                    zones_for_pots.zone_name
+                                )
+                            )
+                            SEPARATOR ';'
+                    ) AS list
                     FROM pots_deliveries
+                    LEFT JOIN user_data ON user_data.user_data_id=pots_deliveries.taken_by
+                    LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_deliveries.destination_zone
                     GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
                 WHERE $where
