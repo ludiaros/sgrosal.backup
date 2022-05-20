@@ -5,12 +5,12 @@ class PotDeliveriesModel {
 
     public static function add_delivery($created_by, $product_id, $zone_id, $destination_zone, $worker_id, $delivered, $observations) {
 
-        /*DB::insert(
+        DB::insert(
             "
                 INSERT INTO pots_deliveries(product_id, zone_id, destination_zone, delivered, taken_by, created_by, creation_date)
                 VALUES ('$product_id', '$zone_id', '$destination_zone', $delivered, $worker_id, $created_by, NOW())
             "
-        );*/
+        );
 
         if($zone_id!==$destination_zone) {
             $requests = DB::select(
@@ -18,21 +18,24 @@ class PotDeliveriesModel {
                     SELECT *
                     FROM pots_requests
                     WHERE product_id=$product_id AND zone_id=$zone_id
-                    ORDER BY creation_date DESC
+                    ORDER BY creation_date ASC
                 "
             );
-            DB::log_query();
+
+            $updates = array();
             foreach ($requests as $request) {
                 $available = $request['completed'];
-                $discounted = max($delivered-$available, 0);
+                $discounted = min($available, $delivered);
                 $delivered = $delivered - $discounted;
                 $completed = $available - $discounted;
-                DB::fake(
-                    "
-                        $available, $discounted, $delivered
-                    "
-                );
+                if ($discounted==0) { break; }
+                $updates[] = "
+                    UPDATE pots_requests
+                    SET completed=$completed
+                    WHERE request_id=".$request['request_id']."
+                ";
             }
+            DB::update(implode(';', $updates));
         }
     }
 
@@ -128,7 +131,6 @@ class PotDeliveriesModel {
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
                 WHERE $where
                 GROUP BY pots_requests.product_id, pots_requests.zone_id
-                /*HAVING SUM(IFNULL(deliveries.delivered,0))<SUM(pots_requests.completed)*/
                 ORDER BY $order
             "
         );
