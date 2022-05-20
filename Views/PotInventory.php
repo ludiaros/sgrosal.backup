@@ -48,7 +48,7 @@ class PotInventoryViews extends View {
                                     </span>
                                 </td>
                                 <td>".$item['category_name']."</td>
-                                <td class='quantity'>".(int)$item['requested']."</td>
+                                <td class='quantity'>".(int)$item['quantity']."</td>
                                 <td class='".($item['making']>0 ? 'income bold' : 'outcome')."'>".(int)$item['making']."</td>
                                 <td class='".($item['available']>0 ? 'income bold' : 'outcome')."'>".(int)$item['available']."</td>
                                 <td class='".($item['delivered']>=$item['completed'] ? 'income' : 'outcome')."'>".(int)$item['delivered']." de ".$item['completed']."</td>
