@@ -158,11 +158,13 @@ class PotProductionModel {
                     pots_requests.request_id, DATE(creation_date) AS request_date, pots_requests.observations,
                     pots_requests.quantity, pots_requests.making, pots_requests.completed,
                     products.product_id, products.product_description,
+                    zones_for_pots.zone_name, zones_for_pots.color,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
                     pots_requests
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
                 LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
                 GROUP BY pots_requests.request_id
