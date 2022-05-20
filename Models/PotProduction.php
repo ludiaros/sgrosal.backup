@@ -14,7 +14,7 @@ class PotProductionModel {
                 $update_assignated_casts[] = "
                     UPDATE pots_casts_assignation
                     SET available=available-".$cast['value']."
-                    WHERE worker_id='".$cast['worker_id']."' AND cast_id='".$cast['cast_id']."'
+                    WHERE worker_id='".$cast['assigned_to']."' AND cast_id='".$cast['cast_id']."'
                 ";
                 $update_requests[] = "
                     UPDATE pots_requests
@@ -175,7 +175,7 @@ class PotProductionModel {
 
     public static function get_available_casts() {
 
-        $where = "pots_casts_assignation.available>0";
+        $where = "1";
 
         return DB::select(
             "
