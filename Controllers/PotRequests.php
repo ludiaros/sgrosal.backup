@@ -56,7 +56,8 @@ class Controller {
                         if ($_POST['quantity']>0) {
                             PotRequestsModel::update_pot_request(
                                 $_SESSION[$appname]['profile']['id'],
-                                $_POST['request_id'],
+                                $_POST['product_id'],
+                                $_POST['zone_id'],
                                 $_POST['observations'],
                                 $_POST['quantity']
                             );
