@@ -64,7 +64,7 @@ class PotProductionViews extends View {
                                 <thead>
                                     <tr>
                                         <th class='quantity'>Cnt.</th>
-                                        <th>[Fecha] - ID<br/>Producto (Detalles)</th>
+                                        <th>[Fecha] - Zona<br/>Producto</th>
                                         <th class='actions'>Asignado</th>
                                     </tr>
                                 </thead>
@@ -75,7 +75,11 @@ class PotProductionViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td class='quantity'>".($product['quantity']-$product['making']-$product['completed'])."</td>
-                                        <td>[".$product['request_date']."] - ".$product['request_id']."<br/>".$product['product_description']." (".$product['observations'].")</td>
+                                        <td>
+                                            <span style='font-weight:bold;color:".$product['color'].";'>[".$product['request_date']."] - ".$product['zone_name']."</span>
+                                            <br/>
+                                            ".$product['product_description']."
+                                        </td>
                                         <td class='actions'>
                                             <form id='assign_cast' method='POST' action='$path/add' style='margin:0 auto;'>
                                                 <span class='select'>
@@ -155,7 +159,7 @@ class PotProductionViews extends View {
                                 <thead>
                                     <tr>
                                         <th class='quantity'>Cant.</th>
-                                        <th>Producto (Anotaciones)<br/>Molde</th>
+                                        <th>Producto<br/>Molde</th>
                                         <th>Responsable</th>
                                         <th>Hora inicio<br/>Hora fin</th>
                                         <th class='actions'></th>
@@ -169,7 +173,7 @@ class PotProductionViews extends View {
                                     <tr>
                                         <td class='quantity'>".$order['quantity']."</td>
                                         <td>
-                                            ".$order['product_description']." (".$order['observations'].")
+                                            ".$order['product_description']."
                                             <br/>
                                             MOLDE: ".$order['cast_description']."
                                         </td>
