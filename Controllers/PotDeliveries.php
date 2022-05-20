@@ -52,9 +52,9 @@ class Controller {
                         );
                     }
                     else {
-                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], urldecode($paths[4]));
-                    echo "<script>window.location.href = '$path';</script>";
+                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
                     }
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:
