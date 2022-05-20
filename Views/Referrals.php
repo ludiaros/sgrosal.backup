@@ -21,7 +21,7 @@ class ReferralsViews extends View {
                                 <thead>
                                     <tr>
                                         <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>Remisión</th>
+                                        <th class='quantity'>Remisi&oacute;n</th>
                                         <th class='quantity'>C.V.</th>
                                         <th class='quantity'>Fecha</th>
                                         <th class='quantity'>Nit</th>
@@ -113,13 +113,13 @@ class ReferralsViews extends View {
                     <form style='height:calc(100% - 48px);' id='form_view_referral' method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar remisión
+                            Editar remisi&oacute;n
                         </span>
 
                         <fieldset style='height:calc(100% - 46px); min-width:calc(65% - 10px);'>
-                            <legend>Remisión</legend>
+                            <legend>Remisi&oacute;n</legend>
 
-                            <br/><label>ID Remisión</label>
+                            <br/><label>ID Remisi&oacute;n</label>
                             <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
                             <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
                             <input type='text' size='20' value='".$referral['zone_name']."' readonly />
@@ -141,7 +141,7 @@ class ReferralsViews extends View {
                                 <table class='data'>
                                     <thead>
                                         <th>COD.</th>
-                                        <th>DESCRIPCIÓN</th>
+                                        <th>DESCRIPCI&Oacute;N</th>
                                         <th>SECC.</th>
                                         <th class='quantity'>Ext.</th>
                                         <th class='quantity'>Prep.</th>
@@ -269,10 +269,10 @@ class ReferralsViews extends View {
                     <form id='form_view_referral' method='POST' action='$path/delete'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Borrar remisión
+                            Borrar remisi&oacute;n
                         </span>
 
-                        <br/><label>ID Remisión</label>
+                        <br/><label>ID Remisi&oacute;n</label>
                         <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
                         <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
 
@@ -287,7 +287,7 @@ class ReferralsViews extends View {
                             <table class='data'>
                                 <thead>
                                     <th>COD.</th>
-                                    <th>DESCRIPCIÓN</th>
+                                    <th>DESCRIPCI&Oacute;N</th>
                                     <th>SECC.</th>
                                     <th class='quantity'>Ext.</th>
                                     <th class='quantity'>Prep.</th>
@@ -369,7 +369,7 @@ class ReferralsViews extends View {
                         </div>
 
                         <span class='actions'>
-                            <button name='action' value='DELETE' title='Borrar remisión'><i class='fas fa-trash button delete'></i></button>
+                            <button name='action' value='DELETE' title='Borrar remisi&oacute;n'><i class='fas fa-trash button delete'></i></button>
                         </span>
                     </form>
                 </div>
@@ -379,7 +379,7 @@ class ReferralsViews extends View {
     public static function form_filter($path, $totals, $filter) {
         parent::$html .= "
                 <div class='form-filter' style='display:flex; float:left; clear:none;'>
-                    Total del día:&nbsp;
+                    Total del d&iacute;a:&nbsp;
         ";
         if ($totals['value_ready']<$totals['value_requested']) {
             parent::$html .= "
@@ -402,7 +402,7 @@ class ReferralsViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-                        <input type='text' size='25' name='client' placeholder='Remisión / cliente...' value='".$filter['client']."' />
+                        <input type='text' size='25' name='client' placeholder='Remisi&oacute;n / cliente...' value='".$filter['client']."' />
                         <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
 
                         <span class='select'>
@@ -461,8 +461,8 @@ class ReferralsViews extends View {
                         <span class='card-table'>
                             <table class='data small' id='referral_items'>
                                 <thead>
-                                    <th>COD.</th>
-                                    <th>DESCRIPCIÓN</th>
+                                    <th>Cod.</th>
+                                    <th>Descripci&oacute;n</th>
                                     <th>SECC.</th>
                                     <th class='quantity'>Valor</th>
                                     <th class='quantity'>Ext.</th>
