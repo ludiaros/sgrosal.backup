@@ -356,10 +356,12 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=14
-                WHERE $where AND referrals.status=13 AND referrals.referral_id IN (
-                    SELECT referral_id FROM referral_items
-                    GROUP BY referral_id, zone_id
-                    HAVING SUM(extracting)>0
+                WHERE $where AND (referrals.status=13 OR referrals.status=15 OR referrals.status=16) AND referrals.referral_id IN (
+                    SELECT referrals.referral_id
+                    FROM referral_items, referrals
+                    WHERE $where AND (referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id)
+                    GROUP BY referral_items.referral_id, referral_items.zone_id
+                    HAVING SUM(referral_items.extracting)>0
                 )
             "
         );
@@ -368,11 +370,12 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=15
-                WHERE $where AND (referrals.status=13 OR referrals.status=14) AND referrals.referral_id IN (
-                    SELECT referral_id FROM referral_items
-                    WHERE status=21
-                    GROUP BY referral_id, zone_id
-                    HAVING SUM(extracting)=SUM(quantity)
+                WHERE $where AND (referrals.status=13 OR referrals.status=14 OR referrals.status=16) AND referrals.referral_id IN (
+                    SELECT referrals.referral_id
+                    FROM referral_items, referrals
+                    WHERE $where AND referral_items.status=21 AND (referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id)
+                    GROUP BY referral_items.referral_id, referral_items.zone_id
+                    HAVING SUM(referral_items.extracting)=SUM(referral_items.quantity)
                 )
             "
         );
@@ -381,11 +384,12 @@ class ReferralsModel {
             "
                 UPDATE referrals
                 SET status=16
-                WHERE $where AND (referrals.status=13 OR referrals.status=14 OR referrals.status=15) AND referrals.referral_id IN (
-                    SELECT referral_id FROM referral_items
-                    WHERE status=21
-                    GROUP BY referral_id, zone_id
-                    HAVING SUM(ready)>=SUM(quantity)
+                WHERE $where AND referrals.status<16 AND referrals.referral_id IN (
+                    SELECT referrals.referral_id
+                    FROM referral_items, referrals
+                    WHERE $where AND referral_items.status=21 AND (referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id)
+                    GROUP BY referral_items.referral_id, referral_items.zone_id
+                    HAVING SUM(referral_items.ready)>=SUM(referral_items.quantity)
                 )
             "
         );
