@@ -413,7 +413,7 @@ span.message.error { background:#FFAA55; color:#ffffff; }
 span.obligatory { color:#AA0000; font-size:0.8em; }
 
 span.quantity { font-weight:bold; }
-span.quantity.big { font-weight:bold; font-size:1.2em; }
+span.quantity.big { font-weight:bold; font-size:1.5em; }
 span.quantity.small { font-weight:normal; font-size:0.8em; }
 span.quantity.income { color:green; }
 span.quantity.outcome { color:red; }
@@ -434,6 +434,20 @@ span.select div.select-content > div:hover { cursor:pointer; background:silver; 
 span.select div.select-content > div:nth-child(odd) { background:#E0E0E0; }
 span.select:hover div.select-content { display:block; }
 
+span.select.deliveries { width:25em; padding:0; }
+span.select.deliveries div.select-title { float:right; }
+span.select.deliveries div.select-title span { margin:0 5px; }
+span.select.deliveries div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
+span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 13px); }
+
+span.select.requests { width:25em; padding:0; }
+span.select.requests div.select-title { float:none; text-align:left; }
+span.select.requests div.select-title i { float:left; margin-right:0.25em; }
+span.select.requests div.select-title span { margin:0 auto; font-size:0.9em; }
+span.select.requests div.select-title span.quantity { margin-right:0.25em; font-size:1em; }
+span.select.requests div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
+span.select.requests div.select-content span { max-width:inherit; width:calc(100% - 13px); }
+
 span.select.search { width:auto; border:none; }
 span.select.search div.select-title { padding:0; }
 span.select.search div.select-title input { margin:0; }
@@ -441,22 +455,16 @@ span.select.search div.select-content { width:100%; max-height:192px; overflow:a
 span.select.search div.select-content option:hover { background:silver; }
 span.select.search:hover div.select-content { display:none; }
 
+span.select.tasks { width:25em; padding:0; }
+span.select.tasks div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
+span.select.tasks div.select-content span { max-width:inherit; width:calc(100% - 12px); }
+
 span.select.workers { position:absolute; display:inline-block; width:auto; padding:0; border:none; vertical-align:top; }
 span.select.workers div.select-title { padding:0; }
 span.select.workers div.select-title input { margin:0; }
 span.select.workers div.select-content { width:100%; max-height:192px; overflow:auto; clear:both; }
 span.select.workers:hover div.select-content { display:none; }
 span.select.workers div.select-content option:hover { background:silver; cursor:pointer; }
-
-span.select.tasks { width:25em; padding:0; }
-span.select.tasks div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
-span.select.tasks div.select-content span { max-width:inherit; width:calc(100% - 12px); }
-
-span.select.deliveries { width:25em; padding:0; }
-span.select.deliveries div.select-title { float:right; }
-span.select.deliveries div.select-title span { margin:0 5px; }
-span.select.deliveries div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
-span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 13px); }
 
 span.status { margin:1px 5px; border:none; }
 span.status > img { width:24px; height:24px; }
