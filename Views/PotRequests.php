@@ -144,8 +144,8 @@ class PotRequestsViews extends View {
                                     <thead>
                                         <th>Zona</th>
                                         <th>C&oacute;digo<br/>Descripci&oacute;n</th>
-                                        <th class='quantity'>Pedidos</th>
-                                        <th class='quantity small'>Disponible<br/>Cmp/Prd/Ttl</th>
+                                        <th class='quantity'>Disp.</th>
+                                        <th>Pedidos</th>
                                         <th class='actions'></th>
                                     </thead>
 
@@ -171,22 +171,50 @@ class PotRequestsViews extends View {
                                                     ".$request['product_id']."<br/>".$request['product_description']."
                                                 </span>
                                             </td>
-                                            <td></td>
                                             <td class='quantity'>
                                                 <span class='quantity big ".($request['available']<=0 ? 'outcome' : 'income')."'>
                                                     ".(int)$request['available']."
                                                 </span>
-                                                <br/>
-                                                <span class='quantity small ".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>
-                                                    ".(int)$request['completed']."
-                                                </span>
-                                                /
-                                                <span class='quantity small ".($request['making']==0 ? 'outcome' : 'income')."'>
-                                                    ".(int)$request['making']."
-                                                </span>
-                                                /
-                                                <span class='quantity small'>
-                                                    ".(int)$request['quantity']."
+                                            </td>
+                                            <td>
+                                                <span class='select requests'>
+                                                    <div class='select-title'>
+                                                        <i class='fas fa-caret-down'></i>
+                                                        <span class='quantity'>
+                                                            ".(int)$request['quantity']."
+                                                        </span>
+                                                        <span>(</span>
+                                                        <span class='quantity ".($request['making']==0 ? 'outcome' : 'income')."'>
+                                                            ".(int)$request['making']."
+                                                        </span>
+                                                        <span>en fabr.&nbsp;&nbsp;</span>
+                                                        <span class='quantity ".($request['completed']<$request['quantity'] ? 'outcome' : 'income')."'>
+                                                            ".(int)$request['completed']."
+                                                        </span>
+                                                        <span>comp.&nbsp;&nbsp;</span>
+                                                        <span class='quantity ".($request['delivered']<$request['completed'] ? 'outcome' : 'income')."'>
+                                                            ".(int)$request['delivered']."
+                                                        </span>
+                                                        <span>entr.)</span>
+                                                    </div>
+                                                    <div class='select-content'>
+                ";
+                foreach (explode('!', $request['requests']) as $list) {
+                    if ($list!='') {
+                        $data = explode('|', $list);
+                        parent::$html .= "
+                                                        <span>
+                                                            [".$data[1]."]
+                                                            <br/>
+                                                            ".$data[2]."
+                                                            <br/>
+                                                            F:".$data[3].", C:".$data[4].", T:".$data[5]."
+                                                        </span>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                                    </div>
                                                 </span>
                                             </td>
                                             <td class='actions'>
