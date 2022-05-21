@@ -367,7 +367,7 @@ class PotsModel {
                             pots_casts_assignation.cast_id, '|',
                             pots_casts.cast_description
                         )
-                        SEPARATOR ';'
+                        SEPARATOR '!'
                     ) AS casts
                 FROM pots_casts_assignation
                 LEFT JOIN pots_casts ON pots_casts.cast_id=pots_casts_assignation.cast_id
@@ -413,7 +413,7 @@ class PotsModel {
                 SELECT
                     extraction_products.extraction_id,
                     SUM(extraction_products.quantity) AS total,
-                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
+                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR '!') AS products
                 FROM extraction_products
                 LEFT JOIN products ON products.product_id=extraction_products.product_id
                 WHERE $where

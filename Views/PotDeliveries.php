@@ -132,7 +132,7 @@ class PotDeliveriesViews extends View {
                                                     </div>
                                                     <div class='select-content'>
                 ";
-                foreach (explode(';', $delivery['list']) as $list) {
+                foreach (explode('!', $delivery['list']) as $list) {
                     if ($list!='') {
                         $data = explode('|', $list);
                         parent::$html .= "

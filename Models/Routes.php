@@ -127,7 +127,7 @@ class RoutesModel {
                     routes.route_id,
                     routes.dispatch_date, routes.route_name,
                     routes.plate, routes.driver,
-                    GROUP_CONCAT(CONCAT(' [', route_referrals.route_order, '] ', referrals.referral_id, ' - ', clients.client_name) ORDER BY route_referrals.route_order SEPARATOR ';') AS clients,
+                    GROUP_CONCAT(CONCAT(' [', route_referrals.route_order, '] ', referrals.referral_id, ' - ', clients.client_name) ORDER BY route_referrals.route_order SEPARATOR '!') AS clients,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM routes
                 LEFT JOIN route_referrals ON route_referrals.route_id=routes.route_id

@@ -191,7 +191,7 @@ class PotProductionModel {
                             pots_casts_assignation.cast_id, '|',
                             pots_casts.cast_description
                         )
-                        SEPARATOR ';'
+                        SEPARATOR '!'
                     ) AS casts
                 FROM pots_casts_assignation
                 LEFT JOIN pots_casts ON pots_casts.cast_id=pots_casts_assignation.cast_id

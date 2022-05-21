@@ -245,7 +245,7 @@ class ProductsViews extends View {
                                             <span><span>Despacho: </span><span>500</span></span>
                                             <span><span>Punto de venta: </span><span>100</span></span>
                 ";
-                /*foreach (explode(';', $extraction['products']) as $product) {
+                /*foreach (explode('!', $extraction['products']) as $product) {
                     parent::$html .= "
                                             <span title='$product'>$product</span>
                     ";

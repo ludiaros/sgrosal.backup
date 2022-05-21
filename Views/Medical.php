@@ -239,7 +239,7 @@ class MedicalViews extends View {
                                             <td class='centered'>
                 ";
                 if ($payment['eps_payments']!="") {
-                    foreach (explode(';', $payment['eps_payments']) as $unassigned_payment) {
+                    foreach (explode('!', $payment['eps_payments']) as $unassigned_payment) {
                         $unassigned_payment = explode('|', $unassigned_payment);
                         parent::$html .= "
                                                 <div class='payment'>
@@ -383,7 +383,7 @@ class MedicalViews extends View {
                                             <td class='centered'>
                 ";
                 if ($payment['pending']!="") {
-                    foreach (explode(';', $payment['pending']) as $pending_payment) {
+                    foreach (explode('!', $payment['pending']) as $pending_payment) {
                         $pending_payment = explode('|', $pending_payment);
                         parent::$html .= "
                                                 <div style='float:left; width:100%; clear:both; border-bottom:1px solid silver;'>

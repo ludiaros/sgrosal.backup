@@ -119,7 +119,7 @@ class PotDeliveriesModel {
                                     zones_for_pots.zone_name
                                 )
                             )
-                            SEPARATOR ';'
+                            SEPARATOR '!'
                     ) AS list
                     FROM pots_deliveries
                     LEFT JOIN user_data ON user_data.user_data_id=pots_deliveries.taken_by

@@ -123,7 +123,7 @@ class ExtractionViews extends View {
                                                 <div class='select-title'><i class='fas fa-caret-down'></i> ".count(explode(';', $worker['tasks']))." Tareas reportadas<!--(".$worker['work_time'].")--></div>
                                                 <div class='select-content'>
                 ";
-                foreach (explode(';', $worker['tasks']) as $tasks) {
+                foreach (explode('!', $worker['tasks']) as $tasks) {
                     $task = explode('|', $tasks);
                     if (count($task)>1 && $task[3]!=='0000-00-00 00:00:00' && $task[1]!='JDT') {
                         parent::$html .= "
@@ -368,7 +368,7 @@ class ExtractionViews extends View {
                                                 <div class='select-title'><i class='fas fa-caret-down'></i>".$extraction_products[$extraction['extraction_id']][1]." items</div>
                                                 <div class='select-content'>
                 ";
-                foreach (explode(';', $extraction_products[$extraction['extraction_id']][2]) as $product) {
+                foreach (explode('!', $extraction_products[$extraction['extraction_id']][2]) as $product) {
                     parent::$html .= "
                                                     <span title='$product'>$product</span>
                     ";
@@ -379,7 +379,7 @@ class ExtractionViews extends View {
                                         </td>
                                         <td>
                 ";
-                $workers = explode(';', $extraction['workers']);
+                $workers = explode('!', $extraction['workers']);
                 if (count($workers)<2) {
                     parent::$html .= "
                                                 <span>".$workers[0]."</span>

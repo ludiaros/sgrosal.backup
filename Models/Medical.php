@@ -157,7 +157,7 @@ class MedicalModel {
                             eps_payment_records.unassigned, '|',
                             eps_payment_records.observations
                         )
-                        SEPARATOR ';'
+                        SEPARATOR '!'
                     ) AS eps_payments,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM medical_reports

@@ -273,7 +273,7 @@ class PotsViews extends View {
                                                     <div class='select-content'>
                     ";
                     $i=0;
-                    foreach (explode(';', $casts[$id][3]) as $cast) {
+                    foreach (explode('!', $casts[$id][3]) as $cast) {
                         $cast = explode('|', $cast);
                         if ($cast[0]!='' && $cast[1]>0) {
                             parent::$html .= "

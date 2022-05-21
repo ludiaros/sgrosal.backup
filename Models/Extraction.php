@@ -136,7 +136,7 @@ class ExtractionModel {
                             TIMEDIFF(extraction_tasks.end_time, extraction_tasks.start_time)
                         )
                         ORDER BY extraction_tasks.status ASC
-                        SEPARATOR ';'
+                        SEPARATOR '!'
                     ) AS tasks
                 FROM extraction_workers
                 INNER JOIN extraction_tasks ON extraction_tasks.extraction_id=extraction_workers.extraction_id
@@ -209,7 +209,7 @@ class ExtractionModel {
                 SELECT
                     extraction_tasks.extraction_id,
                     extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    GROUP_CONCAT(user_data.name SEPARATOR ';') AS workers,
+                    GROUP_CONCAT(user_data.name SEPARATOR '!') AS workers,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM extraction_tasks
                 LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
@@ -231,7 +231,7 @@ class ExtractionModel {
                 SELECT
                     extraction_products.extraction_id,
                     SUM(extraction_products.quantity) AS total,
-                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR ';') AS products
+                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR '!') AS products
                 FROM extraction_products
                 LEFT JOIN products ON products.product_id=extraction_products.product_id
                 WHERE $where

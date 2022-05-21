@@ -118,7 +118,7 @@ class RoutesViews extends View {
                                         <td>".$route['dispatch_date']."<br/>".$route['route_name']."</td>
                                         <td>
                 ";
-                $clients = explode(';', $route['clients']);
+                $clients = explode('!', $route['clients']);
                 foreach ($clients as $client) {
                     parent::$html .= "
                                             <div title='".$client."'>".$client."</div>

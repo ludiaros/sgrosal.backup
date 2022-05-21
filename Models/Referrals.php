@@ -447,7 +447,7 @@ class ReferralsModel {
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
-                        SEPARATOR ';'
+                        SEPARATOR '!'
                     ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
@@ -560,7 +560,7 @@ class ReferralsModel {
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
-                        SEPARATOR ';'
+                        SEPARATOR '!'
                     ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
