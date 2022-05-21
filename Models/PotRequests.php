@@ -186,12 +186,21 @@ class PotRequestsModel {
                     products.product_id, products.product_description,
                     GROUP_CONCAT(
                         CONCAT(
+                            pots_requests.request_id, '|',
+                            pots_requests.creation_date, '|',
+                            user_data.name, '|',
+                            pots_requests.making, '|',
+                            pots_requests.completed, '|',
+                            pots_requests.quantity, '|',
+                            pots_requests.observations
                         )
-                        SEPARATOR '#'
-                    )
+                        SEPARATOR '!'
+                    ) AS requests
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=pots_requests.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN (
                     SELECT
                         pots_deliveries.product_id, pots_deliveries.zone_id,
