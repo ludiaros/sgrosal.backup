@@ -442,11 +442,12 @@ span.select.deliveries div.select-content span { max-width:inherit; width:calc(1
 
 span.select.requests { width:25em; padding:0; }
 span.select.requests div.select-title { float:none; text-align:left; }
-span.select.requests div.select-title i { float:left; margin-right:0.25em; }
-span.select.requests div.select-title span { margin:0 auto; font-size:0.9em; }
-span.select.requests div.select-title span.quantity { margin-right:0.25em; font-size:1em; }
-span.select.requests div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
-span.select.requests div.select-content span { max-width:inherit; width:calc(100% - 13px); }
+span.select.requests div.select-title > i { float:left; margin-right:0.25em; }
+span.select.requests div.select-title > span { margin:0 auto; font-size:0.9em; }
+span.select.requests div.select-title > span.quantity { margin-right:0.25em; font-size:1em; }
+span.select.requests div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto; }
+span.select.requests div.select-content > span { max-width:inherit; width:calc(100% - 13px); }
+span.select.requests div.select-content > span span.quantity { font-size:1em; }
 
 span.select.search { width:auto; border:none; }
 span.select.search div.select-title { padding:0; }
@@ -579,8 +580,10 @@ table#production-items tbody tr td.actions form span.select div.select-content d
 table#production-items tbody tr td.actions form span.select div.select-content div select { width:100%; }
 table#production-items tbody tr td.actions form button i { padding:2px 10px; }
 
-table#referral_items {}
-table#referral_items td span { max-width:512px;}
+table#referral-items {}
+table#referral-items td span.id { width:8em; }
+table#referral-items td span.description { max-width:20em; width:20em; }
+table#referral-items td em { font-size:0.9em; }
 
 table#routes tbody tr td { vertical-align:top; }
 table#routes tbody tr td div { width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
