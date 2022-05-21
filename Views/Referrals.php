@@ -459,7 +459,7 @@ class ReferralsViews extends View {
                         </span>
 
                         <span class='card-table'>
-                            <table class='data small' id='referral_items'>
+                            <table class='data small' id='referral-items'>
                                 <thead>
                                     <th>Cod.</th>
                                     <th>Descripci&oacute;n</th>
@@ -475,9 +475,9 @@ class ReferralsViews extends View {
                     $referral_items = explode('|', $item);
                     parent::$html .= "
                                     <tr>
-                                        <td><span style='width:8em;'>".$referral_items[0]."</span></td>
-                                        <td title='".$referral_items[1]." (".$referral_items[3].")'>
-                                            <span style='width:20em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>
+                                        <td><span class='id'>".$referral_items[0]."</span></td>
+                                        <td title='".$referral_items[1]."\n&lt;".$referral_items[3]."&gt;'>
+                                            <span class='description'>
 
                     ";
                     if ($referral_items[9]=='21') {
@@ -509,14 +509,14 @@ class ReferralsViews extends View {
                     }
                     parent::$html .= "
                                                         ".$referral_items[1]."
+                                                </a>
                     ";
                     if ($referral_items[3]!="") {
                         parent::$html .= "
-                                                    (".$referral_items[3].")
+                                                    &lt;<em>".$referral_items[3]."</em>&gt;
                         ";
                     }
                     parent::$html .= "
-                                                </a>
                                             </span>
                                         </td>
                                         <td>".$referral_items[2]."</td>
