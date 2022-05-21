@@ -204,11 +204,11 @@ class PotRequestsViews extends View {
                         $data = explode('|', $list);
                         parent::$html .= "
                                                         <span>
-                                                            [".$data[1]."]
+                                                            <b>[".$data[1]."]</b>
+                                                            <br/>
+                                                            <span class='quantity'>".$data[5]." Unidades (".$data[3]." en fabr. ".$data[4]." comp.)</span>
                                                             <br/>
                                                             ".$data[2]."
-                                                            <br/>
-                                                            F:".$data[3].", C:".$data[4].", T:".$data[5]."
                                                         </span>
                         ";
                     }
