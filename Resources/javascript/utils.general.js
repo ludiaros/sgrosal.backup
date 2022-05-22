@@ -2,6 +2,8 @@ window.addEvent(
     'domready',
     function() {
 
+        var quill = null;
+
         $$('a.back').each(
             function(e) {
                 e.addEvent(
@@ -24,6 +26,64 @@ window.addEvent(
                     );
                 }
             );
+        }
+
+        if ($$('a.hb-section').length>0) {
+
+            var Delta = Quill.import('delta');
+
+            $$('a.hb-section').each(
+                function(a) {
+                    a.addEvent(
+                        'click',
+                        function(e) {
+                            quill = new Quill(
+                                $$(e.target.get('href') + '-content')[0],
+                                {
+                                    theme: 'snow',
+                                    modules: {
+                                        toolbar: [
+                                            ['bold', 'italic', 'underline'],
+                                            [{ 'color': [] }, { 'background': [] }],
+                                            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                                            [{ 'indent': '-1'}, { 'indent': '+1' }],
+                                            ['image']
+                                        ]
+                                    }
+                                }
+                            );
+                            // Store accumulated changes
+                            var change = new Delta();
+                            quill.on(
+                                'text-change',
+                                function(delta) {
+                                    change = change.compose(delta);
+                                }
+                            );
+
+                            // Save periodically
+                            setInterval(
+                                function() {
+                                    if (change.length() > 0) {
+                                        //console.log(quill.root.innerHTML);
+                                        change = new Delta();
+                                    }
+                                },
+                                5000
+                            );
+
+                            window.addEvent(
+                                'unload',
+                                function() {
+                                    if (change.length() > 0) {
+                                        return confirm('There are unsaved changes. Are you sure you want to leave?');
+                                    }
+                                }
+                            );
+                        }
+                    );
+                }
+            )
         }
 
         if ($('search-worker')!=null) {

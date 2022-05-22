@@ -138,7 +138,7 @@ class ReferralsViews extends View {
 
                             <br/><label>Productos</label>
                             <div style='max-height:calc(100% - 275px); overflow:auto;' >
-                                <table class='data'>
+                                <table class='data' id='referral-items'>
                                     <thead>
                                         <th>COD.</th>
                                         <th>DESCRIPCI&Oacute;N</th>
@@ -155,28 +155,29 @@ class ReferralsViews extends View {
                     parent::$html .= "
                                         <tr>
                                             <td>".$referral_items[0]."</td>
-                                            <td title='".$referral_items[1]."'>
+                                            <td title='".$referral_items[1]."\n".($referral_items[3]!="" ? "&lt;".$referral_items[3]."&gt;": "")."'>
                     ";
                     if (isset($referral_items[9]) && $referral_items[9]=='21') {
                         parent::$html .= "
-                                                <span class='enabled'>
+                                                <span class='description long enabled'>
                         ";
                     }
                     if (isset($referral_items[9]) && $referral_items[9]=='20') {
                         parent::$html .= "
-                                                <span class='disabled'>
+                                                <span class='description long disabled'>
                         ";
                     }
                     parent::$html .= "
-                                                ".$referral_items[1]."
+                                                    ".$referral_items[1]."
+                                                </span>
                     ";
                     if ($referral_items[3]!="") {
                         parent::$html .= "
-                                                <br/>(".$referral_items[3].")
+                                                <br/>
+                                                <span class='details long'>&lt;<em>".$referral_items[3]."</em>&gt;</span>
                         ";
                     }
                     parent::$html .= "
-                                                </span>
                                             </td>
                                             <td>".$referral_items[2]."</td>
                     ";
@@ -476,44 +477,44 @@ class ReferralsViews extends View {
                     parent::$html .= "
                                     <tr>
                                         <td><span class='id'>".$referral_items[0]."</span></td>
-                                        <td title='".$referral_items[1]."\n&lt;".$referral_items[3]."&gt;'>
+                                        <td title='".$referral_items[1]."\n".($referral_items[3]!="" ? "&lt;".$referral_items[3]."&gt;": "")."'>
                                             <span class='description'>
 
                     ";
                     if ($referral_items[9]=='21') {
                         if ($referral_items[6]==0) {
                             parent::$html .= "
-                                                <a class='empty'>
+                                                <span class='empty'>
                             ";
                         }
                         else if ($referral_items[4]!=$referral_items[6]) {
                             parent::$html .= "
-                                                <a class='warning'>
+                                                <span class='warning'>
                             ";
                         }
                         else {
                             parent::$html .= "
-                                                <a class='enabled'>
+                                                <span class='enabled'>
                             ";
                         }
                     }
                     elseif ($referral_items[9]=='20') {
                         parent::$html .= "
-                                                <a class='disabled'>
+                                                <span class='disabled'>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                                <a>
+                                                <span>
                         ";
                     }
                     parent::$html .= "
                                                         ".$referral_items[1]."
-                                                </a>
+                                                </span>
                     ";
                     if ($referral_items[3]!="") {
                         parent::$html .= "
-                                                    &lt;<em>".$referral_items[3]."</em>&gt;
+                                                &lt;<em>".$referral_items[3]."</em>&gt;
                         ";
                     }
                     parent::$html .= "

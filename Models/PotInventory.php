@@ -49,20 +49,36 @@ class PotInventoryModel {
 
         return DB::select(
             "
+
                 SELECT
                     pots_requests.product_id, pots_requests.zone_id,
                     SUM(pots_requests.quantity) AS quantity,
                     SUM(pots_requests.making) AS making,
                     SUM(pots_requests.completed) AS completed,
                     deliveries.delivered,
-                    SUM(pots_requests.completed)-deliveries.delivered AS available,
-                    zones_for_pots.zone_id, zones_for_pots.zone_name,
-                    products.product_id, products.product_description,
-                    product_categories.category_name
+                    SUM(pots_requests.completed)-IFNULL(deliveries.delivered, 0) AS available,
+                    deliveries.delivery_list,
+                    production.production_list,
+                    zones_for_pots.zone_id, zones_for_pots.zone_name, zones_for_pots.color,
+                    products.product_id, products.product_description, product_categories.category_name,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            pots_requests.request_id, '|',
+                            pots_requests.creation_date, '|',
+                            user_data.name, '|',
+                            pots_requests.making, '|',
+                            pots_requests.completed, '|',
+                            pots_requests.quantity, '|',
+                            pots_requests.observations
+                        )
+                        SEPARATOR '!'
+                    ) AS request_list
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
                 LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=pots_requests.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN (
                     SELECT
                         pots_deliveries.product_id, pots_deliveries.zone_id,
@@ -77,12 +93,34 @@ class PotInventoryModel {
                                 )
                             )
                             SEPARATOR '!'
-                    ) AS list
+                    ) AS delivery_list
                     FROM pots_deliveries
                     LEFT JOIN user_data ON user_data.user_data_id=pots_deliveries.taken_by
                     LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_deliveries.destination_zone
                     GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
+                LEFT JOIN (
+                    SELECT
+                        pots_requests.product_id, pots_requests.zone_id,
+                        GROUP_CONCAT(
+                            CONCAT(
+                                CONCAT(
+                                    pots_production_orders.request_id, '|',
+                                    pots_casts.cast_description, '|',
+                                    user_data.name, '|',
+                                    pots_production_orders.quantity, '|',
+                                    pots_production_orders.start_date
+                                )
+                            )
+                            SEPARATOR '!'
+                    ) AS production_list
+                    FROM pots_production_orders
+                    LEFT JOIN pots_requests ON pots_requests.request_id=pots_production_orders.request_id
+                    LEFT JOIN user_data ON user_data.user_data_id=pots_production_orders.worker_id
+                    LEFT JOIN pots_casts ON pots_casts.cast_id=pots_production_orders.cast_id
+                    WHERE pots_production_orders.status=2
+                    GROUP BY pots_requests.product_id, pots_requests.zone_id
+                ) AS production ON production.product_id=pots_requests.product_id AND production.zone_id=pots_requests.zone_id
                 WHERE $where
                 GROUP BY pots_requests.product_id, pots_requests.zone_id
                 ORDER BY $order

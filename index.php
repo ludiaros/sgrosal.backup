@@ -19,6 +19,10 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <link rel='stylesheet' type='text/css' media='print' href='<?php echo $_INFO['css-path']; ?>/print.css' />
         <!--<link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/debug.css' />-->
 
+        <!-- Main Quill library -->
+        <script src="//cdn.quilljs.com/1.3.6/quill.js"></script>
+        <link href="//cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
         <!--<script src='https://cdn.jsdelivr.net/npm/@shopify/draggable@1.0.0-beta.8/lib/draggable.bundle.js'></script>-->
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/MooTools-Core-1.6.0.js'></script>
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/MooTools-More-1.6.0.js'></script>

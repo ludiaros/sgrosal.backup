@@ -175,7 +175,7 @@ class PotProductionModel {
 
     public static function get_available_casts() {
 
-        $where = "1";
+        $where = "pots_casts_assignation.available>0";
 
         return DB::select(
             "
@@ -204,10 +204,27 @@ class PotProductionModel {
         );
     }
 
-    public static function get_production_orders() {
+    public static function get_production_orders($filter=null) {
 
         $where = "1";
         $order = "pots_production_orders.status ASC, pots_production_orders.start_date ASC";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                /*case 'user':
+                    $where .= "
+                        AND user_accounts.referrals_id=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
+                $where .= " AND pots_production_orders.start_date>='".$filter['date_ini']." 00:00:00'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!=='') {
+                $where .= " AND pots_production_orders.start_date<='".$filter['date_end']." 23:59:59'";
+            }
+        }
 
         return DB::select(
             "

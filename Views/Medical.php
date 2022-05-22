@@ -32,18 +32,18 @@ class MedicalViews extends View {
                             </div>
                         </span>
 
-                        <br /><label>Duración</label>
+                        <br /><label>Duraci&oacute;n</label>
                         <input type='date' name='start_date' />
                         <input type='number' name='days' min='1' max='999' value='1' onclick='this.select()' />
                         <label>Días</label>
 
-                        <br /><label>Diagnóstico</label>
+                        <br /><label>Diagn&oacute;stico</label>
                         <select name='event_type'>
                             <option>A.T.</option>
                             <option>E.G.</option>
                         </select>
-                        <input type='text' name='diagnosis_code' size='10' placeholder='Código...' />
-                        <input type='text' name='diagnosis_description' size='50' placeholder='Descripción...' />
+                        <input type='text' name='diagnosis_code' size='10' placeholder='C&oacute;digo...' />
+                        <input type='text' name='diagnosis_description' size='50' placeholder='Descripci&oacute;n...' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
@@ -74,7 +74,7 @@ class MedicalViews extends View {
                         <input type='date' name='start_date' value=".$medical_report['start_date']." disabled />
                         <input type='date' name='end_date' value=".$medical_report['end_date']." disabled />
 
-                        <br /><label>Diagnóstico</label>
+                        <br /><label>Diagn&oacute;stico</label>
                         <input type='text' size='50' value='".$medical_report['event_type']." [".$medical_report['diagnosis_code']."] - ".$medical_report['diagnosis_description']."' disabled />
 
         ";
@@ -178,7 +178,7 @@ class MedicalViews extends View {
         parent::$html .= "
                             </select>
 
-                            <br /><label>Código seguimiento</label>
+                            <br /><label>C&oacute;digo seguimiento</label>
                             <input type='text' name='tracking_code' size='20' />
 
                             <br /><label>Valor pagado</label>
@@ -331,7 +331,7 @@ class MedicalViews extends View {
         parent::$html .= "
                             </select>
 
-                            <br /><label>Código seguimiento</label>
+                            <br /><label>C&oacute;digo seguimiento</label>
                             <input type='text' name='tracking_code' size='20' />
 
                             <br /><label>Valor pagado</label>
@@ -496,11 +496,11 @@ class MedicalViews extends View {
                                 <th></th>
 
                                 <!--
-                                <th>Reportó<br/>Fecha</th>
+                                <th>Report&oacute;<br/>Fecha</th>
                                 -->
 
                                 <th>Empleado</th>
-                                <th>Diagnóstico</th>
+                                <th>Diagn&oacute;stico</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>EPS<br/>Radicado</th>
                                 <th>D&iacute;as EMP.<br/>Valor</th>

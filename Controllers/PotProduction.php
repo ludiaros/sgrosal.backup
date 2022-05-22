@@ -56,6 +56,14 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['workers'][$_POST['delete']]);
                         }
                     }
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

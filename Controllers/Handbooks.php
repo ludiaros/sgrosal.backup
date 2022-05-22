@@ -1,0 +1,123 @@
+﻿<?php
+class Controller {
+
+    public function _construct() {
+    }
+
+    public function start($server, $module, $paths, $appname) {
+
+        include_once("./Models/Utilities.php");
+        include_once("./Models/Handbooks.php");
+        include_once("./Models/Workers.php");
+        include_once("./Views/Handbooks.php");
+
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
+        $pages = $module['pages'];
+
+        if (isset($paths[2])) {
+
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch ($paths[2]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!=0 && $_POST['start_date']!='' && $_POST['diagnosis_code']!='' && $_POST['diagnosis_description']!='') {
+                            HandbooksModel::add_handbook(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['event_type'],
+                                $_POST['start_date'],
+                                $_POST['days'],
+                                $_POST['diagnosis_code'],
+                                $_POST['diagnosis_description'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+
+                        HandbooksViews::open_container($title);
+                        HandbooksViews::form_add_handbook($path, $workers);
+                        HandbooksViews::close_container();
+                    }
+                    break;
+
+                case 'edit':
+                    $chapters = HandbooksModel::get_handbook_sections($paths[3]);
+
+                    HandbooksViews::open_container($title);
+                    HandbooksViews::form_edit_handbook($path, $paths[3], $chapters, $actions);
+                    HandbooksViews::close_container();
+                    break;
+
+                case 'view':
+                    $chapters = HandbooksModel::get_handbook_sections($paths[3]);
+
+                    HandbooksViews::open_container($title);
+                    HandbooksViews::form_view_handbook($path, $chapters, $actions);
+                    HandbooksViews::close_container();
+                    break;
+
+                default:
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+            }
+        }
+        else {
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(110,111);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('handbooks');
+
+            $handbooks = HandbooksModel::get_handbooks($filter);
+
+            $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
+            $paginator = Utilities::get_pagination($page, $pages, $handbooks);
+            $handbooks = $paginator['slice'];
+
+            HandbooksViews::open_container($title);
+            HandbooksViews::form_actions($path, $actions);
+            HandbooksViews::form_filter($path, $filter);
+            HandbooksViews::list_handbooks($path, $handbooks, $actions);
+            HandbooksViews::form_pagination($path, $paginator);
+            HandbooksViews::close_container();
+        }
+
+        return HandbooksViews::output(true);
+    }
+}
+?>

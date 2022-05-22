@@ -120,7 +120,7 @@ class ReferralsModel {
                         '".$referral['zone_id']."',
                         '".$product['product_id']."',
                         '".$product['section']."',
-                        '".trim($product['details'], " .\t\n\r\0\x0B")."',
+                        '".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
                         ".$product['quantity'].",
                         0,
                         0,
@@ -138,7 +138,7 @@ class ReferralsModel {
                         referral_items
                     SET
                         quantity=".$product['quantity'].",
-                        details='".trim($product['details'], " .\t\n\r\0\x0B")."',
+                        details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
                         current_price=".($product['total_value']/$product['quantity'])."
                     WHERE
                         referral_id=".$referral['referral_id']."
@@ -147,7 +147,7 @@ class ReferralsModel {
                         AND
                         product_id='".$product['product_id']."'
                         AND
-                        details='".trim($product['details'], " .\t\n\r\0\x0B")."'
+                        details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."'
                  ";
             }
         }
@@ -203,7 +203,7 @@ class ReferralsModel {
                     '$zone_id',
                     '$product_id',
                     '',
-                    '$details',
+                    '".htmlentities(trim($details, " .\t\n\r\0\x0B"))."',
                     $quantity,
                     0,
                     0,

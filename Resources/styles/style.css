@@ -99,8 +99,8 @@ div.card-list div.card { height:auto; display:inline-block; margin:7px 5px; back
 div.card-list div.card fieldset { display:block; }
 div.card-list div.card span.card-title { display:block; padding:5px 10px 5px 10px; background:#F3F6F6; border-bottom:1px solid silver; border-radius:15px 0 0 0; }
 div.card-list div.card span.card-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-div.card-list div.card span.card-title i { width:16px; text-align:right; margin-right:5px; }
-div.card-list div.card span.card-title h1 { font-weight:bold; }
+div.card-list div.card span.card-title > i { width:16px; text-align:right; margin-right:5px; }
+div.card-list div.card span.card-title > h1 { font-weight:bold; }
 div.card-list div.card span.card-title form input { vertical-align:middle; }
 div.card-list div.card span.card-title form button { vertical-align:middle; }
 div.card-list div.card span.card-title form span { vertical-align:middle; }
@@ -167,8 +167,33 @@ div.global-actions.steps-menu > a.step.selected { background:#004040; color:whit
 div.global-actions.steps-menu > a.step > span { display:inline-block;  width:6em; float:left; }
 div.global-actions.steps-menu > a.step > span i.icon {  font-size:1em; }
 div.global-actions.steps-menu > a.step > i.arrow { font-size:2.5em; vertical-align:middle; float:right; }
-/*div.global-actions.steps-menu > i { padding:1px 5px; font-size:2em; font-weight:bold; vertical-align:middle; color:#004040; }
-div.global-actions.steps-menu > i.selected { background:#004040; color:white; }*/
+
+div.handbook-sections { height:calc(100% - 30px); overflow-y:scroll; }
+div.handbook-sections.edit { height:calc(100% - 85px); overflow-y:scroll; }
+div.handbook-sections section { }
+div.handbook-sections section span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+div.handbook-sections section span a { padding:3px 0; color:#003300; }
+div.handbook-sections section span a:hover { background:#E0E0E0; }
+div.handbook-sections section span a.chapter { margin-left:0.5em; font-weight:bold; text-transform:uppercase; }
+div.handbook-sections section span a.section { margin-left:1.5em; font-weight:bold; text-transform:uppercase; }
+div.handbook-sections section span a.subsection { margin-left:3.25em; font-weight:bold; }
+div.handbook-sections section span a.hb-action i { font-size:0.75em; padding:0 2px; }
+div.handbook-sections i.add-chapter { margin-left:1em; }
+div.handbook-sections i.add-section { margin-left:2em; }
+div.handbook-sections i.add-subsection { margin-left:4em; }
+
+div.handbook-content {  padding:1cm; height:calc(100% - 30px - 2cm); overflow-y:scroll; font-size:1.1em; font-family:Arial; }
+div.handbook-content section.chapter { /*border:1px solid #E0E0E0;*/ }
+div.handbook-content section h1 { text-align:center; text-transform:uppercase; margin-top:2em; }
+div.handbook-content section h2 { text-align:left; text-transform:uppercase; margin-top:1em; }
+div.handbook-content section h3 { text-align:left; margin-top:1em; }
+div.handbook-content section article p { text-align:justify; margin-bottom:1em; }
+div.handbook-content section article > ul { margin-left:1.5em; list-style:square outside; }
+div.handbook-content section article > ul > li {  margin-bottom:1em; }
+div.handbook-content section article > ul > li > ul { margin-left:1em; list-style:circle outside; }
+div.handbook-content section article > ul > li > ul > li {  }
+div.handbook-content section article img { display:block; margin:0 auto; margin-bottom:1em; width:50%; }
+
 
 /* MODAL BOX*/
 /* The Modal (background) */
@@ -312,6 +337,14 @@ i.action.settings { padding:0; margin:5px 5px 0 5px; font-size:24px; background:
 i.button { padding:5px 15px; font-size:16px; color:white; border-radius:3px; }
 i.button:hover { box-shadow:1px 1px 2px #333333; opacity: 0.5; }
 i.button::after { font:bold 1em Cantarell, Arial, Sans; }
+i.button.small { padding:5px; font-size:0.75em; border-radius:2px; }
+
+i.button.add-chapter { background:transparent; color:#009900; border-bottom:1px solid #009900; cursor:pointer; }
+i.button.add-chapter::after { content:" CAPÍTULO"; }
+i.button.add-section { background:transparent; color:#009900; border-bottom:1px solid #009900; cursor:pointer; }
+i.button.add-section::after { content:" SECCIÓN"; }
+i.button.add-subsection { background:transparent; color:#009900; border-bottom:1px solid #009900; cursor:pointer; }
+i.button.add-subsection::after { content:" SUBSECCIÓN"; }
 
 i.button.close { background:#AA3333; }
 i.button.close::after { content:" CERRAR"; }
@@ -400,6 +433,11 @@ select:hover { box-shadow:1px 1px 2px #AAEEFF; }
 
 span.comment { display:block; max-width:fit-content; margin:4px; padding:5px 10px; border-radius:5px; background:#E9F9E9; }
 
+span.disabled { color:#660000; text-decoration:line-through; }
+span.empty { color:#660000; }
+span.enabled { color:#003300; }
+span.warning { color:#CC6600; }
+
 span.error { padding:10px 25px; color:#660000; font-size:1.2em; font-weight:bold; }
 
 span.item { display:inline-block; padding:2px 4px; margin:1px 0; font-size:0.8em; border:1px solid silver; border-radius:3px; }
@@ -438,10 +476,16 @@ span.select.deliveries { width:25em; padding:0; }
 span.select.deliveries div.select-title { float:right; }
 span.select.deliveries div.select-title span { margin:0 5px; }
 span.select.deliveries div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
-span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 13px); }
+span.select.deliveries div.select-content span { max-width:inherit; width:calc(100% - 13px); text-align:left; }
+
+span.select.orders { width:25em; padding:0; }
+span.select.orders div.select-title { float:right; }
+span.select.orders div.select-title span { margin:0 5px; }
+span.select.orders div.select-content { width:auto; max-height:auto; margin:0 auto; padding:0; overflow:auto;}
+span.select.orders div.select-content span { max-width:calc(100% - 12px); width:100%; padding:2px 5px; text-align:left; }
 
 span.select.requests { width:25em; padding:0; }
-span.select.requests div.select-title { float:none; text-align:left; }
+span.select.requests div.select-title { float:right; }
 span.select.requests div.select-title > i { float:left; margin-right:0.25em; }
 span.select.requests div.select-title > span { margin:0 auto; font-size:0.9em; }
 span.select.requests div.select-title > span.quantity { margin-right:0.25em; font-size:1em; }
@@ -518,8 +562,8 @@ table.data tbody tr td button i { margin:0; padding:0; }
 table.data tbody tr td span { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 table.data tbody tr td span:hover { width:auto; }
 table.data tbody tr td span.small_resume { max-width:12.5em; }
-table.data tbody tr td span.warning { max-width:max-content; font-weight:bold; color:#CC6633; }
-table.data tbody tr td span.select { float:left; width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/*table.data tbody tr td span.warning { max-width:max-content; font-weight:bold; color:#CC6633; }*/
+table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
 table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
@@ -544,9 +588,10 @@ table#extraction_tasks td { vertical-align:top; }
 table#extraction_tasks td.product-description:hover { max-width:auto; }
 table#extraction_tasks tbody tr td span { display:block; clear:both; min-width:212px; width:auto; }
 
-table#inventory tbody tr td span.select div.select-content { margin:0; padding:0; }
-table#inventory tbody tr td span.select div.select-content > span { width:100%; margin:0; padding:0; font-size:1em; }
-table#inventory tbody tr td span.select div.select-content > span span:nth-child(1) { width:60%; }
+table#inventory tbody tr td > span.quantity { float:right; }
+table#inventory tbody tr td > span.select.requests { width:12.5em; }
+table#inventory tbody tr td > span.select.orders { width:12.5em; }
+table#inventory tbody tr td > span.select.deliveries { width:12.5em; }
 
 table#licenses tbody tr td > span { width:12.5em; white-space:initial; overflow:initial; }
 
@@ -563,12 +608,13 @@ table#modules tbody tr td i { width:16px; margin-right:5px; text-align:center; }
 table#modules tbody tr td i.action { width:auto; margin:0 auto; padding:0 10px; }
 
 table#payment-records tbody tr td span { max-width:17.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;  }
-table#payment-records tbody tr td div.payment { display:block; float:right; margin:5px; padding:10px; text-align:left; background:#E9F9E9; border-radius:5px; }
+table#payment-records tbody tr td div.payment { display:block; width:17.5em; float:right; margin:5px; padding:10px; text-align:left; background:#E9F9E9; border-radius:5px; }
 table#payment-records tbody tr td div.payment > span { float:left; margin-right:1em; }
 table#payment-records tbody tr td div.payment > a { float:right; }
 
-table#pots-requests tbody tr td.quantity { text-align:right; }
-table#pots-requests tbody tr td.quantity span.quantity { float:none; }
+/*table#pots-requests tbody tr td.quantity { text-align:right; }
+table#pots-requests tbody tr td.quantity span.quantity { float:none; }*/
+table#pots-requests tbody tr td span.select div.select-title { float:none; }
 
 table#production-items tbody tr td.actions form span.select { max-width:17.5em; width:17.5em; float:right; border:1px solid transparent; }
 table#production-items tbody tr td.actions form span.select:hover { border:1px solid silver; }
@@ -582,7 +628,7 @@ table#production-items tbody tr td.actions form button i { padding:2px 10px; }
 
 table#referral-items {}
 table#referral-items td span.id { width:8em; }
-table#referral-items td span.description { max-width:20em; width:20em; }
+table#referral-items td span.long { max-width:25em; width:25em; }
 table#referral-items td em { font-size:0.9em; }
 
 table#routes tbody tr td { vertical-align:top; }
