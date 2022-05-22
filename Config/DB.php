@@ -134,11 +134,19 @@ class DB {
                             }
                         break;
 
-                        case 'FIRSTCOLUMNASKEY'://VALUE=>VALUE
+                        case 'FIRSTCOLUMNASKEY'://VALUE=>ROW
                             self::$result = array();
 
                             while($row = $r->fetch_row()) {
                                 self::$result[$row[0]] = $row;
+                            }
+                        break;
+
+                        case 'MULTIARRAY'://VALUE=>[VALUE=>ROW]
+                            self::$result = array();
+
+                            while($row = $r->fetch_row()) {
+                                self::$result[$row[0]][$row[1]] = $row;
                             }
                         break;
 
