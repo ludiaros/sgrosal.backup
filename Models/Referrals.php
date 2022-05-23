@@ -702,8 +702,10 @@ class ReferralsModel {
 
         $where = "referral_comments.status=2";
 
+        if (isset($filter['role'])) { $filter['user_role'] = $filter['role']; }
+
         if ($filter!=null) {
-            switch ($filter['role']) {
+            switch ($filter['user_role']) {
                 case 'devel':
                     $where .= "
                         AND true
