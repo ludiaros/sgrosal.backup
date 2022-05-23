@@ -519,9 +519,12 @@ span.status.inactive { border-color:#00AA00; }
 span.status.starting { border-color:#AAAA00; }
 span.status.running { border-color:#00AA00; }
 
+span#info a:hover { text-decoration:underline; }
+
 span#modal-filter { display:inline-block; margin-right:10px; padding:4px 10px; background-color: white; border:1px solid silver; }
 
-span#info a:hover { text-decoration:underline; }
+span#ql-save { float:right; vertical-align:middle; padding:5px; cursor:pointer; }
+span#ql-save:hover { color:green; }
 
 table { margin:0; padding:0; }
 table.data { width:100%; border-collapse:collapse; background:white; border:1px solid silver; }
