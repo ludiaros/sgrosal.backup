@@ -168,19 +168,22 @@ div.global-actions.steps-menu > a.step > span { display:inline-block;  width:6em
 div.global-actions.steps-menu > a.step > span i.icon {  font-size:1em; }
 div.global-actions.steps-menu > a.step > i.arrow { font-size:2.5em; vertical-align:middle; float:right; }
 
-div.handbook-sections { height:calc(100% - 30px); overflow-y:scroll; }
+div.handbook-sections { height:calc(100% - 44px); overflow-y:scroll; }
 div.handbook-sections.edit { height:calc(100% - 85px); overflow-y:scroll; }
-div.handbook-sections section { }
-div.handbook-sections section span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-div.handbook-sections section span a { padding:3px 0; color:#003300; }
+div.handbook-sections section { border-left:1px dotted silver; }
+div.handbook-sections section span { display:block; padding:0.1em 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+div.handbook-sections section span a { color:#003300; font-size:0.9em; }
 div.handbook-sections section span a:hover { background:#E0E0E0; }
-div.handbook-sections section span a.chapter { margin-left:0.5em; font-weight:bold; text-transform:uppercase; }
-div.handbook-sections section span a.section { margin-left:1.5em; font-weight:bold; text-transform:uppercase; }
-div.handbook-sections section span a.subsection { margin-left:3.25em; font-weight:bold; }
 div.handbook-sections section span a.hb-action i { font-size:0.75em; padding:0 2px; }
+div.handbook-sections section.chapter { margin-left:0.5em; }
+div.handbook-sections section.chapter span a { font-weight:bold; text-transform:uppercase; }
+div.handbook-sections section.section { margin-left:1.5em; }
+div.handbook-sections section.section span a { font-weight:bold; text-transform:uppercase; }
+div.handbook-sections section.subsection { margin-left:1.5em; }
+div.handbook-sections section.subsection span a { font-weight:bold; }
 div.handbook-sections i.add-chapter { margin-left:1em; }
 div.handbook-sections i.add-section { margin-left:2em; }
-div.handbook-sections i.add-subsection { margin-left:4em; }
+div.handbook-sections i.add-subsection { margin-left:2em; }
 
 div.handbook-content {  padding:1cm; height:calc(100% - 30px - 2cm); overflow-y:scroll; font-size:1.1em; font-family:Arial; }
 div.handbook-content section.chapter { /*border:1px solid #E0E0E0;*/ }
