@@ -67,6 +67,7 @@ window.addEvent(
                                                 },
                                                 onSuccess: function(response) {
                                                     console.log(response.trim());
+                                                    location.reload();
                                                 },
                                                 onFailure: function(){
                                                     console.log('Failed!!!');
