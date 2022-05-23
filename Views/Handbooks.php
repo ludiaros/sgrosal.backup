@@ -102,9 +102,9 @@ class HandbooksViews extends View {
         if (count($chapters)>0) {
             foreach ($chapters as $chapter) {
                 parent::$html .= "
-                                <section>
+                                <section class='chapter'>
                                     <span>
-                                        <a class='hb-section chapter' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
+                                        <a class='hb-section' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
                                             ".$chapter['section_index'].". ".$chapter['section_title']."
                                         </a>
                                     </span>
@@ -112,9 +112,9 @@ class HandbooksViews extends View {
                 if (isset($chapter['sections'])) {
                     foreach ($chapter['sections'] as $section) {
                         parent::$html .= "
-                                    <section>
+                                    <section class='section'>
                                         <span>
-                                            <a class='hb-section section' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
+                                            <a class='hb-section' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
                                                 ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
                                             </a>
                                         </span>
@@ -122,9 +122,9 @@ class HandbooksViews extends View {
                         if (isset($section['subsections'])) {
                             foreach ($section['subsections'] as $subsect) {
                                 parent::$html .= "
-                                        <section>
+                                        <section class='subsection'>
                                             <span>
-                                                <a class='hb-section subsection' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
+                                                <a class='hb-section' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
                                                     ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
                                                 </a>
                                             </span>
@@ -229,9 +229,9 @@ class HandbooksViews extends View {
         if (count($chapters)>0) {
             foreach ($chapters as $chapter) {
                 parent::$html .= "
-                                <section>
+                                <section class='chapter'>
                                     <span>
-                                        <a class='hb-section chapter' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
+                                        <a class='hb-section' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
                                             ".$chapter['section_index'].". ".$chapter['section_title']."
                                         </a>
                                     </span>
@@ -239,9 +239,9 @@ class HandbooksViews extends View {
                 if (isset($chapter['sections'])) {
                     foreach ($chapter['sections'] as $section) {
                         parent::$html .= "
-                                    <section>
+                                    <section class='section'>
                                         <span>
-                                            <a class='hb-section section' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
+                                            <a class='hb-section' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
                                                 ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
                                             </a>
                                         </span>
@@ -249,9 +249,9 @@ class HandbooksViews extends View {
                         if (isset($section['subsections'])) {
                             foreach ($section['subsections'] as $subsect) {
                                 parent::$html .= "
-                                        <section>
+                                        <section class='subsection'>
                                             <span>
-                                                <a class='hb-section subsection' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
+                                                <a class='hb-section' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
                                                     ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
                                                 </a>
                                             </span>
