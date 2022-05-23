@@ -52,6 +52,34 @@ window.addEvent(
                                     }
                                 }
                             );
+                            $$('div.ql-toolbar')[0].appendHTML("<span id='ql-save' class='ql-formats'><i class='fas fa-save'></i></span>");
+
+                            $('ql-save').addEvent(
+                                'click',
+                                function() {
+                                    if (change.length()>0) {
+                                        var request = new Request(
+                                            {
+                                                url: window.location.origin + "/sgrosal/api.php/handbooks",
+                                                data: '{"text":"' + quill.root.innerHTML + '"}',
+                                                method: 'POST',
+                                                onRequest: function() {
+                                                },
+                                                onSuccess: function(response) {
+                                                    console.log(response.trim());
+                                                },
+                                                onFailure: function(){
+                                                    console.log('Failed!!!');
+                                                }
+                                            }
+                                        );
+                                        request.send();
+
+                                        change = new Delta();
+                                    }
+                                }
+                            );
+
                             // Store accumulated changes
                             var change = new Delta();
                             quill.on(
@@ -62,7 +90,7 @@ window.addEvent(
                             );
 
                             // Save periodically
-                            setInterval(
+                            /*setInterval(
                                 function() {
                                     if (change.length() > 0) {
                                         //console.log(quill.root.innerHTML);
@@ -70,7 +98,7 @@ window.addEvent(
                                     }
                                 },
                                 5000
-                            );
+                            );*/
 
                             window.addEvent(
                                 'unload',
