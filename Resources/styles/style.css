@@ -169,7 +169,7 @@ div.global-actions.steps-menu > a.step > span i.icon {  font-size:1em; }
 div.global-actions.steps-menu > a.step > i.arrow { font-size:2.5em; vertical-align:middle; float:right; }
 
 div.handbook-sections { height:calc(100% - 44px); overflow-y:scroll; }
-div.handbook-sections.edit { height:calc(100% - 85px); overflow-y:scroll; }
+div.handbook-sections.edit { height:calc(100% - 44px); overflow-y:scroll; }
 div.handbook-sections section { border-left:1px dotted silver; }
 div.handbook-sections section span { display:block; padding:0.1em 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 div.handbook-sections section span a { color:#003300; font-size:0.9em; }
