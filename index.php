@@ -29,6 +29,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/Chart.bundle.min.js'></script>
 
         <!--<script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/utils.db.js'></script>-->
+        <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/utils.editor.js'></script>
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/utils.general.js'></script>
     </head>
 
