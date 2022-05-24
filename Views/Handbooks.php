@@ -157,10 +157,6 @@ class HandbooksViews extends View {
                     </div>
 
                     <div class='card complete' style='width:calc(75% - 20px);'>
-                        <span class='card-title'>
-                            <h1 class='title'>Contenido</h1>
-                        </span>
-
                         <span class='card-block'>
                             <div class='handbook-content'>
         ";
@@ -281,10 +277,6 @@ class HandbooksViews extends View {
                     </div>
 
                     <div class='card complete' style='width:calc(75% - 20px);'>
-                        <span class='card-title'>
-                            <h1 class='title'>Contenido</h1>
-                        </span>
-
                         <span class='card-block'>
                             <div class='handbook-content'>
         ";
