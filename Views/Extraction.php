@@ -365,16 +365,25 @@ class ExtractionViews extends View {
                                             ".$extraction['section_id']."
                                             <br/>
                                             <span class='select'>
-                                                <div class='select-title'><i class='fas fa-caret-down'></i>".$extraction_products[$extraction['extraction_id']][1]." items</div>
-                                                <div class='select-content'>
+                                                <div class='select-title'>
+                                                    <i class='fas fa-caret-down'></i>
+                                                    ".(isset($extraction_products[$extraction['extraction_id']][1]) ? $extraction_products[$extraction['extraction_id']][1]." items" : "")."
+                                                </div>
                 ";
-                foreach (explode('!', $extraction_products[$extraction['extraction_id']][2]) as $product) {
+                if (isset($extraction_products[$extraction['extraction_id']][2])) {
                     parent::$html .= "
+                                                <div class='select-content'>
+                    ";
+                    foreach (explode('!', $extraction_products[$extraction['extraction_id']][2]) as $product) {
+                        parent::$html .= "
                                                     <span title='$product'>$product</span>
+                        ";
+                    }
+                    parent::$html .= "
+                                                </div>
                     ";
                 }
                 parent::$html .= "
-                                                </div>
                                             </span>
                                         </td>
                                         <td>
