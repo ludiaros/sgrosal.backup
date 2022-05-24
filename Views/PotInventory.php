@@ -105,9 +105,9 @@ class PotInventoryViews extends View {
                                                         <span>
                                                             <b>[".$request[1]."]</b>
                                                             <br/>
-                                                            <b>".$request[5]." Unidades</b>
-                                                            <br/>
                                                             ".$request[2]."
+                                                            <br/>
+                                                            <b>".$request[5]." Unidades</b>
                                                         </span>
                         ";
                     }parent::$html .= "
