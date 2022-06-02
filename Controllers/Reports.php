@@ -88,6 +88,7 @@ class Controller {
 
             $filter['status'] = array(2);
             $workers = WorkersModel::get_workers($filter);
+            $jobs = TasksModel::get_jobs($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $tasks);
@@ -96,7 +97,7 @@ class Controller {
             ReportViews::open_container($title);
             ReportViews::form_actions($path, $actions);
             ReportViews::form_filter($path, $filter);
-            ReportViews::form_filter_modal($path, $filter, $workers);
+            ReportViews::form_filter_modal($path, $filter, $workers, $jobs);
             ReportViews::list_tasks($path, $paged_tasks, $actions);
             ReportViews::form_pagination($path, $paginator);
             ReportViews::close_container();
