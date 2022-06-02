@@ -20,7 +20,7 @@ class PotProductionViews extends View {
         ";
     }
 
-    public static function list_production_orders($path, $filter, $categories, $casts, $workers, $requests, $orders, $actions) {
+    public static function list_production_orders($path, $filter, $categories, $casts, $workers, $products, $requests, $orders, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
                     <div class='card complete' style='width:calc(50% - 20px);'>
@@ -64,71 +64,65 @@ class PotProductionViews extends View {
                                 <thead>
                                     <tr>
                                         <th class='quantity'>Dsp.</th>
-                                        <th>Molde<br/>Asignado</th>
+                                        <th>Molde</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>
         ";
         if ($casts!==null) {
             foreach ($casts as $cast) {
+                $id = $cast['cast_id'];
                 parent::$html .= "
                                     <tr>
                                         <td class='quantity'>".$cast['available']."</td>
-                                        <td>
-                                            ".$cast['cast_description']."
-                                            <br/>
-                                            <select id='worker' required>
-                                                <option></option>
+                                        <td>".$cast['cast_description']."</td>
+                                        <td class='actions'>
+                                            <form id='assign_cast' method='POST' action='$path/add' style='margin:0 auto;'>
+                                                <select id='worker' required>
+                                                    <option></option>
                 ";
                 if ($workers!==null) {
                     foreach ($workers as $worker) {
                         parent::$html .= "
-                                                <option value='".$worker['worker_id']."'>".$worker['name']."</option>
+                                                    <option value='".$worker['worker_id']."'>".$worker['name']."</option>
                         ";
                     }
                 }
                 parent::$html .= "
-                                            </select>
-                                        </td>
-                                        <td class='actions'>
-                                            <form id='assign_cast' method='POST' action='$path/add' style='margin:0 auto;'>
-                                                <span class='select'>
+                                                </select>
+                                                <br/>
+                                                <select id='product' required>
+                                                    <option></option>
                 ";
-                $id = $cast['cast_id'];
-                if (!isset($requests[$id])) {
-                    parent::$html .= "
-                                                    <div class='select-title'><a class='empty'>Sin pedidos pendientes</a></div>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                                    <div class='select-title'><i class='fas fa-caret-down'></i>".$requests[$id][1]." pedidos</div>
-                                                    <div class='select-content'>
-                    ";
-                    $i=0;
-                    foreach (explode('!', $requests[$id][2]) as $list) {
-                        $request = explode('|', $list);
-                        if ($request[0]!='') {
+                if (isset($products[$id])) {
+                    foreach (explode('!', $products[$id][1]) as $list) {
+                        $product = explode('|', $list);
+                        if ($product[0]!='') {
                             parent::$html .= "
-                                                        <div>
-                                                            <input type='hidden' name='casts[$i][request_id]' value='".$request[0]."' />
-                                                            <input type='hidden' name='casts[$i][zone_id]' value='".$request[5]."' />
-                                                            <span style='color:".$request[7]."'>[".$request[0]."] ".$request[6]."</span>
-                                                            <span>".$request[4]."</span>
-                                                            <input type='number' name='casts[$i][value]' value='0' />
-                                                            de ".$request[1]-$request[2]-$request[3]."
-                                                        </div>
+                                                    <option value='".$product[0]."'>".$product[1]."</option>
                             ";
-                            $i++;
                         }
                     }
-                    parent::$html .= "
-                                                        <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save'></i></button>
-                                                    </div>
-                    ";
                 }
                 parent::$html .= "
-                                                </span>
+                                                </select>
+                                                <br/>
+                                                <select id='product' required>
+                                                    <option></option>
+                ";
+                if (isset($requests[$id])) {
+                    foreach (explode('!', $requests[$id][1]) as $list) {
+                        $request = explode('|', $list);
+                        if ($product[0]!='') {
+                            parent::$html .= "
+                                                    <option value='".$request[0]."'>".$request[5]." (".($request[1]-$request[2]-$request[3]).")</option>
+                            ";
+                        }
+                    }
+                }
+                parent::$html .= "
+                                                </select>
                                             </form>
                                         </td>
                                     </tr>
