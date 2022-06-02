@@ -108,15 +108,16 @@ class Controller {
             //$casts = PotProductionModel::get_available_casts();
 
             $categories = PotProductionModel::get_categories($filter);
-            $casts = PotProductionModel::get_casts();
+            $casts = PotProductionModel::get_casts($filter);
             $workers = PotProductionModel::get_workers();
+            $products = PotProductionModel::get_products_by_cast($filter);
             $requests = PotProductionModel::get_requests_by_cast($filter);// MOVE TO PotsRequests
             $orders = PotProductionModel::get_production_orders($filter);
 
             PotProductionViews::open_container($title);
             //PotProductionViews::menu_steps($path, $actions, $paths[1]);
             PotProductionViews::form_filter($path, $filter);
-            PotProductionViews::list_production_orders($path, $filter, $categories, $casts, $workers, $requests, $orders, $actions);
+            PotProductionViews::list_production_orders($path, $filter, $categories, $casts, $workers, $products, $requests, $orders, $actions);
             PotProductionViews::close_container();
         }
 
