@@ -708,25 +708,25 @@ class ReferralsModel {
             switch ($filter['user_role']) {
                 case 'devel':
                     $where .= "
-                        AND true
+                        AND referral_comments.created_by!=".$filter['id']."
                     ";
                 break;
 
                 case 'administrator':
                     $where .= "
-                        AND true
+                        AND referral_comments.created_by!=".$filter['id']."
                     ";
                 break;
 
                 case 'dispatcher':
                     $where .= "
-                        AND true
+                        AND referral_comments.created_by!=".$filter['id']."
                     ";
                 break;
 
                 case 'assistant':
                     $where .= "
-                        AND true
+                        AND referral_comments.created_by!=".$filter['id']."
                     ";
                 break;
 
@@ -736,6 +736,8 @@ class ReferralsModel {
                             referrals.client_id=".$filter['client_id']."
                             AND
                             referrals.zone_id='".$filter['zone_id']."'
+                            AND
+                            referral_comments.created_by!=".$filter['id']."
                         )
                     ";
                 break;

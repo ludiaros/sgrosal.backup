@@ -104,16 +104,19 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
 
+            //$products = PotProductionModel::get_product_queue($filter);
+            //$casts = PotProductionModel::get_available_casts();
+
             $categories = PotProductionModel::get_categories($filter);
-            $products = PotProductionModel::get_product_queue($filter);
-            $orders = PotProductionModel::get_production_orders($filter);
-            $casts = PotProductionModel::get_available_casts();
+            $casts = PotProductionModel::get_casts();
             $workers = PotProductionModel::get_workers();
+            $requests = PotProductionModel::get_requests_by_cast($filter);// MOVE TO PotsRequests
+            $orders = PotProductionModel::get_production_orders($filter);
 
             PotProductionViews::open_container($title);
             //PotProductionViews::menu_steps($path, $actions, $paths[1]);
             PotProductionViews::form_filter($path, $filter);
-            PotProductionViews::list_production_orders($path, $filter, $products, $categories, $orders, $casts, $workers, $actions);
+            PotProductionViews::list_production_orders($path, $filter, $categories, $casts, $workers, $requests, $orders, $actions);
             PotProductionViews::close_container();
         }
 

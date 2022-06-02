@@ -20,7 +20,197 @@ class PotProductionViews extends View {
         ";
     }
 
-    public static function list_production_orders($path, $filter, $products, $categories, $orders, $casts, $workers, $actions) {
+    public static function list_production_orders($path, $filter, $categories, $casts, $workers, $requests, $orders, $actions) {
+        parent::$html .= "
+                <div class='card-list full-height'>
+                    <div class='card complete' style='width:calc(50% - 20px);'>
+                        <span class='card-title'>
+                            <h1>Pendientes</h1>
+                            <form method='POST' action='$path/filter'>
+                                <fieldset>
+                                    <legend>Sección</legend>
+        ";
+        if ($filter['checkall']) {
+            parent::$html .= "
+                                <button class='category enabled' name='uncheckall' value='".($categories==null?'':implode(',', $categories))."'><i class='fas fa-check-square'></i> *</button>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <button class='category disabled' name='checkall' value='".($categories==null?'':implode(',', $categories))."'><i class='fas fa-square'></i> *</button>
+            ";
+        }
+        if ($categories!=null) {
+            foreach ($categories as $category) {
+                if ($filter['sections']!==null && in_array($category, $filter['sections'], true)) {
+                    parent::$html .= "
+                                    <button class='category enabled' name='uncheck' value='".$category."'><i class='fas fa-check-square'></i> ".$category."</button>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <button class='category disabled' name='check' value='".$category."'><i class='fas fa-square'></i> ".$category."</button>
+                    ";
+                }
+            }
+        }
+        parent::$html .= "
+                                </fieldset>
+                            </form>
+                        </span>
+
+                        <span class='card-table production'>
+                            <table class='data small' id='production-items'>
+                                <thead>
+                                    <tr>
+                                        <th class='quantity'>Dsp.</th>
+                                        <th>Molde<br/>Asignado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        ";
+        if ($casts!==null) {
+            foreach ($casts as $cast) {
+                parent::$html .= "
+                                    <tr>
+                                        <td class='quantity'>".$cast['available']."</td>
+                                        <td>
+                                            ".$cast['cast_description']."
+                                            <br/>
+                                            <select id='worker' required>
+                                                <option></option>
+                ";
+                if ($workers!==null) {
+                    foreach ($workers as $worker) {
+                        parent::$html .= "
+                                                <option value='".$worker['worker_id']."'>".$worker['name']."</option>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                            </select>
+                                        </td>
+                                        <td class='actions'>
+                                            <form id='assign_cast' method='POST' action='$path/add' style='margin:0 auto;'>
+                                                <span class='select'>
+                ";
+                $id = $cast['cast_id'];
+                if (!isset($requests[$id])) {
+                    parent::$html .= "
+                                                    <div class='select-title'><a class='empty'>Sin pedidos pendientes</a></div>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                                    <div class='select-title'><i class='fas fa-caret-down'></i>".$requests[$id][1]." pedidos</div>
+                                                    <div class='select-content'>
+                    ";
+                    $i=0;
+                    foreach (explode('!', $requests[$id][2]) as $list) {
+                        $request = explode('|', $list);
+                        if ($request[0]!='') {
+                            parent::$html .= "
+                                                        <div>
+                                                            <input type='hidden' name='casts[$i][request_id]' value='".$request[0]."' />
+                                                            <input type='hidden' name='casts[$i][zone_id]' value='".$request[5]."' />
+                                                            <span style='color:".$request[7]."'>[".$request[0]."] ".$request[6]."</span>
+                                                            <span>".$request[4]."</span>
+                                                            <input type='number' name='casts[$i][value]' value='0' />
+                                                            de ".$request[1]-$request[2]-$request[3]."
+                                                        </div>
+                            ";
+                            $i++;
+                        }
+                    }
+                    parent::$html .= "
+                                                        <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save'></i></button>
+                                                    </div>
+                    ";
+                }
+                parent::$html .= "
+                                                </span>
+                                            </form>
+                                        </td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </span>
+                    </div>
+
+                    <div class='card complete orders'>
+                        <span class='card-title'>
+                            <h1 class='title'>&Oacute;rdenes en producci&oacute;n</h1>
+                        </span>
+
+                        <span class='card-table orders'>
+                            <table class='data small' id='orders'>
+                                <thead>
+                                    <tr>
+                                        <th class='quantity'>Cant.</th>
+                                        <th>Producto<br/>Molde</th>
+                                        <th>Responsable</th>
+                                        <th>Hora inicio<br/>Hora fin</th>
+                                        <th class='actions'></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        ";
+        if ($orders!==null) {
+            foreach ($orders as $order) {
+                parent::$html .= "
+                                    <tr>
+                                        <td class='quantity'>".$order['quantity']."</td>
+                                        <td>
+                                            ".$order['product_description']."
+                                            <br/>
+                                            MOLDE: ".$order['cast_description']."
+                                        </td>
+                                        <td>".$order['name']."</td>
+                                        <td>
+                                            ".substr($order['start_date'], 0, 16)."
+                                            <br/>
+                                            ".substr($order['end_date'], 0, 16)."
+                                        </td>
+                                        <td class='actions'>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($order['status'], $action['if_status']) && $action['type']=='table') {
+                        parent::$html .= "
+                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                                    </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                        </td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </span>
+                        <span class='card-actions'>
+        ";
+        if (isset($actions['print'])) {
+            parent::$html .= "
+                            <a href='$path/print' title='Imprimir &oacute;rdenes de producci&oacute;n'><i class='fas fa-print action card print'></i></a>
+            ";
+        }
+        parent::$html .= "
+                        </span>
+                    </div>
+                </div>
+        ";
+    }
+
+    /*public static function list_production_orders($path, $filter, $products, $categories, $orders, $casts, $workers, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
                     <div class='card complete' style='width:calc(50% - 20px);'>
@@ -217,6 +407,6 @@ class PotProductionViews extends View {
                     </div>
                 </div>
         ";
-    }
+    }*/
 }
 ?>

@@ -135,17 +135,63 @@ class PotProductionModel {
         );
     }
 
-    public static function get_product_queue($filter=null) {
+    // MOVE TO PotsRequests
+    public static function get_requests_by_cast($filter=null) {
 
         $where = "pots_requests.quantity-pots_requests.making-pots_requests.completed>0";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                /*case 'user':
+                case 'user':
                     $where .= "
-                        AND user_accounts.referrals_id=".$filter['user_id']."
                     ";
-                break;*/
+                break;
+            }
+
+            if (isset($filter['sections']) && $filter['sections']!==null) {
+                $where .= " AND product_categories.category_name IN ('".implode("', '", $filter['sections'])."')";
+            }
+        }
+        return DB::select(
+            "
+                SELECT
+                    pots_casts.cast_id, COUNT(pots_requests.request_id) AS total,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            pots_requests.request_id, '|',
+                            pots_requests.quantity, '|',
+                            pots_requests.making, '|',
+                            pots_requests.completed, '|',
+                            products.product_description, '|',
+                            zones_for_pots.zone_id, '|',
+                            zones_for_pots.zone_name, '|',
+                            zones_for_pots.color
+                        )
+                        SEPARATOR '!'
+                    ) AS requests
+                FROM pots_casts
+                LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
+                LEFT JOIN pots_requests ON pots_requests.product_id=pots_casts_used.product_id
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
+                WHERE $where
+                GROUP BY pots_casts.cast_id
+            ",
+            "FIRSTCOLUMNASKEY"
+        );
+    }
+
+    /*public static function get_product_queue($filter=null) {
+
+        $where = "pots_requests.quantity-pots_requests.making-pots_requests.completed>0";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'user':
+                    $where .= "
+                    ";
+                break;
             }
 
             if (isset($filter['sections']) && $filter['sections']!==null) {
@@ -171,7 +217,7 @@ class PotProductionModel {
                 ORDER BY pots_requests.request_id ASC
             "
         );
-    }
+    }*/
 
     public static function get_available_casts() {
 
@@ -204,6 +250,19 @@ class PotProductionModel {
         );
     }
 
+    public static function get_casts() {
+
+        $where = "pots_casts.status=2 AND pots_casts.available>0";
+
+        return DB::select(
+            "
+                SELECT pots_casts.cast_id, pots_casts.cast_description, pots_casts.quantity, pots_casts.available
+                FROM pots_casts
+                WHERE $where
+            "
+        );
+    }
+
     public static function get_production_orders($filter=null) {
 
         $where = "1";
@@ -211,11 +270,10 @@ class PotProductionModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                /*case 'user':
+                case 'user':
                     $where .= "
-                        AND user_accounts.referrals_id=".$filter['user_id']."
                     ";
-                break;*/
+                break;
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini']!=='') {

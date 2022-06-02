@@ -324,9 +324,9 @@ class TasksModel {
             if (isset($filter['worker']) && $filter['worker'] != '') {
                 $where .= "
                     AND (
-                        LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['worker']))."%'
+                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
                         OR
-                        user_data.document_number LIKE '%".strtolower($filter['worker'])."%'
+                        user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
                     )
                 ";
             }
@@ -334,9 +334,9 @@ class TasksModel {
             if (isset($filter['labor']) && $filter['labor'] != '') {
                 $where .= "
                     AND (
-                        LOWER(jobs.job_description) LIKE '%".strtolower(htmlentities($filter['labor']))."%'
+                        LOWER(jobs.job_description) LIKE '%".strtolower(htmlentities(trim($filter['labor'])))."%'
                         OR
-                        LOWER(tasks.observations) LIKE '%".strtolower(htmlentities($filter['labor']))."%'
+                        LOWER(tasks.observations) LIKE '%".strtolower(htmlentities(trim($filter['labor'])))."%'
                     )";
             }
 
