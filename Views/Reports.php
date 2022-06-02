@@ -48,7 +48,7 @@ class ReportViews extends View {
         ";
     }
 
-    public static function form_filter_modal($path, $filter, $workers) {
+    public static function form_filter_modal($path, $filter, $workers, $jobs) {
         parent::$html .= "
                 <div id='modal-box' class='modal'>
                     <div class='modal-box-content'>
@@ -84,7 +84,22 @@ class ReportViews extends View {
                                 </span>
 
                                 <br /><label>Labor</label>
-                                <input type='text' size='25' name='labor' placeholder='Labor' value='".$filter['labor']."' />
+                                <span class='select search' id='search-job'>
+                                    <div class='select-title'>
+                                        <input type='text' size='25' id='job' name='job' placeholder='Labor...' value='".$filter['labor']."' autocomplete='off' />
+                                    </div>
+
+                                    <div class='select-content'>
+                ";
+                foreach ($jobs as $job) {
+                    parent::$html .= "
+                                        <option class='worker_ids' value='".$job['job_description']."'>".$job['job_description']."</option>
+                    ";
+                }
+                parent::$html .= "
+                                    </div>
+                                </span>
+
 
                                 <br /><label>Seccción - Lote - Mesa</label>
                                 <input type='number' min='1' max='99' name='seccion' placeholder='S' value='".$filter['seccion']."' />
