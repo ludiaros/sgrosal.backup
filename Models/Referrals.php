@@ -702,31 +702,32 @@ class ReferralsModel {
 
         $where = "referral_comments.status=2";
 
+        if (isset($filter['id'])) { $filter['user_id'] = $filter['id']; }
         if (isset($filter['role'])) { $filter['user_role'] = $filter['role']; }
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
                 case 'devel':
                     $where .= "
-                        AND referral_comments.created_by!=".$filter['id']."
+                        AND referral_comments.created_by!=".$filter['user_id']."
                     ";
                 break;
 
                 case 'administrator':
                     $where .= "
-                        AND referral_comments.created_by!=".$filter['id']."
+                        AND referral_comments.created_by!=".$filter['user_id']."
                     ";
                 break;
 
                 case 'dispatcher':
                     $where .= "
-                        AND referral_comments.created_by!=".$filter['id']."
+                        AND referral_comments.created_by!=".$filter['user_id']."
                     ";
                 break;
 
                 case 'assistant':
                     $where .= "
-                        AND referral_comments.created_by!=".$filter['id']."
+                        AND referral_comments.created_by!=".$filter['user_id']."
                     ";
                 break;
 
@@ -737,14 +738,14 @@ class ReferralsModel {
                             AND
                             referrals.zone_id='".$filter['zone_id']."'
                             AND
-                            referral_comments.created_by!=".$filter['id']."
+                            referral_comments.created_by!=".$filter['user_id']."
                         )
                     ";
                 break;
 
                 case 'scholar':
                     $where .= "
-                        AND zones.salesman=".$filter['id']."
+                        AND zones.salesman=".$filter['user_id']."
                     ";
                 break;
 
