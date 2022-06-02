@@ -42,7 +42,7 @@ window.addEvent(
                         'click',
                         function() {
                             $('worker').value = e.innerHTML;
-                            $$('div.select-content')[0].setStyle('display', 'none');
+                            $('search-worker').getElement('div.select-content').setStyle('display', 'none');
                         }
                     );
                 }
@@ -72,6 +72,54 @@ window.addEvent(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('worker').value.toLowerCase())) {
+                                e.setStyle('display', 'block');
+                            }
+                        }
+                    );
+                }
+            );
+        }
+
+        if ($('search-job')!=null) {
+
+            $('job').focus();
+
+            $$('option.job_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+                            $('job').value = e.innerHTML;
+                            $('search-job').getElement('div.select-content').setStyle('display', 'none');
+                        }
+                    );
+                }
+            );
+
+            $('job').addEvent(
+                'click',
+                function() {
+                    $('job').select();
+                    var div = $('search-job').getElement('div.select-content');
+                    if (div.getStyle('display')=='none') {
+                        $('search-job').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    else {
+                        $('search-job').getElement('div.select-content').setStyle('display', 'none');
+                    }
+                }
+            );
+
+            $('job').addEvent(
+                'keyup',
+                function() {
+                    if ($('search-job').getElement('div.select-content').getStyle('display')=='none') {
+                        $('search-job').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                    $$('option.job_ids').each(
+                        function(e) {
+                            e.setStyle('display', 'none');
+                            if (e.innerHTML.toLowerCase().contains($('job').value.toLowerCase())) {
                                 e.setStyle('display', 'block');
                             }
                         }
