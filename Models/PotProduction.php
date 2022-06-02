@@ -126,9 +126,8 @@ class PotProductionModel {
         return DB::select(
             "
                 SELECT DISTINCT(product_categories.category_name) AS category
-                FROM pots_requests
-                LEFT JOIN products ON products.product_id=pots_requests.product_id
-                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                FROM pots_casts
+                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 WHERE $where
             ",
             $mode='COLUMNASKEY'
@@ -155,26 +154,61 @@ class PotProductionModel {
         return DB::select(
             "
                 SELECT
-                    pots_casts.cast_id, COUNT(pots_requests.request_id) AS total,
+                    pots_casts.cast_id,
                     GROUP_CONCAT(
                         CONCAT(
                             pots_requests.request_id, '|',
                             pots_requests.quantity, '|',
                             pots_requests.making, '|',
                             pots_requests.completed, '|',
-                            products.product_description, '|',
                             zones_for_pots.zone_id, '|',
-                            zones_for_pots.zone_name, '|',
-                            zones_for_pots.color
+                            zones_for_pots.zone_name
                         )
                         SEPARATOR '!'
                     ) AS requests
                 FROM pots_casts
                 LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
                 LEFT JOIN pots_requests ON pots_requests.product_id=pots_casts_used.product_id
-                LEFT JOIN products ON products.product_id=pots_requests.product_id
-                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
+                WHERE $where
+                GROUP BY pots_casts.cast_id
+            ",
+            "FIRSTCOLUMNASKEY"
+        );
+    }
+
+    public static function get_products_by_cast($filter=null) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'user':
+                    $where .= "
+                    ";
+                break;
+            }
+
+            if (isset($filter['sections']) && $filter['sections']!==null) {
+                $where .= " AND product_categories.category_name IN ('".implode("', '", $filter['sections'])."')";
+            }
+        }
+        return DB::select(
+            "
+                SELECT
+                    pots_casts.cast_id,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            products.product_id, '|',
+                            products.product_description
+                        )
+                        SEPARATOR '!'
+                    ) AS products
+                FROM pots_casts
+                LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
+                LEFT JOIN products ON products.product_id=pots_casts_used.product_id
+                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 WHERE $where
                 GROUP BY pots_casts.cast_id
             ",
@@ -250,15 +284,31 @@ class PotProductionModel {
         );
     }
 
-    public static function get_casts() {
+    public static function get_casts($filter=null) {
 
         $where = "pots_casts.status=2 AND pots_casts.available>0";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'user':
+                    $where .= "
+                    ";
+                break;
+            }
+
+            if (isset($filter['sections']) && $filter['sections']!==null) {
+                $where .= " AND product_categories.category_name IN ('".implode("', '", $filter['sections'])."')";
+            }
+        }
 
         return DB::select(
             "
                 SELECT pots_casts.cast_id, pots_casts.cast_description, pots_casts.quantity, pots_casts.available
                 FROM pots_casts
+                LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
+                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 WHERE $where
+                GROUP BY pots_casts.cast_id
             "
         );
     }
