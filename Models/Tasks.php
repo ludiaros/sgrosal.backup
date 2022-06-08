@@ -340,6 +340,15 @@ class TasksModel {
                     )";
             }
 
+            if (isset($filter['job']) && $filter['job'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(jobs.job_description) LIKE '%".strtolower(htmlentities(trim($filter['job'])))."%'
+                        OR
+                        LOWER(tasks.observations) LIKE '%".strtolower(htmlentities(trim($filter['job'])))."%'
+                    )";
+            }
+
             if (isset($filter['seccion']) && $filter['seccion'] != '') {
                 $where .= " AND tasks.seccion=".strtolower($filter['seccion'])."";
             }
