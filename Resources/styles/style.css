@@ -599,7 +599,7 @@ table#inventory tbody tr td > span.select.requests { width:12.5em; }
 table#inventory tbody tr td > span.select.orders { width:12.5em; }
 table#inventory tbody tr td > span.select.deliveries { width:12.5em; }
 
-table#licenses tbody tr td > span { width:12.5em; white-space:initial; overflow:initial; }
+table#licenses tbody tr td > span.observations { width:25em; max-width:25em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 table#modules * { margin:0; padding:0; }
 table#modules thead tr th { text-align:center; }
