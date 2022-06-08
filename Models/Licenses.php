@@ -199,6 +199,11 @@ class LicensesModel {
                     $where .= "
                     ";
                 break;
+                
+                case 'accountant':
+                    $where .= "
+                    ";
+                break;
 
                 case 'supervisor':
                     $where .= "
