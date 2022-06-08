@@ -496,7 +496,7 @@ class ReferralsModel {
                     ";
                 break;
 
-                case 'practicante':
+                case 'scholar':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";
@@ -772,6 +772,7 @@ class ReferralsModel {
                 LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
                 LEFT JOIN routes ON routes.route_id=route_referrals.route_id
+                LEFT JOIN zones ON referral_comments.zone_id=zones.zone_id
                 WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
             "
