@@ -40,6 +40,20 @@ class LicensesModel {
         );
     }
 
+    public static function add_observations($license_id, $observations) {
+
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
+                    observations='".htmlentities($observations)."'
+                WHERE
+                    license_id=$license_id
+            "
+        );
+    }
+
     public static function add_spreadsheet_reference($license_id, $spreadsheet_id) {
 
         DB::update(
@@ -97,16 +111,17 @@ class LicensesModel {
         }
     }
 
-    public static function approve_license($license_id, $user_id) {
+    public static function approve_license($user_id, $license_id, $spreadsheet_id) {
 
         DB::update(
             "
                 UPDATE
                     licenses
                 SET
-                    status=30,
+                    spreadsheet_id='$spreadsheet_id',
                     approved_by=$user_id,
-                    approval_date=NOW()
+                    approval_date=NOW(),
+                    status=30
                 WHERE
                     license_id=$license_id AND end_date IS NOT NULL
             "
@@ -184,7 +199,7 @@ class LicensesModel {
     public static function get_licenses($filter=null) {
 
         $where = "1";
-        $order = "licenses.license_id DESC";
+        $order = "licenses.status ASC, licenses.license_id DESC";
 
         if ($filter!=null) {
 
@@ -199,7 +214,7 @@ class LicensesModel {
                     $where .= "
                     ";
                 break;
-                
+
                 case 'accountant':
                     $where .= "
                     ";
@@ -246,6 +261,18 @@ class LicensesModel {
                 SELECT
                     licenses.license_id,
                     licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
+                    IFNULL(
+                        IF(
+                            licenses.type='Permiso',
+                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*1000000/30/8,
+                            IF (
+                                licenses.type='Licencia',
+                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*1000000/30,
+                                0
+                            )
+                        ),
+                        0
+                    )AS value,
                     licenses.type, licenses.motive, licenses.spreadsheet_id, licenses.internal_reference, licenses.observations,
                     licenses.creation_date,
                     licenses.approval_date,
