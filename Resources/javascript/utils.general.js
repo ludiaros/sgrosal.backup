@@ -113,6 +113,7 @@ window.addEvent(
             $('job').addEvent(
                 'keyup',
                 function() {
+                    console.log($('search-job'));
                     if ($('search-job').getElement('div.select-content').getStyle('display')=='none') {
                         $('search-job').getElement('div.select-content').setStyle('display', 'block');
                     }
