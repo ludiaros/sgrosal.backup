@@ -113,15 +113,21 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'spreadsheet':
-                    if ($_POST['spreadsheet_id']!="") {
-                        LicensesModel::add_spreadsheet_reference($_POST['license_id'], $_POST['spreadsheet_id']);
+                case 'observations':
+                    if ($_POST['observations']!="") {
+                        LicensesModel::add_observations($_POST['license_id'], $_POST['observations']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'approve':
-                    LicensesModel::approve_license($paths[3], $_SESSION[$appname]['profile']['id']);
+                    if ($_POST['spreadsheet_id']!="") {
+                        LicensesModel::approve_license(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['license_id'],
+                            $_POST['spreadsheet_id']
+                        );
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -134,7 +140,7 @@ class Controller {
                     break;
 
                 case 'liquidate':
-                    if (isset($_POST['action'])) {
+                    if (isset($_POST['action']) && $_POST['action']=='SAVE') {
                         LicensesViews::open_container($title);
                         LicensesViews::pre($_POST);
                         LicensesViews::close_container();
