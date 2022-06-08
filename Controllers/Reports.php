@@ -76,6 +76,7 @@ class Controller {
             $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
             $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
             $filter['labor']        = isset($session[$path]['filter']['labor'])         ? $session[$path]['filter']['labor']        : '';
+            $filter['job']          = isset($session[$path]['filter']['job'])           ? $session[$path]['filter']['job']          : '';
             $filter['seccion']      = isset($session[$path]['filter']['seccion'])       ? $session[$path]['filter']['seccion']      : '';
             $filter['lote']         = isset($session[$path]['filter']['lote'])          ? $session[$path]['filter']['lote']         : '';
             $filter['mesa']         = isset($session[$path]['filter']['mesa'])          ? $session[$path]['filter']['mesa']         : '';
