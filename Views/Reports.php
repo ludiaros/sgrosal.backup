@@ -86,14 +86,14 @@ class ReportViews extends View {
                                 <br /><label>Labor</label>
                                 <span class='select search' id='search-job'>
                                     <div class='select-title'>
-                                        <input type='text' size='25' id='job' name='job' placeholder='Labor...' value='".$filter['labor']."' autocomplete='off' />
+                                        <input type='text' size='25' id='job' name='job' placeholder='Labor...' value='".$filter['job']."' autocomplete='off' />
                                     </div>
 
                                     <div class='select-content'>
                 ";
                 foreach ($jobs as $job) {
                     parent::$html .= "
-                                        <option class='worker_ids' value='".$job['job_description']."'>".$job['job_description']."</option>
+                                        <option class='job_ids' value='".$job['job_description']."'>".$job['job_description']."</option>
                     ";
                 }
                 parent::$html .= "
