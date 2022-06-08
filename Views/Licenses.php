@@ -34,19 +34,20 @@ class LicensesViews extends View {
                             </div>
                         </span>
 
-                        <br /><label>Duración</label>
+                        <br /><label>Duraci&oacute;n</label>
                         <input type='date' name='start_date' />
                         <input type='date' name='end_date' />
 
                         <br /><label>Motivo</label>
                         <select name='motive'>
                             <option>Personal</option>
-                            <option>Cita médica</option>
+                            <option>Familiar</option>
+                            <option>Otros</option>
                         </select>
 
                         <br /><label>Remunerada?</label>
-                        <input type='radio' name='paid' value='0' checked /> No
                         <input type='radio' name='paid' value='1' /> Si
+                        <input type='radio' name='paid' value='0' checked /> No
 
                         <br /><label>Consecutivo</label>
                         <input type='text' size='20' name='spreadsheet_id' placeholder='Consecutivo...' />
@@ -91,7 +92,7 @@ class LicensesViews extends View {
                             </div>
                         </span>
 
-                        <br /><label>Duración</label>
+                        <br /><label>Duraci&oacute;n</label>
                         <input type='date' name='start_date' value=".date('Y-m-d')." />
                         <input type='time' name='start_hour' />
                         <input type='time' name='end_hour' />
@@ -99,12 +100,15 @@ class LicensesViews extends View {
                         <br /><label>Motivo</label>
                         <select name='motive'>
                             <option>Personal</option>
-                            <option>Cita médica</option>
+                            <option>Familiar</option>
+                            <option>Cita m&eacute;dica</option>
+                            <option>Tr&aacute;mites</option>
+                            <option>Otros</option>
                         </select>
 
                         <br /><label>Remunerado?</label>
-                        <input type='radio' name='paid' value='0' checked /> No
                         <input type='radio' name='paid' value='1' /> Si
+                        <input type='radio' name='paid' value='0' checked /> No
 
                         <br /><label>Consecutivo</label>
                         <input type='text' size='20' name='spreadsheet_id' placeholder='Consecutivo...' />
@@ -184,15 +188,16 @@ class LicensesViews extends View {
                         <button name='action' value='SEARCH' title='Buscar licencias'><i class='fas fa-search button search'></i></button>
 
                         <div style='height:calc(100% - 145px); overflow:auto;' >
-                            <table class='data'>
+                            <table class='data' id='licenses'>
                                 <thead>
                                     <tr>
                                         <th style='vertical-align:middle; text-align:center;'><input id='check_all' type='checkbox' checked/></th>
-                                        <th>ID<br/>Consecutivo</th>
+                                        <th>ID</th>
                                         <th>Trabajador</th>
                                         <th>Desde<br/>Hasta</th>
-                                        <th>Tiempo</th>
-                                        <th>Tipo<br />Motivo</th>
+                                        <th>Tiempo<br/>Valor</th>
+                                        <th>Consecutivo</th>
+                                        <th>Tipo<br/>Motivo</th>
                                         <th>Observaciones</th>
                                         <th></th>
                                     </tr>
@@ -205,24 +210,41 @@ class LicensesViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='license_ids[]' value='".$license['license_id']."' checked /></td>
-                                        <td>".$license['license_id']."<br />".$license['internal_reference']."</td>
+                                        <td>".$license['license_id']."</td>
                                         <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
                 ";
                 if (strpos($license['type'], "Licencia")!==false) {
                     parent::$html .= "
                                         <td>".substr($license['start_date'], 0, 10)."<br />".substr($license['end_date'], 0, 10)."</td>
-                                        <td>".$license['days']." Días</td>
+                                        <td>
+                                            ".$license['days']." D&iacute;as
+                                            <br/>
+                                            <span class='quantity ".($license['value']>0 ? 'income' : 'outcome')."'>$ ".number_format($license['value'], 2, ',', '.')."</span>
+                                        </td>
                     ";
                 }
                 else {
                     parent::$html .= "
                                         <td>".$license['start_date']."<br />".$license['end_date']."</td>
-                                        <td>".substr($license['time'], 0, 5)." Horas</td>
+                                        <td>
+                                            ".substr($license['time'], 0, 5)." Horas
+                                            <br/>
+                                            <span class='quantity ".($license['value']>0 ? 'income' : 'outcome')."'>$ ".number_format($license['value'], 2, ',', '.')."</span>
+                                        </td>
                     ";
                 }
                 parent::$html .= "
+                                        <td>
+                ";
+                if ($license['value']>1500) {
+                    parent::$html .= "
+                                            <input type='text' name='internal_references[]' size='10' placeholder='Consecutivo...' />
+                    ";
+                }
+                parent::$html .= "
+                                        </td>
                                         <td>".$license['type']."<br />".$license['motive']."</td>
-                                        <td><span title='".$license['observations']."'>".$license['observations']."</span></td>
+                                        <td><span class='observations' title='".$license['observations']."'>".$license['observations']."</span></td>
                                         <td class='actions'>
                 ";
                 foreach ($actions as $action) {
@@ -309,7 +331,7 @@ class LicensesViews extends View {
                         <fieldset>
                             <legend>Nueva labor</legend>
 
-                            <br /><label>Código interno</label>
+                            <br /><label>C&oacute;digo interno</label>
                             <input type='text' name='internal_code' size='10' />
 
                             <br /><label>Descripcion</label>
@@ -329,7 +351,7 @@ class LicensesViews extends View {
                                 <thead>
                                     <tr>
                                         <th>ID</th>
-                                        <th>Descripción</th>
+                                        <th>Descripci&oacute;n</th>
                                         <th class='quantity'>V.U.</th>
                                         <th></th>
                                     </tr>
@@ -435,13 +457,14 @@ class LicensesViews extends View {
                             <tr>
                                 <th></th>
                                 <th>ID</th>
-                                <th>Report&oacute;</th>
-                                <th>Aprob&oacute;</th>
+                                <th>
+                                    Report&oacute;
+                                    <br/>
+                                    Aprob&oacute;
+                                </th>
                                 <th>Trabajador</th>
-                                <th>Desde<br/>Hasta</th>
-                                <th>Tiempo</th>
-                                <th>Tipo<br />Motivo</th>
-                                <th>Observaciones</th>
+                                <th>Desde<br/>Hasta<br/>Tiempo</th>
+                                <th>Tipo<br/>Motivo<br/>Observaciones</th>
                                 <th>Planilla</th>
                                 <th>Consecutivo</th>
                                 <th></th>
@@ -455,8 +478,11 @@ class LicensesViews extends View {
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$license['class']."' title='".$license['title']."'><i class='fas ".$license['icon']."'></i></h1></td>
                                 <td>".$license['license_id']."</td>
-                                <td>".$license['created_by']."<br />".$license['creation_date']."</td>
-                                <td>".$license['approved_by']."<br />".$license['approval_date']."</td>
+                                <td class='users'>
+                                    <span title='".$license['creation_date']."'>".$license['created_by']."</span>
+                                    <br/>
+                                    <span title='".$license['approval_date']."'>".$license['approved_by']."</span>
+                                </td>
                                 <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
                 ";
                 if (strpos($license['type'], "Licencia")!==false) {
@@ -465,8 +491,9 @@ class LicensesViews extends View {
                                     ".substr($license['start_date'], 0, 10)."
                                     <br />
                                     ".substr($license['end_date'], 0, 10)."
+                                    <br/>
+                                    ".$license['days']." D&iacute;as
                                 </td>
-                                <td>".$license['days']." D&iacute;as</td>
                     ";
                 }
                 else {
@@ -495,28 +522,54 @@ class LicensesViews extends View {
                         ";
                     }
                     parent::$html .= "
-                                </td>
-                                <td>
+                                    <br/>
                                     ".($license['end_date']!='' ? substr($license['time'], 0, 5)." Horas" : "")."
                                 </td>
                     ";
                 }
                 parent::$html .= "
-                                <td>".$license['type']."<br />".$license['motive']."</td>
-                                <td><span title='".$license['observations']."'>".$license['observations']."</span></td>
                                 <td>
-                                    <form method='POST' action='$path/spreadsheet'>
+                                    ".$license['type']."
+                                    <br />
+                                    ".$license['motive']."
+                                    <br/>
+                ";
+                if ($license['status']>29) {
+                    parent::$html .= "
+                                    <span class='observations' title='".$license['observations']."'>".$license['observations']."</span>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <form method='POST' action='$path/observations'>
+                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
+                                        <input type='text' name='observations' size='50' placeholder='Observaciones...' value='".$license['observations']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                    ";
+                }
+                parent::$html .= "
+                                </td>
+                                <td>
+                ";
+                if ($license['status']>29) {
+                    parent::$html .= "
+                                    <span>".$license['spreadsheet_id']."</span>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    <form method='POST' action='$path/approve'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
                                         <input type='text' name='spreadsheet_id' size='4' value='".$license['spreadsheet_id']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
+                    ";
+                }
+                parent::$html .= "
                                 </td>
                                 <td>
-                                    <form method='POST' action='$path/register'>
-                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='internal_reference' size='8' value='".$license['internal_reference']."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
+                                    <span>".$license['internal_reference']."</span>
                                 </td>
                                 <td class='actions'>
                 ";
