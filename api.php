@@ -152,7 +152,7 @@ if (isset($paths[1])) {
                         $data['license']['worker_id'],
                         $data['license']['start_date'],
                         $data['license']['end_date'],
-                        "Licencia".($data['license']['type']==false ? "" : " remunerada"),
+                        $data['license']['type'].($data['license']['payed']==false ? "" : " remunerada"),
                         $data['license']['motive'],
                         "",
                         $data['license']['observations']
@@ -171,8 +171,8 @@ if (isset($paths[1])) {
                         $data['license']['worker_id'],
                         $data['license']['start_date'],
                         $data['license']['end_date'],
-                        "Permiso",
-                        $data['license']['motive'],
+                        $data['license']['type'].($data['license']['payed']==false ? "" : " pagado"),
+                        trim($data['license']['motive']),
                         "",
                         $data['license']['observations']
                     );
