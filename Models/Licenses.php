@@ -222,7 +222,7 @@ class LicensesModel {
 
                 case 'supervisor':
                     $where .= "
-                        AND roles.role_name='".$filter['user_role']."'
+                        AND licenses.created_by='".$filter['user_id']."'
                     ";
                 break;
 
@@ -264,10 +264,10 @@ class LicensesModel {
                     IFNULL(
                         IF(
                             licenses.type='Permiso',
-                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*1000000/30/8,
+                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1000000)/30/8,
                             IF (
                                 licenses.type='Licencia',
-                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*1000000/30,
+                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1000000)/30,
                                 0
                             )
                         ),
@@ -283,6 +283,7 @@ class LicensesModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM licenses
                 LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
+                LEFT JOIN contract_information ON user_data.user_data_id=contract_information.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
                 LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
