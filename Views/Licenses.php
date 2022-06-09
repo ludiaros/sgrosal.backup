@@ -463,7 +463,8 @@ class LicensesViews extends View {
                                     Aprob&oacute;
                                 </th>
                                 <th>Trabajador</th>
-                                <th>Desde<br/>Hasta<br/>Tiempo</th>
+                                <th>Desde<br/>Hasta</th>
+                                <th>Tiempo<br/>Valor desc.</th>
                                 <th>Tipo<br/>Motivo<br/>Observaciones</th>
                                 <th>Planilla</th>
                                 <th>Consecutivo</th>
@@ -491,8 +492,11 @@ class LicensesViews extends View {
                                     ".substr($license['start_date'], 0, 10)."
                                     <br />
                                     ".substr($license['end_date'], 0, 10)."
-                                    <br/>
+                                </td>
+                                <td>
                                     ".$license['days']." D&iacute;as
+                                    <br/>
+                                    <span class='quantity ".($license['value']>0 ? 'income' : 'outcome')."'>$ ".number_format($license['value'], 2, ',', '.')."</span>
                                 </td>
                     ";
                 }
@@ -522,8 +526,11 @@ class LicensesViews extends View {
                         ";
                     }
                     parent::$html .= "
-                                    <br/>
+                                </td>
+                                <td>
                                     ".($license['end_date']!='' ? substr($license['time'], 0, 5)." Horas" : "")."
+                                    <br/>
+                                    <span class='quantity ".($license['value']>0 ? 'income' : 'outcome')."'>$ ".number_format($license['value'], 2, ',', '.')."</span>
                                 </td>
                     ";
                 }
