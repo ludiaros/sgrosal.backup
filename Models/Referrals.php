@@ -530,10 +530,10 @@ class ReferralsModel {
 
             if (isset($filter['not_routed']) && $filter['not_routed']!==null) {
                 $where .= "
-                    AND referrals.referral_id NOT IN (
-                        SELECT DISTINCT(referral_id)
+                    AND (referrals.referral_id, referrals.zone_id) NOT IN (
+                        SELECT referral_id, zone_id
                         FROM route_referrals, routes
-                        WHERE routes.dispatch_date='".$filter['dispatch_date']."'
+                        WHERE route_referrals.route_id=routes.route_id AND routes.dispatch_date='".$filter['dispatch_date']."'
                     )
                 ";
             }

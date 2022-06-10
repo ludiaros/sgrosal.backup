@@ -206,10 +206,11 @@ class LicensesViews extends View {
                                 <tbody>
         ";
         if ($licenses!=null && count($licenses)>0) {
+            $i=0;
             foreach ($licenses as $license) {
                 parent::$html .= "
                                     <tr>
-                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='license_ids[]' value='".$license['license_id']."' checked /></td>
+                                        <td style='vertical-align:middle; text-align:center;'><input type='checkbox' name='license_ids[$i]' value='".$license['license_id']."' checked /></td>
                                         <td>".$license['license_id']."</td>
                                         <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
                 ";
@@ -238,7 +239,7 @@ class LicensesViews extends View {
                 ";
                 if ($license['value']>1500) {
                     parent::$html .= "
-                                            <input type='text' name='internal_references[]' size='10' placeholder='Consecutivo...' />
+                                            <input type='text' name='internal_references[$i]' size='10' placeholder='Consecutivo...' />
                     ";
                 }
                 parent::$html .= "
@@ -260,6 +261,7 @@ class LicensesViews extends View {
                                         </td>
                                     </tr>
                 ";
+                $i++;
             }
         }
         parent::$html .= "
@@ -480,9 +482,13 @@ class LicensesViews extends View {
                                 <td style='text-align:center;'><h1 class='status ".$license['class']."' title='".$license['title']."'><i class='fas ".$license['icon']."'></i></h1></td>
                                 <td>".$license['license_id']."</td>
                                 <td class='users'>
-                                    <span title='".$license['creation_date']."'>".$license['created_by']."</span>
+                                    <span title='Ingresado: ".$license['creation_date']."'>".$license['created_by']."</span>
+                                    <!--
                                     <br/>
-                                    <span title='".$license['approval_date']."'>".$license['approved_by']."</span>
+                                    <span title='Actualizado: ".$license['update_date']."'>".$license['updated_by']."</span>
+                                    -->
+                                    <br/>
+                                    <span title='Aprobado: ".$license['approval_date']."'>".$license['approved_by']."</span>
                                 </td>
                                 <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
                 ";

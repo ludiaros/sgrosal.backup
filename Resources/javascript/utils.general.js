@@ -4,6 +4,11 @@ window.addEvent(
 
         var quill = null;
 
+        if ($('add-production-order')!=null) {
+            if ($('casts')!=null) { add_select('cast', 'span', false); }
+            if ($('products')!=null) { add_select('product', 'span', false); }
+        }
+
         $$('a.back').each(
             function(e) {
                 e.addEvent(
@@ -415,3 +420,61 @@ window.addEvent(
         }
     }
 );
+
+function add_select(identifier, container, is_form) {
+console.log(identifier);
+    if ($(identifier + '_id_visible')!=null) {
+
+        if (!$(identifier + '_id_visible').get('readonly')) { $(identifier + '_id_visible').focus(); }
+
+        $(identifier + '_id_visible').addEvent(
+            'click',
+            function() {
+                var div = $(identifier + 's').getElement('div.select-content');
+                if (div.getStyle('display')=='none') {
+                    if (!$(identifier + '_id_visible').get('readonly')) {
+                        $(identifier + '_id_visible').select();
+                        $(identifier + 's').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                }
+                else {
+                    $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
+                }
+            }
+        );
+
+        $(identifier + '_id_visible').addEvent(
+            'keyup',
+            function() {
+                $(identifier + '_id').value = "";
+                if ($(identifier + 's').getElement('div.select-content').getStyle('display')=='none') {
+                    if (!$(identifier + '_id_visible').get('readonly')) {
+                        $(identifier + 's').getElement('div.select-content').setStyle('display', 'block');
+                    }
+                }
+                $$(container + '.' + identifier + '_ids').each(
+                    function(e) {
+                        e.setStyle('display', 'none');
+                        if (e.innerHTML.toLowerCase().contains($(identifier + '_id_visible').value.toLowerCase())) {
+                            e.setStyle('display', 'block');
+                        }
+                    }
+                );
+            }
+        );
+
+        $$(container + '.' + identifier + '_ids').each(
+            function(e) {
+                e.addEvent(
+                    'click',
+                    function() {
+                        $(identifier + '_id_visible').value = e.innerHTML.replace("<br>", " ");
+                        $(identifier + '_id').value = e.get('data-value');
+                        $$('div.select-content')[0].setStyle('display', 'none');
+                        if (is_form) { $('form_assign_' + identifier).submit(); }
+                    }
+                );
+            }
+        );
+    }
+}

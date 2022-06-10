@@ -27,7 +27,7 @@ class RoutesViews extends View {
                     <div class='card complete referrals'>
                         <form method='POST' action='$path/add'>
                             <span class='card-title'>
-                                <input type='date' name='dispatch_date' value='".date('Y-m-d')."' readonly />
+                                <input type='date' name='dispatch_date' value='".$filter['referral_date']."' readonly />
                                 <input type='text' name='route_name' size='25' placeholder='Nombre de la ruta' />
                             </span>
 
@@ -55,7 +55,7 @@ class RoutesViews extends View {
                 parent::$html .= "
                                         <tr>
                                             <td class='centered'><input type='checkbox' name='referrals[]' value='".$referral['referral_id']."' checked/></td>
-                                            <td class='centered'><input type='number' min=1 max='999' step='0.1' name='positions[".$referral['referral_id']."]' value='$i' /></td>
+                                            <td class='centered'><input type='text' size='2' name='positions[".$referral['referral_id']."]' value='$i' /></td>
                                             <!--<td class='quantity'>$i</td>-->
                                             <td>
                                                 <span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['zone_name']."</span>

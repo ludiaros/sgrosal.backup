@@ -447,6 +447,8 @@ span.item { display:inline-block; padding:2px 4px; margin:1px 0; font-size:0.8em
 span.item { max-width:14em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
 span.item i { font-size:0.7em; padding:2px; color:#330000; }
 
+span.item-description { max-width:calc(100% - 8px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
 span.message { padding:3px 5px; margin:5px 0; float:left; width:99%; clear:both; }
 span.message.warning { background:#FFAA55; color:#ffffff; }
 span.message.error { background:#FFAA55; color:#ffffff; }

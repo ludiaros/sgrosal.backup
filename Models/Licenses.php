@@ -13,21 +13,25 @@ class LicensesModel {
         );
     }
 
-    public static function liquidate_licenses($updated_by, $license_ids) {
+    public static function liquidate_licenses($updated_by, $license_ids, $internal_references) {
 
-        DB::update(
-            "
+        $updates = array();
+        foreach ($license_ids as $i=>$license_id) {
+            $updates[] = "
                 UPDATE licenses
                 SET
+                    licenses.internal_reference='".(isset($internal_references[$i]) ? $internal_references[$i] : '')."',
                     licenses.updated_by=$updated_by,
                     licenses.update_date='".date('Y-m-d H:i:s')."',
                     licenses.status=31
                 WHERE
-                    licenses.license_id IN (".implode(',', $license_ids).")
+                    licenses.license_id=".$license_id."
                     AND
                     licenses.status=30
-            "
-        );
+            ";
+        }
+
+        DB::update(implode(';', $updates));
     }
 
     public static function add_motive($internal_code, $job_description, $price) {
@@ -222,7 +226,7 @@ class LicensesModel {
 
                 case 'supervisor':
                     $where .= "
-                        AND licenses.created_by='".$filter['user_id']."'
+                        AND roles.role_name='".$filter['user_role']."'
                     ";
                 break;
 
@@ -275,6 +279,86 @@ class LicensesModel {
                     )AS value,
                     licenses.type, licenses.motive, licenses.spreadsheet_id, licenses.internal_reference, licenses.observations,
                     licenses.creation_date,
+                    licenses.update_date,
+                    licenses.approval_date,
+                    licenses.observations,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    created.username AS created_by,
+                    updated.username AS updated_by,
+                    approved.username AS approved_by,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM licenses
+                LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
+                LEFT JOIN contract_information ON user_data.user_data_id=contract_information.worker_id
+                LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS updated ON created.user_id=licenses.updated_by
+                LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
+                LEFT JOIN roles ON roles.role_id=created.role_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_liquidation_resume($filter=null) {
+
+        $where = "1";
+        $order = "licenses.status DESC, value DESC";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'accountant':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND false
+                    ";
+                    break;
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND licenses.end_date>='".$filter['date_ini']." 00:00:00'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND licenses.end_date<='".$filter['date_end']." 23:59:59'";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND licenses.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    licenses.license_id,
+                    licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
+                    IFNULL(
+                        IF(
+                            licenses.type='Permiso',
+                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1000000)/30/8,
+                            IF (
+                                licenses.type='Licencia',
+                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1000000)/30,
+                                0
+                            )
+                        ),
+                        0
+                    )AS value,
+                    licenses.type, licenses.motive, licenses.spreadsheet_id, licenses.internal_reference, licenses.observations,
+                    licenses.creation_date,
                     licenses.approval_date,
                     licenses.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
@@ -286,6 +370,7 @@ class LicensesModel {
                 LEFT JOIN contract_information ON user_data.user_data_id=contract_information.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
                 LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
+                LEFT JOIN roles ON roles.role_id=created.role_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
                 WHERE $where
                 ORDER BY $order

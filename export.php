@@ -1,64 +1,64 @@
 <?php
-$user = "root";
-$pass = "";
-$host = "localhost";
-$name = "sgrosal";
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+/*$tables = DB::select('SHOW TABLES', 'ONLYCOLUMN');
 
 if (!isset($_POST['tables'])) {
 
-    $mysqli = new mysqli($host, $user, $pass, $name);
-    $mysqli->select_db($name);
-    $mysqli->query("SET NAMES 'utf8'");
-
-    $queryTables = $mysqli->query('SHOW TABLES');
+    $tables = DB::execute_sql('SHOW TABLES');
 
     echo "<a href='?checked'>Check all</a>  ";
     echo "<a href='?uncheck'>Uncheck all</a>  ";
     echo "<br/>";
     echo "<form method='POST' action='export.php'>";
-    while($row = $queryTables->fetch_row()) {
+    foreach ($tables as $table) {
         echo "
             <input
                 type='checkbox'
                 name='tables[]'
-                value='".$row[0]."'
+                value='".$table."'
                 ".(isset($_GET['checked']) ? 'checked' : '')."
             />
-            ".$row[0]."
+            ".$table."
             <br/>
         ";
     }
     echo "<input type='submit' />";
     echo "</form>";
-}
-else {
+}*/
+//else {
 
     $content = "";
 
-    $mysqli = new mysqli($host, $user, $pass, $name);
-    $mysqli->select_db($name);
-    $mysqli->query("SET NAMES 'utf8'");
-
-    $queryTables = $mysqli->query('SHOW TABLES');
-
-    while($row = $queryTables->fetch_row()) {
-        $target_tables[] = $row[0];
-    }
-
-    if(count($_POST['tables']) !== count($target_tables)) {
+    $target_tables = DB::select('SHOW TABLES', 'ONLYCOLUMN');
+$target_tables=array_chunk($target_tables, 5)[0];
+    /*if(count($_POST['tables']) !== count($target_tables)) {
         $target_tables = array_intersect( $target_tables, $_POST['tables']);
-    }
+    }*/
 
     foreach($target_tables as $table) {
 
-        $data = $mysqli->query('SELECT * FROM '.$table);
-        $fields_amount = $data->field_count;
-        $rows_num = $mysqli->affected_rows;
+        $data = DB::select('SELECT * FROM '.$table);
+        $fields = count($data[0]);
+        $rows = count($data);
 
-        $struct = $mysqli->query('SHOW CREATE TABLE '.$table);
-        $TableMLine = $struct->fetch_row();
-        $content = (!isset($content) ? '' : $content)."\nDROP TABLE IF EXISTS $table;\n".$TableMLine[1].";\n";
+        $structure = DB::select('SHOW CREATE TABLE '.$table, 'KEYVALUE');
 
+        $content .= "\nDROP TABLE IF EXISTS $table;\n";
+        $content .= $structure[$table].";\n";
+
+        if ($data!=null) {
+            foreach ($data as $row) {
+                $keys = array_flip($row);
+                $query = "INSERT INTO $table (".implode(', ', $keys).") VALUES ('".implode("', '", $row)."');\n";
+                $query = str_replace("''", "NULL", $query);
+                $query = str_replace("'0000-00-00'", "NULL", $query);
+                $query = str_replace("'0000-00-00 00:00:00'", "NULL", $query);
+                $content .= $query;
+            }
+            echo "<pre>$content</pre>";
+        }
+        /*
         for ($i=0, $st_counter=0; $i<$fields_amount; $i++, $st_counter=0) {
             while ($row = $data->fetch_row()) {
                 if ($st_counter%100==0 || $st_counter==0) {
@@ -88,12 +88,12 @@ else {
                 $st_counter=$st_counter+1;
             }
         }
-        $content .="\n";
+        $content .="\n";*/
     }
-    header('Content-Type: application/octet-stream');
+    /*header('Content-Type: application/octet-stream');
     header("Content-Transfer-Encoding: Binary");
     header("Content-disposition: attachment; filename=\"".$name.".sql"."\"");
     echo $content;
-    exit;
-}
+    exit;*/
+//}
 ?>

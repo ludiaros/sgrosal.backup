@@ -142,13 +142,13 @@ class Controller {
                 case 'liquidate':
                     if (isset($_POST['action']) && $_POST['action']=='SAVE') {
                         LicensesViews::open_container($title);
-                        LicensesViews::pre($_POST);
                         LicensesViews::close_container();
                         LicensesModel::liquidate_licenses(
                             $_SESSION[$appname]['profile']['id'],
-                            $_POST['license_ids']
+                            $_POST['license_ids'],
+                            $_POST['internal_references']
                         );
-                        //echo "<script>window.location.href = '$path';</script>";
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $period = LicensesModel::get_period();
@@ -158,7 +158,7 @@ class Controller {
                         $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : $period[0]['date_ini']);
                         $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
                         $filter['status'] = array(30);
-                        $licenses = LicensesModel::get_licenses($filter);
+                        $licenses = LicensesModel::get_liquidation_resume($filter);
 
                         LicensesViews::open_container($title);
                         LicensesViews::form_liquidate($path, $filter['date_ini'], $filter['date_end'], $licenses, $actions);

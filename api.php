@@ -133,8 +133,10 @@ if (isset($paths[1])) {
                         $session['profile']['id'],
                         $data['worker']['document_type'],
                         $data['worker']['document_number'],
-                        $data['worker']['name'],
-                        $data['worker']['phones'],
+                        $data['worker']['names'],
+                        $data['worker']['surnames'],
+                        $data['worker']['address'],
+                        $data['worker']['phone'],
                         $data['worker']['email'],
                         $data['worker']['photo']
                     );
