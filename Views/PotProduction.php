@@ -9,8 +9,8 @@ class PotProductionViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='date' name='date_ini' value='".$filter['order_date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['order_date_end']."' />
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -55,7 +55,60 @@ class PotProductionViews extends View {
                                             <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' required />
                                         </div>
                                         <div class='select-content'>
+        ";
+        foreach ($products as $product) {
+            parent::$html .= "
+                                            <span class='item-description product_ids' data-value='".$product['product_id']."'>".$product['product_description']."</span>
+            ";
+        }
+        parent::$html .= "
                                         </div>
+                                    </span>
+
+                                    <br /><label class='small'>Trabajador</label>
+                                    <span class='select search' id='workers'>
+                                        <div class='select-title'>
+                                            <input type='hidden' id='worker_id' name='worker_id' />
+                                            <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' autocomplete='off' required />
+                                        </div>
+                                        <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                            <span class='item-description worker_ids' data-value='".$worker['worker_id']."'>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                                        </div>
+                                    </span>
+
+                                    <br /><label class='small'>Pedido</label>
+                                    <span class='select search' id='requests'>
+                                        <div class='select-title'>
+                                            <input type='hidden' id='request_id' name='request_id' />
+                                            <input id='request_id_visible' type='text' size='50' placeholder='Seleccione pedido...' autocomplete='off' required />
+                                        </div>
+                                        <div class='select-content'>
+        ";
+        foreach ($requests as $request) {
+            if ($request['quantity']-($request['completed']+$request['making'])>0) {
+                parent::$html .= "
+                                            <span class='item-description request_ids' data-value='".$request['request_id']."'>
+                                                ".$request['zone_name']." - [".$request['quantity']-($request['completed']+$request['making'])."] ".$request['product_description']."
+                                            </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                        </div>
+                                    </span>
+
+
+                                    <br /><label class='small'>Cantidad</label>
+                                    <input type='number' name='quantity' min='1' max='9999' required />
+
+                                    <span class='actions'>
+                                        <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                                     </span>
                                 </form>
                             </div>

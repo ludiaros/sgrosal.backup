@@ -226,8 +226,8 @@ class PotRequestsModel {
             "
         );
     }
-    /*
-    public static function get_requests($filter=null) {
+
+    public static function get_requests_by_id($filter=null) {
 
         $where = "1";
         $order = "pots_requests.request_id ASC";
@@ -278,6 +278,7 @@ class PotRequestsModel {
                     zones_for_pots.zone_id, zones_for_pots.zone_name,
                     products.product_id, products.product_description,
                     user_data.names, user_data.surnames,
+                    zones_for_pots.zone_id, zones_for_pots.zone_name, zones_for_pots.color,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
@@ -290,6 +291,5 @@ class PotRequestsModel {
             "
         );
     }
-    */
 }
 ?>

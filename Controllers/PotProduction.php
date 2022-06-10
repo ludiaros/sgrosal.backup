@@ -11,6 +11,7 @@ class Controller {
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
         include_once("./Models/Products.php");
+        include_once("./Models/PotRequests.php");
         include_once("./Models/PotProduction.php");
         include_once("./Views/PotProduction.php");
 
@@ -68,10 +69,15 @@ class Controller {
                     break;
 
                 case 'add':
+                    PotProductionViews::pre($_POST);
                     if (isset($_POST['action'])) {
                         PotProductionModel::add_production_order(
                             $_SESSION[$appname]['profile']['id'],
-                            $_POST['casts']
+                            $_POST[cast_id],
+                            $_POST[product_id],
+                            $_POST[worker_id],
+                            $_POST[request_id],
+                            $_POST[quantity]
                         );
                     }
                     echo "<script>window.location.href = '$path';</script>";
@@ -101,13 +107,14 @@ class Controller {
 
             $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
             $filter['checkall'] = isset($session[$path]['filter']['checkall']) ? $session[$path]['filter']['checkall'] : false;
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-2 days"));
-            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['order_date_ini'] = isset($session[$path]['filter']['order_date_ini']) ? $session[$path]['filter']['order_date_ini'] : date('Y-m-d', strtotime("-2 days"));
+            $filter['order_date_end'] = isset($session[$path]['filter']['order_date_end']) ? $session[$path]['filter']['order_date_end'] : date('Y-m-d');
+            $filter['section'] = array("'CEM'");
 
-            $casts = PotProductionModel::get_casts($filter);print_r($casts);
-            $products = PotProductionModel::get_products_by_cast($filter);
+            $casts = PotProductionModel::get_casts($filter);
+            $products = ProductsModel::get_products($filter);
             $workers = PotProductionModel::get_workers();
-            $requests = PotProductionModel::get_requests_by_cast($filter);// MOVE TO PotsRequests
+            $requests = PotRequestsModel::get_requests_by_id($filter);
             $orders = PotProductionModel::get_production_orders($filter);
 
             PotProductionViews::open_container($title);

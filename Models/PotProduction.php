@@ -3,7 +3,37 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PotProductionModel {
 
-    public static function add_production_order($created_by, $casts) {
+    public static function add_production_order($created_by, $cast_id, $product_id, $worker_id, $request_id, $quantity) {
+
+        if ($request_id!='') {
+            DB::update(
+                "
+                    UPDATE pots_requests
+                    SET making=making+$quantity, status=101
+                    WHERE request_id=$request_id
+                ";
+            );
+        }
+        else {
+        }
+
+        DB::update(
+            "
+                UPDATE pots_casts
+                SET available=available-$quantity
+                WHERE worker_id='".$cast['assigned_to']."' AND cast_id='".$cast['cast_id']."'
+            ";
+        );
+        DB::insert(
+            "
+                INSERT INTO pots_production_orders (request_id, worker_id, cast_id, quantity, start_date, status)
+                VALUES ".implode(',', $insert_orders)."
+            ",
+            $multi=true
+        );
+    }
+
+    /*public static function add_production_order($created_by, $casts) {
 
         $update_assignated_casts = array();
         $update_requests = array();
@@ -50,8 +80,7 @@ class PotProductionModel {
                 $multi=true
             );
         }
-    }
-
+    }*/
 
     public static function finalize_production_order($order_id) {
 
@@ -91,9 +120,9 @@ class PotProductionModel {
 
             DB::update(
                 "
-                    UPDATE pots_casts_assignation
+                    UPDATE pots_casts
                     SET available=available+".$order[0]['quantity']."
-                    WHERE worker_id=".$order[0]['worker_id']." AND cast_id=".$order[0]['cast_id']."
+                    WHERE cast_id=".$order[0]['cast_id']."
                 "
             );
         }
@@ -104,7 +133,7 @@ class PotProductionModel {
         return DB::select(
             "
                 SELECT
-                    DISTINCT(pots_casts_assignation.worker_id),
+                    DISTINCT(pots_casts_assignation.worker_id) AS worker_id,
                     user_data.name
                 FROM pots_casts_assignation
                 LEFT JOIN user_data ON user_data.user_data_id=pots_casts_assignation.worker_id
@@ -318,11 +347,11 @@ class PotProductionModel {
                 break;
             }
 
-            if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
-                $where .= " AND pots_production_orders.start_date>='".$filter['date_ini']." 00:00:00'";
+            if (isset($filter['order_date_ini']) && $filter['order_date_ini']!=='') {
+                $where .= " AND pots_production_orders.start_date>='".$filter['order_date_ini']." 00:00:00'";
             }
-            if (isset($filter['date_end']) && $filter['date_end']!=='') {
-                $where .= " AND pots_production_orders.start_date<='".$filter['date_end']." 23:59:59'";
+            if (isset($filter['order_date_end']) && $filter['order_date_end']!=='') {
+                $where .= " AND pots_production_orders.start_date<='".$filter['order_date_end']." 23:59:59'";
             }
         }
 

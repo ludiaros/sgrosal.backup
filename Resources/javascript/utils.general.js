@@ -4,9 +4,16 @@ window.addEvent(
 
         var quill = null;
 
+        if ($('form_assign_worker')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', true); }
+        }
+
         if ($('add-production-order')!=null) {
             if ($('casts')!=null) { add_select('cast', 'span', false); }
             if ($('products')!=null) { add_select('product', 'span', false); }
+            if ($('workers')!=null) { add_select('worker', 'span', false); }
+            if ($('requests')!=null) { add_select('request', 'span', false); }
+            $('cast_id_visible').focus();
         }
 
         $$('a.back').each(
@@ -126,136 +133,6 @@ window.addEvent(
                         function(e) {
                             e.setStyle('display', 'none');
                             if (e.innerHTML.toLowerCase().contains($('job').value.toLowerCase())) {
-                                e.setStyle('display', 'block');
-                            }
-                        }
-                    );
-                }
-            );
-        }
-
-        if ($('worker_id_visible')!=null) {
-
-            $('worker_id_visible').focus();
-
-            $$('span.worker_ids').each(
-                function(e) {
-                    e.addEvent(
-                        'click',
-                        function() {
-                            $('worker_id_visible').value = e.innerHTML.replace("<br>", " ");
-                            $('worker_id').value = e.get('data-value');
-                            $$('div.select-content')[0].setStyle('display', 'none');
-                            if ($('form_assign_worker')!=null) { $('form_assign_worker').submit(); }
-                        }
-                    );
-                }
-            );
-
-            $('worker_id_visible').addEvent(
-                'click',
-                function() {
-                    $('worker_id_visible').select();
-                    var div = $('workers').getElement('div.select-content');
-                    if (div.getStyle('display')=='none') {
-                        $('workers').getElement('div.select-content').setStyle('display', 'block');
-                    }
-                    else {
-                        $('workers').getElement('div.select-content').setStyle('display', 'none');
-                    }
-                }
-            );
-
-            $('worker_id_visible').addEvent(
-                'keyup',
-                function() {
-                    $('worker_id').value = "";
-                    if ($('workers').getElement('div.select-content').getStyle('display')=='none') {
-                        $('workers').getElement('div.select-content').setStyle('display', 'block');
-                    }
-                    $$('span.worker_ids').each(
-                        function(e) {
-                            e.setStyle('display', 'none');
-                            if (e.innerHTML.toLowerCase().contains($('worker_id_visible').value.toLowerCase())) {
-                                e.setStyle('display', 'block');
-                            }
-                        }
-                    );
-                }
-            );
-        }
-
-        if ($('product_id_visible')!=null) {
-
-            if (!$('product_id_visible').get('readonly')) { $('product_id_visible').focus(); }
-
-            $$('span.product_ids').each(
-                function(e) {
-                    e.addEvent(
-                        'click',
-                        function() {
-                            $('product_id_visible').value = e.innerHTML.replace("<br>", " ");
-                            $('product_id').value = e.get('data-value');
-                            //$('price').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
-                            $$('div.select-content')[0].setStyle('display', 'none');
-                            $('form_assign_product').submit();
-                        }
-                    );
-                }
-            );
-
-            $$('div.product_ids').each(
-                function(e) {
-                    e.addEvent(
-                        'click',
-                        function() {
-                            $('product_id_visible').value = e.getElementsByTagName('span')[1].innerHTML;
-                            $('product_id').value = e.getElementsByTagName('span')[0].innerHTML;
-                            //$('price').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
-                            $$('div.select-content')[0].setStyle('display', 'none');
-                            //$('form_assign_product').submit();
-                        }
-                    );
-                }
-            );
-
-            $('product_id_visible').addEvent(
-                'click',
-                function() {
-                    var div = $('products').getElement('div.select-content');
-                    if (div.getStyle('display')=='none') {
-                        if (!$('product_id_visible').get('readonly')) {
-                            $('product_id_visible').select();
-                            $('products').getElement('div.select-content').setStyle('display', 'block');
-                        }
-                    }
-                    else {
-                        $('products').getElement('div.select-content').setStyle('display', 'none');
-                    }
-                }
-            );
-
-            $('product_id_visible').addEvent(
-                'keyup',
-                function() {
-                    $('product_id').value = "";
-                    if ($('products').getElement('div.select-content').getStyle('display')=='none') {
-                        if (!$('product_id_visible').get('readonly')) {
-                            $('products').getElement('div.select-content').setStyle('display', 'block');
-                        }
-                    }
-                    $$('span.product_ids').each(
-                        function(e) {
-                            e.setStyle('display', 'none');
-                            if (e.innerHTML.toLowerCase().contains($('product_id_visible').value.toLowerCase())) {
-                                e.setStyle('display', 'block');
-                            }
-                        }
-                    );
-                    $$('div.product_ids').each(
-                        function(e) {
-                            e.setStyle('display', 'none');
-                            if (e.innerHTML.toLowerCase().contains($('product_id_visible').value.toLowerCase())) {
                                 e.setStyle('display', 'block');
                             }
                         }
@@ -422,10 +299,8 @@ window.addEvent(
 );
 
 function add_select(identifier, container, is_form) {
-console.log(identifier);
-    if ($(identifier + '_id_visible')!=null) {
 
-        if (!$(identifier + '_id_visible').get('readonly')) { $(identifier + '_id_visible').focus(); }
+    if ($(identifier + '_id_visible')!=null) {
 
         $(identifier + '_id_visible').addEvent(
             'click',
@@ -468,9 +343,9 @@ console.log(identifier);
                 e.addEvent(
                     'click',
                     function() {
-                        $(identifier + '_id_visible').value = e.innerHTML.replace("<br>", " ");
+                        $(identifier + '_id_visible').value = e.innerHTML.replace("<br>", " ").trim();
                         $(identifier + '_id').value = e.get('data-value');
-                        $$('div.select-content')[0].setStyle('display', 'none');
+                        $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
                         if (is_form) { $('form_assign_' + identifier).submit(); }
                     }
                 );
