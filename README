@@ -1,13 +1,29 @@
-Pendientes:
-
-Personal
-- Exportar empleados a excel
+Prioridades:
 
 Planillas
 - Modificar app con cantidad y producto de origen y destino
 
-Rutas
-- Agregar conductor y vehiculo a la ruta
+Reportes
+- Agregar producto origen y destino al reporte
+
+Notificaciones remisiones
+- Añadir leido / no leido
+
+Remisiones
+- Agregar quien extrajo los items
+- Agregar reponsable directo de las incidencias al finalizarlas
+- Historial de incidencias
+
+Facturacion
+- Si corregido=facturado (por cada item) aporbar directamente
+
+
+
+Pendientes:
+
+Personal
+- Asignar turnos de fines de semana y horarios
+- Exportar empleados a excel
 
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
