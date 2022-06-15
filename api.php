@@ -46,20 +46,8 @@ if (isset($paths[1])) {
             include"./Models/Referrals.php";
             //session_start();
             $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
-            $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'];
+            $filter['role'] = $_SESSION[$_INFO['name']]['profile']['role'];
             $data['comments'] = ReferralsModel::get_comments_resume($filter);
-
-            header("HTTP/1.1 200 OK");
-            echo json_encode($data);
-            exit(0);
-            break;
-
-        case 'handbooks':
-            include"./Models/Handbooks.php";
-            //session_start();
-            $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
-            $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'];
-            $data['handbooks'] = HandbooksModel::get_handbooks($filter);
 
             header("HTTP/1.1 200 OK");
             echo json_encode($data);
@@ -125,105 +113,99 @@ if (isset($paths[1])) {
             break;
 
         case 'add':
-            if (isset($session['error']) && $session['error']=="ok") {
-                if ($paths[2]=='worker') {
-                    include"./Models/Workers.php";
+            if ($paths[2]=='worker') {
+                include"./Models/Workers.php";
 
-                    WorkersModel::add_worker(
-                        $session['profile']['id'],
-                        $data['worker']['document_type'],
-                        $data['worker']['document_number'],
-                        $data['worker']['names'],
-                        $data['worker']['surnames'],
-                        $data['worker']['address'],
-                        $data['worker']['phone'],
-                        $data['worker']['email'],
-                        $data['worker']['photo']
-                    );
+                WorkersModel::add_worker(
+                    $session['profile']['id'],
+                    $data['worker']['document_type'],
+                    $data['worker']['document_number'],
+                    $data['worker']['name'],
+                    $data['worker']['phones'],
+                    $data['worker']['email'],
+                    $data['worker']['photo']
+                );
 
-                    header("HTTP/1.1 200 OK");
-                    echo json_encode($data);
-                    exit(0);
-                }
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
+            }
 
-                if ($paths[2]=='license') {
-                    include"./Models/Licenses.php";
+            if ($paths[2]=='license') {
+                include"./Models/Licenses.php";
 
-                    LicensesModel::add_license(
-                        $session['profile']['id'],
-                        $data['license']['worker_id'],
-                        $data['license']['start_date'],
-                        $data['license']['end_date'],
-                        $data['license']['type'].($data['license']['payed']==false ? "" : " remunerada"),
-                        $data['license']['motive'],
-                        "",
-                        $data['license']['observations']
-                    );
+                LicensesModel::add_license(
+                    $session['profile']['id'],
+                    $data['license']['worker_id'],
+                    $data['license']['start_date'],
+                    $data['license']['end_date'],
+                    "Licencia".($data['license']['type']==false ? "" : " remunerada"),
+                    $data['license']['motive'],
+                    "",
+                    $data['license']['observations']
+                );
 
-                    header("HTTP/1.1 200 OK");
-                    echo json_encode($data);
-                    exit(0);
-                }
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
+            }
 
-                if ($paths[2]=='permit') {
-                    include"./Models/Licenses.php";
+            if ($paths[2]=='permit') {
+                include"./Models/Licenses.php";
 
-                    LicensesModel::add_license(
-                        $session['profile']['id'],
-                        $data['license']['worker_id'],
-                        $data['license']['start_date'],
-                        $data['license']['end_date'],
-                        $data['license']['type'].($data['license']['payed']==false ? "" : " pagado"),
-                        trim($data['license']['motive']),
-                        "",
-                        $data['license']['observations']
-                    );
+                LicensesModel::add_license(
+                    $session['profile']['id'],
+                    $data['license']['worker_id'],
+                    $data['license']['start_date'],
+                    $data['license']['end_date'],
+                    "Permiso",
+                    $data['license']['motive'],
+                    "",
+                    $data['license']['observations']
+                );
 
-                    header("HTTP/1.1 200 OK");
-                    echo json_encode($data);
-                    exit(0);
-                }
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
+            }
 
-                if ($paths[2]=='task') {
-                    include"./Models/Tasks.php";
+            if ($paths[2]=='task') {
+                include"./Models/Tasks.php";
 
-                    $result = TasksModel::add_task(
-                        $session['profile']['id'],
-                        substr($data['task']['day'], 0, 10),
-                        $data['task']['worker_id'],
-                        $data['task']['job_id'],
-                        $data['task']['plant_id'],
-                        $data['task']['seccion'],
-                        $data['task']['lote'],
-                        $data['task']['mesa'],
-                        $data['task']['cantidad_ingresada'],
-                        $data['task']['precio_unidad'],
-                        $data['task']['observations']
-                    );
-                    $data['task']['result'] = $result;
+                $result = TasksModel::add_task(
+                    $session['profile']['id'],
+                    substr($data['task']['day'], 0, 10),
+                    $data['task']['worker_id'],
+                    $data['task']['job_id'],
+                    $data['task']['plant_id'],
+                    $data['task']['seccion'],
+                    $data['task']['lote'],
+                    $data['task']['mesa'],
+                    $data['task']['cantidad_ingresada'],
+                    $data['task']['precio_unidad'],
+                    $data['task']['observations']
+                );
+                $data['task']['result'] = $result;
 
-                    header("HTTP/1.1 200 OK");
-                    echo json_encode($data);
-                    exit(0);
-                }
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
             }
             break;
 
         case 'delete':
-            if (isset($session['error']) && $session['error']=="ok") {
-                if ($paths[2]=='task') {
-                    include"./Models/Tasks.php";
+            if ($paths[2]=='task') {
+                include"./Models/Tasks.php";
 
-                    $result = TasksModel::delete_task(
-                        $session['profile']['id'],
-                        $data['task']['task_id']
-                    );
-                    $data['task']['result'] = $result;
+                $result = TasksModel::delete_task(
+                    $session['profile']['id'],
+                    $data['task']['task_id']
+                );
+                $data['task']['result'] = $result;
 
-                    header("HTTP/1.1 200 OK");
-                    echo json_encode($data);
-                    exit(0);
-                }
+                header("HTTP/1.1 200 OK");
+                echo json_encode($data);
+                exit(0);
             }
             break;
 
