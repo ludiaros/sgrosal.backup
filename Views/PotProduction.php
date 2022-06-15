@@ -40,8 +40,10 @@ class PotProductionViews extends View {
                                         <div class='select-content'>
         ";
         foreach ($casts as $cast) {
+            $ds_products = (isset($products[$cast['cast_id']]) ? "data-products='".json_encode($products[$cast['cast_id']])."'" : '');
+            $ds_requests = (isset($requests[$cast['cast_id']]) ? "data-requests='".json_encode($requests[$cast['cast_id']])."'" : '');
             parent::$html .= "
-                                            <span class='item-description cast_ids' data-value='".$cast['cast_id']."'>".$cast['cast_description']."</span>
+                                            <span class='item-description cast_ids' data-value='".$cast['cast_id']."' $ds_products $ds_requests>".$cast['cast_description']."</span>
             ";
         }
         parent::$html .= "
@@ -56,11 +58,11 @@ class PotProductionViews extends View {
                                         </div>
                                         <div class='select-content'>
         ";
-        foreach ($products as $product) {
+        /*foreach ($products as $product) {
             parent::$html .= "
                                             <span class='item-description product_ids' data-value='".$product['product_id']."'>".$product['product_description']."</span>
             ";
-        }
+        }*/
         parent::$html .= "
                                         </div>
                                     </span>
@@ -90,7 +92,7 @@ class PotProductionViews extends View {
                                         </div>
                                         <div class='select-content'>
         ";
-        foreach ($requests as $request) {
+        /*foreach ($requests as $request) {
             if ($request['quantity']-($request['completed']+$request['making'])>0) {
                 parent::$html .= "
                                             <span class='item-description request_ids' data-value='".$request['request_id']."'>
@@ -98,7 +100,7 @@ class PotProductionViews extends View {
                                             </span>
                 ";
             }
-        }
+        }*/
         parent::$html .= "
                                         </div>
                                     </span>

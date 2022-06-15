@@ -112,9 +112,9 @@ class Controller {
             $filter['section'] = array("'CEM'");
 
             $casts = PotProductionModel::get_casts($filter);
-            $products = ProductsModel::get_products($filter);
+            $products = PotProductionModel::get_products_by_cast($filter);
             $workers = PotProductionModel::get_workers();
-            $requests = PotRequestsModel::get_requests_by_id($filter);
+            $requests = PotProductionModel::get_requests_by_cast($filter);
             $orders = PotProductionModel::get_production_orders($filter);
 
             PotProductionViews::open_container($title);

@@ -11,7 +11,7 @@ class PotProductionModel {
                     UPDATE pots_requests
                     SET making=making+$quantity, status=101
                     WHERE request_id=$request_id
-                ";
+                "
             );
         }
         else {
@@ -22,7 +22,7 @@ class PotProductionModel {
                 UPDATE pots_casts
                 SET available=available-$quantity
                 WHERE worker_id='".$cast['assigned_to']."' AND cast_id='".$cast['cast_id']."'
-            ";
+            "
         );
         DB::insert(
             "

@@ -5,14 +5,14 @@ window.addEvent(
         var quill = null;
 
         if ($('form_assign_worker')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', true); }
+            if ($('workers')!=null) { add_select('worker', 'span', true, null); }
         }
 
         if ($('add-production-order')!=null) {
-            if ($('casts')!=null) { add_select('cast', 'span', false); }
-            if ($('products')!=null) { add_select('product', 'span', false); }
-            if ($('workers')!=null) { add_select('worker', 'span', false); }
-            if ($('requests')!=null) { add_select('request', 'span', false); }
+            if ($('casts')!=null) { add_select('cast', 'span', false, ['product', 'request']); }
+            if ($('products')!=null) { add_select('product', 'span', false, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            if ($('requests')!=null) { add_select('request', 'span', false, null); }
             $('cast_id_visible').focus();
         }
 
@@ -298,7 +298,7 @@ window.addEvent(
     }
 );
 
-function add_select(identifier, container, is_form) {
+function add_select(identifier, container, is_form, chains) {
 
     if ($(identifier + '_id_visible')!=null) {
 
@@ -343,6 +343,23 @@ function add_select(identifier, container, is_form) {
                 e.addEvent(
                     'click',
                     function() {
+                        if (chains!=null) {
+                            chains.forEach(
+                                function(chain) {
+                                    let data = JSON.parse(e.get('data-' + chain + 's'));
+                                    $(chain + 's').getElement('div.select-content').set('html', '');
+                                    if (data!=null) {
+                                        data[1].split('!').forEach(
+                                            function(item) {
+                                                $(chain + 's').getElement('div.select-content').appendHTML(
+                                                    "<span class='item-description product_ids' data-value='" + data[0] + "'>" + data[1] + "</span>"
+                                                );
+                                            }
+                                        );
+                                    }
+                                }
+                            );
+                        }
                         $(identifier + '_id_visible').value = e.innerHTML.replace("<br>", " ").trim();
                         $(identifier + '_id').value = e.get('data-value');
                         $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
