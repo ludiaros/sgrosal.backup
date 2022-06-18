@@ -15,6 +15,7 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -203,11 +204,15 @@ class Controller {
 
             $licenses = LicensesModel::get_licenses($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $licenses);
+            $licenses = $paginator['slice'];
+
             LicensesViews::open_container($title);
             LicensesViews::form_actions($path, $actions);
             LicensesViews::form_filter($path, $filter);
             LicensesViews::list_licenses($path, $licenses, $actions);
-            //LicensesViews::form_pagination($path);
+            LicensesViews::form_pagination($path, $paginator);
             LicensesViews::close_container();
         }
 
