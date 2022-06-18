@@ -4,6 +4,26 @@ window.addEvent(
 
         var quill = null;
 
+        if ($('form_add_task')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_add_permit')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_add_license')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_add_medical_report')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            $('worker_id_visible').focus();
+        }
+
         if ($('form_assign_worker')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', true, null); }
         }
