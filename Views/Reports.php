@@ -204,12 +204,12 @@ class ReportViews extends View {
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
                                 <td>".$task['day']."<br/>".$task['name']."</td>
-                                <td><span title='".$task['job_description']."'>".$task['internal_code']."<br/>".$task['job_description']."</span><br />".$task['common_name']."</td>
+                                <td><span title='".$task['job_description']."'>".$task['internal_code']."<br/>".$task['job_description']."</span></td>
                                 <td>
                                     ".$task['common_name']."
                                     <br/>
-                                    ".($task['packing_from']!='' ? 'De '.$task['packing_from'] : '')."
-                                    ".($task['packing_to']!='' ? ' a '.$task['packing_to'] : '')."
+                                    ".($task['packing_from']!='' ? 'De <b>'.$task['packing_from'].'</b>' : '')."
+                                    ".($task['packing_to']!='' ? ' a <b>'.$task['packing_to'].'</b>' : '')."
                                 <td>
                                     ".$task['seccion'].",".$task['lote'].",".$task['mesa']."
                                     <br/>
@@ -251,7 +251,6 @@ class ReportViews extends View {
 
                         <tfoot>
                             <tr class='totals'>
-                                <td></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
