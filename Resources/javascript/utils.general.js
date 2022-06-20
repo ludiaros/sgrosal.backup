@@ -6,6 +6,7 @@ window.addEvent(
 
         if ($('form_add_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('plant_froms')!=null) { add_select('plant_from', 'span', false, null, null); }
             $('worker_id_visible').focus();
         }
 
