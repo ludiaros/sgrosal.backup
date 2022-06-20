@@ -5,34 +5,34 @@ window.addEvent(
         var quill = null;
 
         if ($('form_add_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_permit')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_license')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_medical_report')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_assign_worker')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', true, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
         }
 
         if ($('add-production-order')!=null) {
-            if ($('casts')!=null) { add_select('cast', 'span', false, ['product', 'request']); }
-            if ($('products')!=null) { add_select('product', 'span', false, null); }
-            if ($('workers')!=null) { add_select('worker', 'span', false, null); }
-            if ($('requests')!=null) { add_select('request', 'span', false, null); }
+            if ($('casts')!=null) { add_select('cast', 'span', false, ['product', 'request'], ['available']); }
+            if ($('products')!=null) { add_select('product', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('requests')!=null) { add_select('request', 'span', false, null, null); }
             $('cast_id_visible').focus();
         }
 
@@ -318,7 +318,7 @@ window.addEvent(
     }
 );
 
-function add_select(identifier, container, is_form, chains) {
+function add_select(identifier, container, is_form, chains, fields) {
 
     if ($(identifier + '_id_visible')!=null) {
 
@@ -363,17 +363,32 @@ function add_select(identifier, container, is_form, chains) {
                 e.addEvent(
                     'click',
                     function() {
+                        if (fields!=null) {
+                            fields.forEach(
+                                function(field) {
+                                    $(field).value = e.get('data-' + field);
+                                    $(field).set('max', e.get('data-' + field));
+                                }
+                            );
+                        }
+
                         if (chains!=null) {
                             chains.forEach(
                                 function(chain) {
+                                    $(chain + '_id_visible').value = '';
+                                    $(chain + '_id').value = '';
+                                    $(chain + 's').getElement('div.select-content').innerHTML = '';
                                     let data = JSON.parse(e.get('data-' + chain + 's'));
                                     console.log(data);
                                     $(chain + 's').getElement('div.select-content').set('html', '');
                                     if (data!=null) {
                                         data[1].split('!').forEach(
                                             function(item) {
+                                                item = item.split('|');
                                                 $(chain + 's').getElement('div.select-content').appendHTML(
-                                                    "<span class='item-description product_ids' data-value='" + data[0] + "'>" + data[1] + "</span>"
+                                                    "<span class='item-description " + chain + "_ids' data-value='" + item[0] + "'>" +
+                                                     item[1] + (item[3]!=null ? ' ('+ (item[3]-item[4]-item[5]) + ')' : '') +
+                                                     "</span>"
                                                 );
                                             }
                                         );
