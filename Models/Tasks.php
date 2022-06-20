@@ -402,8 +402,9 @@ class TasksModel {
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
                     jobs.internal_code, jobs.job_description, tasks.precio_unidad AS price,
-                    products_from.product_description AS common_name,
-                    products_to.product_description AS plant_to,
+                    products_from.packing AS packing_from,
+                    products_to.packing AS packing_to,
+                    plants.common_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
@@ -411,6 +412,7 @@ class TasksModel {
                 LEFT JOIN jobs ON jobs.job_id=tasks.job_id
                 LEFT JOIN products AS products_from ON products_from.product_id=tasks.plant_id
                 LEFT JOIN products AS products_to ON products_to.product_id=tasks.plant_from_id
+                LEFT JOIN plants ON plants.plant_id=products_from.plant_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=tasks.status
                 WHERE $where
                 ORDER BY $order_by
