@@ -49,7 +49,10 @@ class PlantsModel {
         );
     }
 
-    public static function get_plants($filter=null, $where="1", $order_by='plants.plant_id ASC', $mode=null) {
+    public static function get_plants($filter=null, $mode=null) {
+
+        $where = "1";
+        $order = isset($filter['order']) ? $filter['order'] : "plants.plant_id ASC";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -84,10 +87,55 @@ class PlantsModel {
                 FROM plants
                 LEFT JOIN status_descriptions ON status_descriptions.status=plants.status
                 WHERE $where
-                ORDER BY $order_by
+                ORDER BY $order
             ",
             $mode
         );
+    }
+
+    public static function get_products($filter=null, $mode=null) {
+
+        $where = "products.plant_id!=0";
+        $order = "plants.common_name ASC";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                /*case 'product':
+                    $where .= "
+                        AND product_accounts.product_data_id=".$filter['product_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword'] != '') {
+                $where .= "
+                    AND (
+                        products.product_id LIKE '%".strtoupper($filter['keyword'])."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+            if (isset($filter['status']) && $filter['status']!=null) {
+                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    products.product_id, products.product_description, products.packing,
+                    plants.plant_id, plants.common_name,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM products
+                LEFT JOIN plants ON plants.plant_id=products.plant_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=products.status
+                WHERE $where
+                ORDER BY $order
+            ",
+            $mode
+        );
+
     }
 }
 ?>

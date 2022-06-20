@@ -39,17 +39,30 @@ class TasksModel {
         }
     }
 
-    public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations) {
+    public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $plant_from_id, $seccion, $lote, $mesa, $cantidad_ingresada, $cantidad_usada, $precio_unidad, $observations) {
 
-        $cantidad_formateada = $cantidad_ingresada;
+        $cantidad_ingresada_formateada = $cantidad_ingresada;
         if (strpos($cantidad_ingresada, ':')!==false) {
             $time = explode(':', $cantidad_ingresada);
-            $cantidad_formateada = $time[0] + ($time[1]/60);
+            $cantidad_ingresada_formateada = $time[0] + ($time[1]/60);
         }
         if (strpos($cantidad_ingresada, '+')!==false) {
-            $cantidad_formateada = "($cantidad_ingresada";
-            $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
+            $cantidad_ingresada_formateada = "($cantidad_ingresada";
+            $cantidad_ingresada_formateada = str_replace("+", ")+", $cantidad_ingresada_formateada);
         }
+        if ($cantidad_ingresada=='') { $cantidad_ingresada_formateada = '0'; }
+
+
+        $cantidad_usada_formateada = $cantidad_usada;
+        if (strpos($cantidad_usada, ':')!==false) {
+            $time = explode(':', $cantidad_usada);
+            $cantidad_usada_formateada = $time[0] + ($time[1]/60);
+        }
+        if (strpos($cantidad_usada, '+')!==false) {
+            $cantidad_usada_formateada = "($cantidad_usada";
+            $cantidad_usada_formateada = str_replace("+", ")+", $cantidad_usada_formateada);
+        }
+        if ($cantidad_usada=='') { $cantidad_usada_formateada = '0'; }
 
         DB::insert(
             "
@@ -58,11 +71,13 @@ class TasksModel {
                     worker_id,
                     job_id,
                     plant_id,
+                    plant_from_id,
                     seccion,
                     lote,
                     mesa,
                     cantidad_ingresada,
                     cantidad_unidades,
+                    cantidad_usada,
                     precio_unidad,
                     observations,
                     created_by,
@@ -73,12 +88,14 @@ class TasksModel {
                     '$day',
                     $worker_id,
                     $job_id,
-                    ".($plant_id=='' ? 1 : $plant_id).",
+                    '".($plant_id=='' ? 1 : $plant_id)."',
+                    '".($plant_from_id=='' ? 1 : $plant_from_id)."',
                     $seccion,
                     $lote,
                     $mesa,
                     '$cantidad_ingresada',
-                    ".eval("return $cantidad_formateada;").",
+                    ".eval("return $cantidad_ingresada_formateada;").",
+                    ".eval("return $cantidad_usada_formateada;").",
                     $precio_unidad,
                     '".htmlentities($observations)."',
                     $created_by,

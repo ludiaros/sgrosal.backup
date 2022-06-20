@@ -53,17 +53,10 @@ class PotProductionViews extends View {
                                     <br /><label class='small'>Producto</label>
                                     <span class='select search' id='products'>
                                         <div class='select-title'>
-                                            <input type='hidden' id='product_id' name='product_id' />
+                                            <input type='text' id='product_id' name='product_id' />
                                             <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' required />
                                         </div>
                                         <div class='select-content'>
-        ";
-        /*foreach ($products as $product) {
-            parent::$html .= "
-                                            <span class='item-description product_ids' data-value='".$product['product_id']."'>".$product['product_description']."</span>
-            ";
-        }*/
-        parent::$html .= "
                                         </div>
                                     </span>
 
@@ -87,21 +80,10 @@ class PotProductionViews extends View {
                                     <br /><label class='small'>Pedido</label>
                                     <span class='select search' id='requests'>
                                         <div class='select-title'>
-                                            <input type='hidden' id='request_id' name='request_id' />
+                                            <input type='text' id='request_id' name='request_id' />
                                             <input id='request_id_visible' type='text' size='50' placeholder='Seleccione pedido...' autocomplete='off' required />
                                         </div>
                                         <div class='select-content'>
-        ";
-        /*foreach ($requests as $request) {
-            if ($request['quantity']-($request['completed']+$request['making'])>0) {
-                parent::$html .= "
-                                            <span class='item-description request_ids' data-value='".$request['request_id']."'>
-                                                ".$request['zone_name']." - [".$request['quantity']-($request['completed']+$request['making'])."] ".$request['product_description']."
-                                            </span>
-                ";
-            }
-        }*/
-        parent::$html .= "
                                         </div>
                                     </span>
 

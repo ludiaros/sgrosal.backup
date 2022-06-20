@@ -343,7 +343,10 @@ class WorkersModel {
         );
     }
 
-    public static function get_workers($filter=null, $where="1", $order_by='user_data.name', $mode=null) {
+    public static function get_workers($filter=null, $mode=null) {
+
+        $where = "1";
+        $order = "user_data.name";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -395,7 +398,7 @@ class WorkersModel {
                 LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
                 WHERE $where
-                ORDER BY $order_by
+                ORDER BY $order
             ",
             $mode
         );

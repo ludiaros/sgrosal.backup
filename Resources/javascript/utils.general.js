@@ -367,6 +367,7 @@ function add_select(identifier, container, is_form, chains) {
                             chains.forEach(
                                 function(chain) {
                                     let data = JSON.parse(e.get('data-' + chain + 's'));
+                                    console.log(data);
                                     $(chain + 's').getElement('div.select-content').set('html', '');
                                     if (data!=null) {
                                         data[1].split('!').forEach(
@@ -377,6 +378,7 @@ function add_select(identifier, container, is_form, chains) {
                                             }
                                         );
                                     }
+                                    add_clicks(chain, container);
                                 }
                             );
                         }
@@ -389,4 +391,19 @@ function add_select(identifier, container, is_form, chains) {
             }
         );
     }
+}
+
+function add_clicks(identifier, container) {
+    $$(container + '.' + identifier + '_ids').each(
+        function(e) {
+            e.addEvent(
+                'click',
+                function() {
+                    $(identifier + '_id_visible').value = e.innerHTML.replace("<br>", " ").trim();
+                    $(identifier + '_id').value = e.get('data-value');
+                    $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
+                }
+            );
+        }
+    );
 }

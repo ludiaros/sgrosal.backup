@@ -117,6 +117,8 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('products');
 
+            $filter['order'] = "plants.common_name ASC";
+
             $products = ProductsModel::get_products($filter);
             $categories = ProductsModel::get_categories($filter);
             $plants = PlantsModel::get_plants($filter);

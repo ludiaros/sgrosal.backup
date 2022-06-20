@@ -95,7 +95,7 @@ class ProductsModel {
             "
                 UPDATE products
                 SET section='$section'
-                WHERE product_id=$product_id;
+                WHERE product_id='$product_id';
             "
         );
     }
@@ -106,7 +106,7 @@ class ProductsModel {
             "
                 UPDATE products
                 SET category_id=$category_id
-                WHERE product_id=$product_id;
+                WHERE product_id='$product_id';
             "
         );
     }
@@ -117,7 +117,7 @@ class ProductsModel {
             "
                 UPDATE products
                 SET plant_id=$plant_id
-                WHERE product_id=$product_id;
+                WHERE product_id='$product_id';
             "
         );
     }
@@ -128,7 +128,7 @@ class ProductsModel {
             "
                 UPDATE products
                 SET packing='$packing'
-                WHERE product_id=$product_id;
+                WHERE product_id='$product_id';
             "
         );
     }
@@ -139,7 +139,7 @@ class ProductsModel {
             "
                 UPDATE products
                 SET status=2
-                WHERE product_id=$product_id;
+                WHERE product_id='$product_id';
             "
         );
     }
@@ -150,7 +150,7 @@ class ProductsModel {
             "
                 UPDATE products
                 SET status=1
-                WHERE product_id=$product_id;
+                WHERE product_id='$product_id';
             "
         );
     }
@@ -237,7 +237,10 @@ class ProductsModel {
         );
     }
 
-    public static function get_products($filter=null, $where="1", $order_by='products.product_id ASC', $mode=null) {
+    public static function get_products($filter=null, $mode=null) {
+
+        $where = "1";
+        $order = "products.product_id ASC";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -261,13 +264,13 @@ class ProductsModel {
                     )
                 ";
             }
-            if (isset($filter['section']) && $filter['section'] != null) {
+            if (isset($filter['section']) && $filter['section']!=null) {
                 $where .= " AND products.section IN (".implode(',', $filter['section']).")";
             }
-            if (isset($filter['category']) && $filter['category'] != null) {
+            if (isset($filter['category']) && $filter['category']!=null) {
                 $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
             }
-            if (isset($filter['status']) && $filter['status'] != null) {
+            if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND products.status IN (".implode(',', $filter['status']).")";
             }
         }
@@ -284,7 +287,7 @@ class ProductsModel {
                 LEFT JOIN plants ON plants.plant_id=products.plant_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
-                ORDER BY $order_by
+                ORDER BY $order
             ",
             $mode
         );
