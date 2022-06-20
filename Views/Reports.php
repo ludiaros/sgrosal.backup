@@ -181,8 +181,7 @@ class ReportViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Fecha</th>
-                                <th>Trabajador</th>
+                                <th>Fecha<br/>Trabajador</th>
                                 <th>Labor</th>
                                 <th>S,L,M</th>
                                 <th>Observaciones</th>
@@ -204,8 +203,7 @@ class ReportViews extends View {
                 parent::$html .= "
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
-                                <td>".$task['day']."</td>
-                                <td>".$task['name']."</td>
+                                <td>".$task['day']."<br/>".$task['name']."</td>
                                 <td><span title='".$task['job_description']."'>".$task['internal_code']." - ".$task['job_description']."</span><br />".$task['common_name']."</td>
                                 <td>".$task['seccion'].",".$task['lote'].",".$task['mesa']."</td>
                                 <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
