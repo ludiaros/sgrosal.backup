@@ -55,10 +55,12 @@ class Controller {
                                 $_POST['worker_id'],
                                 $_POST['job_id'],
                                 $_POST['plant_id'],
+                                $_POST['plant_from_id'],
                                 $_POST['seccion'],
                                 $_POST['lote'],
                                 $_POST['mesa'],
                                 $_POST['cantidad_ingresada'],
+                                $_POST['cantidad_usada'],
                                 $_POST['precio_unidad'],
                                 $_POST['observations']
                             );
@@ -80,9 +82,8 @@ class Controller {
                         $filter['status'] = array(2);
                         $jobs = TasksModel::get_jobs($filter);
 
-                        $filter['category'] = "Plantas";
                         $filter['status'] = array(2);
-                        $plants = PlantsModel::get_plants($filter);
+                        $plants = PlantsModel::get_products($filter);
 
                         TasksViews::open_container($title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);
