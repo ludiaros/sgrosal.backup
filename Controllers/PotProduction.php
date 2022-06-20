@@ -73,11 +73,11 @@ class Controller {
                     if (isset($_POST['action'])) {
                         PotProductionModel::add_production_order(
                             $_SESSION[$appname]['profile']['id'],
-                            $_POST[cast_id],
-                            $_POST[product_id],
-                            $_POST[worker_id],
-                            $_POST[request_id],
-                            $_POST[quantity]
+                            $_POST['cast_id'],
+                            $_POST['product_id'],
+                            $_POST['worker_id'],
+                            $_POST['request_id'],
+                            $_POST['quantity']
                         );
                     }
                     echo "<script>window.location.href = '$path';</script>";
