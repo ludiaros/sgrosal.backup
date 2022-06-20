@@ -76,6 +76,7 @@ class TasksViews extends View {
                         $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
                         <br /><label>Planta</label>
+                        <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' value='1' />
@@ -86,7 +87,26 @@ class TasksViews extends View {
         ";
         foreach ($plants as $plant) {
             parent::$html .= "
-                                <span class='plant_ids' data-value='".$plant['plant_id']."'>".$plant['common_name']."</span>
+                                <span class='plant_ids' data-value='".$plant['product_id']."'>".$plant['common_name']." [".$plant['packing']."]</span>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
+
+                        <br /><label>Desde</label>
+                        <input name='cantidad_usada' type='text' placeholder='Fil * Col + Unidades' />
+                        <span class='select search' id='plant_froms'>
+                            <div class='select-title'>
+                                <input type='hidden' id='plant_from_id' name='plant_from_id' value='1' />
+                                <input id='plant_from_id_visible' type='text' size='50' value='- Sin definir -' />
+                            </div>
+
+                            <div class='select-content'>
+        ";
+        foreach ($plants as $plant) {
+            parent::$html .= "
+                                <span class='plant_from_ids' data-value='".$plant['product_id']."'>".$plant['common_name']." [".$plant['packing']."]</span>
             ";
         }
         parent::$html .= "
@@ -98,9 +118,6 @@ class TasksViews extends View {
                         <input type='number' name='seccion' min='0' max='9999' value='0' />
                         <input type='number' name='lote' min='0' max='9999' value='0' />
                         <input type='number' name='mesa' min='0' max='9999' value='0' />
-
-                        <br /><label>Cantidad</label>
-                        <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='45'></textarea>
