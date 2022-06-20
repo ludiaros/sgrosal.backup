@@ -327,10 +327,8 @@ class ObligationsViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Descripción</th>
-                                <th>Tipo</th>
-                                <th>Área</th>
-                                <th>Responsable</th>
+                                <th>Tipo<br/>Descripción</th>
+                                <th>Área<br/>Responsable</th>
                                 <th>Vence</th>
                                 <th>Observaciones</th>
                                 <th>Revisó</th>
@@ -345,10 +343,8 @@ class ObligationsViews extends View {
                 parent::$html .= "
                             <tr class='".$obligation['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$obligation['class']."' title='".$obligation['title']."'><i class='fas ".$obligation['icon']."'></i></h1></td>
-                                <td>".$obligation['obligation_description']."</td>
-                                <td>".$obligation['obligation_type']."</td>
-                                <td>".$obligation['department_name']."</td>
-                                <td>".$obligation['name']."</td>
+                                <td>".$obligation['obligation_type']."<br/>".$obligation['obligation_description']."</td>
+                                <td>".$obligation['department_name']."<br/>".$obligation['name']."</td>
                                 <td>".$obligation['expiration_date']."</td>
 
                                 <td>
@@ -358,7 +354,7 @@ class ObligationsViews extends View {
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
-                                <td>".$obligation['username']."<br/>".$obligation['review_date']."</td>
+                                <td title='".$obligation['review_date']."'>".$obligation['username']."</td>
 
                                 <td class='actions'>
                 ";

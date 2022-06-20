@@ -76,11 +76,11 @@ class TasksViews extends View {
                         $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
 
                         <br /><label>Planta</label>
-                        <input name='cantidad_ingresada' type='text' placeholder='Fil * Col + Unidades' />
+                        <input name='cantidad_ingresada' type='text' size='10' placeholder='Fil*Col+Uni' />
                         <span class='select search' id='plants'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_id' name='plant_id' value='1' />
-                                <input id='plant_id_visible' type='text' size='50' value='- Sin definir -' />
+                                <input id='plant_id_visible' type='text' size='45' value='- Sin definir -' />
                             </div>
 
                             <div class='select-content'>
@@ -95,11 +95,11 @@ class TasksViews extends View {
                         </span>
 
                         <br /><label>Desde</label>
-                        <input name='cantidad_usada' type='text' placeholder='Fil * Col + Unidades' />
+                        <input name='cantidad_usada' type='text' size='10' placeholder='Fil*Col+Uni' />
                         <span class='select search' id='plant_froms'>
                             <div class='select-title'>
                                 <input type='hidden' id='plant_from_id' name='plant_from_id' value='1' />
-                                <input id='plant_from_id_visible' type='text' size='50' value='- Sin definir -' />
+                                <input id='plant_from_id_visible' type='text' size='45' value='- Sin definir -' />
                             </div>
 
                             <div class='select-content'>

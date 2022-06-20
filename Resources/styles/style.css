@@ -124,6 +124,8 @@ div.card-list div.card.complete span.card-table.users { height:calc(100% - 164px
 div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 164px); }
 div.card-list div.card.complete span.card-table.orders { height:calc(100% - 76px); }
 div.card-list div.card.complete span.card-table.production { height:calc(100% - 74px); }
+div.card-list div#add-pot-request { width:calc(45% - 20px); }
+div.card-list div#list-pot-request { width:calc(55% - 20px); }
 
 div.content { display:block; clear:both; }
 
@@ -664,11 +666,9 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 @-webkit-keyframes animatetop { from {top:-500px; opacity:0}  to {top:0; opacity:1} }
 @keyframes animatetop { from {top:-500px; opacity:0} to {top:0; opacity:1} }
 
-@media only screen and (max-width: 800px) {
+@media only screen and (max-width: 820px) {
 
     body * { margin:0; padding:0; font:normal 12pt Cantarell, Arial, Sans; }
-
-    br { display: none; }
 
     div.section-content { text-align:center; }
     h1.section-title { margin-top:25px; }
@@ -711,19 +711,18 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     form#login input[type='text'] { width:256px; }
     form#login input[type='password'] { width:256px; }
 
-    div.form-action { text-align:center; }
-    div.form-action > form label { width:calc(100% - 45px); clear:both; }
+    form label { width:calc(33% - 5px); }
 
-    form input[type='text'] { margin:0 auto; padding:5px; width:calc(100% - 30px); }
-    form input[type='password'] { margin:0 auto; padding:5px; width:calc(100% - 30px); }
-    form input[type='number'] { margin:0 auto; padding:5px; width:calc(100% - 42px); }
-    form input[type='file'] { margin:0 auto; padding:5px; width:calc(100% - 30px); }
-    form input[type='date'] { margin:0 auto; padding:5px; width:calc(100% - 42px); }
-    form input[type='datetime'] { margin:0 auto; padding:5px; width:calc(100% - 42px); }
-    form select { margin:0 auto; padding:5px; width:calc(100% - 30px); }
-    form textarea { margin:0 auto; padding:5px; width:calc(100% - 30px); }
-    form fieldset { margin:0 auto; padding:5px; width:calc(100% - 30px); }
-    form span#modal-filter { margin:0 auto; padding:5px; width:calc(100% - 30px); }
+    form input[type='text'] { margin:0 auto; padding:5px; width:auto; }
+    form input[type='password'] { margin:0 auto; padding:5px; width:auto; }
+    form input[type='number'] { margin:0 auto; padding:5px; width:auto; }
+    form input[type='file'] { margin:0 auto; padding:5px; width:auto; }
+    form input[type='date'] { margin:0 auto; padding:5px; width:auto; }
+    form input[type='datetime'] { margin:0 auto; padding:5px; width:auto; }
+    form select { margin:0 auto; padding:5px; width:auto; }
+    form textarea { margin:0 auto; padding:5px; width:auto; }
+    form fieldset { margin:0 auto; padding:5px; width:auto; }
+    form span#modal-filter { margin:0 auto; padding:5px; width:auto; }
     form label { text-align:left; }
     form img.photo { margin:0 auto; text-align:center; }
     form span.data { display:block; }
@@ -731,25 +730,30 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
     div.dashboard > div.row div.half-width { flex:0 1 auto; }
 
-    div.form-filter { margin:0; padding:0; float:left; width:100%; text-align:center; }
-    div.form-filter form > span.actions { display:block; clear:both; margin:5px 15px; float:left; }
-    div.form-filter form > input { width:calc(100% - 40px); margin:5px; clear:both;  }
-    div.form-filter form > select { width:calc(100% - 40px); margin:5px; clear:both; }
-    div.form-filter form > span.select { position:relative; display:inline-block; margin:5px; min-width:calc(100% - 28px); text-align:left; background-color:white; }
+    div.form-filter { margin:0; padding:0; }
+    div.form-filter form > * { font-size:0.8em; }
+    div.form-filter form > span.actions { margin:5px 15px; }
+    div.form-filter form > input { width:auto; margin:5px; border:1px solid red; }
+    div.form-filter form > select { width:auto; margin:5px; }
+    div.form-filter form > span.select { position:relative; display:inline-block; margin:5px; min-width:auto; text-align:left; background-color:white; }
     div.form-filter form > span.select div.select-content { text-align:center; }
     div.form-filter:hover div.select-content { min-width:100%; }
-    div.form-filter form > span.actions { float:right; }
 
     span#modal-filter { display:block; width:calc(100% - 55px); clear:both; }
 
     div.card-list div.card { display:block; width:calc(100%-10px); margin:10px 0; }
+
+    div.card-list div.card.complete { width:calc(100% - 20px); height:auto; }
+
+    div.card-list div#add-pot-request { width:calc(100% - 20px); height:auto; }
+    div.card-list div#list-pot-request { width:calc(100% - 20px); height:auto; }
 
     i.action.pay.with-text::after { content:""; }
 
     table br { display:initial; }
 }
 
-@media only screen and (min-width: 801px) {
+@media only screen and (min-width: 821px) {
 
     div.section-content { text-align:center; }
     h1.section-title { margin-top:25px; }

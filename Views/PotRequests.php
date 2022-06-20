@@ -23,13 +23,13 @@ class PotRequestsViews extends View {
     public static function list_requests($path, $products, $requests, $request, $zones, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
-                    <div class='card complete' style='width:calc(45% - 20px);'>
+                    <div class='card complete' id='add-pot-request'>
                         <span class='card-title'>
                             <h1 class='title'>Solicitar producto</h1>
                         </span>
 
                         <span class='card-block'>
-                            <div class='form-action'>
+                            <div id='form_add_pot_request' class='form-action'>
         ";
         if ($request!=null) {
             parent::$html .= "
@@ -58,11 +58,11 @@ class PotRequestsViews extends View {
         ";
         foreach ($products as $product) {
             parent::$html .= "
-                                            <div class='product_ids' value='".$product['product_id']."'>
+                                            <span class='product_ids' data-value='".$product['product_id']."' data-visible='".$product['product_description']."'>
                                                 <span>".$product['product_id']."</span>
                                                 <br/>
                                                 <span style='width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$product['product_description']."</span>
-                                            </div>
+                                            </span>
             ";
         }
         parent::$html .= "
@@ -133,7 +133,7 @@ class PotRequestsViews extends View {
                         </span>
                     </div>
 
-                    <div class='card complete' style='width:calc(55% - 20px);'>
+                    <div class='card complete' id='list-pot_request'>
                         <span class='card-title'>
                             <h1 class='title'>Solicitudes</h1>
                         </span>

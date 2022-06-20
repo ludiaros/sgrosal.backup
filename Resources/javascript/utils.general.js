@@ -29,6 +29,11 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
         }
 
+        if ($('form_add_pot_request')!=null) {
+            if ($('products')!=null) { add_select('product', 'span', false, null, null); }
+            $('product_id_visible').focus();
+        }
+
         if ($('add-production-order')!=null) {
             if ($('casts')!=null) { add_select('cast', 'span', false, ['product', 'request'], ['available']); }
             if ($('products')!=null) { add_select('product', 'span', false, null, null); }
@@ -398,7 +403,8 @@ function add_select(identifier, container, is_form, chains, fields) {
                                 }
                             );
                         }
-                        $(identifier + '_id_visible').value = e.innerHTML.replace("<br>", " ").trim();
+                        let visible = e.get('data-visible')!=null ? e.get('data-visible') : e.innerHTML.replace("<br>", " ").trim();
+                        $(identifier + '_id_visible').value = visible;
                         $(identifier + '_id').value = e.get('data-value');
                         $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
                         if (is_form) { $('form_assign_' + identifier).submit(); }
