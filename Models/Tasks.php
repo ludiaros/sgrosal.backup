@@ -88,8 +88,8 @@ class TasksModel {
                     '$day',
                     $worker_id,
                     $job_id,
-                    '".($plant_id=='' ? 1 : $plant_id)."',
-                    '".($plant_from_id=='' ? 1 : $plant_from_id)."',
+                    '".($plant_id=='' ? 0 : $plant_id)."',
+                    '".($plant_from_id=='' ? 0 : $plant_from_id)."',
                     $seccion,
                     $lote,
                     $mesa,
@@ -397,17 +397,20 @@ class TasksModel {
                     tasks.task_id, tasks.day, tasks.creation_date,
                     tasks.seccion, tasks.lote, tasks.mesa,
                     tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
+                    tasks.cantidad_usada,
                     tasks.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
                     jobs.internal_code, jobs.job_description, tasks.precio_unidad AS price,
-                    plants.scientific_name, plants.common_name,
+                    products_from.product_description AS common_name,
+                    products_to.product_description AS plant_to,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=tasks.created_by
                 LEFT JOIN jobs ON jobs.job_id=tasks.job_id
-                LEFT JOIN plants ON plants.plant_id=tasks.plant_id
+                LEFT JOIN products AS products_from ON products_from.product_id=tasks.plant_id
+                LEFT JOIN products AS products_to ON products_to.product_id=tasks.plant_from_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=tasks.status
                 WHERE $where
                 ORDER BY $order_by
