@@ -183,8 +183,8 @@ class ReportViews extends View {
                                 <th></th>
                                 <th>Fecha<br/>Trabajador</th>
                                 <th>Labor</th>
-                                <th>S,L,M</th>
-                                <th>Observaciones</th>
+                                <th>Planta</th>
+                                <th>S,L,M<br/>Observaciones</th>
                                 <th class='quantity'>Cantidad</th>
                                 <th class='quantity'>V.U.</th>
                                 <th class='quantity'>Total</th>
@@ -204,9 +204,17 @@ class ReportViews extends View {
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
                                 <td>".$task['day']."<br/>".$task['name']."</td>
-                                <td><span title='".$task['job_description']."'>".$task['internal_code']." - ".$task['job_description']."</span><br />".$task['common_name']."</td>
-                                <td>".$task['seccion'].",".$task['lote'].",".$task['mesa']."</td>
-                                <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
+                                <td><span title='".$task['job_description']."'>".$task['internal_code']."<br/>".$task['job_description']."</span><br />".$task['common_name']."</td>
+                                <td>
+                                    ".$task['common_name']."
+                                    <br/>
+                                    ".($task['packing_from']!='' ? 'De '.$task['packing_from'] : '')."
+                                    ".($task['packing_to']!='' ? ' a '.$task['packing_to'] : '')."
+                                <td>
+                                    ".$task['seccion'].",".$task['lote'].",".$task['mesa']."
+                                    <br/>
+                                    <span title='".$task['observations']."'>".$task['observations']."</span>
+                                </td>
                                 <td class='quantity'>".$task['cantidad_unidades']."</td>
                                 <td class='income'>$ ".number_format($task['price'], 2, ',', '.')."</td>
                 ";
