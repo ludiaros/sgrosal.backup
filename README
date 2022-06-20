@@ -93,6 +93,7 @@ Facturacion
 
 Licencias
 + No permitir fecha (o hora) de vuelta mayor a inicio
+- Hacer modificable el tipo de licencia/permiso por parte de Nómina hasta que se apruebe
 
 
 Pendientes:
