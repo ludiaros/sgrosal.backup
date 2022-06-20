@@ -10,7 +10,7 @@ class PotProductionModel {
             DB::insert(
                 "
                     INSERT INTO pots_requests (zone_id, product_id, observations, price, quantity, making, completed, created_by, creation_date, status)
-                    VALUES (99, '$product_id', '', 0, $quantity, $quantity, 0, $created_by, '$creation_date', 100)
+                    VALUES (99, '$product_id', '', 0, $quantity, 0, 0, $created_by, '$creation_date', 100)
                 "
             );
             $request = DB::select(
