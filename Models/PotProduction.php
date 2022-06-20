@@ -5,29 +5,43 @@ class PotProductionModel {
 
     public static function add_production_order($created_by, $cast_id, $product_id, $worker_id, $request_id, $quantity) {
 
-        if ($request_id!='') {
-            DB::update(
+        if ($request_id=='') {
+            $creation_date = date('Y-m-d H:i:s');
+            DB::insert(
                 "
-                    UPDATE pots_requests
-                    SET making=making+$quantity, status=101
-                    WHERE request_id=$request_id
+                    INSERT INTO pots_requests (zone_id, product_id, observations, price, quantity, making, completed, created_by, creation_date, status)
+                    VALUES (99, '$product_id', '', 0, $quantity, $quantity, 0, $created_by, '$creation_date', 100)
                 "
             );
+            $request = DB::select(
+                "
+                    SELECT request_id
+                    FROM pots_requests
+                    WHERE zone_id=99 AND product_id='$product_id' AND created_by=$created_by AND creation_date='$creation_date'
+                "
+            );
+            $request_id = $request[0]['request_id'];
         }
-        else {
-        }
+
+        DB::update(
+            "
+                UPDATE pots_requests
+                SET making=making+$quantity, status=101
+                WHERE request_id=$request_id
+            "
+        );
 
         DB::update(
             "
                 UPDATE pots_casts
                 SET available=available-$quantity
-                WHERE worker_id='".$cast['assigned_to']."' AND cast_id='".$cast['cast_id']."'
+                WHERE cast_id=$cast_id
             "
         );
         DB::insert(
             "
                 INSERT INTO pots_production_orders (request_id, worker_id, cast_id, quantity, start_date, status)
-                VALUES ".implode(',', $insert_orders)."
+                VALUES ($request_id, $worker_id, $cast_id, $quantity, NOW(), 2)
             ",
             $multi=true
         );
@@ -187,11 +201,11 @@ class PotProductionModel {
                     GROUP_CONCAT(
                         CONCAT(
                             pots_requests.request_id, '|',
+                            zones_for_pots.zone_name, '|',
+                            zones_for_pots.zone_id, '|',
                             pots_requests.quantity, '|',
                             pots_requests.making, '|',
-                            pots_requests.completed, '|',
-                            zones_for_pots.zone_id, '|',
-                            zones_for_pots.zone_name
+                            pots_requests.completed
                         )
                         SEPARATOR '!'
                     ) AS requests
