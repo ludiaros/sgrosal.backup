@@ -43,7 +43,7 @@ class PotProductionViews extends View {
             $ds_products = (isset($products[$cast['cast_id']]) ? "data-products='".json_encode($products[$cast['cast_id']])."'" : '');
             $ds_requests = (isset($requests[$cast['cast_id']]) ? "data-requests='".json_encode($requests[$cast['cast_id']])."'" : '');
             parent::$html .= "
-                                            <span class='item-description cast_ids' data-value='".$cast['cast_id']."' $ds_products $ds_requests>".$cast['cast_description']."</span>
+                                            <span class='item-description cast_ids' data-value='".$cast['cast_id']."' data-available='".$cast['available']."' $ds_products $ds_requests>".$cast['cast_description']."</span>
             ";
         }
         parent::$html .= "
@@ -53,7 +53,7 @@ class PotProductionViews extends View {
                                     <br /><label class='small'>Producto</label>
                                     <span class='select search' id='products'>
                                         <div class='select-title'>
-                                            <input type='text' id='product_id' name='product_id' />
+                                            <input type='hidden' id='product_id' name='product_id' />
                                             <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' required />
                                         </div>
                                         <div class='select-content'>
@@ -80,8 +80,8 @@ class PotProductionViews extends View {
                                     <br /><label class='small'>Pedido</label>
                                     <span class='select search' id='requests'>
                                         <div class='select-title'>
-                                            <input type='text' id='request_id' name='request_id' />
-                                            <input id='request_id_visible' type='text' size='50' placeholder='Seleccione pedido...' autocomplete='off' required />
+                                            <input type='hidden' id='request_id' name='request_id' />
+                                            <input id='request_id_visible' type='text' size='50' placeholder='Seleccione pedido...' autocomplete='off' />
                                         </div>
                                         <div class='select-content'>
                                         </div>
@@ -89,7 +89,7 @@ class PotProductionViews extends View {
 
 
                                     <br /><label class='small'>Cantidad</label>
-                                    <input type='number' name='quantity' min='1' max='9999' required />
+                                    <input type='number' id='available' name='quantity' min='1' max='9999' required />
 
                                     <span class='actions'>
                                         <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
