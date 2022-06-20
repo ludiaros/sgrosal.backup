@@ -38,7 +38,7 @@ class Controller {
 
                 case 'license':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=0) {
+                        if ($_POST['worker_id']!=0 && $_POST['start_date']<$_POST['end_date']) {
                             LicensesModel::add_license(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],
@@ -71,7 +71,7 @@ class Controller {
 
                 case 'permit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=0) {// && $_POST['internal_reference']!='') {
+                        if ($_POST['worker_id']!=0 && $_POST['start_date']<$_POST['end_date']) {
                             LicensesModel::add_license(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],
@@ -110,7 +110,9 @@ class Controller {
                     break;
 
                 case 'time':
-                    LicensesModel::add_end_time($_POST['license_id'], $_POST['start_date'], $_POST['start_hour'], $_POST['end_hour']);
+                    if ($_POST['start_hour']<$_POST['end_hour']) {
+                        LicensesModel::add_end_time($_POST['license_id'], $_POST['start_date'], $_POST['start_hour'], $_POST['end_hour']);
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
