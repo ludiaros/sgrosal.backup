@@ -385,7 +385,6 @@ function add_select(identifier, container, is_form, chains, fields) {
                                     $(chain + '_id').value = '';
                                     $(chain + 's').getElement('div.select-content').innerHTML = '';
                                     let data = JSON.parse(e.get('data-' + chain + 's'));
-                                    console.log(data);
                                     $(chain + 's').getElement('div.select-content').set('html', '');
                                     if (data!=null) {
                                         data[1].split('!').forEach(

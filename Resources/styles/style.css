@@ -124,8 +124,8 @@ div.card-list div.card.complete span.card-table.users { height:calc(100% - 164px
 div.card-list div.card.complete span.card-table.permissions { height:calc(100% - 164px); }
 div.card-list div.card.complete span.card-table.orders { height:calc(100% - 76px); }
 div.card-list div.card.complete span.card-table.production { height:calc(100% - 74px); }
-div.card-list div#add-pot-request { width:calc(45% - 20px); }
-div.card-list div#list-pot-request { width:calc(55% - 20px); }
+div.card-list div.card.complete.form { width:calc(45% - 20px); }
+div.card-list div.card.complete.list { width:calc(55% - 20px); }
 
 div.content { display:block; clear:both; }
 
@@ -742,11 +742,9 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     span#modal-filter { display:block; width:calc(100% - 55px); clear:both; }
 
     div.card-list div.card { display:block; width:calc(100%-10px); margin:10px 0; }
-
     div.card-list div.card.complete { width:calc(100% - 20px); height:auto; }
-
-    div.card-list div#add-pot-request { width:calc(100% - 20px); height:auto; }
-    div.card-list div#list-pot-request { width:calc(100% - 20px); height:auto; }
+    div.card-list div.card.complete.form { width:calc(100% - 20px); height:auto; }
+    div.card-list div.card.complete.list { width:calc(100% - 20px); height:auto; }
 
     i.action.pay.with-text::after { content:""; }
 

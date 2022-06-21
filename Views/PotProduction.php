@@ -23,7 +23,7 @@ class PotProductionViews extends View {
     public static function list_production_orders($path, $filter, $casts, $products, $workers, $requests, $orders, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
-                    <div class='card complete'>
+                    <div class='card complete form'>
                         <span class='card-title'>
                             <h1 class='title'>Nueva orden de producci&oacute;n</h1>
                         </span>
@@ -99,7 +99,7 @@ class PotProductionViews extends View {
                         </span>
                     </div>
 
-                    <div class='card complete orders'>
+                    <div class='card complete list'>
                         <span class='card-title'>
                             <h1 class='title'>&Oacute;rdenes en producci&oacute;n</h1>
                         </span>

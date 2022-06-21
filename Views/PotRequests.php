@@ -23,7 +23,7 @@ class PotRequestsViews extends View {
     public static function list_requests($path, $products, $requests, $request, $zones, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
-                    <div class='card complete' id='add-pot-request'>
+                    <div class='card complete form'>
                         <span class='card-title'>
                             <h1 class='title'>Solicitar producto</h1>
                         </span>
@@ -133,7 +133,7 @@ class PotRequestsViews extends View {
                         </span>
                     </div>
 
-                    <div class='card complete' id='list-pot_request'>
+                    <div class='card complete list'>
                         <span class='card-title'>
                             <h1 class='title'>Solicitudes</h1>
                         </span>
