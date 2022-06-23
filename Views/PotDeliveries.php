@@ -30,7 +30,7 @@ class PotDeliveriesViews extends View {
 
                         <span class='card-block'>
                             <div class='form-action'>
-                                <form method='POST' action='".($delivery!=null ? $path.'/deliver' : '')."' style='margin:0 auto;'>
+                                <form id='form_add_pot_delivery' method='POST' action='".($delivery!=null ? $path.'/deliver' : '')."' style='margin:0 auto;'>
 
                                     <br /><label class='small'>ID</label>
                                     <input type='text' name='product_id' size='15' value='".($delivery!=null ? $delivery['product_id'] : '')."' readonly />

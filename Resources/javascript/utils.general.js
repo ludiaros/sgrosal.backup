@@ -4,6 +4,11 @@ window.addEvent(
 
         var quill = null;
 
+        if ($('form_contracts')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            $('worker_id_visible').focus();
+        }
+
         if ($('form_add_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
             if ($('plant_froms')!=null) { add_select('plant_from', 'span', false, null, null); }
@@ -32,6 +37,11 @@ window.addEvent(
         if ($('form_add_pot_request')!=null) {
             if ($('products')!=null) { add_select('product', 'span', false, null, null); }
             $('product_id_visible').focus();
+        }
+
+        if ($('form_add_pot_delivery')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            $('worker_id_visible').focus();
         }
 
         if ($('add-production-order')!=null) {

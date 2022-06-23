@@ -114,31 +114,108 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        WorkersModel::edit_worker(
-                            $_POST['user_data_id'],
-                            $_POST['names'],
-                            $_POST['surnames'],
-                            $_POST['address'],
-                            $_POST['phone'],
-                            $_POST['email']
-                        );
+                        if ($_POST['action']=='SEND') {
+                            WorkersModel::edit_worker(
+                                $_POST['user_data_id'],
+                                $_POST['names'],
+                                $_POST['surnames'],
+                                $_POST['address'],
+                                $_POST['phone'],
+                                $_POST['email']
+                            );
+                        }
+                        if ($_POST['action']=='SAVE') {
+                            WorkersModel::edit_worker(
+                                $_POST['user_data_id'],
+                                $_POST['names'],
+                                $_POST['surnames'],
+                                $_POST['address'],
+                                $_POST['phone'],
+                                $_POST['email']
+                            );
+                        }
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $worker = WorkersModel::get_worker($paths[3]);
+                        $observations = WorkersModel::get_observations($paths[3]);
+                        $contracts = WorkersModel::get_contracts($paths[3]);
+                        $departments = WorkersModel::get_departments();
+                        $overtime_types = WorkersModel::get_overtime_types();
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_edit_worker($path, $worker[0]);
+                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $contracts, $departments, $overtime_types);
                         WorkersViews::close_container();
                     }
                     break;
 
-                /*case 'observations':
-                    $worker = WorkersModel::get_worker($paths[2]);
-                    WorkersViews::open_container($title);
-                    WorkersViews::form_vacations($path, $worker[0], null);
-                    WorkersViews::close_container();
-                    break;*/
+                case 'contracts':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            WorkersModel::add_contract(
+                                $_POST['worker_id'],
+                                $_POST['start_date'],
+                                $_POST['end_date'],
+                                $_POST['department_id'],
+                                $_POST['position_name'],
+                                $_POST['wage'],
+                                $_POST['overtime_type_id'],
+                                $_POST['extras'],
+                                $_POST['eps'],
+                                $_POST['afp'],
+                                $_POST['arl'],
+                                $_POST['risk_level']
+                            );
+                        }
+                        if ($_POST['action']=='UPDATE') {
+                            WorkersModel::edit_contract(
+                                $_POST['contract_id'],
+                                $_POST['start_date'],
+                                $_POST['end_date'],
+                                $_POST['department_id'],
+                                $_POST['position_name'],
+                                $_POST['wage'],
+                                $_POST['overtime_type_id'],
+                                $_POST['extras'],
+                                $_POST['eps'],
+                                $_POST['afp'],
+                                $_POST['arl'],
+                                $_POST['risk_level']
+                            );
+                        }
+                        echo "<script>window.history.go(-2);</script>";
+                    }
+                    else {
+                        if (isset($paths[3])) {
+                            $filter['user_type'] = 'worker';
+                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                            $contract = WorkersModel::get_contract($paths[3]);
+                            $contracts = WorkersModel::get_contracts($filter);
+                            $departments = WorkersModel::get_departments();
+                            $overtime_types = WorkersModel::get_overtime_types();
+
+                            WorkersViews::open_container($title);
+                            WorkersViews::form_contracts($path, $contract[0], null, $contracts, $departments, $overtime_types);
+                            WorkersViews::close_container();
+                        }
+                        else {
+                            $filter['user_type'] = 'worker';
+                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                            $workers = WorkersModel::get_workers($filter);
+
+                            $contracts = WorkersModel::get_contracts($filter);
+                            $departments = WorkersModel::get_departments();
+                            $overtime_types = WorkersModel::get_overtime_types();
+
+                            WorkersViews::open_container($title);
+                            WorkersViews::form_contracts($path, null, $workers, $contracts, $departments, $overtime_types);
+                            WorkersViews::close_container();
+                        }
+                    }
+                    break;
 
                 case 'vacations':
                     if (isset($_POST['action'])) {

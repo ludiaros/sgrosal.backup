@@ -95,7 +95,7 @@ class WorkersModel {
             $new_contracts[$worker['worker_id']] = "
                 (
                     (SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."'),
-                    (SELECT position_id FROM department_positions WHERE UPPER(position_name)='".strtoupper($contract['cargo'])."'),
+                    '".strtoupper($contract['cargo'])."',
                     (SELECT department_id FROM departments WHERE UPPER(department_name)='".strtoupper($contract['area'])."'),
                     '".$contract['riesgo']."',
                     '".$contract['eps']."',
@@ -195,20 +195,34 @@ class WorkersModel {
         );
     }
 
-    public static function add_contract($document_type, $document_number, $start_date, $end_date, $department_id, $department_position, $wage, $overtime_type_id, $overtime, $eps, $afp, $risk_level) {
-
-        $worker = DB::select(
-            "
-                SELECT user_data_id
-                FROM user_data
-                WHERE document_type='$document_type' AND document_number='$document_number'
-            "
-        );
+    public static function add_contract($worker_id, $start_date, $end_date, $department_id, $position_name, $wage, $overtime_type_id, $extras, $eps, $afp, $arl, $risk_level) {
 
         DB::insert(
             "
-                INSERT INTO contract_information (worker_id, position_id, department_id, risk_score, eps, afp, start_date, end_date, wage, overtime_type_id, status)
-                VALUES (".$worker[0]['user_data_id'].", '$department_position', $department_id, '$risk_level', '$eps', '$afp', '$start_date', '$end_date', $wage, $overtime_type_id, 2)
+                INSERT INTO contract_information (worker_id, position_name, department_id, risk_score, eps, afp, arl, start_date, end_date, wage, overtime_type_id, status)
+                VALUES ($worker_id, '$position_name', $department_id, '$risk_level', '$eps', '$afp', '$arl', '$start_date', '$end_date', $wage, $overtime_type_id, 2)
+            "
+        );
+    }
+
+    public static function edit_contract($contract_id, $start_date, $end_date, $department_id, $position_name, $wage, $overtime_type_id, $extras, $eps, $afp, $arl, $risk_level) {
+
+        DB::insert(
+            "
+                UPDATE
+                    contract_information
+                SET
+                    position_name='$position_name',
+                    department_id=$department_id,
+                    risk_score='$risk_level',
+                    eps='$eps',
+                    afp='$afp',
+                    arl='$arl',
+                    start_date='$start_date',
+                    end_date='$end_date',
+                    wage=$wage,
+                    overtime_type_id=$overtime_type_id
+                WHERE contract_id=$contract_id
             "
         );
     }
@@ -294,6 +308,98 @@ class WorkersModel {
                 SELECT rel_name, relationship, birthdate
                 FROM relatives
                 WHERE worker_id=$worker_id
+            "
+        );
+    }
+
+    public static function get_contract($contract_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    contract_information.contract_id,
+                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames,
+                    contract_information.risk_score, contract_information.eps, contract_information.arl, contract_information.afp,
+                    contract_information.start_date, contract_information.end_date,
+                    contract_information.wage, contract_information.overtime_type_id,
+                    departments.department_id, departments.department_name, contract_information.position_name
+                FROM
+                    contract_information
+                LEFT JOIN user_data ON user_data.user_data_id=contract_information.worker_id
+                LEFT JOIN departments ON departments.department_id=contract_information.department_id
+                WHERE contract_information.contract_id=$contract_id
+            "
+        );
+    }
+
+    public static function get_contracts($filter=null) {
+
+        $where = "1";
+        $order = "user_data.surnames ASC, user_data.names ASC";
+
+        if ($filter!=null) {
+            /*switch ($filter['user_role']) {
+                case 'user':
+                    $where .= "
+                        AND user_data.user_data_id=".$filter['user_id']."
+                    ";
+                break;
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                        OR
+                        document_number LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+            if (isset($filter['status']) && $filter['status']!==null) {
+                $where .= " AND user_data.status IN (".implode(',', $filter['status']).")";
+            }
+            if (isset($filter['workers']) && $filter['workers']!==null) {
+                $where .= " AND user_data.user_data_id IN (".implode(',', $filter['workers']).")";
+            }
+            if (isset($filter['department']) && $filter['department']!==null) {
+                $where .= " AND (departments.department_id IS NULL OR departments.department_id IN (".implode(',', $filter['department'])."))";
+            }
+            if (isset($filter['position']) && $filter['position']!==null) {
+                $where .= " AND contract_information.position_id IN (".implode(',', $filter['position']).")";
+            }*/
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    contract_information.contract_id,
+                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames,
+                    contract_information.risk_score, contract_information.eps, contract_information.arl, contract_information.afp,
+                    contract_information.start_date, contract_information.end_date,
+                    contract_information.wage, contract_information.overtime_type_id,
+                    departments.department_name, contract_information.position_name
+                FROM
+                    contract_information
+                LEFT JOIN user_data ON user_data.user_data_id=contract_information.worker_id
+                LEFT JOIN departments ON departments.department_id=contract_information.department_id
+                WHERE $where
+                ORDER By $order
+            "
+        );
+    }
+
+    public static function get_observations($worker_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    worker_observations.observation, worker_observations.creation_date,
+                    user_accounts.username
+                FROM
+                    worker_observations
+                LEFT JOIN user_accounts ON user_accounts.user_id=worker_observations.created_by
+                WHERE
+                    worker_id=$worker_id
             "
         );
     }
@@ -386,14 +492,12 @@ class WorkersModel {
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
                     user_data.address, user_data.phone as phones, user_data.email,
-                    departments.department_name,
-                    department_positions.position_name,
+                    departments.department_name, contract_information.position_name,
                     overtime_types.overtime_type,
                     contract_information.eps, contract_information.afp, contract_information.risk_score,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
                 LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id
-                LEFT JOIN department_positions ON department_positions.position_id=contract_information.position_id
                 LEFT JOIN departments ON departments.department_id=contract_information.department_id
                 LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status

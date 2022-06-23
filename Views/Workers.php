@@ -72,7 +72,7 @@ class WorkersViews extends View {
                             <br /><label>Foto</label>
                             <input type='file' accept='image/*' capture='camera' name='photo' />
 
-                            <br /><label class='obligatory'>Identificación</label>
+                            <br /><label class='obligatory'>Identificaci&oacute;n</label>
                             <select name='document_type'>
                                 <option value='C.C.'>C.C.</option>
                                 <option value='C.E.'>C.E.</option>
@@ -85,14 +85,14 @@ class WorkersViews extends View {
                             <input type='text' name='names' size='20' placeholder='Nombres completos...' required />
                             <input type='text' name='surnames' size='20' placeholder='Apellidos completos...' required />
 
-                            <br /><label>Dirección</label>
-                            <input type='text' name='address' size='50' placeholder='Dirección...' />
+                            <br /><label>Direcci&oacute;n</label>
+                            <input type='text' name='address' size='50' placeholder='Direcci&oacute;n...' />
 
                             <br /><label>Teléfono</label>
                             <input type='number' name='phone' size='15' placeholder='Teléfono' />
 
-                            <br /><label>Correo electrónico</label>
-                            <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                            <br /><label>Correo electr&oacute;nico</label>
+                            <input type='text' name='email' size='50' placeholder='Correo electr&oacute;nico...' />
                         </fieldset>
 
                         <fieldset>
@@ -102,7 +102,7 @@ class WorkersViews extends View {
                             <input type='date' name='start_date' />
                             <input type='date' name='end_date' />
 
-                            <br /><label class='obligatory'>Área</label>
+                            <br /><label class='obligatory'>&Aacute;rea</label>
                             <select name='department_id'>
         ";
         foreach ($departments as $department) {
@@ -150,73 +150,266 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_edit_worker($path, $worker) {
+    public static function form_edit_worker($path, $worker, $observations, $contracts, $departments, $overtime_types) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/edit' enctype='multipart/form-data'>
+                    <form id='form_edit_worker' method='POST' action='$path/edit' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar datos
+                            Editar datos de trabajador
                         </span>
 
-                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-
-                        <input type='hidden' name='user_data_id' value='".$worker['user_data_id']."' />
-
-                        <fieldset>
+                        <fieldset class='left'>
                             <legend>Datos personales</legend>
         ";
+
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><label>Foto</label>
-                            <img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
+                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
+            ";
+        }
+
+        parent::$html .= "
+                            <span class='data'>
+                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']."
+                                <br/>
+                                <i class='fas fa-file-signature label'></i> ".$worker['surnames']." ".$worker['names']."
+                                <br/>
+                                <i class='fas fa-location-dot label'></i> ".$worker['address']."
+                                <br/>
+                                <i class='fas fa-phone label'></i> ".$worker['phones']."
+                                <br/>
+                                <i class='fas fa-at label'></i> ".$worker['email']."
+                            </span>
+
+                            <span class='actions'>
+                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                            </span>
+                        </fieldset>
+
+                        <fieldset class='right'>
+                            <legend>Anotaciones</legend>
+
+                            <input type='text' name='observation' size='50' placeholder='Observaciones...' />
+                            <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
+
+                            <div>
+                                <table class='data'>
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Report&oacute;</th>
+                                            <th>Observaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+        ";
+        if ($observations!=null) {
+            foreach($observations as $observation) {
+                parent::$html .= "
+                                        <tr>
+                                            <td>".$observation['creation_date']."</td>
+                                            <td>".$observation['username']."</td>
+                                            <td>".$observation['observation']."</td>
+                                        </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                    </tbody>
+                                </table>
+                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_contracts($path, $contract, $workers, $contracts, $departments, $overtime_types) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_contracts' method='POST' action='$path/contracts' enctype='multipart/form-data'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Listar contratos
+                        </span>
+
+                        <fieldset style='width:calc(40% - 10px);' class='left'>
+                            <legend>Contrato</legend>
+
+                            <br /><label class='small'>Trabajador</label>
+        ";
+        if ($contract!=null) {
+            parent::$html .= "
+                            <input type='hidden' name='contract_id' value='".$contract['contract_id']."' />
+                            <input type='text' size='40' value='[".$contract['document_type']." ".$contract['document_number']."] ".$contract['names']." ".$contract['surnames']."' readonly />
+            ";
+        }
+        else {
+            parent::$html .= "
+                            <span class='select search' id='workers'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='worker_id' name='worker_id' value='' />
+                                    <input id='worker_id_visible' type='text' size='40' placeholder='Seleccione trabajador...' autocomplete='off' required />
+                                </div>
+
+                                <div class='select-content'>
+            ";
+            foreach ($workers as $worker) {
+                parent::$html .= "
+                                    <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+                ";
+            }
+            parent::$html .= "
+                                </div>
+                            </span>
             ";
         }
         parent::$html .= "
-                            <br /><label>Identificación</label>
-                            <input type='text' name='document' value='".$worker['document_type']." ".$worker['document_number']."' readonly />
+                            <br /><label class='small'>Periodo</label>
+                            <input type='date' name='start_date' value='".($contract!=null ? $contract['start_date'] : '')."' />
+                            <input type='date' name='end_date' value='".($contract!=null ? $contract['end_date'] : '')."' />
 
-                            <br /><label class='obligatory'>Nombre</label>
-                            <input type='text' name='names' size='20' value='".$worker['names']."' required />
-                            <input type='text' name='surnames' size='20' value='".$worker['surnames']."' required />
+                            <br /><label class='small'>&Aacute;rea</label>
+                            <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            if ($contract!=null && $contract['department_id']==$department['department_id']) {
+                parent::$html .= "
+                                <option value='".$department['department_id']."' selected>".$department['department_name']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </select>
 
-                            <br /><label>Dirección</label>
-                            <input type='text' name='address' size='50' value='".$worker['address']."' />
+                            <br /><label class='small'>Cargo</label>
+                            <input type='text' name='position_name' size='40' placeholder='Cargo...' value='".($contract!=null ? $contract['position_name'] : '')."' />
 
-                            <br /><label>Teléfono</label>
-                            <input type='number' name='phone' size='15' value='".$worker['phone']."' />
+                            <br /><label class='small'>Salario/Ext.</label>
+                            <input type='number' name='wage' min='0' max='99999999' value='".($contract!=null ? $contract['wage'] : '')."' />
+                            <select name='overtime_type_id'>
+        ";
+        foreach ($overtime_types as $overtime_type) {
+            if ($contract!=null && $contract['overtime_type_id']==$overtime_type['overtime_type_id']) {
+                parent::$html .= "
+                                <option value='".$overtime_type['overtime_type_id']."' selected>".$overtime_type['overtime_type']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </select>
+                            <input type='number' name='extras' min='0' max='99' value='0' />
 
-                            <br /><label>Correo electrónico</label>
-                            <input type='text' name='email' size='50' value='".$worker['email']."' />
+                            <br /><label class='small'>EPS</label>
+                            <input type='text' name='eps' size='25' placeholder='Promotora de salud...' value='".($contract!=null ? $contract['eps'] : '')."' />
+
+                            <br /><label class='small'>AFP</label>
+                            <input type='text' name='afp' size='25' placeholder='Fondo de pensiones...' value='".($contract!=null ? $contract['afp'] : '')."' />
+
+                            <br /><label class='small'>ARL</label>
+                            <input type='text' name='arl' size='25' placeholder='Riesgos laborales...' value='".($contract!=null ? $contract['arl'] : 'SURA')."' />
+                            <select name='risk_level'>
+        ";
+        if ($contract!=null) {
+            parent::$html .= "
+                                <option value='".$contract['risk_score']."'>RIESGO ".$contract['risk_score']."</option>
+            ";
+        }
+        parent::$html .= "
+                                <option value='I'>RIESGO I</option>
+                                <option value='II'>RIESGO II</option>
+                                <option value='III'>RIESGO III</option>
+                                <option value='IIII'>RIESGO IIII</option>
+                            </select>
+
+                            <span class='actions'>
+        ";
+        if ($contract!=null) {
+            parent::$html .= "
+                                <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-redo button update'></i></button>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+            ";
+        }
+        parent::$html .= "
+                            </span>
                         </fieldset>
 
-                        <fieldset>
-                            <legend>Anotaciones</legend>
+                        <fieldset style='width:calc(60% - 10px);' class='right'>
+                            <legend>Contratos</legend>
+                            <div>
+                                <table class='data small'>
+                                    <thead>
+                                        <tr>
+                                            <th>Trabajador</th>
+                                            <th>Desde<br/>Hasta</th>
+                                            <th>&Aacute;rea<br/>Cargo<br/>Salario</th>
+                                            <th>EPS<br/>AFP<br/>ARL</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+        ";
+        if ($contracts!=null) {
+            foreach($contracts as $contract_information) {
+                parent::$html .= "
+                                        <tr>
+                                            <td>
+                                                ".$contract_information['document_type']." ".$contract_information['document_number']."
+                                                <br/>
+                                                ".$contract_information['surnames']." ".$contract_information['names']."
+                                            </td>
 
-                            <input type='text' name='observation' size='50' placeholder='Observación...' />
-                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+                                            <td>
+                                                ".$contract_information['start_date']."
+                                                <br/>
+                                                ".$contract_information['end_date']."
+                                            </td>
 
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th>Reportó</th>
-                                        <th>Observaciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>2021-07-25</td>
-                                        <td>ludiaros</td>
-                                        <td>Testing...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                                            <td>
+                                                ".$contract_information['department_name']."
+                                                <br/>
+                                                ".$contract_information['position_name']."
+                                                <br/>
+                                                $ ".number_format($contract_information['wage'], 0, ',', '.')."
+                                            </td>
+
+                                            <td>
+                                                ".$contract_information['eps']."
+                                                <br/>
+                                                ".$contract_information['afp']."
+                                                <br/>
+                                                ".$contract_information['arl']." RIESGO ".$contract_information['risk_score']."
+                                            </td>
+
+                                            <td>
+                                                <a href='$path/contracts/".$contract_information['contract_id']."' title='Editar contrato'>
+                                                    <i class='fas fa-edit action table edit'></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                    </tbody>
+                                </table>
+                            </div>
                         </fieldset>
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
                     </form>
                 </div>
         ";
@@ -364,8 +557,8 @@ class WorkersViews extends View {
                             <br/><label>Nombre</label>
                             <input type='text' name='ref_name' size='50' placeholder='Nombre...' />
 
-                            <br/><label>Dirección</label>
-                            <input type='text' name='ref_address' size='50' placeholder='Dirección...' />
+                            <br/><label>Direcci&oacute;n</label>
+                            <input type='text' name='ref_address' size='50' placeholder='Direcci&oacute;n...' />
 
                             <br/><label>Teléfono</label>
                             <input type='text' name='ref_phone' size='10' placeholder='Teléfono...' />
@@ -374,7 +567,7 @@ class WorkersViews extends View {
                             <select name='type'>
                                 <option>Familiar</option>
                                 <option>Personal</option>
-                                <option>Recomendación</option>
+                                <option>Recomendaci&oacute;n</option>
                             </select>
                             <input type='text' name='details' size='25' placeholder='Detalles...' />
 
@@ -386,7 +579,7 @@ class WorkersViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Nombre</th>
-                                        <th>Dirección</th>
+                                        <th>Direcci&oacute;n</th>
                                         <th>Teléfono</th>
                                         <th>Tipo</th>
                                         <th>Detalles</th>
@@ -538,7 +731,7 @@ class WorkersViews extends View {
                             <input type='date' name='start_date' />
                             <input type='date' name='end_date' />
 
-                            <br /><label class='obligatory'>Área</label>
+                            <br /><label class='obligatory'>&Aacute;rea</label>
                             <select name='department_id'>
         ";
         foreach ($departments as $department) {
@@ -588,7 +781,7 @@ class WorkersViews extends View {
                                 <thead>
                                     <tr>
                                         <th>Fecha</th>
-                                        <th>Reportó</th>
+                                        <th>Report&oacute;</th>
                                         <th>Observaciones</th>
                                     </tr>
                                 </thead>
