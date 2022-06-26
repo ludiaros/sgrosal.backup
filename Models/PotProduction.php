@@ -190,9 +190,9 @@ class PotProductionModel {
                 break;
             }
 
-            if (isset($filter['sections']) && $filter['sections']!==null) {
+            /*if (isset($filter['sections']) && $filter['sections']!==null) {
                 $where .= " AND product_categories.category_name IN ('".implode("', '", $filter['sections'])."')";
-            }
+            }*/
         }
         return DB::select(
             "
