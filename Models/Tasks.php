@@ -402,6 +402,7 @@ class TasksModel {
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
                     jobs.internal_code, jobs.job_description, tasks.precio_unidad AS price,
+                    tasks.plant_id, tasks.plant_from_id,
                     products_from.packing AS packing_from,
                     products_to.packing AS packing_to,
                     plants.common_name,
