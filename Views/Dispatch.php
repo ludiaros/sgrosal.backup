@@ -31,7 +31,7 @@ class DispatchViews extends View {
                     <div class='card complete'>
                         <span class='card-title'>
                             <form method='POST' action='$path/filter'>
-                                <fieldset>
+                                <fieldset class='full-width'>
                                     <legend>Secciones</legend>
                                     <input type='hidden' name='index' value='$i' />
             ";
@@ -63,7 +63,7 @@ class DispatchViews extends View {
                                 </fieldset>
                             </form>
                             <form method='POST' action='$path/filter'>
-                                <fieldset>
+                                <fieldset class='full-width'>
                                     <legend>Buscar item</legend>
                                     <input type='hidden' name='index' value='$i' />
                                     <input type='text' name='zone' size='15' value='".$dispatch_resume['filter']['zone']."' placeholder='Zona' />

@@ -158,6 +158,7 @@ class Controller {
                                 $_POST['end_date'],
                                 $_POST['department_id'],
                                 $_POST['position_name'],
+                                $_POST['contract_type'],
                                 $_POST['wage'],
                                 $_POST['overtime_type_id'],
                                 $_POST['extras'],
@@ -174,6 +175,7 @@ class Controller {
                                 $_POST['end_date'],
                                 $_POST['department_id'],
                                 $_POST['position_name'],
+                                $_POST['contract_type'],
                                 $_POST['wage'],
                                 $_POST['overtime_type_id'],
                                 $_POST['extras'],
@@ -193,11 +195,12 @@ class Controller {
 
                             $contract = WorkersModel::get_contract($paths[3]);
                             $contracts = WorkersModel::get_contracts($filter);
+                            $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
                             $overtime_types = WorkersModel::get_overtime_types();
 
                             WorkersViews::open_container($title);
-                            WorkersViews::form_contracts($path, $contract[0], null, $contracts, $departments, $overtime_types);
+                            WorkersViews::form_contracts($path, $contract[0], null, $contracts, $contract_types, $departments, $overtime_types);
                             WorkersViews::close_container();
                         }
                         else {
@@ -207,11 +210,12 @@ class Controller {
                             $workers = WorkersModel::get_workers($filter);
 
                             $contracts = WorkersModel::get_contracts($filter);
+                            $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
                             $overtime_types = WorkersModel::get_overtime_types();
 
                             WorkersViews::open_container($title);
-                            WorkersViews::form_contracts($path, null, $workers, $contracts, $departments, $overtime_types);
+                            WorkersViews::form_contracts($path, null, $workers, $contracts, $contract_types, $departments, $overtime_types);
                             WorkersViews::close_container();
                         }
                     }

@@ -208,11 +208,11 @@ class MedicalModel {
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
-                $where .= " AND medical_reports.start_date='".$filter['date_ini']."'";
+                $where .= " AND medical_reports.start_date>='".$filter['date_ini']."'";
             }
 
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
-                $where .= " AND medical_reports.end_date='".$filter['date_end']."'";
+                $where .= " AND medical_reports.end_date<='".$filter['date_end']."'";
             }
 
             if (isset($filter['worker']) && $filter['worker'] != '') {

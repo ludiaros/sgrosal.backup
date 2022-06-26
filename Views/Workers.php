@@ -225,7 +225,7 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_contracts($path, $contract, $workers, $contracts, $departments, $overtime_types) {
+    public static function form_contracts($path, $contract, $workers, $contracts, $contract_types, $departments, $overtime_types) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_contracts' method='POST' action='$path/contracts' enctype='multipart/form-data'>
@@ -290,6 +290,24 @@ class WorkersViews extends View {
 
                             <br /><label class='small'>Cargo</label>
                             <input type='text' name='position_name' size='40' placeholder='Cargo...' value='".($contract!=null ? $contract['position_name'] : '')."' />
+
+                            <br /><label class='small'>Contrato</label>
+                            <select name='contract_type'>
+        ";
+        foreach ($contract_types as $contract_type) {
+            if ($contract!=null && $contract['contract_type_id']==$contract_type['contract_type_id']) {
+                parent::$html .= "
+                                <option value='".$contract_type['contract_type_id']."' selected>".$contract_type['contract_type']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <option value='".$contract_type['contract_type_id']."'>".$contract_type['contract_type']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </select>
 
                             <br /><label class='small'>Salario/Ext.</label>
                             <input type='number' name='wage' min='0' max='99999999' value='".($contract!=null ? $contract['wage'] : '')."' />
@@ -357,7 +375,7 @@ class WorkersViews extends View {
                                         <tr>
                                             <th>Trabajador</th>
                                             <th>Desde<br/>Hasta</th>
-                                            <th>&Aacute;rea<br/>Cargo<br/>Salario</th>
+                                            <th>&Aacute;rea<br/>Cargo<br/>Contrato (Salario)</th>
                                             <th>EPS<br/>AFP<br/>ARL</th>
                                             <th></th>
                                         </tr>
@@ -385,7 +403,7 @@ class WorkersViews extends View {
                                                 <br/>
                                                 ".$contract_information['position_name']."
                                                 <br/>
-                                                $ ".number_format($contract_information['wage'], 0, ',', '.')."
+                                                ".$contract_information['contract_type']." ($ ".number_format($contract_information['wage'], 0, ',', '.').")
                                             </td>
 
                                             <td>

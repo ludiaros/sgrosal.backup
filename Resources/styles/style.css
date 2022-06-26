@@ -225,6 +225,7 @@ div#details { padding:5px 15px; }
 form { display:inline; margin:0; padding:0; }
 form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
+form fieldset.full-width { width:100%; }
 form fieldset.left { float:left; }
 form fieldset.right { float:right; }
 form fieldset legend { text-align:center; color:#006600; }

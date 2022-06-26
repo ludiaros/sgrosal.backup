@@ -224,6 +224,11 @@ class LicensesModel {
                     ";
                 break;
 
+                case 'ssgt':
+                    $where .= "
+                    ";
+                break;
+
                 case 'supervisor':
                     $where .= "
                         AND roles.role_name='".$filter['user_role']."'

@@ -174,7 +174,7 @@ class ExtractionViews extends View {
                     <div class='card complete sections'>
                         <span class='card-title'>
                             <form method='POST' action='$path/filter'>
-                                <fieldset>
+                                <fieldset class='full-width'>
                                     <legend>Sección</legend>
         ";
         if ($filter['checkall']) {
@@ -205,7 +205,7 @@ class ExtractionViews extends View {
                                 </fieldset>
                             </form>
                             <form id='form_assign_worker' method='POST' action='$path/filter' autocomplete='off'>
-                                <fieldset>
+                                <fieldset class='full-width'>
                                     <legend>Empleados asignados</legend>
                                     <span class='select workers' id='workers'>
                                         <div class='select-title'>
@@ -332,7 +332,7 @@ class ExtractionViews extends View {
                     <div class='card complete extractions'>
                         <span class='card-title'>
                             <form class='filter' method='POST' action='$path/filter'>
-                                <fieldset>
+                                <fieldset class='full-width'>
                                     <legend>Tareas asignadas</legend>
                                     <input type='text' name='section' size='4' placeholder='Sección' value='".$filter['section']."' />
                                     <input type='text' name='product' size='25' placeholder='Producto' value='".$filter['product']."' />
