@@ -62,7 +62,6 @@ if (isset($paths[1])) {
 
         case 'handbooks':
             include"./Models/Handbooks.php";
-            //session_start();
             $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
             $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'];
             $data['handbooks'] = HandbooksModel::get_handbooks($filter);
@@ -217,6 +216,23 @@ if (isset($paths[1])) {
                     );
                     $data['task']['result'] = $result;
 
+                    header("HTTP/1.1 200 OK");
+                    echo json_encode($data);
+                    exit(0);
+                }
+            }
+            break;
+
+        case 'update':
+            if ($paths[2]=='handbooks') {
+                include"./Models/Handbooks.php";
+                $user_id = (isset($_SESSION[$_INFO['name']]['profile']['id']) ? $_SESSION[$_INFO['name']]['profile']['id'] : null);
+                if ($user_id!==null) {
+                    $data['status'] = HandbooksModel::update_handbook_section(
+                        $user_id,
+                        $data['hb_section_id'],
+                        $data['content']
+                    );
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
                     exit(0);

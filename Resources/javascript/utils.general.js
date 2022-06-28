@@ -2,8 +2,6 @@ window.addEvent(
     'domready',
     function() {
 
-        var quill = null;
-
         if ($('form_contracts')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
             $('worker_id_visible').focus();

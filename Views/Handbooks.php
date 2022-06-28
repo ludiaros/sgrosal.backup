@@ -104,7 +104,7 @@ class HandbooksViews extends View {
                 parent::$html .= "
                                 <section class='chapter'>
                                     <span>
-                                        <a class='hb-section' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
+                                        <a class='hb-section' id='".$chapter['hb_section_id']."' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
                                             ".$chapter['section_index'].". ".$chapter['section_title']."
                                         </a>
                                     </span>
@@ -114,7 +114,7 @@ class HandbooksViews extends View {
                         parent::$html .= "
                                     <section class='section'>
                                         <span>
-                                            <a class='hb-section' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
+                                            <a class='hb-section' id='".$section['hb_section_id']."' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
                                                 ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
                                             </a>
                                         </span>
@@ -124,7 +124,7 @@ class HandbooksViews extends View {
                                 parent::$html .= "
                                         <section class='subsection'>
                                             <span>
-                                                <a class='hb-section' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
+                                                <a class='hb-section' id='".$subsect['hb_section_id']."' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
                                                     ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
                                                 </a>
                                             </span>
@@ -135,7 +135,16 @@ class HandbooksViews extends View {
                             ";
                         }
                         parent::$html .= "
-                                        <i class='fas fa-plus button small add-subsection' data-value='".json_encode($section)."'></i>
+                                        <form class='add-subsection' style='' method='POST' action='$path/section'>
+                                            <input type='hidden' name='section_type' value='subsection' />
+                                            <input type='hidden' name='handbook_id' value='".$section['handbook_id']."' />
+                                            <input type='hidden' name='chapter_id' value='".$section['chapter_id']."' />
+                                            <input type='hidden' name='section_id' value='".$section['hb_section_id']."' />
+                                            <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
+                                            <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
+                                            <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                                        </form>
+                                        <i class='fas fa-plus button small add-subsection'></i>
                                     </section>
                         ";
                     }
@@ -143,7 +152,16 @@ class HandbooksViews extends View {
                     ";
                 }
                 parent::$html .= "
-                                    <i class='fas fa-plus button small add-section' data-value='".json_encode($chapter)."'></i>
+                                    <form class='add-section' style='' method='POST' action='$path/section'>
+                                        <input type='hidden' name='section_type' value='section' />
+                                        <input type='hidden' name='handbook_id' value='".$section['handbook_id']."' />
+                                        <input type='hidden' name='chapter_id' value='".$section['chapter_id']."' />
+                                        <input type='hidden' name='section_id' value='0' />
+                                        <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
+                                        <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
+                                        <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                                    </form>
+                                    <i class='fas fa-plus button small add-section'></i>
                                 </section>
                 ";
             }
@@ -151,6 +169,15 @@ class HandbooksViews extends View {
             ";
         }
         parent::$html .= "
+                                <form class='add-chapter' style='' method='POST' action='$path/section'>
+                                    <input type='hidden' name='section_type' value='chapter' />
+                                    <input type='hidden' name='handbook_id' value='".$section['handbook_id']."' />
+                                    <input type='hidden' name='chapter_id' value='0' />
+                                    <input type='hidden' name='section_id' value='0' />
+                                    <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
+                                    <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
+                                    <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
+                                </form>
                                 <i class='fas fa-plus button small add-chapter'></i>
                             </div>
                         </span>

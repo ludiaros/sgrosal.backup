@@ -7,7 +7,7 @@ function add_editor() {
             a.addEvent(
                 'click',
                 function(e) {
-                    quill = new Quill(
+                    let quill = new Quill(
                         $$(e.target.get('href') + '-content')[0],
                         {
                             theme: 'snow',
@@ -30,14 +30,16 @@ function add_editor() {
                             if (change.length()>0) {
                                 var request = new Request(
                                     {
-                                        url: window.location.origin + "/sgrosal/api.php/handbooks",
-                                        data: '{"text":"' + quill.root.innerHTML + '"}',
+                                        url: window.location.origin + "/sgrosal/api.php/update/handbooks",
+                                        data: '{"hb_section_id":"' + e.target.id + '", "content":"' + quill.root.innerHTML + '"}',
                                         method: 'POST',
                                         onRequest: function() {
                                         },
                                         onSuccess: function(response) {
-                                            console.log(response.trim());
-                                            location.reload();
+                                            console.log(response);
+                                            if (JSON.parse(response).status==true) {
+                                                location.reload();
+                                            }
                                         },
                                         onFailure: function(){
                                             console.log('Failed!!!');

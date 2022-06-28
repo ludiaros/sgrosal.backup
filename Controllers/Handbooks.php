@@ -73,6 +73,20 @@ class Controller {
                     }
                     break;
 
+                case 'section':
+                    HandbooksViews::pre($_POST);
+                    HandbooksModel::add_handbook_section(
+                        $_SESSION[$appname]['profile']['id'],
+                        $_POST['section_type'],
+                        $_POST['handbook_id'],
+                        $_POST['chapter_id'],
+                        $_POST['section_id'],
+                        $_POST['section_index'],
+                        $_POST['section_title']
+                    );
+                    echo "<script>window.history.go(-1);</script>";
+                    break;
+
                 case 'edit':
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 

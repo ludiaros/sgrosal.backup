@@ -66,73 +66,45 @@ class HandbooksModel {
         );
     }
 
-    public static function edit_handbook($report_id, $observations, $tracking_code) {
+    public static function edit_handbook($user_id, $handbook_id, $content) {
 
-        DB::update(
+        /*DB::update(
             "
                 UPDATE handbooks
                 SET observations='$observations', tracking_code='$tracking_code', status=41
                 WHERE report_id=$report_id AND status=40 AND '$tracking_code'!=''
             "
-        );
+        );*/
     }
 
-    public static function add_internal_reference($report_id, $internal_reference) {
-
-        DB::update(
-            "
-                UPDATE
-                    handbooks
-                SET
-                    internal_reference='$internal_reference',
-                    status=42
-                WHERE
-                    report_id=$report_id
-            "
-        );
-    }
-
-    public static function add_payment($created_by, $date, $eps, $tracking_code, $payment, $observations) {
+    public static function add_handbook_section($user_id, $section_type, $handbook_id, $chapter_id, $section_id, $section_index, $section_title) {
 
         DB::insert(
             "
-                INSERT INTO eps_payment_records (date, eps, tracking_code, payment, unassigned, observations, created_by, creation_date, status)
-                VALUES ('$date', '$eps', '$tracking_code', $payment, $payment, '$observations', $created_by, NOW(), 2)
+                INSERT INTO handbook_sections (handbook_id, chapter_id, section_id, section_type, section_index, section_title, section_content, created_by, creation_date, status)
+                VALUES ($handbook_id, $chapter_id, $section_id, '$section_type', $section_index, '$section_title', '', $user_id, NOW(), 113)
             "
         );
     }
 
-    public static function assign_payment($report_id, $payment_id) {
-
-        $values = DB::select(
-            "
-                SELECT handbooks.value, handbooks.payment, eps_payment_records.unassigned
-                FROM handbooks
-                INNER JOIN eps_payment_records ON eps_payment_records.payment_id=$payment_id
-                WHERE handbooks.report_id=$report_id
-            "
-        );
+    public static function delete_handbook_section($user_id, $hb_section_id) {
 
         DB::update(
             "
-                UPDATE handbooks
-                INNER JOIN eps_payment_records ON eps_payment_records.payment_id=$payment_id
-                SET
-                    eps_payment_records.unassigned=".$values[0]['unassigned']."-LEAST(".$values[0]['value']."-".$values[0]['payment'].", ".$values[0]['unassigned']."),
-                    handbooks.payment=".$values[0]['payment']."+LEAST(".$values[0]['value']."-".$values[0]['payment'].", ".$values[0]['unassigned']."),
-                    handbooks.status=IF(ABS(handbooks.payment-handbooks.value)<1, 43, 42)
-                WHERE handbooks.report_id=$report_id
+                UPDATE handbook_sections
+                SET status=114, updated_by=$user_id
+                WHERE hb_section_id=$hb_section_id
             "
         );
     }
 
-    public static function get_eps() {
+    public static function update_handbook_section($user_id, $hb_section_id, $content) {
 
-        return DB::select(
+        return DB::update(
             "
-                SELECT DISTINCT(eps)
-                FROM contract_information
-                ORDER BY eps
+                UPDATE handbook_sections
+                SET section_content='".$content."', updated_by=$user_id
+                WHERE hb_section_id=$hb_section_id
             "
         );
     }
@@ -171,6 +143,7 @@ class HandbooksModel {
                 if ($row['section_type']=='section') {
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['hb_section_id'] = $row['hb_section_id'];
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['handbook_id'] = $row['handbook_id'];
+                    $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['chapter_id'] = $row['chapter_id'];
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['section_type'] = $row['section_type'];
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['section_index'] = $row['section_index'];
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['section_title'] = $row['section_title'];
@@ -179,6 +152,8 @@ class HandbooksModel {
                 if ($row['section_type']=='subsection') {
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['hb_section_id'] = $row['hb_section_id'];
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['handbook_id'] = $row['handbook_id'];
+                    $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['chapter_id'] = $row['chapter_id'];
+                    $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_id'] = $row['section_id'];
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_type'] = $row['section_type'];
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_index'] = $row['section_index'];
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_title'] = $row['section_title'];

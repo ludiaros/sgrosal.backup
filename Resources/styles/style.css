@@ -186,13 +186,17 @@ div.handbook-sections section.subsection span a { font-weight:bold; }
 div.handbook-sections i.add-chapter { margin-left:1em; }
 div.handbook-sections i.add-section { margin-left:2em; }
 div.handbook-sections i.add-subsection { margin-left:2em; }
+div.handbook-sections form.add-chapter { display:inline-block; margin-left:1em; }
+div.handbook-sections form.add-section { display:inline-block; margin-left:2em; }
+div.handbook-sections form.add-subsection { display:inline-block; margin-left:1.5em; }
+div.handbook-sections form > input { display:block; clear:both; }
 
 div.handbook-content {  padding:1cm; height:calc(100% - 2cm); overflow-y:scroll; font-size:1.1em; font-family:Arial; }
 div.handbook-content section.chapter { /*border:1px solid #E0E0E0;*/ }
 div.handbook-content section h1 { text-align:center; text-transform:uppercase; margin-top:2em; }
 div.handbook-content section h2 { text-align:left; text-transform:uppercase; margin-top:1em; }
 div.handbook-content section h3 { text-align:left; margin-top:1em; }
-div.handbook-content section article p { text-align:justify; margin-bottom:1em; }
+div.handbook-content section article p { text-align:justify; }
 div.handbook-content section article > ul { margin-left:1.5em; list-style:square outside; }
 div.handbook-content section article > ul > li {  margin-bottom:1em; }
 div.handbook-content section article > ul > li > ul { margin-left:1em; list-style:circle outside; }
