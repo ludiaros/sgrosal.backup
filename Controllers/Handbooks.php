@@ -42,16 +42,13 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=0 && $_POST['start_date']!='' && $_POST['diagnosis_code']!='' && $_POST['diagnosis_description']!='') {
+                        if ($_POST['department_id']!=0) {
                             HandbooksModel::add_handbook(
                                 $_SESSION[$appname]['profile']['id'],
-                                $_POST['worker_id'],
-                                $_POST['event_type'],
-                                $_POST['start_date'],
-                                $_POST['days'],
-                                $_POST['diagnosis_code'],
-                                $_POST['diagnosis_description'],
-                                $_POST['observations']
+                                $_POST['department_id'],
+                                $_POST['position_name'],
+                                $_POST['handbook_title'],
+                                $_POST['handbook_description']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -64,11 +61,10 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['status'] = array(2);
-                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
 
                         HandbooksViews::open_container($title);
-                        HandbooksViews::form_add_handbook($path, $workers);
+                        HandbooksViews::form_add_handbook($path, $departments);
                         HandbooksViews::close_container();
                     }
                     break;
