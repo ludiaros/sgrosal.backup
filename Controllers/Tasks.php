@@ -74,7 +74,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                        $filter['department'] = array(4,5);
+                        //$filter['department'] = array(1,2,3,4,5);
 
                         $filter['status'] = array(2);
                         $workers = WorkersModel::get_workers($filter);
