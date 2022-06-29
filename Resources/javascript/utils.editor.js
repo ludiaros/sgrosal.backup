@@ -28,6 +28,7 @@ function add_editor() {
                         'click',
                         function() {
                             if (change.length()>0) {
+                                console.log('{"hb_section_id":"' + e.target.id + '", "content":"' + quill.root.innerHTML + '"}');
                                 var request = new Request(
                                     {
                                         url: window.location.origin + "/sgrosal/api.php/update/handbooks",
