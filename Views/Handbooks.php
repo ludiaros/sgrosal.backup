@@ -5,7 +5,7 @@ if(!@include_once("Views/View.php")) {
 
 class HandbooksViews extends View {
 
-    public static function form_add_handbook($path, $departments, $positions) {
+    public static function form_add_handbook($path, $departments) {
         parent::$html .= "
                 <div id='form_add_handbook' class='form-action'>
                     <form method='POST' action='$path/add' autocomplete='off'>
@@ -14,25 +14,25 @@ class HandbooksViews extends View {
                             Reportar incapacidad
                         </span>
 
-                        <br /><label>Duración</label>
-                        <input type='date' name='start_date' />
-                        <input type='number' name='days' min='1' max='999' value='1' onclick='this.select()' />
-                        <label>Días</label>
-
-                        <br /><label>Diagnóstico</label>
-                        <select name='event_type'>        ";
+                        <br /><label class='small'>&Aacute;rea</label>
+                        <select name='department_id'>
+        ";
         foreach ($departments as $department) {
             parent::$html .= "
-                                <span class='department_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</span>
+                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
             ";
         }
         parent::$html .= "
                         </select>
-                        <input type='text' name='diagnosis_code' size='10' placeholder='Código...' />
-                        <input type='text' name='diagnosis_description' size='50' placeholder='Descripción...' />
-
-                        <br /><label>Observaciones</label>
-                        <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
+                        
+                        <br /><label class='small'>Cargo</label>
+                        <input type='text' name='position_name' placeholder='Cargo...' />
+                        
+                        <br /><label class='small'>T&iacute;tulo</label>
+                        <input type='text' name='handbook_title' placeholder='T&iacute;tulo...' />
+                        
+                        <br /><label class='small'>Descripci&oacute;n</label>
+                        <textarea name='handbook_description' placeholder='Descripci&oacute;n...' cols='50'></textarea>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
@@ -137,7 +137,7 @@ class HandbooksViews extends View {
                         parent::$html .= "
                                         <form class='add-subsection' style='' method='POST' action='$path/section'>
                                             <input type='hidden' name='section_type' value='subsection' />
-                                            <input type='hidden' name='handbook_id' value='".$section['handbook_id']."' />
+                                            <input type='hidden' name='handbook_id' value='".$handbook_id."' />
                                             <input type='hidden' name='chapter_id' value='".$section['chapter_id']."' />
                                             <input type='hidden' name='section_id' value='".$section['hb_section_id']."' />
                                             <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
@@ -154,8 +154,8 @@ class HandbooksViews extends View {
                 parent::$html .= "
                                     <form class='add-section' style='' method='POST' action='$path/section'>
                                         <input type='hidden' name='section_type' value='section' />
-                                        <input type='hidden' name='handbook_id' value='".$section['handbook_id']."' />
-                                        <input type='hidden' name='chapter_id' value='".$section['chapter_id']."' />
+                                        <input type='hidden' name='handbook_id' value='".$handbook_id."' />
+                                        <input type='hidden' name='chapter_id' value='".$chapter['hb_section_id']."' />
                                         <input type='hidden' name='section_id' value='0' />
                                         <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
                                         <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
@@ -171,7 +171,7 @@ class HandbooksViews extends View {
         parent::$html .= "
                                 <form class='add-chapter' style='' method='POST' action='$path/section'>
                                     <input type='hidden' name='section_type' value='chapter' />
-                                    <input type='hidden' name='handbook_id' value='".$section['handbook_id']."' />
+                                    <input type='hidden' name='handbook_id' value='".$handbook_id."' />
                                     <input type='hidden' name='chapter_id' value='0' />
                                     <input type='hidden' name='section_id' value='0' />
                                     <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
