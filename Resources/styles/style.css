@@ -190,6 +190,7 @@ div.handbook-sections form.add-chapter { display:inline-block; margin-left:1em; 
 div.handbook-sections form.add-section { display:inline-block; margin-left:2em; }
 div.handbook-sections form.add-subsection { display:inline-block; margin-left:1.5em; }
 div.handbook-sections form > input { display:block; clear:both; }
+div.handbook-sections form { display:none !important; }
 
 div.handbook-content {  padding:1cm; height:calc(100% - 2cm); overflow-y:scroll; font-size:1.1em; font-family:Arial; }
 div.handbook-content section.chapter { /*border:1px solid #E0E0E0;*/ }
