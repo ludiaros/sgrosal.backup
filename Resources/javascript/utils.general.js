@@ -50,6 +50,20 @@ window.addEvent(
             $('cast_id_visible').focus();
         }
 
+        if($$('form.add').length>0) {
+            $$('i.add').each(
+                function(i) {
+                    i.addEvent(
+                        'click',
+                        function(e) {
+                            e.target.setStyle('display', 'none');
+                            e.target.getParent().getElement('form.add').setStyle('display', 'inline-block');
+                        }
+                    );
+                }
+            );
+        }
+
         $$('a.back').each(
             function(e) {
                 e.addEvent(

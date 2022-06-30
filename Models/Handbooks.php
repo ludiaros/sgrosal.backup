@@ -50,11 +50,10 @@ class HandbooksModel {
         DB::update(
             "
                 UPDATE handbook_sections
-                SET section_content='".$content."', updated_by=$user_id
+                SET section_content='".htmlentities($content)."', updated_by=$user_id
                 WHERE hb_section_id=$hb_section_id
             "
         );
-        DB::log_query();
         return true;
     }
 

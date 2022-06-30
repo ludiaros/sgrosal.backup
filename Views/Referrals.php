@@ -116,7 +116,7 @@ class ReferralsViews extends View {
                             Editar remisi&oacute;n
                         </span>
 
-                        <fieldset style='height:calc(100% - 46px); min-width:calc(65% - 10px);'>
+                        <fieldset class='width65'>
                             <legend>Remisi&oacute;n</legend>
 
                             <br/><label>ID Remisi&oacute;n</label>
@@ -224,7 +224,7 @@ class ReferralsViews extends View {
                             </div>
                         </fieldset>
 
-                        <fieldset style='height:calc(100% - 46px); float:right; min-width:calc(35% - 10px);'>
+                        <fieldset class='width35'>
                             <legend>Comentarios</legend>
                 ";
                 //if ($referral['read']>0) {
@@ -255,10 +255,6 @@ class ReferralsViews extends View {
                 }
                 parent::$html .= "
                         </fieldset>
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
                     </form>
                 </div>
         ";

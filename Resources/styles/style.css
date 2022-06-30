@@ -183,14 +183,11 @@ div.handbook-sections section.section { margin-left:1.5em; }
 div.handbook-sections section.section span a { font-weight:bold; text-transform:uppercase; }
 div.handbook-sections section.subsection { margin-left:1.5em; }
 div.handbook-sections section.subsection span a { font-weight:bold; }
-div.handbook-sections i.add-chapter { margin-left:1em; }
-div.handbook-sections i.add-section { margin-left:2em; }
-div.handbook-sections i.add-subsection { margin-left:2em; }
-div.handbook-sections form.add-chapter { display:inline-block; margin-left:1em; }
-div.handbook-sections form.add-section { display:inline-block; margin-left:2em; }
-div.handbook-sections form.add-subsection { display:inline-block; margin-left:1.5em; }
+div.handbook-sections span.add.chapter { margin-left:0.5em; }
+div.handbook-sections span.add.section { margin-left:1.5em; }
+div.handbook-sections span.add.subsect { margin-left:1.5em; }
+div.handbook-sections form { display:none; }
 div.handbook-sections form > input { display:block; clear:both; }
-div.handbook-sections form { display:none !important; }
 
 div.handbook-content {  padding:1cm; height:calc(100% - 2cm); overflow-y:scroll; font-size:1.1em; font-family:Arial; }
 div.handbook-content section.chapter { /*border:1px solid #E0E0E0;*/ }
@@ -230,6 +227,8 @@ div#details { padding:5px 15px; }
 form { display:inline; margin:0; padding:0; }
 form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
+form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); height:calc(100% - 46px); }
+form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); height:calc(100% - 46px); float:right; }
 form fieldset.full-width { width:100%; }
 form fieldset.left { float:left; }
 form fieldset.right { float:right; }
@@ -358,12 +357,13 @@ i.button:hover { box-shadow:1px 1px 2px #333333; opacity: 0.5; }
 i.button::after { font:bold 1em Cantarell, Arial, Sans; }
 i.button.small { padding:5px; font-size:0.75em; border-radius:2px; }
 
-i.button.add-chapter { background:transparent; color:#009900; border-bottom:1px solid #009900; cursor:pointer; }
-i.button.add-chapter::after { content:" CAPÍTULO"; }
-i.button.add-section { background:transparent; color:#009900; border-bottom:1px solid #009900; cursor:pointer; }
-i.button.add-section::after { content:" SECCIÓN"; }
-i.button.add-subsection { background:transparent; color:#009900; border-bottom:1px solid #009900; cursor:pointer; }
-i.button.add-subsection::after { content:" SUBSECCIÓN"; }
+i.button.add { background:transparent; border-bottom:1px solid #009900; border-left:1px dotted silver; cursor:pointer; }
+i.button.add.chapter { color:#009900; }
+i.button.add.chapter::after { content:" CAPÍTULO"; }
+i.button.add.section { color:#009900; }
+i.button.add.section::after { content:" SECCIÓN"; }
+i.button.add.subsect { color:#009900; }
+i.button.add.subsect::after { content:" SUBSECCIÓN"; }
 
 i.button.close { background:#AA3333; }
 i.button.close::after { content:" CERRAR"; }

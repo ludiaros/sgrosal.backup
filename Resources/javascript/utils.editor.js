@@ -1,14 +1,18 @@
 function add_editor() {
 
+    var quill = null;
     var Delta = Quill.import('delta');
 
-    $$('a.hb-section').each(
+    $$('span.editable').each(
         function(a) {
             a.addEvent(
-                'click',
+                'dblclick',
                 function(e) {
-                    let quill = new Quill(
-                        $$(e.target.get('href') + '-content')[0],
+                    let article = e.target.getParent();
+                    if (article.getElement('article')!=null) { article = article.getElement('article'); }
+                    if (quill!=null) { return false; }
+                    quill = new Quill(
+                        article,
                         {
                             theme: 'snow',
                             modules: {
@@ -28,11 +32,11 @@ function add_editor() {
                         'click',
                         function() {
                             if (change.length()>0) {
-                                console.log('{"hb_section_id":"' + e.target.id + '", "content":"' + quill.root.innerHTML + '"}');
+                                console.log('{"hb_section_id":"' + article.get('data-id') + '", "content":"' + JSON.stringify(quill.getContents()) + '"}');
                                 var request = new Request(
                                     {
                                         url: window.location.origin + "/sgrosal/api.php/update/handbooks",
-                                        data: '{"hb_section_id":"' + e.target.id + '", "content":"' + quill.root.innerHTML + '"}',
+                                        data: '{"hb_section_id":"' + article.get('data-id') + '", "content":"' + quill.root.innerHTML + '"}',
                                         method: 'POST',
                                         onRequest: function() {
                                         },
@@ -50,6 +54,9 @@ function add_editor() {
                                 request.send();
 
                                 change = new Delta();
+                            }
+                            else {
+                                location.reload();
                             }
                         }
                     );
