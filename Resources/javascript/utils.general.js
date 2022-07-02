@@ -32,6 +32,10 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
         }
 
+        if ($('form_add_movement')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
+        }
+
         if ($('form_add_pot_request')!=null) {
             if ($('products')!=null) { add_select('product', 'span', false, null, null); }
             $('product_id_visible').focus();

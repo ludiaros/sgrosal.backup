@@ -5,7 +5,7 @@ if(!@include_once("Views/View.php")) {
 
 class CashboxViews extends View {
 
-    public static function form_add_movement($path, $departments) {
+    public static function form_add_movement($path, $workers, $departments, $categories, $types) {
         parent::$html .= "
                 <div id='form_add_movement' class='form-action'>
                     <form method='POST' action='$path/add' autocomplete='off'>
@@ -13,6 +13,29 @@ class CashboxViews extends View {
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar incapacidad
                         </span>
+
+                        <br /><label class='small'>Fecha</label>
+                        <input type='date' name='movement_date' value='".date('Y-m-d')."' />
+
+                        <br /><label class='small'>Tipo/Motivo</label>
+                        <select name='type_id'>
+        ";
+        foreach ($types as $type) {
+            parent::$html .= "
+                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+                        <select name='category_id'>
+        ";
+        foreach ($categories as $category) {
+            parent::$html .= "
+                            <option value='".$category['category_id']."'>".$category['category_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
 
                         <br /><label class='small'>&Aacute;rea</label>
                         <select name='department_id'>
@@ -25,14 +48,33 @@ class CashboxViews extends View {
         parent::$html .= "
                         </select>
 
-                        <br /><label class='small'>Cargo</label>
-                        <input type='text' name='position_name' placeholder='Cargo...' />
+                        <br /><label class='small'>Recibe/Entrega</label>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' value='' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
+                            </div>
 
-                        <br /><label class='small'>T&iacute;tulo</label>
-                        <input type='text' name='movement_title' placeholder='T&iacute;tulo...' />
+                            <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
 
-                        <br /><label class='small'>Descripci&oacute;n</label>
-                        <textarea name='movement_description' placeholder='Descripci&oacute;n...' cols='50'></textarea>
+                        <br /><label class='small'>Valor</label>
+                        <input type='number' name='quantity' min='0' max='999999999' placeholder='Valor...' />
+
+                        <br /><label class='small'>Detalles</label>
+                        <textarea name='details' placeholder='Detalles adicionales...' cols='50'></textarea>
+
+                        <br /><label class='small'>Factura</label>
+                        <input type='text' name='invoice_id' size='10' placeholder='# Factura...' />
+                        <input type='text' name='organization_data' size='50' placeholder='Proveedor...' />
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
@@ -42,333 +84,36 @@ class CashboxViews extends View {
         ";
     }
 
-    public static function form_edit_movement($path, $movement_id, $chapters, $actions) {
+    public static function form_override_movement($path, $movement) {
         parent::$html .= "
-                <div class='card-list full-height-no-borders'>
-                    <div class='card complete' style='width:calc(25% - 20px);'>
-                        <span class='card-title'>
-                            <h1 class='title'>
-                                <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                                Secciones
-                            </h1>
-                            <!--
-                            <br/>
-                            <div class='form-action'>
-                                <form>
-                                    <br /><label class='small'>Titulo</label>
-                                    <input type='text' size='40' />
-
-                                    <br /><label class='small'>Cap&iacute;tulo</label>
-                                    <select style='max-width:60%;'>
-        ";
-        if (count($chapters)>0) {
-            foreach ($chapters as $chapter) {
-                parent::$html .= "
-                                        <option>".$chapter['section_index'].". ".$chapter['section_title']."</option>
-                ";
-            }
-        }
-        parent::$html .= "
-                                    </select>
-
-                                    <br /><label class='small'>Secci&oacute;n</label>
-                                    <select style='max-width:60%;'>
-        ";
-        if (count($chapters)>0) {
-            foreach ($chapters as $chapter) {
-                if (isset($chapter['sections'])) {
-                    foreach ($chapter['sections'] as $section) {
-                        parent::$html .= "
-                                        <option>".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."</option>
-                        ";
-                    }
-                }
-            }
-        }
-        parent::$html .= "
-                                    </select>
-
-                                    <br /><label class='small'>Posici&oacute;n</label>
-                                    <input type='number' min='1' max='9999' />
-                                </form>
-                            </div>
-                            -->
+                <div id='form_add_movement' class='form-action'>
+                    <form method='POST' action='$path/override' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Reportar incapacidad
                         </span>
+                        <input type='hidden' name='movement_id' value='".$movement['movement_id']."' />
 
-                        <span class='card-block'>
-                            <input type='hidden' name='movement_id' id='movement_id' value='$movement_id' />
-                            <div class='movement-sections edit'>
-        ";
-        if (count($chapters)>0) {
-            foreach ($chapters as $chapter) {
-                parent::$html .= "
-                                <section class='chapter'>
-                                    <span>
-                                        <a class='hb-section' id='".$chapter['hb_section_id']."' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
-                                            ".$chapter['section_index'].". ".$chapter['section_title']."
-                                        </a>
-                                    </span>
-                ";
-                if (isset($chapter['sections'])) {
-                    foreach ($chapter['sections'] as $section) {
-                        parent::$html .= "
-                                    <section class='section'>
-                                        <span>
-                                            <a class='hb-section' id='".$section['hb_section_id']."' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
-                                                ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
-                                            </a>
-                                        </span>
-                        ";
-                        if (isset($section['subsections'])) {
-                            foreach ($section['subsections'] as $subsect) {
-                                parent::$html .= "
-                                        <section class='subsection'>
-                                            <span>
-                                                <a class='hb-section' id='".$subsect['hb_section_id']."' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
-                                                    ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
-                                                </a>
-                                            </span>
-                                        </section>
-                                ";
-                            }
-                            parent::$html .= "
-                            ";
-                        }
-                        parent::$html .= "
-                                        <span class='add subsect'>
-                                            <form class='add subsect' style='' method='POST' action='$path/section'>
-                                                <input type='hidden' name='section_type' value='subsection' />
-                                                <input type='hidden' name='movement_id' value='".$movement_id."' />
-                                                <input type='hidden' name='chapter_id' value='".$section['chapter_id']."' />
-                                                <input type='hidden' name='section_id' value='".$section['hb_section_id']."' />
-                                                <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
-                                                <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
-                                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
-                                            </form>
-                                            <i class='fas fa-plus button small add subsect'></i>
-                                        </span>
-                                    </section>
-                        ";
-                    }
-                    parent::$html .= "
-                    ";
-                }
-                parent::$html .= "
-                                    <span class='add section'>
-                                        <form class='add section' style='' method='POST' action='$path/section'>
-                                            <input type='hidden' name='section_type' value='section' />
-                                            <input type='hidden' name='movement_id' value='".$movement_id."' />
-                                            <input type='hidden' name='chapter_id' value='".$chapter['hb_section_id']."' />
-                                            <input type='hidden' name='section_id' value='0' />
-                                            <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
-                                            <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
-                                            <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
-                                        </form>
-                                        <i class='fas fa-plus button small add section'></i>
-                                    </span>
-                                </section>
-                ";
-            }
-            parent::$html .= "
-            ";
-        }
-        parent::$html .= "
-                                <span class='add chapter'>
-                                    <form class='add chapter' style='' method='POST' action='$path/section'>
-                                        <input type='hidden' name='section_type' value='chapter' />
-                                        <input type='hidden' name='movement_id' value='".$movement_id."' />
-                                        <input type='hidden' name='chapter_id' value='0' />
-                                        <input type='hidden' name='section_id' value='0' />
-                                        <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
-                                        <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
-                                        <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
-                                    </form>
-                                    <i class='fas fa-plus button small add chapter'></i>
-                                </span>
-                            </div>
-                        </span>
-                    </div>
+                        <br /><label class='small'>Fecha</label>
+                        <input type='date' value='".$movement['movement_date']."' readonly />
 
-                    <div class='card complete' style='width:calc(75% - 20px);'>
-                        <span class='card-block'>
-                            <div class='movement-content'>
-        ";
-        if (count($chapters)>0) {
-            foreach ($chapters as $chapter) {
-                parent::$html .= "
-                                <section class='chapter' id='".$chapter['section_type'].$chapter['hb_section_id']."'>
-                                    <span class='editable'>
-                                    <h1>
-                                        ".$chapter['section_index'].". ".$chapter['section_title']."
-                                    </h1>
-                                    <article data-id='".$chapter['hb_section_id']."' id='".$chapter['section_type'].$chapter['hb_section_id']."-content'>
-                                        ".html_entity_decode($chapter['section_content'])."
-                                    </article>
-                                    </span>
-                ";
-                if (isset($chapter['sections'])) {
-                    foreach ($chapter['sections'] as $section) {
-                        parent::$html .= "
-                                    <section class='section' id='".$section['section_type'].$section['hb_section_id']."'>
-                                        <span class='editable'>
-                                        <h2>
-                                            ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
-                                        </h2>
-                                        <article data-id='".$section['hb_section_id']."' id='".$section['section_type'].$section['hb_section_id']."-content'>
-                                            ".html_entity_decode($section['section_content'])."
-                                        </article>
-                                        </span>
-                        ";
-                        if (isset($section['subsections'])) {
-                            foreach ($section['subsections'] as $subsect) {
-                                parent::$html .= "
-                                        <section class='subsection' id='".$subsect['section_type'].$subsect['hb_section_id']."'>
-                                            <span class='editable'>
-                                            <h3>
-                                                ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
-                                            </h3>
-                                            <article data-id='".$subsect['hb_section_id']."' id='".$subsect['section_type'].$subsect['hb_section_id']."-content'>
-                                                ".html_entity_decode($subsect['section_content'])."
-                                            </article>
-                                            </span>
-                                        </section>
-                                ";
-                            }
-                        }
-                        parent::$html .= "
-                                    </section>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </section>
-                ";
-            }
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-                    </div>
-                </div>
-        ";
-    }
+                        <br /><label class='small'>Tipo/Motivo</label>
+                        <input type='text' size='20' value='".$movement['type_description']."' readonly />
+                        <input type='text' size='40' value='".$movement['category_description']."' readonly />
 
-    public static function form_view_movement($path, $chapters, $actions) {
-        parent::$html .= "
-                <div class='card-list full-height-no-borders'>
-                    <div class='card complete' style='width:calc(25% - 20px);'>
-                        <span class='card-title'>
-                            <h1 class='title'>
-                                <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                                Secciones
-                            </h1>
-                        </span>
+                        <br /><label class='small'>Recibe/Entrega</label>
+                        <input type='text' size='50' value='".$movement['requested_by']."' readonly />
 
-                        <span class='card-block'>
-                            <div class='movement-sections'>
-        ";
-        if (count($chapters)>0) {
-            foreach ($chapters as $chapter) {
-                parent::$html .= "
-                                <section class='chapter'>
-                                    <span>
-                                        <a class='hb-section' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
-                                            ".$chapter['section_index'].". ".$chapter['section_title']."
-                                        </a>
-                                    </span>
-                ";
-                if (isset($chapter['sections'])) {
-                    foreach ($chapter['sections'] as $section) {
-                        parent::$html .= "
-                                    <section class='section'>
-                                        <span>
-                                            <a class='hb-section' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
-                                                ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
-                                            </a>
-                                        </span>
-                        ";
-                        if (isset($section['subsections'])) {
-                            foreach ($section['subsections'] as $subsect) {
-                                parent::$html .= "
-                                        <section class='subsection'>
-                                            <span>
-                                                <a class='hb-section' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
-                                                    ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
-                                                </a>
-                                            </span>
-                                        </section>
-                                ";
-                            }
-                            parent::$html .= "
-                            ";
-                        }
-                        parent::$html .= "
-                                    </section>
-                        ";
-                    }
-                    parent::$html .= "
-                    ";
-                }
-                parent::$html .= "
-                                </section>
-                ";
-            }
-            parent::$html .= "
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-                    </div>
+                        <br /><label class='small'>Valor</label>
+                        <input type='number' name='quantity' min='0' max='999999999' value='".($movement['income']>0 ? $movement['income'] : $movement['outcome'])."' />
 
-                    <div class='card complete' style='width:calc(75% - 20px);'>
-                        <span class='card-block'>
-                            <div class='movement-content'>
-        ";
-        if (count($chapters)>0) {
-            foreach ($chapters as $chapter) {
-                parent::$html .= "
-                                <section class='chapter' id='".$chapter['section_type'].$chapter['hb_section_id']."'>
-                                    <h1>
-                                        ".$chapter['section_index'].". ".$chapter['section_title']."
-                                    </h1>
-                                    <article id='".$chapter['section_type'].$chapter['hb_section_id']."-content'>".$chapter['section_content']."</article>
-                ";
-                if (isset($chapter['sections'])) {
-                    foreach ($chapter['sections'] as $section) {
-                        parent::$html .= "
-                                    <section class='section' id='".$section['section_type'].$section['hb_section_id']."'>
-                                        <h2>
-                                            ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
-                                        </h2>
-                                        <article id='".$section['section_type'].$section['hb_section_id']."-content'>".$section['section_content']."</article>
-                        ";
-                        if (isset($section['subsections'])) {
-                            foreach ($section['subsections'] as $subsect) {
-                                parent::$html .= "
-                                        <section class='subsection' id='".$subsect['section_type'].$subsect['hb_section_id']."'>
-                                            <h3>
-                                                ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
-                                            </h3>
-                                            <article id='".$subsect['section_type'].$subsect['hb_section_id']."-content'>".$subsect['section_content']."</article>
-                                        </section>
-                                ";
-                            }
-                        }
-                        parent::$html .= "
-                                    </section>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </section>
-                ";
-            }
-        }
-        parent::$html .= "
-                            </div>
+                        <br /><label class='small'>Detalles</label>
+                        <textarea name='details' placeholder='Detalles adicionales...' cols='50'>".$movement['details']."</textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
                         </span>
-                    </div>
+                    </form>
                 </div>
         ";
     }
@@ -377,6 +122,11 @@ class CashboxViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='text' name='keyword' size='20' placeholder='Tipo/Motivo...' value='".$filter['keyword']."' />
+                        <input type='text' name='worker' size='30' placeholder='Recibi&oacute;/Entreg&oacute;...' value='".$filter['worker']."' />
+
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
                             <div class='select-content'>
@@ -415,17 +165,23 @@ class CashboxViews extends View {
         ";
     }
 
-    public static function list_movements($path, $movements, $actions) {
+    public static function list_movements($path, $movements, $totals, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Cre&oacute;</th>
-                                <th>Modific&oacute;</th>
-                                <th>&Aacute;rea<br/>Cargo</th>
-                                <th>T&iacute;tulo<br/>Descripci&oacute;n</th>
+                                <th>
+                                    Report&oacute;
+                                </th>
+                                <th>Fecha</th>
+                                <th>Tipo - Motivo<br/>Detalles</th>
+                                <th>&Aacute;rea<br/>Recibi&oacute;/Entreg&oacute;</th>
+                                <th>Nro. Factura<br/>Proveedor</th>
+                                <th class='quantity'>Ingreso</th>
+                                <th class='quantity'>Egreso</th>
+                                <th class='quantity'>Saldo</th>
                                 <th class='actions'></th>
                             </tr>
                         </thead>
@@ -433,14 +189,32 @@ class CashboxViews extends View {
                         <tbody>
         ";
         if ($movements!=null) {
+            $income=0;
+            $outcome=0;
             foreach ($movements as $movement) {
+                $income += $movement['income'];
+                $outcome += $movement['outcome'];
                 parent::$html .= "
-                            <tr>
+                            <tr class='".$movement['class']."'>
                                 <td>".$movement['movement_id']."</td>
-                                <td>".$movement['created_by']."<br/>".$movement['creation_date']."</td>
-                                <td>".$movement['updated_by']."<br/>".$movement['update_date']."</td>
-                                <td>".$movement['department_name']."<br/>".$movement['position_name']."</td>
-                                <td>".$movement['movement_title']."<br/>".$movement['movement_description']."</td>
+                                <td class='users'>
+                                    <span title='Ingresado: ".$movement['creation_date']."'>".$movement['created_by']."</span>
+                                    <br/>
+                                    <span title='Actualizado: ".$movement['update_date']."'>".$movement['updated_by']."</span>
+                                </td>
+                                <td>".$movement['movement_date']."</td>
+                                <td>
+                                    ".$movement['type_description']." - ".$movement['category_description']."
+                                    <br/>
+                                    ".$movement['details']."
+                                </td>
+                                <td>".$movement['department_name']."<br/>".$movement['requested_by']."</td>
+                                <td>".$movement['invoice_id']."<br/>".$movement['organization_data']."</td>
+                                <td class='income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
+                                <td class='".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
+                                    $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
+                                </td>
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
@@ -460,6 +234,40 @@ class CashboxViews extends View {
         }
         parent::$html .= "
                         </tbody>
+
+                        <tfoot>
+                            <!--
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>SUBTOTAL</td>
+                                <td class='income'>$ ".number_format($income, 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($outcome, 0, ',', '.')."</td>
+                                <td class='".($income-$outcome>=0 ? 'income' : 'outcome')."'>
+                                    $ ".number_format($income-$outcome, 0, ',', '.')."
+                                </td>
+                                <td></td>
+                            </tr>
+                            -->
+
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>TOTAL</td>
+                                <td class='income'>$ ".number_format($totals['income'], 0, ',', '.')."</td>
+                                <td class='outcome'>$ ".number_format($totals['outcome'], 0, ',', '.')."</td>
+                                <td class='".($totals['income']-$totals['outcome']>=0 ? 'income' : 'outcome')."'>
+                                    $ ".number_format($totals['income']-$totals['outcome'], 0, ',', '.')."
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
         ";

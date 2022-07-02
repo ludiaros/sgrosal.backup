@@ -9,7 +9,16 @@ function add_editor() {
                 'dblclick',
                 function(e) {
                     let article = e.target.getParent();
-                    if (article.getElement('article')!=null) { article = article.getElement('article'); }
+                    switch (article.tagName) {
+                        case 'ARTICLE':
+                            break;
+                        case 'P':
+                            article = article.getParent();
+                            break;
+                        default:
+                            article = article.getElement('article');
+                            break;
+                    }
                     if (quill!=null) { return false; }
                     quill = new Quill(
                         article,
@@ -32,11 +41,12 @@ function add_editor() {
                         'click',
                         function() {
                             if (change.length()>0) {
-                                console.log('{"hb_section_id":"' + article.get('data-id') + '", "content":"' + JSON.stringify(quill.getContents()) + '"}');
+                                let content = '{"hb_section_id":"' + article.get('data-id') + '", "content":"' + quill.root.innerHTML.replaceAll('\"', '\'') + '"}';
+                                console.log(content);
                                 var request = new Request(
                                     {
                                         url: window.location.origin + "/sgrosal/api.php/update/handbooks",
-                                        data: '{"hb_section_id":"' + article.get('data-id') + '", "content":"' + quill.root.innerHTML + '"}',
+                                        data: content,
                                         method: 'POST',
                                         onRequest: function() {
                                         },

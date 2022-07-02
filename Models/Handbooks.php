@@ -47,14 +47,15 @@ class HandbooksModel {
 
     public static function update_handbook_section($user_id, $hb_section_id, $content) {
 
-        DB::update(
+        $content = str_replace('\'', '\"', $content);
+
+        return DB::update(
             "
                 UPDATE handbook_sections
                 SET section_content='".htmlentities($content)."', updated_by=$user_id
                 WHERE hb_section_id=$hb_section_id
             "
         );
-        return true;
     }
 
     public static function get_handbook_sections($handbook_id) {

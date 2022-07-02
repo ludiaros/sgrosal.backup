@@ -43,12 +43,17 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['department_id']!=0) {
-                            CashboxModel::add_cashbox(
+                            CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
+                                $_POST['movement_date'],
+                                $_POST['quantity'],
+                                $_POST['worker_id'],
+                                $_POST['type_id'],
+                                $_POST['category_id'],
                                 $_POST['department_id'],
-                                $_POST['position_name'],
-                                $_POST['cashbox_title'],
-                                $_POST['cashbox_description']
+                                $_POST['details'],
+                                $_POST['invoice_id'],
+                                $_POST['organization_data']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -61,10 +66,38 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
+                        $categories = CashboxModel::get_movement_categories();
+                        $types = CashboxModel::get_movement_types();
 
                         CashboxViews::open_container($title);
-                        CashboxViews::form_add_cashbox($path, $departments);
+                        CashboxViews::form_add_movement($path, $workers, $departments, $categories, $types);
+                        CashboxViews::close_container();
+                    }
+                    break;
+
+                case 'override':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['quantity']>0) {
+                            CashboxModel::override_movement(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['movement_id'],
+                                $_POST['quantity'],
+                                $_POST['details']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $movement = CashboxModel::get_movement($paths[3]);
+
+                        CashboxViews::open_container($title);
+                        CashboxViews::form_override_movement($path, $movement[0]);
                         CashboxViews::close_container();
                     }
                     break;
@@ -88,10 +121,19 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(120,121);
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
 
             $filter['status_options'] = Utilities::get_status_descriptions('cashbox');
+            $filter['workers'] = CashboxModel::get_workers_used($filter);
+            $filter['departments'] = CashboxModel::get_departments_used($filter);
+            $filter['categories'] = CashboxModel::get_categories_used($filter);
+            $filter['types'] = CashboxModel::get_types_used($filter);
 
             $movements = CashboxModel::get_movements($filter);
+            $totals = CashboxModel::get_totals($filter)[0];
 
             $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
             $paginator = Utilities::get_pagination($page, $pages, $movements);
@@ -100,7 +142,7 @@ class Controller {
             CashboxViews::open_container($title);
             CashboxViews::form_actions($path, $actions);
             CashboxViews::form_filter($path, $filter);
-            CashboxViews::list_movements($path, $movements, $actions);
+            CashboxViews::list_movements($path, $movements, $totals, $actions);
             CashboxViews::form_pagination($path, $paginator);
             CashboxViews::close_container();
         }
