@@ -161,7 +161,7 @@ class MedicalViews extends View {
                             Registrar pago de las EPS
                         </span>
 
-                        <fieldset style='height:calc(100% - 43px); min-width:calc(30% - 10px);'>
+                        <fieldset class='width35 left'>
                             <legend>Nueva pago</legend>
 
                             <br /><label>Fecha</label>
@@ -200,7 +200,7 @@ class MedicalViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(70% - 10px);'>
+                        <fieldset class='width65 right'>
                             <legend>Labores</legend>
 
                             <div style='height:calc(100% - 5px); overflow:auto;'>
