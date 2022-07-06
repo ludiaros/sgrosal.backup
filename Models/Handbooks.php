@@ -143,11 +143,21 @@ class HandbooksModel {
 
             switch ($filter['user_role']) {
 
-                /*case 'worker':
+                case 'devel':
                     $where .= "
-                        AND handbooks.worker_id=".$filter['user_id']."
                     ";
-                break;*/
+                break;
+
+                case 'administrator':
+                    $where .= "
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND handbooks.created_by=".$filter['user_id']."
+                    ";
+                break;
             }
 
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
