@@ -13,6 +13,17 @@ class LicensesModel {
         );
     }
 
+    public static function cancel_license($license_id) {
+
+        DB::update(
+            "
+                UPDATE licenses
+                SET status=28
+                WHERE license_id=$license_id
+            "
+        );
+    }
+
     public static function liquidate_licenses($updated_by, $license_ids, $internal_references) {
 
         $updates = array();
@@ -86,7 +97,7 @@ class LicensesModel {
         );
     }
 
-    public static function add_end_time($license_id, $start_date, $start_hour, $end_hour) {
+    public static function add_end_time($user_id, $license_id, $start_date, $start_hour, $end_hour) {
 
         if ($end_hour=="") {
             DB::update(
@@ -112,6 +123,18 @@ class LicensesModel {
                         license_id=$license_id  AND TIMEDIFF('$start_date $end_hour', start_date)>'00:00:00'
                 "
             );
+            DB::update(
+                "
+                    UPDATE
+                        licenses
+                    SET
+                        approved_by=$user_id,
+                        approval_date=NOW(),
+                        status=30
+                    WHERE
+                        license_id=$license_id AND spreadsheet_id!=''
+                "
+            );
         }
     }
 
@@ -122,12 +145,21 @@ class LicensesModel {
                 UPDATE
                     licenses
                 SET
-                    spreadsheet_id='$spreadsheet_id',
+                    spreadsheet_id='$spreadsheet_id'
+                WHERE
+                    license_id=$license_id
+            "
+        );
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
                     approved_by=$user_id,
                     approval_date=NOW(),
                     status=30
                 WHERE
-                    license_id=$license_id AND end_date IS NOT NULL
+                    license_id=$license_id AND end_date IS NOT NULL AND spreadsheet_id!=''
             "
         );
     }
