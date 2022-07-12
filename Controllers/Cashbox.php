@@ -102,6 +102,31 @@ class Controller {
                     }
                     break;
 
+                case 'invoice':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['quantity']>0) {
+                            CashboxModel::override_movement(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['movement_id'],
+                                $_POST['quantity'],
+                                $_POST['details']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $movement = CashboxModel::get_movement($paths[3]);
+
+                        CashboxViews::open_container($title);
+                        CashboxViews::form_override_movement($path, $movement[0]);
+                        CashboxViews::close_container();
+                    }
+                    break;
+
                 case 'view':
                     $chapters = CashboxModel::get_cashbox_sections($paths[3]);
 
