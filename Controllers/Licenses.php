@@ -116,7 +116,13 @@ class Controller {
 
                 case 'time':
                     if ($_POST['start_hour']<$_POST['end_hour']) {
-                        LicensesModel::add_end_time($_POST['license_id'], $_POST['start_date'], $_POST['start_hour'], $_POST['end_hour']);
+                        LicensesModel::add_end_time(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['license_id'],
+                            $_POST['start_date'],
+                            $_POST['start_hour'],
+                            $_POST['end_hour']
+                        );
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -190,6 +196,11 @@ class Controller {
                         LicensesViews::form_settings($path, $jobs);
                         LicensesViews::close_container();
                     }
+                    break;
+
+                case 'cancel':
+                    $jobs = LicensesModel::cancel_license($paths[3]);
+                    echo "<script>window.history.go(-1);</script>";
                     break;
 
                 default:
