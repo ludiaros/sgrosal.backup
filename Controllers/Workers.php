@@ -71,7 +71,7 @@ class Controller {
                                 $photo_status
                             );
 
-                            WorkersModel::add_contract(
+                            /*WorkersModel::add_contract(
                                 $_POST['document_type'],
                                 $_POST['document_number'],
                                 $_POST['start_date'],
@@ -84,7 +84,7 @@ class Controller {
                                 $_POST['eps'],
                                 $_POST['afp'],
                                 $_POST['risk_level']
-                            );
+                            );*/
                             if (isset($_SESSION[$appname][$path]['return'])) {
                                 unset($_SESSION[$appname][$path]['return']);
                                 echo "<script>window.history.go(-2);</script>";
