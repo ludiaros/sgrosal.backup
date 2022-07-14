@@ -105,7 +105,7 @@ class ReferralsModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                case 'salesman':
+                case 'VD01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";
@@ -115,12 +115,12 @@ class ReferralsModel {
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referral_date>='".$filter['referral_date']."'";
             }
-            if (isset($filter['client']) && $filter['client']!=='') {
+            if (isset($filter['CL01']) && $filter['CL01']!=='') {
                 $where .= "
                     AND (
-                        referrals.referral_id LIKE '%".$filter['client']."%'
+                        referrals.referral_id LIKE '%".$filter['CL01']."%'
                         OR
-                        LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                        LOWER(clients.client_name) LIKE '%".strtolower($filter['CL01'])."%'
                     )
                 ";
             }

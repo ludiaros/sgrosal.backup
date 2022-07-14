@@ -141,7 +141,7 @@ class ObligationsModel {
     public static function get_obligations($filter=null) {
 
         $where = "1";
-        $order = "obligations.status ASC";
+        $order = "obligations.status DESC";
 
         self::update_obligation_status($filter);
 

@@ -221,13 +221,13 @@ class TasksModel {
                     ";
                 break;
 
-                case 'supervisor':
+                case 'SP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";
                 break;
 
-                case 'assistant':
+                case 'AX01':
                     $where .= "
                         AND jobs.department_id=6
                     ";
@@ -309,19 +309,19 @@ class TasksModel {
                     ";
                 break;
 
-                case 'supervisor':
+                case 'SP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";
                 break;
 
-                case 'assistant':
+                case 'AX01':
                     $where .= "
                         AND jobs.department_id=6
                     ";
                 break;
 
-                case 'accountant':
+                case 'HR01':
                     $where .= "
                     ";
                 break;

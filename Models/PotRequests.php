@@ -98,7 +98,7 @@ class PotRequestsModel {
                     ";
                     break;
 
-                case 'administrator':
+                case 'AD01':
                     $where .= "
                     ";
                     break;

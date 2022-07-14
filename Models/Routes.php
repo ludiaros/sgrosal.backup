@@ -102,12 +102,12 @@ class RoutesModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                case 'salesman':
+                case 'VD01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";
                 break;
-                case 'practicante':
+                case 'PR01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";

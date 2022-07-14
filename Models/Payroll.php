@@ -24,19 +24,19 @@ class PayrollModel {
 
             switch ($filter['user_role']) {
 
-                case 'supervisor':
+                case 'SP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";
                 break;
 
-                case 'assistant':
+                case 'AX01':
                     $where .= "
                         AND jobs.department_id=6
                     ";
                 break;
 
-                case 'accountant':
+                case 'HR01':
                     $where .= "
                     ";
                 break;
@@ -261,19 +261,19 @@ class PayrollModel {
                     ";
                 break;
 
-                case 'supervisor':
+                case 'SP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";
                 break;
 
-                case 'assistant':
+                case 'AX01':
                     $where .= "
                         AND jobs.department_id=6
                     ";
                 break;
 
-                case 'accountant':
+                case 'HR01':
                     $where .= "
                     ";
                 break;
@@ -367,19 +367,19 @@ class PayrollModel {
                     ";
                 break;
 
-                case 'supervisor':
+                case 'SP01':
                     $where .= "
                         AND payroll.created_by=".$filter['user_id']."
                     ";
                 break;
 
-                case 'assistant':
+                case 'AX01':
                     $where .= "
                         AND payroll.created_by=".$filter['user_id']."
                     ";
                 break;
 
-                case 'accountant':
+                case 'HR01':
                     $where .= "
                     ";
                 break;

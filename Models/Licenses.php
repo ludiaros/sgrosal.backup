@@ -246,12 +246,12 @@ class LicensesModel {
                     ";
                 break;
 
-                case 'administrator':
+                case 'AD01':
                     $where .= "
                     ";
                 break;
 
-                case 'accountant':
+                case 'HR01':
                     $where .= "
                     ";
                 break;
@@ -261,7 +261,7 @@ class LicensesModel {
                     ";
                 break;
 
-                case 'supervisor':
+                case 'SP01':
                     $where .= "
                         AND roles.role_name='".$filter['user_role']."'
                     ";
@@ -352,7 +352,7 @@ class LicensesModel {
                     ";
                     break;
 
-                case 'accountant':
+                case 'HR01':
                     $where .= "
                     ";
                     break;

@@ -45,7 +45,7 @@ class ClientsModel {
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
-                case 'salesman':
+                case 'VD01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";

@@ -90,7 +90,7 @@ class CashboxViews extends View {
                     <form method='POST' action='$path/override' autocomplete='off'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar incapacidad
+                            Retornar pr&eacute;stamo/efectivo
                         </span>
                         <input type='hidden' name='movement_id' value='".$movement['movement_id']."' />
 
@@ -109,6 +109,61 @@ class CashboxViews extends View {
 
                         <br /><label class='small'>Detalles</label>
                         <textarea name='details' placeholder='Detalles adicionales...' cols='50'>".$movement['details']."</textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_invoice($path, $movement) {
+        parent::$html .= "
+                <div id='form_add_movement' class='form-action'>
+                    <form method='POST' action='$path/override' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Anexar factura
+                        </span>
+                        <input type='hidden' name='movement_id' value='".$movement['movement_id']."' />
+
+                        <br /><label class='small'>Fecha</label>
+                        <input type='date' />
+
+                        <br /><label class='small'>N&uacute;mero</label>
+                        <input type='text' size='20' placeholder='N&uacute;mero de factura...' />
+
+                        <br /><label class='small'>Proveedor</label>
+                        <input type='text' size='15' placeholder='NIT proveedor...' />
+                        <input type='text' size='50' placeholder='Nombre proveedor...' />
+
+                        <br /><label class='small'>Contacto</label>
+                        <input type='text' size='15' placeholder='Ciudad...' />
+                        <input type='text' size='15' placeholder='Tel&eacute;fono...' />
+                        <input type='text' size='25' placeholder='Correo electr&oacute;nico...' />
+
+                        <br /><label class='small'>Base grabable</label>
+                        <input type='number' min='1' max='999999999' placeholder='Valor base...' />
+                        
+                        <br /><label class='small'>Impuestos</label>
+                        <table class='data'>
+                            <tr>
+                                <thead>
+                                    <th>Concepto</th>
+                                    <th>Porcentaje</th>
+                                    <th>Valor</th>
+                                </thead>
+                            </tr>
+                        </table>
+                        
+                        <tbody>
+                            <tr>
+                                <td>IVA</td>
+                                <td><input type='number' step='0.01' min='0' max='100' /></td>
+                                <td><input type='number' step='0.01' min='0' max='999999999' /></td>
+                            </tr>
+                        </tbody>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>

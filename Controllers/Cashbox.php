@@ -122,7 +122,7 @@ class Controller {
                         $movement = CashboxModel::get_movement($paths[3]);
 
                         CashboxViews::open_container($title);
-                        CashboxViews::form_override_movement($path, $movement[0]);
+                        CashboxViews::form_invoice($path, $movement[0]);
                         CashboxViews::close_container();
                     }
                     break;
