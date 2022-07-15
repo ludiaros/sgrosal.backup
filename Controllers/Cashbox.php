@@ -43,7 +43,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['department_id']!=0) {
-                            CashboxModel::add_movement(
+                            $movement = CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
                                 $_POST['quantity'],
@@ -51,10 +51,18 @@ class Controller {
                                 $_POST['type_id'],
                                 $_POST['category_id'],
                                 $_POST['department_id'],
-                                $_POST['details'],
-                                $_POST['invoice_id'],
-                                $_POST['organization_data']
+                                $_POST['cash_reg_id'],
+                                $_POST['details']
                             );
+                            if ($_POST['action']=='PRINT') {
+
+                                CashboxViews::open_container($title);
+                                CashboxViews::form_view_ticket($path, $movement);
+                                CashboxViews::close_container();
+
+                                echo "<script>window.print();</script>";
+                                echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
@@ -75,6 +83,16 @@ class Controller {
                         CashboxViews::form_add_movement($path, $workers, $departments, $categories, $types);
                         CashboxViews::close_container();
                     }
+                    break;
+
+                case 'print':
+                    $movement = CashboxModel::get_movement($paths[3]);
+                    CashboxViews::open_container($title);
+                    CashboxViews::form_view_ticket($path, $movement[0]);
+                    CashboxViews::close_container();
+
+                    //echo "<script>window.print();</script>";
+                    //echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                     break;
 
                 case 'override':

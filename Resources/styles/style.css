@@ -135,6 +135,7 @@ div.form-action > form { max-height:calc(100% - 32px); display:block; margin:0 1
 div.form-action > form > div.table { max-height:640px; margin:0; padding:0; overflow:auto; }
 div.form-action > form label { display:inline-block; margin:10px 15px 0 15px; width:10em; }
 div.form-action > form label.small { display:inline-block; margin:10px 15px 0 15px; width:6em; }
+div.form-action > form label.big { display:inline-block; width:25em;}
 div.form-action > form span.form-title { display:block; margin:0 auto; padding:5px 10px; z-index:0; }
 div.form-action > form span.form-title {  border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
 div.form-action > form span.form-line { display:flex; }
@@ -377,6 +378,8 @@ i.button.approve { background:#009900; }
 i.button.approve::after { content:" APROBAR"; }
 i.button.create { background:#33AAAA; }
 i.button.create::after { content:" CREAR"; }
+i.button.print { background:#009900; }
+i.button.print::after { content:" IMPRIMIR"; }
 i.button.send { background:#33AAAA; }
 i.button.send::after { content:""; }
 i.button.end { background:#AA3333; }

@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class CashboxModel {
 
-    public static function add_movement($created_by, $movement_date, $quantity, $worker_id, $type_id, $category_id, $department_id, $details, $invoice_id, $organization_data) {
+    public static function add_movement($created_by, $movement_date, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
         DB::insert(
             "
@@ -13,9 +13,8 @@ class CashboxModel {
                     category_id,
                     details,
                     requested_by,
-                    invoice_id,
-                    organization_data,
                     cashbox_id,
+                    cash_reg_id,
                     income,
                     outcome,
                     created_by,
@@ -28,9 +27,8 @@ class CashboxModel {
                     $category_id,
                     '".htmlentities($details)."',
                     $worker_id,
-                    '$invoice_id',
-                    '$organization_data',
                     $department_id,
+                    ".($department_id==11 ? "'$cash_reg_id'" : "NULL").",
                     (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
                     $created_by,
@@ -39,6 +37,33 @@ class CashboxModel {
                 )
             "
         );
+
+        return DB::select(
+            "
+                SELECT
+                    movements.movement_id, movements.movement_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    movements.details,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    departments.department_id, departments.department_name,
+                    movements.income, movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date
+                FROM
+                    movements
+                WHERE
+                    movements.movement_date='$movement_date'
+                    AND
+                    movements.type_id=$type_id
+                    AND
+                    movements.category_id=$category_id
+                    AND
+                    movements.details='".htmlentities($details)."'
+                    AND
+                    movements.department_id=$department_id
+            "
+        )[0];
     }
 
     public static function override_movement($updated_by, $movement_id, $quantity, $details) {
@@ -185,8 +210,7 @@ class CashboxModel {
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
                     movements.details,
-                    user_data.name AS requested_by,
-                    movements.invoice_id, movements.organization_data,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
                     movements.income, movements.outcome,
                     created.username AS created_by, movements.creation_date,
@@ -216,8 +240,7 @@ class CashboxModel {
                     movement_categories.category_id, movement_categories.category_description,
                     movements.details,
                     user_data.name AS requested_by,
-                    movements.invoice_id, movements.organization_data,
-                    departments.department_id, departments.department_name,
+                    departments.department_id, departments.department_name, movements.cash_reg_id,
                     movements.income, movements.outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date,
@@ -250,7 +273,6 @@ class CashboxModel {
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
                 WHERE $where
             "
         );

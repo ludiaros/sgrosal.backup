@@ -11,11 +11,11 @@ class CashboxViews extends View {
                     <form method='POST' action='$path/add' autocomplete='off'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar incapacidad
+                            Registrar movimiento de caja
                         </span>
 
                         <br /><label class='small'>Fecha</label>
-                        <input type='date' name='movement_date' value='".date('Y-m-d')."' />
+                        <input type='date' name='movement_date' value='".date('Y-m-d')."' required />
 
                         <br /><label class='small'>Tipo/Motivo</label>
                         <select name='type_id'>
@@ -38,7 +38,7 @@ class CashboxViews extends View {
                         </select>
 
                         <br /><label class='small'>&Aacute;rea</label>
-                        <select name='department_id'>
+                        <select id='department_id' name='department_id'>
         ";
         foreach ($departments as $department) {
             parent::$html .= "
@@ -47,12 +47,18 @@ class CashboxViews extends View {
         }
         parent::$html .= "
                         </select>
+                        <select id='cash_reg_id' name='cash_reg_id' style='display:none;'>
+                            <option>1</option>
+                            <option>2</option>
+                            <option>4</option>
+                            <option>PECES</option>
+                        </select>
 
                         <br /><label class='small'>Recibe/Entrega</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' required />
                             </div>
 
                             <div class='select-content'>
@@ -67,18 +73,42 @@ class CashboxViews extends View {
                         </span>
 
                         <br /><label class='small'>Valor</label>
-                        <input type='number' name='quantity' min='0' max='999999999' placeholder='Valor...' />
+                        <input type='number' name='quantity' min='0' max='999999999' placeholder='Valor...' required />
 
                         <br /><label class='small'>Detalles</label>
                         <textarea name='details' placeholder='Detalles adicionales...' cols='50'></textarea>
 
-                        <br /><label class='small'>Factura</label>
-                        <input type='text' name='invoice_id' size='10' placeholder='# Factura...' />
-                        <input type='text' name='organization_data' size='50' placeholder='Proveedor...' />
-
                         <span class='actions'>
-                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
+                            <button name='action' value='CREATE' title='Crear'><i class='fas fa-plus button create'></i></button>
+                            <button name='action' value='PRINT' title='Imprimir'><i class='fas fa-print button print'></i></button>
                         </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_view_ticket($path, $movement) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_view_ticket' method='POST' action='$path/add'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Ver ticket
+                        </span>
+                        <div class='printable'>
+                            <br/>S.G. ROSAL
+                            <br/>NIT.
+                            <br/>Tel.
+                            <br/>
+                            <br/>".($movement['income']>0 ? 'INGRESO' : 'EGRESO')." DE CAJA Nro. ".$movement['movement_id']."
+                            <br/><label class='small'>Fecha: </label>".$movement['movement_date']."
+                            <br/>
+                            <br/>".($movement['income']>0 ? 'RECIBIMOS DE:' : 'ENTREGAMOS A:')."
+                            <br/><label class='small'>Nro. Doc.: </label>".$movement['document_type']." ".$movement['document_number']."
+                            <br/><label class='small'>Nombre: </label>".$movement['requested_by']."
+                            <br/><label class='small'>Te&eacute;fono: </label>".$movement['phone']."
+                            <br/><label class='small'>C. Costos: </label>".$movement['department_name']."
+                        </div>
                     </form>
                 </div>
         ";
@@ -145,7 +175,7 @@ class CashboxViews extends View {
 
                         <br /><label class='small'>Base grabable</label>
                         <input type='number' min='1' max='999999999' placeholder='Valor base...' />
-                        
+
                         <br /><label class='small'>Impuestos</label>
                         <table class='data'>
                             <tr>
@@ -156,7 +186,7 @@ class CashboxViews extends View {
                                 </thead>
                             </tr>
                         </table>
-                        
+
                         <tbody>
                             <tr>
                                 <td>IVA</td>
@@ -233,7 +263,6 @@ class CashboxViews extends View {
                                 <th>Fecha</th>
                                 <th>Tipo - Motivo<br/>Detalles</th>
                                 <th>&Aacute;rea<br/>Recibi&oacute;/Entreg&oacute;</th>
-                                <th>Nro. Factura<br/>Proveedor</th>
                                 <th class='quantity'>Ingreso</th>
                                 <th class='quantity'>Egreso</th>
                                 <th class='quantity'>Saldo</th>
@@ -263,8 +292,11 @@ class CashboxViews extends View {
                                     <br/>
                                     ".$movement['details']."
                                 </td>
-                                <td>".$movement['department_name']."<br/>".$movement['requested_by']."</td>
-                                <td>".$movement['invoice_id']."<br/>".$movement['organization_data']."</td>
+                                <td>
+                                    ".$movement['department_name'].($movement['department_id']==11 ? ' CAJA '.$movement['cash_reg_id'] : '')."
+                                    <br/>
+                                    ".$movement['requested_by']."
+                                </td>
                                 <td class='income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
                                 <td class='outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
                                 <td class='".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
@@ -297,7 +329,6 @@ class CashboxViews extends View {
                                 <td></td>
                                 <td></td>
                                 <td></td>
-                                <td></td>
                                 <td>SUBTOTAL</td>
                                 <td class='income'>$ ".number_format($income, 0, ',', '.')."</td>
                                 <td class='outcome'>$ ".number_format($outcome, 0, ',', '.')."</td>
@@ -309,7 +340,6 @@ class CashboxViews extends View {
                             -->
 
                             <tr>
-                                <td></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
