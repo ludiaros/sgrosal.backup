@@ -28,6 +28,11 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('form_add_item')!=null) {
+            if ($('products')!=null) { add_select('product', 'span', false, null, null); }
+            $('product_id_visible').focus();
+        }
+
         if ($('form_assign_worker')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
         }

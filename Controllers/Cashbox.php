@@ -91,7 +91,7 @@ class Controller {
                     CashboxViews::form_view_ticket($path, $movement[0]);
                     CashboxViews::close_container();
 
-                    //echo "<script>window.print();</script>";
+                    echo "<script>window.print();</script>";
                     //echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                     break;
 
@@ -122,12 +122,19 @@ class Controller {
 
                 case 'invoice':
                     if (isset($_POST['action'])) {
-                        if ($_POST['quantity']>0) {
-                            CashboxModel::override_movement(
+                        if ($_POST['base_value']>0) {
+                            CashboxModel::add_cashbox_invoice(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_id'],
-                                $_POST['quantity'],
-                                $_POST['details']
+                                $_POST['invoice_date'],
+                                $_POST['invoice_id'],
+                                $_POST['supplier_id'],
+                                $_POST['supplier_name'],
+                                $_POST['city'],
+                                $_POST['phone'],
+                                $_POST['email'],
+                                $_POST['base_value']/*,
+                                $_POST['details']*/
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -140,7 +147,7 @@ class Controller {
                         $movement = CashboxModel::get_movement($paths[3]);
 
                         CashboxViews::open_container($title);
-                        CashboxViews::form_invoice($path, $movement[0]);
+                        CashboxViews::form_invoice($path, $movement[0], null);
                         CashboxViews::close_container();
                     }
                     break;

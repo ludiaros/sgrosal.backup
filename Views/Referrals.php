@@ -62,7 +62,7 @@ class ReferralsViews extends View {
     public static function form_add_item($path, $referral, $products) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/add'>
+                    <form id='form_add_item' method='POST' action='$path/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Agregar item
@@ -73,30 +73,35 @@ class ReferralsViews extends View {
                         <input type='hidden' name='referral_id' value='".$referral['referral_id']."' />
                         <input type='hidden' name='zone_id' value='".$referral['zone_id']."' />
 
-                        <br /><label>ID producto</label>
+                        <br /><label class='small'>ID producto</label>
                         <input type='text' name='product_id' id='product_id' size='20' placeholder='ID producto...' readonly />
 
-                        <br /><label>Item</label>
+                        <br /><label class='small'>Producto</label>
                         <span class='select search' id='products'>
                             <div class='select-title'>
-                                <input id='product_id_visible' type='text' size='55' placeholder='Seleccione item...' autocomplete='off' />
+                                <input type='hidden' id='product_id' name='product_id' />
+                                <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' required />
                             </div>
 
                             <div class='select-content'>
         ";
         foreach ($products as $product) {
             parent::$html .= "
-                                <option class='product_ids' value='".$product['product_id']."'>".$product['product_description']." [".$product['section']."] (V.U $ ".$product['price'].")</option>
+                                <span class='product_ids' data-value='".$product['product_id']."' data-visible='".$product['product_description']."'>
+                                    <span>".$product['product_id']."</span>
+                                    <br/>
+                                    <span style='width:30em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$product['product_description']."</span>
+                                </span>
             ";
         }
         parent::$html .= "
                             </div>
                         </span>
 
-                        <br /><label>Cantidad</label>
+                        <br /><label class='small'>Cantidad</label>
                         <input type='number' name='quantity' step='0.1' value='1' />
 
-                        <br /><label>Detalles</label>
+                        <br /><label class='small'>Detalles</label>
                         <input type='text' name='details' size='50' placeholder='Detalles...' />
 
                         <span class='actions'>

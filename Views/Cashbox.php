@@ -48,10 +48,12 @@ class CashboxViews extends View {
         parent::$html .= "
                         </select>
                         <select id='cash_reg_id' name='cash_reg_id' style='display:none;'>
+                            <option value='0'>GENERAL</option>
                             <option>1</option>
                             <option>2</option>
-                            <option>4</option>
+                            <option>3</option>
                             <option>PECES</option>
+                            <option>REDES</option>
                         </select>
 
                         <br /><label class='small'>Recibe/Entrega</label>
@@ -108,6 +110,43 @@ class CashboxViews extends View {
                             <br/><label class='small'>Nombre: </label>".$movement['requested_by']."
                             <br/><label class='small'>Te&eacute;fono: </label>".$movement['phone']."
                             <br/><label class='small'>C. Costos: </label>".$movement['department_name']."
+                            <br/>
+                            <br/>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th>Desc.</th>
+                                        <th class='quantity'>Valor</th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            ".$movement['category_description']."
+                                            ".($movement['details']!='' ? '<br/>'.$movement['details'] : '')."
+                                        </td>
+                                        <td class='quantity'>$ ".number_format($movement['income']>0 ? $movement['income'] : $movement['outcome'], 0, ',', '.')."</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <br/>
+                            <br/>
+                            <table class='data no-line'>
+                                <thead>
+                                    <tr>
+                                        <th class='centered'>Elabor&oacute;</th>
+                                        <th class='centered'>".($movement['income']>0 ? 'Entreg&oacute;' : 'Recibi&oacute;')."</th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody>
+                                    <tr>
+                                        <td><br/><br/><br/><br/></td>
+                                        <td><br/><br/><br/><br/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </form>
                 </div>
@@ -148,7 +187,7 @@ class CashboxViews extends View {
         ";
     }
 
-    public static function form_invoice($path, $movement) {
+    public static function form_invoice($path, $movement, $invoice) {
         parent::$html .= "
                 <div id='form_add_movement' class='form-action'>
                     <form method='POST' action='$path/override' autocomplete='off'>
@@ -159,22 +198,27 @@ class CashboxViews extends View {
                         <input type='hidden' name='movement_id' value='".$movement['movement_id']."' />
 
                         <br /><label class='small'>Fecha</label>
-                        <input type='date' />
+                        <input type='date' name='invoice_date' value='".($invoice!=null ? $invoice['invoice_date'] : '')."' />
 
                         <br /><label class='small'>N&uacute;mero</label>
-                        <input type='text' size='20' placeholder='N&uacute;mero de factura...' />
+                        <input type='text' name='invoice_id' size='20' placeholder='N&uacute;mero de factura...' value='".($invoice!=null ? $invoice['invoice_date'] : '')."' />
 
                         <br /><label class='small'>Proveedor</label>
-                        <input type='text' size='15' placeholder='NIT proveedor...' />
-                        <input type='text' size='50' placeholder='Nombre proveedor...' />
+                        <input type='text' name='supplier_id' size='15' placeholder='NIT proveedor...' value='".($invoice!=null ? $invoice['supplier_id'] : '')."' />
+                        <input type='text' name='supplier_name' size='50' placeholder='Nombre proveedor...' value='".($invoice!=null ? $invoice['supplier_name'] : '')."' />
 
                         <br /><label class='small'>Contacto</label>
-                        <input type='text' size='15' placeholder='Ciudad...' />
-                        <input type='text' size='15' placeholder='Tel&eacute;fono...' />
-                        <input type='text' size='25' placeholder='Correo electr&oacute;nico...' />
+                        <input type='text' name='city' size='15' placeholder='Ciudad...' value='".($invoice!=null ? $invoice['city'] : '')."' />
+                        <input type='text' name='phone' size='15' placeholder='Tel&eacute;fono...' value='".($invoice!=null ? $invoice['phone'] : '')."' />
+                        <input type='text' name='email' size='25' placeholder='Correo electr&oacute;nico...' value='".($invoice!=null ? $invoice['email'] : '')."' />
 
                         <br /><label class='small'>Base grabable</label>
-                        <input type='number' min='1' max='999999999' placeholder='Valor base...' />
+                        <input type='number' name='base_value' min='1' max='999999999' placeholder='Valor base...' value='".($invoice!=null ? $invoice['base_value'] : '')."' />
+                        
+                        <!--
+                        <br /><label class='small'>Observaciones</label>
+                        <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
+                        -->
 
                         <br /><label class='small'>Impuestos</label>
                         <table class='data'>
@@ -272,9 +316,9 @@ class CashboxViews extends View {
 
                         <tbody>
         ";
+        $income=0;
+        $outcome=0;
         if ($movements!=null) {
-            $income=0;
-            $outcome=0;
             foreach ($movements as $movement) {
                 $income += $movement['income'];
                 $outcome += $movement['outcome'];
@@ -293,7 +337,7 @@ class CashboxViews extends View {
                                     ".$movement['details']."
                                 </td>
                                 <td>
-                                    ".$movement['department_name'].($movement['department_id']==11 ? ' CAJA '.$movement['cash_reg_id'] : '')."
+                                    ".$movement['department_name'].($movement['cash_reg_id']!='' ? ' CAJA '.$movement['cash_reg_id'] : '')."
                                     <br/>
                                     ".$movement['requested_by']."
                                 </td>

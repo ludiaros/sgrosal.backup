@@ -563,7 +563,8 @@ table.data thead tr th a.sorter:hover { text-decoration:underline; }
 table.data thead tr th span.sorter { font-weight:bold; cursor:pointer; }
 table.data thead tr th span.sorter:hover { text-decoration:underline; }
 table.data tbody { outline:1px solid silver; }
-table.data tbody tr:nth-child(even) { border:1px solid silver; }
+table.data tbody tr { border:1px solid silver; }
+table.data tbody tr:nth-child(even) { }
 table.data tbody tr:hover { background:#D0D3D0; }
 table.data tbody tr.important { background:rgba(0, 128, 0, 0.1); }
 table.data tbody tr.enabled { background:rgba(0, 128, 0, 0.1); }

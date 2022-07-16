@@ -28,7 +28,7 @@ class CashboxModel {
                     '".htmlentities($details)."',
                     $worker_id,
                     $department_id,
-                    ".($department_id==11 ? "'$cash_reg_id'" : "NULL").",
+                    ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
                     (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
                     $created_by,
@@ -38,7 +38,7 @@ class CashboxModel {
             "
         );
 
-        return DB::select(
+        $movement = DB::select(
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
@@ -52,18 +52,26 @@ class CashboxModel {
                     updated.username AS updated_by, movements.update_date
                 FROM
                     movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
                 WHERE
                     movements.movement_date='$movement_date'
                     AND
-                    movements.type_id=$type_id
+                    movement_types.type_id=$type_id
                     AND
-                    movements.category_id=$category_id
+                    movement_categories.category_id=$category_id
+                    AND
+                    departments.department_id=$department_id
                     AND
                     movements.details='".htmlentities($details)."'
-                    AND
-                    movements.department_id=$department_id
             "
-        )[0];
+        );
+        
+        return (isset($movement[0]) ? $movement[0] : null);
     }
 
     public static function override_movement($updated_by, $movement_id, $quantity, $details) {
@@ -79,6 +87,16 @@ class CashboxModel {
                     update_date=NOW(),
                     status=121
                 WHERE movement_id=$movement_id
+            "
+        );
+    }
+    
+    public static function add_cashbox_invoice($user_id, $movement_id, $invoice_date, $invoice_id, $supplier_id, $supplier_name, $city, $phone, $email, $base_value) {
+        
+        DB::insert(
+            "
+                INSERT INTO cashbox_invoice(movement_id, invoice_date, invoice_id, supplier_id, supplier_name, city, phone, email, base_value, created_by, creation_date, status)
+                VALUES ($movement_id, $invoice_date, $invoice_id, $supplier_id, $supplier_name, $city, $phone, $email, $base_value, $user_id, NOW(), 2)
             "
         );
     }
