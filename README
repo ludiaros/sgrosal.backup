@@ -1,11 +1,11 @@
 Cajas
 - Agregar usuarios externos
-- Agregar las cajas para punto de venta
-- Imprimir tiquete para préstamos
++ Agregar las cajas para punto de venta
++ Imprimir tiquete para préstamos
 
 Licencias
 - Hacer modificable el tipo de licencia/permiso por parte de Nómina hasta que se apruebe
-- Boton de eliminar licencia si no se ha aprobado
++ Boton de eliminar licencia si no se ha aprobado
 
 Inventario
 - Revisar y completar catalogo de plantas
