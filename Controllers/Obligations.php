@@ -9,6 +9,7 @@ class Controller {
     public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
+        include_once("./Models/Cashbox.php");
         include_once("./Models/Obligations.php");
         include_once("./Models/Referrals.php");
         include_once("./Models/Workers.php");
@@ -43,8 +44,10 @@ class Controller {
                             ObligationsModel::add_obligation(
                                 $_POST['created_by'],
                                 $_POST['obligation_description'],
+                                $_POST['type_id'],
+                                $_POST['category_id'],
+                                $_POST['period'],
                                 $_POST['alert_time'],
-                                $_POST['obligation_type'],
                                 $_POST['department_id'],
                                 $_POST['observations']
                             );
@@ -58,9 +61,45 @@ class Controller {
                     else {
                         $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers();
+                        $types = CashboxModel::get_movement_types();
+                        $categories = CashboxModel::get_movement_categories('obligations');
 
                         ObligationsViews::open_container($title);
-                        ObligationsViews::form_add_obligation($path, $_SESSION[$appname]['profile']['id'], $departments, $workers);
+                        ObligationsViews::form_add_obligation($path, $_SESSION[$appname]['profile']['id'], $departments, $workers, $types, $categories);
+                        ObligationsViews::close_container();
+                    }
+                    break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['obligation_description']!='') {
+                            ObligationsModel::update_obligation(
+                                $_POST['obligation_id'],
+                                $_POST['obligation_description'],
+                                $_POST['type_id'],
+                                $_POST['category_id'],
+                                $_POST['period'],
+                                $_POST['alert_time'],
+                                $_POST['department_id'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $obligation = ObligationsModel::get_obligation($paths[3]);
+                        $departments = WorkersModel::get_departments();
+                        $workers = WorkersModel::get_workers();
+                        $types = CashboxModel::get_movement_types();
+                        $categories = CashboxModel::get_movement_categories('obligations');
+                        $periods = ObligationsModel::get_periods();
+
+                        ObligationsViews::open_container($title);
+                        ObligationsViews::form_edit_obligation($path, $obligation[0], $departments, $workers, $types, $categories, $periods);
                         ObligationsViews::close_container();
                     }
                     break;
@@ -81,7 +120,7 @@ class Controller {
 
                 case 'payment':
                     if (isset($_POST['action'])) {
-                        if ($_POST['date_ini']!='' && $_POST['date_end']!='') {
+                        if ($_POST['date_ini']!='') {
                             ObligationsModel::add_payment(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['obligation_id'],
@@ -146,11 +185,12 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('obligations');
 
             $obligations = ObligationsModel::get_obligations($filter);
+            $periods = ObligationsModel::get_periods();
 
             ObligationsViews::open_container($title);
             ObligationsViews::form_actions($path, $actions);
             ObligationsViews::form_filter($path, $filter);
-            ObligationsViews::list_obligations($path, $obligations, $actions);
+            ObligationsViews::list_obligations($path, $obligations, $periods, $actions);
             //ObligationsViews::form_pagination($path);
             ObligationsViews::close_container();
         }

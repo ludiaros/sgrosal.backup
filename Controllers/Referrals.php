@@ -105,6 +105,13 @@ class Controller {
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
+                        if ($_POST['action']==='ADD') {
+                            ReferralsModel::assign_incidence(
+                                $_POST['comment_id'],
+                                $_POST['worker']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                     }
                     else {
                         if ($paths[4]=='') { $paths[4] = '.'; }

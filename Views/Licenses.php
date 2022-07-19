@@ -542,9 +542,7 @@ class LicensesViews extends View {
                 }
                 parent::$html .= "
                                 <td>
-                                    ".$license['type']."
-                                    <br />
-                                    ".$license['motive']."
+                                    ".$license['type']." (".$license['motive'].")
                                     <br/>
                 ";
                 if ($license['status']>29) {
@@ -556,7 +554,7 @@ class LicensesViews extends View {
                     parent::$html .= "
                                     <form method='POST' action='$path/observations'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='observations' size='50' placeholder='Observaciones...' value='".$license['observations']."' />
+                                        <input type='text' name='observations' size='40' placeholder='Observaciones...' value='".$license['observations']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                     ";

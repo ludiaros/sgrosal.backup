@@ -207,7 +207,7 @@ class ExtractionViews extends View {
                             <form id='form_assign_worker' method='POST' action='$path/filter' autocomplete='off'>
                                 <fieldset class='full-width'>
                                     <legend>Empleados asignados</legend>
-                                    <span class='select workers' id='workers'>
+                                    <span class='select search workers' id='workers'>
                                         <div class='select-title'>
                                             <input type='hidden' id='worker_id' name='worker_id' />
                                             <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione trabajador...' />
@@ -241,10 +241,10 @@ class ExtractionViews extends View {
                             </form>
                         </span>
                         <span class='card-table sections'>
-                            <table class='data small'>
+                            <table class='data small' id='extraction_items'>
                                 <thead>
                                     <tr>
-                                        <th>Sec.</th>
+                                        <th>Sec</th>
                                         <th>Producto<br/>(Detalles)</th>
                                         <th class='quantity'>Extr.</th>
                                         <th class='quantity'>Prep.</th>
@@ -261,7 +261,7 @@ class ExtractionViews extends View {
                                     <tr>
                                         <td>".$item['section']."</td>
                                         <td>
-                                            <span style='max-width:17.5em;' title='".$item['product_description']."'>".$item['product_description']."</span>
+                                            <span class='product-description' title='".$item['product_description']."'>".$item['product_description']."</span>
                 ";
                 if ($item['details']!="") {
                     parent::$html .= "
@@ -364,7 +364,7 @@ class ExtractionViews extends View {
                                         <td>
                                             ".$extraction['section_id']."
                                             <br/>
-                                            <span class='select'>
+                                            <span class='select products'>
                                                 <div class='select-title'>
                                                     <i class='fas fa-caret-down'></i>
                                                     ".(isset($extraction_products[$extraction['extraction_id']][1]) ? $extraction_products[$extraction['extraction_id']][1]." items" : "")."
@@ -396,13 +396,13 @@ class ExtractionViews extends View {
                 }
                 else {
                     parent::$html .= "
-                                            <span class='select'>
-                                                <div class='select-title'>".$workers[0]." [+ ".(count($workers)-1)."]</div>
+                                            <span class='select workers'>
+                                                <div class='select-title'>".$workers[0]." [+".(count($workers)-1)."]</div>
                                                 <div class='select-content'>
                     ";
                     for ($i=1; $i<count($workers); $i++) {
                         parent::$html .= "
-                                                    <span>".$workers[$i]."</span>
+                                                    <div>".$workers[$i]."</div>
                         ";
                     }
                     parent::$html .= "

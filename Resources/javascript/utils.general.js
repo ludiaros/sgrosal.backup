@@ -37,6 +37,19 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
         }
 
+        if ($('dispatch-resume')!=null) {
+            $$('input').each(
+                function(i) {
+                    i.addEvent(
+                        'click',
+                        function(e) {
+                            e.target.select();
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('form_add_movement')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
             $('department_id').addEvent(
@@ -49,6 +62,19 @@ window.addEvent(
                     else {
                         $('cash_reg_id').setStyle('display', 'none');
                     }
+                }
+            );
+        }
+
+        if ($('form_add_invoice')!=null) {
+            $$('input').each(
+                function(i) {
+                    i.addEvent(
+                        'click',
+                        function(e) {
+                            e.target.select();
+                        }
+                    );
                 }
             );
         }

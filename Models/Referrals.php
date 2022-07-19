@@ -267,53 +267,7 @@ class ReferralsModel {
 
     public static function get_totals($filter) {
 
-        $where = "1";
-
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                case 'CL01':
-                    $where .= "
-                        AND clients.client_id=".$filter['client_id']."
-                    ";
-                break;
-
-                case 'VD01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-
-                case 'PR01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-            }
-
-            if (isset($filter['CL01']) && $filter['CL01']!=='') {
-                $where .= "
-                    AND (
-                        referrals.referral_id LIKE '%".$filter['CL01']."%'
-                        OR
-                        LOWER(clients.client_name) LIKE '%".strtolower($filter['CL01'])."%'
-                    )
-                ";
-            }
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
-            }
-
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
-                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
-            }
-
-            if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
-            }
-            if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
-            }
-        }
+        $where = self::get_filter_query($filter);
 
         $result = DB::select(
             "
@@ -323,8 +277,8 @@ class ReferralsModel {
                 FROM
                     referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
-                LEFT JOIN clients ON clients.client_id=referrals.client_id
                 WHERE $where
             "
         );
@@ -473,75 +427,10 @@ class ReferralsModel {
 
     public static function get_referrals($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "referrals.status DESC, referrals.referral_id";
 
         self::update_referral_status($filter);
-
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                case 'CL01':
-                    $where .= "
-                        AND (
-                            clients.client_id=".$filter['client_id']."
-                            AND
-                            clients.zone_id='".$filter['zone_id']."'
-                        )
-                    ";
-                break;
-
-                case 'VD01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-
-                case 'PR01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-            }
-
-            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
-                $where .= " AND referral_date='".$filter['referral_date']."'";
-            }
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
-            }
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
-                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
-            }
-            if (isset($filter['CL01']) && $filter['CL01']!=='') {
-                $where .= "
-                    AND (
-                        referrals.referral_id LIKE '%".$filter['CL01']."%'
-                        OR
-                        LOWER(clients.client_name) LIKE '%".strtolower($filter['CL01'])."%'
-                    )
-                ";
-            }
-            if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
-            }
-            if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
-            }
-
-            if (isset($filter['not_routed']) && $filter['not_routed']!==null) {
-                $where .= "
-                    AND (referrals.referral_id, referrals.zone_id) NOT IN (
-                        SELECT referral_id, zone_id
-                        FROM route_referrals, routes
-                        WHERE route_referrals.route_id=routes.route_id AND routes.dispatch_date='".$filter['dispatch_date']."'
-                    )
-                ";
-            }
-
-            if (isset($filter['order_by']) && $filter['order_by']!==null) {
-                $order = $filter['order_by'];
-            }
-        }
 
         return DB::select(
             "
@@ -777,6 +666,81 @@ class ReferralsModel {
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
             "
         );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'CL01':
+                    $where .= "
+                        AND (
+                            clients.client_id=".$filter['client_id']."
+                            AND
+                            clients.zone_id='".$filter['zone_id']."'
+                        )
+                    ";
+                break;
+
+                case 'VD01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+
+                case 'PR01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+            }
+
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referral_date='".$filter['referral_date']."'";
+            }
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
+            if (isset($filter['status']) && $filter['status']!==null) {
+                $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
+            }
+
+            if (isset($filter['not_routed']) && $filter['not_routed']!==null) {
+                $where .= "
+                    AND (referrals.referral_id, referrals.zone_id) NOT IN (
+                        SELECT referral_id, zone_id
+                        FROM route_referrals, routes
+                        WHERE route_referrals.route_id=routes.route_id AND routes.dispatch_date='".$filter['dispatch_date']."'
+                    )
+                ";
+            }
+
+            //Prioritary
+            if (isset($filter['client']) && $filter['client']!=='') {
+                $where = "
+                    referrals.referral_id LIKE '%".$filter['client']."%'
+                    OR
+                    clients.client_id LIKE '%".strtolower($filter['client'])."%'
+                    OR
+                    LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                ";
+            }
+
+            //Order
+            if (isset($filter['order_by']) && $filter['order_by']!==null) {
+                $order = $filter['order_by'];
+            }
+        }
+
+        return $where;
     }
 }
 ?>

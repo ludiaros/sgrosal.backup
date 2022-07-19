@@ -70,7 +70,7 @@ class CashboxModel {
                     movements.details='".htmlentities($details)."'
             "
         );
-        
+
         return (isset($movement[0]) ? $movement[0] : null);
     }
 
@@ -90,15 +90,35 @@ class CashboxModel {
             "
         );
     }
-    
-    public static function add_cashbox_invoice($user_id, $movement_id, $invoice_date, $invoice_id, $supplier_id, $supplier_name, $city, $phone, $email, $base_value) {
-        
+
+    public static function add_cashbox_invoice($user_id, $movement_id, $invoice_id, $invoice_date, $supplier_id, $supplier_name, $city, $phone, $email, $base_value, $taxes) {
+
         DB::insert(
             "
-                INSERT INTO cashbox_invoice(movement_id, invoice_date, invoice_id, supplier_id, supplier_name, city, phone, email, base_value, created_by, creation_date, status)
-                VALUES ($movement_id, $invoice_date, $invoice_id, $supplier_id, $supplier_name, $city, $phone, $email, $base_value, $user_id, NOW(), 2)
+                INSERT INTO invoices (invoice_id, invoice_date, supplier_id, supplier_name, city, phone, email, base_value)
+                VALUES ('$invoice_id', '$invoice_date', $supplier_id, '$supplier_name', '$city', '$phone', '$email', $base_value)
             "
         );
+
+        DB::insert(
+            "
+                INSERT INTO cashbox_invoices(movement_id, invoice_id, created_by, creation_date, status)
+                VALUES ($movement_id, '$invoice_id', $user_id, NOW(), 2)
+            "
+        );
+
+        $inserts = array();
+        foreach ($taxes as $tax) {
+            if ($tax['value']>0) {
+                $inserts[] = "
+                    INSERT INTO invoice_taxes (invoice_id, tax_name, subtotal, status)
+                    VALUES ('$invoice_id', '".$tax['name']."', '".$tax['value']."', 2)
+                ";
+            }
+        }
+        if (count($inserts)>0) {
+            DB::insert(implode(';', $inserts));
+        }
     }
 
     public static function get_workers_used($filter) {
@@ -143,9 +163,9 @@ class CashboxModel {
         );
     }
 
-    public static function get_movement_categories() {
+    public static function get_movement_categories($module) {
 
-        $where = "status=2";
+        $where = "status=2 AND module='$module'";
         $order = "category_description";
 
         return DB::select(
@@ -190,6 +210,32 @@ class CashboxModel {
                 SELECT
                     type_id, type_description
                 FROM movement_types
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_invoices($movement_id) {
+
+        $where = "cashbox_invoices.movement_id=$movement_id";
+        $order = "invoices.invoice_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    invoices.invoice_id, invoices.invoice_date,
+                    invoices.supplier_id, invoices.supplier_name,
+                    invoices.city, invoices.phone, invoices.email,
+                    GROUP_CONCAT(
+                        CONCAT(invoice_taxes.tax_name, '|', invoice_taxes.subtotal)
+                        SEPARATOR ''
+                    ) AS tax_list,
+                    invoices.base_value,
+                    (invoices.base_value+IFNULL(SUM(invoice_taxes.subtotal),0)) AS total
+                FROM cashbox_invoices
+                LEFT JOIN invoices ON invoices.invoice_id=cashbox_invoices.invoice_id
+                LEFT JOIN invoice_taxes ON invoice_taxes.invoice_id=invoices.invoice_id AND invoice_taxes.subtotal>0
                 WHERE $where
                 ORDER BY $order
             "

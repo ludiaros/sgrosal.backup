@@ -42,7 +42,6 @@ function add_editor() {
                         function() {
                             if (change.length()>0) {
                                 let content = '{"hb_section_id":"' + article.get('data-id') + '", "content":"' + quill.root.innerHTML.replaceAll('\"', '\'') + '"}';
-                                console.log(content);
                                 var request = new Request(
                                     {
                                         url: window.location.origin + "/sgrosal/api.php/update/handbooks",

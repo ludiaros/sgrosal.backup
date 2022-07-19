@@ -3,12 +3,12 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ObligationsModel {
 
-    public static function add_obligation($created_by, $obligation_description, $alert_time, $obligation_type, $department_id, $observations) {
+    public static function add_obligation($created_by, $obligation_description, $type_id, $category_id, $period, $alert_time, $department_id, $observations) {
 
         DB::insert(
             "
-                INSERT INTO obligations (obligation_description, alert_time, obligation_type, department_id, created_by, observations, status)
-                VALUES ('$obligation_description', $alert_time, '$obligation_type', $department_id, $created_by, '$observations', 35)
+                INSERT INTO obligations (obligation_description, type_id, category_id, period, alert_time, department_id, created_by, observations, status)
+                VALUES ('$obligation_description', $type_id, $category_id, '$period', $alert_time, $department_id, $created_by, '$observations', 35)
             "
         );
     }
@@ -18,15 +18,15 @@ class ObligationsModel {
         DB::insert(
             "
                 INSERT INTO obligation_payments (obligation_id, date_ini, date_end, paid, provider, contact_name, contact_phone, observations, internal_reference, created_by, creation_date, status)
-                VALUES ($obligation_id, '$date_ini', '$date_end', $paid, '$provider', '$contact_name', '$contact_phone', '$observations', '$internal_reference', $created_by, NOW(), 2)
+                VALUES ($obligation_id, '$date_ini', ".($date_end!='' ? "'$date_end'" : "NULL").", $paid, '$provider', '$contact_name', '$contact_phone', '$observations', '$internal_reference', $created_by, NOW(), 2)
             "
         );
 
         DB::update(
             "
                 UPDATE obligations
-                SET expiration_date='$date_end', status=33
-                WHERE  obligation_id=$obligation_id
+                SET expiration_date='".($date_end!='' ? "$date_end" : date('Y-m-d'))."', last_payment=$paid, status=IF(period!='UNDEFINED', 33, status)
+                WHERE obligation_id=$obligation_id
             "
         );
     }
@@ -75,6 +75,35 @@ class ObligationsModel {
         );
     }
 
+    public static function update_obligation($obligation_id, $obligation_description, $type_id, $category_id, $period, $alert_time, $department_id, $observations) {
+
+        DB::update(
+            "
+                UPDATE
+                    obligations
+                SET
+                    obligation_description='$obligation_description',
+                    type_id=$type_id,
+                    category_id=$category_id,
+                    period='$period',
+                    alert_time=$alert_time,
+                    department_id=$department_id,
+                    observations='".htmlentities($observations)."'
+                WHERE obligation_id=$obligation_id
+            "
+        );
+    }
+
+    public static function get_periods() {
+
+        return array(
+            'YEAR'      =>'Anual',
+            'MONTH'     =>'Mensual',
+            'WEEK'      =>'Semanal',
+            'UNDEFINED' =>'Sin definir'
+        );
+    }
+
     public static function update_obligation_status($filter) {
 
         $where = 1;
@@ -96,27 +125,43 @@ class ObligationsModel {
 
         DB::update(
             "
-                UPDATE 
+                UPDATE
                     obligations
-                SET 
+                SET
                     status=35,
                     reviewed_by=NULL,
                     review_date=NULL
-                WHERE 
-                    $where AND obligations.status>32 AND obligations.status!=35 AND CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+                WHERE
+                    $where
+                    AND
+                    obligations.status>32
+                    AND
+                    obligations.status!=35
+                    AND
+                    obligations.period!='UNDEFINED'
+                    AND
+                    CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
         );
 
         DB::update(
             "
-                UPDATE 
+                UPDATE
                     obligations
-                SET 
+                SET
                     status=36,
                     reviewed_by=NULL,
                     review_date=NULL
-                WHERE 
-                    $where AND obligations.status>32 AND obligations.status!=36 AND obligations.expiration_date<CURDATE()
+                WHERE
+                    $where
+                    AND
+                    obligations.status>32
+                    AND
+                    obligations.status!=36
+                    AND
+                    obligations.period!='UNDEFINED'
+                    AND
+                    obligations.expiration_date<CURDATE()
             "
         );
     }
@@ -126,13 +171,22 @@ class ObligationsModel {
         return DB::select(
             "
                 SELECT
-                    obligations.obligation_id, obligations.obligation_description, obligations.obligation_type,
-                    obligations.expiration_date, obligations.observations, obligations.internal_reference,
-                    departments.department_name,
+                    obligations.obligation_id, obligations.obligation_description,
+                    obligations.period, obligations.alert_time,
+                    obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
+                    obligations.review_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    departments.department_id, departments.department_name,
+                    user_data.name,
                     user_accounts.username
                 FROM obligations
+                LEFT JOIN movement_types ON movement_types.type_id=obligations.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=obligations.category_id
                 LEFT JOIN departments ON departments.department_id=obligations.department_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.created_by
+                LEFT JOIN user_accounts ca ON ca.user_id=obligations.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=ca.user_data_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.reviewed_by
                 WHERE obligations.obligation_id=$obligation_id
             "
         );
@@ -169,17 +223,23 @@ class ObligationsModel {
         return DB::select(
             "
                 SELECT
-                    obligations.obligation_id, obligations.obligation_description, obligations.obligation_type,
-                    obligations.expiration_date, obligations.observations, obligations.internal_reference,
+                    obligations.obligation_id, obligations.obligation_description,
+                    obligations.period, obligations.alert_time,
+                    obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
                     obligations.review_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
                     departments.department_name,
                     user_data.name,
                     user_accounts.username,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM obligations
+                LEFT JOIN movement_types ON movement_types.type_id=obligations.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=obligations.category_id
                 LEFT JOIN departments ON departments.department_id=obligations.department_id
+                LEFT JOIN user_accounts ca ON ca.user_id=obligations.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=ca.user_data_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=obligations.reviewed_by
-                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN status_descriptions ON obligations.status=status_descriptions.status
                 WHERE $where
                 ORDER BY $order

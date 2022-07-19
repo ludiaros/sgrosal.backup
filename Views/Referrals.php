@@ -234,7 +234,7 @@ class ReferralsViews extends View {
                 ";
                 //if ($referral['read']>0) {
                     parent::$html .= "
-                            <input type='text' name='comment' size='50' placeholder='Comentario...' />
+                            <input type='text' name='comment' size='40' placeholder='Comentario...' />
                             <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
                     ";
 
@@ -254,6 +254,16 @@ class ReferralsViews extends View {
                                 <em><b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
                                 <br/>
                                 ".$comment['comment']."
+                        ";
+                        if ($role=='administrator' || $role=='devel') {
+                            parent::$html .= "
+                                <br/>
+                                <input type='hidden' name='comment_id' value='".$comment['comment_id']."' />
+                                <input type='text' name='worker' size='20' placeholder='Responsable...' />
+                                <button name='action' value='ADD' title='Asignar'><i class='fas fa-plus button plus'></i></button>
+                            ";
+                        }
+                        parent::$html .= "
                             </span>
                         ";
                     }

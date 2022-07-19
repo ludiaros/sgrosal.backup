@@ -317,47 +317,11 @@ class InvoicingModel {
 
     public static function get_invoices($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "referrals.status ASC";
 
         self::update_referral_status($filter['user_id']);
 
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                case 'VD01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-            }
-
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
-            }
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
-                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
-            }
-            if (isset($filter['client']) && $filter['client']!=='') {
-                $where .= "
-                    AND (
-                        referrals.referral_id LIKE '%".$filter['client']."%'
-                        OR
-                        clients.client_id LIKE '%".strtolower($filter['client'])."%'
-                        OR
-                        LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
-                    )
-                ";
-            }
-            if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
-            }
-            if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
-            }
-            if (isset($filter['order_by']) && $filter['order_by']!==null) {
-                $order = $filter['order_by'];
-            }
-        }
 
         return DB::select(
             "
@@ -411,6 +375,50 @@ class InvoicingModel {
                 ORDER BY $order_by
             "
         );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'VD01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+            }
+
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
+            if (isset($filter['status']) && $filter['status']!==null) {
+                $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
+            }
+            if (isset($filter['order_by']) && $filter['order_by']!==null) {
+                $order = $filter['order_by'];
+            }
+
+            //Prioritary
+            if (isset($filter['client']) && $filter['client']!=='') {
+                $where = "
+                    referrals.referral_id LIKE '%".$filter['client']."%'
+                    OR
+                    clients.client_id LIKE '%".strtolower($filter['client'])."%'
+                    OR
+                    LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                ";
+            }
+        }
+
+        return $where;
     }
 }
 ?>

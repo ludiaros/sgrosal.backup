@@ -5,7 +5,7 @@ if(!@include_once("Views/View.php")) {
 
 class ObligationsViews extends View {
 
-    public static function form_add_obligation($path, $created_by, $departments, $workers) {
+    public static function form_add_obligation($path, $created_by, $departments, $workers, $types, $categories) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_obligation' method='POST' action='$path/add'>
@@ -14,21 +14,45 @@ class ObligationsViews extends View {
                             Agregar obligación
                         </span>
 
-                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-
                         <input type='hidden' name='created_by' value='$created_by' />
 
-                        <br /><label class='obligatory'>Descripción</label>
+                        <br /><label class='small'>Descripci&oacute;n</label>
                         <input type='text' name='obligation_description' size='50' placeholder='Descripción...' required />
 
-                        <br /><label class='obligatory'>Tiempo de alerta</label>
+                        <br /><label class='small'>Tipo/Motivo</label>
+                        <select name='type_id'>
+        ";
+        foreach ($types as $type) {
+            parent::$html .= "
+                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+                        <select name='category_id'>
+        ";
+        foreach ($categories as $category) {
+            parent::$html .= "
+                            <option value='".$category['category_id']."'>".$category['category_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+
+                        <br /><label class='small'>Periodo</label>
+                        <select name='period' required>
+                            <option value=''>Seleccione...</option>
+                            <option value='YEAR'>Anual</option>
+                            <option value='MONTH'>Mensual</option>
+                            <option value='WEEK'>Semanal</option>
+                            <option value='UNDEFINED'>Indefinido</option>
+                        </select>
+
+                        <br /><label class='small'>Alerta</label>
                         <input type='number' name='alert_time' min='1' max='30' value='15' placeholder='Alerta...' required />
-                        <label>Días antes</label>
+                        &nbsp;días previos
 
-                        <br /><label class='obligatory'>Tipo</label>
-                        <input type='text' name='obligation_type' size='50' placeholder='Tipo...' required />
-
-                        <br /><label class='obligatory'>Área</label>
+                        <br /><label class='small'>Área</label>
                         <select name='department_id'>
         ";
         foreach ($departments as $department) {
@@ -39,11 +63,113 @@ class ObligationsViews extends View {
         parent::$html .= "
                         </select>
 
-                        <br /><label>Observaciones</label>
+                        <br /><label class='small'>Observaciones</label>
                         <textarea name='observations' cols='50'></textarea>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_edit_obligation($path, $obligation, $departments, $workers, $types, $categories, $periods) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_add_obligation' method='POST' action='$path/edit'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Editar obligación
+                        </span>
+
+                        <br /><label class='small'>ID</label>
+                        <input type='text' name='obligation_id' size='10' value='".$obligation['obligation_id']."' readonly />
+
+                        <br /><label class='small'>Descripci&oacute;n</label>
+                        <input type='text' name='obligation_description' size='50' value='".$obligation['obligation_description']."' required />
+
+                        <br /><label class='small'>Tipo/Motivo</label>
+                        <select name='type_id'>
+        ";
+        foreach ($types as $type) {
+            if ($type['type_id']==$obligation['type_id']) {
+                parent::$html .= "
+                            <option value='".$type['type_id']."' selected>".$type['type_description']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </select>
+                        <select name='category_id'>
+        ";
+        foreach ($categories as $category) {
+            if ($category['category_id']==$obligation['category_id']) {
+                parent::$html .= "
+                            <option value='".$category['category_id']."' selected>".$category['category_description']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                            <option value='".$category['category_id']."'>".$category['category_description']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </select>
+
+                        <br /><label class='small'>Periodo</label>
+                        <select name='period' required>
+        ";
+        foreach ($periods as $key=>$value) {
+            if ($key==$obligation['period']) {
+                parent::$html .= "
+                            <option value='".$key."' selected>".$value."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                            <option value='".$key."'>".$value."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </select>
+
+                        <br /><label class='small'>Alerta</label>
+                        <input type='number' name='alert_time' min='1' max='30' value='".$obligation['alert_time']."' required />
+                        &nbsp;días previos
+
+                        <br /><label class='small'>Área</label>
+                        <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+            ";
+            if ($department['department_id']==$obligation['department_id']) {
+                parent::$html .= "
+                            <option value='".$department['department_id']."' selected>".$department['department_name']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </select>
+
+                        <br /><label class='small'>Observaciones</label>
+                        <textarea name='observations' cols='50'>".$obligation['observations']."</textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-rotate button update'></i></button>
                         </span>
                     </form>
                 </div>
@@ -56,35 +182,46 @@ class ObligationsViews extends View {
                     <form style='height:100%;' id='form_obligation_payments' method='POST' action='$path/payment'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Configurar labores
+                            Agregar pagos
                         </span>
 
 
-                        <fieldset style='height:calc(100% - 43px); min-width:calc(40% - 10px);'>
+                        <fieldset style='height:calc(100% - 43px); width:calc(40% - 10px);'>
                             <legend>Agregar pago</legend>
 
-                            <br /><label>Descripción</label>
+                            <br /><label class='small'>Descripción</label>
                             <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
-                            <input type='text' value='".$obligation['obligation_description']."' readonly />
+                            <input type='text' size='40' value='".$obligation['obligation_description']."' readonly />
 
-                            <br /><label>Periodo</label>
-                            <input type='date' name='date_ini' value='".date('Y-m-d', strtotime($obligation['expiration_date'].' +1 DAYS'))."' />
-                            <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date'].' +1 YEARS'))."' />
+                            <br /><label class='small'>Periodo</label>
+                            <input type='date' name='date_ini' value='".date('Y-m-d', strtotime($obligation['expiration_date']." +1 DAYS"))."' required />
+        ";
+        if ($obligation['period']!='UNDEFINED') {
+            parent::$html .= "
+                            <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date']." +1 ".$obligation['period']."S"))."' required />
+            ";
+        }
+        else {
+            parent::$html .= "
+                            <input type='date' name='date_end' />
+            ";
+        }
+        parent::$html .= "
 
-                            <br /><label>Valor</label>
-                            <input type='number' name='paid' placeholder='Valor...' />
+                            <br /><label class='small'>Valor</label>
+                            <input type='number' name='paid' step='0.01' min='0.01' max='9999999999' value='".$obligation['last_payment']."' placeholder='Valor...' required />
 
-                            <br /><label>Proveedor</label>
-                            <input type='text' name='provider' size='50' placeholder='Proveedor...' />
+                            <br /><label class='small'>Proveedor</label>
+                            <input type='text' name='provider' size='40' placeholder='Nombre empresa...' />
 
-                            <br /><label>Contacto</label>
-                            <input type='text' name='contact_name' size='30' placeholder='Contacto...' />
+                            <br /><label class='small'>Contacto</label>
+                            <input type='text' name='contact_name' size='25' placeholder='Nombre...' />
                             <input type='text' name='contact_phone' size='10' placeholder='Teléfono...' />
 
-                            <br /><label>Observaciones</label>
-                            <textarea name='observations' cols='50'></textarea>
+                            <br /><label class='small'>Observaciones</label>
+                            <textarea name='observations' cols='40'></textarea>
 
-                            <br /><label>Consecutivo</label>
+                            <br /><label class='small'>Consecutivo</label>
                             <input type='text' name='internal_reference' size='15' placeholder='ID...' />
 
                             <span class='actions'>
@@ -92,8 +229,8 @@ class ObligationsViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='height:calc(100% - 43px); float:right; min-width:calc(60% - 10px);'>
-                            <legend>Pagos</legend>
+                        <fieldset style='height:calc(100% - 43px); float:right; width:calc(60% - 10px);'>
+                            <legend>Pagos anteriores</legend>
 
                             <div style='height:calc(100% - 5px); overflow:auto;' >
                                 <table class='data'>
@@ -320,16 +457,17 @@ class ObligationsViews extends View {
         ";
     }
 
-    public static function list_obligations($path, $obligations, $actions) {
+    public static function list_obligations($path, $obligations, $periods, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Tipo<br/>Descripción</th>
-                                <th>Área<br/>Responsable</th>
-                                <th>Vence</th>
+                                <th>ID</th>
+                                <th>Tipo - Motivo<br/>Descripción</th>
+                                <th>Área<br/>Periodo [Alerta]</th>
+                                <th>Vence<br/>&Uacute;ltimo pago</th>
                                 <th>Observaciones</th>
                                 <th>Revisó</th>
                                 <th></th>
@@ -343,9 +481,22 @@ class ObligationsViews extends View {
                 parent::$html .= "
                             <tr class='".$obligation['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$obligation['class']."' title='".$obligation['title']."'><i class='fas ".$obligation['icon']."'></i></h1></td>
-                                <td>".$obligation['obligation_type']."<br/>".$obligation['obligation_description']."</td>
-                                <td>".$obligation['department_name']."<br/>".$obligation['name']."</td>
-                                <td>".$obligation['expiration_date']."</td>
+                                <td>".$obligation['obligation_id']."</td>
+                                <td>
+                                    ".$obligation['type_description']." - ".$obligation['category_description']."
+                                    <br/>
+                                    ".$obligation['obligation_description']."
+                                </td>
+                                <td>
+                                    ".$obligation['department_name']."
+                                    <br/>
+                                    ".$periods[$obligation['period']]." [".$obligation['alert_time']." d&iacute;as antes]
+                                </td>
+                                <td>
+                                    ".$obligation['expiration_date']."
+                                    <br/>
+                                    ".($obligation['last_payment']!='' ? "$ ".number_format($obligation['last_payment'], 2, ',', '.') : '')."
+                                </td>
 
                                 <td>
                                     <form method='POST' action='$path/observation'>

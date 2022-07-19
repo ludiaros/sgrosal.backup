@@ -1,4 +1,4 @@
-?<?php
+<?php
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
@@ -68,7 +68,7 @@ class DispatchViews extends View {
                                     <input type='hidden' name='index' value='$i' />
                                     <input type='text' name='zone' size='15' value='".$dispatch_resume['filter']['zone']."' placeholder='Zona' />
                                     <input type='text' name='product' size='20' value='".$dispatch_resume['filter']['product']."' placeholder='Producto' />
-                                    <input type='text' name='client' size='20' value='".$dispatch_resume['filter']['client']."' placeholder='Cliente/Remisión' />
+                                    <input type='text' name='client' size='20' value='".$dispatch_resume['filter']['client']."' placeholder='Cliente/Remisi&oacute;n' />
                                     <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search action filter search'></i></button>
                                     <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
                                 </fieldset>
@@ -89,12 +89,12 @@ class DispatchViews extends View {
 
                 if ($order_by=="section") {
                     parent::$html .= "
-                                        <th><a class='sorter' href='$path/sort/section/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Secc.</a></th>
+                                        <th><a class='sorter' href='$path/sort/section/$order_asc/$i'><i class='fas fa-sort-$sort_arrow'></i> Sec</a></th>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                        <th><a class='sorter' href='$path/sort/section/$order_asc/$i'><i class='fas fa-sort'></i> Secc.</a></th>
+                                        <th><a class='sorter' href='$path/sort/section/$order_asc/$i'><i class='fas fa-sort'></i> Sec</a></th>
                     ";
                 }
 

@@ -76,11 +76,11 @@ class Controller {
 
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
-                        $categories = CashboxModel::get_movement_categories();
                         $types = CashboxModel::get_movement_types();
+                        $categories = CashboxModel::get_movement_categories('cashbox');
 
                         CashboxViews::open_container($title);
-                        CashboxViews::form_add_movement($path, $workers, $departments, $categories, $types);
+                        CashboxViews::form_add_movement($path, $workers, $departments, $types, $categories);
                         CashboxViews::close_container();
                     }
                     break;
@@ -122,32 +122,28 @@ class Controller {
 
                 case 'invoice':
                     if (isset($_POST['action'])) {
-                        if ($_POST['base_value']>0) {
+                        if ($_POST['action']=='SAVE') {
                             CashboxModel::add_cashbox_invoice(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_id'],
-                                $_POST['invoice_date'],
                                 $_POST['invoice_id'],
+                                $_POST['invoice_date'],
                                 $_POST['supplier_id'],
                                 $_POST['supplier_name'],
                                 $_POST['city'],
                                 $_POST['phone'],
                                 $_POST['email'],
-                                $_POST['base_value']/*,
-                                $_POST['details']*/
+                                $_POST['base_value'],
+                                $_POST['taxes']
                             );
-                            echo "<script>window.location.href = '$path';</script>";
                         }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
+                        echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $movement = CashboxModel::get_movement($paths[3]);
+                        $invoices = CashboxModel::get_invoices($paths[3]);
 
                         CashboxViews::open_container($title);
-                        CashboxViews::form_invoice($path, $movement[0], null);
+                        CashboxViews::form_invoice($path, $paths[3], $invoices, null);
                         CashboxViews::close_container();
                     }
                     break;
