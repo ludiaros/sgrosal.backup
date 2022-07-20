@@ -99,6 +99,11 @@ class Controller {
                     HandbooksViews::close_container();
                     break;
 
+                case 'delete':
+                    HandbooksModel::delete_handbook($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                     break;

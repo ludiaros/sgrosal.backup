@@ -18,10 +18,11 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
-            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -35,6 +36,11 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
                     }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -187,11 +193,15 @@ class Controller {
             $obligations = ObligationsModel::get_obligations($filter);
             $periods = ObligationsModel::get_periods();
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
+            $paginator = Utilities::get_pagination($page, $pages, $obligations);
+            $obligations = $paginator['slice'];
+
             ObligationsViews::open_container($title);
             ObligationsViews::form_actions($path, $actions);
             ObligationsViews::form_filter($path, $filter);
             ObligationsViews::list_obligations($path, $obligations, $periods, $actions);
-            //ObligationsViews::form_pagination($path);
+            ObligationsViews::form_pagination($path, $paginator);
             ObligationsViews::close_container();
         }
 

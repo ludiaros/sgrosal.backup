@@ -8,7 +8,7 @@ class HandbooksViews extends View {
     public static function form_add_handbook($path, $departments) {
         parent::$html .= "
                 <div id='form_add_handbook' class='form-action'>
-                    <form method='POST' action='$path/add' autocomplete='off'>
+                    <form method='POST' action='$path/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar incapacidad
@@ -26,10 +26,10 @@ class HandbooksViews extends View {
                         </select>
 
                         <br /><label class='small'>Cargo</label>
-                        <input type='text' name='position_name' placeholder='Cargo...' />
+                        <input type='text' name='position_name' size='30' placeholder='Cargo...' required />
 
                         <br /><label class='small'>T&iacute;tulo</label>
-                        <input type='text' name='handbook_title' placeholder='T&iacute;tulo...' />
+                        <input type='text' name='handbook_title' size='40' placeholder='T&iacute;tulo...' required />
 
                         <br /><label class='small'>Descripci&oacute;n</label>
                         <textarea name='handbook_description' placeholder='Descripci&oacute;n...' cols='50'></textarea>

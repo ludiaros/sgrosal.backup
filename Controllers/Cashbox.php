@@ -60,8 +60,7 @@ class Controller {
                                 CashboxViews::form_view_ticket($path, $movement);
                                 CashboxViews::close_container();
 
-                                echo "<script>window.print();</script>";
-                                echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -91,8 +90,7 @@ class Controller {
                     CashboxViews::form_view_ticket($path, $movement[0]);
                     CashboxViews::close_container();
 
-                    echo "<script>window.print();</script>";
-                    //echo "<script>window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;
 
                 case 'override':

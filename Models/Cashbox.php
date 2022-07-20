@@ -96,7 +96,7 @@ class CashboxModel {
         DB::insert(
             "
                 INSERT INTO invoices (invoice_id, invoice_date, supplier_id, supplier_name, city, phone, email, base_value)
-                VALUES ('$invoice_id', '$invoice_date', $supplier_id, '$supplier_name', '$city', '$phone', '$email', $base_value)
+                VALUES ('$invoice_id', '$invoice_date', $supplier_id, '".htmlentities($supplier_name)."', '".htmlentities($city)."', '$phone', '$email', $base_value)
             "
         );
 
@@ -237,6 +237,7 @@ class CashboxModel {
                 LEFT JOIN invoices ON invoices.invoice_id=cashbox_invoices.invoice_id
                 LEFT JOIN invoice_taxes ON invoice_taxes.invoice_id=invoices.invoice_id AND invoice_taxes.subtotal>0
                 WHERE $where
+                GROUP BY invoices.invoice_id
                 ORDER BY $order
             "
         );

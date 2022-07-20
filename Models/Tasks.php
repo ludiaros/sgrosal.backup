@@ -229,7 +229,6 @@ class TasksModel {
 
                 case 'AX01':
                     $where .= "
-                        AND jobs.department_id=6
                     ";
                 break;
 
@@ -317,7 +316,6 @@ class TasksModel {
 
                 case 'AX01':
                     $where .= "
-                        AND jobs.department_id=6
                     ";
                 break;
 

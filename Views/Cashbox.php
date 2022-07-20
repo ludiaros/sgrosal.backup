@@ -199,14 +199,14 @@ class CashboxViews extends View {
 
                         <fieldset>
                             <br /><label class='small'>Fecha</label>
-                            <input type='date' name='invoice_date' value='".($invoice!=null ? $invoice['invoice_date'] : '')."' />
+                            <input type='date' name='invoice_date' value='".($invoice!=null ? $invoice['invoice_date'] : '')."' required />
 
                             <br /><label class='small'>N&uacute;mero</label>
-                            <input type='text' name='invoice_id' size='15' placeholder='N&uacute;mero de factura...' value='".($invoice!=null ? $invoice['invoice_date'] : '')."' />
+                            <input type='text' name='invoice_id' size='15' placeholder='N&uacute;mero de factura...' value='".($invoice!=null ? $invoice['invoice_date'] : '')."' required />
 
                             <br /><label class='small'>Proveedor</label>
-                            <input type='text' name='supplier_id' size='15' placeholder='NIT proveedor...' value='".($invoice!=null ? $invoice['supplier_id'] : '')."' />
-                            <input type='text' name='supplier_name' size='40' placeholder='Nombre proveedor...' value='".($invoice!=null ? $invoice['supplier_name'] : '')."' />
+                            <input type='text' name='supplier_id' size='15' placeholder='NIT proveedor...' value='".($invoice!=null ? $invoice['supplier_id'] : '')."' required />
+                            <input type='text' name='supplier_name' size='40' placeholder='Nombre proveedor...' value='".($invoice!=null ? $invoice['supplier_name'] : '')."' required />
 
                             <br /><label class='small'>Contacto</label>
                             <input type='text' name='city' size='15' placeholder='Ciudad...' value='".($invoice!=null ? $invoice['city'] : '')."' />
@@ -214,7 +214,7 @@ class CashboxViews extends View {
                             <input type='text' name='email' size='20' placeholder='Correo electr&oacute;nico...' value='".($invoice!=null ? $invoice['email'] : '')."' />
 
                             <br /><label class='small'>Base grabable</label>
-                            <input type='number' name='base_value' step='0.01' min='1' max='999999999' placeholder='Valor base...' value='".($invoice!=null ? $invoice['base_value'] : '')."' />
+                            <input type='number' name='base_value' step='0.01' min='1' max='999999999' placeholder='Valor base...' value='".($invoice!=null ? $invoice['base_value'] : '')."' required />
 
                             <!--
                             <br /><label class='small'>Observaciones</label>
@@ -283,7 +283,7 @@ class CashboxViews extends View {
                                         <tr>
                                             <td>".$invoice['invoice_id']."<br/>".$invoice['invoice_date']."</td>
                                             <td title='Tel&eacute;fono: ".$invoice['phone']."\nEmail: ".$invoice['email']."\nCiudad: ".$invoice['city']."'>
-                                                ".$invoice['supplier_id']."<br/>".$invoice['supplier_name']." <i class='fas fa-circle-info'></i>
+                                                NIT. ".$invoice['supplier_id']."<br/>".$invoice['supplier_name']." <i class='fas fa-circle-info'></i>
                                             </td>
                                             <td class='quantity'>
                                                 <span class='select'>
@@ -448,6 +448,7 @@ class CashboxViews extends View {
                                 <td></td>
                                 <td></td>
                                 <td></td>
+                                <td></td>
                                 <td>SUBTOTAL</td>
                                 <td class='income'>$ ".number_format($income, 0, ',', '.')."</td>
                                 <td class='outcome'>$ ".number_format($outcome, 0, ',', '.')."</td>
@@ -459,6 +460,7 @@ class CashboxViews extends View {
                             -->
 
                             <tr>
+                                <td></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>

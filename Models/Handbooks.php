@@ -24,12 +24,23 @@ class HandbooksModel {
         );*/
     }
 
+    public static function delete_handbook($handbook_id) {
+
+        DB::update(
+            "
+                UPDATE handbooks
+                SET status=114
+                WHERE handbook_id=$handbook_id
+            "
+        );
+    }
+
     public static function add_handbook_section($user_id, $section_type, $handbook_id, $chapter_id, $section_id, $section_index, $section_title) {
 
         DB::insert(
             "
                 INSERT INTO handbook_sections (handbook_id, chapter_id, section_id, section_type, section_index, section_title, section_content, created_by, creation_date, status)
-                VALUES ($handbook_id, $chapter_id, $section_id, '$section_type', $section_index, '$section_title', '', $user_id, NOW(), 113)
+                VALUES ($handbook_id, $chapter_id, $section_id, '$section_type', $section_index, '".htmlentities($section_title)."', '', $user_id, NOW(), 113)
             "
         );
     }
