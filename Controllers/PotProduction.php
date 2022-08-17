@@ -113,7 +113,7 @@ class Controller {
 
             $casts = PotProductionModel::get_casts($filter);
             $products = PotProductionModel::get_products_by_cast($filter);
-            $workers = PotProductionModel::get_workers();
+            $workers = WorkersModel::get_workers();
             $requests = PotProductionModel::get_requests_by_cast($filter);
             $orders = PotProductionModel::get_production_orders($filter);
 

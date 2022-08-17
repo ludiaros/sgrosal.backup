@@ -103,6 +103,16 @@ class PotRequestsModel {
                     ";
                     break;
 
+                case 'AX01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'pots':
+                    $where .= "
+                    ";
+                    break;
+
                 default:
                     $where .= "
                         AND zones_for_pots.salesman=".$filter['user_id']."

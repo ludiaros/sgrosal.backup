@@ -42,6 +42,7 @@ class LicensesViews extends View {
                         <select name='motive'>
                             <option>Personal</option>
                             <option>Familiar</option>
+                            <option>Inasistencia no justificada</option>
                             <option>Otros</option>
                         </select>
 
@@ -103,6 +104,8 @@ class LicensesViews extends View {
                             <option>Familiar</option>
                             <option>Cita m&eacute;dica</option>
                             <option>Tr&aacute;mites</option>
+                            <option>Llega tarde</option>
+                            <option>Inasistencia no justificada</option>
                             <option>Otros</option>
                         </select>
 
@@ -411,6 +414,7 @@ class LicensesViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='text' size='20' name='motive' placeholder='Tipo/motivo' value='".$filter['motive']."' />
                         <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
 
                         <span class='select'>

@@ -37,6 +37,14 @@ class HandbooksModel {
 
     public static function add_handbook_section($user_id, $section_type, $handbook_id, $chapter_id, $section_id, $section_index, $section_title) {
 
+        DB::update(
+            "
+                UPDATE handbook_sections 
+                SET section_index=section_index+1
+                WHERE handbook_id=$handbook_id AND chapter_id=$chapter_id AND section_id=$section_id AND section_type='$section_type' AND section_index>=$section_index
+            "
+        );
+
         DB::insert(
             "
                 INSERT INTO handbook_sections (handbook_id, chapter_id, section_id, section_type, section_index, section_title, section_content, created_by, creation_date, status)
@@ -47,6 +55,33 @@ class HandbooksModel {
 
     public static function delete_handbook_section($user_id, $hb_section_id) {
 
+        $section = DB::select(
+            "
+                SELECT handbook_id, chapter_id, section_id, section_type, section_index
+                FROM handbook_sections
+                WHERE hb_section_id=$hb_section_id
+            "
+        )[0];
+        
+        DB::update(
+            "
+                UPDATE 
+                    handbook_sections 
+                SET 
+                    section_index=section_index-1
+                WHERE 
+                    handbook_id=".$section['handbook_id']." 
+                    AND 
+                    chapter_id=".$section['chapter_id']." 
+                    AND 
+                    section_id=".$section['section_id']." 
+                    AND 
+                    section_type='".$section['section_type']."' 
+                    AND 
+                    section_index>=".$section['section_index']."
+            "
+        );
+        
         DB::update(
             "
                 UPDATE handbook_sections
@@ -69,9 +104,47 @@ class HandbooksModel {
         );
     }
 
+    public static function edit_section_title($hb_section_id, $section_index, $section_title) {
+
+        $section = DB::select(
+            "
+                SELECT handbook_id, chapter_id, section_id, section_type
+                FROM handbook_sections
+                WHERE hb_section_id=$hb_section_id
+            "
+        )[0];
+
+        DB::update(
+            "
+                UPDATE 
+                    handbook_sections 
+                SET 
+                    section_index=section_index+1
+                WHERE 
+                    handbook_id=".$section['handbook_id']." 
+                    AND 
+                    chapter_id=".$section['chapter_id']." 
+                    AND 
+                    section_id=".$section['section_id']." 
+                    AND 
+                    section_type='".$section['section_type']."' 
+                    AND 
+                    section_index>=$section_index
+            "
+        );
+        
+        DB::update(
+            "
+                UPDATE handbook_sections
+                SET section_index=$section_index, section_title='".htmlentities($section_title)."'
+                WHERE hb_section_id=$hb_section_id
+            "
+        );
+    }
+
     public static function get_handbook_sections($handbook_id) {
 
-        $where = "handbook_sections.handbook_id=$handbook_id";
+        $where = "handbook_sections.handbook_id=$handbook_id AND handbook_sections.status=113";
 
         $data = DB::select(
             "
@@ -85,6 +158,7 @@ class HandbooksModel {
                     status
                 FROM handbook_sections
                 WHERE $where
+                ORDER BY handbook_sections.chapter_id, handbook_sections.section_id, handbook_sections.section_index
             "
         );
 
@@ -161,6 +235,12 @@ class HandbooksModel {
 
                 case 'AD01':
                     $where .= "
+                    ";
+                break;
+
+                case 'IV01':
+                    $where .= "
+                        AND handbooks.position_name='AUXILIAR DE INVENTARIO'
                     ";
                 break;
 

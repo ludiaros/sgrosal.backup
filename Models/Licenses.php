@@ -8,7 +8,7 @@ class LicensesModel {
         DB::insert(
             "
                 INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '$type', '$motive', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
+                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '".htmlentities($type)."', '$motive', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
             "
         );
     }
@@ -251,6 +251,16 @@ class LicensesModel {
                     ";
                 break;
 
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX02':
+                    $where .= "
+                    ";
+                break;
+
                 case 'HR01':
                     $where .= "
                     ";
@@ -280,6 +290,16 @@ class LicensesModel {
 
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
                 $where .= " AND licenses.end_date<='".$filter['date_end']." 23:59:59'";
+            }
+
+            if (isset($filter['motive']) && $filter['motive'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(licenses.type) LIKE '%".strtolower(htmlentities($filter['motive']))."%'
+                        OR
+                        LOWER(licenses.motive) LIKE '%".strtolower(htmlentities($filter['motive']))."%'
+                    )
+                ";
             }
 
             if (isset($filter['worker']) && $filter['worker'] != '') {

@@ -70,16 +70,32 @@ class Controller {
                     break;
 
                 case 'section':
-                    HandbooksViews::pre($_POST);
-                    HandbooksModel::add_handbook_section(
-                        $_SESSION[$appname]['profile']['id'],
-                        $_POST['section_type'],
-                        $_POST['handbook_id'],
-                        $_POST['chapter_id'],
-                        $_POST['section_id'],
-                        $_POST['section_index'],
-                        $_POST['section_title']
-                    );
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            HandbooksModel::add_handbook_section(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['section_type'],
+                                $_POST['handbook_id'],
+                                $_POST['chapter_id'],
+                                $_POST['section_id'],
+                                $_POST['section_index'],
+                                $_POST['section_title']
+                            );
+                        }
+                        if ($_POST['action']=='EDIT') {
+                            HandbooksModel::edit_section_title(
+                                $_POST['hb_section_id'],
+                                $_POST['section_index'],
+                                $_POST['section_title']
+                            );
+                        }
+                        if ($_POST['action']=='DELETE') {
+                            HandbooksModel::delete_handbook_section(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['hb_section_id']
+                            );
+                        }
+                    }
                     echo "<script>window.history.go(-1);</script>";
                     break;
 

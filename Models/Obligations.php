@@ -82,7 +82,7 @@ class ObligationsModel {
                 UPDATE
                     obligations
                 SET
-                    obligation_description='$obligation_description',
+                    obligation_description='".htmlentities($obligation_description)."',
                     type_id=$type_id,
                     category_id=$category_id,
                     period='$period',
@@ -100,7 +100,7 @@ class ObligationsModel {
             'YEAR'      =>'Anual',
             'MONTH'     =>'Mensual',
             'WEEK'      =>'Semanal',
-            'DAY'       =>'D&iacute;as',
+            'DAY'       =>'Diario',
             'UNDEFINED' =>'Sin definir'
         );
     }
@@ -120,16 +120,7 @@ class ObligationsModel {
             "
                 UPDATE obligations
                 SET status=33
-                WHERE
-                    $where
-                    AND
-                    obligations.status>32
-                    AND
-                    obligations.status!=33
-                    AND
-                    obligations.period!='UNDEFINED'
-                    AND
-                    CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+                WHERE $where AND obligations.status>32 AND obligations.status!=33 AND CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
         );*/
 
@@ -205,13 +196,23 @@ class ObligationsModel {
     public static function get_obligations($filter=null) {
 
         $where = "1";
-        $order = "obligations.status DESC, expiration_date ASC";
+        $order = "obligations.status DESC";
 
         self::update_obligation_status($filter);
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
                 case 'devel':
+                    $where .= "
+                    ";
+                break;
+                
+                case 'AD01':
+                    $where .= "
+                    ";
+                break;
+                
+                case 'AX01':
                     $where .= "
                     ";
                 break;

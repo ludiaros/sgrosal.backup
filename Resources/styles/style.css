@@ -188,8 +188,11 @@ div.handbook-sections section.subsection span a { font-weight:bold; }
 div.handbook-sections span.add.chapter { margin-left:0.5em; }
 div.handbook-sections span.add.section { margin-left:1.5em; }
 div.handbook-sections span.add.subsect { margin-left:1.5em; }
-div.handbook-sections form { display:none; }
-div.handbook-sections form > input { display:block; clear:both; }
+div.handbook-sections form.add { display:none; }
+div.handbook-sections form.add > input { display:block; clear:both; }
+div.handbook-sections form.edit { display:block; }
+div.handbook-sections form.edit > * { margin:0; }
+div.handbook-sections form.edit > input[type='number'] { width:3em; }
 
 div.handbook-content {  padding:1cm; height:calc(100% - 2cm); overflow-y:scroll; font-size:1.1em; font-family:Arial; }
 div.handbook-content section.chapter { /*border:1px solid #E0E0E0;*/ }
@@ -308,7 +311,7 @@ i.action.filter { font-size:16px; color:white; border-radius:10%; padding:4px 8p
 i.action.table { font-size:1em; width:1em; color:white; border-radius:10%; padding:4px 8px; }
 i.action.toggle { padding:5px; margin:0; border:none; border-radius:0; font-size:22px; }
 i.action.toggle:hover { box-shadow:none; }
-
+i.action.small { padding:0.35em 0.5em; }
 i.action.back { padding:8px 10px; background:#006633; color:white; border-radius:10%; }
 
 i.action.on { color:green; }
@@ -326,6 +329,7 @@ i.action.account { color:#999933; box-shadow:1px 1px 2px #999933; }
 i.action.cares { color:#009900; box-shadow:1px 1px 2px #009900; }
 i.action.deliver { color:#009900; box-shadow:1px 1px 2px #009900; }
 i.action.disable { color:#996666; box-shadow:1px 1px 2px #996666; }
+i.action.save { color:#669966; box-shadow:1px 1px 2px #669966; }
 i.action.delete { color:#996666; box-shadow:1px 1px 2px #996666; }
 i.action.edit { color:#999966; box-shadow:1px 1px 2px #999966; }
 i.action.enable { color:#66CC66; box-shadow:1px 1px 2px #66CC66; }
@@ -457,6 +461,9 @@ input[readonly]:hover { box-shadow:none; }
 label { display:inline-block; padding:2px 0; margin-top:10px; color:#006633; clear:both; }
 label.obligatory { color:#AA0000; }
 label.obligatory::after { content:' (*)'; }
+
+ol { list-style-type:decimal; }
+ol li { margin-left:1.5em; }
 
 select { padding:3px; margin-right:10px; border:none; border-bottom:1px solid silver; font-size:0.8em; }
 select:hover { box-shadow:1px 1px 2px #AAEEFF; }

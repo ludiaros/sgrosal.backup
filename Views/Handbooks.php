@@ -107,6 +107,13 @@ class HandbooksViews extends View {
                                         <a class='hb-section' id='".$chapter['hb_section_id']."' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
                                             ".$chapter['section_index'].". ".$chapter['section_title']."
                                         </a>
+                                        <form class='edit' method='POST' action='$path/section'>
+                                            <input type='hidden' name='hb_section_id' value='".$chapter['hb_section_id']."' />
+                                            <input type='number' name='section_index' min='1' max='999' value='".$chapter['section_index']."' />
+                                            <input type='text' name='section_title' size='20' value='".$chapter['section_title']."' />
+                                            <button name='action' value='EDIT'><i class='fas fa-save action small save'></i></button>
+                                            <button name='action' value='DELETE'><i class='fas fa-trash action small delete'></i></button>
+                                        </form>
                                     </span>
                 ";
                 if (isset($chapter['sections'])) {
@@ -117,6 +124,13 @@ class HandbooksViews extends View {
                                             <a class='hb-section' id='".$section['hb_section_id']."' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
                                                 ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
                                             </a>
+                                            <form class='edit' method='POST' action='$path/section'>
+                                                <input type='hidden' name='hb_section_id' value='".$section['hb_section_id']."' />
+                                                <input type='number' name='section_index' min='1' max='999' value='".$section['section_index']."' />
+                                                <input type='text' name='section_title' size='20' value='".$section['section_title']."' />
+                                                <button name='action' value='EDIT'><i class='fas fa-save action small save'></i></button>
+                                                <button name='action' value='DELETE'><i class='fas fa-trash action small delete'></i></button>
+                                            </form>
                                         </span>
                         ";
                         if (isset($section['subsections'])) {
@@ -127,6 +141,13 @@ class HandbooksViews extends View {
                                                 <a class='hb-section' id='".$subsect['hb_section_id']."' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
                                                     ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
                                                 </a>
+                                                <form class='edit' method='POST' action='$path/section'>
+                                                    <input type='hidden' name='hb_section_id' value='".$subsect['hb_section_id']."' />
+                                                    <input type='number' name='section_index' min='1' max='999' value='".$subsect['section_index']."' />
+                                                    <input type='text' name='section_title' size='20' value='".$subsect['section_title']."' />
+                                                    <button name='action' value='EDIT'><i class='fas fa-save action small save'></i></button>
+                                                    <button name='action' value='DELETE'><i class='fas fa-trash action small delete'></i></button>
+                                                </form>
                                             </span>
                                         </section>
                                 ";
@@ -179,7 +200,7 @@ class HandbooksViews extends View {
                                         <input type='hidden' name='handbook_id' value='".$handbook_id."' />
                                         <input type='hidden' name='chapter_id' value='0' />
                                         <input type='hidden' name='section_id' value='0' />
-                                        <input type='number' name='section_index' min='1' max='999' placeholder='&Iacute;ndice' />
+                                        <input type='number' name='section_index' min='0' max='999' placeholder='&Iacute;ndice' />
                                         <input type='text' name='section_title' size='20' placeholder='T&iacute;tulo' />
                                         <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
                                     </form>

@@ -169,14 +169,18 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
-            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
-            $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(40,41);
+            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+            $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
+            $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : array('A.T.', 'E.G.');
+            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(40,41);
 
             $filter['status_options'] = Utilities::get_status_descriptions('medical');
+            $filter['event_types'] = array('A.T.'=>'Accidente de trabajo', 'E.G.'=>'Enfermedad general');
 
             $medical_reports = MedicalModel::get_medical_reports($filter);
+            $totals = MedicalModel::get_totals($filter)[0];
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $medical_reports);
@@ -185,7 +189,7 @@ class Controller {
             MedicalViews::open_container($title);
             MedicalViews::form_actions($path, $actions);
             MedicalViews::form_filter($path, $filter);
-            MedicalViews::list_medical_reports($path, $medical_reports, $actions);
+            MedicalViews::list_medical_reports($path, $medical_reports, $totals, $actions);
             MedicalViews::form_pagination($path, $paginator);
             MedicalViews::close_container();
         }

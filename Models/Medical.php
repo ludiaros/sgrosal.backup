@@ -193,8 +193,54 @@ class MedicalModel {
 
     public static function get_medical_reports($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "medical_reports.status ASC";
+
+        return DB::select(
+            "
+                SELECT
+                    medical_reports.report_id, medical_reports.event_type,
+                    medical_reports.start_date, medical_reports.end_date,
+                    DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1 AS days,
+                    IF(event_type='E.G.', GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0), DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1) AS eps_days,
+                    IF(event_type='E.G.', LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2), 0) AS payroll_days,
+                    medical_reports.diagnosis_code, medical_reports.diagnosis_description,
+                    medical_reports.observations,
+                    medical_reports.eps, medical_reports.tracking_code,
+                    medical_reports.value, medical_reports.payroll, medical_reports.payment, medical_reports.internal_reference,
+                    medical_reports.created_by, medical_reports.creation_date,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_accounts.username,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM medical_reports
+                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=medical_reports.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=medical_reports.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+    
+    public static function get_totals($filter) {
+        
+        $where = self::get_filter_query($filter);
+        
+        return DB::select(
+            "
+                SELECT SUM(medical_reports.value) AS value
+                FROM medical_reports
+                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=medical_reports.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=medical_reports.status
+                WHERE $where
+            "
+        );
+    }
+    
+    public static function get_filter_query($filter) {
+        
+        $where = "1";
 
         if ($filter!=null) {
 
@@ -225,35 +271,28 @@ class MedicalModel {
                 ";
             }
 
+            if (isset($filter['eps_arl']) && $filter['eps_arl'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(medical_reports.eps) LIKE '%".strtolower($filter['eps_arl'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['event_type']) && $filter['event_type']!=null) {
+                $where .= "
+                    AND (
+                        medical_reports.event_type IN ('".implode("', '", $filter['event_type'])."')
+                    )
+                ";
+            }
+
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
                 $where .= " AND medical_reports.status IN (".implode(',', $filter['status']).")";
             }
         }
-
-        return DB::select(
-            "
-                SELECT
-                    medical_reports.report_id, medical_reports.event_type,
-                    medical_reports.start_date, medical_reports.end_date,
-                    DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1 AS days,
-                    IF(event_type='E.G.', GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0), DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1) AS eps_days,
-                    IF(event_type='E.G.', LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2), 0) AS payroll_days,
-                    medical_reports.diagnosis_code, medical_reports.diagnosis_description,
-                    medical_reports.observations,
-                    medical_reports.eps, medical_reports.tracking_code,
-                    medical_reports.value, medical_reports.payroll, medical_reports.payment, medical_reports.internal_reference,
-                    medical_reports.created_by, medical_reports.creation_date,
-                    user_data.document_type, user_data.document_number, user_data.name,
-                    user_accounts.username,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM medical_reports
-                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=medical_reports.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=medical_reports.status
-                WHERE $where
-                ORDER BY $order
-            "
-        );
+        
+        return $where;
     }
 }
 ?>

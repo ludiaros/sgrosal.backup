@@ -448,6 +448,34 @@ class MedicalViews extends View {
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' name='date_end' value='".$filter['date_end']."' />
                         <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+                        <input type='text' size='20' name='eps_arl' placeholder='EPS/ARL' value='".$filter['eps_arl']."' />
+
+                        <span class='select'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> Tipo...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['event_types'] as $key=>$event) {
+            if (in_array($key, $filter['event_type'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='event_type[]' value='".$key."' checked='checked' />
+                                    ".$event."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='event_type[]' value='".$key."' />
+                                    ".$event."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
 
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
@@ -487,7 +515,7 @@ class MedicalViews extends View {
         ";
     }
 
-    public static function list_medical_reports($path, $medical_reports, $actions) {
+    public static function list_medical_reports($path, $medical_reports, $totals, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
@@ -625,6 +653,21 @@ class MedicalViews extends View {
         }
         parent::$html .= "
                         </tbody>
+
+                        <tfoot>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>TOTAL</td>
+                                <td>$ ".number_format($totals['value'], 2, ',', '.')."</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
         ";
