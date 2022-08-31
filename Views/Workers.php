@@ -713,7 +713,7 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_view_worker($path, $worker) {
+    public static function form_view_worker($path, $worker, $contracts) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_worker' method='POST' action='$path/view'>
@@ -722,7 +722,7 @@ class WorkersViews extends View {
                             Ver datos del trabajador
                         </span>
 
-                        <fieldset>
+                        <fieldset class='width33'>
                             <legend>Datos personales</legend>
         ";
 
@@ -734,7 +734,11 @@ class WorkersViews extends View {
 
         parent::$html .= "
                             <span class='data'>
-                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
+                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']."
+                                <br/>
+                                <i class='fas fa-signature label'></i> ".$worker['name']."
+                                <br/>
+                                <i class='fas fa-map-marked label'></i> ".$worker['address']."
                                 <br/>
                                 <i class='fas fa-phone label'></i> ".$worker['phones']."
                                 <br/>
@@ -742,54 +746,55 @@ class WorkersViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset>
-                            <legend>Contrato</legend>
-
-                            <br /><label>Periodo</label>
-                            <input type='date' name='start_date' />
-                            <input type='date' name='end_date' />
-
-                            <br /><label class='obligatory'>&Aacute;rea</label>
-                            <select name='department_id'>
+                        <fieldset class='width33'>
+                            <legend>Contratos</legend>
+                            <div>
+                                <table class='data small'>
+                                    <thead>
+                                        <tr>
+                                            <th>Desde<br/>Hasta</th>
+                                            <th>&Aacute;rea<br/>Cargo<br/>Contrato (Salario)</th>
+                                            <th>EPS<br/>AFP<br/>ARL</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
         ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
+        if ($contracts!=null) {
+            foreach($contracts as $contract_information) {
+                parent::$html .= "
+                                        <tr>
+                                            <td>
+                                                ".$contract_information['start_date']."
+                                                <br/>
+                                                ".$contract_information['end_date']."
+                                            </td>
+
+                                            <td>
+                                                ".$contract_information['department_name']."
+                                                <br/>
+                                                ".$contract_information['position_name']."
+                                                <br/>
+                                                ".$contract_information['contract_type']." ($ ".number_format($contract_information['wage'], 0, ',', '.').")
+                                            </td>
+
+                                            <td>
+                                                ".$contract_information['eps']."
+                                                <br/>
+                                                ".$contract_information['afp']."
+                                                <br/>
+                                                ".$contract_information['arl']." RIESGO ".$contract_information['risk_score']."
+                                            </td>
+                                        </tr>
+                ";
+            }
         }
         parent::$html .= "
-                            </select>
-
-                            <br /><label>Cargo</label>
-                            <input type='text' name='department_position' size='50' placeholder='Cargo...' />
-
-                            <br /><label>Salario / Extras</label>
-                            <input type='number' name='payment' min='1' max='99999999' />
-                            <select name='contract_type_id'>
-        ";
-        foreach ($overtime_types as $overtime_type) {
-            parent::$html .= "
-                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-                            <input type='number' name='extras' min='0' max='99' value='0' />
-
-                            <br /><label>EPS</label>
-                            <input type='text' name='eps' size='25' placeholder='EPS...' />
-                            <select name='risk_score'>
-                                <option value='I'>RIESGO I</option>
-                                <option value='II'>RIESGO II</option>
-                                <option value='III'>RIESGO III</option>
-                                <option value='IIII'>RIESGO IIII</option>
-                            </select>
-
-                            <br /><label>Fondo de pensiones</label>
-                            <input type='text' name='afp' size='25' placeholder='AFP...' />
+                                    </tbody>
+                                </table>
+                            </div>
                         </fieldset>
 
-                        <fieldset>
+                        <fieldset class='width33'>
                             <legend>Anotaciones</legend>
 
                             <input type='text' name='observation' size='50' placeholder='Observaciones...' />
@@ -798,15 +803,15 @@ class WorkersViews extends View {
                             <table class='data'>
                                 <thead>
                                     <tr>
-                                        <th>Fecha</th>
                                         <th>Report&oacute;</th>
                                         <th>Observaciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td>2021-07-25</td>
-                                        <td>ludiaros</td>
+                                        <td class='users'>
+                                            <span title='Ingresado: 2021-07-25'>ludiaros</span>
+                                        </td>
                                         <td>Testing...</td>
                                     </tr>
                                 </tbody>
