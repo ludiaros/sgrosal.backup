@@ -285,10 +285,12 @@ class Controller {
                     break;
 
                 case 'view':
+                    $filter['worker'] = $paths[3];
                     $worker = WorkersModel::get_worker($paths[3]);
+                    $contracts = WorkersModel::get_contracts($filter);
 
                     WorkersViews::open_container($title);
-                    WorkersViews::form_view_worker($path, $worker[0]);
+                    WorkersViews::form_view_worker($path, $worker[0], $contracts);
                     WorkersViews::close_container();
                     break;
 
