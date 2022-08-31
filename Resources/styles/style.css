@@ -234,6 +234,7 @@ form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
 form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); height:calc(100% - 46px); }
 form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); height:calc(100% - 46px); float:right; }
+form fieldset.width33 { margin:0 5px; min-width:calc(33% - 10px); width:calc(33% - 10px); height:calc(100% - 46px); }
 form fieldset.full-width { width:100%; }
 form fieldset.left { float:left; }
 form fieldset.right { float:right; }
