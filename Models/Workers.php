@@ -390,6 +390,9 @@ class WorkersModel {
             if (isset($filter['position']) && $filter['position']!==null) {
                 $where .= " AND contract_information.position_id IN (".implode(',', $filter['position']).")";
             }*/
+            if (isset($filter['worker']) && $filter['worker']!=='') {
+                $where .= " AND contract_information.worker_id=".$filter['worker']."";
+            }
         }
 
         return DB::select(
@@ -457,20 +460,18 @@ class WorkersModel {
             "
                 SELECT
                     user_data.user_data_id,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.names, user_data.surnames, user_data.photo,
-                    user_data.address, user_data.phone, user_data.phone as phones, user_data.email,
-                    user_data.hiring_date,
-                    departments.department_name,
+                    user_data.user_data_id AS worker_id,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
+                    user_data.address, user_data.phone as phones, user_data.email,
+                    departments.department_name, contract_information.position_name,
                     overtime_types.overtime_type,
                     contract_types.contract_type_id, contract_types.contract_type,
-                    contract_information.position_id, contract_information.eps, contract_information.afp, contract_information.risk_score,
-                    contract_information.start_date AS date_ini
+                    contract_information.eps, contract_information.afp, contract_information.risk_score
                 FROM user_data
                 LEFT JOIN contract_information ON contract_information.worker_id=user_data.user_data_id
-                LEFT JOIN department_positions ON department_positions.position_id=contract_information.position_id
+                LEFT JOIN contract_types ON contract_types.contract_type_id=contract_information.contract_type_id
                 LEFT JOIN departments ON departments.department_id=contract_information.department_id
                 LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
-                LEFT JOIN contract_types ON contract_types.contract_type_id=contract_information.contract_type_id
                 WHERE user_data.user_data_id=$worker_id
             "
         );
