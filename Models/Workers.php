@@ -65,7 +65,7 @@ class WorkersModel {
                 (
                     'C.C.',
                     '".$worker['worker_id']."',
-                    '".htmlentities(trim($worker['names']." ".$worker['surnames']))."',
+                    '".htmlentities(trim($worker['names'])." ".trim($worker['surnames']))."',
                     '".htmlentities(trim($worker['names']))."',
                     '".htmlentities(trim($worker['surnames']))."',
                     '',
@@ -82,7 +82,7 @@ class WorkersModel {
                 UPDATE IGNORE
                     user_data
                 SET
-                    name='".htmlentities(trim($worker['names']." ".$worker['surnames']))."',
+                    name='".htmlentities(trim($worker['names'])." ".trim($worker['surnames']))."',
                     names='".htmlentities(trim($worker['names']))."',
                     surnames='".htmlentities(trim($worker['surnames']))."',
                     address='".htmlentities(trim($worker['address']))."',
@@ -209,7 +209,7 @@ class WorkersModel {
         DB::insert(
             "
                 INSERT INTO contract_information (worker_id, position_name, department_id, contract_type_id, risk_score, eps, afp, arl, start_date, end_date, wage, overtime_type_id, status)
-                VALUES ($worker_id, '$position_name', $department_id, $contract_type, '$risk_level', '$eps', '$afp', '$arl', '$start_date', ".$end_date!='' ? "'$end_date'" : 'NULL'.", $wage, $overtime_type_id, 2)
+                VALUES ($worker_id, '$position_name', $department_id, $contract_type, '$risk_level', '$eps', '$afp', '$arl', '$start_date', ".($end_date!='' ? "'$end_date'" : 'NULL').", $wage, $overtime_type_id, 2)
             "
         );
     }
@@ -368,7 +368,6 @@ class WorkersModel {
                     ";
                 break;
             }
-
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
                 $where .= "
                     AND (
@@ -416,8 +415,27 @@ class WorkersModel {
         );
     }
 
-    public static function get_observations($worker_id) {
+    public static function add_observation($created_by, $worker_id, $observation) {
 
+        DB::insert(
+            "
+                INSERT INTO worker_observations (worker_id, observation, created_by, creation_date, status)
+                VALUES ($worker_id, '".htmlentities($observation)."', $created_by, NOW(), 2)
+            "
+        );
+        DB::log_query();
+    }
+
+    public static function get_observations($filter) {
+
+        $where = "1";
+        $order = "worker_observations.creation_date DESC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker']) && $filter['worker']!=='') {
+                $where .= " AND worker_observations.worker_id=".$filter['worker']."";
+            }
+        }
         return DB::select(
             "
                 SELECT
@@ -426,8 +444,8 @@ class WorkersModel {
                 FROM
                     worker_observations
                 LEFT JOIN user_accounts ON user_accounts.user_id=worker_observations.created_by
-                WHERE
-                    worker_id=$worker_id
+                WHERE $where
+                ORDER BY $order
             "
         );
     }
@@ -533,6 +551,7 @@ class WorkersModel {
                 LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
                 WHERE $where
+                GROUP BY user_data.user_data_id
                 ORDER BY $order
             ",
             $mode

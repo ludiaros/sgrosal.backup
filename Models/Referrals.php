@@ -216,6 +216,7 @@ class ReferralsModel {
                 )
             "
         );
+        DB::log_query();
     }
 
     public static function add_comment($referral_id, $zone_id, $user_id, $comment) {
@@ -413,14 +414,14 @@ class ReferralsModel {
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
                 LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
                 LEFT JOIN routes ON routes.route_id=route_referrals.route_id
-                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id
+                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN extraction_tasks ON DATE(extraction_tasks.start_time)=referrals.referral_date AND extraction_tasks.section_id='JDT'
                 LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
                 LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
-                GROUP BY referrals.referral_id, clients.client_id, clients.zone_id
+                GROUP BY referral_items.referral_id, referral_items.zone_id
             "
         );
     }

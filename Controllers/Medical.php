@@ -120,6 +120,13 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'document':
+                    if ($_POST['document_code']!="") {
+                        MedicalModel::add_document($_POST['report_id'], $_POST['document_code'], $_POST['medic_name']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'view':
                     $medical_report = MedicalModel::get_medical_report($paths[3]);
 
@@ -189,7 +196,7 @@ class Controller {
             MedicalViews::open_container($title);
             MedicalViews::form_actions($path, $actions);
             MedicalViews::form_filter($path, $filter);
-            MedicalViews::list_medical_reports($path, $medical_reports, $totals, $actions);
+            MedicalViews::list_medical_reports($path, $filter['user_role'], $medical_reports, $totals, $actions);
             MedicalViews::form_pagination($path, $paginator);
             MedicalViews::close_container();
         }

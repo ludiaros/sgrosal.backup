@@ -28,6 +28,11 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('form_payment_record')!=null) {
+            if ($('payments')!=null) { add_select('payment', 'span', false, null, null); }
+            $('payment_id_visible').focus();
+        }
+
         if ($('form_add_item')!=null) {
             if ($('products')!=null) { add_select('product', 'span', false, null, null); }
             $('product_id_visible').focus();

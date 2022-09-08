@@ -102,10 +102,11 @@ class LicensesViews extends View {
                         <select name='motive'>
                             <option>Personal</option>
                             <option>Familiar</option>
-                            <option>Cita m&eacute;dica</option>
-                            <option>Tr&aacute;mites</option>
+                            <option>Cita médica</option>
+                            <option>Trámites</option>
                             <option>Llega tarde</option>
                             <option>Inasistencia no justificada</option>
+                            <option>Tiempo compensado</option>
                             <option>Otros</option>
                         </select>
 
@@ -455,14 +456,13 @@ class LicensesViews extends View {
         ";
     }
 
-    public static function list_licenses($path, $licenses, $actions) {
+    public static function list_licenses($path, $role, $licenses, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data' id='licenses'>
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>ID</th>
                                 <th>
                                     Report&oacute;
                                     <br/>
@@ -471,7 +471,7 @@ class LicensesViews extends View {
                                 <th>Trabajador</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>Tiempo<br/>Valor desc.</th>
-                                <th>Tipo<br/>Motivo<br/>Observaciones</th>
+                                <th>Tipo (Motivo)<br/>Observaciones</th>
                                 <th>Planilla</th>
                                 <th>Consecutivo</th>
                                 <th></th>
@@ -484,7 +484,6 @@ class LicensesViews extends View {
                 parent::$html .= "
                             <tr>
                                 <td style='text-align:center;'><h1 class='status ".$license['class']."' title='".$license['title']."'><i class='fas ".$license['icon']."'></i></h1></td>
-                                <td>".$license['license_id']."</td>
                                 <td class='users'>
                                     <span title='Ingresado: ".$license['creation_date']."'>".$license['created_by']."</span>
                                     <!--
@@ -546,7 +545,42 @@ class LicensesViews extends View {
                 }
                 parent::$html .= "
                                 <td>
-                                    ".$license['type']." (".$license['motive'].")
+                ";
+                if ($role=='HR01') {
+                    if ($license['status']<42) {
+                        $types = array("Permiso", "Permiso pagado", "Licencia", "Licencia remunerada");
+                        parent::$html .= "
+                                    <form method='POST' action='$path/type'>
+                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
+                                        <select name='type'>
+                        ";
+                        foreach ($types as $type) {
+                            if ($license['type']==$type) {
+                                parent::$html .= "
+                                            <option selected>$type</option>
+                                ";
+                            }
+                            else {
+                                parent::$html .= "
+                                            <option>$type</option>
+                                ";
+                            }
+                        }
+                        parent::$html .= "
+                                        </select>
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
+                        ";
+
+                    }
+                }
+                else {
+                    parent::$html .= "
+                                    ".$license['type']."
+                    ";
+                }
+                parent::$html .= "
+                                    (".$license['motive'].")
                                     <br/>
                 ";
                 if ($license['status']>29) {

@@ -73,9 +73,6 @@ class ReferralsViews extends View {
                         <input type='hidden' name='referral_id' value='".$referral['referral_id']."' />
                         <input type='hidden' name='zone_id' value='".$referral['zone_id']."' />
 
-                        <br /><label class='small'>ID producto</label>
-                        <input type='text' name='product_id' id='product_id' size='20' placeholder='ID producto...' readonly />
-
                         <br /><label class='small'>Producto</label>
                         <span class='select search' id='products'>
                             <div class='select-title'>
@@ -90,7 +87,7 @@ class ReferralsViews extends View {
                                 <span class='product_ids' data-value='".$product['product_id']."' data-visible='".$product['product_description']."'>
                                     <span>".$product['product_id']."</span>
                                     <br/>
-                                    <span style='width:30em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$product['product_description']."</span>
+                                    <span style='width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$product['product_description']."</span>
                                 </span>
             ";
         }

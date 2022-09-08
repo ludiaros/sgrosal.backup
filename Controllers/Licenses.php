@@ -127,6 +127,13 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'type':
+                    if ($_POST['type']!="") {
+                        LicensesModel::edit_type($_POST['license_id'], $_POST['type']);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'observations':
                     if ($_POST['observations']!="") {
                         LicensesModel::add_observations($_POST['license_id'], $_POST['observations']);
@@ -210,8 +217,8 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
@@ -230,7 +237,7 @@ class Controller {
             LicensesViews::open_container($title);
             LicensesViews::form_actions($path, $actions);
             LicensesViews::form_filter($path, $filter);
-            LicensesViews::list_licenses($path, $licenses, $actions);
+            LicensesViews::list_licenses($path, $filter['user_role'], $licenses, $actions);
             LicensesViews::form_pagination($path, $paginator);
             LicensesViews::close_container();
         }

@@ -52,8 +52,8 @@ class MedicalModel {
                     '$start_date',
                     DATE_ADD('$start_date', INTERVAL ".($days-1)." DAY),
                     '$diagnosis_code',
-                    '$diagnosis_description',
-                    '$observations',
+                    '".htmlentities($diagnosis_description)."',
+                    '".htmlentities($observations)."',
                     '$eps',
                     '',
                     $days_debt*$payment,
@@ -73,6 +73,17 @@ class MedicalModel {
                 UPDATE medical_reports
                 SET observations='$observations', tracking_code='$tracking_code', status=41
                 WHERE report_id=$report_id AND status=40 AND '$tracking_code'!=''
+            "
+        );
+    }
+
+    public static function add_document($report_id, $document_code, $medic_name) {
+
+        DB::update(
+            "
+                UPDATE medical_reports
+                SET document_code='$document_code', medic_name='$medic_name'
+                WHERE report_id=$report_id
             "
         );
     }
@@ -194,7 +205,7 @@ class MedicalModel {
     public static function get_medical_reports($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "medical_reports.status ASC";
+        $order = "medical_reports.status ASC, medical_reports.start_date DESC";
 
         return DB::select(
             "
@@ -205,6 +216,7 @@ class MedicalModel {
                     IF(event_type='E.G.', GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0), DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1) AS eps_days,
                     IF(event_type='E.G.', LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2), 0) AS payroll_days,
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
+                    medical_reports.document_code, medical_reports.medic_name,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
                     medical_reports.value, medical_reports.payroll, medical_reports.payment, medical_reports.internal_reference,
@@ -221,11 +233,11 @@ class MedicalModel {
             "
         );
     }
-    
+
     public static function get_totals($filter) {
-        
+
         $where = self::get_filter_query($filter);
-        
+
         return DB::select(
             "
                 SELECT SUM(medical_reports.value) AS value
@@ -237,9 +249,9 @@ class MedicalModel {
             "
         );
     }
-    
+
     public static function get_filter_query($filter) {
-        
+
         $where = "1";
 
         if ($filter!=null) {
@@ -291,7 +303,7 @@ class MedicalModel {
                 $where .= " AND medical_reports.status IN (".implode(',', $filter['status']).")";
             }
         }
-        
+
         return $where;
     }
 }

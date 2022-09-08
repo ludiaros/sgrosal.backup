@@ -350,7 +350,7 @@ class InvoicingViews extends View {
         if ($invoices != null) {
             foreach ($invoices as $invoice) {
                 parent::$html .= "
-                            <tr class='".$invoice['class']."'>
+                            <tr class='".($invoice['status']>16 ? $invoice['class'] : '')."'>
                                 <td style='text-align:center;'><h1 class='status ".$invoice['class']."' title='".$invoice['title']."'><i class='fas ".$invoice['icon']."'></i></h1></td>
                                 <td>".$invoice['reported_by_username']."<br/>".$invoice['referral_date']."</td>
                                 <td>

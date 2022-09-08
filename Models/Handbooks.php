@@ -39,7 +39,7 @@ class HandbooksModel {
 
         DB::update(
             "
-                UPDATE handbook_sections 
+                UPDATE handbook_sections
                 SET section_index=section_index+1
                 WHERE handbook_id=$handbook_id AND chapter_id=$chapter_id AND section_id=$section_id AND section_type='$section_type' AND section_index>=$section_index
             "
@@ -62,26 +62,26 @@ class HandbooksModel {
                 WHERE hb_section_id=$hb_section_id
             "
         )[0];
-        
+
         DB::update(
             "
-                UPDATE 
-                    handbook_sections 
-                SET 
+                UPDATE
+                    handbook_sections
+                SET
                     section_index=section_index-1
-                WHERE 
-                    handbook_id=".$section['handbook_id']." 
-                    AND 
-                    chapter_id=".$section['chapter_id']." 
-                    AND 
-                    section_id=".$section['section_id']." 
-                    AND 
-                    section_type='".$section['section_type']."' 
-                    AND 
+                WHERE
+                    handbook_id=".$section['handbook_id']."
+                    AND
+                    chapter_id=".$section['chapter_id']."
+                    AND
+                    section_id=".$section['section_id']."
+                    AND
+                    section_type='".$section['section_type']."'
+                    AND
                     section_index>=".$section['section_index']."
             "
         );
-        
+
         DB::update(
             "
                 UPDATE handbook_sections
@@ -116,23 +116,23 @@ class HandbooksModel {
 
         DB::update(
             "
-                UPDATE 
-                    handbook_sections 
-                SET 
+                UPDATE
+                    handbook_sections
+                SET
                     section_index=section_index+1
-                WHERE 
-                    handbook_id=".$section['handbook_id']." 
-                    AND 
-                    chapter_id=".$section['chapter_id']." 
-                    AND 
-                    section_id=".$section['section_id']." 
-                    AND 
-                    section_type='".$section['section_type']."' 
-                    AND 
+                WHERE
+                    handbook_id=".$section['handbook_id']."
+                    AND
+                    chapter_id=".$section['chapter_id']."
+                    AND
+                    section_id=".$section['section_id']."
+                    AND
+                    section_type='".$section['section_type']."'
+                    AND
                     section_index>=$section_index
             "
         );
-        
+
         DB::update(
             "
                 UPDATE handbook_sections
@@ -238,6 +238,21 @@ class HandbooksModel {
                     ";
                 break;
 
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX02':
+                    $where .= "
+                    ";
+                break;
+
+                case 'BF01':
+                    $where .= "
+                        AND departments.department_name='BIOFERTIL'
+                    ";
+
                 case 'IV01':
                     $where .= "
                         AND handbooks.position_name='AUXILIAR DE INVENTARIO'
@@ -251,7 +266,21 @@ class HandbooksModel {
                 break;
             }
 
-            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+            if (isset($filter['department']) && $filter['department']!=null && count($filter['department'])>0) {
+                $where .= " AND handbooks.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!="") {
+                $where .= "
+                    AND (
+                        LOWER(handbooks.handbook_title) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                        OR
+                        LOWER(handbooks.handbook_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
                 $where .= " AND handbooks.status IN (".implode(',', $filter['status']).")";
             }
         }

@@ -32,7 +32,11 @@ class InvoicingModel {
 
                         $invoice_date = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(24, $row)->getValue());
 
-                        if ($invoice_date->getTimestamp()>=strtotime($date_ini.' 00:00:00') && $invoice_date->getTimestamp()<=strtotime($date_end.' 23:59:59')) {
+                        if (
+                            $invoice_date->getTimestamp()>=strtotime($date_ini.' 00:00:00')
+                            &&
+                            $invoice_date->getTimestamp()<=strtotime($date_end.' 23:59:59')
+                        ) {
 
                         $last_referral_id = $referral_id;
                         $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
@@ -46,9 +50,11 @@ class InvoicingModel {
                                 $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
                                 $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
                                 $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
+
                                 $referrals[$referral_id]['invoice_type'] = $worksheet->getCellByColumnAndRow(22, $row)->getFormattedValue();
                                 $referrals[$referral_id]['invoice_number'] = $worksheet->getCellByColumnAndRow(23, $row)->getFormattedValue();
                                 $referrals[$referral_id]['invoice_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(24, $row)->getValue());
+
                                 $referrals[$referral_id]['file'] = "$zone/$file";
 
                                 $total_invoiced_items = 0;
@@ -318,7 +324,7 @@ class InvoicingModel {
     public static function get_invoices($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "referrals.status ASC";
+        $order = "referrals.status ASC, referrals.referral_date DESC";
 
         self::update_referral_status($filter['user_id']);
 
@@ -347,7 +353,7 @@ class InvoicingModel {
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE $where
-                GROUP BY referrals.referral_id, referrals.zone_id, clients.client_id
+                GROUP BY referrals.referral_id, referrals.zone_id
                 ORDER BY $order
             "
         );

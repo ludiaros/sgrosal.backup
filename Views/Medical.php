@@ -236,9 +236,47 @@ class MedicalViews extends View {
                                             <td>".$payment['start_date']."<br/>".$payment['days']." D&iacute;as</td>
                                             <td>".$payment['eps']."<br/>".$payment['tracking_code']."</td>
                                             <td class='quantity'>$ ".number_format($payment['pending'], 0, ',', '.')."<br/>$ ".number_format($payment['value'], 0, ',', '.')."</td>
-                                            <td class='centered'>
+                                            <td>
+                                                <span class='select search' id='payments'>
+                                                    <div class='select-title'>
+                                                        <input type='hidden' id='payment_id' name='payment_id' value='' />
+                                                        <input id='payment_id_visible' type='text' size='50' placeholder='Seleccione pago...' />
+                                                    </div>
+
+                                                    <div class='select-content'>
                 ";
                 if ($payment['eps_payments']!="") {
+                    foreach (explode('!', $payment['eps_payments']) as $unassigned_payment) {
+                        $unassigned_payment = explode('|', $unassigned_payment);
+                        parent::$html .= "
+                                                        <span>
+                                                            [".$unassigned_payment[1]."]
+                                                            ".$unassigned_payment[2]."
+                                                            - ".$unassigned_payment[3]."
+                                                            <br/>
+                        ";
+                        if ($unassigned_payment[5]<($payment['pending']-1)) {
+                            parent::$html .= "
+                                                            $ ".number_format($unassigned_payment[5], 0, ',', '.')."
+                                                            de
+                                                            $ ".number_format($unassigned_payment[4], 0, ',', '.')."
+                            ";
+                        }
+                        else {
+                            parent::$html .= "
+                                                            $ ".number_format($unassigned_payment[5], 0, ',', '.')."
+                                                            de
+                                                            $ ".number_format($unassigned_payment[4], 0, ',', '.')."
+                            ";
+                        }
+                        parent::$html .= "
+                                                        </span>
+                                                    </div>
+                                                </span>
+                        ";
+                    }
+                }
+                /*if ($payment['eps_payments']!="") {
                     foreach (explode('!', $payment['eps_payments']) as $unassigned_payment) {
                         $unassigned_payment = explode('|', $unassigned_payment);
                         parent::$html .= "
@@ -278,7 +316,7 @@ class MedicalViews extends View {
                                                 </div>
                         ";
                     }
-                }
+                }*/
                 parent::$html .= "
                                             </td>
                                         </tr>
@@ -515,7 +553,7 @@ class MedicalViews extends View {
         ";
     }
 
-    public static function list_medical_reports($path, $medical_reports, $totals, $actions) {
+    public static function list_medical_reports($path, $role, $medical_reports, $totals, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
@@ -533,8 +571,18 @@ class MedicalViews extends View {
                                 <th>EPS<br/>Radicado</th>
                                 <th>D&iacute;as EMP.<br/>Valor</th>
                                 <th>D&iacute;as EPS<br/>Valor [Recibido]</th>
-                                <th>Observaciones</th>
+                                <th>Observaciones</th>        ";
+        if ($role=='ssgt') {
+            parent::$html .= "
+                                <th>Nro. Incapacidad<br/>Nombre m&eacute;dico</th>
+            ";
+        }
+        else {
+            parent::$html .= "
                                 <th>Consecutivo</th>
+            ";
+        }
+        parent::$html .= "
                                 <th></th>
                             </tr>
                         </thead>
@@ -617,20 +665,33 @@ class MedicalViews extends View {
                                 </td>
                                 <td>".$medical_report['observations']."</td>
                                 <td>
-                                                ";
-                if ($medical_report['internal_reference']!='') {
+                ";
+                if ($role=='ssgt') {
                     parent::$html .= "
-                                    ".$medical_report['internal_reference']."
+                                    <form method='POST' action='$path/document'>
+                                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
+                                        <input type='text' name='document_code' size='10' placeholder='# Referencia' value='".$medical_report['document_code']."' />
+                                        <br/>
+                                        <input type='text' name='medic_name' size='25' placeholder='Nombre m&eacute;dico' value='".$medical_report['medic_name']."' />
+                                        <button><i class='fas fa-save action table plus'></i></button>
+                                    </form>
                     ";
                 }
                 else {
-                    parent::$html .= "
+                    if ($medical_report['internal_reference']!='') {
+                        parent::$html .= "
+                                    ".$medical_report['internal_reference']."
+                        ";
+                    }
+                    else {
+                        parent::$html .= "
                                     <form method='POST' action='$path/register'>
                                         <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
                                         <input type='text' name='internal_reference' size='10' value='".$medical_report['internal_reference']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
-                    ";
+                        ";
+                    }
                 }
                 parent::$html .= "
                                 </td>

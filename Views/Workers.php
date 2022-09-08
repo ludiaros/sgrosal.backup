@@ -713,7 +713,7 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_view_worker($path, $worker, $contracts) {
+    public static function form_view_worker($path, $worker, $contracts, $observations) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_worker' method='POST' action='$path/view'>
@@ -721,7 +721,6 @@ class WorkersViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ver datos del trabajador
                         </span>
-
                         <fieldset class='width33'>
                             <legend>Datos personales</legend>
         ";
@@ -745,7 +744,6 @@ class WorkersViews extends View {
                                 <i class='fas fa-at label'></i> ".$worker['email']."
                             </span>
                         </fieldset>
-
                         <fieldset class='width33'>
                             <legend>Contratos</legend>
                             <div>
@@ -768,7 +766,6 @@ class WorkersViews extends View {
                                                 <br/>
                                                 ".$contract_information['end_date']."
                                             </td>
-
                                             <td>
                                                 ".$contract_information['department_name']."
                                                 <br/>
@@ -776,7 +773,6 @@ class WorkersViews extends View {
                                                 <br/>
                                                 ".$contract_information['contract_type']." ($ ".number_format($contract_information['wage'], 0, ',', '.').")
                                             </td>
-
                                             <td>
                                                 ".$contract_information['eps']."
                                                 <br/>
@@ -793,13 +789,11 @@ class WorkersViews extends View {
                                 </table>
                             </div>
                         </fieldset>
-
                         <fieldset class='width33'>
                             <legend>Anotaciones</legend>
-
-                            <input type='text' name='observation' size='50' placeholder='Observaciones...' />
+                            <input type='hidden' name='worker_id' value='".$worker['worker_id']."' />
+                            <input type='text' name='observation' size='40' placeholder='Observaciones...' />
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
-
                             <table class='data'>
                                 <thead>
                                     <tr>
@@ -808,12 +802,20 @@ class WorkersViews extends View {
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        if ($observations!=null) {
+            foreach($observations as $observation) {
+                parent::$html .= "
                                     <tr>
                                         <td class='users'>
-                                            <span title='Ingresado: 2021-07-25'>ludiaros</span>
+                                            <span title='Ingresado: ".$observation['creation_date']."'>".$observation['username']."</span>
                                         </td>
-                                        <td>Testing...</td>
+                                        <td>".$observation['observation']."</td>
                                     </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </fieldset>

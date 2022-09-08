@@ -8,7 +8,7 @@ class LicensesModel {
         DB::insert(
             "
                 INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '".htmlentities($type)."', '$motive', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
+                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '".htmlentities($type)."', '".htmlentities($motive)."', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
             "
         );
     }
@@ -138,6 +138,20 @@ class LicensesModel {
         }
     }
 
+    public static function edit_type($license_id, $type) {
+
+        DB::update(
+            "
+                UPDATE
+                    licenses
+                SET
+                    type='$type'
+                WHERE
+                    license_id=$license_id
+            "
+        );
+    }
+
     public static function approve_license($user_id, $license_id, $spreadsheet_id) {
 
         DB::update(
@@ -235,7 +249,7 @@ class LicensesModel {
     public static function get_licenses($filter=null) {
 
         $where = "1";
-        $order = "licenses.status ASC, licenses.license_id DESC";
+        $order = "licenses.status ASC, licenses.start_date DESC";
 
         if ($filter!=null) {
 

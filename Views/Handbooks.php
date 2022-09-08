@@ -404,6 +404,36 @@ class HandbooksViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
+                        <input type='text' size='25' name='keyword' placeholder='Buscar...' value='".$filter['keyword']."' />
+
+                        <span class='select big'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> &Aacute;rea...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['departments'] as $department) {
+            if (in_array($department['department_id'], $filter['department'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' checked='checked' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
                             <div class='select-content'>

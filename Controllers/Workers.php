@@ -285,12 +285,22 @@ class Controller {
                     break;
 
                 case 'view':
+                    if (isset($_POST['action'])) {
+                        WorkersModel::add_observation(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['worker_id'],
+                            $_POST['observation']
+                        );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+
                     $filter['worker'] = $paths[3];
                     $worker = WorkersModel::get_worker($paths[3]);
                     $contracts = WorkersModel::get_contracts($filter);
+                    $observations = WorkersModel::get_observations($filter);
 
                     WorkersViews::open_container($title);
-                    WorkersViews::form_view_worker($path, $worker[0], $contracts);
+                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations);
                     WorkersViews::close_container();
                     break;
 
