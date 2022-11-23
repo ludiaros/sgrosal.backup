@@ -386,9 +386,13 @@ class TasksViews extends View {
 
                                 <td>".$task['internal_code']."<br /><span title='".$task['job_description']."'>".$task['job_description']."</span><br/>".$task['common_name']."</td>
                                 <td>".$task['seccion'].", ".$task['lote'].", ".$task['mesa']."</td>
-                                <td><span title='".$task['observations']."'>".$task['observations']."</span></td>
+                                <td>
+                                    <span class='quantity ".($task['calification']<90 ? 'outcome' : 'income')."'>".$task['calification']." %</span>
+                                    <br />
+                                    <span title='".$task['observations']."'>".$task['observations']."</span>
+                                </td>
                                 <td class='quantity'>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
-                                <td class='income'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+                                <td class='income'>$ ".number_format(($task['price']*$task['modifier']), 2, ',', '.')."</td>
                 ";
                 if (intval($task['total'])<0) {
                     parent::$html .= "
