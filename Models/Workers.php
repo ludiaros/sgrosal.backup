@@ -209,7 +209,7 @@ class WorkersModel {
         DB::insert(
             "
                 INSERT INTO contract_information (worker_id, position_name, department_id, contract_type_id, risk_score, eps, afp, arl, start_date, end_date, wage, overtime_type_id, status)
-                VALUES ($worker_id, '$position_name', $department_id, $contract_type, '$risk_level', '$eps', '$afp', '$arl', '$start_date', ".($end_date!='' ? "'$end_date'" : 'NULL').", $wage, $overtime_type_id, 2)
+                VALUES ($worker_id, '".htmlentities($position_name)."', $department_id, $contract_type, '$risk_level', '$eps', '$afp', '$arl', '$start_date', ".($end_date!='' ? "'$end_date'" : 'NULL').", $wage, $overtime_type_id, 2)
             "
         );
     }
