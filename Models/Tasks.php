@@ -39,7 +39,7 @@ class TasksModel {
         }
     }
 
-    public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $plant_from_id, $seccion, $lote, $mesa, $cantidad_ingresada, $cantidad_usada, $precio_unidad, $observations) {
+    public static function add_task($created_by, $day, $worker_id, $job_id, $plant_id, $plant_from_id, $seccion, $seccion_origen, $mesa, $cantidad_ingresada, $cantidad_usada, $precio_unidad, $observations, $calification) {
 
         $cantidad_ingresada_formateada = $cantidad_ingresada;
         if (strpos($cantidad_ingresada, ':')!==false) {
@@ -72,14 +72,16 @@ class TasksModel {
                     job_id,
                     plant_id,
                     plant_from_id,
-                    seccion,
                     lote,
+                    seccion,
+                    seccion_origen,
                     mesa,
                     cantidad_ingresada,
                     cantidad_unidades,
                     cantidad_usada,
                     precio_unidad,
                     observations,
+                    calification,
                     created_by,
                     creation_date,
                     status
@@ -90,14 +92,16 @@ class TasksModel {
                     $job_id,
                     '".($plant_id=='' ? 0 : $plant_id)."',
                     '".($plant_from_id=='' ? 0 : $plant_from_id)."',
+                    0,
                     $seccion,
-                    $lote,
+                    $seccion_origen,
                     $mesa,
                     '$cantidad_ingresada',
                     ".eval("return $cantidad_ingresada_formateada;").",
                     ".eval("return $cantidad_usada_formateada;").",
                     $precio_unidad,
                     '".htmlentities($observations)."',
+                    $calification,
                     $created_by,
                     NOW(),
                     4
@@ -227,6 +231,12 @@ class TasksModel {
                     ";
                 break;
 
+                case 'IA02':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
                 case 'AX01':
                     $where .= "
                     ";
@@ -309,6 +319,12 @@ class TasksModel {
                 break;
 
                 case 'SP01':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
+                case 'IA02':
                     $where .= "
                         AND jobs.department_id=5
                     ";
@@ -397,9 +413,10 @@ class TasksModel {
                     tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
                     tasks.cantidad_usada,
                     tasks.observations,
+                    tasks.calification,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
-                    jobs.internal_code, jobs.job_description, tasks.precio_unidad AS price,
+                    jobs.internal_code, jobs.job_description, jobs.modifier, tasks.precio_unidad AS price,
                     tasks.plant_id, tasks.plant_from_id,
                     products_from.packing AS packing_from,
                     products_to.packing AS packing_to,
