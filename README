@@ -1,50 +1,20 @@
-Cajas
-- Agregar usuarios externos
-+ Agregar las cajas para punto de venta
-+ Imprimir tiquete para préstamos
-
-Licencias
-- Hacer modificable el tipo de licencia/permiso por parte de Nómina hasta que se apruebe
-+ Boton de eliminar licencia si no se ha aprobado
-
-Inventario
-- Revisar y completar catalogo de plantas
-
-Incapacidades
-- Unificar el valor disponible para pagos
-
-Produccion materas
-- Completar base de datos de moldes y usos
-
-Notificaciones remisiones
-- Añadir leido / no leido
-
-Remisiones
-- Agregar quien extrajo los items
-- Agregar reponsable directo de las incidencias al finalizarlas
-- Historial de incidencias
-
-Facturacion
-- Si corregido=facturado (por cada item) aporbar directamente
+Revisar:
+> Error al exportar la base de datos
 
 Pendientes:
 
 Personal
-- Asignar turnos de fines de semana y horarios
 - Exportar empleados a excel
+
+Planillas
+- Modificar app con cantidad y producto de origen y destino
+
+Rutas
+- Agregar conductor y vehiculo a la ruta
 
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
-
-Incapacidades
-UPDATE medical_reports SET end_date=DATE_SUB(end_date, INTERVAL 2 DAY) WHERE worker_id!=23;
-UPDATE medical_reports
-LEFT JOIN contract_information ON contract_information.worker_id=medical_reports.worker_id
-SET
-  value=GREATEST(2/3*IFNULL(wage,0)/30, 1000000/30)*GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0),
-  payroll=GREATEST(2/3*IFNULL(wage,0)/30, 1000000/30)*LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2)
-WHERE event_type='E.G.'
 
 Comisiones
 - Vendedores normales:
@@ -81,7 +51,3 @@ Comisiones
 
 - Vendedores externos:
   
-Sugerencias Andrea:
-- Editar o eliminar destajos desde la aplicacion
-- Rol Administrador que pueda revisar las contraseñas de los otros usuarios
-- Modulo o boton el cual permita cargar los destajos correspondientes o los empleados disponibles en excel, a la base de datos.

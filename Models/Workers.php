@@ -169,7 +169,7 @@ class WorkersModel {
                 VALUES (
                     '$document_type',
                     '$document_number',
-                    '".htmlentities("$names $surnames")."',
+                    '".htmlentities($names)." ".htmlentities($surnames)."',
                     '".htmlentities($names)."',
                     '".htmlentities($surnames)."',
                     '$photo',

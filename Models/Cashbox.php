@@ -3,12 +3,13 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class CashboxModel {
 
-    public static function add_movement($created_by, $movement_date, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    public static function add_movement($created_by, $movement_date, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
         DB::insert(
             "
                 INSERT INTO movements (
                     movement_date,
+                    reference_id,
                     type_id,
                     category_id,
                     details,
@@ -23,6 +24,7 @@ class CashboxModel {
                 )
                 VALUES (
                     '$movement_date',
+                    ".($reference_id==null ? 'NULL' : $reference_id).",
                     $type_id,
                     $category_id,
                     '".htmlentities($details)."',
@@ -229,7 +231,7 @@ class CashboxModel {
                     invoices.city, invoices.phone, invoices.email,
                     GROUP_CONCAT(
                         CONCAT(invoice_taxes.tax_name, '|', invoice_taxes.subtotal)
-                        SEPARATOR ''
+                        SEPARATOR '!'
                     ) AS tax_list,
                     invoices.base_value,
                     (invoices.base_value+IFNULL(SUM(invoice_taxes.subtotal),0)) AS total
@@ -274,6 +276,7 @@ class CashboxModel {
                     movements.movement_id, movements.movement_date,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
+                    movements.cash_reg_id,
                     movements.details,
                     user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
@@ -292,6 +295,23 @@ class CashboxModel {
         );
     }
 
+    public static function get_reference($movement_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    reference.movement_date, movement_categories.category_description,
+                    user_data.document_number, user_data.name AS requested_by,
+                    reference.income, reference.outcome
+                FROM movements
+                INNER JOIN movements AS reference ON reference.movement_id=movements.reference_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=reference.category_id
+                LEFT JOIN user_data ON user_data.user_data_id=reference.requested_by
+                WHERE movements.movement_id=$movement_id
+            "
+        );
+    }
+
     public static function get_movements($filter=null) {
 
         $where = self::get_filter_query($filter);
@@ -301,16 +321,23 @@ class CashboxModel {
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
+                    movements.reference_id,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
                     movements.details,
                     user_data.name AS requested_by,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
-                    movements.income, movements.outcome,
+                    IF(movements.category_id>1, movements.income, linked.total) AS income,
+                    movements.outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM movements
+                LEFT JOIN (
+                    SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    FROM movements
+                    WHERE movements.reference_id IS NOT NULL
+                ) AS linked ON linked.reference_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                 LEFT JOIN departments ON departments.department_id=movements.cashbox_id
@@ -356,6 +383,10 @@ class CashboxModel {
                         AND movements.worker_id=".$filter['user_id']."
                     ";
                 break;*/
+            }
+
+            if (isset($filter['reference_id']) && $filter['reference_id']!='') {
+                $where .= " AND movements.reference_id=".$filter['reference_id'];
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini']!='') {

@@ -234,6 +234,8 @@ form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
 form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); height:calc(100% - 46px); }
 form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); height:calc(100% - 46px); float:right; }
+form fieldset.width55 { min-width:calc(55% - 10px); width:calc(55% - 10px); height:calc(100% - 46px); }
+form fieldset.width45 { min-width:calc(45% - 10px); width:calc(45% - 10px); height:calc(100% - 46px); float:right; }
 form fieldset.width33 { margin:0 5px; min-width:calc(33% - 15px); width:calc(33% - 15px); height:calc(100% - 46px); }
 form fieldset.full-width { width:100%; }
 form fieldset.left { float:left; }
@@ -609,10 +611,12 @@ table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hi
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
 table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
+table.data tfoot tr.subtotals { border-top:4px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; text-align:right; }
 table.data tfoot tr td.income { color:#006600; white-space:nowrap; }
 table.data tfoot tr td.outcome { color:#990000; white-space:nowrap; }
-table.data tfoot tr td.quantity { color:#001100; white-space:nowrap; }
+table.data tfoot tr td.quantity { white-space:nowrap; }
+table.data tfoot tr td.centered { text-align:center; }
 
 table.inline { display:inline-block; width:auto !important; clear:both; border:none; padding-top:0.5em; }
 table.inline tbody tr td input { margin:0 !important; }
@@ -849,7 +853,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 
     body { font-size:11pt; }
 
-    div.card-list div.card { display:inline-block; width:calc(25% - 20px); }
+    div.card-list div.card { display:inline-block; width:calc(33% - 20px); }
     div.card-list div.card.big { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete { display:inline-block; width:calc(50% - 20px); }
     div.card-list div.card.complete.sections { display:inline-block; width:calc(50% - 20px); }

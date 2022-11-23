@@ -173,6 +173,7 @@ class HandbooksModel {
                     $chapters[$row['hb_section_id']]['section_index'] = $row['section_index'];
                     $chapters[$row['hb_section_id']]['section_title'] = $row['section_title'];
                     $chapters[$row['hb_section_id']]['section_content'] = $row['section_content'];
+                    $chapters[$row['hb_section_id']]['status'] = $row['status'];
                 }
                 if ($row['section_type']=='section') {
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['hb_section_id'] = $row['hb_section_id'];
@@ -182,6 +183,7 @@ class HandbooksModel {
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['section_index'] = $row['section_index'];
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['section_title'] = $row['section_title'];
                     $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['section_content'] = $row['section_content'];
+                    $chapters[$row['chapter_id']]['sections'][$row['hb_section_id']]['status'] = $row['status'];
                 }
                 if ($row['section_type']=='subsection') {
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['hb_section_id'] = $row['hb_section_id'];
@@ -192,6 +194,7 @@ class HandbooksModel {
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_index'] = $row['section_index'];
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_title'] = $row['section_title'];
                     $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['section_content'] = $row['section_content'];
+                    $chapters[$row['chapter_id']]['sections'][$row['section_id']]['subsections'][$row['hb_section_id']]['status'] = $row['status'];
                 }
             }
         }
@@ -245,6 +248,12 @@ class HandbooksModel {
 
                 case 'AX02':
                     $where .= "
+                    ";
+                break;
+
+                case 'TR01':
+                    $where .= "
+                        AND handbooks.position_name='AUXILIAR DE TESORERIA'
                     ";
                 break;
 

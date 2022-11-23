@@ -101,7 +101,8 @@ class HandbooksViews extends View {
         ";
         if (count($chapters)>0) {
             foreach ($chapters as $chapter) {
-                parent::$html .= "
+                if ($chapter['status']==113) {
+                    parent::$html .= "
                                 <section class='chapter'>
                                     <span>
                                         <a class='hb-section' id='".$chapter['hb_section_id']."' href='#".$chapter['section_type'].$chapter['hb_section_id']."' title='".$chapter['section_title']."'>
@@ -109,16 +110,17 @@ class HandbooksViews extends View {
                                         </a>
                                         <form class='edit' method='POST' action='$path/section'>
                                             <input type='hidden' name='hb_section_id' value='".$chapter['hb_section_id']."' />
-                                            <input type='number' name='section_index' min='1' max='999' value='".$chapter['section_index']."' />
+                                            <input type='number' name='section_index' min='0' max='999' value='".$chapter['section_index']."' />
                                             <input type='text' name='section_title' size='20' value='".$chapter['section_title']."' />
                                             <button name='action' value='EDIT'><i class='fas fa-save action small save'></i></button>
                                             <button name='action' value='DELETE'><i class='fas fa-trash action small delete'></i></button>
                                         </form>
                                     </span>
-                ";
-                if (isset($chapter['sections'])) {
-                    foreach ($chapter['sections'] as $section) {
-                        parent::$html .= "
+                    ";
+                    if (isset($chapter['sections'])) {
+                        foreach ($chapter['sections'] as $section) {
+                            if ($section['status']==113) {
+                                parent::$html .= "
                                     <section class='section'>
                                         <span>
                                             <a class='hb-section' id='".$section['hb_section_id']."' href='#".$section['section_type'].$section['hb_section_id']."' title='".$section['section_title']."'>
@@ -126,16 +128,16 @@ class HandbooksViews extends View {
                                             </a>
                                             <form class='edit' method='POST' action='$path/section'>
                                                 <input type='hidden' name='hb_section_id' value='".$section['hb_section_id']."' />
-                                                <input type='number' name='section_index' min='1' max='999' value='".$section['section_index']."' />
+                                                <input type='number' name='section_index' min='0' max='999' value='".$section['section_index']."' />
                                                 <input type='text' name='section_title' size='20' value='".$section['section_title']."' />
                                                 <button name='action' value='EDIT'><i class='fas fa-save action small save'></i></button>
                                                 <button name='action' value='DELETE'><i class='fas fa-trash action small delete'></i></button>
                                             </form>
                                         </span>
-                        ";
-                        if (isset($section['subsections'])) {
-                            foreach ($section['subsections'] as $subsect) {
-                                parent::$html .= "
+                                ";
+                                if (isset($section['subsections'])) {
+                                    foreach ($section['subsections'] as $subsect) {
+                                        parent::$html .= "
                                         <section class='subsection'>
                                             <span>
                                                 <a class='hb-section' id='".$subsect['hb_section_id']."' href='#".$subsect['section_type'].$subsect['hb_section_id']."' title='".$subsect['section_title']."'>
@@ -143,19 +145,19 @@ class HandbooksViews extends View {
                                                 </a>
                                                 <form class='edit' method='POST' action='$path/section'>
                                                     <input type='hidden' name='hb_section_id' value='".$subsect['hb_section_id']."' />
-                                                    <input type='number' name='section_index' min='1' max='999' value='".$subsect['section_index']."' />
+                                                    <input type='number' name='section_index' min='0' max='999' value='".$subsect['section_index']."' />
                                                     <input type='text' name='section_title' size='20' value='".$subsect['section_title']."' />
                                                     <button name='action' value='EDIT'><i class='fas fa-save action small save'></i></button>
                                                     <button name='action' value='DELETE'><i class='fas fa-trash action small delete'></i></button>
                                                 </form>
                                             </span>
                                         </section>
-                                ";
-                            }
-                            parent::$html .= "
-                            ";
-                        }
-                        parent::$html .= "
+                                        ";
+                                    }
+                                    parent::$html .= "
+                                    ";
+                                }
+                                parent::$html .= "
                                         <span class='add subsect'>
                                             <form class='add subsect' style='' method='POST' action='$path/section'>
                                                 <input type='hidden' name='section_type' value='subsection' />
@@ -169,12 +171,13 @@ class HandbooksViews extends View {
                                             <i class='fas fa-plus button small add subsect'></i>
                                         </span>
                                     </section>
+                                ";
+                            }
+                        }
+                        parent::$html .= "
                         ";
                     }
                     parent::$html .= "
-                    ";
-                }
-                parent::$html .= "
                                     <span class='add section'>
                                         <form class='add section' style='' method='POST' action='$path/section'>
                                             <input type='hidden' name='section_type' value='section' />
@@ -188,10 +191,11 @@ class HandbooksViews extends View {
                                         <i class='fas fa-plus button small add section'></i>
                                     </span>
                                 </section>
+                    ";
+                }
+                parent::$html .= "
                 ";
             }
-            parent::$html .= "
-            ";
         }
         parent::$html .= "
                                 <span class='add chapter'>

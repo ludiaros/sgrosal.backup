@@ -40,11 +40,13 @@ class ObligationsViews extends View {
                         </select>
 
                         <br /><label class='small'>Periodo</label>
+                        <span>Cada</span>
+                        <input type='number' name='quantity' min='1' max='365' value='1' />
                         <select name='period' required>
                             <option value=''>Seleccione...</option>
-                            <option value='YEAR'>Anual</option>
-                            <option value='MONTH'>Mensual</option>
-                            <option value='WEEK'>Semanal</option>
+                            <option value='YEAR'>A&ntilde;o(s)</option>
+                            <option value='MONTH'>Mes(es)</option>
+                            <option value='WEEK'>Semana(s)</option>
                             <option value='UNDEFINED'>Indefinido</option>
                         </select>
 
@@ -198,7 +200,7 @@ class ObligationsViews extends View {
         ";
         if ($obligation['period']!='UNDEFINED') {
             parent::$html .= "
-                            <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date']." +1 ".$obligation['period']."S"))."' required />
+                            <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date']." +".$obligation['quantity']." ".$obligation['period']."S"))."' required />
             ";
         }
         else {
@@ -414,10 +416,61 @@ class ObligationsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <!--
-                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
-                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-                        -->
+                        <input type='text' size='25' name='keyword' placeholder='Descripci&oacute;n...' value='".$filter['keyword']."' />
+
+                        <span class='select big'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> Tipo...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['types'] as $type) {
+            if (in_array($type['type_id'], $filter['type'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='type[]' value='".$type['type_id']."' checked='checked' />
+                                    ".$type['type_description']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='type[]' value='".$type['type_id']."' />
+                                    ".$type['type_description']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+                        <span class='select big'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> &Aacute;rea...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['departments'] as $department) {
+            if (in_array($department['department_id'], $filter['department'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' checked='checked' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
 
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
@@ -490,7 +543,7 @@ class ObligationsViews extends View {
                                 <td>
                                     ".$obligation['department_name']."
                                     <br/>
-                                    ".$periods[$obligation['period']]." [".$obligation['alert_time']." d&iacute;as antes]
+                                    ".($obligation['period']!='UNDEFINED' ? 'Cada '.$obligation['quantity'].' '.$periods[$obligation['period']] : $periods[$obligation['period']])." [".$obligation['alert_time']." d&iacute;as antes]
                                 </td>
                                 <td>
                                     ".$obligation['expiration_date']."

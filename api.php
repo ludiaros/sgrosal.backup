@@ -1,6 +1,10 @@
 <?php
 error_reporting(-1);
 date_default_timezone_set('America/Bogota');
+
+ini_set('post_max_size', '128M');
+ini_set('upload_max_filesize', '20M');
+
 /*
 error_reporting(E_ALL); // Error/Exception engine, always use E_ALL
 ini_set('ignore_repeated_errors', TRUE); // always use TRUE

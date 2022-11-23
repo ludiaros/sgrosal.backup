@@ -3,12 +3,12 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ObligationsModel {
 
-    public static function add_obligation($created_by, $obligation_description, $type_id, $category_id, $period, $alert_time, $department_id, $observations) {
+    public static function add_obligation($created_by, $obligation_description, $type_id, $category_id, $quantity, $period, $alert_time, $department_id, $observations) {
 
         DB::insert(
             "
-                INSERT INTO obligations (obligation_description, type_id, category_id, period, alert_time, department_id, created_by, observations, status)
-                VALUES ('$obligation_description', $type_id, $category_id, '$period', $alert_time, $department_id, $created_by, '$observations', 35)
+                INSERT INTO obligations (obligation_description, type_id, category_id, quantity, period, alert_time, department_id, created_by, observations, status)
+                VALUES ('".htmlentities($obligation_description)."', $type_id, $category_id, $quantity, '$period', $alert_time, $department_id, $created_by, '$observations', 35)
             "
         );
     }
@@ -75,7 +75,7 @@ class ObligationsModel {
         );
     }
 
-    public static function update_obligation($obligation_id, $obligation_description, $type_id, $category_id, $period, $alert_time, $department_id, $observations) {
+    public static function update_obligation($obligation_id, $obligation_description, $type_id, $category_id, $quantity, $period, $alert_time, $department_id, $observations) {
 
         DB::update(
             "
@@ -85,6 +85,7 @@ class ObligationsModel {
                     obligation_description='".htmlentities($obligation_description)."',
                     type_id=$type_id,
                     category_id=$category_id,
+                    quantity=$quantity,
                     period='$period',
                     alert_time=$alert_time,
                     department_id=$department_id,
@@ -97,10 +98,10 @@ class ObligationsModel {
     public static function get_periods() {
 
         return array(
-            'YEAR'      =>'Anual',
-            'MONTH'     =>'Mensual',
-            'WEEK'      =>'Semanal',
-            'DAY'       =>'Diario',
+            'YEAR'      =>'A&ntilde;o(s)',
+            'MONTH'     =>'Mes(es)',
+            'WEEK'      =>'Semana(s)',
+            'DAY'       =>'D&iacute;a(s)',
             'UNDEFINED' =>'Sin definir'
         );
     }
@@ -167,13 +168,24 @@ class ObligationsModel {
         );
     }
 
+    public static function get_movement_types() {
+
+        return DB::select(
+            "
+                SELECT type_id, type_description
+                FROM movement_types
+                WHERE status=2
+            "
+        );
+    }
+
     public static function get_obligation($obligation_id) {
 
         return DB::select(
             "
                 SELECT
                     obligations.obligation_id, obligations.obligation_description,
-                    obligations.period, obligations.alert_time,
+                    obligations.quantity, obligations.period, obligations.alert_time,
                     obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
                     obligations.review_date,
                     movement_types.type_id, movement_types.type_description,
@@ -206,13 +218,23 @@ class ObligationsModel {
                     $where .= "
                     ";
                 break;
-                
+
                 case 'AD01':
                     $where .= "
                     ";
                 break;
-                
+
                 case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'IV01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'TR01':
                     $where .= "
                     ";
                 break;
@@ -223,9 +245,29 @@ class ObligationsModel {
                     ";
 
             }
+
+            if (isset($filter['type']) && $filter['type']!=null && count($filter['type'])>0) {
+                $where .= " AND movement_types.type_id IN (".implode(',', $filter['type']).")";
+            }
+
+            if (isset($filter['department']) && $filter['department']!=null && count($filter['department'])>0) {
+                $where .= " AND obligations.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!="") {
+                $where .= "
+                    AND (
+                        LOWER(obligations.obligation_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                        OR
+                        LOWER(movement_categories.category_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                    )
+                ";
+            }
+
             if (isset($filter['status']) && $filter['status']!==null) {
                 $where .= " AND obligations.status IN (".implode(',', $filter['status']).")";
             }
+
             if (isset($filter['order_by']) && $filter['order_by']!==null) {
                 $order = $filter['order_by'];
             }
@@ -235,7 +277,7 @@ class ObligationsModel {
             "
                 SELECT
                     obligations.obligation_id, obligations.obligation_description,
-                    obligations.period, obligations.alert_time,
+                    obligations.quantity, obligations.period, obligations.alert_time,
                     obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
                     obligations.review_date,
                     movement_types.type_id, movement_types.type_description,

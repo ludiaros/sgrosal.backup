@@ -46,6 +46,7 @@ class Controller {
                                 $_POST['obligation_description'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
+                                $_POST['quantity'],
                                 $_POST['period'],
                                 $_POST['alert_time'],
                                 $_POST['department_id'],
@@ -78,6 +79,7 @@ class Controller {
                                 $_POST['obligation_description'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
+                                $_POST['quantity'],
                                 $_POST['period'],
                                 $_POST['alert_time'],
                                 $_POST['department_id'],
@@ -176,13 +178,14 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : '';
-            $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
-            $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
-            $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(33,34,35,36);
+            $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : array(1,2,3);
+            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
+            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(33,34,35,36);
 
             $filter['status_options'] = Utilities::get_status_descriptions('obligations');
+            $filter['departments'] = WorkersModel::get_departments();
+            $filter['types'] = ObligationsModel::get_movement_types();
 
             $obligations = ObligationsModel::get_obligations($filter);
             $periods = ObligationsModel::get_periods();

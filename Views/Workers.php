@@ -79,7 +79,7 @@ class WorkersViews extends View {
                                 <option value='P.P.'>P.P.</option>
                                 <option value='NIT.'>NIT.</option>
                             </select>
-                            <input type='text' name='document_number' size='25' placeholder='Número de documento...' required />
+                            <input type='text' name='document_number' size='20' placeholder='Número de documento...' required />
 
                             <br /><label class='obligatory'>Nombre</label>
                             <input type='text' name='names' size='20' placeholder='Nombres completos...' required />

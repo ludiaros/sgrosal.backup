@@ -480,80 +480,82 @@ class ReferralsViews extends View {
 
                                 <tbody>
                 ";
-                foreach (explode('!', $referral['items']) as $item) {
-                    $referral_items = explode('|', $item);
-                    parent::$html .= "
+                if ($referral['items']!='') {
+                    foreach (explode('!', $referral['items']) as $item) {
+                        $referral_items = explode('|', $item);
+                        parent::$html .= "
                                     <tr>
                                         <td><span class='id'>".$referral_items[0]."</span></td>
                                         <td title='".$referral_items[1]."\n".($referral_items[3]!="" ? "&lt;".$referral_items[3]."&gt;": "")."'>
                                             <span class='description'>
 
-                    ";
-                    if ($referral_items[9]=='21') {
-                        if ($referral_items[6]==0) {
-                            parent::$html .= "
+                        ";
+                        if ($referral_items[9]=='21') {
+                            if ($referral_items[6]==0) {
+                                parent::$html .= "
                                                 <span class='empty'>
-                            ";
-                        }
-                        else if ($referral_items[4]!=$referral_items[6]) {
-                            parent::$html .= "
+                                ";
+                            }
+                            else if ($referral_items[4]!=$referral_items[6]) {
+                                parent::$html .= "
                                                 <span class='warning'>
+                                ";
+                            }
+                            else {
+                                parent::$html .= "
+                                                <span class='enabled'>
+                                ";
+                            }
+                        }
+                        elseif ($referral_items[9]=='20') {
+                            parent::$html .= "
+                                                <span class='disabled'>
                             ";
                         }
                         else {
                             parent::$html .= "
-                                                <span class='enabled'>
+                                                <span>
                             ";
                         }
-                    }
-                    elseif ($referral_items[9]=='20') {
                         parent::$html .= "
-                                                <span class='disabled'>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                                <span>
-                        ";
-                    }
-                    parent::$html .= "
                                                         ".$referral_items[1]."
                                                 </span>
-                    ";
-                    if ($referral_items[3]!="") {
-                        parent::$html .= "
-                                                &lt;<em>".$referral_items[3]."</em>&gt;
                         ";
-                    }
-                    parent::$html .= "
+                        if ($referral_items[3]!="") {
+                            parent::$html .= "
+                                                &lt;<em>".$referral_items[3]."</em>&gt;
+                            ";
+                        }
+                        parent::$html .= "
                                             </span>
                                         </td>
                                         <td>".$referral_items[2]."</td>
                                         <td class='quantity'>$ ".number_format($referral_items[8], 0, ',', '.')."</td>
-                    ";
-                    if ($referral_items[5]<$referral_items[4]) {
-                        parent::$html .= "
+                        ";
+                        if ($referral_items[5]<$referral_items[4]) {
+                            parent::$html .= "
                                         <td class='outcome'>".$referral_items[5]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
+                            ";
+                        }
+                        else {
+                            parent::$html .= "
                                         <td class='income'>".$referral_items[5]."</td>
-                        ";
-                    }
-                    if ($referral_items[6]<$referral_items[4]) {
-                        parent::$html .= "
+                            ";
+                        }
+                        if ($referral_items[6]<$referral_items[4]) {
+                            parent::$html .= "
                                         <td class='outcome'>".$referral_items[6]." / ".$referral_items[4]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
+                            ";
+                        }
+                        else {
+                            parent::$html .= "
                                         <td class='income'>".$referral_items[6]." / ".$referral_items[4]."</td>
+                            ";
+                        }
+                        parent::$html .= "
+                                    </tr>
                         ";
                     }
-                    parent::$html .= "
-                                    </tr>
-                    ";
                 }
                 parent::$html .= "
                                 </tbody>

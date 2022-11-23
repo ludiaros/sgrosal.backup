@@ -1,9 +1,9 @@
 <?php
 class DB {
 
-    private static $host = "localhost";
-    private static $user = "root";
-    private static $pass = "";
+    private static $host = "localhost:3307";
+    private static $user = "sgrosal";
+    private static $pass = "SGRosal.DB.2021";
     private static $db = "sgrosal";
     private static $debug = false;
     private static $log_file = __DIR__."/db.log";
@@ -33,11 +33,8 @@ class DB {
     }
 
     /*public static function upload_file($file) {
-
         if (file_exists($file)) {
             $sql = file_get_contents($file);
-
-
             self::$result = null;
             self::$command = $sql;
             self::$connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
@@ -50,7 +47,7 @@ class DB {
 
     public static function execute_sql($command) {
 
-        if (strpos(strtoupper($command), "SELECT ")===0) {
+        if (strpos(strtoupper($command), "SELECT ")===0 || strpos(strtoupper($command), "DESCRIBE ")===0 || strpos(strtoupper($command), "SHOW ")===0) {
             return self::select($command);
         }
         else {
