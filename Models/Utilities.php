@@ -81,5 +81,19 @@ class Utilities {
             "
         );
     }
+
+    public static function base64_to_file($old_src, $new_src, $path) {
+
+        $data = explode(',', $old_src);
+
+        if (isset($data[1])) {
+
+            file_put_contents("$path/$new_src", base64_decode($data[1]));
+
+            return $new_src;
+        }
+
+        return null;
+    }
 }
 ?>

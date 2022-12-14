@@ -280,6 +280,11 @@ class LicensesModel {
                     ";
                 break;
 
+                case 'GC01':
+                    $where .= "
+                    ";
+                break;
+
                 case 'ssgt':
                     $where .= "
                     ";
@@ -287,7 +292,13 @@ class LicensesModel {
 
                 case 'SP01':
                     $where .= "
-                        AND roles.role_name='".$filter['user_role']."'
+                        AND (roles.role_name='SP01' OR roles.role_name='IA02')
+                    ";
+                break;
+
+                case 'IA02':
+                    $where .= "
+                        AND (roles.role_name='SP01' OR roles.role_name='IA02')
                     ";
                 break;
 

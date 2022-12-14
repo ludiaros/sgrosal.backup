@@ -122,6 +122,9 @@ class TasksViews extends View {
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='45'></textarea>
 
+                        <br /><label>Calificaci&oacute;n</label>
+                        <input type='number' name='calification' min='0' max='100' value='100' />
+
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
                         </span>
@@ -361,8 +364,8 @@ class TasksViews extends View {
                                 <th>Fecha labor</th>
                                 <th>Trabajador</th>
                                 <th>Labor</th>
-                                <th>S, L, M</th>
-                                <th>Observaciones</th>
+                                <th>S.O. &raquo; S,M</th>
+                                <th>Calificaci&oacute;n<br/>Observaciones</th>
                                 <th class='quantity'>Cantidad<br/>(F*C+U)</th>
                                 <th class='quantity'>V.U.</th>
                                 <th class='quantity'>Total</th>
@@ -385,7 +388,7 @@ class TasksViews extends View {
                                 <td>".$task['document_type']."<br />".$task['document_number']."<br />".$task['name']."</td>
 
                                 <td>".$task['internal_code']."<br /><span title='".$task['job_description']."'>".$task['job_description']."</span><br/>".$task['common_name']."</td>
-                                <td>".$task['seccion'].", ".$task['lote'].", ".$task['mesa']."</td>
+                                <td>".$task['seccion_origen']." &raquo; ".$task['seccion'].", ".$task['mesa']."</td>
                                 <td>
                                     <span class='quantity ".($task['calification']<90 ? 'outcome' : 'income')."'>".$task['calification']." %</span>
                                     <br />

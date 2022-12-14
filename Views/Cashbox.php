@@ -794,8 +794,8 @@ class CashboxViews extends View {
         $outcome=0;
         if ($movements!=null) {
             foreach ($movements as $movement) {
-                $income += $movement['income'];
-                $outcome += $movement['outcome'];
+                $income += ($movement['status']!=120 ? $movement['income'] : 0);
+                $outcome += ($movement['status']!=120 ? $movement['outcome'] : 0);
                 parent::$html .= "
                             <tr class='".($movement['income']-$movement['outcome']!=0 ? $movement['class'] : '')."'>
                                 <td style='text-align:center;'><h1 class='status ".$movement['class']."' title='".$movement['title']."'><i class='fas ".$movement['icon']."'></i></h1></td>
@@ -821,7 +821,20 @@ class CashboxViews extends View {
                                 <td class='income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
                                 <td class='outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
                                 <td class='".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
+                ";
+                if ($movement['category_description']=='Reintegros' && $movement['reference_id']!='') {
+                    parent::$html .= "
+                                    <span style='text-align:right;float:right;text-decoration:line-through;color:silver;'>
                                     $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
+                                    </span>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                    $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
+                    ";
+                }
+                parent::$html .= "
                                 </td>
                                 <td class='actions'>
                 ";

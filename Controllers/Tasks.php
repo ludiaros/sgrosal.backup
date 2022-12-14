@@ -62,7 +62,8 @@ class Controller {
                                 $_POST['cantidad_ingresada'],
                                 $_POST['cantidad_usada'],
                                 $_POST['precio_unidad'],
-                                $_POST['observations']
+                                $_POST['observations'],
+                                $_POST['calification']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }

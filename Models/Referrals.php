@@ -37,13 +37,14 @@ class ReferralsModel {
                         $referrals[$referral_id]['file'] = "$zone/$file";
 
                         $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id]['product_id'] = $product_id;
-                        $referrals[$referral_id]['products'][$product_id]['product_description'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id]['total_value'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id]['creation_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue())->format('Y-m-d H:i:s');
-                        $referrals[$referral_id]['products'][$product_id]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id]['details'] = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
+                        $details = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['product_id'] = $product_id;
+                        $referrals[$referral_id]['products'][$product_id][$details]['details'] = $details;
+                        $referrals[$referral_id]['products'][$product_id][$details]['product_description'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['total_value'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['creation_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue())->format('Y-m-d H:i:s');
+                        $referrals[$referral_id]['products'][$product_id][$details]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
                     }
                 }
             }
@@ -91,64 +92,66 @@ class ReferralsModel {
                 )
             ";
 
-            foreach ($referral['products'] as $product) {
+            foreach ($referral['products'] as $product_variants) {
+                foreach ($product_variants as $product) {
 
-                $new_products[$product['product_id']] = "
-                    (
-                        '".$product['product_id']."',
-                        '".$product['product_description']."',
-                        ".($product['total_value']/$product['quantity']).",
-                        '".$product['section']."',
-                        2
-                    )
-                ";
+                    $new_products[$product['product_id']] = "
+                        (
+                            '".$product['product_id']."',
+                            '".$product['product_description']."',
+                            ".($product['total_value']/$product['quantity']).",
+                            '".$product['section']."',
+                            2
+                        )
+                    ";
 
-                $products[$product['product_id']] = "
-                    UPDATE
-                        products
-                    SET
-                        product_description='".$product['product_description']."',
-                        price=".($product['total_value']/$product['quantity']).",
-                        section='".$product['section']."'
-                    WHERE
-                        product_id='".$product['product_id']."'
-                ";
+                    $products[$product['product_id']] = "
+                        UPDATE
+                            products
+                        SET
+                            product_description='".$product['product_description']."',
+                            price=".($product['total_value']/$product['quantity']).",
+                            section='".$product['section']."'
+                        WHERE
+                            product_id='".$product['product_id']."'
+                    ";
 
-                $new_referral_items[] = "
-                    (
-                        ".$referral['referral_id'].",
-                        '".$referral['zone_id']."',
-                        '".$product['product_id']."',
-                        '".$product['section']."',
-                        '".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
-                        ".$product['quantity'].",
-                        0,
-                        0,
-                        0,
-                        0,
-                        ".($product['total_value']/$product['quantity']).",
-                        0,
-                        '".$product['creation_date']."',
-                        21
-                    )
-                ";
+                    $new_referral_items[] = "
+                        (
+                            ".$referral['referral_id'].",
+                            '".$referral['zone_id']."',
+                            '".$product['product_id']."',
+                            '".$product['section']."',
+                            '".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
+                            ".$product['quantity'].",
+                            0,
+                            0,
+                            0,
+                            0,
+                            ".($product['total_value']/$product['quantity']).",
+                            0,
+                            '".$product['creation_date']."',
+                            21
+                        )
+                    ";
 
-                $referral_items[] = "
-                    UPDATE
-                        referral_items
-                    SET
-                        quantity=".$product['quantity'].",
-                        details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
-                        current_price=".($product['total_value']/$product['quantity'])."
-                    WHERE
-                        referral_id=".$referral['referral_id']."
-                        AND
-                        zone_id='".$referral['zone_id']."'
-                        AND
-                        product_id='".$product['product_id']."'
-                        AND
-                        details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."'
-                 ";
+                    $referral_items[] = "
+                        UPDATE
+                            referral_items
+                        SET
+                            quantity=".$product['quantity'].",
+                            details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
+                            current_price=".($product['total_value']/$product['quantity'])."
+                        WHERE
+                            referral_id=".$referral['referral_id']."
+                            AND
+                            zone_id='".$referral['zone_id']."'
+                            AND
+                            product_id='".$product['product_id']."'
+                            AND
+                            details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."'
+                     ";
+                }
             }
         }
 

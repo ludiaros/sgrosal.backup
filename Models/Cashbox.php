@@ -93,6 +93,17 @@ class CashboxModel {
         );
     }
 
+    public static function delete_movement($movement_id) {
+
+        DB::update(
+            "
+                UPDATE movements
+                SET status=122
+                WHERE movement_id=$movement_id
+            "
+        );
+    }
+
     public static function add_cashbox_invoice($user_id, $movement_id, $invoice_id, $invoice_date, $supplier_id, $supplier_name, $city, $phone, $email, $base_value, $taxes) {
 
         DB::insert(
@@ -337,6 +348,7 @@ class CashboxModel {
                     SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
                     WHERE movements.reference_id IS NOT NULL
+                    GROUP BY movements.reference_id
                 ) AS linked ON linked.reference_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
@@ -357,8 +369,16 @@ class CashboxModel {
 
         return DB::select(
             "
-                SELECT SUM(movements.income) AS income, SUM(movements.outcome) AS outcome
+                SELECT
+                    SUM(IF(movements.reference_id IS NULL, movements.income, 0)) AS income,
+                    SUM(movements.outcome-IFNULL(linked.total,0)) AS outcome
                 FROM movements
+                LEFT JOIN (
+                    SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    FROM movements
+                    WHERE movements.reference_id IS NOT NULL
+                    GROUP BY movements.reference_id
+                ) AS linked ON linked.reference_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                 LEFT JOIN departments ON departments.department_id=movements.cashbox_id

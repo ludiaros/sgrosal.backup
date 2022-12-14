@@ -409,7 +409,7 @@ class TasksModel {
             "
                 SELECT
                     tasks.task_id, tasks.day, tasks.creation_date,
-                    tasks.seccion, tasks.lote, tasks.mesa,
+                    tasks.seccion, tasks.seccion_origen, tasks.mesa,
                     tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
                     tasks.cantidad_usada,
                     tasks.observations,

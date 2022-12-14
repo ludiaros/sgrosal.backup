@@ -1,5 +1,6 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Models/Utilities.php") ? "Models/Utilities.php" : "../Models/Utilities.php");
 
 class HandbooksModel {
 
@@ -91,14 +92,32 @@ class HandbooksModel {
         );
     }
 
-    public static function update_handbook_section($user_id, $hb_section_id, $content) {
+    public static function update_handbook_section($home, $user_id, $hb_section_id, $content) {
 
-        $content = str_replace('\'', '\"', $content);
+        $file = __DIR__."/../handbooks/".$hb_section_id.".html";
+
+        $document = new DOMDocument();
+        $document->loadHTML($content);
+
+        $images = $document->getElementsByTagName("img");
+
+        foreach ($images as $image) {
+
+            $old_src = $image->getAttribute("src");
+            $new_src = $hb_section_id."_".rand(1000, 9999).".png";
+
+            if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../handbooks/")) {
+
+                $content = str_replace($old_src, $home."/handbooks/".$new_src, $content);
+            }
+        }
+
+        file_put_contents($file, $content);
 
         return DB::update(
             "
                 UPDATE handbook_sections
-                SET section_content='".htmlentities($content)."', updated_by=$user_id
+                SET section_content='$file', updated_by=$user_id
                 WHERE hb_section_id=$hb_section_id
             "
         );

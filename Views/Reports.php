@@ -184,7 +184,8 @@ class ReportViews extends View {
                                 <th>Fecha<br/>Trabajador</th>
                                 <th>Labor</th>
                                 <th>Planta</th>
-                                <th>S,L,M<br/>Observaciones</th>
+                                <th>S.O. &raquo; S,M</th>
+                                <th>Calificaci&oacute;n<br/>Observaciones</th>
                                 <th class='quantity'>Cantidad</th>
                                 <th class='quantity'>V.U.</th>
                                 <th class='quantity'>Total</th>
@@ -210,9 +211,11 @@ class ReportViews extends View {
                                     <br/>
                                     ".($task['packing_from']!='' ? 'De <b>'.$task['packing_from'].'</b>' : '')."
                                     ".($task['packing_to']!='' ? ' a <b>'.$task['packing_to'].'</b>' : '')."
+                                </td>
+                                <td>".$task['seccion_origen']." &raquo; ".$task['seccion'].", ".$task['mesa']."</td>
                                 <td>
-                                    ".$task['seccion'].",".$task['lote'].",".$task['mesa']."
-                                    <br/>
+                                    <span class='quantity ".($task['calification']<90 ? 'outcome' : 'income')."'>".$task['calification']." %</span>
+                                    <br />
                                     <span title='".$task['observations']."'>".$task['observations']."</span>
                                 </td>
                                 <td class='quantity'>".$task['cantidad_unidades']."</td>
