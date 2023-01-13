@@ -84,7 +84,7 @@ class Controller {
             $filter['task_status']  = isset($session[$path]['filter']['task_status'])   ? $session[$path]['filter']['task_status']  : array(4,5);
 
             $filter['status_options'] = Utilities::get_status_descriptions('tasks');
-
+            $filter['min_value'] = 1.1;
             $tasks = TasksModel::get_tasks($filter);
 
             $filter['status'] = array(2);

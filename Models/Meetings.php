@@ -1,0 +1,299 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class MeetingModel {
+
+    public static function add_meeting($created_by, $meeting_date, $department_id, $called_by, $meeting_description, $topics, $assistants) {
+
+        DB::insert(
+            "
+                INSERT INTO meetings (
+                    meeting_date,
+                    department_id,
+                    called_by,
+                    meeting_description,
+                    topics,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$meeting_date',
+                    $department_id,
+                    $called_by,
+                    '".htmlentities($meeting_description)."',
+                    '".htmlentities($topics)."',
+                    $created_by,
+                    NOW(),
+                    131
+                );
+            "
+        );
+
+        $meeting = DB::select(
+            "
+                SELECT meeting_id
+                FROM meetings
+                WHERE meeting_date='$meeting_date' AND meeting_description='".htmlentities($meeting_description)."' AND called_by=$called_by
+            "
+        );
+
+        if ($meeting!=null) {
+
+            $inserts = array();
+            foreach ($assistants as $assistant) {
+                $inserts[] = "(".$meeting[0]['meeting_id'].", ".$assistant['assistant_id'].", NOW(), 2)";
+            }
+            if (count($inserts)>0) {
+                DB::insert(
+                    "
+                        INSERT INTO meeting_assistants (meeting_id, worker_id, stamp, status)
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    public static function edit_meeting($meeting_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $status=null) {
+
+        $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
+        if ($status!=null) { $status = ", status=$status"; }
+
+        $cantidad_formateada = $cantidad_ingresada;
+        if (strpos($cantidad_ingresada, ':')!==false) {
+            $time = explode(':', $cantidad_ingresada);
+            $cantidad_formateada = $time[0] + ($time[1]/60);
+        }
+        if (strpos($cantidad_ingresada, '+')!==false) {
+            $cantidad_formateada = "($cantidad_ingresada";
+            $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
+        }
+
+        DB::update(
+            "
+                UPDATE meetings
+                SET
+                    seccion=$seccion,
+                    lote=$lote,
+                    mesa=$mesa,
+                    cantidad_ingresada='$cantidad_ingresada',
+                    cantidad_unidades=".eval("return $cantidad_formateada;").",
+                    observations='".htmlentities($observations)."'
+                    $precio_unidad
+                    $status
+                WHERE meeting_id=$meeting_id;
+            "
+        );
+    }
+
+    public static function delete_meeting($deleted_by, $meeting_id) {
+
+        DB::update(
+            "
+                UPDATE meetings
+                SET status=6, updated_by=$deleted_by, update_date=NOW()
+                WHERE meeting_id=$meeting_id;
+            "
+        );
+    }
+
+    public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $worker_id, $observations, $score, $priority) {
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO assigned_tasks (
+                    meeting_id,
+                    start_date,
+                    estimated_time,
+                    units,
+                    task_description,
+                    assigned_to,
+                    observations,
+                    score,
+                    priority,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    $meeting_id,
+                    '$start_date',
+                    $estimated_time,
+                    '$units',
+                    '".htmlentities($task_description)."',
+                    $worker_id,
+                    '".htmlentities($observations)."',
+                    $score,
+                    $priority,
+                    $created_by,
+                    NOW(),
+                    3
+                )
+            "
+        );
+    }
+
+    public static function get_assistants($meeting_id, $mode=null) {
+
+        return DB::select(
+            "
+                SELECT
+                    meeting_assistants.worker_id as assistant_id,
+                    CONCAT(user_data.names, ' ', user_data.surnames) AS assistant_name
+                FROM meeting_assistants
+                LEFT JOIN user_data ON user_data.user_data_id=meeting_assistants.worker_id
+                WHERE meeting_assistants.meeting_id=$meeting_id AND meeting_assistants.status=2
+            ",
+            $mode
+        );
+    }
+
+    public static function add_assistant($meeting_id, $assistant_id) {
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO meeting_assistants (meeting_id, worker_id, stamp, status)
+                VALUES ($meeting_id, $assistant_id, NOW(), 2)
+            "
+        );
+        DB::log_query();
+    }
+
+    public static function remove_assistant($meeting_id, $assistant_id) {
+
+        DB::update(
+            "
+                UPDATE IGNORE meeting_assistants
+                SET status=1
+                WHERE meeting_id=$meeting_id AND worker_id=$assistant_id
+            "
+        );
+        DB::log_query();
+    }
+
+    public static function get_meeting($meeting_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    meeting_id, meeting_date, meeting_description, topics,
+                    departments.department_name,
+                    CONCAT(user_data.names, ' ', user_data.surnames) AS called_by
+                FROM meetings
+                LEFT JOIN departments ON departments.department_id=meetings.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
+                WHERE meetings.meeting_id=$meeting_id
+            "
+        )[0];
+    }
+
+    public static function get_meetings($filter=null, $where="1", $order_by='meetings.meeting_id DESC') {
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                default:
+                    $where .= " AND false";
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND meetings.meeting_date >= '".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND meetings.meeting_date <= '".$filter['date_end']."'";
+            }
+
+            /*if (isset($filter['worker']) && $filter['worker'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
+                    )
+                ";
+            }*/
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND meetings.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    meeting_id, meeting_date, meeting_description, topics,
+                    departments.department_name,
+                    CONCAT(user_data.names, ' ', user_data.surnames) AS called_by,
+                    user_accounts.username AS created_by, meetings.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM meetings
+                LEFT JOIN departments ON departments.department_id=meetings.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
+                LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
+                WHERE $where
+                ORDER BY $order_by
+            "
+        );
+    }
+
+    public static function get_assigned_task($task_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    task_id, meeting_id, start_date, estimated_time, task_description,
+                    observations, score, priority,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                FROM assigned_tasks
+                LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
+                WHERE task_id=$task_id
+            "
+        );
+    }
+
+    public static function get_assigned_tasks($filter=null) {
+
+        $where = "1";
+        $order = "assigned_tasks.status ASC, assigned_tasks.start_date ASC";
+
+        if ($filter!=null) {
+
+            if (isset($filter['meeting_id']) && $filter['meeting_id']!='') {
+                $where .= " AND assigned_tasks.meeting_id=".$filter['meeting_id'];
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    task_id, meeting_id, start_date, estimated_time, units, task_description,
+                    observations, score, priority,
+                    CONCAT(user_data.names, ' ', user_data.surnames) AS assigned_to,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM assigned_tasks
+                LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
+                LEFT JOIN status_descriptions ON status_descriptions.status=assigned_tasks.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+}
+?>

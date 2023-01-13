@@ -694,6 +694,12 @@ class ReferralsModel {
                     ";
                 break;
 
+                case 'PV01':
+                    $where .= "
+                        AND referrals.zone_id='.'
+                    ";
+                break;
+
                 case 'PR01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."

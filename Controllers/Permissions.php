@@ -80,43 +80,78 @@ class Controller {
                     break;
 
                 case 'edit':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['name']!='') {
-                            UsersModel::edit_user(
-                                $_POST['user_data_id'],
+
+                    if ($paths[3]=='module') {
+
+                        if (isset($_POST['action'])) {
+                            PermissionsModel::edit_module(
+                                $_POST['module_id'],
+                                $_POST['group_id'],
+                                $_POST['module'],
+                                $_POST['file'],
+                                $_POST['pages'],
+                                $_POST['icon'],
                                 $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $_POST['password'],
-                                $_POST['photo']
+                                $_POST['description'],
+                                $_POST['access_to']
                             );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
-                            }
-                            else {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
+
+                            echo "<script>window.history.go(-1);</script>";
                         }
                         else {
-                            echo "<script>window.history.go(-1);</script>";
+                            $module = PermissionsModel::get_module($paths[4]);
+                            $groups = PermissionsModel::get_groups();
+                            $roles = UsersModel::get_roles();
+
+                            UsersViews::open_container($title);
+                            PermissionsViews::form_edit_module($path, $module[0], $groups, $roles, $permissions=null);
+                            UsersViews::close_container();
                         }
                     }
                     else {
-                        $user = UsersModel::get_user($paths[3]);
+                        if (isset($_POST['action'])) {
+                            if ($_POST['name']!='') {
+                                UsersModel::edit_user(
+                                    $_POST['user_data_id'],
+                                    $_POST['name'],
+                                    $_POST['phones'],
+                                    $_POST['email'],
+                                    $_POST['password'],
+                                    $_POST['photo']
+                                );
+                                if (isset($_SESSION[$appname][$path]['return'])) {
+                                    unset($_SESSION[$appname][$path]['return']);
+                                    echo "<script>window.history.go(-2);</script>";
+                                }
+                                else {
+                                    echo "<script>window.location.href = '$path';</script>";
+                                }
+                            }
+                            else {
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        else {
+                            $user = UsersModel::get_user($paths[3]);
 
-                        UsersViews::open_container($title);
-                        UsersViews::form_edit_user($path, $user[0]);
-                        UsersViews::close_container();
+                            UsersViews::open_container($title);
+                            UsersViews::form_edit_user($path, $user[0]);
+                            UsersViews::close_container();
+                        }
                     }
                     break;
 
                 case 'view':
-                    $user = UsersModel::get_user($paths[3]);
+                    if ($paths[3]=='module') {
+                    }
+                    else {
 
-                    UsersViews::open_container($title);
-                    UsersViews::form_view_user($path, $user[0]);
-                    UsersViews::close_container();
+                        $user = UsersModel::get_user($paths[3]);
+
+                        UsersViews::open_container($title);
+                        UsersViews::form_view_user($path, $user[0]);
+                        UsersViews::close_container();
+                    }
                     break;
 
                 case 'enable':

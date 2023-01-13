@@ -2,44 +2,70 @@ window.addEvent(
     'domready',
     function() {
 
+        if ($('icon-preview')!=null) {
+            $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
+            $('icon').addEvent(
+                'keyup',
+                function(e) {
+                    $('icon-preview').set('html', "<i class='fas " + e.target.value + "'></i>");
+                }
+            );
+        }
+
         if ($('form_contracts')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
-            if ($('plant_froms')!=null) { add_select('plant_from', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('plant_froms')!=null) { add_select('plant_from', 'span', '', null, null); }
             $('worker_id_visible').focus();
         }
 
+        if ($('form_add_meeting')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('departments')!=null) { add_select('department', 'span', '', null, null); }
+            if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_meeting', null, null); }
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_add_assigned_task')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+        }
+
+        if ($('form_add_assistant')!=null) {
+            if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_assistant', null, null); }
+            $('assistant_id_visible').focus();
+        }
+
         if ($('form_add_permit')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_license')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_medical_report')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_payment_record')!=null) {
-            if ($('payments')!=null) { add_select('payment', 'span', false, null, null); }
+            if ($('payments')!=null) { add_select('payment', 'span', '', null, null); }
             $('payment_id_visible').focus();
         }
 
         if ($('form_add_item')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', false, null, null); }
+            if ($('products')!=null) { add_select('product', 'span', '', null, null); }
             $('product_id_visible').focus();
         }
 
         if ($('form_assign_worker')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null); }
         }
 
         if ($('dispatch-resume')!=null) {
@@ -56,7 +82,7 @@ window.addEvent(
         }
 
         if ($('form_add_movement')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', true, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null); }
             $('department_id').addEvent(
                 'change',
                 function(e) {
@@ -85,20 +111,20 @@ window.addEvent(
         }
 
         if ($('form_add_pot_request')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', false, null, null); }
+            if ($('products')!=null) { add_select('product', 'span', '', null, null); }
             $('product_id_visible').focus();
         }
 
         if ($('form_add_pot_delivery')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('add-production-order')!=null) {
-            if ($('casts')!=null) { add_select('cast', 'span', false, ['product', 'request'], ['available']); }
-            if ($('products')!=null) { add_select('product', 'span', false, null, null); }
-            if ($('workers')!=null) { add_select('worker', 'span', false, null, null); }
-            if ($('requests')!=null) { add_select('request', 'span', false, null, null); }
+            if ($('casts')!=null) { add_select('cast', 'span', '', ['product', 'request'], ['available']); }
+            if ($('products')!=null) { add_select('product', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('requests')!=null) { add_select('request', 'span', '', null, null); }
             $('cast_id_visible').focus();
         }
 
@@ -398,7 +424,7 @@ window.addEvent(
     }
 );
 
-function add_select(identifier, container, is_form, chains, fields) {
+function add_select(identifier, container, form_id, chains, fields) {
 
     if ($(identifier + '_id_visible')!=null) {
 
@@ -480,7 +506,8 @@ function add_select(identifier, container, is_form, chains, fields) {
                         $(identifier + '_id_visible').value = visible;
                         $(identifier + '_id').value = e.get('data-value');
                         $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
-                        if (is_form) { $('form_assign_' + identifier).submit(); }
+                        console.log(form_id);
+                        if (form_id!='') { $(form_id).submit(); }
                     }
                 );
             }

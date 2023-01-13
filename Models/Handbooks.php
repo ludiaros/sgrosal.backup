@@ -161,6 +161,23 @@ class HandbooksModel {
         );
     }
 
+    public static function auto_update($user_id, $handbook_id) {
+
+        $sections = DB::select(
+            "
+                SELECT handbook_sections.hb_section_id, handbook_sections.handbook_id, handbook_sections.section_content
+                FROM handbook_sections
+                WHERE handbook_id=$handbook_id
+            "
+        );
+
+        $home = "http://".$_SERVER['HTTP_HOST']."/sgrosal";
+
+        foreach ($sections as $section) {
+
+            self::update_handbook_section($home, $user_id, $section['hb_section_id'], $section['section_content']);
+        }
+    }
     public static function get_handbook_sections($handbook_id) {
 
         $where = "handbook_sections.handbook_id=$handbook_id AND handbook_sections.status=113";

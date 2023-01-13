@@ -403,6 +403,10 @@ class TasksModel {
             if (isset($filter['task_status']) && $filter['task_status'] != null && count($filter['task_status'])>0) {
                 $where .= " AND tasks.status IN (".implode(',', $filter['task_status']).")";
             }
+
+            if (isset($filter['min_value'])) {
+                $where .= " AND tasks.precio_unidad>=".$filter['min_value'];
+            }
         }
 
         return DB::select(

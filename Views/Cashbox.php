@@ -726,6 +726,7 @@ class CashboxViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='text' name='linked_id' size='2' placeholder='Ref..' value='".$filter['linked_id']."' />
                         <input type='text' name='keyword' size='20' placeholder='Tipo/Motivo...' value='".$filter['keyword']."' />
                         <input type='text' name='worker' size='30' placeholder='Recibi&oacute;/Entreg&oacute;...' value='".$filter['worker']."' />
 

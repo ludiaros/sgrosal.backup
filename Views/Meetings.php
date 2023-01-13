@@ -1,0 +1,363 @@
+﻿<?php
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
+
+class MeetingViews extends View {
+
+    public static function form_add_meeting($path, $workers, $departments, $assistants) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form method='POST' id='form_add_meeting' action='$path/add' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Convocar reuni&oacute;n
+                        </span>
+
+                        <br /><label>Fecha</label>
+                        <input type='date' name='meeting_date' value='".date('Y-m-d')."' />
+
+                        <br /><label>Convoc&oacute;</label>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' value='' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
+                            </div>
+
+                            <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
+
+                        <br /><label>&Aacute;rea</label>
+                        <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+
+                        <br /><label>Descripci&oacute;n</label>
+                        <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' />
+
+                        <br /><label>Orden del d&iacute;a</label>
+                        <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='15' cols='45'></textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_add_assistants($path, $meeting, $workers, $assistants) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form method='POST' id='form_add_assistant' action='$path/assistants' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Listar asistentes
+                        </span>
+
+                        <input type='hidden' name='meeting_id' value='".$meeting['meeting_id']."' />
+
+                        <fieldset>
+                            <legend>Resumen</legend>
+                            <br /><label>Fecha</label>
+                            <input type='date' value='".$meeting['meeting_date']."' disabled />
+
+                            <br /><label>Convoc&oacute;</label>
+                            <input type='text' size='50' value='".$meeting['called_by']."' disabled />
+
+                            <br /><label>&Aacute;rea</label>
+                            <input type='text' size='50' value='".$meeting['department_name']."' disabled />
+
+                            <br /><label>Descripci&oacute;n</label>
+                            <input type='text' size='50' value='".$meeting['meeting_description']."' disabled />
+
+                            <br /><label>Orden del d&iacute;a</label>
+                            <textarea placeholder='Orden del d&iacute;a...' rows='15' cols='45' disabled>".$meeting['topics']."</textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Asistentes</legend>
+                            <br /><span class='select search' id='assistants'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='assistant_id' name='assistant_id' value='' />
+                                    <input id='assistant_id_visible' name='assistant_name' type='text' size='50' placeholder='Seleccione trabajador asistente...' />
+                                </div>
+                                <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                    <span class='assistant_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                                </div>
+                            </span>
+
+                            <br/>
+                            <br/>
+        ";
+        if ($assistants!=null) {
+            foreach ($assistants as $assistant) {
+                parent::$html .= "
+                            <span class='item big' style='max-width:25em; font-size:1em; margin:0.2em; padding:0.1em 0.5em;'>
+                                <button name='delete' value='".$assistant['assistant_id']."' title='Clear filter'><i class='fas fa-times-circle' style='font-size:1em;'></i></button>
+                                ".$assistant['assistant_name']."
+                            </span>
+                            <br/>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </fieldset>
+                        <span class='actions'>
+                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_add_assigned_tasks($path, $meeting, $task, $assigned_tasks, $workers) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form method='POST' id='form_add_assigned_task' action='$path/tasks' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Listar tareas asignadas
+                        </span>
+
+                        <fieldset style='width:calc(40% - 10px);'>
+        ";
+        if ($task!=null) {
+            parent::$html .= "
+                            <legend>Actualizar tarea</legend>
+                            <input type='hidden' name=task_id' value='".$task['task_id']."' />
+            ";
+        }
+        else {
+            parent::$html .= "
+                            <legend>Nueva tarea</legend>
+            ";
+        }
+        parent::$html .= "
+        ";
+        if ($meeting!=null) {
+            parent::$html .= "
+                            <br /><label class='small'>Reuni&oacute;n</label>
+                            <input type='hidden' name='meeting_id' value='".$meeting['meeting_id']."' />
+                            <input type='text' size='50' value='".$meeting['meeting_id']." - [".$meeting['meeting_date']."] ".$meeting['meeting_description']."' disabled />
+            ";
+        }
+        parent::$html .= "
+                            <br /><label class='small'>Fecha inicio</label>
+                            <input type='date' name='start_date'value='".($task!=null ? $task[''] : date('Y-m-d'))."'  />
+
+                            <br /><label class='small'>Tiempo est.</label>
+                            <input type='number' name='estimated_time' min='0' max='999' value='".($task!=null ? $task['estimated_time'] : 1)."' />
+                            <select name='units'>
+                                ".($task!=null ? "<option>".$task['estimated_time']."</option>" : '')."'
+                                <option>Minuto(s)</option>
+                                <option selected>Hora(s)</option>
+                                <option>D&iacute;a(s)</option>
+                                <option>Semana(s)</option>
+                                <option>Mes(es)</option>
+                            </select>
+
+                            <br /><label class='small'>Descripci&oacute;n</label>
+                            <input type='text' name='task_description' size='50' value='".($task!=null ? $task['task_description'] : 1)."' />
+
+                            <br /><label class='small'>Asignado a</label>
+                            <span class='select search' id='workers'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='worker_id' name='worker_id' value='".($task!=null ? $task['user_data_id'] : 1)."' />
+                                    <input id='worker_id_visible' name='worker_name' type='text' size='50' placeholder='Seleccione trabajador...' value='".($task!=null ? "adasdas" : '')."' />
+                                </div>
+                                <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                    <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                                </div>
+                            </span>
+
+                            <br /><label class='small'>Observaciones</label>
+                            <textarea name ='observations' placeholder='Observaciones...' cols='45'>".($task!=null ? $task['observations'] : '')."</textarea>
+
+                            <br /><label class='small'>Calificac&oacute;n</label>
+                            <input type='number' name='score' min='0' max='100' value='".($task!=null ? $task['score'] : 100)."' />
+
+                            <br /><label class='small'>Prioridad</label>
+                            <input type='number' name='priority' min='1' max='10' value='".($task!=null ? $task['priority'] : 5)."' />
+
+                            <span class='actions'>
+        ";
+        if ($task!=null) {
+            parent::$html .= "
+                                <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-redo button update'></i></button>
+            ";
+        }
+        else {
+            parent::$html .= "
+                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
+            ";
+        }
+        parent::$html .= "
+                            </span>
+                        </fieldset>
+
+                        <fieldset style='width:calc(60% - 10px);'>
+                            <legend>Tareas asignadas</legend>
+                            <div>
+                                <table class='data'>
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>ID R.</th>
+                                            <th>Fecha<br/>Tiempo est.</th>
+                                            <th>Responsable<br/>Descripci&oacute;n</th>
+                                            <th>Prio</th>
+                                            <th>Puntaje</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+        ";
+        if ($assigned_tasks!=null && count($assigned_tasks)>0) {
+            foreach ($assigned_tasks as $task) {
+                parent::$html .= "
+                                        <tr class='".$task['class']."'>
+                                            <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
+                                            <td>
+                                                ".(
+                                                $task['meeting_id']!=''
+                                                ?
+                                                "<a href='$path/view/".$task['meeting_id']."'>[".$task['meeting_id']."]</a>"
+                                                :
+                                                ""
+                                                )."
+                                            </td>
+                                            <td>".$task['start_date']."<br/>".$task['estimated_time']." ".$task['units']."</td>
+                                            <td>".$task['assigned_to']."<br/>".$task['task_description']."</td>
+                                            <td>
+                                                <form method='POST' action='$path/priority'>
+                                                    <input type='hidden' name='task_id' value='".$task['task_id']."' />
+                                                    <input type='number' name='priority' min='1' max='10' value='".$task['priority']."' />
+                                                    <button><i class='fas fa-save action table plus'></i></button>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <form method='POST' action='$path/score'>
+                                                    <input type='hidden' name='task_id' value='".$task['task_id']."' />
+                                                    <input type='number' name='score' min='0' max='100' value='".$task['score']."' />
+                                                    <button><i class='fas fa-save action table plus'></i></button>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <a href='$path/tasks/".($meeting!=null ? $meeting['meeting_id'] : "")."/edit/".$task['task_id']."'><i class='fas fa-edit action table edit'></i></a>
+                                            </td>
+                                        </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                    </tbody>
+
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_filter($path, $filter) {
+        parent::$html .= "
+                <div class='form-filter'>
+                    <form method='POST' action='$path/filter'>
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+
+                        <span class='actions'>
+                            <button name='action' value='SEARCH' title='Filter meeting'><i class='fas fa-search action filter search'></i></button>
+                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function list_meetings($path, $meetings, $actions) {
+        parent::$html .= "
+                <div class='content'>
+                    <table class='data'>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Report&oacute;</th>
+                                <th>Fecha<br/>Convoc&oacute;</th>
+                                <th>&Aacute;rea<br/>Descripci&oacute;n</th>
+                                <th>Orden del d&iacute;a</th>
+                                <th>Asistentes</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+        ";
+        if ($meetings!=null && count($meetings)>0) {
+            foreach ($meetings as $meeting) {
+                parent::$html .= "
+                            <tr>
+                                <td>".$meeting['meeting_id']."</td>
+                                <td class='users'>
+                                    <span title='Ingresado: ".$meeting['creation_date']."'>".$meeting['created_by']."</span>
+                                </td>
+                                <td>".$meeting['meeting_date']."<br/>".$meeting['called_by']."</td>
+                                <td>".$meeting['department_name']."<br />".$meeting['meeting_description']."</td>
+                                <td><span title='".$meeting['topics']."'>".$meeting['topics']."</span></td>
+                                <td></td>
+                                <td class='actions'>
+                ";
+                foreach ($actions as $action) {
+                    if (in_array($meeting['status'], $action['if_status']) && $action['type']=='table') {
+                        parent::$html .= "
+                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                            </a>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                </td>
+                            </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                        </tbody>
+                    </table>
+                </div>
+        ";
+    }
+}
+?>

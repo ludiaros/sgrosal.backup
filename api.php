@@ -233,6 +233,7 @@ if (isset($paths[1])) {
                 $user_id = (isset($_SESSION[$_INFO['name']]['profile']['id']) ? $_SESSION[$_INFO['name']]['profile']['id'] : null);
                 if ($user_id!==null) {
                     $data['status'] = HandbooksModel::update_handbook_section(
+                        $_INFO['home'],
                         $user_id,
                         $data['hb_section_id'],
                         $data['content']

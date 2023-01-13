@@ -71,6 +71,99 @@ class PermissionsViews extends View {
                 </div>
         ";
     }
+
+    public static function form_edit_module($path, $module, $groups, $roles, $permissions) {
+        parent::$html .= "
+                <div id='form_edit_module' class='form-action'>
+                    <form method='POST' action='$path/edit/module' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Actualizar m&oacute;dulo
+                        </span>
+
+                        <input type='hidden' name='module_id' value='".$module['module_id']."' />
+
+                        <fieldset>
+                            <legend>M&oacute;dulo</legend>
+
+                            <br /><label class='small obligatory'>Grupo</label>
+                            <select name='group_id'>
+        ";
+        if ($groups!=null) {
+            foreach ($groups as $group) {
+                if ($group['group_id']==$module['group_id']) {
+                    parent::$html .= "
+                                <option value='".$group['group_id']."' selected>".$group['name']."</option>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                <option value='".$group['group_id']."'>".$group['name']."</option>
+                    ";
+                }
+            }
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label class='small obligatory'>Routing</label>
+                            <input type='text' name='module' size='10' value='".$module['module']."' />
+
+                            <br /><label class='small obligatory'>Archivo</label>
+                            <input type='text' name='file' size='25' value='".$module['file']."' />
+
+                            <br /><label class='small'>Paginaci&oacute;n</label>
+                            <input type='number' name='pages' min='0' max='100' value='".$module['pages']."' />
+
+                            <br /><label class='small'>Icono</label>
+                            <input type='text' id='icon' name='icon' size='15' value='".$module['icon']."' />
+                            <span class='pseudo-input' id='icon-preview'></span>
+
+                            <br /><label class='small obligatory'>Nombre</label>
+                            <input type='text' name='name' size='25' value='".$module['name']."' />
+
+                            <br /><label class='small'>Descripci&oacute;n</label>
+                            <input type='text' name='description' size='40' value='".$module['description']."' />
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Permisos</legend>
+                            <input type='hidden' name='access_to[]' value='devel' />
+        ";
+        if ($roles!=null) {
+            $access_to = explode(',', $module['access_to']);
+            foreach ($roles as $role) {
+                if (in_array($role['role_name'], $access_to)) {
+                    parent::$html .= "
+                            <span class='pseudo-input' style='width:8.5em;'>
+                                <input type='checkbox' name='access_to[]' value='".$role['role_name']."' checked />
+                                <i class='fas ".$role['role_icon']."'></i>
+                                ".$role['role_description']."
+                            </span>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                            <span class='pseudo-input' style='width:8.5em;'>
+                                <input type='checkbox' name='access_to[]' value='".$role['role_name']."' />
+                                <i class='fas ".$role['role_icon']."'></i>
+                                ".$role['role_description']."
+                            </span>
+                    ";
+                }
+            }
+        }
+        parent::$html .= "
+                        </fieldset>
+
+                        <span class='actions'>
+                            <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-rotate-right button update'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_filter($path, $filter) {
         parent::$html .= "
                 <div class='form-filter'>
@@ -164,7 +257,11 @@ class PermissionsViews extends View {
             foreach ($modules as $module) {
                 parent::$html .= "
                                     <tr class='module'>
-                                        <td class='module_name'><i class='fas ".$module['icon']."'></i> ".$module['name']." (".$module['module_id'].")</td>
+                                        <td class='module_name'>
+                                            <a href='$path/edit/module/".$module['module_id']."'>
+                                                <i class='fas ".$module['icon']."'></i> ".$module['name']."
+                                            </a>
+                                        </td>
                 ";
                 foreach ($roles as $role) {
                     parent::$html .= "
@@ -199,7 +296,11 @@ class PermissionsViews extends View {
                     if (strlen($module_action['action_title'])>2) {
                         parent::$html .= "
                                     <tr class='module_action'>
-                                        <td class='module_action_name'><i class='fas ".$module_action['action_icon']."'></i> ".$module_action['action_title']."</td>
+                                        <td class='module_action_name'>
+                                            <a href='$path/edit/action/".$module_action['action_id']."'>
+                                                <i class='fas ".$module_action['action_icon']."'></i> ".$module_action['action_title']."
+                                            </a>
+                                        </td>
                         ";
                         foreach ($roles as $role) {
                             parent::$html .= "

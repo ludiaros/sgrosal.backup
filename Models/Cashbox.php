@@ -347,7 +347,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.reference_id IS NOT NULL
+                    WHERE movements.reference_id IS NOT NULL AND movements.status!=122
                     GROUP BY movements.reference_id
                 ) AS linked ON linked.reference_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -376,7 +376,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.reference_id IS NOT NULL
+                    WHERE movements.reference_id IS NOT NULL AND movements.status!=122
                     GROUP BY movements.reference_id
                 ) AS linked ON linked.reference_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -407,6 +407,10 @@ class CashboxModel {
 
             if (isset($filter['reference_id']) && $filter['reference_id']!='') {
                 $where .= " AND movements.reference_id=".$filter['reference_id'];
+            }
+
+            if (isset($filter['linked_id']) && $filter['linked_id']!='') {
+                $where .= " AND (movements.movement_id=".$filter['linked_id']." OR movements.reference_id=".$filter['linked_id'].")";
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini']!='') {

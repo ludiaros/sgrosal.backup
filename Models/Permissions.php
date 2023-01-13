@@ -9,6 +9,65 @@ class PermissionsModel {
 
     }
 
+    public static function add_module($group_id, $module, $file, $pages, $name, $description, $icon, $access_to, $visible_to) {
+
+        $module = DB::insert(
+            "
+                INSERT INTO modules (
+                    group_id,
+                    module,
+                    path,
+                    file,
+                    pages
+                    shortname,
+                    name,
+                    description,
+                    icon,
+                    access_to,
+                    visible_to
+                )
+                VALUES (
+                    $group_id,
+                    '".strtolower($module)."',
+                    '".strtolower($module)."',
+                    '$file',
+                    $pages,
+                    '".htmlentities($name)."',
+                    '".htmlentities($name)."',
+                    '".htmlentities($description)."',
+                    '$icon',
+                    ".implode(',', $access_to).",
+                    ".implode(',', $visible_to)."
+                )
+            "
+        );
+
+        return $module;
+    }
+
+    public static function edit_module($module_id, $group_id, $module, $file, $pages, $icon, $name, $description, $access_to) {
+
+        DB::insert(
+            "
+                UPDATE
+                    modules
+                SET
+                    group_id=$group_id,
+                    module='".strtolower($module)."',
+                    path='".strtolower($module)."',
+                    file='$file',
+                    shortname='".htmlentities($name)."',
+                    name='".htmlentities($name)."',
+                    description='".htmlentities($description)."',
+                    icon='$icon',
+                    access_to='".implode(',', $access_to)."',
+                    visible_to='".implode(',', $access_to)."'
+                WHERE module_id=$module_id
+            "
+        );
+        DB::log_query();
+    }
+
     public static function enable_module($module_id, $role) {
 
         DB::update(
@@ -16,6 +75,14 @@ class PermissionsModel {
                 UPDATE modules
                 SET access_to=CONCAT(access_to, ',$role'), visible_to=CONCAT(visible_to, ',$role')
                 WHERE access_to NOT LIKE '%$role%' AND module_id=$module_id
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE groups
+                SET access_to=CONCAT(access_to, ',$role'), visible_to=CONCAT(visible_to, ',$role')
+                WHERE access_to NOT LIKE '%$role%' AND group_id=(SELECT group_id FROM modules WHERE module_id=$module_id)
             "
         );
     }
@@ -43,9 +110,27 @@ class PermissionsModel {
 
         DB::update(
             "
-                UPDATE module_actions
-                SET action_access_to=CONCAT(action_access_to, ',$role')
-                WHERE action_access_to NOT LIKE '%$role%' AND action_id=$action_id
+                UPDATE
+                    module_actions
+                SET
+                    action_access_to=CONCAT(action_access_to, ',$role')
+                WHERE
+                    action_access_to NOT LIKE '%$role%'
+                    AND
+                    action_id=$action_id
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE
+                    modules
+                SET
+                    access_to=CONCAT(access_to, ',$role')
+                WHERE
+                    access_to NOT LIKE '%$role%'
+                    AND
+                    module_id=(SELECT module_id FROM module_actions WHERE action_id=$action_id)
             "
         );
     }
@@ -67,6 +152,37 @@ class PermissionsModel {
                 WHERE action_access_to LIKE '%$role%' AND action_id=$action_id
             "
         );
+    }
+
+    public static function get_groups() {
+
+        $groups = DB::select(
+            "
+                SELECT groups.group_id, groups.icon, groups.name
+                FROM groups
+            "
+        );
+
+        return $groups;
+    }
+
+    public static function get_module($module_id) {
+
+        $module = DB::select(
+            "
+                SELECT
+                    modules.module_id, modules.group_id,
+                    modules.module, modules.path, modules.file,
+                    modules.shortname, modules.name, modules.description, modules.icon, modules.pages,
+                    modules.access_to, modules.visible_to,
+                    groups.path AS group_path, groups.icon AS group_icon, groups.name AS group_name
+                FROM modules
+                LEFT JOIN groups ON groups.group_id=modules.module_id
+                WHERE modules.module_id=$module_id
+            "
+        );
+
+        return $module;
     }
 
     public static function get_modules($filter=null, $where="modules.module_id>1") {
