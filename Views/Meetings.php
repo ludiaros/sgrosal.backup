@@ -131,16 +131,16 @@ class MeetingViews extends View {
         ";
     }
 
-    public static function form_add_assigned_tasks($path, $meeting, $task, $assigned_tasks, $workers) {
+    public static function form_add_assigned_tasks($path, $meeting, $task, $assigned_tasks, $departments, $workers) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form method='POST' id='form_add_assigned_task' action='$path/tasks' autocomplete='off'>
+                    <form method='POST' id='form_add_assigned_task' action='$path/tasks'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Listar tareas asignadas
                         </span>
 
-                        <fieldset style='width:calc(40% - 10px);'>
+                        <fieldset style='width:calc(35% - 10px);'>
         ";
         if ($task!=null) {
             parent::$html .= "
@@ -159,7 +159,7 @@ class MeetingViews extends View {
             parent::$html .= "
                             <br /><label class='small'>Reuni&oacute;n</label>
                             <input type='hidden' name='meeting_id' value='".$meeting['meeting_id']."' />
-                            <input type='text' size='50' value='".$meeting['meeting_id']." - [".$meeting['meeting_date']."] ".$meeting['meeting_description']."' disabled />
+                            <input type='text' size='40' value='".$meeting['meeting_id']." - [".$meeting['meeting_date']."] ".$meeting['meeting_description']."' disabled />
             ";
         }
         parent::$html .= "
@@ -167,24 +167,25 @@ class MeetingViews extends View {
                             <input type='date' name='start_date'value='".($task!=null ? $task[''] : date('Y-m-d'))."'  />
 
                             <br /><label class='small'>Tiempo est.</label>
-                            <input type='number' name='estimated_time' min='0' max='999' value='".($task!=null ? $task['estimated_time'] : 1)."' />
+                            <input type='number' name='estimated_time' min='0' max='999' value='".($task!=null ? $task['estimated_time'] : 0)."' />
                             <select name='units'>
                                 ".($task!=null ? "<option>".$task['estimated_time']."</option>" : '')."'
+                                <option selected>Sin definir</option>
                                 <option>Minuto(s)</option>
-                                <option selected>Hora(s)</option>
+                                <option>Hora(s)</option>
                                 <option>D&iacute;a(s)</option>
                                 <option>Semana(s)</option>
                                 <option>Mes(es)</option>
                             </select>
 
                             <br /><label class='small'>Descripci&oacute;n</label>
-                            <input type='text' name='task_description' size='50' value='".($task!=null ? $task['task_description'] : 1)."' />
+                            <input type='text' name='task_description' size='35' value='".($task!=null ? $task['task_description'] : '')."' />
 
                             <br /><label class='small'>Asignado a</label>
                             <span class='select search' id='workers'>
                                 <div class='select-title'>
-                                    <input type='hidden' id='worker_id' name='worker_id' value='".($task!=null ? $task['user_data_id'] : 1)."' />
-                                    <input id='worker_id_visible' name='worker_name' type='text' size='50' placeholder='Seleccione trabajador...' value='".($task!=null ? "adasdas" : '')."' />
+                                    <input type='hidden' id='worker_id' name='worker_id' value='".($task!=null ? $task['user_data_id'] : '')."' />
+                                    <input id='worker_id_visible' name='worker_name' type='text' size='35' placeholder='Seleccione trabajador...' value='".($task!=null ? "adasdas" : '')."' autocomplete='off' />
                                 </div>
                                 <div class='select-content'>
         ";
@@ -197,11 +198,22 @@ class MeetingViews extends View {
                                 </div>
                             </span>
 
-                            <br /><label class='small'>Observaciones</label>
-                            <textarea name ='observations' placeholder='Observaciones...' cols='45'>".($task!=null ? $task['observations'] : '')."</textarea>
+                            <br /><label class='small'>&Aacute;rea</label>
+                            <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+                                    <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
+        }
+        parent::$html .= "
+                            </select>
 
-                            <br /><label class='small'>Calificac&oacute;n</label>
-                            <input type='number' name='score' min='0' max='100' value='".($task!=null ? $task['score'] : 100)."' />
+                            <br /><label class='small'>Observaciones</label>
+                            <textarea name ='observations' placeholder='Observaciones...' cols='30'>".($task!=null ? $task['observations'] : '')."</textarea>
+
+                            <br /><label class='small'>Calificaci&oacute;n</label>
+                            <input type='number' name='score' min='0' max='100' value='".($task!=null ? $task['score'] : 0)."' />
 
                             <br /><label class='small'>Prioridad</label>
                             <input type='number' name='priority' min='1' max='10' value='".($task!=null ? $task['priority'] : 5)."' />
@@ -222,7 +234,7 @@ class MeetingViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='width:calc(60% - 10px);'>
+                        <fieldset style='width:calc(65% - 10px);'>
                             <legend>Tareas asignadas</legend>
                             <div>
                                 <table class='data'>
@@ -231,9 +243,9 @@ class MeetingViews extends View {
                                             <th></th>
                                             <th>ID R.</th>
                                             <th>Fecha<br/>Tiempo est.</th>
-                                            <th>Responsable<br/>Descripci&oacute;n</th>
-                                            <th>Prio</th>
-                                            <th>Puntaje</th>
+                                            <th>Responsable<br/>&Aacute;rea</th>
+                                            <th>Descripci&oacute;n<br/>Observaciones</th>
+                                            <th>Prio<br/>Puntaje</th>
                                         </tr>
                                     </thead>
 
@@ -254,15 +266,15 @@ class MeetingViews extends View {
                                                 )."
                                             </td>
                                             <td>".$task['start_date']."<br/>".$task['estimated_time']." ".$task['units']."</td>
-                                            <td>".$task['assigned_to']."<br/>".$task['task_description']."</td>
+                                            <td>".$task['assigned_to']."<br/>".$task['department_name']."</td>
+                                            <td>".$task['task_description']."<br/><span title='".$task['observations']."'>".$task['observations']."</span></td>
                                             <td>
                                                 <form method='POST' action='$path/priority'>
                                                     <input type='hidden' name='task_id' value='".$task['task_id']."' />
                                                     <input type='number' name='priority' min='1' max='10' value='".$task['priority']."' />
                                                     <button><i class='fas fa-save action table plus'></i></button>
                                                 </form>
-                                            </td>
-                                            <td>
+                                                <br/>
                                                 <form method='POST' action='$path/score'>
                                                     <input type='hidden' name='task_id' value='".$task['task_id']."' />
                                                     <input type='number' name='score' min='0' max='100' value='".$task['score']."' />

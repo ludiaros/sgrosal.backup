@@ -54,7 +54,7 @@ class Controller {
                         $_SESSION[$appname][$path]['assistants'][$_POST['assistant_id']]['assistant_name'] = $_POST['assistant_name'];
                     }
                     if (isset($_POST['action'])) {
-                        if (count($_SESSION[$appname][$path]['assistants'])>0 && $_POST['worker_id']!='' && $_POST['meeting_description']) {
+                        if ($_POST['worker_id']!='' && $_POST['meeting_description']) {
                             $status = MeetingModel::add_meeting(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['meeting_date'],
@@ -119,21 +119,21 @@ class Controller {
 
                 case 'tasks':
                     if (isset($_POST['action'])) {
-                        if (isset($_POST['task_id'])) {
-                        }
-                        else {
+                        if ($_POST['action']=='SAVE') {
                             MeetingModel::add_assigned_task(
                                 $_SESSION[$appname]['profile']['id'],
-                                $_POST['meeting_id'],
+                                (isset($_POST['meeting_id']) ? $_POST['meeting_id'] : 0),
                                 $_POST['start_date'],
                                 $_POST['estimated_time'],
                                 $_POST['units'],
                                 $_POST['task_description'],
                                 $_POST['worker_id'],
+                                $_POST['department_id'],
                                 $_POST['observations'],
                                 $_POST['score'],
                                 $_POST['priority']
                             );
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -143,8 +143,8 @@ class Controller {
                         $task = null;
                         $meeting = null;
                         if (isset($paths[3])) {
-                            $assistants = MeetingModel::get_assistants($paths[3], $mode='ONLYCOLUMN');
-                            $filter['workers'] = $assistants;
+                            //$assistants = MeetingModel::get_assistants($paths[3], $mode='ONLYCOLUMN');
+                            //$filter['workers'] = $assistants;
                             $filter['meeting_id'] = $paths[3];
 
                             $meeting = MeetingModel::get_meeting($paths[3]);
@@ -154,11 +154,43 @@ class Controller {
                             }
                         }
 
+                        $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers($filter);
                         $tasks = MeetingModel::get_assigned_tasks($filter);
 
                         MeetingViews::open_container($title);
-                        MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $workers);
+                        MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $departments, $workers);
+                        MeetingViews::close_container();
+                    }
+                    break;
+
+                case 'tasklist':
+                    if (isset($_POST['action'])) {
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $task = null;
+                        $meeting = null;
+                        if (isset($paths[3])) {
+                            //$assistants = MeetingModel::get_assistants($paths[3], $mode='ONLYCOLUMN');
+                            //$filter['workers'] = $assistants;
+                            $filter['meeting_id'] = $paths[3];
+
+                            $meeting = MeetingModel::get_meeting($paths[3]);
+
+                            if (isset($paths[4]) && $paths[4]=='edit') {
+                                $task = MeetingModel::get_assigned_task($paths[5]);
+                            }
+                        }
+
+                        $departments = WorkersModel::get_departments();
+                        $workers = WorkersModel::get_workers($filter);
+                        $tasks = MeetingModel::get_assigned_tasks($filter);
+
+                        MeetingViews::open_container($title);
+                        MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $departments, $workers);
                         MeetingViews::close_container();
                     }
                     break;

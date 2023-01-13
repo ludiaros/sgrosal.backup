@@ -101,7 +101,7 @@ class MeetingModel {
         );
     }
 
-    public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $worker_id, $observations, $score, $priority) {
+    public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $worker_id, $department_id, $observations, $score, $priority) {
 
         DB::insert(
             "
@@ -112,6 +112,7 @@ class MeetingModel {
                     units,
                     task_description,
                     assigned_to,
+                    department_id,
                     observations,
                     score,
                     priority,
@@ -125,16 +126,18 @@ class MeetingModel {
                     $estimated_time,
                     '$units',
                     '".htmlentities($task_description)."',
-                    $worker_id,
+                    ".($worker_id!='' ? $worker_id : 0).",
+                    $department_id,
                     '".htmlentities($observations)."',
                     $score,
                     $priority,
                     $created_by,
                     NOW(),
-                    3
+                    ".($worker_id!='' ? 141 : 140)."
                 )
             "
         );
+        DB::log_query();
     }
 
     public static function get_assistants($meeting_id, $mode=null) {
@@ -160,7 +163,6 @@ class MeetingModel {
                 VALUES ($meeting_id, $assistant_id, NOW(), 2)
             "
         );
-        DB::log_query();
     }
 
     public static function remove_assistant($meeting_id, $assistant_id) {
@@ -172,7 +174,6 @@ class MeetingModel {
                 WHERE meeting_id=$meeting_id AND worker_id=$assistant_id
             "
         );
-        DB::log_query();
     }
 
     public static function get_meeting($meeting_id) {
@@ -271,7 +272,7 @@ class MeetingModel {
     public static function get_assigned_tasks($filter=null) {
 
         $where = "1";
-        $order = "assigned_tasks.status ASC, assigned_tasks.start_date ASC";
+        $order = "assigned_tasks.status ASC, assigned_tasks.priority ASC";
 
         if ($filter!=null) {
 
@@ -285,10 +286,12 @@ class MeetingModel {
                 SELECT
                     task_id, meeting_id, start_date, estimated_time, units, task_description,
                     observations, score, priority,
+                    departments.department_name,
                     CONCAT(user_data.names, ' ', user_data.surnames) AS assigned_to,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM assigned_tasks
                 LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
+                LEFT JOIN departments ON departments.department_id=assigned_tasks.department_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=assigned_tasks.status
                 WHERE $where
                 ORDER BY $order

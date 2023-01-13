@@ -23,11 +23,11 @@ nav div.menu a.menu-group i { display:block; font-size:1em; }
 nav div.menu a.menu-group span { display:block; font-size:0.75em; }
 nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
 nav div.menu span.submenu { display:none; }
-nav div.menu span.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:center; padding:5px 0; }
+nav div.menu span.submenu a.menu-item { display:block; color:#006633; border-bottom:1px solid #BBCCCC; text-align:left; padding:5px 0; }
 nav div.menu span.submenu a.menu-item:hover { background:#990000; color:#FFFFFF; text-decoration:none; }
 nav div.menu span.submenu a.menu-item.selected { background:#006633; color:#F0F0F0; font-weight:bold; }
-nav div.menu span.submenu a.menu-item i { display:block; font-size:1em; }
-nav div.menu span.submenu a.menu-item span { display:block; font-size:0.8em; }
+nav div.menu span.submenu a.menu-item i { display:inline; padding-left:0.5em; font-size:0.8em; }
+nav div.menu span.submenu a.menu-item span { display:inline; font-size:0.8em; }
 nav div.menu:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; border:3px solid #990000; }
 nav div.menu:hover span.submenu { display:block; border:3px solid #990000; }
 nav div.menu.selected a.menu-group { border:3px solid #002010; font-weight:bold; }
@@ -152,7 +152,6 @@ div.form-action > form input[type='date'] { margin:3px; }
 div.form-action > form input[type='datetime'] { margin:3px; }
 div.form-action > form input[type='radio'] { margin:5px 0 5px 5px; }
 div.form-action > form select { margin:5px; }
-div.form-action > form span.pseudo-input { margin:5px; }
 div.form-action > form textarea { margin:5px; }
 div.form-action > form img { margin:5px; }
 div.form-action > form table { margin:5px; width:calc(100% - 30px); }
@@ -493,12 +492,7 @@ span.message.error { background:#FFAA55; color:#ffffff; }
 
 span.obligatory { color:#AA0000; font-size:0.8em; }
 
-span.pseudo-input { display:inline-block; padding:3px 6px 3px 5px; margin-right:10px; border:none; border-bottom:1px solid silver; }
-span.pseudo-input:hover { box-shadow:1px 1px 2px #AAEEFF; }
-span.pseudo-input.readonly { cursor:not-allowed; background:#FAFAFA; border:1px solid #990000; }
-span.pseudo-input i { font-size:0.7em; }
-
-span.quantity { font-weight:bold; }
+span.quantity { font-weight:bold; text-align:right; }
 span.quantity.big { font-weight:bold; font-size:1.5em; }
 span.quantity.small { font-weight:normal; font-size:0.8em; }
 span.quantity.income { color:green; }
@@ -667,11 +661,7 @@ table#modules thead tr th.module_name { vertical-align:middle; text-align:left; 
 table#modules tbody tr td { text-align:center; padding:1px; }
 table#modules tbody tr.module { border-top:5px solid silver; }
 table#modules tbody tr td.module_name { text-align:left; }
-table#modules tbody tr td.module_name a { color:#004040; font-weight:bold; }
-table#modules tbody tr td.module_name a:hover { text-decoration:underline; }
-table#modules tbody tr td.module_action_name { text-align:left; padding-left:25px; }
-table#modules tbody tr td.module_action_name a { color:#004040; }
-table#modules tbody tr td.module_action_name a:hover { text-decoration:underline; }
+table#modules tbody tr td.module_action_name { text-align:left; padding-left:15px; }
 table#modules tbody tr td i { width:16px; margin-right:5px; text-align:center; }
 table#modules tbody tr td i.action { width:auto; margin:0 auto; padding:0 10px; }
 
@@ -780,7 +770,6 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     form select { margin:0 auto; padding:5px; width:auto; }
     form textarea { margin:0 auto; padding:5px; width:auto; }
     form fieldset { margin:0 auto; padding:5px; width:auto; }
-    form span.pseudo-input { margin:0 auto; padding:5px; width:auto; }
     form span#modal-filter { margin:0 auto; padding:5px; width:auto; }
     form label { text-align:left; }
     form img.photo { margin:0 auto; text-align:center; }
@@ -818,12 +807,12 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
     img.section-icon { margin:25px 5px 25px 5px; width:64px; vertical-align:middle; }
     span.section-item-title { clear:both; }
 
-    nav { float:left; width:81px; position:fixed; z-index:0; top:0; bottom:0; padding:0; border-right:2px solid #BBCCCC; }
+    nav { float:left; width:96px; position:fixed; z-index:0; top:0; bottom:0; padding:0; border-right:2px solid #BBCCCC; }
 
     nav a.menu-item { padding:5px 0; }
     nav > span.menu-toggle { display:none; }
 
-    main { width:calc(100% - 105px); padding:20px 10px 10px 10px; float:right; }
+    main { width:calc(100% - 120px); padding:20px 10px 10px 10px; float:right; }
     main > div.modules { max-height:calc(100% - 40px); margin-left:10px; overflow:auto; }
     main > div.content { max-height:calc(100% - 128px); margin-left:10px; overflow:auto; }
     main > div.card-list { max-height:calc(100% - 128px); overflow:auto; }
