@@ -491,6 +491,7 @@ span.message.warning { background:#FFAA55; color:#ffffff; }
 span.message.error { background:#FFAA55; color:#ffffff; }
 
 span.obligatory { color:#AA0000; font-size:0.8em; }
+span.pseudo-input { padding:3px 0 3px 5px; margin-right:10px; border:none; border-bottom:1px solid silver; }
 
 span.quantity { font-weight:bold; text-align:right; }
 span.quantity.big { font-weight:bold; font-size:1.5em; }

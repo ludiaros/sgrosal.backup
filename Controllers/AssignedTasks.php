@@ -1,0 +1,159 @@
+﻿<?php
+class Controller {
+
+    public function _construct() {
+    }
+
+    public function start($server, $module, $paths, $appname) {
+
+        include_once("./Models/Utilities.php");
+        include_once("./Models/Workers.php");
+        include_once("./Models/AssignedTasks.php");
+        include_once("./Views/AssignedTasks.php");
+
+        $path = $module['path'];
+        $title = $module['name'];
+        $actions = $module['actions'];
+        $pages = $module['pages'];
+
+        if (isset($paths[2])) {
+
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch ($paths[2]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        AssignedTaskModel::add_assigned_task(
+                            $_SESSION[$appname]['profile']['id'],
+                            $meeting_id='NULL',
+                            $_POST['start_date'],
+                            $_POST['estimated_time'],
+                            $_POST['units'],
+                            $_POST['task_description'],
+                            $_POST['worker_id'],
+                            $_POST['department_id'],
+                            $_POST['observations'],
+                            $_POST['score'],
+                            $_POST['priority']
+
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
+
+                        AssignedTaskViews::open_container($title);
+                        AssignedTaskViews::form_add_assigned_task($path, $workers, $departments);
+                        AssignedTaskViews::close_container();
+                    }
+                    break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        AssignedTaskModel::edit_assigned_task(
+                            $_POST['task_id'],
+                            $_POST['start_date'],
+                            $_POST['estimated_time'],
+                            $_POST['units'],
+                            $_POST['task_description'],
+                            $_POST['worker_id'],
+                            $_POST['department_id'],
+                            $_POST['observations'],
+                            $_POST['score'],
+                            $_POST['priority']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
+
+                        $task = AssignedTaskModel::get_assigned_task($paths[3]);
+
+                        AssignedTaskViews::open_container($title);
+                        AssignedTaskViews::form_edit_assigned_task($path, $task[0], $workers, $departments);
+                        AssignedTaskViews::close_container();
+                    }
+                    break;
+
+                case 'priority':
+                    AssignedTaskModel::set_priority($_POST['task_id'], $_POST['priority']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'score':
+                    AssignedTaskModel::set_score($_POST['task_id'], $_POST['score']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'complete':
+                    AssignedTaskModel::set_status($paths[3], 142);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                default:
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+            }
+        }
+        else {
+
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(140,141,142);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('assigned_tasks');
+
+            $assigned_tasks = AssignedTaskModel::get_assigned_tasks($filter);
+
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $assigned_tasks);
+            $assigned_tasks = $paginator['slice'];
+
+            AssignedTaskViews::open_container($title);
+            AssignedTaskViews::form_actions($path, $actions);
+            AssignedTaskViews::form_filter($path, $filter);
+            AssignedTaskViews::list_assigned_tasks($path, $assigned_tasks, $actions);
+            AssignedTaskViews::form_pagination($path, $paginator);
+            AssignedTaskViews::close_container();
+        }
+
+        return AssignedTaskViews::output(true);
+    }
+}
+?>

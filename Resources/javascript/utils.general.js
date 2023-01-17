@@ -12,6 +12,33 @@ window.addEvent(
             );
         }
 
+        if ($('button-preview')!=null) {
+            $('button-preview').set(
+                'html',
+                "<a><i class='fas " + $('action_icon').value + " " + $('action_class').value + "'></i></a>"
+            );
+            $('action_icon').addEvent(
+                'keyup',
+                function(e) {
+                    $('button-preview').set(
+                        'html',
+                        "<a><i class='fas " + $('action_icon').value + " " + $('action_class').value + "'></i></a>"
+                    );
+                    return false;
+                }
+            );
+            $('action_class').addEvent(
+                'keyup',
+                function(e) {
+                    $('button-preview').set(
+                        'html',
+                        "<a><i class='fas " + $('action_icon').value + " " + $('action_class').value + "'></i></a>"
+                    );
+                    return false;
+                }
+            );
+        }
+
         if ($('form_contracts')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             $('worker_id_visible').focus();
@@ -31,6 +58,10 @@ window.addEvent(
         }
 
         if ($('form_add_assigned_task')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+        }
+
+        if ($('form_edit_assigned_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
         }
 

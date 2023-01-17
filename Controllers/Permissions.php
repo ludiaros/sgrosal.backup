@@ -36,108 +36,200 @@ class Controller {
                     break;
 
                 case 'add':
-                    if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = Utilities::save_photo($_FILES['photo']);
-                        if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
-                            UsersModel::add_user(
-                                $_POST['created_by'],
-                                $_POST['document_type'],
-                                $_POST['document_number'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $photo_status,
-                                $_POST['role_id'],
-                                $_POST['username'],
-                                $_POST['password']
-                            );
-                            if (isset($_SESSION[$appname][$path]['return'])) {
-                                unset($_SESSION[$appname][$path]['return']);
-                                echo "<script>window.history.go(-2);</script>";
+                    switch ($paths[3]) {
+                        case 'module':
+                            if (isset($_POST['action'])) {
+                                $status = PermissionsModel::add_module(
+                                    $_POST['group_id'],
+                                    $_POST['module'],
+                                    $_POST['file'],
+                                    $_POST['pages'],
+                                    $_POST['icon'],
+                                    $_POST['name'],
+                                    $_POST['description'],
+                                    $_POST['access_to']
+                                );
+                                if ($status) {
+                                    echo "<script>window.location.href = '$path';</script>";
+                                }
+                                else {
+                                    echo "<script>window.history.go(-1);</script>";
+                                }
                             }
                             else {
-                                echo "<script>window.location.href = '$path';</script>";
+                                $groups = PermissionsModel::get_groups();
+                                $roles = UsersModel::get_roles();
+
+                                UsersViews::open_container($title);
+                                PermissionsViews::form_add_module($path, $groups, $roles, $permissions=null);
+                                UsersViews::close_container();
                             }
-                        }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
+                            break;
 
-                        $roles = UsersModel::get_roles();
+                        case 'action':
+                            if (isset($_POST['action'])) {
+                                $status = PermissionsModel::add_action(
+                                    $_POST['module_id'],
+                                    $_POST['action_name'],
+                                    $_POST['action_path'],
+                                    $_POST['action_title'],
+                                    $_POST['action_icon'],
+                                    $_POST['action_class'],
+                                    $_POST['type'],
+                                    $_POST['if_status'],
+                                    $_POST['action_access_to']
+                                );
+                                if ($status) {
+                                    echo "<script>window.location.href = '$path';</script>";
+                                }
+                                else {
+                                    echo "<script>window.history.go(-1);</script>";
+                                }
+                            }
+                            else {
+                                $modules = PermissionsModel::get_modules();
+                                $roles = UsersModel::get_roles();
 
-                        UsersViews::open_container($title);
-                        UsersViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
-                        UsersViews::close_container();
+                                UsersViews::open_container($title);
+                                PermissionsViews::form_add_action($path, $modules, $roles, $permissions=null);
+                                UsersViews::close_container();
+                            }
+                            break;
 
-                        if (isset($paths[4]) && $paths[4]=='return') {
-                            $_SESSION[$appname][$path]['return'] = true;
-                        }
+                        default:
+                            if (isset($_POST['action'])) {
+                                header('Access-Control-Allow-Origin: *');
+                                $photo_status = Utilities::save_photo($_FILES['photo']);
+                                if ($_POST['document_number']!='' && $_POST['name']!='' && $_POST['username']!='' && $_POST['password']!='') {
+                                    UsersModel::add_user(
+                                        $_POST['created_by'],
+                                        $_POST['document_type'],
+                                        $_POST['document_number'],
+                                        $_POST['name'],
+                                        $_POST['phones'],
+                                        $_POST['email'],
+                                        $photo_status,
+                                        $_POST['role_id'],
+                                        $_POST['username'],
+                                        $_POST['password']
+                                    );
+                                    if (isset($_SESSION[$appname][$path]['return'])) {
+                                        unset($_SESSION[$appname][$path]['return']);
+                                        echo "<script>window.history.go(-2);</script>";
+                                    }
+                                    else {
+                                        echo "<script>window.location.href = '$path';</script>";
+                                    }
+                                }
+                                else {
+                                    //ERROR MESSAGE
+                                    echo "<script>window.history.go(-1);</script>";
+                                }
+                            }
+                            else {
+
+                                $roles = UsersModel::get_roles();
+
+                                UsersViews::open_container($title);
+                                UsersViews::form_add_user($path, $roles, $_SESSION[$appname]['profile']['id']);
+                                UsersViews::close_container();
+
+                                if (isset($paths[4]) && $paths[4]=='return') {
+                                    $_SESSION[$appname][$path]['return'] = true;
+                                }
+                            }
+                            break;
                     }
                     break;
 
                 case 'edit':
-
-                    if ($paths[3]=='module') {
-
-                        if (isset($_POST['action'])) {
-                            PermissionsModel::edit_module(
-                                $_POST['module_id'],
-                                $_POST['group_id'],
-                                $_POST['module'],
-                                $_POST['file'],
-                                $_POST['pages'],
-                                $_POST['icon'],
-                                $_POST['name'],
-                                $_POST['description'],
-                                $_POST['access_to']
-                            );
-
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                        else {
-                            $module = PermissionsModel::get_module($paths[4]);
-                            $groups = PermissionsModel::get_groups();
-                            $roles = UsersModel::get_roles();
-
-                            UsersViews::open_container($title);
-                            PermissionsViews::form_edit_module($path, $module[0], $groups, $roles, $permissions=null);
-                            UsersViews::close_container();
-                        }
-                    }
-                    else {
-                        if (isset($_POST['action'])) {
-                            if ($_POST['name']!='') {
-                                UsersModel::edit_user(
-                                    $_POST['user_data_id'],
+                    switch ($paths[3]) {
+                        case 'module':
+                            if (isset($_POST['action'])) {
+                                PermissionsModel::edit_module(
+                                    $_POST['module_id'],
+                                    $_POST['group_id'],
+                                    $_POST['module'],
+                                    $_POST['file'],
+                                    $_POST['pages'],
+                                    $_POST['icon'],
                                     $_POST['name'],
-                                    $_POST['phones'],
-                                    $_POST['email'],
-                                    $_POST['password'],
-                                    $_POST['photo']
+                                    $_POST['description'],
+                                    $_POST['access_to']
                                 );
-                                if (isset($_SESSION[$appname][$path]['return'])) {
-                                    unset($_SESSION[$appname][$path]['return']);
-                                    echo "<script>window.history.go(-2);</script>";
+
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                $module = PermissionsModel::get_module($paths[4]);
+                                $groups = PermissionsModel::get_groups();
+                                $roles = UsersModel::get_roles();
+
+                                UsersViews::open_container($title);
+                                PermissionsViews::form_edit_module($path, $module[0], $groups, $roles, $permissions=null);
+                                UsersViews::close_container();
+                            }
+                            break;
+
+                        case 'action':
+                            if (isset($_POST['action'])) {
+                                PermissionsModel::edit_action(
+                                    $_POST['action_id'],
+                                    $_POST['module_id'],
+                                    $_POST['action_name'],
+                                    $_POST['action_path'],
+                                    $_POST['action_title'],
+                                    $_POST['action_icon'],
+                                    $_POST['action_class'],
+                                    $_POST['type'],
+                                    $_POST['if_status'],
+                                    $_POST['action_access_to']
+                                );
+
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                $action = PermissionsModel::get_action($paths[4]);
+                                $modules = PermissionsModel::get_modules();
+                                $roles = UsersModel::get_roles();
+
+                                UsersViews::open_container($title);
+                                PermissionsViews::form_edit_action($path, $action[0], $modules, $roles, $permissions=null);
+                                UsersViews::close_container();
+                            }
+                            break;
+
+                        default:
+                            if (isset($_POST['action'])) {
+                                if ($_POST['name']!='') {
+                                    UsersModel::edit_user(
+                                        $_POST['user_data_id'],
+                                        $_POST['name'],
+                                        $_POST['phones'],
+                                        $_POST['email'],
+                                        $_POST['password'],
+                                        $_POST['photo']
+                                    );
+                                    if (isset($_SESSION[$appname][$path]['return'])) {
+                                        unset($_SESSION[$appname][$path]['return']);
+                                        echo "<script>window.history.go(-2);</script>";
+                                    }
+                                    else {
+                                        echo "<script>window.location.href = '$path';</script>";
+                                    }
                                 }
                                 else {
-                                    echo "<script>window.location.href = '$path';</script>";
+                                    echo "<script>window.history.go(-1);</script>";
                                 }
                             }
                             else {
-                                echo "<script>window.history.go(-1);</script>";
-                            }
-                        }
-                        else {
-                            $user = UsersModel::get_user($paths[3]);
+                                $user = UsersModel::get_user($paths[3]);
 
-                            UsersViews::open_container($title);
-                            UsersViews::form_edit_user($path, $user[0]);
-                            UsersViews::close_container();
-                        }
+                                UsersViews::open_container($title);
+                                UsersViews::form_edit_user($path, $user[0]);
+                                UsersViews::close_container();
+                            }
+                            break;
                     }
                     break;
 

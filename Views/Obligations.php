@@ -126,6 +126,7 @@ class ObligationsViews extends View {
                         </select>
 
                         <br /><label class='small'>Periodo</label>
+                        <input type='number' name='quantity' min='1' max='365' value='".$obligation['quantity']."' />
                         <select name='period' required>
         ";
         foreach ($periods as $key=>$value) {

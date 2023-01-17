@@ -207,10 +207,64 @@ class ObligationsModel {
 
     public static function get_obligations($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "obligations.status DESC";
 
         self::update_obligation_status($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    obligations.obligation_id, obligations.obligation_description,
+                    obligations.quantity, obligations.period, obligations.alert_time,
+                    obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
+                    obligations.review_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    departments.department_name,
+                    user_data.name,
+                    user_accounts.username,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM obligations
+                LEFT JOIN movement_types ON movement_types.type_id=obligations.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=obligations.category_id
+                LEFT JOIN departments ON departments.department_id=obligations.department_id
+                LEFT JOIN user_accounts ca ON ca.user_id=obligations.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=ca.user_data_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.reviewed_by
+                LEFT JOIN status_descriptions ON obligations.status=status_descriptions.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_obligation_payments($obligation_id) {
+
+        $order_by = "obligation_payments.obligation_id";
+
+        return DB::select(
+            "
+                SELECT
+                    obligation_payments.obligation_id,
+                    obligation_payments.date_ini, obligation_payments.date_end,
+                    obligation_payments.provider, obligation_payments.paid, obligation_payments.contact_name, obligation_payments.contact_phone,
+                    obligation_payments.observations, obligation_payments.internal_reference,
+                    obligation_payments.creation_date,
+                    user_accounts.username,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM obligation_payments
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligation_payments.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=obligation_payments.status
+                WHERE obligation_id=$obligation_id
+                ORDER BY $order_by
+            "
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -273,54 +327,7 @@ class ObligationsModel {
             }
         }
 
-        return DB::select(
-            "
-                SELECT
-                    obligations.obligation_id, obligations.obligation_description,
-                    obligations.quantity, obligations.period, obligations.alert_time,
-                    obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
-                    obligations.review_date,
-                    movement_types.type_id, movement_types.type_description,
-                    movement_categories.category_id, movement_categories.category_description,
-                    departments.department_name,
-                    user_data.name,
-                    user_accounts.username,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM obligations
-                LEFT JOIN movement_types ON movement_types.type_id=obligations.type_id
-                LEFT JOIN movement_categories ON movement_categories.category_id=obligations.category_id
-                LEFT JOIN departments ON departments.department_id=obligations.department_id
-                LEFT JOIN user_accounts ca ON ca.user_id=obligations.created_by
-                LEFT JOIN user_data ON user_data.user_data_id=ca.user_data_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.reviewed_by
-                LEFT JOIN status_descriptions ON obligations.status=status_descriptions.status
-                WHERE $where
-                ORDER BY $order
-            "
-        );
-    }
-
-    public static function get_obligation_payments($obligation_id) {
-
-        $order_by = "obligation_payments.obligation_id";
-
-        return DB::select(
-            "
-                SELECT
-                    obligation_payments.obligation_id,
-                    obligation_payments.date_ini, obligation_payments.date_end,
-                    obligation_payments.provider, obligation_payments.paid, obligation_payments.contact_name, obligation_payments.contact_phone,
-                    obligation_payments.observations, obligation_payments.internal_reference,
-                    obligation_payments.creation_date,
-                    user_accounts.username,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM obligation_payments
-                LEFT JOIN user_accounts ON user_accounts.user_id=obligation_payments.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=obligation_payments.status
-                WHERE obligation_id=$obligation_id
-                ORDER BY $order_by
-            "
-        );
+        return $where;
     }
 }
 ?>

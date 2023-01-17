@@ -9,7 +9,7 @@ class PermissionsModel {
 
     }
 
-    public static function add_module($group_id, $module, $file, $pages, $name, $description, $icon, $access_to, $visible_to) {
+    public static function add_module($group_id, $module, $file, $pages, $icon, $name, $description, $access_to) {
 
         $module = DB::insert(
             "
@@ -18,7 +18,7 @@ class PermissionsModel {
                     module,
                     path,
                     file,
-                    pages
+                    pages,
                     shortname,
                     name,
                     description,
@@ -36,8 +36,8 @@ class PermissionsModel {
                     '".htmlentities($name)."',
                     '".htmlentities($description)."',
                     '$icon',
-                    ".implode(',', $access_to).",
-                    ".implode(',', $visible_to)."
+                    '".implode(',', $access_to)."',
+                    '".implode(',', $access_to)."'
                 )
             "
         );
@@ -65,7 +65,6 @@ class PermissionsModel {
                 WHERE module_id=$module_id
             "
         );
-        DB::log_query();
     }
 
     public static function enable_module($module_id, $role) {
@@ -102,6 +101,79 @@ class PermissionsModel {
                 UPDATE modules
                 SET access_to=REPLACE(access_to, '$role,', '')
                 WHERE access_to LIKE '%$role%' AND module_id=$module_id
+            "
+        );
+    }
+
+    public static function add_action($module_id, $action_name, $action_path, $action_title, $action_icon, $action_class, $type, $if_status, $action_access_to) {
+
+        $action = DB::insert(
+            "
+                INSERT INTO module_actions (
+                    module_id,
+                    action,
+                    action_path,
+                    action_title,
+                    action_icon,
+                    action_class,
+                    type,
+                    if_status,
+                    action_access_to
+                )
+                VALUES (
+                    $module_id,
+                    '".strtolower($action_name)."',
+                    \"".$action_path."\",
+                    '".htmlentities($action_title)."',
+                    '$action_icon',
+                    '$action_class',
+                    '$type',
+                    '$if_status',
+                    '".implode(',', $action_access_to)."'
+                )
+            "
+        );
+        DB::log_query();
+
+        return $action;
+    }
+
+    public static function get_action($action_id) {
+
+        $module = DB::select(
+            "
+                SELECT
+                    module_actions.action_id, module_actions.module_id,
+                    module_actions.action, module_actions.action_path,
+                    module_actions.action_icon, module_actions.action_class, module_actions.action_title,
+                    module_actions.type, module_actions.if_status, module_actions.action_access_to,
+                    modules.path AS module_path, modules.icon AS module_icon, modules.name AS module_name
+                FROM module_actions
+                LEFT JOIN modules ON modules.module_id=module_actions.module_id
+                WHERE module_actions.action_id=$action_id
+            "
+        );
+
+        return $module;
+    }
+
+    public static function edit_action($action_id, $module_id, $action_name, $action_path, $action_title, $action_icon, $action_class, $type, $if_status, $action_access_to) {
+
+        DB::insert(
+            "
+                UPDATE
+                    module_actions
+                SET
+                    module_id=$module_id,
+                    action='".strtolower($action_name)."',
+                    action_path=\"".$action_path."\",
+                    action_title='".htmlentities($action_title)."',
+                    action_icon='$action_icon',
+                    action_class='$action_class',
+                    type='$type',
+                    if_status='$if_status',
+                    action_access_to='".implode(',', $action_access_to)."'
+                WHERE action_id=$action_id
             "
         );
     }
