@@ -57,6 +57,11 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('form_edit_meeting')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            //$('worker_id_visible').focus();
+        }
+
         if ($('form_add_assigned_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
         }

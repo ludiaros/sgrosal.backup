@@ -92,6 +92,45 @@ class Controller {
                     }
                     break;
 
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!='') {
+                            $status = MeetingModel::edit_meeting(
+                                $_POST['meeting_id'],
+                                $_POST['meeting_date'],
+                                $_POST['department_id'],
+                                $_POST['worker_id'],
+                                $_POST['meeting_description'],
+                                $_POST['topics']
+                            );
+                            if ($status===true) {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $meeting = MeetingModel::get_meeting($paths[3]);
+                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
+                        $assistants = $_SESSION[$appname][$path]['assistants'];
+
+                        MeetingViews::open_container($title);
+                        MeetingViews::form_edit_meeting($path, $meeting, $workers, $departments, $assistants);
+                        MeetingViews::close_container();
+                    }
+                    break;
+
                 case 'assistants':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
                         $assistants = MeetingModel::remove_assistant($_POST['meeting_id'], $_POST['delete']);
@@ -281,6 +320,11 @@ class Controller {
                         MeetingViews::form_jobs($path, $jobs, $job);
                         MeetingViews::close_container();
                     }
+                    break;
+
+                case 'approve':
+                    $jobs = MeetingModel::approve_meeting($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:

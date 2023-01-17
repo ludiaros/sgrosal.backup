@@ -60,6 +60,64 @@ class MeetingViews extends View {
         ";
     }
 
+    public static function form_edit_meeting($path, $meeting, $workers, $departments, $assistants) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form method='POST' id='form_edit_meeting' action='$path/edit' autocomplete='off'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Convocar reuni&oacute;n
+                        </span>
+
+                        <input type='hidden' name='meeting_id' value='".$meeting['meeting_id']."' />
+
+                        <br /><label>Fecha</label>
+                        <input type='date' name='meeting_date' value='".$meeting['meeting_date']."' />
+
+                        <br /><label>Convoc&oacute;</label>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' value='".$meeting['worker_id']."' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' value='[".$meeting['document_type']." ".$meeting['document_number']."] ".$meeting['name']."' />
+                            </div>
+
+                            <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
+
+                        <br /><label>&Aacute;rea</label>
+                        <select name='department_id'>
+                            <option value='".$meeting['department_id']."'>".$meeting['department_name']."</option>
+        ";
+        foreach ($departments as $department) {
+            parent::$html .= "
+                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+
+                        <br /><label>Descripci&oacute;n</label>
+                        <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' value='".$meeting['meeting_description']."' />
+
+                        <br /><label>Orden del d&iacute;a</label>
+                        <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='15' cols='45'>".$meeting['topics']."</textarea>
+
+                        <span class='actions'>
+                            <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-rotate-right button update'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_add_assistants($path, $meeting, $workers, $assistants) {
         parent::$html .= "
                 <div class='form-action'>
@@ -324,6 +382,7 @@ class MeetingViews extends View {
                     <table class='data'>
                         <thead>
                             <tr>
+                                <th></th>
                                 <th>ID</th>
                                 <th>Report&oacute;</th>
                                 <th>Fecha<br/>Convoc&oacute;</th>
@@ -339,7 +398,8 @@ class MeetingViews extends View {
         if ($meetings!=null && count($meetings)>0) {
             foreach ($meetings as $meeting) {
                 parent::$html .= "
-                            <tr>
+                            <tr class='".$meeting['class']."'>
+                                <td style='text-align:center;'><h1 class='status ".$meeting['class']."' title='".$meeting['title']."'><i class='fas ".$meeting['icon']."'></i></h1></td>
                                 <td>".$meeting['meeting_id']."</td>
                                 <td class='users'>
                                     <span title='Ingresado: ".$meeting['creation_date']."'>".$meeting['created_by']."</span>

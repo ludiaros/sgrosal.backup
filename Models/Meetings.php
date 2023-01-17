@@ -58,34 +58,29 @@ class MeetingModel {
         return false;
     }
 
-    public static function edit_meeting($meeting_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $status=null) {
+    public static function edit_meeting($meeting_id, $meeting_date, $department_id, $called_by, $meeting_description, $topics) {
 
-        $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
-        if ($status!=null) { $status = ", status=$status"; }
-
-        $cantidad_formateada = $cantidad_ingresada;
-        if (strpos($cantidad_ingresada, ':')!==false) {
-            $time = explode(':', $cantidad_ingresada);
-            $cantidad_formateada = $time[0] + ($time[1]/60);
-        }
-        if (strpos($cantidad_ingresada, '+')!==false) {
-            $cantidad_formateada = "($cantidad_ingresada";
-            $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
-        }
-
-        DB::update(
+        return DB::update(
             "
                 UPDATE meetings
                 SET
-                    seccion=$seccion,
-                    lote=$lote,
-                    mesa=$mesa,
-                    cantidad_ingresada='$cantidad_ingresada',
-                    cantidad_unidades=".eval("return $cantidad_formateada;").",
-                    observations='".htmlentities($observations)."'
-                    $precio_unidad
-                    $status
-                WHERE meeting_id=$meeting_id;
+                    meeting_date='$meeting_date',
+                    department_id=$department_id,
+                    called_by=$called_by,
+                    meeting_description='".htmlentities($meeting_description)."',
+                    topics='".htmlentities($topics)."'
+                WHERE meeting_id=$meeting_id
+            "
+        );
+    }
+
+    public static function approve_meeting($meeting_id) {
+
+        return DB::update(
+            "
+                UPDATE meetings
+                SET status=133
+                WHERE meeting_id=$meeting_id
             "
         );
     }
@@ -182,8 +177,8 @@ class MeetingModel {
             "
                 SELECT
                     meeting_id, meeting_date, meeting_description, topics,
-                    departments.department_name,
-                    CONCAT(user_data.names, ' ', user_data.surnames) AS called_by
+                    departments.department_id, departments.department_name,
+                    user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name
                 FROM meetings
                 LEFT JOIN departments ON departments.department_id=meetings.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
@@ -192,7 +187,10 @@ class MeetingModel {
         )[0];
     }
 
-    public static function get_meetings($filter=null, $where="1", $order_by='meetings.meeting_id DESC') {
+    public static function get_meetings($filter=null) {
+
+        $where = "1";
+        $order = "meetings.status ASC, meetings.meeting_date ASC";
 
         if ($filter!=null) {
 
@@ -249,7 +247,7 @@ class MeetingModel {
                 LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
                 WHERE $where
-                ORDER BY $order_by
+                ORDER BY $order
             "
         );
     }
