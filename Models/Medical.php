@@ -240,7 +240,24 @@ class MedicalModel {
 
         return DB::select(
             "
-                SELECT SUM(medical_reports.value) AS value
+                SELECT
+                    SUM(
+                        IF(
+                            event_type='E.G.',
+                            GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0),
+                            DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1
+                        )
+                    ) AS eps_days,
+                    SUM(medical_reports.value) AS eps_value,
+                    SUM(
+                        IF(
+                            event_type='E.G.',
+                            LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2),
+                            0
+                        )
+                    ) AS payroll_days,
+                    SUM(medical_reports.payroll) AS payroll_value,
+                    SUM(medical_reports.value) AS value
                 FROM medical_reports
                 LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=medical_reports.created_by

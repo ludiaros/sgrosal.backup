@@ -248,99 +248,8 @@ class LicensesModel {
 
     public static function get_licenses($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "licenses.status ASC, licenses.start_date DESC";
-
-        if ($filter!=null) {
-
-            switch ($filter['user_role']) {
-
-                case 'devel':
-                    $where .= "
-                    ";
-                break;
-
-                case 'AD01':
-                    $where .= "
-                    ";
-                break;
-
-                case 'AX01':
-                    $where .= "
-                    ";
-                break;
-
-                case 'AX02':
-                    $where .= "
-                    ";
-                break;
-
-                case 'HR01':
-                    $where .= "
-                    ";
-                break;
-
-                case 'GC01':
-                    $where .= "
-                    ";
-                break;
-
-                case 'ssgt':
-                    $where .= "
-                    ";
-                break;
-
-                case 'SP01':
-                    $where .= "
-                        AND (roles.role_name='SP01' OR roles.role_name='IA02')
-                    ";
-                break;
-
-                case 'IA02':
-                    $where .= "
-                        AND (roles.role_name='SP01' OR roles.role_name='IA02')
-                    ";
-                break;
-
-                default:
-                    $where .= "
-                        AND (licenses.worker_id=".$filter['user_id']." OR licenses.created_by=".$filter['user_id'].")
-                    ";
-                break;
-            }
-
-            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
-                $where .= " AND licenses.start_date>='".$filter['date_ini']." 00:00:00'";
-            }
-
-            if (isset($filter['date_end']) && $filter['date_end'] != '') {
-                $where .= " AND licenses.end_date<='".$filter['date_end']." 23:59:59'";
-            }
-
-            if (isset($filter['motive']) && $filter['motive'] != '') {
-                $where .= "
-                    AND (
-                        LOWER(licenses.type) LIKE '%".strtolower(htmlentities($filter['motive']))."%'
-                        OR
-                        LOWER(licenses.motive) LIKE '%".strtolower(htmlentities($filter['motive']))."%'
-                    )
-                ";
-            }
-
-            if (isset($filter['worker']) && $filter['worker'] != '') {
-                $where .= "
-                    AND (
-                        LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
-                        OR
-                        user_data.document_number LIKE '%".strtolower($filter['worker'])."%'
-                    )
-                ";
-            }
-
-            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
-                $where .= " AND licenses.status IN (".implode(',', $filter['status']).")";
-            }
-        }
 
         return DB::select(
             "
@@ -458,6 +367,153 @@ class LicensesModel {
                 ORDER BY $order
             "
         );
+    }
+
+    public static function get_totals($filter) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    SUM(
+                        IF(
+                            licenses.type LIKE 'Licencia%' AND licenses.end_date IS NOT NULL,
+                            DATEDIFF(licenses.end_date, licenses.start_date)+1,
+                            0
+                        )
+                    ) AS days,
+                    SEC_TO_TIME(
+                        SUM(
+                            IF(
+                                licenses.type LIKE 'Permiso%' AND licenses.end_date IS NOT NULL,
+                                TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date)),
+                                0
+                            )
+                        )
+                    ) AS hours,
+                    SUM(
+                        IFNULL(
+                            IF(
+                                licenses.type LIKE 'Permiso pagado%',
+                                TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1000000)/30/8,
+                                IF (
+                                    licenses.type LIKE 'Licencia remunerada%',
+                                    (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1000000)/30,
+                                    0
+                                )
+                            ),
+                            0
+                        )
+                    ) AS value
+                FROM licenses
+                LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
+                LEFT JOIN contract_information ON user_data.user_data_id=contract_information.worker_id
+                LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
+                LEFT JOIN roles ON roles.role_id=created.role_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX02':
+                    $where .= "
+                    ";
+                break;
+
+                case 'HR01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'GC01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'ssgt':
+                    $where .= "
+                    ";
+                break;
+
+                case 'SP01':
+                    $where .= "
+                        AND (roles.role_name='SP01' OR roles.role_name='IA02')
+                    ";
+                break;
+
+                case 'IA02':
+                    $where .= "
+                        AND (roles.role_name='SP01' OR roles.role_name='IA02')
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND (licenses.worker_id=".$filter['user_id']." OR licenses.created_by=".$filter['user_id'].")
+                    ";
+                break;
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND licenses.start_date>='".$filter['date_ini']." 00:00:00'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND licenses.end_date<='".$filter['date_end']." 23:59:59'";
+            }
+
+            if (isset($filter['motive']) && $filter['motive'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(licenses.type) LIKE '%".strtolower(htmlentities($filter['motive']))."%'
+                        OR
+                        LOWER(licenses.motive) LIKE '%".strtolower(htmlentities($filter['motive']))."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['worker']) && $filter['worker'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower($filter['worker'])."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower($filter['worker'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND licenses.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
     }
 }
 ?>

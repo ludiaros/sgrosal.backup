@@ -50,7 +50,7 @@ class Controller {
                                 $_POST['start_date'],
                                 $_POST['end_date'],
                                 $_POST['type'].($_POST['paid']==0 ? "" : " remunerada"),
-                                $_POST['motive'],
+                                htmlentities($_POST['motive']),
                                 $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
@@ -83,7 +83,7 @@ class Controller {
                                 $_POST['start_date']." ".$_POST['start_hour'],
                                 $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
                                 $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
-                                $_POST['motive'],
+                                htmlentities($_POST['motive']),
                                 $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
@@ -229,6 +229,7 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('licenses');
 
             $licenses = LicensesModel::get_licenses($filter);
+            $totals = LicensesModel::get_totals($filter)[0];
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $licenses);
@@ -237,7 +238,7 @@ class Controller {
             LicensesViews::open_container($title);
             LicensesViews::form_actions($path, $actions);
             LicensesViews::form_filter($path, $filter);
-            LicensesViews::list_licenses($path, $filter['user_role'], $licenses, $actions);
+            LicensesViews::list_licenses($path, $filter['user_role'], $licenses, $totals, $actions);
             LicensesViews::form_pagination($path, $paginator);
             LicensesViews::close_container();
         }

@@ -457,7 +457,7 @@ class LicensesViews extends View {
         ";
     }
 
-    public static function list_licenses($path, $role, $licenses, $actions) {
+    public static function list_licenses($path, $role, $licenses, $totals, $actions) {
         parent::$html .= "
                 <div class='content'>
                     <table class='data' id='licenses'>
@@ -640,6 +640,24 @@ class LicensesViews extends View {
         }
         parent::$html .= "
                         </tbody>
+
+                        <tfoot>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>TOTAL</td>
+                                <td style='white-space:nowrap;'>
+                                    ".$totals['days']." D ".$totals['hours']." H
+                                    <br/>
+                                    $ ".number_format($totals['value'], 2, ',', '.')."
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
         ";
