@@ -64,9 +64,10 @@ class Controller {
                         $workers = WorkersModel::get_workers();
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('obligations');
+                        $periods = ObligationsModel::get_periods();
 
                         ObligationsViews::open_container($title);
-                        ObligationsViews::form_add_obligation($path, $_SESSION[$appname]['profile']['id'], $departments, $workers, $types, $categories);
+                        ObligationsViews::form_add_obligation($path, $_SESSION[$appname]['profile']['id'], $departments, $workers, $types, $categories, $periods);
                         ObligationsViews::close_container();
                     }
                     break;
@@ -120,7 +121,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'payment':
+                case 'report':
                     if (isset($_POST['action'])) {
                         if ($_POST['date_ini']!='') {
                             ObligationsModel::add_payment(
@@ -128,10 +129,10 @@ class Controller {
                                 $_POST['obligation_id'],
                                 $_POST['date_ini'],
                                 $_POST['date_end'],
-                                $_POST['paid'],
-                                $_POST['provider'],
-                                $_POST['contact_name'],
-                                $_POST['contact_phone'],
+                                (isset($_POST['paid']) ? $_POST['paid'] : 0),
+                                (isset($_POST['provider']) ? $_POST['provider'] : null),
+                                (isset($_POST['contact_name']) ? $_POST['contact_name'] : null),
+                                (isset($_POST['contact_phone']) ? $_POST['contact_phone'] : null),
                                 $_POST['observations'],
                                 $_POST['internal_reference']
                             );

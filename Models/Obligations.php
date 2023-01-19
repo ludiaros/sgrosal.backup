@@ -17,8 +17,34 @@ class ObligationsModel {
 
         DB::insert(
             "
-                INSERT INTO obligation_payments (obligation_id, date_ini, date_end, paid, provider, contact_name, contact_phone, observations, internal_reference, created_by, creation_date, status)
-                VALUES ($obligation_id, '$date_ini', ".($date_end!='' ? "'$date_end'" : "NULL").", $paid, '$provider', '$contact_name', '$contact_phone', '$observations', '$internal_reference', $created_by, NOW(), 2)
+                INSERT INTO obligation_payments (
+                    obligation_id,
+                    date_ini,
+                    date_end,
+                    paid,
+                    provider,
+                    contact_name,
+                    contact_phone,
+                    observations,
+                    internal_reference,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    $obligation_id,
+                    '$date_ini',
+                    ".($date_end!='' ? "'$date_end'" : "NULL").",
+                    $paid,
+                    ".($provider!=null ? "'$provider'" : "NULL").",
+                    ".($contact_name!=null ? "'$contact_name'" : "NULL").",
+                    ".($contact_phone!=null ? "'$contact_phone'" : "NULL").",
+                    '".htmlentities($observations)."',
+                    '$internal_reference',
+                    $created_by,
+                    NOW(),
+                    2
+                )
             "
         );
 
@@ -98,17 +124,17 @@ class ObligationsModel {
     public static function get_periods() {
 
         return array(
-            'YEAR'      =>'A&ntilde;o(s)',
-            'MONTH'     =>'Mes(es)',
-            'WEEK'      =>'Semana(s)',
+            'UNDEFINED' =>'Sin definir',
             'DAY'       =>'D&iacute;a(s)',
-            'UNDEFINED' =>'Sin definir'
+            'WEEK'      =>'Semana(s)',
+            'MONTH'     =>'Mes(es)',
+            'YEAR'      =>'A&ntilde;o(s)'
         );
     }
 
     public static function update_obligation_status($filter) {
 
-        $where = 1;
+        $where = "1";
 
         if ($filter!=null) {
 
@@ -189,7 +215,7 @@ class ObligationsModel {
                     obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
                     obligations.review_date,
                     movement_types.type_id, movement_types.type_description,
-                    movement_categories.category_id, movement_categories.category_description,
+                    movement_categories.category_id, movement_categories.category_description, movement_categories.modifier,
                     departments.department_id, departments.department_name,
                     user_data.name,
                     user_accounts.username
@@ -271,27 +297,27 @@ class ObligationsModel {
                 case 'devel':
                     $where .= "
                     ";
-                break;
+                    break;
 
                 case 'AD01':
                     $where .= "
                     ";
-                break;
+                    break;
 
                 case 'AX01':
                     $where .= "
                     ";
-                break;
-
-                case 'IV01':
-                    $where .= "
-                    ";
-                break;
+                    break;
 
                 case 'TR01':
                     $where .= "
+                        AND (
+                            movement_categories.modifier!=0
+                            OR
+                            obligations.created_by=".$filter['user_id']."
+                        )
                     ";
-                break;
+                    break;
 
                 default:
                     $where .= "
