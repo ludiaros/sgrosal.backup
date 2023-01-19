@@ -132,7 +132,6 @@ class MeetingModel {
                 )
             "
         );
-        DB::log_query();
     }
 
     public static function get_assistants($meeting_id, $mode=null) {

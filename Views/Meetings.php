@@ -8,35 +8,38 @@ class MeetingViews extends View {
     public static function form_add_meeting($path, $workers, $departments, $assistants) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form method='POST' id='form_add_meeting' action='$path/add' autocomplete='off'>
+                    <form method='POST' id='form_add_meeting' action='$path/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Convocar reuni&oacute;n
                         </span>
 
-                        <br /><label>Fecha</label>
-                        <input type='date' name='meeting_date' value='".date('Y-m-d')."' />
+                        <fieldset>
+                            <legend>Resumen</legend>
 
-                        <br /><label>Convoc&oacute;</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
-                            </div>
+                            <br /><label>Fecha</label>
+                            <input type='date' name='meeting_date' value='".date('Y-m-d')."' />
 
-                            <div class='select-content'>
+                            <br /><label>Convoc&oacute;</label>
+                            <span class='select search' id='workers'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='worker_id' name='worker_id' value='' />
+                                    <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' autocomplete='off' />
+                                </div>
+
+                                <div class='select-content'>
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+                                    <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
             ";
         }
         parent::$html .= "
-                            </div>
-                        </span>
+                                </div>
+                            </span>
 
-                        <br /><label>&Aacute;rea</label>
-                        <select name='department_id'>
+                            <br /><label>&Aacute;rea</label>
+                            <select name='department_id'>
         ";
         foreach ($departments as $department) {
             parent::$html .= "
@@ -44,13 +47,16 @@ class MeetingViews extends View {
             ";
         }
         parent::$html .= "
-                        </select>
+                            </select>
 
-                        <br /><label>Descripci&oacute;n</label>
-                        <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' />
+                            <br /><label>Descripci&oacute;n</label>
+                            <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' />
+                        </fieldset>
 
-                        <br /><label>Orden del d&iacute;a</label>
-                        <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='15' cols='45'></textarea>
+                        <fieldset>
+                            <legend>Orden del d&iacute;a</legend>
+                            <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='25' cols='70'></textarea>
+                        </fieldset>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
@@ -71,48 +77,107 @@ class MeetingViews extends View {
 
                         <input type='hidden' name='meeting_id' value='".$meeting['meeting_id']."' />
 
-                        <br /><label>Fecha</label>
-                        <input type='date' name='meeting_date' value='".$meeting['meeting_date']."' />
+                        <fieldset>
+                            <legend>Resumen</legend>
 
-                        <br /><label>Convoc&oacute;</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' value='".$meeting['worker_id']."' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' value='[".$meeting['document_type']." ".$meeting['document_number']."] ".$meeting['name']."' />
-                            </div>
+                            <br /><label>Fecha</label>
+                            <input type='date' name='meeting_date' value='".$meeting['meeting_date']."' />
 
-                            <div class='select-content'>
+                            <br /><label>Convoc&oacute;</label>
+                            <span class='select search' id='workers'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='worker_id' name='worker_id' value='".$meeting['worker_id']."' />
+                                    <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' value='[".$meeting['document_type']." ".$meeting['document_number']."] ".$meeting['name']."' autocomplete='off' />
+                                </div>
+
+                                <div class='select-content'>
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+                                    <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
             ";
         }
         parent::$html .= "
-                            </div>
-                        </span>
+                                </div>
+                            </span>
 
-                        <br /><label>&Aacute;rea</label>
-                        <select name='department_id'>
-                            <option value='".$meeting['department_id']."'>".$meeting['department_name']."</option>
+                            <br /><label>&Aacute;rea</label>
+                            <select name='department_id'>
+                                <option value='".$meeting['department_id']."'>".$meeting['department_name']."</option>
         ";
         foreach ($departments as $department) {
             parent::$html .= "
-                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
             ";
         }
         parent::$html .= "
-                        </select>
+                            </select>
 
-                        <br /><label>Descripci&oacute;n</label>
-                        <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' value='".$meeting['meeting_description']."' />
+                            <br /><label>Descripci&oacute;n</label>
+                            <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' value='".$meeting['meeting_description']."' />
+                        </fieldset>
 
-                        <br /><label>Orden del d&iacute;a</label>
-                        <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='15' cols='45'>".$meeting['topics']."</textarea>
+                        <fieldset>
+                            <br /><label>Orden del d&iacute;a</label>
+                            <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='25' cols='75'>".$meeting['topics']."</textarea>
+                        </fieldset>
 
                         <span class='actions'>
                             <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-rotate-right button update'></i></button>
                         </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_view_meeting($path, $meeting, $assistants) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form method='POST' id='form_edit_meeting' action='$path/view'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Ver reuni&oacute;n
+                        </span>
+
+                        <fieldset>
+                            <legend>Resumen</legend>
+
+                            <br /><label>ID</label>
+                            <input type='text' size='4' value='".$meeting['meeting_id']."' readonly />
+
+                            <br /><label>Fecha</label>
+                            <input type='date' value='".$meeting['meeting_date']."' disabled />
+
+                            <br /><label>Convoc&oacute;</label>
+                            <input type='text' size='50' value='[".$meeting['document_type']." ".$meeting['document_number']."] ".$meeting['name']."' disabled />
+
+                            <br /><label>&Aacute;rea</label>
+                            <input type='text' size='20' value='".$meeting['department_name']."' disabled />
+
+                            <br /><label>Descripci&oacute;n</label>
+                            <input type='text' size='50' value='".$meeting['meeting_description']."' disabled />
+
+                            <br /><label>Asistentes</label>
+                            <span style='display:inline-block; max-width:50%; vertical-align:top;'>
+
+        ";
+        if ($assistants!=null) {
+            foreach ($assistants as $assistant) {
+                parent::$html .= "
+                                <span class='item big' style='max-width:25em; font-size:1em; margin:0.2em; padding:0.1em 0.5em;'>
+                                    ".$assistant['assistant_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </span>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Orden del d&iacute;a</legend>
+                            <textarea name='topics' rows='25' cols='75' disabled>".$meeting['topics']."</textarea>
+                        </fieldset>
                     </form>
                 </div>
         ";
@@ -131,6 +196,7 @@ class MeetingViews extends View {
 
                         <fieldset>
                             <legend>Resumen</legend>
+
                             <br /><label>Fecha</label>
                             <input type='date' value='".$meeting['meeting_date']."' disabled />
 
@@ -299,7 +365,6 @@ class MeetingViews extends View {
                                     <thead>
                                         <tr>
                                             <th></th>
-                                            <th>ID R.</th>
                                             <th>Fecha<br/>Tiempo est.</th>
                                             <th>Responsable<br/>&Aacute;rea</th>
                                             <th>Descripci&oacute;n<br/>Observaciones</th>
@@ -314,18 +379,13 @@ class MeetingViews extends View {
                 parent::$html .= "
                                         <tr class='".$task['class']."'>
                                             <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
-                                            <td>
-                                                ".(
-                                                $task['meeting_id']!=''
-                                                ?
-                                                "<a href='$path/view/".$task['meeting_id']."'>[".$task['meeting_id']."]</a>"
-                                                :
-                                                ""
-                                                )."
-                                            </td>
                                             <td>".$task['start_date']."<br/>".$task['estimated_time']." ".$task['units']."</td>
                                             <td>".$task['assigned_to']."<br/>".$task['department_name']."</td>
-                                            <td>".$task['task_description']."<br/><span title='".$task['observations']."'>".$task['observations']."</span></td>
+                                            <td>
+                                                <span title='".$task['task_description']."'>".$task['task_description']."</span>
+                                                <br/>
+                                                <span title='".$task['observations']."'>".$task['observations']."</span>
+                                            </td>
                                             <td>
                                                 <form method='POST' action='$path/priority'>
                                                     <input type='hidden' name='task_id' value='".$task['task_id']."' />

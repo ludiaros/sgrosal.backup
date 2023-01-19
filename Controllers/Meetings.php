@@ -131,6 +131,18 @@ class Controller {
                     }
                     break;
 
+                case 'view':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $meeting = MeetingModel::get_meeting($paths[3]);
+                    $assistants = MeetingModel::get_assistants($paths[3]);
+
+                    MeetingViews::open_container($title);
+                    MeetingViews::form_view_meeting($path, $meeting, $assistants);
+                    MeetingViews::close_container();
+                    break;
+
                 case 'assistants':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
                         $assistants = MeetingModel::remove_assistant($_POST['meeting_id'], $_POST['delete']);

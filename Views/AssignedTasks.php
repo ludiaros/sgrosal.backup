@@ -81,7 +81,7 @@ class AssignedTaskViews extends View {
     public static function form_edit_assigned_task($path, $task, $workers, $departments) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_assigned_task' method='POST' action='$path/add'>
+                    <form id='form_edit_assigned_task' method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Asignar tarea
