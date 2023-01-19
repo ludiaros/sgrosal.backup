@@ -2,7 +2,7 @@ db.log
 api.log
 output.log
 todo.log
-Config
+Config/*
 favicon.ico
-export
-vendor
+export/*
+vendor/*
