@@ -227,7 +227,7 @@ class HandbooksViews extends View {
                                         ".$chapter['section_index'].". ".$chapter['section_title']."
                                     </h1>
                                     <article data-id='".$chapter['hb_section_id']."' id='".$chapter['section_type'].$chapter['hb_section_id']."-content'>
-                                        ".file_get_contents(__DIR__.$chapter['section_content'])."
+                                        ".($chapter['section_content']!="" ? file_get_contents(__DIR__.$chapter['section_content']) : "")."
                                     </article>
                                     </span>
                 ";
@@ -240,7 +240,7 @@ class HandbooksViews extends View {
                                             ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
                                         </h2>
                                         <article data-id='".$section['hb_section_id']."' id='".$section['section_type'].$section['hb_section_id']."-content'>
-                                            ".file_get_contents(__DIR__.$section['section_content'])."
+                                            ".($section['section_content']!="" ? file_get_contents(__DIR__.$section['section_content']) : "")."
                                         </article>
                                         </span>
                         ";
@@ -253,7 +253,7 @@ class HandbooksViews extends View {
                                                 ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
                                             </h3>
                                             <article data-id='".$subsect['hb_section_id']."' id='".$subsect['section_type'].$subsect['hb_section_id']."-content'>
-                                                ".file_get_contents(__DIR__.$subsect['section_content'])."
+                                                ".($subsect['section_content']!="" ? file_get_contents(__DIR__.$subsect['section_content']) : "")."
                                             </article>
                                             </span>
                                         </section>
@@ -358,7 +358,7 @@ class HandbooksViews extends View {
                                         ".$chapter['section_index'].". ".$chapter['section_title']."
                                     </h1>
                                     <article id='".$chapter['section_type'].$chapter['hb_section_id']."-content'>
-                                        ".html_entity_decode($chapter['section_content'])."
+                                        ".($chapter['section_content']!="" ? file_get_contents(__DIR__.$chapter['section_content']) : "")."
                                     </article>
                 ";
                 if (isset($chapter['sections'])) {
@@ -369,7 +369,7 @@ class HandbooksViews extends View {
                                             ".$chapter['section_index'].".".$section['section_index'].". ".$section['section_title']."
                                         </h2>
                                         <article id='".$section['section_type'].$section['hb_section_id']."-content'>
-                                            ".html_entity_decode($section['section_content'])."
+                                            ".($section['section_content']!="" ? file_get_contents(__DIR__.$section['section_content']) : "")."
                                         </article>
                         ";
                         if (isset($section['subsections'])) {
@@ -380,7 +380,7 @@ class HandbooksViews extends View {
                                                 ".$chapter['section_index'].".".$section['section_index'].".".$subsect['section_index'].". ".$subsect['section_title']."
                                             </h3>
                                             <article id='".$subsect['section_type'].$subsect['hb_section_id']."-content'>
-                                                ".html_entity_decode($subsect['section_content'])."
+                                                ".($subsect['section_content']!="" ? file_get_contents(__DIR__.$subsect['section_content']) : "")."
                                             </article>
                                         </section>
                                 ";

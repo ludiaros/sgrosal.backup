@@ -94,30 +94,31 @@ class HandbooksModel {
 
     public static function update_handbook_section($home, $user_id, $hb_section_id, $content) {
 
-        $file = __DIR__."/../handbooks/".$hb_section_id.".html";
+        $file = "/../handbooks/".$hb_section_id.".html";
 
-        $document = new DOMDocument();
-        $document->loadHTML($content);
+        if ($content!="") {
+            $document = new DOMDocument();
+            $document->loadHTML($content);
 
-        $images = $document->getElementsByTagName("img");
+            $images = $document->getElementsByTagName("img");
 
-        foreach ($images as $image) {
+            foreach ($images as $image) {
 
-            $old_src = $image->getAttribute("src");
-            $new_src = $hb_section_id."_".rand(1000, 9999).".png";
+                $old_src = $image->getAttribute("src");
+                $new_src = $hb_section_id."_".rand(1000, 9999).".png";
 
-            if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../handbooks/")) {
+                if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../handbooks/")) {
 
-                $content = str_replace($old_src, $home."/handbooks/".$new_src, $content);
+                    $content = str_replace($old_src, $home."/handbooks/".$new_src, $content);
+                }
             }
         }
-
-        file_put_contents($file, $content);
+        file_put_contents(__DIR__.$file, $content);
 
         return DB::update(
             "
                 UPDATE handbook_sections
-                SET section_content='$file', updated_by=$user_id
+                SET section_content='".addslashes($file)."', updated_by=$user_id
                 WHERE hb_section_id=$hb_section_id
             "
         );
@@ -175,7 +176,7 @@ class HandbooksModel {
 
         foreach ($sections as $section) {
 
-            self::update_handbook_section($home, $user_id, $section['hb_section_id'], $section['section_content']);
+            self::update_handbook_section($home, $user_id, $section['hb_section_id'], html_entity_decode($section['section_content']));
         }
     }
     public static function get_handbook_sections($handbook_id) {
