@@ -188,49 +188,8 @@ class MeetingModel {
 
     public static function get_meetings($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "meetings.status ASC, meetings.meeting_date ASC";
-
-        if ($filter!=null) {
-
-            switch ($filter['user_role']) {
-
-                case 'devel':
-                    $where .= "
-                    ";
-                break;
-
-                case 'AX01':
-                    $where .= "
-                    ";
-                break;
-
-                default:
-                    $where .= " AND false";
-            }
-
-            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
-                $where .= " AND meetings.meeting_date >= '".$filter['date_ini']."'";
-            }
-
-            if (isset($filter['date_end']) && $filter['date_end'] != '') {
-                $where .= " AND meetings.meeting_date <= '".$filter['date_end']."'";
-            }
-
-            /*if (isset($filter['worker']) && $filter['worker'] != '') {
-                $where .= "
-                    AND (
-                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
-                        OR
-                        user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
-                    )
-                ";
-            }*/
-
-            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
-                $where .= " AND meetings.status IN (".implode(',', $filter['status']).")";
-            }
-        }
 
         return DB::select(
             "
@@ -294,6 +253,73 @@ class MeetingModel {
                 ORDER BY $order
             "
         );
+    }
+
+    public static function get_filter_query($filter=null) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                default:
+                    $where .= " AND false";
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND meetings.meeting_date >= '".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND meetings.meeting_date <= '".$filter['date_end']."'";
+            }
+
+            if (isset($filter['department']) && $filter['department']!=null && count($filter['department'])>0) {
+                $where .= " AND meetings.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['worker']) && $filter['worker'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!="") {
+                $where .= "
+                    AND (
+                        LOWER(meetings.meeting_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                        OR
+                        LOWER(meetings.topics) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND meetings.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
     }
 }
 ?>

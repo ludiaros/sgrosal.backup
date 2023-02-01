@@ -134,19 +134,32 @@ class PlantsViews extends View {
 
         if ($plant['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../".$plant['photo']."' />
+                            <br /><img class='photo big' alt='FOTO' src='".$path."/../../".$plant['photo']."' />
             ";
         }
 
         parent::$html .= "
-                            <span class='data'>
-                                <i class='fas fa-seedling label'></i> ".$plant['common_name']."
-                                <br/>
-                                <i class='fas fa-microscope label'></i> ".$plant['scientific_name']."
-                                <br/>
-                                <i class='fas fa-comment-dots label'></i> ".$plant['comments']."
-                                <br/>
-                                <i class='fas fa-table label'></i> ".$plant['category']."
+                            <span class='data' style='width:calc(100% - 5.5cm);'>
+                                <span><i class='fas fa-seedling label'></i> ".$plant['common_name']."</span>
+                                <span><i class='fas fa-microscope label'></i> ".$plant['scientific_name']."</span>
+                                <span>
+                                    <i class='fas fa-table label'></i>
+                                    <span style='display:inline-block; width:192px; white-space:normal;'>
+                                        <span class='item'>Ornamental</span>
+                                        <span class='item'>Interior</span>
+                                    </span>".$plant['category']."
+                                </span>
+                                <span>
+                                    <i class='fas fa-sun label'></i>
+                                    <div style='display:inline-block;width:128px;height:0.5em;vertical-align:middle;border:1px solid grey;'>
+                                        <div style='width:calc(".$plant['sunlight']."px * 128 / 100);height:inherit;background:grey;'></div>
+                                    </div>
+                                </span>
+                                <span><i class='fas fa-water label'></i> ".$plant['irrigation']."</span>
+                                <span><i class='fas fa-bowl-rice label'></i> ".$plant['substratum']."</span>
+                                <span><i class='fas fa-ruler-vertical label'></i> ".$plant['height']." cm</span>
+                                <span><i class='fas fa-exclamation-triangle label'></i> ".$plant['warning']."</span>
+                                <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:calc(100% - 5em); vertical-align:top;'>".$plant['comments']."</span></span>
                             </span>
                         </fieldset>
 
@@ -199,17 +212,34 @@ class PlantsViews extends View {
                 parent::$html .= "
                     <div class='card'>
                         <span class='card-title'>
-                            <h1 class='status ".$plant['class']."' title='".$plant['title']."'><i class='fas fa-seedling'></i> ".$plant['scientific_name']."</h1>
+                            <h1 class='status ".$plant['class']."' title='".$plant['title']."'><i class='fas fa-seedling'></i> ".$plant['common_name']."</h1>
                         </span>
 
                         <span class='card-block'>
-                            <img class='photo' alt='FOTO' src='".$path."/../../".$plant['photo']."' />
+                            <img class='photo big' alt='FOTO' src='".$path."/../../".$plant['photo']."' />
                         </span>
 
                         <span class='card-block'>
-                            <span class='card-line'><i class='fas fa-signature'></i> ".$plant['common_name']."</span>
-                            <span class='card-line'><i class='fas fa-table'></i> ".$plant['category']."</span>
-                            <span class='card-line'><i class='fas fa-comment-dots'></i> ".$plant['comments']."</span>
+                            <span class='card-line'><i class='fas fa-signature'></i> ".$plant['scientific_name']."</span>
+                            <span class='card-line'>
+                                <i class='fas fa-table'></i>
+                                <span style='display:inline-block; width:192px; white-space:normal; vertical-align:top;'>
+                                        <span class='item'>Herb&aacute;cea</span>
+                                        <span class='item'>Ornamental</span>
+                                        <span class='item'>Interior</span>
+                                </span>
+                                ".$plant['category']."
+                            </span>
+                            <span class='card-line'><i class='fas fa-sun'></i>
+                                <div style='display:inline-block;width:128px;height:0.5em;vertical-align:middle;border:1px solid grey;'>
+                                    <div style='width:calc(".$plant['sunlight']."px * 128 / 100);height:inherit;background:grey;'></div>
+                                </div>
+                            </span>
+                            <span class='card-line'><i class='fas fa-water'></i>".$plant['irrigation']."</span>
+                            <span class='card-line'><i class='fas fa-bowl-rice'></i>".$plant['substratum']."</span>
+                            <span class='card-line'><i class='fas fa-ruler-vertical'></i>".$plant['height']." cm</span>
+                            <span class='card-line'><i class='fas fa-exclamation-triangle'></i>".$plant['warning']."</span>
+                            <span class='card-line' title='".$plant['comments']."'><i class='fas fa-comment-dots'></i>".$plant['comments']."</span>
                         </span>
                 ";
 

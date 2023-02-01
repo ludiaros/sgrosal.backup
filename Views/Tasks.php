@@ -114,10 +114,16 @@ class TasksViews extends View {
                         </span>
 
 
-                        <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='number' name='seccion' min='0' max='9999' value='0' />
-                        <input type='number' name='lote' min='0' max='9999' value='0' />
-                        <input type='number' name='mesa' min='0' max='9999' value='0' />
+                        <input type='hidden' name='lote' value='0' />
+
+                        <br /><label>Secci&oacute;n</label>
+                        <input type='text' name='seccion' size='3' value='0' />
+
+                        <br /><label>Secci&oacute;n origen</label>
+                        <input type='text' name='seccion_origen' size='3' value='0' />
+
+                        <br /><label>Mesa</label>
+                        <input type='text' name='mesa' size='3' value='0' />
 
                         <br /><label>Observaciones</label>
                         <textarea name='observations' placeholder='Observaciones...' cols='45'></textarea>
@@ -156,10 +162,14 @@ class TasksViews extends View {
                         <br /><label>Planta</label>
                         <input type='text' size='50' value='".$task['common_name']." <<".$task['scientific_name'].">>' readonly />
 
-                        <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='number' name='seccion' min='0' max='99' value='".$task['seccion']."' />
-                        <input type='number' name='lote' min='0' max='99' value='".$task['lote']."' />
-                        <input type='number' name='mesa' min='0' max='99' value='".$task['mesa']."' />
+                        <br /><label>Seccion</label>
+                        <input type='text' name='seccion' size='3' value='".$task['seccion']."' />
+
+                        <br /><label>Seccion origen</label>
+                        <input type='text' name='seccion_origen' size='3' value='".$task['seccion_origen']."' />
+
+                        <br /><label>Mesa</label>
+                        <input type='text' name='mesa' size='3' value='".$task['mesa']."' />
 
                         <br /><label>Cantidad</label>
                         <input type='text' name='cantidad_ingresada' size='15' value='".$task['cantidad_ingresada']."' />
@@ -205,8 +215,14 @@ class TasksViews extends View {
                         <br /><label>Planta</label>
                         <input type='text' size='50' value='".$task['common_name']." <<".$task['scientific_name'].">>' disabled />
 
-                        <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='text' size='15' value='".$task['seccion']." - ".$task['lote']." - ".$task['mesa']."' disabled />
+                        <br /><label>Seccion</label>
+                        <input type='text' size='3' value='".$task['seccion']."' disabled />
+
+                        <br /><label>Seccion origen</label>
+                        <input type='text' size='3' value='".$task['seccion_origen']."' disabled />
+
+                        <br /><label>Mesa</label>
+                        <input type='text' size='3' value='".$task['mesa']."' disabled />
 
                         <br /><label>Cantidad</label>
                         <input type='text' size='50' value='".$task['cantidad_ingresada']." = ".$task['cantidad_unidades']."' disabled />

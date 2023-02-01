@@ -437,7 +437,6 @@ class HandbooksViews extends View {
                             </div>
                         </span>
 
-
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
                             <div class='select-content'>

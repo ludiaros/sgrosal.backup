@@ -106,7 +106,8 @@ div.card-list div.card span.card-title form button { vertical-align:middle; }
 div.card-list div.card span.card-title form span { vertical-align:middle; }
 div.card-list div.card img.photo { display:block; float:left; width:5em; height:6.75em; background:#F0F0F0; text-align:center; }
 div.card-list div.card img.photo.small { width:3em; height:4em; margin-right:5px; }
-div.card-list div.card span.card-line { display:block; padding:1px 5px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+div.card-list div.card img.photo.big { width:7.5em; height:12.5em; margin-right:5px; }
+div.card-list div.card span.card-line { display:block; padding:2px 5px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 div.card-list div.card span.card-line i { width:24px; text-align:center; }
 div.card-list div.card span.card-table { display:block; padding:1px; margin:0 auto; height:164px; overflow:hidden; }
 div.card-list div.card span.card-table:hover { overflow:auto; }
@@ -422,7 +423,7 @@ i.button.delete::after { content:" BORRAR"; }
 i.status.enabled { color:#006600; }
 i.status.disabled { color:#CCCCCC; }
 
-img.photo { display:inline-block; height:3.25cm; border:1px solid silver; vertical-align:top; }
+img.photo { display:inline-block; width:5cm; height:auto; border:1px solid silver; vertical-align:top; }
 
 input { font-size:0.9em; }
 
@@ -474,6 +475,9 @@ select:hover { box-shadow:1px 1px 2px #AAEEFF; }
 span.comment { display:block; max-width:fit-content; margin:4px; padding:5px 10px; border-radius:5px; background:#E9F9E9; }
 
 span.disabled { color:#660000; text-decoration:line-through; }
+
+span.data > span { display:block; margin-bottom:0.5em; }
+
 span.empty { color:#660000; }
 span.enabled { color:#003300; }
 span.warning { color:#CC6600; }

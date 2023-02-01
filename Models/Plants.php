@@ -3,6 +3,61 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PlantsModel {
 
+    /*public static function add_plant($created_by, $category, $scientific_name, $common_name, $photo, $substratum, $irrigation, $sunlight, $comments) {
+
+        DB::insert(
+            "
+                INSERT INTO plants (
+                    category,
+                    scientific_name,
+                    common_name,
+                    photo,
+                    substratum,
+                    irrigation,
+                    sunlight,
+                    comments,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$category',
+                    '$scientific_name',
+                    '$common_name',
+                    '$photo',
+                    '$substratum',
+                    '$irrigation',
+                    $sunlight,
+                    '$comments',
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            "
+        );
+    }*/
+
+    /*public static function edit_plant($plant_id, $category, $scientific_name, $common_name, $photo, $substratum, $irrigation, $sunlight, $comments) {
+
+        DB::update(
+            "
+                UPDATE
+                    plants
+                SET
+                    category='$category',
+                    scientific_name='$scientific_name',
+                    common_name='$common_name',
+                    photo='$photo',
+                    substratum='$substratum',
+                    irrigation='$irrigation',
+                    sunlight=$sunlight,
+                    comments='$comments',
+                WHERE
+                    plant_id=$plant_id
+            "
+        );
+    }*/
+
     public static function add_plant($created_by, $category, $common_name, $scientific_name, $comments, $photo) {
 
         DB::insert(
@@ -19,7 +74,7 @@ class PlantsModel {
             "
                 UPDATE plants
                 SET status=2
-                WHERE plant_id=$plant_id;
+                WHERE plant_id=$plant_id
             "
         );
     }
@@ -30,7 +85,7 @@ class PlantsModel {
             "
                 UPDATE plants
                 SET status=1
-                WHERE plant_id=$plant_id;
+                WHERE plant_id=$plant_id
             "
         );
     }
@@ -41,7 +96,9 @@ class PlantsModel {
             "
                 SELECT
                     plants.plant_id,
-                    plants.category, plants.scientific_name, plants.common_name, plants.comments,
+                    plants.category, plants.scientific_name, plants.common_name, plants.comments, plants.warning,
+                    plants.photo,
+                    plants.height, plants.substratum, plants.irrigation, plants.sunlight,
                     plants.photo
                 FROM plants
                 WHERE plants.plant_id=$id
@@ -81,8 +138,9 @@ class PlantsModel {
             "
                 SELECT
                     plants.plant_id,
-                    plants.category, plants.scientific_name, plants.common_name, plants.comments,
+                    plants.category, plants.scientific_name, plants.common_name, plants.comments, plants.warning,
                     plants.photo,
+                    plants.height, plants.substratum, plants.irrigation, plants.sunlight,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM plants
                 LEFT JOIN status_descriptions ON status_descriptions.status=plants.status
@@ -126,6 +184,7 @@ class PlantsModel {
                 SELECT
                     products.product_id, products.product_description, products.packing,
                     plants.plant_id, plants.common_name,
+                    plants.substratum, plants.irrigation, plants.sunlight,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
                 LEFT JOIN plants ON plants.plant_id=products.plant_id

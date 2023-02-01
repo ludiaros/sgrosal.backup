@@ -201,7 +201,7 @@ class MeetingViews extends View {
                             <input type='date' value='".$meeting['meeting_date']."' disabled />
 
                             <br /><label>Convoc&oacute;</label>
-                            <input type='text' size='50' value='".$meeting['called_by']."' disabled />
+                            <input type='text' size='50' value='".$meeting['name']."' disabled />
 
                             <br /><label>&Aacute;rea</label>
                             <input type='text' size='50' value='".$meeting['department_name']."' disabled />
@@ -425,7 +425,66 @@ class MeetingViews extends View {
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
                         <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
+
+                        <span class='select big'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> &Aacute;rea...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['departments'] as $department) {
+            if (in_array($department['department_id'], $filter['department'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' checked='checked' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador...' value='".$filter['worker']."' />
+
+                        <input type='text' size='25' name='keyword' placeholder='Buscar...' value='".$filter['keyword']."' />
+
+                        <span class='select'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['status_options'] as $option) {
+            if (in_array($option['status'], $filter['status'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
+                                    <i class='fas ".$option['icon']."'></i>
+                                    ".$option['description']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
+                                    <i class='fas ".$option['icon']."'></i>
+                                    ".$option['description']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
 
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter meeting'><i class='fas fa-search action filter search'></i></button>

@@ -5,7 +5,7 @@ if(!@include_once("Views/View.php")) {
 
 class AssignedTaskViews extends View {
 
-    public static function form_add_assigned_task($path, $workers, $departments) {
+    public static function form_add_assigned_task($path, $workers, $departments, $types) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_assigned_task' method='POST' action='$path/add'>
@@ -32,6 +32,17 @@ class AssignedTaskViews extends View {
                         <br /><label>Descripci&oacute;n</label>
                         <input type='text' name='task_description' size='50' placeholder='Descripci&oacute;n de la tarea...' />
 
+                        <br /><label>Concepto</label>
+                        <select name='type_id'>
+        ";
+        foreach ($types as $type) {
+            parent::$html .= "
+                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+
                         <br /><label>Responsable</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
@@ -55,7 +66,7 @@ class AssignedTaskViews extends View {
         ";
         foreach ($departments as $department) {
             parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
             ";
         }
         parent::$html .= "
@@ -78,7 +89,7 @@ class AssignedTaskViews extends View {
         ";
     }
 
-    public static function form_edit_assigned_task($path, $task, $workers, $departments) {
+    public static function form_edit_assigned_task($path, $task, $workers, $departments, $types) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_assigned_task' method='POST' action='$path/edit'>
@@ -108,6 +119,18 @@ class AssignedTaskViews extends View {
                         <br /><label>Descripci&oacute;n</label>
                         <input type='text' name='task_description' size='50' placeholder='Descripci&oacute;n de la tarea...' value='".$task['task_description']."' />
 
+                        <br /><label>Concepto</label>
+                        <select name='type_id'>
+                            <option value='".$task['type_id']."'>".$task['type_description']."</option>
+        ";
+        foreach ($types as $type) {
+            parent::$html .= "
+                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
+            ";
+        }
+        parent::$html .= "
+                        </select>
+
                         <br /><label>Responsable</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
@@ -128,11 +151,11 @@ class AssignedTaskViews extends View {
 
                         <br /><label>&Aacute;rea</label>
                         <select name='department_id'>
-                                <option value='".$task['department_id']."'>".$task['department_name']."</option>
+                            <option value='".$task['department_id']."'>".$task['department_name']."</option>
         ";
         foreach ($departments as $department) {
             parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
             ";
         }
         parent::$html .= "
@@ -159,7 +182,66 @@ class AssignedTaskViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='text' size='20' name='keyword' placeholder='Buscar...' value='".$filter['keyword']."' />
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+
+                        <span class='select'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> Concepto...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['task_types'] as $type) {
+            if (in_array($type['type_id'], $filter['type'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='type[]' value='".$type['type_id']."' checked='checked' />
+                                    ".$type['type_description']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='type[]' value='".$type['type_id']."' />
+                                    ".$type['type_description']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+                        <span class='select big'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> &Aacute;rea...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['departments'] as $department) {
+            if (in_array($department['department_id'], $filter['department'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' checked='checked' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' />
+                                    ".$department['department_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador...' value='".$filter['worker']."' />
+
+                        <input type='text' size='25' name='keyword' placeholder='Buscar...' value='".$filter['keyword']."' />
 
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
@@ -229,7 +311,11 @@ class AssignedTaskViews extends View {
                                 <td>".($assigned_task['meeting_id']!='' ? $assigned_task['meeting_id'] : '')."</td>
                                 <td>".$assigned_task['start_date']."<br />".$assigned_task['estimated_time']."</td>
                                 <td>".$assigned_task['assigned_to']."<br />".$assigned_task['department_name']."</td>
-                                <td>".$assigned_task['task_description']."<br />".$assigned_task['observations']."</td>
+                                <td>
+                                    <b>".$assigned_task['type_description']."</b> - ".$assigned_task['task_description']."
+                                    <br />
+                                    <span title='".$assigned_task['observations']."'>".$assigned_task['observations']."</span>
+                                </td>
                                 <td>
                                     <form method='POST' action='$path/priority'>
                                         <input type='hidden' name='task_id' value='".$assigned_task['task_id']."' />

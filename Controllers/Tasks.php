@@ -57,7 +57,7 @@ class Controller {
                                 $_POST['plant_id'],
                                 $_POST['plant_from_id'],
                                 $_POST['seccion'],
-                                $_POST['lote'],
+                                $_POST['seccion_origen'],
                                 $_POST['mesa'],
                                 $_POST['cantidad_ingresada'],
                                 $_POST['cantidad_usada'],
@@ -107,11 +107,11 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['seccion']!=='' && $_POST['lote']!=='' && $_POST['cantidad_ingresada']!=='') {
+                        if ($_POST['seccion']!=='' && $_POST['cantidad_ingresada']!=='') {
                             TasksModel::edit_task(
                                 $_POST['task_id'],
                                 $_POST['seccion'],
-                                $_POST['lote'],
+                                $_POST['seccion_origen'],
                                 $_POST['mesa'],
                                 $_POST['cantidad_ingresada'],
                                 $_POST['precio_unidad'],

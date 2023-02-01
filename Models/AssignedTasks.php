@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class AssignedTaskModel {
 
-    public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $worker_id, $department_id, $observations, $score, $priority) {
+    public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $type_id, $worker_id, $department_id, $observations, $score, $priority) {
 
         DB::insert(
             "
@@ -13,6 +13,7 @@ class AssignedTaskModel {
                     estimated_time,
                     units,
                     task_description,
+                    type_id,
                     assigned_to,
                     department_id,
                     observations,
@@ -28,7 +29,8 @@ class AssignedTaskModel {
                     $estimated_time,
                     '".htmlentities($units)."',
                     '".htmlentities($task_description)."',
-                    ".($worker_id !='' ? $worker_id : NULL).",
+                    $type_id,
+                    ".($worker_id !='' ? $worker_id : 'NULL').",
                     $department_id,
                     '".htmlentities($observations)."',
                     $score,
@@ -41,7 +43,7 @@ class AssignedTaskModel {
         );
     }
 
-    public static function edit_assigned_task($task_id, $start_date, $estimated_time, $units, $task_description, $worker_id, $department_id, $observations, $score, $priority) {
+    public static function edit_assigned_task($task_id, $start_date, $estimated_time, $units, $task_description, $type_id, $worker_id, $department_id, $observations, $score, $priority) {
 
         DB::update(
             "
@@ -51,7 +53,8 @@ class AssignedTaskModel {
                     estimated_time=$estimated_time,
                     units='".htmlentities($units)."',
                     task_description='".htmlentities($task_description)."',
-                    assigned_to=".($worker_id !='' ? $worker_id : NULL).",
+                    type_id=$type_id,
+                    assigned_to=".($worker_id !='' ? $worker_id : 'NULL').",
                     department_id=$department_id,
                     observations='".htmlentities($observations)."',
                     score=$score,
@@ -84,13 +87,35 @@ class AssignedTaskModel {
         );
     }
 
-    public static function set_status($task_id, $status) {
+    public static function complete_assigned_task($reviewed_by, $task_id) {
 
         DB::update(
             "
                 UPDATE assigned_tasks
-                SET status=$status
+                SET reviewed_by=$reviewed_by, review_date=NOW(), status=142
                 WHERE task_id=$task_id
+            "
+        );
+    }
+
+    public static function reject_assigned_task($reviewed_by, $task_id) {
+
+        DB::update(
+            "
+                UPDATE assigned_tasks
+                SET reviewed_by=$reviewed_by, review_date=NOW(), status=143
+                WHERE task_id=$task_id
+            "
+        );
+    }
+
+    public static function get_types() {
+
+        return DB::select(
+            "
+                SELECT type_id, type_description
+                FROM task_types
+                WHERE status=2
             "
         );
     }
@@ -105,12 +130,14 @@ class AssignedTaskModel {
                     assigned_tasks.start_date, assigned_tasks.estimated_time, assigned_tasks.units,
                     assigned_tasks.task_description, assigned_tasks.observations,
                     assigned_tasks.score, assigned_tasks.priority,
+                    task_types.type_id, task_types.type_description,
                     user_data.user_data_id, user_data.document_type, user_data.document_number, CONCAT(user_data.names, ' ', user_data.surnames) AS name,
                     departments.department_id, departments.department_name,
                     user_accounts.username AS created_by, assigned_tasks.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
                     assigned_tasks
+                LEFT JOIN task_types ON task_types.type_id=assigned_tasks.type_id
                 LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
                 LEFT JOIN departments ON departments.department_id=assigned_tasks.department_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=assigned_tasks.created_by
@@ -132,12 +159,14 @@ class AssignedTaskModel {
                     assigned_tasks.start_date, CONCAT(assigned_tasks.estimated_time, ' ', assigned_tasks.units) AS estimated_time,
                     assigned_tasks.task_description, assigned_tasks.observations,
                     assigned_tasks.score, assigned_tasks.priority,
+                    task_types.type_id, task_types.type_description,
                     CONCAT(user_data.names, ' ', user_data.surnames) AS assigned_to,
                     departments.department_name,
                     user_accounts.username AS created_by, assigned_tasks.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM
                     assigned_tasks
+                LEFT JOIN task_types ON task_types.type_id=assigned_tasks.type_id
                 LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
                 LEFT JOIN departments ON departments.department_id=assigned_tasks.department_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=assigned_tasks.created_by
@@ -171,45 +200,49 @@ class AssignedTaskModel {
                     ";
                     break;
 
-                case 'SP01':
-                    $where .= "
-                        AND (
-                            assigned_tasks.created_by=".$filter['user_id']."
-                            OR
-                            assigned_tasks.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
-                        )
-                    ";
-                    break;
-
-                case 'IA01':
-                    $where .= "
-                        AND (
-                            assigned_tasks.created_by=".$filter['user_id']."
-                            OR
-                            assigned_tasks.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
-                        )
-                    ";
-                    break;
-
-                case 'IA02':
-                    $where .= "
-                        AND (
-                            assigned_tasks.created_by=".$filter['user_id']."
-                            OR
-                            assigned_tasks.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
-                        )
-                    ";
-                    break;
-
                 default:
                     $where .= "
-                        AND FALSE
+                        AND (
+                            assigned_tasks.created_by=".$filter['user_id']."
+                            OR
+                            assigned_tasks.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                        )
                     ";
                     break;
             }
 
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND assigned_tasks.start_date >= '".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND assigned_tasks.start_date <= '".$filter['date_end']."'";
+            }
+
+            if (isset($filter['type']) && $filter['type'] != null && count($filter['type'])>0) {
+                $where .= " AND assigned_tasks.type_id IN (".implode(',', $filter['type']).")";
+            }
+
+            if (isset($filter['department']) && $filter['department'] != null && count($filter['department'])>0) {
+                $where .= " AND assigned_tasks.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['worker']) && $filter['worker'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
+                    )
+                ";
+            }
+
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
                 $where .= " AND assigned_tasks.task_description LIKE '%".$filter['keyword']."%'";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND assigned_tasks.status IN (".implode(',', $filter['status']).")";
             }
         }
 

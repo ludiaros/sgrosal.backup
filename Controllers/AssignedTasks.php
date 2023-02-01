@@ -49,6 +49,7 @@ class Controller {
                             $_POST['estimated_time'],
                             $_POST['units'],
                             $_POST['task_description'],
+                            $_POST['type_id'],
                             $_POST['worker_id'],
                             $_POST['department_id'],
                             $_POST['observations'],
@@ -65,9 +66,10 @@ class Controller {
                         $filter['status'] = array(2);
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
+                        $types = AssignedTaskModel::get_types();
 
                         AssignedTaskViews::open_container($title);
-                        AssignedTaskViews::form_add_assigned_task($path, $workers, $departments);
+                        AssignedTaskViews::form_add_assigned_task($path, $workers, $departments, $types);
                         AssignedTaskViews::close_container();
                     }
                     break;
@@ -80,6 +82,7 @@ class Controller {
                             $_POST['estimated_time'],
                             $_POST['units'],
                             $_POST['task_description'],
+                            $_POST['type_id'],
                             $_POST['worker_id'],
                             $_POST['department_id'],
                             $_POST['observations'],
@@ -95,11 +98,12 @@ class Controller {
                         $filter['status'] = array(2);
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
+                        $types = AssignedTaskModel::get_types();
 
                         $task = AssignedTaskModel::get_assigned_task($paths[3]);
 
                         AssignedTaskViews::open_container($title);
-                        AssignedTaskViews::form_edit_assigned_task($path, $task[0], $workers, $departments);
+                        AssignedTaskViews::form_edit_assigned_task($path, $task[0], $workers, $departments, $types);
                         AssignedTaskViews::close_container();
                     }
                     break;
@@ -115,7 +119,12 @@ class Controller {
                     break;
 
                 case 'complete':
-                    AssignedTaskModel::set_status($paths[3], 142);
+                    AssignedTaskModel::complete_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'reject':
+                    AssignedTaskModel::reject_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -134,10 +143,17 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(140,141,142);
+            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
+            $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : array();
+            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
+            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(140,141,142);
 
             $filter['status_options'] = Utilities::get_status_descriptions('assigned_tasks');
+            $filter['departments'] = WorkersModel::get_departments();
+            $filter['task_types'] = AssignedTaskModel::get_types();
 
             $assigned_tasks = AssignedTaskModel::get_assigned_tasks($filter);
 

@@ -93,9 +93,9 @@ class TasksModel {
                     '".($plant_id=='' ? 0 : $plant_id)."',
                     '".($plant_from_id=='' ? 0 : $plant_from_id)."',
                     0,
-                    $seccion,
-                    $seccion_origen,
-                    $mesa,
+                    '$seccion',
+                    '$seccion_origen',
+                    '$mesa',
                     '$cantidad_ingresada',
                     ".eval("return $cantidad_ingresada_formateada;").",
                     ".eval("return $cantidad_usada_formateada;").",
@@ -133,7 +133,7 @@ class TasksModel {
         }
     }
 
-    public static function edit_task($task_id, $seccion, $lote, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $status=null) {
+    public static function edit_task($task_id, $seccion, $seccion_origen, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $status=null) {
 
         $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
         if ($status!=null) { $status = ", status=$status"; }
@@ -152,9 +152,9 @@ class TasksModel {
             "
                 UPDATE tasks
                 SET
-                    seccion=$seccion,
-                    lote=$lote,
-                    mesa=$mesa,
+                    seccion='$seccion',
+                    seccion_origen='$seccion_origen',
+                    mesa='$mesa',
                     cantidad_ingresada='$cantidad_ingresada',
                     cantidad_unidades=".eval("return $cantidad_formateada;").",
                     observations='".htmlentities($observations)."'
@@ -290,7 +290,7 @@ class TasksModel {
             "
                 SELECT
                     tasks.task_id, tasks.day, tasks.creation_date,
-                    tasks.seccion, tasks.lote, tasks.mesa,
+                    tasks.seccion, tasks.seccion_origen, tasks.mesa,
                     tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
                     tasks.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
