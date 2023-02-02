@@ -56,6 +56,7 @@ class PermissionsModel {
                     module='".strtolower($module)."',
                     path='".strtolower($module)."',
                     file='$file',
+                    pages=$pages,
                     shortname='".htmlentities($name)."',
                     name='".htmlentities($name)."',
                     description='".htmlentities($description)."',
