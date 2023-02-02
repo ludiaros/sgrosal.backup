@@ -70,7 +70,7 @@ switch ($paths[0]) {
                 unset($_SESSION[$_INFO['name']]['error']);
             }
 
-            AppViews::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $desc);
+            AppViews::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $role);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
             AppViews::form_login($_INFO['home'], $error);
         }
@@ -101,7 +101,7 @@ switch ($paths[0]) {
         $controller = AppModel::get_controller($paths, $modules, $role);
         if ($controller != null) {
             $comment_resume = ReferralsModel::get_comments_resume($_SESSION[$_INFO['name']]['profile']);
-            AppViews::make_header($_INFO['home'], "", $name, $user, $desc, $comment_resume);
+            AppViews::make_header($_INFO['home'], "", $name, $user, $role, $comment_resume);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
             AppViews::open_content_area();
             if (!@include_once($controller)) {
