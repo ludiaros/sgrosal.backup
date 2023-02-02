@@ -618,6 +618,12 @@ class ReferralsModel {
                     ";
                 break;
 
+                case 'PR01':
+                    $where .= "
+                        AND referral_comments.created_by!=".$filter['user_id']."
+                    ";
+                break;
+
                 case 'AX01':
                     $where .= "
                         AND referral_comments.created_by!=".$filter['user_id']."
@@ -700,11 +706,11 @@ class ReferralsModel {
                     ";
                 break;
 
-                case 'PR01':
+                /*case 'PR01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";
-                break;
+                break;*/
             }
 
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
