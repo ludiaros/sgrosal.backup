@@ -238,7 +238,13 @@ class AssignedTaskModel {
             }
 
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
-                $where .= " AND assigned_tasks.task_description LIKE '%".$filter['keyword']."%'";
+                $where .= "
+                    AND (
+                        LOWER(assigned_tasks.task_description) LIKE '%".$filter['keyword']."%'
+                        OR
+                        LOWER(assigned_tasks.observations) LIKE '%".strtolower(trim($filter['worker']))."%'
+                    )
+                ";
             }
 
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
