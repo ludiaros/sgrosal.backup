@@ -99,7 +99,7 @@ class AppViews {
                     <span id='role'>$user [$role]</span>
                 </a>
             ";
-            if ($role=='Development') {
+            if (in_array($role, ['devel', 'AX01', 'SI01'])) {
                 self::$html .= "
                 <a id='settings' href='$home/devel/permissions'><i class='fas fa-gears action settings'></i></a>
                 ";
