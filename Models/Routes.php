@@ -107,11 +107,12 @@ class RoutesModel {
                         AND zones.salesman=".$filter['user_id']."
                     ";
                 break;
-                case 'PR01':
+
+                /*case 'PR01':
                     $where .= "
                         AND zones.salesman=".$filter['user_id']."
                     ";
-                break;
+                break;*/
             }
             if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
                 $where .= " AND dispatch_date>='".$filter['date_ini']."'";
