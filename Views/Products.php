@@ -11,9 +11,12 @@ class ProductsViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Editar datos del producto
                         </span>
+
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
                         <fieldset>
                             <legend>Datos del producto</legend>
+
                             <br /><label>Código</label>
                             <input type='text' name='product_id' size='20' readonly='readonly' value='".$product['product_id']."' />
                             <br /><label>Descripción</label>
@@ -31,6 +34,7 @@ class ProductsViews extends View {
                                 <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                             </span>
                         </fieldset>
+
                         <fieldset>
                             <legend>Insumos</legend>
                             <br /><label class='obligatory'>Producto</label>
@@ -49,9 +53,11 @@ class ProductsViews extends View {
         parent::$html .= "
                                 </div>
                             </span>
+
                             <br /><label>Usa / Genera</label>
                             <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad usada...' />
                             <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad generada...' />
+
                             <br /><label>Anotaciones</label>
                             <textarea name='observation' cols='50' placeholder='Anotaciones...'></textarea>
                             <span class='actions'>
@@ -79,16 +85,132 @@ class ProductsViews extends View {
         ";
     }
 
-    public static function form_transfer_inventory($path, $products) {
+    public static function form_inventory_control($path, $departments, $products, $resume, $items) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_add_plant' method='POST' action='$path/add' enctype='multipart/form-data'>
+                    <form id='form_inventory_control' method='POST' action='$path/control'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            Control de inventarios
+                        </span>
+
+                        <fieldset style='width:calc(45% - 10px);'>
+                            <legend>Resumen</legend>
+
+                            <br /><label class='small'>Fecha</label>
+                            <input type='date' name='control_date' value='".(isset($resume['control_date']) ? $resume['control_date'] : date('Y-m-d', strtotime(date('Y-m-d').' +1 DAYS')))."' />
+
+                            <br /><label class='small'>&Aacute;rea</label>
+                            <select name='department_id'>
+        ";
+        foreach ($departments as $department) {
+            if (isset($resume['department_id']) && $resume['department_id']==$department['department_id']) {
+                parent::$html .= "
+                                <option value='".$department['department_id']."' selected>".$department['department_name']."</option>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </select>
+
+                            <br /><label class='small'>Observaciones</label>
+                            <textarea name ='observations' placeholder='Observaciones...' cols='45'>".(isset($resume['observations']) ? $resume['observations'] : '')."</textarea>
+
+                            <br /><label class='small'>&Iacute;tem</label>
+                            <span class='select search' id='products'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='product_id' name='product_id' value='' />
+                                    <input id='product_id_visible' type='text' size='50' placeholder='Seleccione &iacute;tem...' autocomplete='off' />
+                                </div>
+
+                                <div class='select-content'>
+        ";
+        foreach ($products as $product) {
+            parent::$html .= "
+                                    <span class='product_ids' data-value='".$product['product_id']."'>[".$product['product_id']."]<br/>".$product['product_description']."</span>
+            ";
+        }
+        parent::$html .= "
+                                </div>
+                            </span>
+
+                            <br /><table class='data small'>
+                                <thead>
+                                    <tr>
+                                        <th>&Iacute;tem</th>
+                                        <th class='quantity'>Cant.</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+        ";
+        if ($items!=null) {
+            foreach ($items as $item) {
+                parent::$html .= "
+                                    <tr>
+                                        <td>[".$item['product_id']."] ".$item['product_description']."</td>
+                                        <td class='quantity'>".$item['quantity']."</td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+
+                                </tbody>
+
+                                <tfoot>
+                                </tfoot>
+                            </table>
+
+                            <span class='actions'>
+                                <button name='action' value='CLEAR' title='Limpiar'><i class='fas fa-eraser button clear'></i></button>
+                                <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
+                            </span>
+                        </fieldset>
+
+                        <fieldset style='width:calc(55% - 10px);'>
+                            <legend>Tareas asignadas</legend>
+                            <div>
+                                <table class='data'>
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Fecha<br/>Tiempo est.</th>
+                                            <th>Responsable<br/>&Aacute;rea</th>
+                                            <th>Descripci&oacute;n<br/>Observaciones</th>
+                                            <th>Prio<br/>Puntaje</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                    </tbody>
+
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_inventory_transfer($path, $products) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_inventory_transfer' method='POST' action='$path/add'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Transferir inventario
                         </span>
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
                         <br /><label class='obligatory'>Producto</label>
+
                         <span class='select search' id='products'>
                             <div class='select-title'>
                                 <input type='hidden' id='product_id' name='product_id' value='1' />
@@ -104,6 +226,7 @@ class ProductsViews extends View {
         parent::$html .= "
                             </div>
                         </span>
+
                         <br /><label class='obligatory'>Área de origen</label>
                         <select>
                             <option>Compra</option>
@@ -111,6 +234,7 @@ class ProductsViews extends View {
                             <option>Despacho</option>
                             <option>Punto de venta</option>
                         </select>
+
                         <br /><label class='obligatory'>Área destino</label>
                         <select>
                             <option>Salida</option>
@@ -176,7 +300,7 @@ class ProductsViews extends View {
                                     <form method='POST' action='$path/section'>
                                         <i class='fas fa-layer-group'></i>
                                         <input type='hidden' name='product_id' value='".$product['product_id']."' />
-                                        <input type='text' name='section' size='5' value='".$product['section']."' />
+                                        <input type='text' name='section' size='3' value='".$product['section']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
@@ -232,7 +356,7 @@ class ProductsViews extends View {
                                     <form method='POST' action='$path/packing'>
                                         <i class='fas fa-box-open'></i>
                                         <input type='hidden' name='product_id' value='".$product['product_id']."' />
-                                        <input type='text' name='packing' size='10' value='".$product['packing']."' />
+                                        <input type='text' name='packing' size='5' value='".$product['packing']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

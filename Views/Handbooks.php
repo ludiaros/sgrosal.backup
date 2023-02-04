@@ -224,7 +224,7 @@ class HandbooksViews extends View {
                                 <section class='chapter' id='".$chapter['section_type'].$chapter['hb_section_id']."'>
                                     <span class='editable'>
                                     <h1>
-                                        ".$chapter['section_index'].". ".$chapter['section_title']."
+                                        ".($chapter['section_index'] ? $chapter['section_index'].". " : "").$chapter['section_title']."
                                     </h1>
                                     <article data-id='".$chapter['hb_section_id']."' id='".$chapter['section_type'].$chapter['hb_section_id']."-content'>
                                         ".($chapter['section_content']!="" ? file_get_contents(__DIR__.$chapter['section_content']) : "")."

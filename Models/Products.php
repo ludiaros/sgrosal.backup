@@ -264,12 +264,19 @@ class ProductsModel {
                     )
                 ";
             }
+
+            if (isset($filter['id'])) {
+                $where .= " AND products.product_id IN (".implode(',', $filter['id']).")";
+            }
+
             if (isset($filter['section']) && $filter['section']!=null) {
                 $where .= " AND products.section IN (".implode(',', $filter['section']).")";
             }
+
             if (isset($filter['category']) && $filter['category']!=null) {
                 $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
             }
+
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND products.status IN (".implode(',', $filter['status']).")";
             }
@@ -278,7 +285,7 @@ class ProductsModel {
         $products = DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.price, products.section, products.packing,
+                    products.product_id, products.product_description, products.price, products.section, products.quantity, products.packing,
                     product_categories.category_id, product_categories.category_name,
                     plants.plant_id,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title

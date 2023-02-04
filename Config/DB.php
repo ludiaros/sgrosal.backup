@@ -47,6 +47,11 @@ class DB {
 
     public static function execute_sql($command) {
 
+        if (strpos(strtoupper($command), "DROP")!==false) {
+
+            return false;
+        }
+
         if (strpos(strtoupper($command), "SELECT ")===0 || strpos(strtoupper($command), "DESCRIBE ")===0 || strpos(strtoupper($command), "SHOW ")===0) {
             return self::select($command);
         }

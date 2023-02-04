@@ -69,7 +69,7 @@ class MeetingViews extends View {
     public static function form_edit_meeting($path, $meeting, $workers, $departments, $assistants) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form method='POST' id='form_edit_meeting' action='$path/edit' autocomplete='off'>
+                    <form method='POST' id='form_edit_meeting' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Convocar reuni&oacute;n
@@ -502,7 +502,6 @@ class MeetingViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>ID</th>
                                 <th>Report&oacute;</th>
                                 <th>Fecha<br/>Convoc&oacute;</th>
                                 <th>&Aacute;rea<br/>Descripci&oacute;n</th>
@@ -519,7 +518,6 @@ class MeetingViews extends View {
                 parent::$html .= "
                             <tr class='".$meeting['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$meeting['class']."' title='".$meeting['title']."'><i class='fas ".$meeting['icon']."'></i></h1></td>
-                                <td>".$meeting['meeting_id']."</td>
                                 <td class='users'>
                                     <span title='Ingresado: ".$meeting['creation_date']."'>".$meeting['created_by']."</span>
                                 </td>

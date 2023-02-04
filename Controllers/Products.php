@@ -11,6 +11,7 @@ class Controller {
         include_once("./Models/Utilities.php");
         include_once("./Models/Plants.php");
         include_once("./Models/Products.php");
+        include_once("./Models/Workers.php");
         include_once("./Views/Products.php");
 
         $path = $module['path'];
@@ -81,8 +82,48 @@ class Controller {
                     }
                     break;
 
+                case 'control':
+
+                    if (isset($_POST['product_id'])) {
+                        $_SESSION[$appname][$path]['control']['resume']['control_date'] = $_POST['control_date'];
+                        $_SESSION[$appname][$path]['control']['resume']['department_id'] = $_POST['department_id'];
+                        $_SESSION[$appname][$path]['control']['resume']['observations'] = $_POST['observations'];
+                        $_SESSION[$appname][$path]['control']['items'][$_POST['product_id']] = $_POST['product_id'];
+
+                    }
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='CLEAR') {
+                            /*ProductsModel::add_inventory_control(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['control_date'],
+                                $_POST['department_id'],
+                                $_POST['observations'],
+                                $_SESSION[$appname][$path]['control']['items']
+                            );*/
+                        }
+                        unset($_SESSION[$appname][$path]['control']);
+                    }
+
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['status'] = array(2);
+                    $departments = WorkersModel::get_departments();
+                    $products = ProductsModel::get_products($filter);
+
+                    $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : array());
+                    $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
+                    $items = ProductsModel::get_products($filter);
+
+                    ProductsViews::open_container($title);
+                    ProductsViews::form_inventory_control($path, $departments, $products, $resume, $items);
+                    ProductsViews::close_container();
+                    break;
+
                 case 'transfer':
                     if (isset($_POST['action'])) {
+                        echo "<script>window.history.go(-1);</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -92,7 +133,7 @@ class Controller {
                         $products = ProductsModel::get_products($filter);
 
                         ProductsViews::open_container($title);
-                        ProductsViews::form_transfer_inventory($path, $products);
+                        ProductsViews::form_inventory_transfer($path, $products);
                         ProductsViews::close_container();
                     }
                     break;

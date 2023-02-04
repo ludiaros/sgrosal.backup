@@ -104,6 +104,10 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null); }
         }
 
+        if ($('form_inventory_control')!=null) {
+            if ($('products')!=null) { add_select('product', 'span', 'form_inventory_control', null, null); }
+        }
+
         if ($('dispatch-resume')!=null) {
             $$('input').each(
                 function(i) {

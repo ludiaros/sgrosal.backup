@@ -101,7 +101,7 @@ class AppViews {
             ";
             if (in_array($role, ['devel', 'AX01', 'SI01'])) {
                 self::$html .= "
-                <a id='settings' href='$home/devel/permissions'><i class='fas fa-gears action settings'></i></a>
+                <a id='settings' href='$home/devel/permissions'><i class='fas fa-gears action admin'></i></a>
                 ";
             }
             if ($comment_resume!=null) {

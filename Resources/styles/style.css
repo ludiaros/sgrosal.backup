@@ -43,7 +43,7 @@ main > h1.title { border-bottom:1px solid #006633; margin-right:10px; color:#006
 main > div { margin:0 auto; padding:0; }
 
 footer { font-size:1.25em; }
-footer { display:inline-block; position:fixed; bottom:10px; left:105px; z-index:99; }
+footer { display:inline-block; position:fixed; bottom:10px; left:6.5em; z-index:99; }
 footer a:hover { opacity:0.5; }
 footer span { color:#003300; }
 
@@ -130,9 +130,9 @@ div.card-list div.card.complete.list { width:calc(55% - 20px); }
 
 div.content { display:block; clear:both; }
 
-div.form-action { height:inherit; padding:0; margin:0; display:block; }
+div.form-action { padding:0; margin:0; display:block; }
 div.form-action.inline { padding:0; margin:0 auto; display:inline-block; }
-div.form-action > form { max-height:calc(100% - 32px); display:block; margin:0 10px 10px 0; padding:0; border-radius:5px; border:1px solid silver; background:white; box-shadow:3px 3px 6px #c0c0c0; }
+div.form-action > form { max-height:calc(100% - 16px); display:block; margin:0 10px 10px 0; padding:0; border-radius:5px; border:1px solid silver; background:white; box-shadow:3px 3px 6px #c0c0c0; }
 div.form-action > form > div.table { max-height:640px; margin:0; padding:0; overflow:auto; }
 div.form-action > form label { display:inline-block; margin:10px 15px 0 15px; width:10em; }
 div.form-action > form label.small { display:inline-block; margin:10px 15px 0 15px; width:6em; }
@@ -328,6 +328,8 @@ i.action.export { background:#33AAAA; }
 i.action.import { background:#33AAAA; }
 i.action.liquidate { background:#33AA33; }
 i.action.jobs { background:#999933; }
+i.action.settings { background:#999933; }
+i.action.move { background:#AA6666; }
 
 i.action.account { color:#999933; box-shadow:1px 1px 2px #999933; }
 i.action.cares { color:#009900; box-shadow:1px 1px 2px #009900; }
@@ -360,7 +362,7 @@ i.action.open { background:#33AA33; }
 i.action.login { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
 i.action.logout { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
 i.action.notifications { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
-i.action.settings { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
+i.action.admin { padding:0; margin:5px 5px 0 5px; font-size:24px; background:transparent; }
 
 i.button { padding:5px 15px; font-size:16px; color:white; border-radius:3px; }
 i.button:hover { box-shadow:1px 1px 2px #333333; opacity: 0.5; }
@@ -610,13 +612,14 @@ table.data tbody tr td input[type='text'] { padding-right:0; margin-right:0; }
 table.data tbody tr td input[type='number'] { text-align:right; }
 table.data tbody tr td button { margin:0; padding:0; }
 table.data tbody tr td button i { margin:0; padding:0; }
-table.data tbody tr td span:not([class='select']) { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-table.data tbody tr td span:not([class='select']):hover { width:auto; }
+table.data tbody tr td span:not([class~='select']) { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+table.data tbody tr td span:not([class~='select']):hover { width:auto; }
 table.data tbody tr td span.small_resume { max-width:12.5em; }
 /*table.data tbody tr td span.warning { max-width:max-content; font-weight:bold; color:#CC6633; }*/
 table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
 table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
+table.data tbody tr td span.select.search { max-width:25em; width:25em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
 table.data tfoot tr.subtotals { border-top:4px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; text-align:right; }
@@ -628,7 +631,9 @@ table.data tfoot tr td.centered { text-align:center; }
 table.inline { display:inline-block; width:auto !important; clear:both; border:none; padding-top:0.5em; }
 table.inline tbody tr td input { margin:0 !important; }
 
-table.small { font-size:0.95em; }
+table.small { font-size:0.9em; }
+table.small tbody tr:nth-child(even) { background:#F9F9F9; }
+table.small tbody tr td { padding:3px; }
 
 table#dispatch-resume tbody tr { margin:0; padding:0; }
 table#dispatch-resume tbody tr td { margin:0 3px; padding:1px 5px; }
