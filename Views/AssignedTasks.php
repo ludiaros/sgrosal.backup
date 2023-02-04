@@ -309,7 +309,10 @@ class AssignedTaskViews extends View {
                                     <span title='Ingresado: ".$assigned_task['creation_date']."'>".$assigned_task['created_by']."</span>
                                 </td>
                                 <td>".($assigned_task['meeting_id']!='' ? "<a href='$path/../meetings/view/".$assigned_task['meeting_id']."'>".$assigned_task['meeting_id']."</a>" : '')."</td>
-                                <td>".$assigned_task['start_date']."<br />".$assigned_task['estimated_time']."</td>
+                                <td>
+                                    ".$assigned_task['start_date']."
+                                    <br />
+                                    ".($assigned_task['estimated_time'] ? $assigned_task['estimated_time'].' ' : '').$assigned_task['units']."</td>
                                 <td>".$assigned_task['assigned_to']."<br />".$assigned_task['department_name']."</td>
                                 <td>
                                     <b>".$assigned_task['type_description']."</b> - ".$assigned_task['task_description']."
