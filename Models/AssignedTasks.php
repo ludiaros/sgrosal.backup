@@ -156,7 +156,7 @@ class AssignedTaskModel {
             "
                 SELECT
                     assigned_tasks.task_id, assigned_tasks.meeting_id,
-                    assigned_tasks.start_date, CONCAT(assigned_tasks.estimated_time, ' ', assigned_tasks.units) AS estimated_time,
+                    assigned_tasks.start_date, assigned_tasks.estimated_time, assigned_tasks.units,
                     assigned_tasks.task_description, assigned_tasks.observations,
                     assigned_tasks.score, assigned_tasks.priority,
                     task_types.type_id, task_types.type_description,
