@@ -93,7 +93,7 @@ class Controller {
                     }
 
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=='CLEAR') {
+                        if ($_POST['action']=='CREATE') {
                             /*ProductsModel::add_inventory_control(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['control_date'],
