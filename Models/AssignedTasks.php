@@ -170,6 +170,7 @@ class AssignedTaskModel {
                 LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
                 LEFT JOIN departments ON departments.department_id=assigned_tasks.department_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=assigned_tasks.created_by
+                LEFT JOIN user_data AS account_data ON account_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=assigned_tasks.status
                 WHERE $where
                 ORDER BY $order
@@ -233,6 +234,10 @@ class AssignedTaskModel {
                         LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
                         OR
                         user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
+                        OR
+                        LOWER(account_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        OR
+                        account_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
                     )
                 ";
             }

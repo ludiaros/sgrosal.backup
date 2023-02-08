@@ -41,7 +41,7 @@ class HandbooksModel {
         DB::update(
             "
                 UPDATE handbook_sections
-                SET section_index=section_index+1
+                SET section_index=section_index
                 WHERE handbook_id=$handbook_id AND chapter_id=$chapter_id AND section_id=$section_id AND section_type='$section_type' AND section_index>=$section_index
             "
         );
@@ -192,8 +192,9 @@ class HandbooksModel {
                     handbook_sections.section_title, handbook_sections.section_content,
                     handbook_sections.created_by, handbook_sections.creation_date,
                     handbook_sections.approved_by, handbook_sections.approve_date,
-                    status
+                    handbook_sections.status
                 FROM handbook_sections
+                JOIN handbooks ON handbook_sections.handbook_id=handbooks.handbook_id
                 WHERE $where
                 ORDER BY handbook_sections.chapter_id, handbook_sections.section_id, handbook_sections.section_index
             "

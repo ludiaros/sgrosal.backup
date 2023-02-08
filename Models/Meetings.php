@@ -194,7 +194,7 @@ class MeetingModel {
         return DB::select(
             "
                 SELECT
-                    meeting_id, meeting_date, meeting_description, topics,
+                    meetings.meeting_id, meetings.meeting_date, meetings.meeting_description, meetings.topics,
                     departments.department_name,
                     CONCAT(user_data.names, ' ', user_data.surnames) AS called_by,
                     user_accounts.username AS created_by, meetings.creation_date,
@@ -204,7 +204,9 @@ class MeetingModel {
                 LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
                 LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
+                LEFT JOIN meeting_assistants ON meeting_assistants.meeting_id=meetings.meeting_id
                 WHERE $where
+                GROUP BY meetings.meeting_id
                 ORDER BY $order
             "
         );
@@ -279,7 +281,11 @@ class MeetingModel {
                 break;
 
                 default:
-                    $where .= " AND false";
+                    $where .= " AND (
+                        meetings.created_by=".$filter['user_id']."
+                        OR
+                        meeting_assistants.worker_id=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id']."
+                    )";
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {

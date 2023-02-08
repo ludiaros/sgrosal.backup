@@ -205,7 +205,7 @@ class ReferralsModel {
                     $referral_id,
                     '$zone_id',
                     '$product_id',
-                    '',
+                    (SELECT section FROM products WHERE product_id='$$product_id'),
                     '".htmlentities(trim($details, " .\t\n\r\0\x0B"))."',
                     $quantity,
                     0,

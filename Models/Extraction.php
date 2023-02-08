@@ -85,7 +85,7 @@ class ExtractionModel {
                 UPDATE
                     referral_items, products
                 SET
-                    extracting=quantity
+                    referral_items.extracting=referral_items.quantity
                 WHERE
                     products.section IN ('".implode("', '", $section)."')
                     AND

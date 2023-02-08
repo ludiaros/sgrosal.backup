@@ -209,30 +209,25 @@ class MeetingViews extends View {
                             <br /><label>Descripci&oacute;n</label>
                             <input type='text' size='50' value='".$meeting['meeting_description']."' disabled />
 
-                            <br /><label>Orden del d&iacute;a</label>
-                            <textarea placeholder='Orden del d&iacute;a...' rows='15' cols='45' disabled>".$meeting['topics']."</textarea>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Asistentes</legend>
-                            <br /><span class='select search' id='assistants'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='assistant_id' name='assistant_id' value='' />
-                                    <input id='assistant_id_visible' name='assistant_name' type='text' size='50' placeholder='Seleccione trabajador asistente...' />
-                                </div>
-                                <div class='select-content'>
+                            <br /><label>Asistentes</label>
+                            <span style='display:inline-block; max-width:50%; vertical-align:top; margin-top:0.75em;'>
+                                <span class='select search' id='assistants'>
+                                    <div class='select-title'>
+                                        <input type='hidden' id='assistant_id' name='assistant_id' value='' />
+                                        <input id='assistant_id_visible' name='assistant_name' type='text' size='50' placeholder='Seleccione trabajador asistente...' />
+                                    </div>
+                                    <div class='select-content'>
         ";
         foreach ($workers as $worker) {
             parent::$html .= "
-                                    <span class='assistant_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+                                        <span class='assistant_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
             ";
         }
         parent::$html .= "
-                                </div>
-                            </span>
+                                    </div>
+                                </span>
+                            <br/>
 
-                            <br/>
-                            <br/>
         ";
         if ($assistants!=null) {
             foreach ($assistants as $assistant) {
@@ -241,15 +236,17 @@ class MeetingViews extends View {
                                 <button name='delete' value='".$assistant['assistant_id']."' title='Clear filter'><i class='fas fa-times-circle' style='font-size:1em;'></i></button>
                                 ".$assistant['assistant_name']."
                             </span>
-                            <br/>
                 ";
             }
         }
         parent::$html .= "
+                            </span>
                         </fieldset>
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
-                        </span>
+
+                        <fieldset>
+                            <legend>Orden del d&iacute;a</legend>
+                            <textarea placeholder='Orden del d&iacute;a...' rows='25' cols='75' disabled>".$meeting['topics']."</textarea>
+                        </fieldset>
                     </form>
                 </div>
         ";
