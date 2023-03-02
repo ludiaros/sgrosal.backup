@@ -3,14 +3,16 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class MeetingModel {
 
-    public static function add_meeting($created_by, $meeting_date, $department_id, $called_by, $meeting_description, $topics, $assistants) {
+    public static function add_meeting($created_by, $meeting_date, $start_hour, $department_id, $called_by, $placement, $meeting_description, $topics, $assistants) {
 
         DB::insert(
             "
                 INSERT INTO meetings (
                     meeting_date,
+                    start_hour,
                     department_id,
                     called_by,
+                    placement,
                     meeting_description,
                     topics,
                     created_by,
@@ -19,8 +21,10 @@ class MeetingModel {
                 )
                 VALUES (
                     '$meeting_date',
+                    '$start_hour',
                     $department_id,
                     $called_by,
+                    '".htmlentities($placement)."',
                     '".htmlentities($meeting_description)."',
                     '".htmlentities($topics)."',
                     $created_by,
@@ -58,15 +62,17 @@ class MeetingModel {
         return false;
     }
 
-    public static function edit_meeting($meeting_id, $meeting_date, $department_id, $called_by, $meeting_description, $topics) {
+    public static function edit_meeting($meeting_id, $meeting_date, $start_hour, $department_id, $called_by, $placement, $meeting_description, $topics) {
 
         return DB::update(
             "
                 UPDATE meetings
                 SET
                     meeting_date='$meeting_date',
+                    start_hour='$start_hour',
                     department_id=$department_id,
                     called_by=$called_by,
+                    placement='".htmlentities($placement)."',
                     meeting_description='".htmlentities($meeting_description)."',
                     topics='".htmlentities($topics)."'
                 WHERE meeting_id=$meeting_id
@@ -175,7 +181,7 @@ class MeetingModel {
         return DB::select(
             "
                 SELECT
-                    meeting_id, meeting_date, meeting_description, topics,
+                    meeting_id, meeting_date, start_hour, meeting_description, placement, topics,
                     departments.department_id, departments.department_name,
                     user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name
                 FROM meetings
@@ -194,7 +200,7 @@ class MeetingModel {
         return DB::select(
             "
                 SELECT
-                    meetings.meeting_id, meetings.meeting_date, meetings.meeting_description, meetings.topics,
+                    meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement, meetings.topics,
                     departments.department_name,
                     CONCAT(user_data.names, ' ', user_data.surnames) AS called_by,
                     user_accounts.username AS created_by, meetings.creation_date,
@@ -281,11 +287,13 @@ class MeetingModel {
                 break;
 
                 default:
-                    $where .= " AND (
-                        meetings.created_by=".$filter['user_id']."
-                        OR
-                        meeting_assistants.worker_id=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id']."
-                    )";
+                    $where .= "
+                        AND (
+                            meetings.created_by=".$filter['user_id']."
+                            OR
+                            meeting_assistants.worker_id=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                        )
+                    ";
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {

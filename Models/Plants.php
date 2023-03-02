@@ -90,6 +90,44 @@ class PlantsModel {
         );
     }
 
+    public static function get_tags($category_id) {
+
+        return [
+            ["tag_id"=>1, "tag_name"=>"Etiqueta 1"],
+            ["tag_id"=>2, "tag_name"=>"Etiqueta 2"],
+            ["tag_id"=>3, "tag_name"=>"Etiqueta 3"],
+            ["tag_id"=>4, "tag_name"=>"Etiqueta 4"],
+            ["tag_id"=>5, "tag_name"=>"Etiqueta 5"],
+            ["tag_id"=>6, "tag_name"=>"Etiqueta 6"]
+        ];
+
+        return DB::select(
+            "
+                SELECT
+                FROM
+                WHERE
+            "
+        );
+    }
+
+    public static function get_plant_tags($plant_id) {
+
+        return [
+            ["tag_id"=>1, "tag_name"=>"Etiqueta 1"],
+            ["tag_id"=>2, "tag_name"=>"Etiqueta 2"],
+            ["tag_id"=>3, "tag_name"=>"Etiqueta 3"],
+            ["tag_id"=>4, "tag_name"=>"Etiqueta 4"]
+        ];
+
+        return DB::select(
+            "
+                SELECT
+                FROM
+                WHERE
+            "
+        );
+    }
+
     public static function get_plant($id) {
 
         return DB::select(

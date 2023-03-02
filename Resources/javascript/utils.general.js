@@ -44,6 +44,10 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('form_add_plant')!=null) {
+            if ($('tags')!=null) { add_select('tag', 'span', '', null, null); }
+        }
+
         if ($('form_add_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
             if ($('plant_froms')!=null) { add_select('plant_from', 'span', '', null, null); }

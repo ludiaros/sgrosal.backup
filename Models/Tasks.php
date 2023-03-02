@@ -355,7 +355,7 @@ class TasksModel {
             if (isset($filter['worker']) && $filter['worker'] != '') {
                 $where .= "
                     AND (
-                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        LOWER(user_data.name) LIKE '%".strtolower(htmlentities(trim($filter['worker'])))."%'
                         OR
                         user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
                     )

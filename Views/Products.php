@@ -275,8 +275,7 @@ class ProductsViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Código</th>
-                                <th>Descripción</th>
+                                <th>Código<br/>Descripción</th>
                                 <!--<th>Precio</th>-->
                                 <th>Sección</th>
                                 <!--<th>Categor&iacute;a</th>-->
@@ -293,8 +292,7 @@ class ProductsViews extends View {
                 parent::$html .= "
                             <tr>
                                 <td><h1 class='status ".$product['class']."' title='".$product['title']."'><i class='fas ".$product['icon']."'></i></h1></td>
-                                <td>".$product['product_id']."</td>
-                                <td>".$product['product_description']."</td>
+                                <td>".$product['product_id']."<br/>".$product['product_description']."</td>
                                 <!--<td>$ ".number_format($product['price'], 0, ',', '.')."</td>-->
                                 <td>
                                     <form method='POST' action='$path/section'>

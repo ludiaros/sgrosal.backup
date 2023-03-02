@@ -298,23 +298,7 @@ class ProductsModel {
             ",
             $mode
         );
-/*
-        foreach ($products as $item) {
-            $id = $item['product_id'];
-            $description = $item['product_description'];
-            $words = explode(' ', $description);
-            $packing = $words[count($words)-1];
-            if (strlen($packing)>6) { $packing = ""; }
-            if (strpos($description, 'BONSAI')!==false) { $packing = "BONSAI"; }
-            if (strpos($description, 'BOLSA')!==false) { $packing = "BOLSA"; }
-            if (strpos($description, 'B14')!==false) { $packing = "B14"; }
-            if ($packing==='GRS') { $packing = $words[count($words)-2].$words[count($words)-1]; }
-            if ($packing==='GR') { $packing = $words[count($words)-2].$words[count($words)-1]; }
-            if ($packing==='KG') { $packing = $words[count($words)-2].$words[count($words)-1]; }
-            if ($packing==='CM') { $packing = $words[count($words)-2].$words[count($words)-1]; }
-            DB::update("UPDATE products SET packing='$packing' WHERE product_id='$id'");
-        }
-*/
+
         return $products;
     }
 }

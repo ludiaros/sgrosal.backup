@@ -5,35 +5,83 @@ if(!@include_once("Views/View.php")) {
 
 class PlantsViews extends View {
 
-    public static function form_add_plant($path) {
+    public static function form_add_plant($path, $tags, $plant_tags) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_plant' method='POST' action='$path/add' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar nuevo usuario
+                            Agregar nueva planta
                         </span>
 
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
 
-                        <br /><label>Foto</label>
-                        <input type='file' accept='image/*' capture='camera' name='photo' />
+                        <fieldset>
+                            <legend>Informaci&oacute;n general</legend>
 
-                        <br /><label class='obligatory'>Categoría</label>
-                        <select name='category'>
-                            <option>Planta de interior</option>
-                            <option>Planta de exterior</option>
-                            <option>Arbusto</option>
-                        </select>
+                            <br /><label>Foto</label>
+                            <input type='file' accept='image/*' capture='camera' name='photo' />
 
-                        <br /><label class='obligatory'>Nombre común</label>
-                        <input type='text' name='common_name' size='25' placeholder='Nombre común...' />
+                            <br /><label class='obligatory'>Nombre común</label>
+                            <input type='text' name='common_name' size='40' placeholder='Nombre común...' />
 
-                        <br /><label>Nombre científico</label>
-                        <input type='text' name='scientific_name' size='25' placeholder='Nombre científico...' />
+                            <br /><label>Nombre científico</label>
+                            <input type='text' name='scientific_name' size='40' placeholder='Nombre científico...' />
 
-                        <br /><label>Comentarios</label>
-                        <input type='text' name='comments' size='50' placeholder='Comentarios...' />
+                            <br /><label class='obligatory'>Altura m&aacute;xima</label>
+                            <input type='number' name='height' min='0' max='999' step='0.01' placeholder='Altura...' /> cm
+
+                            <br /><label class='obligatory'>Sustrato</label>
+                            <input type='text' name='substratum' size='40' placeholder='Sustrato...' />
+
+                            <br /><label class='obligatory'>Irrigaci&oacute;n</label>
+                            <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' />
+
+                            <br /><label class='obligatory'>Iluminaci&oacute;n</label>
+                            <input type='number' name='height' min='0' max='100' step='1' value='50' placeholder='Sol (%)...' /> %
+
+                            <br /><label class='obligatory'>Etiquetas</label>
+                            <span style='display:inline-block; max-width:70%; vertical-align:top; margin-top:0.75em;'>
+                                <span class='select search' id='tags'>
+                                    <div class='select-title'>
+                                        <input type='hidden' id='tag_id' name='tag_id' value='' />
+                                        <input id='tag_id_visible' name='tag_name' type='text' size='20' placeholder='Seleccione categor&iacute;a...' autocomplete='off' />
+                                    </div>
+                                    <div class='select-content'>
+        ";
+        foreach ($tags as $tag) {
+            parent::$html .= "
+                                        <span class='tag_ids' data-value='".$tag['tag_id']."'>".$tag['tag_name']."</span>
+            ";
+        }
+        parent::$html .= "
+                                    </div>
+                                </span>
+                                <br/>
+        ";
+        if ($plant_tags!=null) {
+            foreach ($plant_tags as $tag) {
+                parent::$html .= "
+                                <span class='item small' style='max-width:10em; margin:0.2em; padding:0.1em 0.5em;'>
+                                    <button name='delete' value='".$tag['tag_id']."' title='Clear filter'><i class='fas fa-times-circle'></i></button>
+                                    ".$tag['tag_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </span>
+
+                            <br /><label>Comentarios</label>
+                            <textarea name='comments' rows='4' cols='50' placeholder='Comentarios...'></textarea>
+
+                            <br /><label>Indicaciones</label>
+                            <textarea name='warning' cols='50' placeholder='Indicaciones...'></textarea>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Informaci&oacute;n de producci&oacute;n</legend>
+                        </fieldset>
 
                         <span class='actions'>
                             <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>

@@ -103,7 +103,9 @@ class Controller {
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
                     /*******************************************/
+                    //if ($paths[3]==33) {
                     //HandbooksModel::auto_update($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    //}
                     /*******************************************/
 
                     HandbooksViews::open_container($title);

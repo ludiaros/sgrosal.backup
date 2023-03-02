@@ -239,7 +239,7 @@ class CashboxViews extends View {
 
     public static function form_view_movement($path, $movement, $reference, $linked, $invoices, $actions) {
         parent::$html .= "
-                <div id='form_add_movement' class='form-action'>
+                <div id='form_view_movement' class='form-action'>
                     <form method='POST' action='$path/view' autocomplete='off'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>

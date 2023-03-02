@@ -457,6 +457,7 @@ class WorkersModel {
                 SELECT department_id, department_name
                 FROM departments
                 WHERE status=2
+                ORDER BY department_name
             "
         );
     }

@@ -16,10 +16,11 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
-            if ($paths[2]!='filter' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -58,8 +59,10 @@ class Controller {
                             $status = MeetingModel::add_meeting(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['meeting_date'],
+                                $_POST['start_hour'],
                                 $_POST['department_id'],
                                 $_POST['worker_id'],
+                                $_POST['placement'],
                                 $_POST['meeting_description'],
                                 $_POST['topics'],
                                 $_SESSION[$appname][$path]['assistants']
@@ -98,8 +101,51 @@ class Controller {
                             $status = MeetingModel::edit_meeting(
                                 $_POST['meeting_id'],
                                 $_POST['meeting_date'],
+                                $_POST['start_hour'],
                                 $_POST['department_id'],
                                 $_POST['worker_id'],
+                                $_POST['placement'],
+                                $_POST['meeting_description'],
+                                $_POST['topics']
+                            );
+                            if ($status===true) {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $meeting = MeetingModel::get_meeting($paths[3]);
+                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
+                        $assistants = $_SESSION[$appname][$path]['assistants'];
+
+                        MeetingViews::open_container($title);
+                        MeetingViews::form_edit_meeting($path, $meeting, $workers, $departments, $assistants);
+                        MeetingViews::close_container();
+                    }
+                    break;
+
+                case 'postedit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!='') {
+                            $status = MeetingModel::edit_meeting(
+                                $_POST['meeting_id'],
+                                $_POST['meeting_date'],
+                                $_POST['start_hour'],
+                                $_POST['department_id'],
+                                $_POST['worker_id'],
+                                $_POST['placement'],
                                 $_POST['meeting_description'],
                                 $_POST['topics']
                             );
@@ -357,7 +403,7 @@ class Controller {
             $_SESSION[$appname][$path]['assistants'] = isset($session[$path]['assistants'])  ? $session[$path]['assistants'] : array();
 
             $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
             $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
             $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
@@ -368,11 +414,15 @@ class Controller {
 
             $meetings = MeetingModel::get_meetings($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $meetings);
+            $meetings = $paginator['slice'];
+
             MeetingViews::open_container($title);
             MeetingViews::form_actions($path, $actions);
             MeetingViews::form_filter($path, $filter);
             MeetingViews::list_meetings($path, $meetings, $actions);
-            //MeetingViews::form_pagination($path);
+            MeetingViews::form_pagination($path, $paginator);
             MeetingViews::close_container();
         }
 

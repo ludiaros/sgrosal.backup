@@ -20,6 +20,9 @@ class MeetingViews extends View {
                             <br /><label>Fecha</label>
                             <input type='date' name='meeting_date' value='".date('Y-m-d')."' />
 
+                            <br /><label>Hora</label>
+                            <input type='time' name='start_hour' />
+
                             <br /><label>Convoc&oacute;</label>
                             <span class='select search' id='workers'>
                                 <div class='select-title'>
@@ -38,6 +41,9 @@ class MeetingViews extends View {
                                 </div>
                             </span>
 
+                            <br /><label>Lugar</label>
+                            <input type='text' name='placement' size='50' placeholder='Lugar de la reuni&oacute;n...' />
+
                             <br /><label>&Aacute;rea</label>
                             <select name='department_id'>
         ";
@@ -55,7 +61,7 @@ class MeetingViews extends View {
 
                         <fieldset>
                             <legend>Orden del d&iacute;a</legend>
-                            <textarea name='topics' placeholder='Orden del d&iacute;a...' rows='25' cols='70'></textarea>
+                            <textarea name='topics' placeholder='Invitados (Opcional)...\nOrden del d&iacute;a...' rows='25' cols='70'></textarea>
                         </fieldset>
 
                         <span class='actions'>
@@ -83,6 +89,9 @@ class MeetingViews extends View {
                             <br /><label>Fecha</label>
                             <input type='date' name='meeting_date' value='".$meeting['meeting_date']."' />
 
+                            <br /><label>Hora</label>
+                            <input type='time' name='start_hour' value='".$meeting['start_hour']."' />
+
                             <br /><label>Convoc&oacute;</label>
                             <span class='select search' id='workers'>
                                 <div class='select-title'>
@@ -100,6 +109,9 @@ class MeetingViews extends View {
         parent::$html .= "
                                 </div>
                             </span>
+
+                            <br /><label>Lugar</label>
+                            <input type='text' name='placement' size='50' value='".$meeting['placement']."' />
 
                             <br /><label>&Aacute;rea</label>
                             <select name='department_id'>
@@ -500,7 +512,7 @@ class MeetingViews extends View {
                             <tr>
                                 <th></th>
                                 <th>Report&oacute;</th>
-                                <th>Fecha<br/>Convoc&oacute;</th>
+                                <th>Fecha - Lugar<br/>Convoc&oacute;</th>
                                 <th>&Aacute;rea<br/>Descripci&oacute;n</th>
                                 <th>Orden del d&iacute;a</th>
                                 <th>Asistentes</th>
@@ -518,7 +530,7 @@ class MeetingViews extends View {
                                 <td class='users'>
                                     <span title='Ingresado: ".$meeting['creation_date']."'>".$meeting['created_by']."</span>
                                 </td>
-                                <td>".$meeting['meeting_date']."<br/>".$meeting['called_by']."</td>
+                                <td>".$meeting['meeting_date']." <em>".substr($meeting['start_hour'], 0, 5)."</em> - ".$meeting['placement']."<br/>".$meeting['called_by']."</td>
                                 <td>".$meeting['department_name']."<br />".$meeting['meeting_description']."</td>
                                 <td><span title='".$meeting['topics']."'>".$meeting['topics']."</span></td>
                                 <td></td>

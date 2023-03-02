@@ -491,6 +491,8 @@ span.form-field { margin-left:10px; }
 span.item { display:inline-block; padding:2px 4px; margin:1px 0; font-size:0.8em; border:1px solid silver; border-radius:3px; }
 span.item { max-width:14em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
 span.item i { font-size:0.7em; padding:2px; color:#330000; }
+span.item.small { font-size:0.75em; }
+span.item.small i { font-size:0.7em; }
 
 span.item-description { max-width:calc(100% - 8px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 

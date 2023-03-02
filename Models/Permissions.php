@@ -9,6 +9,23 @@ class PermissionsModel {
 
     }
 
+    public static function add_account($created_by, $username, $password, $user_data_id, $role_id) {
+        $module = DB::insert(
+            "
+                INSERT INTO user_accounts (
+
+
+
+
+
+                )
+                VALUES (
+                    '$username'
+                    sha1('".$password."')
+            "
+        );
+    }
+
     public static function add_module($group_id, $module, $file, $pages, $icon, $name, $description, $access_to) {
 
         $module = DB::insert(
