@@ -14,7 +14,9 @@ class MedicalViews extends View {
                             Reportar incapacidad
                         </span>
 
-                        <br /><label>Trabajador</label>
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <br /><label class='obligatory'>Trabajador</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' />
@@ -32,12 +34,12 @@ class MedicalViews extends View {
                             </div>
                         </span>
 
-                        <br /><label>Duraci&oacute;n</label>
+                        <br /><label class='obligatory'>Duraci&oacute;n</label>
                         <input type='date' name='start_date' />
                         <input type='number' name='days' min='1' max='999' value='1' onclick='this.select()' />
                         <label>Días</label>
 
-                        <br /><label>Diagn&oacute;stico</label>
+                        <br /><label class='obligatory'>Diagn&oacute;stico</label>
                         <select name='event_type'>
                             <option>A.T.</option>
                             <option>E.G.</option>

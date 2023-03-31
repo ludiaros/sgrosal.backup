@@ -16,7 +16,9 @@ class LicensesViews extends View {
 
                         <input type='hidden' name='type' value='Licencia' />
 
-                        <br /><label>Trabajador</label>
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <br /><label class='obligatory'>Trabajador</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' />
@@ -38,7 +40,7 @@ class LicensesViews extends View {
                         <input type='date' name='start_date' />
                         <input type='date' name='end_date' />
 
-                        <br /><label>Motivo</label>
+                        <br /><label class='obligatory'>Motivo</label>
                         <select name='motive'>
                             <option>Personal</option>
                             <option>Familiar</option>
@@ -46,7 +48,7 @@ class LicensesViews extends View {
                             <option>Otros</option>
                         </select>
 
-                        <br /><label>Remunerada?</label>
+                        <br /><label class='obligatory'>Remunerada?</label>
                         <input type='radio' name='paid' value='1' /> Si
                         <input type='radio' name='paid' value='0' checked /> No
 
@@ -75,7 +77,9 @@ class LicensesViews extends View {
 
                         <input type='hidden' name='type' value='Permiso' />
 
-                        <br /><label>Trabajador</label>
+                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+
+                        <br /><label class='obligatory'>Trabajador</label>
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' />
@@ -98,7 +102,7 @@ class LicensesViews extends View {
                         <input type='time' name='start_hour' />
                         <input type='time' name='end_hour' />
 
-                        <br /><label>Motivo</label>
+                        <br /><label class='obligatory'>Motivo</label>
                         <select name='motive'>
                             <option>Personal</option>
                             <option>Familiar</option>
@@ -111,7 +115,7 @@ class LicensesViews extends View {
                             <option>Otros</option>
                         </select>
 
-                        <br /><label>Remunerado?</label>
+                        <br /><label class='obligatory'>Remunerado?</label>
                         <input type='radio' name='paid' value='1' /> Si
                         <input type='radio' name='paid' value='0' checked /> No
 
