@@ -12,6 +12,11 @@ class DB {
     private static $command = null;
     private static $result = null;
 
+    public static function set_debug($debug) {
+
+        self::$debug = $debug;
+    }
+
     public static function last_query() {
 
         return self::$command;
