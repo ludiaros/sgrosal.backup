@@ -88,6 +88,7 @@ class Controller {
             $tasks = TasksModel::get_tasks($filter);
 
             $filter['status'] = array(2);
+            $filter['employee'] = true;
             $workers = WorkersModel::get_workers($filter);
             $jobs = TasksModel::get_jobs($filter);
 

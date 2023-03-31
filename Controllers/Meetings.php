@@ -84,6 +84,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
 
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
@@ -124,6 +125,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
 
                         $meeting = MeetingModel::get_meeting($paths[3]);
                         $workers = WorkersModel::get_workers($filter);
@@ -165,6 +167,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
 
                         $meeting = MeetingModel::get_meeting($paths[3]);
                         $workers = WorkersModel::get_workers($filter);
@@ -203,6 +206,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
 
                         $meeting = MeetingModel::get_meeting($paths[3]);
                         $workers = WorkersModel::get_workers($filter);
@@ -251,6 +255,8 @@ class Controller {
                             }
                         }
 
+                        $filter['employee'] = true;
+
                         $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers($filter);
                         $tasks = MeetingModel::get_assigned_tasks($filter);
@@ -281,6 +287,8 @@ class Controller {
                                 $task = MeetingModel::get_assigned_task($paths[5]);
                             }
                         }
+
+                        $filter['employee'] = true;
 
                         $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers($filter);

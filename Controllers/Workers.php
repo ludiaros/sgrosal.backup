@@ -326,12 +326,12 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
-            $filter['user_type'] = 'worker';
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
+            $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(2,3);
+            $filter['employee'] = isset($session[$path]['filter']['employee'])  ? $session[$path]['filter']['employee'] : true;
 
             $filter['status_options'] = Utilities::get_status_descriptions('workers');
 

@@ -64,6 +64,9 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['status'] = array(2);
+
+                        $filter['employee'] = true;
+
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
                         $types = AssignedTaskModel::get_types();
@@ -96,6 +99,9 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['status'] = array(2);
+
+                        $filter['employee'] = true;
+
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
                         $types = AssignedTaskModel::get_types();

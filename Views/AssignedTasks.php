@@ -47,7 +47,7 @@ class AssignedTaskViews extends View {
                         <span class='select search' id='workers'>
                             <div class='select-title'>
                                 <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' autocomplete='off' />
                             </div>
 
                             <div class='select-content'>

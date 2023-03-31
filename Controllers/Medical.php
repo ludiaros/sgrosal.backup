@@ -65,6 +65,9 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['status'] = array(2);
+
+                        $filter['employee'] = true;
+
                         $workers = WorkersModel::get_workers($filter);
 
                         MedicalViews::open_container($title);

@@ -75,6 +75,7 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
                         //$filter['department'] = array(1,2,3,4,5);
 
                         $filter['status'] = array(2);

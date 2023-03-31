@@ -531,6 +531,18 @@ class WorkersModel {
             if (isset($filter['position']) && $filter['position']!==null) {
                 $where .= " AND contract_information.position_name IN ('".implode("', '", $filter['position'])."')";
             }
+
+            if (isset($filter['employee']) && $filter['employee']!==null) {
+                $where .= " AND user_data.is_employee=1";
+            }
+
+            if (isset($filter['client']) && $filter['client']!==null) {
+                $where .= " AND user_data.is_client=1";
+            }
+
+            if (isset($filter['provider']) && $filter['provider']!==null) {
+                $where .= " AND user_data.is_provider=1";
+            }
         }
 
         return DB::select(
