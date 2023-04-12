@@ -286,6 +286,16 @@ class MeetingModel {
                     ";
                 break;
 
+                case 'MK01':
+                    $where .= "
+                        AND (
+                            meetings.created_by=".$filter['user_id']."
+                            OR
+                            meeting_assistants.worker_id IN (SELECT user_data_id FROM user_accounts WHERE role_id IN (27, 34))
+                        )
+                    ";
+                break;
+
                 default:
                     $where .= "
                         AND (

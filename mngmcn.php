@@ -4,6 +4,13 @@ include_once("Config/DB.php");
 $conn = pg_connect("host=192.168.2.185 dbname=postgres user=mng_dataview password=vistasrosal*") or die('Could not connect: ' . pg_last_error());
 
 $query = "
+<<<<<<< Updated upstream
+=======
+SELECT vincedula, vinactivo FROM manager_rosal.vinculado WHERE vinactivo=0
+";
+
+/*$query = "
+>>>>>>> Stashed changes
 SELECT
     mngmcn.mcncuenta,
     mngmcn.mcnfecha,
@@ -20,8 +27,13 @@ LEFT JOIN mng_jazmin_1.mngdoc ON mcnvinkey=docvinkey AND mcntipodoc=doctipo AND 
 LEFT JOIN mng_jazmin_1.vinculado ON mngdoc.docvincula=vinculado.vincedula
 WHERE mngmcn.mcncuenta IN ('11050522') AND mngmcn.mcntipodoc IN ('CEN.', 'NCN.', 'RCN.', 'NCR.')
 ORDER BY mcnfecha ASC
+<<<<<<< Updated upstream
 LIMIT 100 OFFSET 10
 ";
+=======
+LIMIT 1000 OFFSET 19000
+";*/
+>>>>>>> Stashed changes
 
 $inserts = array();
 
@@ -63,7 +75,11 @@ while ($row = pg_fetch_array($result, null, PGSQL_ASSOC)) {
 /*DB::set_debug(true);
 DB::insert(
     "
+<<<<<<< Updated upstream
         INSERT INTO movements (
+=======
+        INSERT IGNORE INTO movements (
+>>>>>>> Stashed changes
             movement_date,
             account_id,
             reference_type,

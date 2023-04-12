@@ -54,6 +54,13 @@ class AppModel {
                 $session['path'] = $data[0]['group_path'].'/'.$data[0]['default_path'];
 
                 $session['error'] = 'ok';
+
+                DB::insert(
+                    "
+                        INSERT INTO logs (user_id, role_name, log_date, log_time, request_uri, source_ip)
+                        VALUES ('".$data[0]['user_id']."', '".$data[0]['role_name']."', DATE(NOW()), TIME(NOW()), '".$_SERVER['REQUEST_URI']."', '".$_SERVER['REMOTE_ADDR']."')
+                    "
+                );
             }
             else {
                 $session['error'] = 'Contrase&ntilde;a incorrecta';

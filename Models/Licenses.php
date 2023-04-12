@@ -335,7 +335,9 @@ class LicensesModel {
             "
                 SELECT
                     licenses.license_id,
-                    licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
+                    licenses.start_date, licenses.end_date,
+                    DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days,
+                    TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
                     IFNULL(
                         IF(
                             licenses.type='Permiso',

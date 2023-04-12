@@ -235,7 +235,7 @@ class ReferralsViews extends View {
                             <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
                     ";
 
-                    if ($role=='administrator' || $role=='devel') {
+                    if ($role=='AD01' || $role=='AX01' || $role=='devel') {
                         parent::$html .= "
                             <br/>&nbsp;<button name='action' value='END' title='Finalizar incidencia'><i class='fas fa-stop button end'></i></button>
                         ";

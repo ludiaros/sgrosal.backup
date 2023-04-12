@@ -101,7 +101,7 @@ class CashboxViews extends View {
                         <fieldset>
                             <legend>Datos</legend>
                             <br /><label class='small'>Referencia</label>
-                            <input type='text' size='4' name='reference_id' value='".$movement['movement_id']."' readonly />
+                            <input type='text' size='4' name='parent_id' value='".$movement['movement_id']."' readonly />
                             <input type='text' size='50' value='[".$movement['movement_date']."] ".$movement['category_description']."' readonly />
 
                             <br /><label class='small'>Fecha</label>
@@ -801,7 +801,7 @@ class CashboxViews extends View {
                             <tr class='".($movement['income']-$movement['outcome']!=0 ? $movement['class'] : '')."'>
                                 <td style='text-align:center;'><h1 class='status ".$movement['class']."' title='".$movement['title']."'><i class='fas ".$movement['icon']."'></i></h1></td>
                                 <td>
-                                    ".$movement['movement_id'].($movement['reference_id']!='' ? "<br/><a href='$path/view/".$movement['reference_id']."'>[Ref: ".$movement['reference_id']."]</a>" : '')."
+                                    ".$movement['movement_id'].($movement['parent_id']!='' ? "<br/><a href='$path/view/".$movement['parent_id']."'>[Ref: ".$movement['parent_id']."]</a>" : '')."
                                 </td>
                                 <td class='users'>
                                     <span title='Ingresado: ".$movement['creation_date']."'>".$movement['created_by']."</span>
@@ -812,7 +812,7 @@ class CashboxViews extends View {
                                 <td>
                                     ".$movement['type_description']." - ".$movement['category_description']."
                                     <br/>
-                                    ".$movement['details']."
+                                    <span>".$movement['details']."</span>
                                 </td>
                                 <td>
                                     ".$movement['department_name'].($movement['cash_reg_id']!='' ? ' CAJA '.$movement['cash_reg_id'] : '')."
@@ -823,7 +823,7 @@ class CashboxViews extends View {
                                 <td class='outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
                                 <td class='".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
                 ";
-                if ($movement['category_description']=='Reintegros' && $movement['reference_id']!='') {
+                if ($movement['category_description']=='Reintegros' && $movement['parent_id']!='') {
                     parent::$html .= "
                                     <span style='text-align:right;float:right;text-decoration:line-through;color:silver;'>
                                     $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."

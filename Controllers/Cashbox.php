@@ -141,7 +141,7 @@ class Controller {
                             $movement = CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
-                                $_POST['reference_id'],
+                                $_POST['parent_id'],
                                 $_POST['quantity'],
                                 $_POST['worker_id'],
                                 $_POST['type_id'],
@@ -266,7 +266,7 @@ class Controller {
 
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                    $filter['reference_id'] = $paths[3];
+                    $filter['parent_id'] = $paths[3];
                     $linked = CashboxModel::get_movements($filter);
 
                     CashboxViews::open_container($title);

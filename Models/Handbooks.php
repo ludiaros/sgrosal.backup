@@ -306,6 +306,12 @@ class HandbooksModel {
                     ";
                 break;
 
+                case 'MK01':
+                    $where .= "
+                        AND departments.department_name='MARKETING'
+                    ";
+                break;
+
                 default:
                     $where .= "
                         AND handbooks.created_by=".$filter['user_id']."

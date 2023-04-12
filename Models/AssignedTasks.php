@@ -201,6 +201,20 @@ class AssignedTaskModel {
                     ";
                     break;
 
+                case 'MK01':
+                    $where .= "
+                        AND (
+                            assigned_tasks.created_by=".$filter['user_id']."
+                            OR
+                            departments.department_name='MARKETING'
+                            OR
+                            assigned_tasks.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                            OR
+                            assigned_tasks.assigned_to IN (SELECT user_data_id FROM user_accounts WHERE role_id IN (27, 34))
+                        )
+                    ";
+                break;
+
                 default:
                     $where .= "
                         AND (

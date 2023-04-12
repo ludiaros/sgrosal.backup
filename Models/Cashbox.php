@@ -3,13 +3,13 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class CashboxModel {
 
-    public static function add_movement($created_by, $movement_date, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    public static function add_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
         DB::insert(
             "
                 INSERT INTO movements (
                     movement_date,
-                    reference_id,
+                    parent_id,
                     type_id,
                     category_id,
                     details,
@@ -24,7 +24,7 @@ class CashboxModel {
                 )
                 VALUES (
                     '$movement_date',
-                    ".($reference_id==null ? 'NULL' : $reference_id).",
+                    ".($parent_id==null ? 'NULL' : $parent_id).",
                     $type_id,
                     $category_id,
                     '".htmlentities($details)."',
@@ -315,7 +315,7 @@ class CashboxModel {
                     user_data.document_number, user_data.name AS requested_by,
                     reference.income, reference.outcome
                 FROM movements
-                INNER JOIN movements AS reference ON reference.movement_id=movements.reference_id
+                INNER JOIN movements AS reference ON reference.movement_id=movements.parent_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=reference.category_id
                 LEFT JOIN user_data ON user_data.user_data_id=reference.requested_by
                 WHERE movements.movement_id=$movement_id
@@ -332,24 +332,24 @@ class CashboxModel {
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
-                    movements.reference_id,
+                    movements.parent_id,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
                     movements.details,
                     user_data.name AS requested_by,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
-                    IF(movements.category_id>1, movements.income, linked.total) AS income,
+                    IF(movements.category_id!=1, movements.income, linked.total) AS income,
                     movements.outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM movements
                 LEFT JOIN (
-                    SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.reference_id IS NOT NULL AND movements.status!=122
-                    GROUP BY movements.reference_id
-                ) AS linked ON linked.reference_id=movements.movement_id
+                    WHERE movements.parent_id IS NOT NULL AND movements.status!=122
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                 LEFT JOIN departments ON departments.department_id=movements.cashbox_id
@@ -370,15 +370,15 @@ class CashboxModel {
         return DB::select(
             "
                 SELECT
-                    SUM(IF(movements.reference_id IS NULL, movements.income, 0)) AS income,
+                    SUM(IF(movements.parent_id IS NULL, movements.income, 0)) AS income,
                     SUM(movements.outcome-IFNULL(linked.total,0)) AS outcome
                 FROM movements
                 LEFT JOIN (
-                    SELECT movements.reference_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.reference_id IS NOT NULL AND movements.status!=122
-                    GROUP BY movements.reference_id
-                ) AS linked ON linked.reference_id=movements.movement_id
+                    WHERE movements.parent_id IS NOT NULL AND movements.status!=122
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                 LEFT JOIN departments ON departments.department_id=movements.cashbox_id
@@ -405,12 +405,12 @@ class CashboxModel {
                 break;*/
             }
 
-            if (isset($filter['reference_id']) && $filter['reference_id']!='') {
-                $where .= " AND movements.reference_id=".$filter['reference_id'];
+            if (isset($filter['parent_id']) && $filter['parent_id']!='') {
+                $where .= " AND movements.parent_id=".$filter['parent_id'];
             }
 
             if (isset($filter['linked_id']) && $filter['linked_id']!='') {
-                $where .= " AND (movements.movement_id=".$filter['linked_id']." OR movements.reference_id=".$filter['linked_id'].")";
+                $where .= " AND (movements.movement_id=".$filter['linked_id']." OR movements.parent_id=".$filter['linked_id'].")";
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini']!='') {

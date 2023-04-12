@@ -43,7 +43,7 @@ class Controller {
 
                 case 'license':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=0 && $_POST['start_date']<$_POST['end_date']) {
+                        if ($_POST['worker_id']!=0 && $_POST['start_date']<=$_POST['end_date']) {
                             LicensesModel::add_license(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],

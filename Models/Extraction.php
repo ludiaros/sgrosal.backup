@@ -117,6 +117,12 @@ class ExtractionModel {
 
         $result = DB::select(
             "
+                SELECT logs.log_date AS task_date, user_data.name, '09:00:00' AS work_time, ' | | | | ' AS tasks
+                FROM logs
+                JOIN user_accounts ON user_accounts.user_id=logs.user_id
+                JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
+                WHERE logs.role_name IN ('DP01', 'PR01')
+                UNION
                 SELECT
                     DATE(extraction_tasks.start_time) AS task_date,
                     user_data.name,
@@ -143,10 +149,10 @@ class ExtractionModel {
                 INNER JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 WHERE $where
                 GROUP BY DATE(extraction_tasks.start_time), extraction_workers.worker_id
-                ORDER BY DATE(extraction_tasks.start_time) DESC
+                ORDER BY task_date DESC
             "
         );
-        //DB::log_query();
+        DB::log_query();
         return $result;
     }
 
