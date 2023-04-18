@@ -134,10 +134,15 @@ class Controller {
                         }
                     }
                     else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['plant_id'] = $paths[3];
+
                         $plant = PlantsModel::get_plant($paths[3]);
+                        $products = PlantsModel::get_products($filter);
 
                         PlantsViews::open_container($title);
-                        PlantsViews::form_view_plant($path, $plant[0]);
+                        PlantsViews::form_view_plant($path, $plant[0], $products);
                         PlantsViews::close_container();
                     }
                 break;

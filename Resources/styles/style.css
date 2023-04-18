@@ -246,7 +246,7 @@ form fieldset.width33 { margin:0 5px; min-width:calc(33% - 15px); width:calc(33%
 form fieldset.full-width { width:100%; }
 form fieldset.left { float:left; }
 form fieldset.right { float:right; }
-form fieldset legend { text-align:center; color:#006600; }
+form fieldset legend { text-align:center; color:#006600; margin-left:0.5em; }
 
 form.in-modal label { display:inline-block; margin:10px 15px 0 15px; width:156px; vertical-align:top; }
 form.in-modal span.form-title { display:block; margin:0 auto; padding:10px; }

@@ -162,7 +162,7 @@ class PlantsViews extends View {
         ";
     }
 
-    public static function form_view_plant($path, $plant) {
+    public static function form_view_plant($path, $plant, $products) {
         $r = intval($plant['sunlight']*255/100);
         $g = intval($plant['sunlight']*220/100);
         parent::$html .= "
@@ -187,7 +187,7 @@ class PlantsViews extends View {
 
         parent::$html .= "
                             <span class='data' style='width:calc(100% - 5.5cm);'>
-                                <span><i class='fas fa-seedling label'></i> ".$plant['common_name']."</span>
+                                <h1><i class='fas fa-seedling label'></i> ".$plant['common_name']."</h1>
                                 <span><i class='fas fa-microscope label'></i> ".$plant['scientific_name']."</span>
                                 <span>
                                     <i class='fas fa-table label'></i>
@@ -215,22 +215,28 @@ class PlantsViews extends View {
                         </fieldset>
 
                         <fieldset>
-                            <legend>Anotaciones</legend>
+                            <legend>Variantes en inventario</legend>
 
                             <table class='data'>
                                 <thead>
                                     <tr>
-                                        <th>Fecha</th>
-                                        <th>Reportó</th>
-                                        <th>Observaciones</th>
+                                        <th></th>
+                                        <th>ID</th>
+                                        <th>Descripción</th>
                                     </tr>
                                 </thead>
                                 <tbody>
+        ";
+        foreach ($products as $product) {
+            parent::$html .= "
                                     <tr>
-                                        <td>2021-07-25</td>
-                                        <td>ludiaros</td>
-                                        <td>Testing...</td>
+                                        <td><h1 class='status ".$product['class']."' title='".$product['title']."'><i class='fas ".$product['icon']."'></i></h1></td>
+                                        <td>".$product['product_id']."</td>
+                                        <td>".$product['product_description']."</td>
                                     </tr>
+            ";
+        }
+        parent::$html .= "
                                 </tbody>
                             </table>
                         </fieldset>

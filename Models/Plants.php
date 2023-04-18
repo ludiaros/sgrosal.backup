@@ -241,6 +241,9 @@ class PlantsModel {
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND products.status IN (".implode(',', $filter['status']).")";
             }
+            if (isset($filter['plant_id']) && $filter['plant_id']!=0) {
+                $where .= " AND products.plant_id=".$filter['plant_id'];
+            }
         }
 
         return DB::select(
