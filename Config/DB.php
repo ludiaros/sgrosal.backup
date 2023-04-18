@@ -1,9 +1,9 @@
 <?php
 class DB {
 
-    private static $host = "localhost";
-    private static $user = "root";
-    private static $pass = "";
+    private static $host = "localhost:3307";
+    private static $user = "sgrosal";
+    private static $pass = "SGRosal.DB.2021";
     private static $db = "sgrosal";
     private static $debug = false;
     private static $log_file = __DIR__."/db.log";
@@ -53,7 +53,6 @@ class DB {
     public static function execute_sql($command) {
 
         if (strpos(strtoupper($command), "DROP")!==false) {
-
             return false;
         }
 
