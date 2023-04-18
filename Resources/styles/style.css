@@ -626,7 +626,7 @@ table.data tbody tr td.outcome { text-align:right; color:#990000; white-space:no
 table.data tbody tr td.warning { text-align:right; color:#CC6600; white-space:nowrap; }
 table.data tbody tr td.quantity { text-align:right; white-space:nowrap; }
 table.data tbody tr td.actions { text-align:center; }
-table.data tbody tr td input[type!='checkbox'] { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
+table.data tbody tr td input:not([type='checkbox']) { margin:2px 0 0 2px; padding:2px 0; text-align:right; font-size:0.85em; width:3.5em; }
 table.data tbody tr td input[type='text'] { padding-right:0; margin-right:0; }
 table.data tbody tr td input[type='number'] { text-align:right; }
 table.data tbody tr td button { margin:0; padding:0; }
