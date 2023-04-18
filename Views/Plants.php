@@ -26,22 +26,6 @@ class PlantsViews extends View {
                         <br /><label>Nombre científico</label>
                         <input type='text' name='scientific_name' size='40' placeholder='Nombre científico...' />
 
-                        <br /><label class='obligatory'>Altura m&aacute;xima</label>
-                        <input type='number' name='height' min='0' max='999' step='0.01' placeholder='Altura...' required /> cm
-
-                        <br /><label class='obligatory'>Sustrato</label>
-                        <input type='text' name='substratum' size='40' placeholder='Sustrato...' required />
-
-                        <br /><label class='obligatory'>Irrigaci&oacute;n</label>
-                        <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' required />
-
-                        <br /><label class='obligatory'>Iluminaci&oacute;n</label>
-                        <span class='input'>
-                            <i class='fas fa-umbrella'></i>
-                            <input type='range' name='sunlight' min='0' max='100' step='5' value='50' required />
-                            <i class='fas fa-sun'></i>
-                        </span>
-
                         <br /><label class='obligatory'>Etiquetas</label>
                         <span style='display:inline-block; max-width:70%; vertical-align:top; margin-top:0.75em;'>
                             <span class='select search' id='tags'>
@@ -62,6 +46,22 @@ class PlantsViews extends View {
                             <br/>
                             <span id='taglist'>
                             </span>
+                        </span>
+
+                        <br /><label class='obligatory'>Altura m&aacute;xima</label>
+                        <input type='number' name='height' min='0' max='999' step='0.01' placeholder='Altura...' required /> cm
+
+                        <br /><label class='obligatory'>Sustrato</label>
+                        <input type='text' name='substratum' size='40' placeholder='Sustrato...' required />
+
+                        <br /><label class='obligatory'>Irrigaci&oacute;n</label>
+                        <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' required />
+
+                        <br /><label class='obligatory'>Iluminaci&oacute;n</label>
+                        <span class='input'>
+                            <i class='fas fa-umbrella'></i>
+                            <input type='range' name='sunlight' min='0' max='100' step='5' value='50' required />
+                            <i class='fas fa-sun'></i>
                         </span>
 
                         <br /><label>Comentarios</label>
@@ -101,22 +101,6 @@ class PlantsViews extends View {
                         <br /><label>Nombre científico</label>
                         <input type='text' name='scientific_name' size='40' placeholder='Nombre científico...' value='".$plant['scientific_name']."' />
 
-                        <br /><label class='obligatory'>Altura m&aacute;xima</label>
-                        <input type='number' name='height' min='0' max='999' step='0.01' placeholder='Altura...' value='".$plant['height']."' /> cm
-
-                        <br /><label class='obligatory'>Sustrato</label>
-                        <input type='text' name='substratum' size='40' placeholder='Sustrato...' value='".$plant['substratum']."' />
-
-                        <br /><label class='obligatory'>Irrigaci&oacute;n</label>
-                        <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' value='".$plant['irrigation']."' />
-
-                        <br /><label class='obligatory'>Iluminaci&oacute;n</label>
-                        <span class='input'>
-                            <i class='fas fa-umbrella'></i>
-                            <input type='range' name='sunlight' min='0' max='100' step='5' value='".$plant['sunlight']."' />
-                            <i class='fas fa-sun'></i>
-                        </span>
-
                         <br /><label class='obligatory'>Etiquetas</label>
                         <span style='display:inline-block; max-width:70%; vertical-align:top; margin-top:0.75em;'>
                             <span class='select search' id='tags'>
@@ -146,6 +130,22 @@ class PlantsViews extends View {
         }
         parent::$html .= "
                             </span>
+                        </span>
+
+                        <br /><label class='obligatory'>Altura m&aacute;xima</label>
+                        <input type='number' name='height' min='0' max='999' step='0.01' placeholder='Altura...' value='".$plant['height']."' /> cm
+
+                        <br /><label class='obligatory'>Sustrato</label>
+                        <input type='text' name='substratum' size='40' placeholder='Sustrato...' value='".$plant['substratum']."' />
+
+                        <br /><label class='obligatory'>Irrigaci&oacute;n</label>
+                        <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' value='".$plant['irrigation']."' />
+
+                        <br /><label class='obligatory'>Iluminaci&oacute;n</label>
+                        <span class='input'>
+                            <i class='fas fa-umbrella'></i>
+                            <input type='range' name='sunlight' min='0' max='100' step='5' value='".$plant['sunlight']."' />
+                            <i class='fas fa-sun'></i>
                         </span>
 
                         <br /><label>Comentarios</label>
@@ -191,9 +191,16 @@ class PlantsViews extends View {
                                 <span><i class='fas fa-microscope label'></i> ".$plant['scientific_name']."</span>
                                 <span>
                                     <i class='fas fa-table label'></i>
-                                    <span style='display:inline-block; width:192px; white-space:normal;'>
-                                        <span class='item'>Ornamental</span>
-                                        <span class='item'>Interior</span>
+                                    <span>
+                ";
+                if ($plant['tags']!="") {
+                    foreach (explode(',', $plant['tags']) as $tag) {
+                        parent::$html .= "
+                                        <span class='item'>$tag</span>
+                        ";
+                    }
+                }
+                parent::$html .= "
                                     </span>
                                 </span>
                                 <span>
@@ -275,9 +282,16 @@ class PlantsViews extends View {
                                 <br/>
                                 <span>
                                     <i class='fas fa-table label'></i>
-                                    <span style='display:inline-block; white-space:normal;'>
-                                        <span class='item'>Ornamental</span>
-                                        <span class='item'>Interior</span>
+                                    <span>
+                ";
+                if ($plant['tags']!="") {
+                    foreach (explode(',', $plant['tags']) as $tag) {
+                        parent::$html .= "
+                                        <span class='item'>$tag</span>
+                        ";
+                    }
+                }
+                parent::$html .= "
                                     </span>
                                 </span>
                                 <br/>
@@ -345,9 +359,16 @@ class PlantsViews extends View {
                                     <br/>
                                     <span>
                                         <i class='fas fa-table label'></i>
-                                        <span style='display:inline-block; white-space:normal;'>
-                                            <span class='item'>Ornamental</span>
-                                            <span class='item'>Interior</span>
+                                        <span>
+                ";
+                if ($plant['tags']!="") {
+                    foreach (explode(',', $plant['tags']) as $tag) {
+                        parent::$html .= "
+                                            <span class='item'>$tag</span>
+                        ";
+                    }
+                }
+                parent::$html .= "
                                         </span>
                                     </span>
                                     <br/>
