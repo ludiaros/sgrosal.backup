@@ -155,9 +155,12 @@ class PlantsModel {
                 SELECT
                     plants.plant_id,
                     plants.common_name, plants.scientific_name, plants.photo,
+                    GROUP_CONCAT(tags.tag_name SEPARATOR ',') AS tags,
                     plants.height, plants.substratum, plants.irrigation, plants.sunlight,
                     plants.comments, plants.warning
                 FROM plants
+                LEFT JOIN plant_tags ON plant_tags.plant_id=plants.plant_id
+                LEFT JOIN tags ON tags.tag_id=plant_tags.tag_id
                 WHERE plants.plant_id=$id
             "
         );
