@@ -1,13 +1,15 @@
+<form method="POST" action="test.php">
+    <input type="text" name="a" />
+    <input type="submit" />
+</form>
+<pre>
 <?php
+print_r($_SERVER);
 $conn1 = pg_connect("host=192.168.2.180 dbname=postgres user=mng_dataview password=vistasrosal*") or die('Could not connect: ' . pg_last_error());
 //$conn1 = pg_connect("host=192.168.2.185 dbname=postgres user=mng_dataview password=vistasrosal*") or die('Could not connect: ' . pg_last_error());
 
 //Inventario de productos
-<<<<<<< Updated upstream
-$query = "
-=======
 /*$query = "
->>>>>>> Stashed changes
 SELECT
     mng_agricola.producto.procodigo,
     mng_agricola.producto.pronombre,
@@ -21,11 +23,7 @@ LEFT JOIN mng_agricola.probodega ON mng_agricola.probodega.pbdproduct=mng_agrico
 LEFT JOIN mng_agricola.empresa ON mng_agricola.empresa.empcodigo=mng_agricola.probodega.pbdempresa
 LEFT JOIN mng_agricola.bodega ON mng_agricola.bodega.bodcodigo=mng_agricola.probodega.pbdbodega
 WHERE mng_agricola.probodega.pbdexiste>0 AND bodcodigo IN ('VB05')
-<<<<<<< Updated upstream
-";
-=======
 ";*/
->>>>>>> Stashed changes
 /*$query = "
 SELECT
     manager_rosal.producto.procodigo,
@@ -69,8 +67,6 @@ LEFT JOIN manager_sanjoaquin.empresa ON manager_sanjoaquin.empresa.empcodigo=man
 LEFT JOIN manager_sanjoaquin.bodega ON manager_sanjoaquin.bodega.bodcodigo=manager_sanjoaquin.probodega.pbdbodega
 WHERE manager_sanjoaquin.probodega.pbdexiste>0 AND bodcodigo IN ('SJ01', 'SJ03')
 ";*/
-<<<<<<< Updated upstream
-=======
 
 //Consulta de remisiones
 /*$query = "
@@ -105,18 +101,13 @@ WHERE docvende='.' AND m1.mcnclase='RM00' AND m1.mcnINDINV='E' AND m1.mcncantid<
 $query = "
 SELECT string_agg(vincedula, ', ') FROM manager_rosal.vinculado WHERE vinactivo=0
 ";
->>>>>>> Stashed changes
 //Lista de tablas
 /*$query = "
 SELECT *
 FROM pg_catalog.pg_tables
 WHERE schemaname != 'pg_catalog' AND schemaname != 'information_schema';
 ";*/
-<<<<<<< Updated upstream
-$result = pg_query($conn1, $query) or die('Query failed: ' . pg_last_error());
-=======
 /*$result = pg_query($conn1, $query) or die('Query failed: ' . pg_last_error());
->>>>>>> Stashed changes
 
 // Printing results in HTML
 echo "<table>";
@@ -145,9 +136,5 @@ echo "</table>";
 pg_free_result($result);
 
 // Closing connection
-<<<<<<< Updated upstream
-pg_close($conn1);
-=======
 pg_close($conn1);*/
->>>>>>> Stashed changes
 ?>
