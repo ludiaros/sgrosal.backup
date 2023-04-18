@@ -1,5 +1,7 @@
 <?php
-error_reporting(-1);
+mb_internal_encoding('UTF-8');
+
+error_reporting(0);
 date_default_timezone_set('America/Bogota');
 
 ini_set('post_max_size', '128M');
@@ -32,6 +34,10 @@ $data = json_decode(file_get_contents('php://input'), true);
 if (isset($data['uid']) && isset($data['pwd'])) {
     $session = AppModel::api_login($data['uid'], $data['pwd']);
 }
+
+if (isset(apache_request_headers()['Authorization'])) {
+    $session = AppModel::api_login(apache_request_headers()['Authorization']);
+}
 /*
 file_put_contents("api.log", "   Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND);
 file_put_contents("api.log", "    URI: ".$_SERVER['REQUEST_URI']."\n", FILE_APPEND);
@@ -44,6 +50,62 @@ if (isset($paths[1])) {
                 header("HTTP/1.1 200 OK");
                 echo json_encode($session['profile']);
                 exit(0);
+            }
+            else {
+                header("HTTP/1.1 403 Forbidden");
+                echo '{"error":"El dispositivo no existe"}';
+                exit(0);
+            }
+            break;
+
+        case 'workers':
+            if (isset($session['error']) && $session['error']=="ok") {
+
+                include"./Models/Workers.php";
+
+                if ($_SERVER['REQUEST_METHOD']=='GET') {
+
+
+                    $filter['user_role'] = $session['profile']['role'];
+                    $filter['user_id'] = $session['profile']['id'];
+
+                    $filter['keyword'] = '';
+                    $filter['status'] = array(1,2,3);
+                    $filter['user_type'] = 'worker';
+                    $workers = WorkersModel::get_workers($filter, $mode='INDEXED');
+
+                    header("HTTP/1.1 200 OK");
+                    echo json_encode($workers);
+                    exit(0);
+                }
+            }
+            else {
+                header("HTTP/1.1 403 Forbidden");
+                echo '{"error":"El dispositivo no existe"}';
+                exit(0);
+            }
+            break;
+
+        case 'tasks':
+            if (isset($session['error']) && $session['error']=="ok") {
+
+                include"./Models/Tasks.php";
+
+                if ($_SERVER['REQUEST_METHOD']=='GET') {
+
+                    $filter['user_role'] = $session['profile']['role'];
+                    $filter['user_id'] = $session['profile']['id'];
+
+                    $filter['date_ini'] = '';
+                    $filter['date_end'] = date('Y-m-d');
+                    $filter['worker']   = '';
+                    $filter['status']   = array(4);
+                    $tasks = TasksModel::get_tasks($filter);
+
+                    header("HTTP/1.1 200 OK");
+                    echo json_encode($tasks);
+                    exit(0);
+                }
             }
             else {
                 header("HTTP/1.1 403 Forbidden");

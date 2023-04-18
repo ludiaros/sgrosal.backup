@@ -39,14 +39,19 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         header('Access-Control-Allow-Origin: *');
-                        $photo_status = Utilities::save_photo($_FILES['photo']);
+                        $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
                         if ($_POST['common_name']) {
                             PlantsModel::add_plant(
                                 $_SESSION[$appname]['profile']['id'],
-                                $_POST['category'],
                                 $_POST['common_name'],
                                 $_POST['scientific_name'],
+                                $_POST['height'],
+                                $_POST['substratum'],
+                                $_POST['irrigation'],
+                                $_POST['sunlight'],
+                                $_POST['tags'],
                                 $_POST['comments'],
+                                $_POST['warning'],
                                 $photo_status
                             );
                             if (isset($_SESSION[$appname][$path]['return'])) {
@@ -79,13 +84,21 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['name']!='') {
+                        header('Access-Control-Allow-Origin: *');
+                        $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
+                        if ($_POST['common_name']!='') {
                             PlantsModel::edit_plant(
-                                $_POST['user_data_id'],
-                                $_POST['name'],
-                                $_POST['phones'],
-                                $_POST['email'],
-                                $_POST['photo'],
+                                $_POST['plant_id'],
+                                $_POST['common_name'],
+                                $_POST['scientific_name'],
+                                $_POST['height'],
+                                $_POST['substratum'],
+                                $_POST['irrigation'],
+                                $_POST['sunlight'],
+                                $_POST['tags'],
+                                $_POST['comments'],
+                                $_POST['warning'],
+                                $photo_status
                             );
                             if (isset($_SESSION[$appname][$path]['return'])) {
                                 unset($_SESSION[$appname][$path]['return']);
@@ -101,18 +114,58 @@ class Controller {
                     }
                     else {
                         $plant = PlantsModel::get_plant($paths[3]);
+                        $tags = PlantsModel::get_tags(1);
+                        $plant_tags = PlantsModel::get_plant_tags($paths[3]);
 
                         PlantsViews::open_container($title);
-                        PlantsViews::form_edit_plant($path, $plant[0]);
+                        PlantsViews::form_edit_plant($path, $plant[0], $tags, $plant_tags);
                         PlantsViews::close_container();
                     }
                 break;
 
                 case 'view':
+                    if (isset($_POST['action'])) {
+                        $plant = PlantsModel::get_plant($_POST['plant_id']);
+
+                        if ($_POST['action']=="PRINT") {
+                            PlantsViews::open_container($title);
+                            PlantsViews::form_printable_card($path, $plant[0]);
+                            PlantsViews::close_container();
+                        }
+                    }
+                    else {
+                        $plant = PlantsModel::get_plant($paths[3]);
+
+                        PlantsViews::open_container($title);
+                        PlantsViews::form_view_plant($path, $plant[0]);
+                        PlantsViews::close_container();
+                    }
+                break;
+
+                case 'print':
                     $plant = PlantsModel::get_plant($paths[3]);
 
                     PlantsViews::open_container($title);
-                    PlantsViews::form_view_plant($path, $plant[0]);
+                    PlantsViews::form_printable_card($path, $plant[0]);
+                    PlantsViews::close_container();
+                break;
+
+                case 'catalogue':
+
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+                    $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
+                    $filter['has_ds'] = 1;
+
+                    $filter['status_options'] = Utilities::get_status_descriptions('plants');
+
+                    $plants = PlantsModel::get_plants($filter);
+
+                    PlantsViews::open_container($title);
+                    PlantsViews::form_catalogue($path, $plants);
                     PlantsViews::close_container();
                 break;
 
@@ -142,9 +195,9 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(1,2,3);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('plants');
+            $filter['status_options'] = Utilities::get_status_descriptions('all');
 
             $plants = PlantsModel::get_plants($filter);
 

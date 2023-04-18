@@ -3,69 +3,104 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PlantsModel {
 
-    /*public static function add_plant($created_by, $category, $scientific_name, $common_name, $photo, $substratum, $irrigation, $sunlight, $comments) {
+    public static function add_plant($created_by, $common_name, $scientific_name, $height, $substratum, $irrigation, $sunlight, $tags, $comments, $warning, $photo) {
 
-        DB::insert(
+        $creation_date = date('Y-m-d H:i:s');
+        $status = DB::insert(
             "
                 INSERT INTO plants (
-                    category,
-                    scientific_name,
-                    common_name,
                     photo,
+                    common_name,
+                    scientific_name,
+                    height,
                     substratum,
                     irrigation,
                     sunlight,
                     comments,
+                    warning,
                     created_by,
                     creation_date,
                     status
                 )
                 VALUES (
-                    '$category',
+                    ".(substr($photo, 0, 8)=="uploads/" ? "'$photo'" : "NULL").",
+                    '".htmlentities($common_name)."',
                     '$scientific_name',
-                    '$common_name',
-                    '$photo',
-                    '$substratum',
-                    '$irrigation',
+                    $height,
+                    '".htmlentities($substratum)."',
+                    '".htmlentities($irrigation)."',
                     $sunlight,
-                    '$comments',
+                    '".htmlentities($comments)."',
+                    '".htmlentities($warning)."',
                     $created_by,
-                    NOW(),
+                    '$creation_date',
                     2
                 )
             "
         );
-    }*/
 
-    /*public static function edit_plant($plant_id, $category, $scientific_name, $common_name, $photo, $substratum, $irrigation, $sunlight, $comments) {
+        if ($status===true) {
+            $plant = DB::select("SELECT plant_id FROM plants WHERE common_name='".htmlentities($common_name)."' AND creation_date='$creation_date'");
 
-        DB::update(
+            $inserts = [];
+            foreach ($tags as $tag) {
+                $inserts[] = "(".$plant[0]['plant_id'].", $tag, 2)";
+            }
+
+            if (count($inserts)>0) {
+                DB::insert(
+                    "
+                        INSERT INTO plant_tags (plant_id, tag_id, status)
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+        }
+    }
+
+    public static function edit_plant($plant_id, $common_name, $scientific_name, $height, $substratum, $irrigation, $sunlight, $tags, $comments, $warning, $photo) {
+
+        $status = DB::update(
             "
                 UPDATE
                     plants
                 SET
-                    category='$category',
+                    ".(substr($photo, 0, 8)=="uploads/" ? "photo='$photo'," : '')."
+                    common_name='".htmlentities($common_name)."',
                     scientific_name='$scientific_name',
-                    common_name='$common_name',
-                    photo='$photo',
-                    substratum='$substratum',
-                    irrigation='$irrigation',
+                    height=$height,
+                    substratum='".htmlentities($substratum)."',
+                    irrigation='".htmlentities($irrigation)."',
                     sunlight=$sunlight,
-                    comments='$comments',
+                    comments='".htmlentities($comments)."',
+                    warning='".htmlentities($warning)."',
+                    has_datasheet=1
                 WHERE
                     plant_id=$plant_id
             "
         );
-    }*/
 
-    public static function add_plant($created_by, $category, $common_name, $scientific_name, $comments, $photo) {
+        if ($status===true) {
+            $inserts = [];
+            foreach ($tags as $tag) {
+                $inserts[] = "(".$plant_id.", $tag, 2)";
+            }
 
-        DB::insert(
-            "
-                INSERT INTO plants (category, common_name, scientific_name, comments, photo, created_by, creation_date, status)
-                VALUES ('$category', '$common_name', '$scientific_name', '$comments', '$photo', $created_by, NOW(), 2)
-            "
-        );
+            if (count($inserts)>0) {
+                DB::delete(
+                    "
+                        DELETE FROM plant_tags
+                        WHERE plant_id=$plant_id
+                    "
+                );
+                DB::insert(
+                    "
+                        INSERT INTO plant_tags (plant_id, tag_id, status)
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+        }
     }
 
     public static function enable_plant($plant_id) {
@@ -92,38 +127,23 @@ class PlantsModel {
 
     public static function get_tags($category_id) {
 
-        return [
-            ["tag_id"=>1, "tag_name"=>"Etiqueta 1"],
-            ["tag_id"=>2, "tag_name"=>"Etiqueta 2"],
-            ["tag_id"=>3, "tag_name"=>"Etiqueta 3"],
-            ["tag_id"=>4, "tag_name"=>"Etiqueta 4"],
-            ["tag_id"=>5, "tag_name"=>"Etiqueta 5"],
-            ["tag_id"=>6, "tag_name"=>"Etiqueta 6"]
-        ];
-
         return DB::select(
             "
-                SELECT
-                FROM
-                WHERE
+                SELECT tag_id, tag_name
+                FROM tags
+                WHERE 1
             "
         );
     }
 
     public static function get_plant_tags($plant_id) {
 
-        return [
-            ["tag_id"=>1, "tag_name"=>"Etiqueta 1"],
-            ["tag_id"=>2, "tag_name"=>"Etiqueta 2"],
-            ["tag_id"=>3, "tag_name"=>"Etiqueta 3"],
-            ["tag_id"=>4, "tag_name"=>"Etiqueta 4"]
-        ];
-
         return DB::select(
             "
-                SELECT
-                FROM
-                WHERE
+                SELECT tags.tag_id, tags.tag_name
+                FROM plant_tags
+                LEFT JOIN tags ON tags.tag_id=plant_tags.tag_id
+                WHERE plant_id=$plant_id
             "
         );
     }
@@ -134,10 +154,9 @@ class PlantsModel {
             "
                 SELECT
                     plants.plant_id,
-                    plants.category, plants.scientific_name, plants.common_name, plants.comments, plants.warning,
-                    plants.photo,
+                    plants.common_name, plants.scientific_name, plants.photo,
                     plants.height, plants.substratum, plants.irrigation, plants.sunlight,
-                    plants.photo
+                    plants.comments, plants.warning
                 FROM plants
                 WHERE plants.plant_id=$id
             "
@@ -170,19 +189,26 @@ class PlantsModel {
             if (isset($filter['status']) && $filter['status'] != null) {
                 $where .= " AND plants.status IN (".implode(',', $filter['status']).")";
             }
+            if (isset($filter['has_ds']) && $filter['has_ds']!=0) {
+                $where .= " AND plants.has_datasheet=1";
+            }
         }
 
         return DB::select(
             "
                 SELECT
                     plants.plant_id,
-                    plants.category, plants.scientific_name, plants.common_name, plants.comments, plants.warning,
-                    plants.photo,
+                    plants.common_name, plants.scientific_name, plants.photo,
                     plants.height, plants.substratum, plants.irrigation, plants.sunlight,
+                    plants.comments, plants.warning,
+                    GROUP_CONCAT(tags.tag_name SEPARATOR ',') AS tags,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM plants
+                LEFT JOIN plant_tags ON plant_tags.plant_id=plants.plant_id
+                LEFT JOIN tags ON tags.tag_id=plant_tags.tag_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=plants.status
                 WHERE $where
+                GROUP BY plants.plant_id
                 ORDER BY $order
             ",
             $mode

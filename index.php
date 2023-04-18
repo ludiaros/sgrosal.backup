@@ -27,6 +27,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/MooTools-Core-1.6.0.js'></script>
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/MooTools-More-1.6.0.js'></script>
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/Chart.bundle.min.js'></script>
+        <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/html2canvas.min.js'></script>
 
         <!--<script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/utils.db.js'></script>-->
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/utils.editor.js'></script>

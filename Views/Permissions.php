@@ -15,6 +15,9 @@ class PermissionsViews extends View {
                         </span>
                         <br /><label>SQL</label>
                         <textarea name='command' placeholder='Comandos SQL...' cols='75' rows='10'>$command</textarea>
+                        <br /><label></label>
+                        <button style='margin-left:5px;' name='action' value='EXECUTE' title='Ejecutar'><i class='fas fa-play button execute'></i></button>
+
                         <br /><label>Resultados</label>
                         <div>
                             <table class='data small'>
@@ -63,10 +66,6 @@ class PermissionsViews extends View {
         parent::$html .= "
                             </table>
                         </div>
-
-                        <span class='actions'>
-                            <button name='action' value='EXECUTE' title='Ejecutar'><i class='fas fa-play button execute'></i></button>
-                        </span>
                     </form>
                 </div>
         ";
@@ -277,6 +276,7 @@ class PermissionsViews extends View {
                             <br /><label class='small'>Tipo</label>
                             <select name='type'>
                                 <option value='' selected>- Sin definir -</option>
+                                <option value='card'>Tarjeta</option>
                                 <option value='table'>Tabla</option>
                                 <option value='global'>Global</option>
                                 <option value='form'>Formulario</option>
@@ -364,6 +364,7 @@ class PermissionsViews extends View {
                             <select name='type'>
                                 <option value='".$action['type']."' selected>".$action['type']."</option>
                                 <option value=''>- Sin definir -</option>
+                                <option value='card'>Tarjeta</option>
                                 <option value='table'>Tabla</option>
                                 <option value='global'>Global</option>
                                 <option value='form'>Formulario</option>

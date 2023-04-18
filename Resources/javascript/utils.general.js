@@ -1,3 +1,5 @@
+var plant_tags = [];
+
 window.addEvent(
     'domready',
     function() {
@@ -8,6 +10,17 @@ window.addEvent(
                 'keyup',
                 function(e) {
                     $('icon-preview').set('html', "<i class='fas " + e.target.value + "'></i>");
+                }
+            );
+        }
+
+        if (document.querySelector('input[name=photo]')!=null) {
+            document.querySelector('input[name=photo]').addEvent(
+                'change',
+                function(e) {
+                    if (document.querySelector('img.photo')!=null) {
+                        document.querySelector('img.photo').src = URL.createObjectURL(document.querySelector('input[name=photo]').files[0]);
+                    }
                 }
             );
         }
@@ -40,76 +53,76 @@ window.addEvent(
         }
 
         if ($('form_contracts')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_plant')!=null) {
-            if ($('tags')!=null) { add_select('tag', 'span', '', null, null); }
+            if ($('tags')!=null) { add_select('tag', 'span', '', null, null, true); }
         }
 
         if ($('form_add_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
-            if ($('plant_froms')!=null) { add_select('plant_from', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('plant_froms')!=null) { add_select('plant_from', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_meeting')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
-            if ($('departments')!=null) { add_select('department', 'span', '', null, null); }
-            if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_meeting', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('departments')!=null) { add_select('department', 'span', '', null, null, null); }
+            if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_meeting', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_edit_meeting')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             //$('worker_id_visible').focus();
         }
 
         if ($('form_add_assigned_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
         }
 
         if ($('form_edit_assigned_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
         }
 
         if ($('form_add_assistant')!=null) {
-            if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_assistant', null, null); }
+            if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_assistant', null, null, null); }
             $('assistant_id_visible').focus();
         }
 
         if ($('form_add_permit')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_license')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_medical_report')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_payment_record')!=null) {
-            if ($('payments')!=null) { add_select('payment', 'span', '', null, null); }
+            if ($('payments')!=null) { add_select('payment', 'span', '', null, null, null); }
             $('payment_id_visible').focus();
         }
 
         if ($('form_add_item')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', '', null, null); }
+            if ($('products')!=null) { add_select('product', 'span', '', null, null, null); }
             $('product_id_visible').focus();
         }
 
         if ($('form_assign_worker')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null, null); }
         }
 
         if ($('form_inventory_control')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', 'form_inventory_control', null, null); }
+            if ($('products')!=null) { add_select('product', 'span', 'form_inventory_control', null, null, null); }
         }
 
         if ($('dispatch-resume')!=null) {
@@ -126,7 +139,7 @@ window.addEvent(
         }
 
         if ($('form_add_movement')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null, null); }
             $('department_id').addEvent(
                 'change',
                 function(e) {
@@ -155,20 +168,20 @@ window.addEvent(
         }
 
         if ($('form_add_pot_request')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', '', null, null); }
+            if ($('products')!=null) { add_select('product', 'span', '', null, null, null); }
             $('product_id_visible').focus();
         }
 
         if ($('form_add_pot_delivery')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('add-production-order')!=null) {
-            if ($('casts')!=null) { add_select('cast', 'span', '', ['product', 'request'], ['available']); }
-            if ($('products')!=null) { add_select('product', 'span', '', null, null); }
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null); }
-            if ($('requests')!=null) { add_select('request', 'span', '', null, null); }
+            if ($('casts')!=null) { add_select('cast', 'span', '', ['product', 'request'], ['available'], null); }
+            if ($('products')!=null) { add_select('product', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('requests')!=null) { add_select('request', 'span', '', null, null, null); }
             $('cast_id_visible').focus();
         }
 
@@ -468,7 +481,7 @@ window.addEvent(
     }
 );
 
-function add_select(identifier, container, form_id, chains, fields) {
+function add_select(identifier, container, form_id, chains, fields, istaglist) {
 
     if ($(identifier + '_id_visible')!=null) {
 
@@ -550,10 +563,34 @@ function add_select(identifier, container, form_id, chains, fields) {
                         $(identifier + '_id_visible').value = visible;
                         $(identifier + '_id').value = e.get('data-value');
                         $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
-                        console.log(form_id);
                         if (form_id!='') { $(form_id).submit(); }
+
+                        if (istaglist!=null) {
+                            add_tag(e.get('data-value'), e.get('data-text'), identifier);
+                        }
                     }
                 );
+            }
+        );
+    }
+}
+
+function add_tag(id, name, identifier) {
+    console.log(id, name, identifier);
+    if (!(id in plant_tags)) {
+        plant_tags[id] = name;
+        $('taglist').appendHTML("<input type='hidden' id='tag" + id + "' name='tags[]' value='" + id + "' />");
+        $('taglist').appendHTML("<span class='tag small' id='span" + id + "'>" + name + "</span>");
+        $('span' + id).appendHTML("<i id='close" + id + "' data-value='" + id + "' class='fas fa-times-circle'></i>", 'top');
+        $(identifier + '_id_visible').value = '';
+        $(identifier + '_id').value = '';
+        $('close' + id).addEvent(
+            'click',
+            function(i) {
+                id = i.target.get('data-value');
+                delete plant_tags[id];
+                $('tag' + id).dispose();
+                $('span' + id).dispose();
             }
         );
     }
