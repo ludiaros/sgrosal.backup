@@ -160,9 +160,16 @@ class ArrangementsViews extends View {
         ";
     }
 
-    public static function form_view_arrangement($path, $arrangement, $products) {
+    public static function form_view_arrangement($path, $arrangement) {
+        
         $r = intval($arrangement['sunlight']*255/100);
         $g = intval($arrangement['sunlight']*220/100);
+        
+        $desc = $arrangement['product_description'];
+        $posi = strpos($desc, 'REF');
+
+        $name = ($posi!==false ? substr($desc, 0, $posi) : $desc);
+
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_arrangement' method='POST' action='$path/view'>
@@ -171,7 +178,7 @@ class ArrangementsViews extends View {
                             Ver arrangementa
                         </span>
 
-                        <input type='hidden' name='arrangement_id' value='".$arrangement['arrangement_id']."' />
+                        <input type='hidden' name='product_id' value='".$arrangement['product_id']."' />
 
                         <fieldset>
                             <legend>Datos</legend>
@@ -185,22 +192,24 @@ class ArrangementsViews extends View {
 
         parent::$html .= "
                             <span class='data' style='width:calc(100% - 5.5cm);'>
-                                <h1><i class='fas fa-seedling label'></i> ".$arrangement['common_name']."</h1>
-                                <span><i class='fas fa-microscope label'></i> ".$arrangement['scientific_name']."</span>
+                                <h1><i class='fas fa-tree label'></i> ".$name."</h1>
                                 <span>
-                                    <i class='fas fa-table label'></i>
+                                    <i class='fas fa-seedling label'></i>
                                     <span>
                 ";
-                if ($arrangement['tags']!="") {
-                    foreach (explode(',', $arrangement['tags']) as $tag) {
+                if ($arrangement['plants']!="") {
+                    foreach (explode(',', $arrangement['plants']) as $plant) {
+                        $plant = explode('|', $plant);
                         parent::$html .= "
-                                        <span class='item'>$tag</span>
+                                        <span class='item'><a href='$path/../plants/view/".$plant[0]."'>".$plant[1]."</a></span>
                         ";
                     }
                 }
                 parent::$html .= "
                                     </span>
                                 </span>
+                                
+                                <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:calc(100% - 5em); vertical-align:top;'>".$arrangement['arrangement_description']."</span></span>
                                 <span>
                                     <i class='fas fa-umbrella label'></i>
                                     <div class='meter'>
@@ -210,9 +219,6 @@ class ArrangementsViews extends View {
                                 </span>
                                 <span><i class='fas fa-water label'></i> ".$arrangement['irrigation']."</span>
                                 <span><i class='fas fa-bowl-rice label'></i> ".$arrangement['substratum']."</span>
-                                <span><i class='fas fa-ruler-vertical label'></i> ".$arrangement['height']." cm</span>
-                                <span><i class='fas fa-exclamation-triangle label'></i> ".$arrangement['warning']."</span>
-                                <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:calc(100% - 5em); vertical-align:top;'>".$arrangement['comments']."</span></span>
                             </span>
                         <span class='actions'>
                             <button name='action' value='PRINT' title='Imprimir ficha'><i class='fas fa-print button print'></i></button>
@@ -222,28 +228,79 @@ class ArrangementsViews extends View {
                         <fieldset>
                             <legend>Variantes en inventario</legend>
 
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th></th>
-                                        <th>ID</th>
-                                        <th>Descripción</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-        ";
-        foreach ($products as $product) {
-            parent::$html .= "
-                                    <tr>
-                                        <td><h1 class='status ".$product['class']."' title='".$product['title']."'><i class='fas ".$product['icon']."'></i></h1></td>
-                                        <td>".$product['product_id']."</td>
-                                        <td>".$product['product_description']."</td>
-                                    </tr>
-            ";
-        }
-        parent::$html .= "
-                                </tbody>
-                            </table>
+                            <div class='card-list'>
+                                <div class='card half-width'>
+                                    <span class='card-block'>
+                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    </span>
+            
+                                    <span class='card-block'>
+                                        <span class='card-line'>103140000000000</span>
+                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                                
+                                <div class='card half-width'>
+                                    <span class='card-block'>
+                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    </span>
+            
+                                    <span class='card-block'>
+                                        <span class='card-line'>103140000000000</span>
+                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                                
+                                <div class='card half-width'>
+                                    <span class='card-block'>
+                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    </span>
+            
+                                    <span class='card-block'>
+                                        <span class='card-line'>103140000000000</span>
+                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                                
+                                <div class='card half-width'>
+                                    <span class='card-block'>
+                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    </span>
+            
+                                    <span class='card-block'>
+                                        <span class='card-line'>103140000000000</span>
+                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                                
+                                <div class='card half-width'>
+                                    <span class='card-block'>
+                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    </span>
+            
+                                    <span class='card-block'>
+                                        <span class='card-line'>103140000000000</span>
+                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                                
+                                <div class='card half-width'>
+                                    <span class='card-block'>
+                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    </span>
+            
+                                    <span class='card-block'>
+                                        <span class='card-line'>103140000000000</span>
+                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                            </div>
                         </fieldset>
                     </form>
                 </div>
