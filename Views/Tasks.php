@@ -73,7 +73,7 @@ class TasksViews extends View {
                             </div>
                         </span>
                         <br /><label>Precio por unidad</label>
-                        $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='999999' step='0.1' readonly />
+                        $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='9999999' step='0.1' readonly />
 
                         <br /><label>Planta</label>
                         <input name='cantidad_ingresada' type='text' size='10' placeholder='Fil*Col+Uni' />
