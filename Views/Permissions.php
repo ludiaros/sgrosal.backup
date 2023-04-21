@@ -10,7 +10,7 @@ class PermissionsViews extends View {
                 <div class='form-action'>
                     <form id='form_execute_sql' method='POST' action='$path/sql'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Ejecutar SQL
                         </span>
                         <br /><label>SQL</label>
@@ -76,7 +76,7 @@ class PermissionsViews extends View {
                 <div id='form_add_module' class='form-action'>
                     <form method='POST' action='$path/add/module'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Crear m&oacute;dulo
                         </span>
 
@@ -123,7 +123,7 @@ class PermissionsViews extends View {
         if ($roles!=null) {
             foreach ($roles as $role) {
                 parent::$html .= "
-                            <span class='pseudo-input' style='width:8.5em;'>
+                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
                                 <input type='checkbox' name='access_to[]' value='".$role['role_name']."' />
                                 <i class='fas ".$role['role_icon']."'></i>
                                 ".$role['role_description']."
@@ -147,7 +147,7 @@ class PermissionsViews extends View {
                 <div id='form_edit_module' class='form-action'>
                     <form method='POST' action='$path/edit/module'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Actualizar m&oacute;dulo
                         </span>
 
@@ -205,7 +205,7 @@ class PermissionsViews extends View {
             foreach ($roles as $role) {
                 if (in_array($role['role_name'], $access_to)) {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:8.5em;'>
+                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
                                 <input type='checkbox' name='access_to[]' value='".$role['role_name']."' checked />
                                 <i class='fas ".$role['role_icon']."'></i>
                                 ".$role['role_description']."
@@ -214,7 +214,7 @@ class PermissionsViews extends View {
                 }
                 else {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:8.5em;'>
+                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
                                 <input type='checkbox' name='access_to[]' value='".$role['role_name']."' />
                                 <i class='fas ".$role['role_icon']."'></i>
                                 ".$role['role_description']."
@@ -239,7 +239,7 @@ class PermissionsViews extends View {
                 <div id='form_add_action' class='form-action'>
                     <form method='POST' action='$path/add/action'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Crear acci&oacute;n
                         </span>
 
@@ -293,7 +293,7 @@ class PermissionsViews extends View {
         if ($roles!=null) {
             foreach ($roles as $role) {
                 parent::$html .= "
-                            <span class='pseudo-input' style='width:8.5em;'>
+                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
                                 <input type='checkbox' name='action_access_to[]' value='".$role['role_name']."' />
                                 <i class='fas ".$role['role_icon']."'></i>
                                 ".$role['role_description']."
@@ -317,7 +317,7 @@ class PermissionsViews extends View {
                 <div id='form_edit_action' class='form-action'>
                     <form method='POST' action='$path/edit/action'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Actualizar acci&oacute;n
                         </span>
 
@@ -383,7 +383,7 @@ class PermissionsViews extends View {
             foreach ($roles as $role) {
                 if (in_array($role['role_name'], $access_to)) {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:8.5em;'>
+                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
                                 <input type='checkbox' name='action_access_to[]' value='".$role['role_name']."' checked />
                                 <i class='fas ".$role['role_icon']."'></i>
                                 ".$role['role_description']."
@@ -392,7 +392,7 @@ class PermissionsViews extends View {
                 }
                 else {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:8.5em;'>
+                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
                                 <input type='checkbox' name='action_access_to[]' value='".$role['role_name']."' />
                                 <i class='fas ".$role['role_icon']."'></i>
                                 ".$role['role_description']."
@@ -449,7 +449,7 @@ class PermissionsViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td>
-                                            <img class='photo small' alt='FOTO' src='../".$user['photo']."' />
+                                            <img class='photo sm' alt='FOTO' src='../".$user['photo']."' />
                                             <h1 class='status ".$user['class']."'>".$user['user_id']." - ".$user['username']."</h1>
                                             ".$user['role_description']."
                                             <br/>

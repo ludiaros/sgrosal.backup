@@ -465,7 +465,7 @@ class PlantsViews extends View {
                         </span>
 
                         <span class='card-block'>
-                            <img class='photo big' alt='FOTO' src='".$path."/../../".$plant['photo']."' />
+                            <img class='photo bg' alt='FOTO' src='".$path."/../../".$plant['photo']."' />
                         </span>
 
                         <span class='card-block'>

@@ -13,6 +13,7 @@ class Controller {
         $path = $module['path'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -121,11 +122,15 @@ class Controller {
 
             $payrolls = PayrollModel::get_payrolls($filter);
 
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $payrolls);
+            $payrolls = $paginator['slice'];
+
             PayrollViews::open_container($title);
             PayrollViews::form_actions($path, $actions);
             PayrollViews::form_filter($path, $filter);
             PayrollViews::list_payrolls($path, $payrolls, $actions);
-            //ShiftsViews::form_pagination($path);
+            PayrollViews::form_pagination($path, $paginator);
             PayrollViews::close_container();
         }
 

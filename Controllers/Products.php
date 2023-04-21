@@ -153,16 +153,17 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+            $filter['order'] = "plants.common_name ASC";
+            $filter['status'] = array(2);
+            $plants = PlantsModel::get_plants($filter);
+
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
 
             $filter['status_options'] = Utilities::get_status_descriptions('products');
 
-            $filter['order'] = "plants.common_name ASC";
-
             $products = ProductsModel::get_products($filter);
             $categories = ProductsModel::get_categories($filter);
-            $plants = PlantsModel::get_plants($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $products);

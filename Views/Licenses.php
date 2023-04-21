@@ -10,7 +10,7 @@ class LicensesViews extends View {
                 <div class='form-action'>
                     <form id='form_add_license' method='POST' action='$path/license' autocomplete='off'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar licencia
                         </span>
 
@@ -69,7 +69,7 @@ class LicensesViews extends View {
                 <div class='form-action'>
                     <form id='form_add_permit' method='POST' action='$path/permit' autocomplete='off'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar permiso
                         </span>
 
@@ -134,7 +134,7 @@ class LicensesViews extends View {
                 <div id='form_editar_license' class='form-action'>
                     <form method='POST' action='$path/edit'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Editar labor
                         </span>
 
@@ -287,7 +287,7 @@ class LicensesViews extends View {
                 <div id='form_add_license' class='form-action'>
                     <form method='POST' action='$path/view'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrï¿½s'><i class='fas fa-chevron-left action back'></i></a>
                             Ver labor
                         </span>
 
@@ -473,8 +473,7 @@ class LicensesViews extends View {
                                 <th>Desde<br/>Hasta</th>
                                 <th>Tiempo<br/>Valor desc.</th>
                                 <th>Tipo (Motivo)<br/>Observaciones</th>
-                                <th>Planilla</th>
-                                <th>Consecutivo</th>
+                                <th>Planilla<br/>Consecutivo</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -593,7 +592,7 @@ class LicensesViews extends View {
                     parent::$html .= "
                                     <form method='POST' action='$path/observations'>
                                         <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='observations' size='40' placeholder='Observaciones...' value='".$license['observations']."' />
+                                        <input class='x-big' type='text' name='observations' size='40' placeholder='Observaciones...' value='".$license['observations']."' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                     ";
@@ -605,6 +604,7 @@ class LicensesViews extends View {
                 if ($license['status']>29) {
                     parent::$html .= "
                                     <span>".$license['spreadsheet_id']."</span>
+                                    <span>".$license['internal_reference']."</span>
                     ";
                 }
                 else {
@@ -617,9 +617,6 @@ class LicensesViews extends View {
                     ";
                 }
                 parent::$html .= "
-                                </td>
-                                <td>
-                                    <span>".$license['internal_reference']."</span>
                                 </td>
                                 <td class='actions'>
                 ";

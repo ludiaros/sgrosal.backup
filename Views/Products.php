@@ -3,7 +3,7 @@ if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
 class ProductsViews extends View {
 
-    public static function form_edit_product($path, $product, $products) {
+    public static function form_edit_product($path, $product) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_product' method='POST' action='$path/edit'>
@@ -36,49 +36,7 @@ class ProductsViews extends View {
                         </fieldset>
 
                         <fieldset>
-                            <legend>Insumos</legend>
-                            <br /><label class='obligatory'>Producto</label>
-                            <span class='select search' id='products'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='product_id' name='product_id' value='1' />
-                                    <input id='product_id_visible' type='text' size='50' />
-                                </div>
-                                <div class='select-content'>
-        ";
-        foreach ($products as $products) {
-            parent::$html .= "
-                                    <option class='product_ids' value='".$products['product_id']."'>[".$products['product_id']."] ".$products['product_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                                </div>
-                            </span>
-
-                            <br /><label>Usa / Genera</label>
-                            <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad usada...' />
-                            <input type='number' name='observation' min='0' max='9999' step='0.1' placeholder='Cantidad generada...' />
-
-                            <br /><label>Anotaciones</label>
-                            <textarea name='observation' cols='50' placeholder='Anotaciones...'></textarea>
-                            <span class='actions'>
-                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                            </span>
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Código<br/>Descripción</th>
-                                        <th>Empaque<br/>Anotaciones</th>
-                                        <th class='quantity'>Usa<br/>Genera</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>10000000000<br/>PLANTA X VARIANTE Y ANOTACIONES Z B00</td>
-                                        <td>B00<br/>Notas u observaciones adicionales</td>
-                                        <td class='quantity'>99<br/>99</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <legend>Detalles</legend>
                         </fieldset>
                     </form>
                 </div>
@@ -278,8 +236,6 @@ class ProductsViews extends View {
                                 <th>Código<br/>Descripción</th>
                                 <!--<th>Precio</th>-->
                                 <th>Sección</th>
-                                <!--<th>Categor&iacute;a</th>-->
-                                <th>Planta</th>
                                 <th>Empaque</th>
                                 <th>Unidades</th>
                                 <th></th>
@@ -299,54 +255,6 @@ class ProductsViews extends View {
                                         <i class='fas fa-layer-group'></i>
                                         <input type='hidden' name='product_id' value='".$product['product_id']."' />
                                         <input type='text' name='section' size='3' value='".$product['section']."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                                </td>
-                                <!--
-                                <td>
-                                    <form method='POST' action='$path/category'>
-                                        <i class='fas fa-box-open'></i>
-                                        <input type='hidden' name='product_id' value='".$product['product_id']."' />
-                                        <select name='category_id'>
-                ";
-                foreach ($categories as $category) {
-                    if ($product['category_id']==$category['category_id']) {
-                        parent::$html .= "
-                                            <option value='".$category['category_id']."' selected>".$category['category_name']."</option>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <option value='".$category['category_id']."'>".$category['category_name']."</option>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                        </select>
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                                </td>
-                                -->
-                                <td>
-                                    <form method='POST' action='$path/plant'>
-                                        <i class='fas fa-box-open'></i>
-                                        <input type='hidden' name='product_id' value='".$product['product_id']."' />
-                                        <select name='plant_id'>
-                ";
-                foreach ($plants as $plant) {
-                    if ($product['plant_id']==$plant['plant_id']) {
-                        parent::$html .= "
-                                            <option value='".$plant['plant_id']."' selected>".$plant['common_name']."</option>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <option value='".$plant['plant_id']."'>".$plant['common_name']."</option>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                        </select>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>

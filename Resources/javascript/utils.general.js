@@ -61,6 +61,16 @@ window.addEvent(
             if ($('tags')!=null) { add_select('tag', 'span', '', null, null, true); }
         }
 
+        if ($('form_add_arrangement')!=null) {
+            if ($('products')!=null) { add_select('product', 'span', '', null, null, null); }
+            if ($('tags')!=null) { add_select('tag', 'span', '', null, null, true); }
+            $('product_id_visible').focus();
+        }
+
+        if ($('form_edit_arrangement')!=null) {
+            if ($('tags')!=null) { add_select('tag', 'span', '', null, null, true); }
+        }
+
         if ($('form_add_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             if ($('plant_froms')!=null) { add_select('plant_from', 'span', '', null, null, null); }
@@ -576,11 +586,10 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
 }
 
 function add_tag(id, name, identifier) {
-    console.log(id, name, identifier);
     if (!(id in plant_tags)) {
         plant_tags[id] = name;
-        $('taglist').appendHTML("<input type='hidden' id='tag" + id + "' name='tags[]' value='" + id + "' />");
-        $('taglist').appendHTML("<span class='tag small' id='span" + id + "'>" + name + "</span>");
+        $(identifier + 'list').appendHTML("<input type='hidden' id='" + identifier + id + "' name='" + identifier + "s[]' value='" + id + "' />");
+        $(identifier + 'list').appendHTML("<span class='" + identifier + " small' id='span" + id + "'>" + name + "</span>");
         $('span' + id).appendHTML("<i id='close" + id + "' data-value='" + id + "' class='fas fa-times-circle'></i>", 'top');
         $(identifier + '_id_visible').value = '';
         $(identifier + '_id').value = '';

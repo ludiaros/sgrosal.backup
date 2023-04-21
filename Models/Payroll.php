@@ -18,6 +18,8 @@ class PayrollModel {
             (day BETWEEN '$date_ini' AND '$date_end')
             AND
             tasks.worker_id IN (".implode(',', ($worker_ids!==null ? $worker_ids : array(-1))).")
+            AND
+            tasks.precio_unidad>1
         ";
 
         if ($filter!=null) {
@@ -250,6 +252,8 @@ class PayrollModel {
             tasks.status=4
             AND
             (day BETWEEN '$date_ini' AND '$date_end')
+            AND
+            tasks.precio_unidad>1
         ";
 
         if ($filter!=null) {

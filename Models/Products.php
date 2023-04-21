@@ -111,17 +111,6 @@ class ProductsModel {
         );
     }
 
-    public static function update_plant($product_id, $plant_id) {
-
-        DB::update(
-            "
-                UPDATE products
-                SET plant_id=$plant_id
-                WHERE product_id='$product_id';
-            "
-        );
-    }
-
     public static function update_packing($product_id, $packing) {
 
         DB::update(
@@ -223,15 +212,28 @@ class ProductsModel {
         );
     }
 
+    public static function get_product_categories($product_id) {
+
+        return DB::select(
+            "
+                SELECT tags.tag_id, tags.tag_name
+                FROM product_categories
+                LEFT JOIN tags ON tags.tag_id=product_categories.tag_id
+                WHERE product_id='$product_id' AND status=2
+            "
+        );
+    }
+
     public static function get_product($id) {
 
         return DB::select(
             "
                 SELECT
                     products.product_id, products.product_description, products.price, products.section, products.packing,
-                    product_categories.category_id, product_categories.category_name
+                    GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants
                 FROM products
-                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
+                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
+                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
                 WHERE products.product_id=$id
             "
         );
@@ -258,8 +260,6 @@ class ProductsModel {
                         OR
                         LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
                         OR
-                        LOWER(product_categories.category_name) LIKE '%".strtolower($filter['keyword'])."%'
-                        OR
                         products.section LIKE '%".$filter['keyword']."%'
                     )
                 ";
@@ -273,6 +273,10 @@ class ProductsModel {
                 $where .= " AND products.section IN (".implode(',', $filter['section']).")";
             }
 
+            if (isset($filter['packing']) && count($filter['packing'])>0) {
+                $where .= " AND products.packing IN (".implode(',', $filter['packing']).")";
+            }
+
             if (isset($filter['category']) && $filter['category']!=null) {
                 $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
             }
@@ -282,24 +286,22 @@ class ProductsModel {
             }
         }
 
-        $products = DB::select(
+        return DB::select(
             "
                 SELECT
                     products.product_id, products.product_description, products.price, products.section, products.quantity, products.packing,
-                    product_categories.category_id, product_categories.category_name,
-                    plants.plant_id,
+                    GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
-                LEFT JOIN product_categories ON product_categories.category_id=products.category_id
-                LEFT JOIN plants ON plants.plant_id=products.plant_id
+                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
+                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
+                GROUP BY products.product_id
                 ORDER BY $order
             ",
             $mode
         );
-
-        return $products;
     }
 }
 ?>

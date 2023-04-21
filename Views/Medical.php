@@ -569,9 +569,10 @@ class MedicalViews extends View {
                                 <th>Diagn&oacute;stico</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>EPS<br/>Radicado</th>
-                                <th>D&iacute;as EMP.<br/>Valor</th>
-                                <th>D&iacute;as EPS<br/>Valor [Recibido]</th>
-                                <th>Observaciones</th>        ";
+                                <th>D&iacute;as EMPRESA<br/>Valor</th>
+                                <th>D&iacute;as EPS<br/>Valor</th>
+                                <th>Observaciones</th>
+        ";
         if ($role=='ssgt') {
             parent::$html .= "
                                 <th>Nro. Incapacidad<br/>Nombre m&eacute;dico</th>
@@ -603,7 +604,7 @@ class MedicalViews extends View {
                                 <td>
                                     ".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]
                                     <br/>
-                                    <span style='max-width:25em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
+                                    <span style='max-width:20em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
                                 </td>
                                 <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
                                 <td>
@@ -722,15 +723,15 @@ class MedicalViews extends View {
                                 <td></td>
                                 <td></td>
                                 <td>TOTAL</td>
-                                <td style='white-space:nowrap;'>
+                                <td>
                                     ".number_format($totals['payroll_days'], 0, ',', '.')." D&iacute;as
                                     <br/>
-                                    $ ".number_format($totals['payroll_value'], 2, ',', '.')."
+                                    <span>$ ".number_format($totals['payroll_value'], 2, ',', '.')."</span>
                                 </td>
                                 <td>
                                     ".number_format($totals['eps_days'], 0, ',', '.')." D&iacute;as
                                     <br/>
-                                    $ ".number_format($totals['eps_value'], 2, ',', '.')."
+                                    <span>$ ".number_format($totals['eps_value'], 2, ',', '.')."</span>
                                 </td>
                                 <td></td>
                                 <td></td>

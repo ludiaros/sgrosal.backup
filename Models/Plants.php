@@ -131,7 +131,7 @@ class PlantsModel {
             "
                 SELECT tag_id, tag_name
                 FROM tags
-                WHERE 1
+                WHERE category_id=$category_id
             "
         );
     }
@@ -201,7 +201,7 @@ class PlantsModel {
             "
                 SELECT
                     plants.plant_id,
-                    plants.common_name, plants.scientific_name, plants.photo,
+                    plants.common_name, plants.common_name AS plant_name, plants.scientific_name, plants.photo,
                     plants.height, plants.substratum, plants.irrigation, plants.sunlight,
                     plants.comments, plants.warning,
                     GROUP_CONCAT(tags.tag_name SEPARATOR ',') AS tags,
@@ -220,7 +220,7 @@ class PlantsModel {
 
     public static function get_products($filter=null, $mode=null) {
 
-        $where = "products.plant_id!=0";
+        $where = "plant_products.plant_id!=0";
         $order = "plants.common_name ASC";
 
         if ($filter!=null) {
@@ -245,7 +245,7 @@ class PlantsModel {
                 $where .= " AND products.status IN (".implode(',', $filter['status']).")";
             }
             if (isset($filter['plant_id']) && $filter['plant_id']!=0) {
-                $where .= " AND products.plant_id=".$filter['plant_id'];
+                $where .= " AND plant_products.plant_id=".$filter['plant_id'];
             }
         }
 
@@ -257,7 +257,8 @@ class PlantsModel {
                     plants.substratum, plants.irrigation, plants.sunlight,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
-                LEFT JOIN plants ON plants.plant_id=products.plant_id
+                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
+                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
                 ORDER BY $order

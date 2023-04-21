@@ -70,10 +70,9 @@ class Controller {
                     else {
 
                         $tags = PlantsModel::get_tags(1);
-                        $plant_tags = PlantsModel::get_plant_tags(1);
 
                         PlantsViews::open_container($title);
-                        PlantsViews::form_add_plant($path, $tags, $plant_tags);
+                        PlantsViews::form_add_plant($path, $tags);
                         PlantsViews::close_container();
 
                         if (isset($paths[4]) && $paths[4]=='return') {
