@@ -127,10 +127,9 @@ class Controller {
                         $filter['arrangement_id'] = $paths[3];
 
                         $arrangement = ArrangementsModel::get_arrangement($paths[3]);
-                        $products = ArrangementsModel::get_products($filter);
 
                         ArrangementsViews::open_container($title);
-                        ArrangementsViews::form_view_arrangement($path, $arrangement[0], $products);
+                        ArrangementsViews::form_view_arrangement($path, $arrangement[0]);
                         ArrangementsViews::close_container();
                     }
                 break;
