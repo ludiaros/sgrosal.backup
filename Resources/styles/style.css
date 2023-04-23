@@ -108,8 +108,8 @@ div.card-list div.card span.card-block { vertical-align: middle; }
 div.card-list div.card img.photo { display:block; float:left; width:5em; height:6.75em; background:#F0F0F0; text-align:center; }
 div.card-list div.card img.photo.x-sm { width:2.5em; height:3.25em; margin-right:5px; border-radius:0.5em 0 0 0; }
 div.card-list div.card img.photo.sm { width:3.25em; height:4em; margin-right:5px; }
-div.card-list div.card img.photo.md { width:5.5em; height:9.5em; margin-right:5px; }
-div.card-list div.card img.photo.bg { width:7.5em; height:12.5em; margin-right:5px; }
+div.card-list div.card img.photo.md { width:7.5em; height:11em; margin-right:5px; }
+div.card-list div.card img.photo.bg { width:8.75em; height:12.25em; margin-right:5px; }
 div.card-list div.card span.card-line { display:block; padding:2px 5px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 div.card-list div.card span.card-line i { width:24px; text-align:center; }
 div.card-list div.card span.card-table { display:block; padding:1px; margin:0 auto; height:164px; overflow:hidden; }

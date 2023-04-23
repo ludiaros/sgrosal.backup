@@ -177,6 +177,8 @@ class PlantsViews extends View {
 
                         <fieldset>
                             <legend>Datos</legend>
+
+                            <h1><i class='fas fa-seedling label'></i> [".$plant['plant_id']."] ".$plant['common_name']."</h1>
         ";
 
         if ($plant['photo']!="") {
@@ -187,7 +189,6 @@ class PlantsViews extends View {
 
         parent::$html .= "
                             <span class='data' style='width:calc(100% - 5.5cm);'>
-                                <h1><i class='fas fa-seedling label'></i> ".$plant['common_name']."</h1>
                                 <span><i class='fas fa-microscope label'></i> ".$plant['scientific_name']."</span>
                                 <span>
                                     <i class='fas fa-table label'></i>
@@ -494,7 +495,7 @@ class PlantsViews extends View {
                             <span class='card-line'><i class='fas fa-water'></i>".$plant['irrigation']."</span>
                             <span class='card-line'><i class='fas fa-bowl-rice'></i>".$plant['substratum']."</span>
                             <span class='card-line'><i class='fas fa-ruler-vertical'></i>".$plant['height']." cm</span>
-                            <span class='card-line'><i class='fas fa-exclamation-triangle'></i>".$plant['warning']."</span>
+                            <span class='card-line' title='".$plant['warning']."'><i class='fas fa-exclamation-triangle'></i>".$plant['warning']."</span>
                             <span class='card-line' title='".$plant['comments']."'><i class='fas fa-comment-dots'></i>".$plant['comments']."</span>
                         </span>
                 ";

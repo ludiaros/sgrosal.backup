@@ -220,7 +220,7 @@ class ArrangementsViews extends View {
                         <fieldset>
                             <legend>Datos</legend>
 
-                            <h1><i class='fas fa-tree label'></i> ".$name."</h1>
+                            <h1><i class='fas fa-tree label'></i> [".$arrangement['product_id']."] ".$name."</h1>
         ";
 
         if ($arrangement['photo']!="") {
@@ -550,6 +550,7 @@ class ArrangementsViews extends View {
                         </span>
 
                         <span class='card-block'>
+                            <span class='card-line'><i class='fas fa-barcode'></i> ".$arrangement['product_id']."</span>
                             <span class='card-line'>
                                 <i class='fas fa-seedling'></i>
                                 <span style='display:inline-block; width:192px; white-space:normal; vertical-align:top;'>
