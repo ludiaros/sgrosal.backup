@@ -377,7 +377,7 @@ class TasksViews extends View {
                         <thead>
                             <tr>
                                 <th>Reportó</th>
-                                <th>Fecha labor</th>
+                                <th>Fecha</th>
                                 <th>Trabajador</th>
                                 <th>Labor</th>
                                 <th>S.O. &raquo; S,M</th>
@@ -399,28 +399,28 @@ class TasksViews extends View {
                 $earnings += $task['total'];
                 parent::$html .= "
                             <tr>
-                                <td>".$task['username']."<br />".substr($task['creation_date'], 0, 10)."<br />".substr($task['creation_date'], 10, 9)."</td>
+                                <td><span title='Ingresado: ".$task['creation_date']."'>".$task['username']."</span></td>
                                 <td>".$task['day']."</td>
                                 <td>".$task['document_type']."<br />".$task['document_number']."<br />".$task['name']."</td>
 
-                                <td>".$task['internal_code']."<br /><span title='".$task['job_description']."'>".$task['job_description']."</span><br/>".$task['common_name']."</td>
+                                <td>".$task['internal_code']."<br /><span class='name' title='".$task['job_description']."'>".$task['job_description']."</span><br/>".$task['common_name']."</td>
                                 <td>".$task['seccion_origen']." &raquo; ".$task['seccion'].", ".$task['mesa']."</td>
                                 <td>
                                     <span class='quantity ".($task['calification']<90 ? 'outcome' : 'income')."'>".$task['calification']." %</span>
                                     <br />
-                                    <span title='".$task['observations']."'>".$task['observations']."</span>
+                                    <span class='observations' title='".$task['observations']."'>".$task['observations']."</span>
                                 </td>
                                 <td class='quantity'>".$task['cantidad_unidades']."<br />(".$task['cantidad_ingresada'].")</td>
                                 <td class='income'>$ ".number_format(($task['price']*$task['modifier']), 2, ',', '.')."</td>
                 ";
                 if (intval($task['total'])<0) {
                     parent::$html .= "
-                                <td class='outcome'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+                                <td class='outcome'><strong>$ ".number_format($task['total'], 2, ',', '.')."</strong></td>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                <td class='income'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+                                <td class='income'><strong>$ ".number_format($task['total'], 2, ',', '.')."</strong></td>
                     ";
                 }
                 parent::$html .= "

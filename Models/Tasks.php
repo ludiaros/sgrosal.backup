@@ -432,7 +432,8 @@ class TasksModel {
                 LEFT JOIN jobs ON jobs.job_id=tasks.job_id
                 LEFT JOIN products AS products_from ON products_from.product_id=tasks.plant_from_id
                 LEFT JOIN products AS products_to ON products_to.product_id=tasks.plant_id
-                LEFT JOIN plants ON plants.plant_id=products_from.plant_id
+                LEFT JOIN plant_products ON plant_products.product_id=products_from.product_id
+                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=tasks.status
                 WHERE $where
                 ORDER BY $order_by
