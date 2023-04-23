@@ -281,7 +281,7 @@ form#form_edit_worker { height:100%; }
 form#form_execute_sql { height:100%; }
 form#form_execute_sql > div { height:calc(100% - 315px); overflow:auto; }
 
-form#form_settings { height:100%; }
+form#form_settings { height:37.5em; }
 form#form_settings > fieldset#job { height:calc(100% - 43px); width:calc(40% - 10px); }
 form#form_settings > fieldset#jobs { height:calc(100% - 43px); float:right; width:calc(60% - 10px); }
 form#form_settings > fieldset#jobs > div { height:calc(100% - 5px); overflow:auto; }
