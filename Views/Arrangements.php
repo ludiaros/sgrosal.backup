@@ -84,87 +84,124 @@ class ArrangementsViews extends View {
         ";
     }
 
-    public static function form_edit_arrangement($path, $arrangement, $tags) {
+    public static function form_edit_arrangement($path, $arrangement, $tags, $variants) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_arrangement' method='POST' action='$path/edit' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar nueva arrangementa
+                            Agregar nuevo arreglo
                         </span>
 
                         <input type='hidden' name='product_id' value='".$arrangement['product_id']."' />
 
-                        <br /><label>Foto</label>
-                        <span style='vertical-align:top;'>
-                            <img class='photo preview' alt='FOTO' src='".$path."/../../".$arrangement['photo']."' />
-                            <input type='file' accept='image/*' capture='camera' name='photo' />
-                        </span>
+                        <fieldset>
+                            <legend>Datos</legend>
+                            <br /><label>Foto</label>
+                            <span style='vertical-align:top;'>
+                                <img class='photo preview' alt='FOTO' src='".$path."/../../".$arrangement['photo']."' />
+                                <input type='file' accept='image/*' capture='camera' name='photo' value='".$arrangement['photo']."' />
+                            </span>
 
-                        <br /><label class='obligatory'>C&oacute;digo de venta</label>
-                        <input type='text' size='50' value='[".$arrangement['product_id']."] ".$arrangement['product_description']."' readonly />
+                            <br /><label class='obligatory'>C&oacute;digo de venta</label>
+                            <input type='text' size='50' value='[".$arrangement['product_id']."] ".$arrangement['product_description']."' readonly />
 
-                        <br /><label>Descripci&oacute;n</label>
-                        <textarea name='arrangement_description' rows='3' cols='50'>".$arrangement['arrangement_description']."</textarea>
+                            <br /><label>Descripci&oacute;n</label>
+                            <textarea name='arrangement_description' rows='3' cols='50'>".$arrangement['arrangement_description']."</textarea>
 
-                        <br /><label class='obligatory'>Etiquetas</label>
-                        <span style='display:inline-block; max-width:70%; vertical-align:top; margin-top:0.75em;'>
-                            <span class='select search' id='tags'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='tag_id' name='tag_id' value='' />
-                                    <input id='tag_id_visible' name='tag_name' type='text' size='20' placeholder='Seleccione categor&iacute;a...' autocomplete='off' />
-                                </div>
-                                <div class='select-content'>
+                            <br /><label class='obligatory'>Etiquetas</label>
+                            <span style='display:inline-block; max-width:70%; vertical-align:top; margin-top:0.75em;'>
+                                <span class='select search' id='tags'>
+                                    <div class='select-title'>
+                                        <input type='hidden' id='tag_id' name='tag_id' value='' />
+                                        <input id='tag_id_visible' name='tag_name' type='text' size='20' placeholder='Seleccione categor&iacute;a...' autocomplete='off' />
+                                    </div>
+                                    <div class='select-content'>
         ";
         foreach ($tags as $tag) {
             parent::$html .= "
-                                    <span class='tag_ids' data-value='".$tag['tag_id']."' data-text='".$tag['tag_name']."'>".$tag['tag_name']."</span>
+                                        <span class='tag_ids' data-value='".$tag['tag_id']."' data-text='".$tag['tag_name']."'>".$tag['tag_name']."</span>
             ";
         }
         parent::$html .= "
-                                </div>
-                            </span>
-                            <br/>
-                            <span id='taglist'>
+                                    </div>
+                                </span>
+                                <br/>
+                                <span id='taglist'>
         ";
         if ($arrangement['tags']!='') {
             foreach (explode(',', $arrangement['tags']) as $tag) {
                 $tag = explode('|', $tag);
                 parent::$html .= "
-                                <script>add_tag(".$tag[0].", '".$tag[1]."', 'tag');</script>
+                                    <script>add_tag(".$tag[0].", '".$tag[1]."', 'tag');</script>
                 ";
             }
         }
         parent::$html .= "
+                                </span>
                             </span>
-                        </span>
 
-                        <br /><label class='obligatory'>Sustrato</label>
-                        <input type='text' name='substratum' size='40' placeholder='Sustrato...' value='".$arrangement['substratum']."' />
+                            <br /><label class='obligatory'>Sustrato</label>
+                            <input type='text' name='substratum' size='40' placeholder='Sustrato...' value='".$arrangement['substratum']."' />
 
-                        <br /><label class='obligatory'>Irrigaci&oacute;n</label>
-                        <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' value='".$arrangement['irrigation']."' />
+                            <br /><label class='obligatory'>Irrigaci&oacute;n</label>
+                            <input type='text' name='irrigation' size='40' placeholder='Irrigaci&oacute;n...' value='".$arrangement['irrigation']."' />
 
-                        <br /><label class='obligatory'>Iluminaci&oacute;n</label>
-                        <span class='input'>
-                            <i class='fas fa-umbrella'></i>
-                            <input type='range' name='sunlight' min='0' max='100' step='5' value='".$arrangement['sunlight']."' />
-                            <i class='fas fa-sun'></i>
-                        </span>
+                            <br /><label class='obligatory'>Iluminaci&oacute;n</label>
+                            <span class='input'>
+                                <i class='fas fa-umbrella'></i>
+                                <input type='range' name='sunlight' min='0' max='100' step='5' value='".$arrangement['sunlight']."' />
+                                <i class='fas fa-sun'></i>
+                            </span>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Variantes</legend>
+
+                            <br /><label class='small'>Foto</label>
+                            <input type='file' accept='image/*' capture='camera' name='variant_photo' />
+
+                            <br /><label class='small'>Referencia</label>
+                            <input style='width:5em;' type='number' name='variant_id' min='0' max='999999' placeholder='ID...' />
+                            <input type='text' name='variant_description' size='40' placeholder='Descripci&oacute;n...' />
+                            <button name='action' value='CREATE' title='Crear'><i class='fas fa-plus button create'></i></button>
+
+                            <div class='card-list'>
+        ";
+        if ($variants!==null) {
+            foreach ($variants as $variant) {
+                parent::$html .= "
+                                <div class='card half-width'>
+                                    <span class='card-image'>
+                                        <img class='photo x-sm' alt='FOTO' src='".$path."/../../".$variant['variant_photo']."' />
+                                    </span>
+
+                                    <span class='card-block'>
+                                        <span class='card-line'><i class='fas fa-barcode'></i> ".$variant['variant_id']."</span>
+                                        <span class='card-line'>".$variant['variant_description']."</span>
+                                        <span class='card-line'></span>
+                                    </span>
+                                </div>
+                ";
+            }
+        }
+        parent::$html .= "
+                            </div>
+                        </fieldset>
 
                         <span class='actions'>
-                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
+                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
                         </span>
                     </form>
                 </div>
         ";
     }
 
-    public static function form_view_arrangement($path, $arrangement) {
-        
+    public static function form_view_arrangement($path, $arrangement, $variants) {
+
         $r = intval($arrangement['sunlight']*255/100);
         $g = intval($arrangement['sunlight']*220/100);
-        
+
         $desc = $arrangement['product_description'];
         $posi = strpos($desc, 'REF');
 
@@ -175,13 +212,15 @@ class ArrangementsViews extends View {
                     <form id='form_view_arrangement' method='POST' action='$path/view'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver arrangementa
+                            Ver arreglo
                         </span>
 
                         <input type='hidden' name='product_id' value='".$arrangement['product_id']."' />
 
                         <fieldset>
                             <legend>Datos</legend>
+
+                            <h1><i class='fas fa-tree label'></i> ".$name."</h1>
         ";
 
         if ($arrangement['photo']!="") {
@@ -192,7 +231,6 @@ class ArrangementsViews extends View {
 
         parent::$html .= "
                             <span class='data' style='width:calc(100% - 5.5cm);'>
-                                <h1><i class='fas fa-tree label'></i> ".$name."</h1>
                                 <span>
                                     <i class='fas fa-seedling label'></i>
                                     <span>
@@ -208,7 +246,7 @@ class ArrangementsViews extends View {
                 parent::$html .= "
                                     </span>
                                 </span>
-                                
+
                                 <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:calc(100% - 5em); vertical-align:top;'>".$arrangement['arrangement_description']."</span></span>
                                 <span>
                                     <i class='fas fa-umbrella label'></i>
@@ -220,108 +258,62 @@ class ArrangementsViews extends View {
                                 <span><i class='fas fa-water label'></i> ".$arrangement['irrigation']."</span>
                                 <span><i class='fas fa-bowl-rice label'></i> ".$arrangement['substratum']."</span>
                             </span>
-                        <span class='actions'>
-                            <button name='action' value='PRINT' title='Imprimir ficha'><i class='fas fa-print button print'></i></button>
-                        </span>
                         </fieldset>
 
                         <fieldset>
-                            <legend>Variantes en inventario</legend>
+                            <legend>Variantes</legend>
 
                             <div class='card-list'>
+        ";
+        if ($variants!==null) {
+            foreach ($variants as $variant) {
+                parent::$html .= "
                                 <div class='card half-width'>
-                                    <span class='card-block'>
-                                        <img class='photo x-sm' alt='FOTO' src='' />
+                                    <span class='card-image'>
+                                        <img class='photo x-sm' alt='FOTO' src='".$path."/../../".$variant['variant_photo']."' />
                                     </span>
-            
+
                                     <span class='card-block'>
-                                        <span class='card-line'>103140000000000</span>
-                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
-                                        <span class='card-line'></span>
+                                        <span class='card-line'><i class='fas fa-barcode'></i> ".$variant['variant_id']."</span>
+                                        <span class='card-line'>".$variant['variant_description']."</span>
                                     </span>
                                 </div>
-                                
-                                <div class='card half-width'>
-                                    <span class='card-block'>
-                                        <img class='photo x-sm' alt='FOTO' src='' />
-                                    </span>
-            
-                                    <span class='card-block'>
-                                        <span class='card-line'>103140000000000</span>
-                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
-                                        <span class='card-line'></span>
-                                    </span>
-                                </div>
-                                
-                                <div class='card half-width'>
-                                    <span class='card-block'>
-                                        <img class='photo x-sm' alt='FOTO' src='' />
-                                    </span>
-            
-                                    <span class='card-block'>
-                                        <span class='card-line'>103140000000000</span>
-                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
-                                        <span class='card-line'></span>
-                                    </span>
-                                </div>
-                                
-                                <div class='card half-width'>
-                                    <span class='card-block'>
-                                        <img class='photo x-sm' alt='FOTO' src='' />
-                                    </span>
-            
-                                    <span class='card-block'>
-                                        <span class='card-line'>103140000000000</span>
-                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
-                                        <span class='card-line'></span>
-                                    </span>
-                                </div>
-                                
-                                <div class='card half-width'>
-                                    <span class='card-block'>
-                                        <img class='photo x-sm' alt='FOTO' src='' />
-                                    </span>
-            
-                                    <span class='card-block'>
-                                        <span class='card-line'>103140000000000</span>
-                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
-                                        <span class='card-line'></span>
-                                    </span>
-                                </div>
-                                
-                                <div class='card half-width'>
-                                    <span class='card-block'>
-                                        <img class='photo x-sm' alt='FOTO' src='' />
-                                    </span>
-            
-                                    <span class='card-block'>
-                                        <span class='card-line'>103140000000000</span>
-                                        <span class='card-line'>MATERA CEMENTO #1 REDONDA 30X30X10</span>
-                                        <span class='card-line'></span>
-                                    </span>
-                                </div>
+                ";
+            }
+        }
+        parent::$html .= "
                             </div>
                         </fieldset>
+
+                        <span class='actions'>
+                            <button name='action' value='PRINT' title='Imprimir ficha'><i class='fas fa-print button print'></i></button>
+                        </span>
                     </form>
                 </div>
         ";
     }
+    public static function form_printable_card($path, $arrangement, $variants) {
 
-    public static function form_printable_card($path, $arrangement) {
         $r = intval($arrangement['sunlight']*255/100);
-        $g = intval($arrangement['sunlight']*239/100);
+        $g = intval($arrangement['sunlight']*220/100);
+
+        $desc = $arrangement['product_description'];
+        $posi = strpos($desc, 'REF');
+
+        $name = ($posi!==false ? substr($desc, 0, $posi) : $desc);
+
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_arrangement' method='POST' action='$path/view'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ficha informativa
+                            Ver arreglo
                         </span>
 
-                        <input type='hidden' name='arrangement_id' value='".$arrangement['arrangement_id']."' />
-                        <div class='printable datasheet' id='datasheet-1'>
-                            <span style='font-size:2em;'><i class='fas fa-seedling label'></i> <strong>".$arrangement['common_name']."</strong></span><br/>
+                        <input type='hidden' name='product_id' value='".$arrangement['product_id']."' />
 
+                        <div class='printable datasheet' id='datasheet-1'>
+                            <span style='font-size:2em;'><i class='fas fa-tree label'></i> <strong>".$name."</strong></span><br/>
         ";
 
         if ($arrangement['photo']!="") {
@@ -331,24 +323,24 @@ class ArrangementsViews extends View {
         }
 
         parent::$html .= "
-                            <span class='record-data' style='width:calc(100% - 18em); font-size:1.75em;'>
-
-                                <span><i class='fas fa-microscope label'></i> <em>".$arrangement['scientific_name']."</em></span>
-                                <br/>
+                            <span class='record-data' style='width:calc(100% - 14em); font-size:1.75em;'>
                                 <span>
-                                    <i class='fas fa-table label'></i>
+                                    <i class='fas fa-seedling label'></i>
                                     <span>
                 ";
-                if ($arrangement['tags']!="") {
-                    foreach (explode(',', $arrangement['tags']) as $tag) {
+                if ($arrangement['plants']!="") {
+                    foreach (explode(',', $arrangement['plants']) as $plant) {
+                        $plant = explode('|', $plant);
                         parent::$html .= "
-                                        <span class='item'>$tag</span>
+                                        <span class='item'>".$plant[1]."</span>
                         ";
                     }
                 }
                 parent::$html .= "
                                     </span>
                                 </span>
+                                <br/>
+                                <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:calc(100% - 5em); vertical-align:top;'>".$arrangement['arrangement_description']."</span></span>
                                 <br/>
                                 <span>
                                     <i class='fas fa-umbrella label'></i>
@@ -359,15 +351,24 @@ class ArrangementsViews extends View {
                                 </span>
                                 <span><i class='fas fa-water label'></i> ".$arrangement['irrigation']."</span>
                                 <span><i class='fas fa-bowl-rice label'></i> ".$arrangement['substratum']."</span>
-                                <span><i class='fas fa-ruler-vertical label'></i> ".$arrangement['height']." cm</span>
-                                <br/>
-                                <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:27em; vertical-align:top;'>".$arrangement['comments']."</span></span>
-                                <br/>
-                                <span><i class='fas fa-exclamation-triangle label'></i> ".$arrangement['warning']."</span>
-                                <br/>
-                                <br/>
+                                <hr class='separator' />
+                                <span class='item-list'>
+            ";
+            if ($variants!==null) {
+                foreach ($variants as $variant) {
+                    parent::$html .= "
+                                    <span class='item big'>
+                                        <img src='".$path."/../../".$variant['variant_photo']."' />
+                                        [ <em>".$variant['variant_id']."</em> ]<br/>".$variant['variant_description']."
+                                    </span>
+                    ";
+                }
+            }
+            parent::$html .= "
+                                </span>
                             </span>
                         </div>
+
                         <script>
                             html2canvas(document.querySelector('#datasheet-1')).then(function(canvas) {
                                 document.querySelector('#datasheet-1').innerHTML = '';
@@ -385,7 +386,7 @@ class ArrangementsViews extends View {
                     <form id='form_catalogue' method='POST' action='$path/catalogue'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Cat&aacute;logo de arrangementas
+                            Cat&aacute;logo de arreglos
                         </span>
 
                         <div class='printable' style='max-height:50%;'>
@@ -396,55 +397,71 @@ class ArrangementsViews extends View {
                 $i++;
                 $r = intval($arrangement['sunlight']*255/100);
                 $g = intval($arrangement['sunlight']*239/100);
+
+                $desc = $arrangement['product_description'];
+                $posi = strpos($desc, 'REF');
+
+                $name = ($posi!==false ? substr($desc, 0, $posi) : $desc);
+
                 parent::$html .= "
 
                             <div class='datasheet' id='datasheet-$i'>
-                                <h1 class='datasheet-title'><i class='fas fa-seedling label'></i> ".$arrangement['common_name']."</h1>
-
+                                <h1 class='datasheet-title'><i class='fas fa-tree label'></i> ".$name."</h1>
                 ";
+
                 if ($arrangement['photo']!="") {
                     parent::$html .= "
-                                <br /><img class='photo big' style='width:18em;' alt='FOTO' src='".$path."/../../".$arrangement['photo']."' />
+                                    <br /><img class='photo big' style='width:18em;' alt='FOTO' src='".$path."/../../".$arrangement['photo']."' />
                     ";
                 }
-                parent::$html .= "
-                                <span class='record-data' style='width:calc(100% - 12em); font-size:1.75em;'>
 
-                                    <span><i class='fas fa-microscope label'></i> <em>".$arrangement['scientific_name']."</em></span>
-                                    <br/>
-                                    <span>
-                                        <i class='fas fa-table label'></i>
-                                        <span>
-                ";
-                if ($arrangement['tags']!="") {
-                    foreach (explode(',', $arrangement['tags']) as $tag) {
-                        parent::$html .= "
-                                            <span class='item'>$tag</span>
-                        ";
-                    }
-                }
                 parent::$html .= "
+                                    <span class='record-data' style='width:calc(100% - 14em); font-size:1.75em;'>
+                                        <span>
+                                            <i class='fas fa-seedling label'></i>
+                                            <span>
+                        ";
+                        if ($arrangement['plants']!="") {
+                            foreach (explode(',', $arrangement['plants']) as $plant) {
+                                $plant = explode('|', $plant);
+                                parent::$html .= "
+                                                <span class='item'>".$plant[1]."</span>
+                                ";
+                            }
+                        }
+                        parent::$html .= "
+                                            </span>
+                                        </span>
+                                        <br/>
+                                        <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:calc(100% - 5em); vertical-align:top;'>".$arrangement['arrangement_description']."</span></span>
+                                        <br/>
+                                        <span>
+                                            <i class='fas fa-umbrella label'></i>
+                                            <div class='meter'>
+                                                <div style='width:calc(".$arrangement['sunlight']."px * 92 / 100);background:rgb($r, $g, 0);'></div>
+                                            </div>
+                                            <i class='fas fa-sun'></i>
+                                        </span>
+                                        <span><i class='fas fa-water label'></i> ".$arrangement['irrigation']."</span>
+                                        <span><i class='fas fa-bowl-rice label'></i> ".$arrangement['substratum']."</span>
+                                        <hr class='separator' />
+                                        <span class='item-list'>
+                    ";
+                    if ($arrangement['variants']!='') {
+                        foreach (explode(',', $arrangement['variants']) as $variant) {
+                            $variant = explode('|', $variant);
+                            parent::$html .= "
+                                            <span class='item big'>
+                                                <img src='".$path."/../../".$variant[1]."' />
+                                                [ <em>".$variant[0]."</em> ]<br/>".$variant[2]."
+                                            </span>
+                            ";
+                        }
+                    }
+                    parent::$html .= "
                                         </span>
                                     </span>
-                                    <br/>
-                                    <span>
-                                        <i class='fas fa-umbrella label'></i>
-                                        <div class='meter'>
-                                            <div style='width:calc(".$arrangement['sunlight']."px * 92 / 100);background:rgb($r, $g, 0);'></div>
-                                        </div>
-                                        <i class='fas fa-sun'></i>
-                                    </span>
-                                    <span><i class='fas fa-water label'></i> ".$arrangement['irrigation']."</span>
-                                    <span><i class='fas fa-bowl-rice label'></i> ".$arrangement['substratum']."</span>
-                                    <span><i class='fas fa-ruler-vertical label'></i> ".$arrangement['height']." cm</span>
-                                    <br/>
-                                    <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:30em; vertical-align:top;'>".$arrangement['comments']."</span></span>
-                                    <br/>
-                                    <span><i class='fas fa-exclamation-triangle label'></i> ".$arrangement['warning']."</span>
-                                    <br/>
-                                    <br/>
-                                </span>
-                            </div>
+                                </div>
                             <script>
                                 html2canvas(document.querySelector('#datasheet-$i')).then(function(canvas) {
                                     document.querySelector('#datasheet-$i').innerHTML = '';
@@ -519,6 +536,8 @@ class ArrangementsViews extends View {
                 $posi = strpos($desc, 'REF');
 
                 $name = ($posi!==false ? substr($desc, 0, $posi) : $desc);
+
+                $arrangement['arrangement_description'] = ($arrangement['arrangement_description']!=='' ? $arrangement['arrangement_description'] : substr($desc, $posi));
 
                 parent::$html .= "
                     <div class='card'>

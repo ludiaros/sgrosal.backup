@@ -158,12 +158,12 @@ class Controller {
             $plants = PlantsModel::get_plants($filter);
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
 
             $filter['status_options'] = Utilities::get_status_descriptions('products');
 
             $products = ProductsModel::get_products($filter);
-            $categories = ProductsModel::get_categories($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $products);
@@ -172,7 +172,7 @@ class Controller {
             ProductsViews::open_container($title);
             ProductsViews::form_actions($path, $actions);
             ProductsViews::form_filter($path, $filter);
-            ProductsViews::list_products($path, $products, $categories, $plants, $actions);
+            ProductsViews::list_products($path, $products, $categories=null, $plants, $actions);
             ProductsViews::form_pagination($path, $paginator);
             ProductsViews::close_container();
         }

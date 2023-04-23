@@ -164,8 +164,6 @@ class Controller {
                     $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
                     $filter['has_ds'] = 1;
 
-                    $filter['status_options'] = Utilities::get_status_descriptions('plants');
-
                     $plants = PlantsModel::get_plants($filter);
 
                     PlantsViews::open_container($title);

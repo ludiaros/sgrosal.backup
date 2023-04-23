@@ -82,42 +82,70 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
-                        if ($_POST['arrangement_description']!='') {
-                            ArrangementsModel::edit_arrangement(
+                        if ($_POST['action']=="SAVE") {
+                            header('Access-Control-Allow-Origin: *');
+                            $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
+                            if ($_POST['arrangement_description']!='') {
+                                ArrangementsModel::edit_arrangement(
+                                    $_POST['product_id'],
+                                    $_POST['arrangement_description'],
+                                    $_POST['tags'],
+                                    $_POST['substratum'],
+                                    $_POST['irrigation'],
+                                    $_POST['sunlight'],
+                                    $photo_status
+                                );
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        if ($_POST['action']=="CREATE") {
+                            /*
+CREATE TABLE `plant_arrangement_variants` (
+  `product_id` varchar(20) NOT NULL,
+  `variant_id` int(11) NOT NULL,
+  `variant_photo` varchar(100) DEFAULT NULL,
+  `variant_description` varchar(50) NOT NULL,
+  `status` smallint(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `plant_arrangement_variants`
+  ADD PRIMARY KEY (`product_id`,`variant_id`,`status`);
+COMMIT;
+*/
+                            header('Access-Control-Allow-Origin: *');
+                            $photo_status = ($_FILES['variant_photo']['error']==0 ? Utilities::save_photo($_FILES['variant_photo']) : "");
+                            ArrangementsModel::add_variant(
                                 $_POST['product_id'],
-                                $_POST['arrangement_description'],
-                                $_POST['tags'],
-                                $_POST['substratum'],
-                                $_POST['irrigation'],
-                                $_POST['sunlight'],
+                                $_POST['variant_id'],
+                                $_POST['variant_description'],
                                 $photo_status
                             );
-                            echo "<script>window.location.href = '$path';</script>";
-                        }
-                        else {
-                            //ERROR MESSAGE
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
                         $arrangement = ArrangementsModel::get_arrangement($paths[3]);
+                        $variants = ArrangementsModel::get_variants($paths[3]);
                         $tags = PlantsModel::get_tags(2);
 
                         ArrangementsViews::open_container($title);
-                        ArrangementsViews::form_edit_arrangement($path, $arrangement[0], $tags);
+                        ArrangementsViews::form_edit_arrangement($path, $arrangement[0], $tags, $variants);
                         ArrangementsViews::close_container();
                     }
                 break;
 
                 case 'view':
                     if (isset($_POST['action'])) {
-                        $arrangement = ArrangementsModel::get_arrangement($_POST['arrangement_id']);
+                        $arrangement = ArrangementsModel::get_arrangement($_POST['product_id']);
+                        $variants = ArrangementsModel::get_variants($_POST['product_id']);
 
                         if ($_POST['action']=="PRINT") {
                             ArrangementsViews::open_container($title);
-                            ArrangementsViews::form_printable_card($path, $arrangement[0]);
+                            ArrangementsViews::form_printable_card($path, $arrangement[0], $variants);
                             ArrangementsViews::close_container();
                         }
                     }
@@ -127,18 +155,20 @@ class Controller {
                         $filter['arrangement_id'] = $paths[3];
 
                         $arrangement = ArrangementsModel::get_arrangement($paths[3]);
+                        $variants = ArrangementsModel::get_variants($paths[3]);
 
                         ArrangementsViews::open_container($title);
-                        ArrangementsViews::form_view_arrangement($path, $arrangement[0]);
+                        ArrangementsViews::form_view_arrangement($path, $arrangement[0], $variants);
                         ArrangementsViews::close_container();
                     }
                 break;
 
                 case 'print':
                     $arrangement = ArrangementsModel::get_arrangement($paths[3]);
+                    $variants = ArrangementsModel::get_variants($paths[3]);
 
                     ArrangementsViews::open_container($title);
-                    ArrangementsViews::form_printable_card($path, $arrangement[0]);
+                    ArrangementsViews::form_printable_card($path, $arrangement[0], $variants);
                     ArrangementsViews::close_container();
                 break;
 
@@ -151,8 +181,6 @@ class Controller {
                     $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
                     $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
                     $filter['has_ds'] = 1;
-
-                    $filter['status_options'] = Utilities::get_status_descriptions('arrangements');
 
                     $arrangements = ArrangementsModel::get_arrangements($filter);
 

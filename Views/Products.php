@@ -216,7 +216,9 @@ class ProductsViews extends View {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
-                        <input type='text' size='30' name='keyword' placeholder='ID/Nombre/Sección/Categoría...' value='".$filter['keyword']."' />
+                        <input type='text' size='30' name='keyword' placeholder='ID/Nombre...' value='".$filter['keyword']."' />
+                        <input type='text' size='5' name='section' placeholder='Secc...' value='".$filter['section']."' />
+
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>

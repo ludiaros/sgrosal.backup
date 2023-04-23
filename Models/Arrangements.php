@@ -58,7 +58,7 @@ class ArrangementsModel {
                 UPDATE
                     plant_arrangements
                 SET
-                    photo=".(substr($photo, 0, 8)=="uploads/" ? "'$photo'" : "NULL").",
+                    ".(substr($photo, 0, 8)=="uploads/" ? "photo='$photo'," : "")."
                     arrangement_description='".htmlentities($arrangement_description)."',
                     substratum='".htmlentities($substratum)."',
                     irrigation='".htmlentities($irrigation)."',
@@ -94,24 +94,57 @@ class ArrangementsModel {
         }
     }
 
-    public static function enable_arrangement($arrangement_id) {
+    public static function enable_arrangement($product_id) {
 
         DB::update(
             "
-                UPDATE arrangements
+                UPDATE plant_arrangements
                 SET status=2
-                WHERE arrangement_id=$arrangement_id
+                WHERE product_id='$product_id'
             "
         );
     }
 
-    public static function disable_arrangement($arrangement_id) {
+    public static function disable_arrangement($product_id) {
 
         DB::update(
             "
-                UPDATE arrangements
+                UPDATE plant_arrangements
                 SET status=1
-                WHERE arrangement_id=$arrangement_id
+                WHERE product_id='$product_id'
+            "
+        );
+    }
+
+    public static function add_variant($product_id, $variant_id, $variant_description, $photo) {
+
+        DB::insert(
+            "
+                INSERT INTO plant_arrangement_variants (
+                    product_id,
+                    variant_id,
+                    variant_photo,
+                    variant_description,
+                    status
+                )
+                VALUES (
+                    '$product_id',
+                    $variant_id,
+                    ".(substr($photo, 0, 8)=="uploads/" ? "'$photo'" : "NULL").",
+                    '".htmlentities($variant_description)."',
+                    2
+                )
+            "
+        );
+    }
+
+    public static function get_variants($product_id) {
+
+        return DB::select(
+            "
+                SELECT variant_id, variant_photo, variant_description
+                FROM plant_arrangement_variants
+                WHERE product_id='$product_id' AND status=2
             "
         );
     }
@@ -164,6 +197,9 @@ class ArrangementsModel {
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND plant_arrangements.status IN (".implode(',', $filter['status']).")";
             }
+            if (isset($filter['has_ds']) && $filter['has_ds']!=0) {
+                $where .= " AND plant_arrangements.has_datasheet=1";
+            }
         }
 
         return DB::select(
@@ -172,10 +208,12 @@ class ArrangementsModel {
                     products.product_id, products.product_description,
                     plant_arrangements.photo, plant_arrangements.arrangement_description,
                     plant_arrangements.substratum, plant_arrangements.irrigation, plant_arrangements.sunlight,
-                    IFNULL(GROUP_CONCAT(CONCAT(plants.plant_id, '|', plants.common_name) SEPARATOR ','), '') AS plants,
-                    GROUP_CONCAT(tags.tag_name SEPARATOR ',') AS tags,
+                    GROUP_CONCAT(DISTINCT(CONCAT(plants.plant_id, '|', plants.common_name)) SEPARATOR ',') AS plants,
+                    GROUP_CONCAT(DISTINCT(tags.tag_name) SEPARATOR ',') AS tags,
+                    GROUP_CONCAT(DISTINCT(CONCAT(variant_id, '|', variant_photo, '|', variant_description)) SEPARATOR ',') AS variants,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM plant_arrangements
+                LEFT JOIN plant_arrangement_variants ON plant_arrangement_variants.product_id=plant_arrangements.product_id
                 LEFT JOIN products ON products.product_id=plant_arrangements.product_id
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
                 LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
@@ -183,7 +221,7 @@ class ArrangementsModel {
                 LEFT JOIN tags ON tags.tag_id=product_categories.tag_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=plant_arrangements.status
                 WHERE $where
-                GROUP BY products.product_id
+                GROUP BY plant_arrangements.product_id
                 ORDER BY $order
             ",
             $mode

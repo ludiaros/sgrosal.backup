@@ -92,7 +92,7 @@ button.radio:hover { opacity:0.8; box-shadow:1px 1px 2px #333333; }
 button.radio:hover i { opacity:1; box-shadow:none; }
 
 div.card-list { height:inherit; clear:both; text-align:center; }
-div.card-list div.card { height:auto; display:inline-block; margin:7px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:10px 0 10px 0; border:1px solid silver; }
+div.card-list div.card { height:auto; display:inline-block; margin:7px 5px; background:white; box-shadow:3px 3px 5px #c0c0c0; text-align:left; border-radius:0.5em 0 0.5em 0; border:1px solid silver; }
 div.card-list div.card.half-width { width:calc(50% - 20px) !important; }
 div.card-list div.card fieldset { display:block; }
 div.card-list div.card span.card-title { display:block; padding:5px 10px 5px 10px; background:#F3F6F6; border-bottom:1px solid silver; border-radius:15px 0 0 0; }
@@ -102,9 +102,12 @@ div.card-list div.card span.card-title > h1 { font-weight:bold; }
 div.card-list div.card span.card-title form input { vertical-align:middle; }
 div.card-list div.card span.card-title form button { vertical-align:middle; }
 div.card-list div.card span.card-title form span { vertical-align:middle; }
+div.card-list div.card span.card-image { vertical-align: middle; }
+div.card-list div.card span.card-image img.photo { margin:1px; }
+div.card-list div.card span.card-block { vertical-align: middle; }
 div.card-list div.card img.photo { display:block; float:left; width:5em; height:6.75em; background:#F0F0F0; text-align:center; }
-div.card-list div.card img.photo.x-sm { width:2em; height:3em; margin-right:5px; }
-div.card-list div.card img.photo.sm { width:3em; height:4em; margin-right:5px; }
+div.card-list div.card img.photo.x-sm { width:2.5em; height:3.25em; margin-right:5px; border-radius:0.5em 0 0 0; }
+div.card-list div.card img.photo.sm { width:3.25em; height:4em; margin-right:5px; }
 div.card-list div.card img.photo.md { width:5.5em; height:9.5em; margin-right:5px; }
 div.card-list div.card img.photo.bg { width:7.5em; height:12.5em; margin-right:5px; }
 div.card-list div.card span.card-line { display:block; padding:2px 5px; margin:0 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -305,6 +308,7 @@ h1.medium { color:#999900; }
 h1.low { color:#DD0000; }
 
 hr { margin:10px 0; clear:both; border:2px solid #000000; }
+hr.separator { height:4px; border-width:0; color:gray; background-color:gray; }
 
 i.money-sign { font-weight:bold; padding-right:2px; }
 
@@ -503,6 +507,11 @@ span.item.small { font-size:0.75em; }
 span.item.small i { font-size:0.7em; }
 
 span.item-description { max-width:calc(100% - 8px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+span.item-list { display:flex; flex-wrap:wrap; flex-direction:row; }
+span.item-list span.item { margin:0.25em; }
+span.item-list span.item.big { display:inline-block; min-width:calc(50% - 1em); vertical-align:middle; font-size:0.85em !important; }
+span.item-list span.item.big img { height:2em; vertical-align:middle; float:left; }
 
 span.message { padding:3px 5px; margin:5px 0; float:left; width:99%; clear:both; }
 span.message.warning { background:#FFAA55; color:#ffffff; }

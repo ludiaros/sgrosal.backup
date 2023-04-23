@@ -241,50 +241,8 @@ class ProductsModel {
 
     public static function get_products($filter=null, $mode=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "products.product_id ASC";
-
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                /*case 'product':
-                    $where .= "
-                        AND product_accounts.product_data_id=".$filter['product_id']."
-                    ";
-                break;*/
-            }
-
-            if (isset($filter['keyword']) && $filter['keyword'] != '') {
-                $where .= "
-                    AND (
-                        products.product_id LIKE '%".strtoupper($filter['keyword'])."%'
-                        OR
-                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
-                        OR
-                        products.section LIKE '%".$filter['keyword']."%'
-                    )
-                ";
-            }
-
-            if (isset($filter['id'])) {
-                $where .= " AND products.product_id IN (".implode(',', $filter['id']).")";
-            }
-
-            if (isset($filter['section']) && $filter['section']!=null) {
-                $where .= " AND products.section IN (".implode(',', $filter['section']).")";
-            }
-
-            if (isset($filter['packing']) && count($filter['packing'])>0) {
-                $where .= " AND products.packing IN (".implode(',', $filter['packing']).")";
-            }
-
-            if (isset($filter['category']) && $filter['category']!=null) {
-                $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
-            }
-
-            if (isset($filter['status']) && $filter['status']!=null) {
-                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
-            }
-        }
 
         return DB::select(
             "
@@ -302,6 +260,57 @@ class ProductsModel {
             ",
             $mode
         );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                /*case 'product':
+                    $where .= "
+                        AND product_accounts.product_data_id=".$filter['product_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword'] != '') {
+                $where .= "
+                    AND (
+                        products.product_id LIKE '%".strtoupper($filter['keyword'])."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['id'])) {
+                $where .= " AND products.product_id IN (".implode(',', $filter['id']).")";
+            }
+
+            if (isset($filter['section']) && is_array($filter['section']) && count($filter['section'])>0) {
+                $where .= " AND products.section IN (".implode(',', $filter['section']).")";
+            }
+
+            if (isset($filter['section']) && is_string($filter['section']) && $filter['section']!='') {
+                $where .= " AND LOWER(products.section) LIKE '%".strtolower($filter['section'])."%'";
+            }
+
+            if (isset($filter['packing']) && count($filter['packing'])>0) {
+                $where .= " AND products.packing IN (".implode(',', $filter['packing']).")";
+            }
+
+            if (isset($filter['category']) && $filter['category']!=null) {
+                $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null) {
+                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
     }
 }
 ?>
