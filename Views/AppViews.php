@@ -39,10 +39,11 @@ class AppViews {
                             <h1 id='modal-box-title'>Notificaciones</h1>
                         </div>
 
-                        <div class='modal-box-body'>
+                        <div class='modal-box-body' style='height:32.5em;'>
                             <form class='in-modal' method='POST' action='$path/filter'>
                                 <table class='data' id='comments-resume'>
                                     <thead>
+                                        <th>Fecha</th>
                                         <th>ID - Zona<br/>Cliente</th>
                                         <th>Jefe de turno<br/>Veh&iacute;culo</th>
                                         <th class='quantity'>Mensajes pendientes</th>
@@ -55,9 +56,10 @@ class AppViews {
             foreach ($comment_resume as $referral) {
                 self::$html .= "
                                         <tr>
+                                            <td>".$referral['referral_date']."</td>
                                             <td>".$referral['referral_id']." - ".$referral['zone_id']."<br/>".$referral['client_name']."</td>
                                             <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
-                                            <td class='quantity'>".$referral['unread']."</td>
+                                            <td class='quantity'>".($referral['messages']-$referral['viewed'])." / ".$referral['messages']."</td>
                                             <td class='actions'>
                                                 <a href='$path/sales/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
                                                     <i class='fas fa-eye view'></i>
@@ -229,7 +231,7 @@ class AppViews {
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 404
                     </span>
-                    <span class='error'>El módulo no existe</span>
+                    <span class='error'>El mï¿½dulo no existe</span>
                 </form>
             </div>
         </main>
@@ -249,7 +251,7 @@ class AppViews {
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 401
                     </span>
-                <span style='padding:10px;'>El módulo no es accesible</span>
+                <span style='padding:10px;'>El mï¿½dulo no es accesible</span>
                 </form>
             </div>
         </main>
@@ -262,7 +264,7 @@ class AppViews {
             <h1 class='title'>&nbsp;</h1>
             <div class='form-action inline'>
                 <form id='login' method='POST' action='$path/password'>
-                    <span class='form-title'>Recuperar contraseña</span>
+                    <span class='form-title'>Recuperar contraseï¿½a</span>
 
                     <label>Nombre de usuario</label>
                     <input type='text' name='user' size='50' placeholder='User name...' />
@@ -341,9 +343,9 @@ class AppViews {
                         <br /><label class='obligatory'>Nombre de usuario</label>
                         <input type='text' name='username' size='25' placeholder='Nombre de usuario...' />
 
-                        <br /><label class='obligatory'>Contraseña</label>
-                        <input type='password' name='password1' size='25' placeholder='Contraseña...' />
-                        <input type='password' name='password2' size='25' placeholder='Repetir contraseña...' />
+                        <br /><label class='obligatory'>Contraseï¿½a</label>
+                        <input type='password' name='password1' size='25' placeholder='Contraseï¿½a...' />
+                        <input type='password' name='password2' size='25' placeholder='Repetir contraseï¿½a...' />
                     </fieldset>
 
                     <fieldset>
@@ -354,17 +356,17 @@ class AppViews {
 
                         <br /><label class='obligatory'>Documento de identidad</label>
                         <select name='document_type'>
-                            <option value='C.C.'>C.C. Cedula de ciudadanía</option>
-                            <option value='C.E.'>C.E. Cedula de Extranjería</option>
+                            <option value='C.C.'>C.C. Cedula de ciudadanï¿½a</option>
+                            <option value='C.E.'>C.E. Cedula de Extranjerï¿½a</option>
                             <option value='P.P.'>P.P. Pasaporte</option>
-                            <option value='NIT.'>NIT. Identificación Tributaria</option>
+                            <option value='NIT.'>NIT. Identificaciï¿½n Tributaria</option>
                         </select>
-                        <input type='text' name='document_number' size='25' placeholder='Número de documento...' />
+                        <input type='text' name='document_number' size='25' placeholder='Nï¿½mero de documento...' />
 
                         <br /><label class='obligatory'>Nombre</label>
                         <input type='text' name='name' size='50' placeholder='Nombre completo del usuario...' />
 
-                        <br /><label class='obligatory'>Género</label>
+                        <br /><label class='obligatory'>Gï¿½nero</label>
                         <input type='radio' name='gender' value='1' /> Femenino
                         <input type='radio' name='gender' value='2' /> Masculino
                         <input type='radio' name='gender' value='0' checked='checked' /> Otro
@@ -372,16 +374,16 @@ class AppViews {
                         <br /><label>Fecha de nacimiento</label>
                         <input type='date' name='birth_date' placeholder='Fecha de nacimiento...' />
 
-                        <br /><label>Teléfono</label>
-                        <input type='number' name='phones' size='15' placeholder='Teléfono' />
+                        <br /><label>Telï¿½fono</label>
+                        <input type='number' name='phones' size='15' placeholder='Telï¿½fono' />
 
-                        <br /><label>Correo electrónico</label>
-                        <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                        <br /><label>Correo electrï¿½nico</label>
+                        <input type='text' name='email' size='50' placeholder='Correo electrï¿½nico...' />
 
-                        <br /><label>Dirección</label>
-                        <input type='text' name='address' size='50' placeholder='Dirección...' />
+                        <br /><label>Direcciï¿½n</label>
+                        <input type='text' name='address' size='50' placeholder='Direcciï¿½n...' />
 
-                        <br /><label class='obligatory'>Localización</label>
+                        <br /><label class='obligatory'>Localizaciï¿½n</label>
                         <select id='country' name='country'>
         ";
         foreach ($countries as $country) {
@@ -407,7 +409,7 @@ class AppViews {
                     </fieldset>
 
                     <span class='actions'>
-                        Al hacer click en Registrarse, aceptas los <a class='standard-link' href='$path/terms'>términos y condiciones</a> y la <a class='standard-link' href='$path/privacy'>política de privacidad</a>.
+                        Al hacer click en Registrarse, aceptas los <a class='standard-link' href='$path/terms'>tï¿½rminos y condiciones</a> y la <a class='standard-link' href='$path/privacy'>polï¿½tica de privacidad</a>.
                         <br/>
                         <button name='action' value='REGISTER' title='Registrarse'><i class='fas fa-plus button register'></i></button>
                     </span>
@@ -420,7 +422,7 @@ class AppViews {
     public static function form_contact($path) {
         self::$html .= "
         <main class='unlogged'>
-            <h1 class='title'>Contáctenos</h1>
+            <h1 class='title'>Contï¿½ctenos</h1>
             <div class='form-action inline'>
                 <form id='form_contact' method='POST' action='$path/contact'>
                     <span class='form-title'>
@@ -436,8 +438,8 @@ class AppViews {
                     <br /><label class='obligatory'>Asunto</label>
                     <input type='text' name='subject' size='50' placeholder='Asunto...' />
 
-                    <br /><label>Correo electrónico</label>
-                    <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
+                    <br /><label>Correo electrï¿½nico</label>
+                    <input type='text' name='email' size='50' placeholder='Correo electrï¿½nico...' />
 
                     <br /><label class='obligatory'>Mensaje</label>
                     <textarea name='message' cols='50' placeholder='Mensaje...'></textarea>

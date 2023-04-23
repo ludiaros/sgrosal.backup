@@ -59,6 +59,57 @@ class ReferralsViews extends View {
         ";
     }
 
+    public static function form_list_comments($path, $comments) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_edit_referral' method='POST' action='$path/edit'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Ver historial de observaciones
+                        </span>
+
+                        <div style='height:35em; overflow-y:auto;'>
+                            <table class='data'>
+                                <thead>
+                                    <th></th>
+                                    <th>Fecha</th>
+                                    <th>ID - Zona<br/>Cliente</th>
+                                    <th>Jefe de turno<br/>Veh&iacute;culo</th>
+                                    <th>Responsable</th>
+                                    <th class='quantity'>Mensajes</th>
+                                </thead>
+
+                                <tbody>
+                ";
+                if ($comments!=null) {
+                    $i=0;
+                    foreach ($comments as $referral) {
+                        $i++;
+                        parent::$html .= "
+                                    <tr class='status ".$referral['class']."'>
+                                        <td>$i</td>
+                                        <td>".$referral['referral_date']."</td>
+                                        <td>".$referral['referral_id']." - ".$referral['zone_id']."<br/>".$referral['client_name']."</td>
+                                        <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
+                                        <td>".$referral['responsible']."</td>
+                                        <td class='quantity'>
+                                            <a href='$path/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
+                                                [ ".$referral['messages']." ]
+                                            </a>
+                                        </td>
+                                    </tr>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+        ";
+    }
+
     public static function form_add_item($path, $referral, $products) {
         parent::$html .= "
                 <div class='form-action'>
@@ -109,10 +160,10 @@ class ReferralsViews extends View {
         ";
     }
 
-    public static function form_edit_referral($path, $role, $referral, $comments) {
+    public static function form_edit_referral($path, $user_id, $role, $referral, $comments) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form style='height:calc(100% - 48px);' id='form_view_referral' method='POST' action='$path/edit'>
+                    <form id='form_edit_referral' method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Editar remisi&oacute;n
@@ -139,7 +190,7 @@ class ReferralsViews extends View {
                             <input type='text' size='75' value='".$referral['worker_name']."' readonly />
 
                             <br/><label>Productos</label>
-                            <div style='max-height:calc(100% - 275px); overflow:auto;' >
+                            <div style='height:17.25em; overflow-y:scroll;'>
                                 <table class='data' id='referral-items'>
                                     <thead>
                                         <th>COD.</th>
@@ -229,43 +280,50 @@ class ReferralsViews extends View {
                         <fieldset class='width35'>
                             <legend>Comentarios</legend>
                 ";
-                //if ($referral['read']>0) {
+                if ($comments!=null && $comments[count($comments)-1]['status']==3) {
                     parent::$html .= "
-                            <input type='text' name='comment' size='40' placeholder='Comentario...' />
-                            <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
+                            <div id='add-comment'>
+                                <input type='text' name='comment' size='40' placeholder='Comentario...' required />
+                                <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
+                            </div>
                     ";
 
                     if ($role=='AD01' || $role=='AX01' || $role=='devel') {
                         parent::$html .= "
-                            <br/>&nbsp;<button name='action' value='END' title='Finalizar incidencia'><i class='fas fa-stop button end'></i></button>
-                        ";
-                    }
-                //}
-                parent::$html .= "
-                            <hr/>
-                ";
-                if ($comments!=null) {
-                    foreach ($comments as $comment) {
-                        parent::$html .= "
-                            <span class='comment' style=''>
-                                <em><b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
-                                <br/>
-                                ".$comment['comment']."
-                        ";
-                        if ($role=='administrator' || $role=='devel') {
-                            parent::$html .= "
-                                <br/>
-                                <input type='hidden' name='comment_id' value='".$comment['comment_id']."' />
-                                <input type='text' name='worker' size='20' placeholder='Responsable...' />
-                                <button name='action' value='ADD' title='Asignar'><i class='fas fa-plus button plus'></i></button>
-                            ";
-                        }
-                        parent::$html .= "
-                            </span>
+                            <input type='hidden' name='responsible' size='40' placeholder='Responsable...' />
+                            &nbsp;
+                            <button name='action' value='END' title=''><i class='fas fa-stop button end inactive'></i></button>
                         ";
                     }
                 }
                 parent::$html .= "
+                            <hr/>
+                            <div style='height:27.85em; overflow-y:scroll;'>
+                ";
+                if ($comments!=null) {
+                    foreach ($comments as $comment) {
+                        $marks = "";
+                        $users = [];
+                        if ($comment['views']!="") {
+                            $views = explode(';', $comment['views']);
+                            foreach ($views as $view) {
+                                $view = explode('|', $view);
+                                $marks .= $view[0].": ".$view[2]."\n";
+                                $users[] = $view[1];
+                            }
+                        }
+                        parent::$html .= "
+                                <span ".(in_array($user_id, $users) ? "" : "id='new'")." class='comment ".(in_array($user_id, $users) ? "read" : "unread")." ".($comment['user_id']==$user_id ? "own" : "")."'>
+                                    <i class='fas fa-circle-info' title='$marks'></i>
+                                    <em class='writer'><b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
+                                    <br/>
+                                    ".$comment['comment']."
+                                </span>
+                        ";
+                    }
+                }
+                parent::$html .= "
+                            </div>
                         </fieldset>
                     </form>
                 </div>

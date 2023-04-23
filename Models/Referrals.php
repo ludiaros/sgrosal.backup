@@ -219,7 +219,6 @@ class ReferralsModel {
                 )
             "
         );
-        DB::log_query();
     }
 
     public static function add_comment($referral_id, $zone_id, $user_id, $comment) {
@@ -227,17 +226,18 @@ class ReferralsModel {
         DB::insert(
             "
                 INSERT INTO referral_comments (referral_id, zone_id, comment, created_by, creation_date, status)
-                VALUES ($referral_id, '$zone_id', '".htmlentities($comment)."', $user_id, NOW(), 2)
+                VALUES ($referral_id, '$zone_id', '".htmlentities($comment)."', $user_id, NOW(), 3)
             "
         );
     }
 
-    public static function end_incidence($referral_id, $zone_id) {
+    public static function end_incidence($referral_id, $zone_id, $responsible) {
 
         DB::insert(
             "
-                UPDATE referral_comments SET status=3
-                WHERE referral_id=$referral_id AND zone_id='$zone_id' AND status=2
+                UPDATE referral_comments
+                SET responsible='".htmlentities($responsible)."', status=2
+                WHERE referral_id=$referral_id AND zone_id='$zone_id' AND status=3
             "
         );
     }
@@ -575,25 +575,45 @@ class ReferralsModel {
         );
     }
 
+    public static function insert_read_marks($user_id, $comment_ids) {
+
+        $inserts = [];
+        if ($comment_ids!=null) {
+            foreach ($comment_ids as $comment_id) {
+                $inserts[] = "($comment_id, $user_id, NOW())";
+            }
+            DB::insert(
+                "
+                    INSERT IGNORE INTO referral_comment_views (comment_id, user_id, view_date)
+                    VALUES ".implode(',', $inserts)."
+                "
+            );
+        }
+    }
+
     public static function get_comments_by_referral($referral_id, $zone_id) {
 
         return DB::select(
             "
                 SELECT
                     referral_comments.comment_id, referral_comments.comment, referral_comments.creation_date,
-                    user_accounts.username,
+                    GROUP_CONCAT(DISTINCT(CONCAT(referral_comment_views.view_date, '|', viewed_by.user_id, '|', viewed_by.username)) SEPARATOR ';') AS views,
+                    user_accounts.user_id, user_accounts.username,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referral_comments
+                LEFT JOIN referral_comment_views ON referral_comment_views.comment_id=referral_comments.comment_id
+                LEFT JOIN user_accounts AS viewed_by ON viewed_by.user_id=referral_comment_views.user_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=referral_comments.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=referral_comments.status
                 WHERE referral_comments.referral_id=$referral_id AND referral_comments.zone_id='$zone_id'
+                GROUP BY referral_comments.comment_id
             "
         );
     }
 
     public static function get_comments_resume($filter) {
 
-        $where = "referral_comments.status=2";
+        $where = "referral_comments.status=3";
 
         if (isset($filter['id'])) { $filter['user_id'] = $filter['id']; }
         if (isset($filter['role'])) { $filter['user_role'] = $filter['role']; }
@@ -658,12 +678,15 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
+                    referrals.referral_date,
                     referral_comments.referral_id, referral_comments.zone_id,
-                    COUNT(referral_comments.comment_id) AS unread,
+                    COUNT(referral_comment_views.comment_id) AS viewed,
+                    COUNT(referral_comments.comment_id) AS messages,
                     IFNULL(clients.alt_name, clients.client_name) AS client_name,
                     user_data.name AS worker_name,
                     routes.plate, routes.driver
                 FROM referral_comments
+                LEFT JOIN referral_comment_views ON referral_comment_views.comment_id=referral_comments.comment_id
                 LEFT JOIN referrals ON referrals.referral_id=referral_comments.referral_id AND referrals.zone_id=referral_comments.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN extraction_tasks ON DATE(extraction_tasks.start_time)=referrals.referral_date AND extraction_tasks.section_id='JDT'
@@ -674,6 +697,79 @@ class ReferralsModel {
                 LEFT JOIN zones ON referral_comments.zone_id=zones.zone_id
                 WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
+            "
+        );
+    }
+
+    public static function get_all_comments($filter) {
+
+        $where = "1";
+        $order = "status_descriptions.status DESC, referrals.referral_date ASC";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'CL01':
+                    $where .= "
+                        AND (
+                            referrals.client_id=".$filter['client_id']."
+                            AND
+                            referrals.zone_id='".$filter['zone_id']."'
+                            AND
+                            referral_comments.created_by!=".$filter['user_id']."
+                        )
+                    ";
+                break;
+
+                case 'VD01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+
+                case 'PR01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND false
+                    ";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    referrals.referral_date,
+                    referral_comments.referral_id, referral_comments.zone_id,
+                    COUNT(referral_comments.comment_id) AS messages,
+                    GROUP_CONCAT(DISTINCT(responsible) SEPARATOR ',') AS responsible,
+                    IFNULL(clients.alt_name, clients.client_name) AS client_name,
+                    user_data.name AS worker_name,
+                    routes.plate, routes.driver,
+                    MAX(referral_comments.status) AS status,
+                    status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM referral_comments
+                LEFT JOIN referrals ON referrals.referral_id=referral_comments.referral_id AND referrals.zone_id=referral_comments.zone_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN extraction_tasks ON DATE(extraction_tasks.start_time)=referrals.referral_date AND extraction_tasks.section_id='JDT'
+                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
+                LEFT JOIN routes ON routes.route_id=route_referrals.route_id
+                LEFT JOIN zones ON referral_comments.zone_id=zones.zone_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=referral_comments.status
+                WHERE $where
+                GROUP BY referral_comments.referral_id, referral_comments.zone_id
+                ORDER BY $order
             "
         );
     }

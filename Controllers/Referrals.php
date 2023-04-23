@@ -87,6 +87,17 @@ class Controller {
                     }
                     break;
 
+                case 'comments':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $comments = ReferralsModel::get_all_comments($filter);
+
+                    ReferralsViews::open_container($title);
+                    ReferralsViews::form_list_comments($path, $comments);
+                    ReferralsViews::close_container();
+                    break;
+
                 case 'edit':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']==='SEND') {
@@ -101,26 +112,23 @@ class Controller {
                         if ($_POST['action']==='END') {
                             ReferralsModel::end_incidence(
                                 $_POST['referral_id'],
-                                $_POST['zone_id']
+                                $_POST['zone_id'],
+                                $_POST['responsible']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
-                        if ($_POST['action']==='ADD') {
-                            ReferralsModel::assign_incidence(
-                                $_POST['comment_id'],
-                                $_POST['worker']
-                            );
-                            echo "<script>window.history.go(-1);</script>";
-                        }
                     }
                     else {
-                        if ($paths[4]=='') { $paths[4] = '.'; }
+                        if (isset($paths[4]) && $paths[4]=='') { $paths[4] = '.'; }
                         $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
                         $comments = ReferralsModel::get_comments_by_referral($paths[3], $paths[4]);
 
                         ReferralsViews::open_container($title);
-                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
+                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['id'], $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
                         ReferralsViews::close_container();
+
+                        $comment_ids = array_column($comments, 'comment_id');
+                        ReferralsModel::insert_read_marks($_SESSION[$appname]['profile']['id'], $comment_ids);
                     }
                     break;
 

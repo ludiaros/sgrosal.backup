@@ -18,11 +18,12 @@ function add_notifications() {
                         var output = "";
                         for (var i=0; i<pending_requests; i++) {
                             output += "<tr>";
+                            output += "<td>" + response.comments[i].referral_date + "</td>";
                             output += "<td>" + response.comments[i].referral_id + " - " + response.comments[i].zone_id + "<br/>" + response.comments[i].client_name + "</td>";
                             output += "<td>" + response.comments[i].worker_name + "<br/>" + response.comments[i].plate + " - " + response.comments[i].driver + "</td>";
-                            output += "<td class='quantity'>" + response.comments[i].unread + "</td>";
+                            output += "<td class='quantity " + (response.comments[i].messages==response.comments[i].viewed ? "income" : "outcome") +"'>" + (response.comments[i].messages-response.comments[i].viewed) + " / " + response.comments[i].messages + "</td>";
                             output += "<td class='actions'>";
-                            output += "<a href='" + window.location.origin + "/sgrosal/sales/referrals/edit/" + response.comments[i].referral_id + "/" + response.comments[i].zone_id +"'>";
+                            output += "<a href='" + window.location.origin + "/sgrosal/sales/referrals/edit/" + response.comments[i].referral_id + "/" + response.comments[i].zone_id +"#new'>";
                             output += "<i class='fas fa-eye view'></i>";
                             output += "</a>";
                             output += "</td>";
