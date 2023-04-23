@@ -108,12 +108,12 @@ class AppViews {
             }
             if ($comment_resume!=null) {
                 self::$html .= "
-                <a id='notifications'><i class='fas fa-comment action notifications'></i><span id='notification-count'>".count($comment_resume)."</span></a>
+                <a id='notifications'><i class='fas fa-triangle-exclamation action notifications'></i><span id='notification-count'>".count($comment_resume)."</span></a>
                 ";
             }
             else  {
                 self::$html .= "
-                <a id='notifications'><i class='fas fa-comment action notifications'></i><span id='notification-count'>0</span></a>
+                <a id='notifications'><i class='fas fa-triangle-exclamation action notifications'></i><span id='notification-count'>0</span></a>
                 ";
             }
             self::$html .= "

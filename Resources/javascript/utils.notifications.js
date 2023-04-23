@@ -13,7 +13,8 @@ function add_notifications() {
                         var current_count = Number($('notification-count').get('text'));
 
                         $('notification-count').set('text', pending_requests);
-                        $('notification-count').setStyle('color', '#880000');
+                        $('notification-count').setStyle('visibility', 'visible');
+                        $('notification-count').setStyle('background', '#DD0000');
 
                         var output = "";
                         for (var i=0; i<pending_requests; i++) {
@@ -34,7 +35,7 @@ function add_notifications() {
                     }
                     else {
                         $('notification-count').set('text', '0');
-                        $('notification-count').setStyle('color', '#004400');
+                        $('notification-count').setStyle('visibility', 'hidden');
 
                         $('comments-resume').tBodies[0].set('html', '');
                     }
