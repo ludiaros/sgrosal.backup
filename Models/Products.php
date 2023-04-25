@@ -116,14 +116,14 @@ class ProductsModel {
             $inserts = [];
             foreach ($items as $item) {
                 if (strlen($item)>3) {
-                    $inserts[] = "(".$control[0]['control_id'].", $item, 151)";
+                    $inserts[] = "(".$control[0]['control_id'].", $item, 0, 0, 151)";
                 }
             }
 
             if (count($inserts)>0) {
                 DB::insert(
                     "
-                        INSERT INTO inventory_control_items (control_id, product_id, status)
+                        INSERT INTO inventory_control_items (control_id, product_id, expected, reported, status)
                         VALUES ".implode(',', $inserts)."
                     "
                 );
