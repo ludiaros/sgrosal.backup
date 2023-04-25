@@ -6,12 +6,6 @@ Pendientes:
 Personal
 - Exportar empleados a excel
 
-Planillas
-- Modificar app con cantidad y producto de origen y destino
-
-Rutas
-- Agregar conductor y vehiculo a la ruta
-
 Facturación
 - Contador de errores en despacho (comparar si 0 con remisionado y facturado) //select * from referral_items where ready=0 and amended!=0
 - Agregar formato para asignar a conductor rangos de talonario (devolucion)
