@@ -83,42 +83,109 @@ class Controller {
                     break;
 
                 case 'control':
-
-                    if (isset($_POST['product_id'])) {
-                        $_SESSION[$appname][$path]['control']['resume']['control_date'] = $_POST['control_date'];
-                        $_SESSION[$appname][$path]['control']['resume']['department_id'] = $_POST['department_id'];
-                        $_SESSION[$appname][$path]['control']['resume']['observations'] = $_POST['observations'];
-                        $_SESSION[$appname][$path]['control']['items'][$_POST['product_id']] = $_POST['product_id'];
-
-                    }
-
-                    if (isset($_POST['action'])) {
-                        if ($_POST['action']=='CREATE') {
-                            /*ProductsModel::add_inventory_control(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['control_date'],
-                                $_POST['department_id'],
-                                $_POST['observations'],
-                                $_SESSION[$appname][$path]['control']['items']
-                            );*/
-                        }
-                        unset($_SESSION[$appname][$path]['control']);
-                    }
-
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $filter['status'] = array(2);
-                    $departments = WorkersModel::get_departments();
-                    $products = ProductsModel::get_products($filter);
+                    if (isset($paths[3])) {
 
-                    $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : array());
-                    $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
-                    $items = ProductsModel::get_products($filter);
+                        if ($paths[3]=='view') {
+                            $filter['control_id'] = $paths[4];
+                            $control_items = ProductsModel::get_inventory_control_items($filter);
 
-                    ProductsViews::open_container($title);
-                    ProductsViews::form_inventory_control($path, $departments, $products, $resume, $items);
-                    ProductsViews::close_container();
+                            ProductsViews::open_container($title);
+                            ProductsViews::form_view_inventory_control($path, $control_items);
+                            ProductsViews::close_container();
+                        }
+
+                        if ($paths[3]=='copy') {
+                            unset($_SESSION[$appname][$path]['control']['items']);
+
+                            $filter['control_id'] = $paths[4];
+                            $control_items = ProductsModel::get_inventory_control_items($filter);
+
+                            foreach ($control_items as $item) {
+                                $_SESSION[$appname][$path]['control']['items'][$item['product_id']] = "'".$item['product_id']."'";
+                            }
+
+                            echo "<script>window.location.href = '$path/control';</script>";
+                        }
+
+                        if ($paths[3]=='update') {
+                            $item = $_POST['items'][$_POST['index']];
+
+                            ProductsModel::update_inventory_control_item(
+                                $_SESSION[$appname]['profile']['id'],
+                                $item['control_id'],
+                                $item['product_id'],
+                                $item['reported'],
+                                $item['details']
+                            );
+
+                            echo "<script>window.location.href = '$path/control';</script>";
+                        }
+                    }
+                    else {
+                        if (isset($_POST['product_id']) && !isset($_POST['action'])) {
+                            $_SESSION[$appname][$path]['control']['resume']['control_date'] = $_POST['control_date'];
+                            $_SESSION[$appname][$path]['control']['resume']['warehouse_id'] = $_POST['warehouse_id'];
+                            $_SESSION[$appname][$path]['control']['resume']['observations'] = $_POST['observations'];
+                            $_SESSION[$appname][$path]['control']['items'][$_POST['product_id']] = "'".$_POST['product_id']."'";
+
+                        }
+
+                        if (isset($_POST['action'])) {
+                            /*
+                            ALTER TABLE `sgrosal`.`inventory_control_items`
+                            DROP INDEX `control_id`,
+                            ADD UNIQUE `control_id` (`control_id`, `product_id`, `status`) USING BTREE;
+                            */
+                            if ($_POST['action']=="CREATE") {
+                                $status = ProductsModel::add_inventory_control(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['control_date'],
+                                    $_POST['warehouse_id'],
+                                    $_POST['observations'],
+                                    $_SESSION[$appname][$path]['control']['items']
+                                );
+                                if ($status) {
+                                    unset($_SESSION[$appname][$path]['control']['resume']);
+                                    echo "<script>window.location.href = '$path/control';</script>";
+                                }
+                            }
+                            if ($_POST['action']=="CLEAR") {
+                                unset($_SESSION[$appname][$path]['control']);
+                            }
+                        }
+                        if (isset($_POST['delete'])) {
+                            unset($_SESSION[$appname][$path]['control']['items'][$_POST['delete']]);
+                        }
+
+                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel'])) {
+
+                            $filter['status'] = array(2);
+                            $filter['has_storage'] = true;
+                            $warehouses = ProductsModel::get_warehouses($filter);
+                            $products = ProductsModel::get_products($filter);
+
+                            $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
+                            $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : array());
+                            $filter['order'] = "products.product_description";
+                            $items = ProductsModel::get_products($filter);
+
+                            $controls = ProductsModel::get_inventory_controls($filter);
+
+                            ProductsViews::open_container($title);
+                            ProductsViews::form_add_inventory_control($path, $warehouses, $products, $resume, $items, $controls);
+                            ProductsViews::close_container();
+                        }
+                        else {
+                            $control_items = ProductsModel::get_inventory_control_items($filter);
+
+                            ProductsViews::open_container($title);
+                            ProductsViews::form_update_inventory_control($path, $control_items);
+                            ProductsViews::close_container();
+                        }
+                    }
                     break;
 
                 case 'transfer':
@@ -159,9 +226,9 @@ class Controller {
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(1,2);
 
-            $filter['status_options'] = Utilities::get_status_descriptions('products');
+            $filter['status_options'] = Utilities::get_status_descriptions('all');
 
             $products = ProductsModel::get_products($filter);
 

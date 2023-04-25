@@ -17,11 +17,11 @@ class ProductsViews extends View {
                         <fieldset>
                             <legend>Datos del producto</legend>
 
-                            <br /><label>Código</label>
+                            <br /><label>C&oacute;digo</label>
                             <input type='text' name='product_id' size='20' readonly='readonly' value='".$product['product_id']."' />
-                            <br /><label>Descripción</label>
+                            <br /><label>Descripci&oacute;n</label>
                             <input type='text' size='50' readonly='readonly' value='".$product['product_description']."' />
-                            <br /><label>Sección</label>
+                            <br /><label>Secci&oacute;n</label>
                             <input type='text' name='section' size='4' value='".$product['section']."' />
                             <br /><label>Categoría</label>
                             <select name='category'>
@@ -43,33 +43,33 @@ class ProductsViews extends View {
         ";
     }
 
-    public static function form_inventory_control($path, $departments, $products, $resume, $items) {
+    public static function form_add_inventory_control($path, $warehouses, $products, $resume, $items, $controls) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form id='form_inventory_control' method='POST' action='$path/control'>
-                        <span class='form-title'>
+                    <form id='form_add_inventory_control' method='POST' action='$path/control'>
+                        <div class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Control de inventarios
-                        </span>
+                        </div>
 
-                        <fieldset style='width:calc(45% - 10px);'>
+                        <fieldset>
                             <legend>Resumen</legend>
 
                             <br /><label class='small'>Fecha</label>
                             <input type='date' name='control_date' value='".(isset($resume['control_date']) ? $resume['control_date'] : date('Y-m-d', strtotime(date('Y-m-d').' +1 DAYS')))."' />
 
                             <br /><label class='small'>&Aacute;rea</label>
-                            <select name='department_id'>
+                            <select name='warehouse_id'>
         ";
-        foreach ($departments as $department) {
-            if (isset($resume['department_id']) && $resume['department_id']==$department['department_id']) {
+        foreach ($warehouses as $warehouse) {
+            if (isset($resume['warehouse_id']) && $resume['warehouse_id']==$warehouse['warehouse_id']) {
                 parent::$html .= "
-                                <option value='".$department['department_id']."' selected>".$department['department_name']."</option>
+                                <option value='".$warehouse['warehouse_id']."' selected>".$warehouse['warehouse_reference']." - ".$warehouse['warehouse_name']."</option>
                 ";
             }
             else {
                 parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
+                                <option value='".$warehouse['warehouse_id']."'>".$warehouse['warehouse_reference']." - ".$warehouse['warehouse_name']."</option>
                 ";
             }
         }
@@ -77,7 +77,7 @@ class ProductsViews extends View {
                             </select>
 
                             <br /><label class='small'>Observaciones</label>
-                            <textarea name ='observations' placeholder='Observaciones...' cols='45'>".(isset($resume['observations']) ? $resume['observations'] : '')."</textarea>
+                            <textarea name ='observations' placeholder='Observaciones...' rows='1' cols='45'>".(isset($resume['observations']) ? $resume['observations'] : '')."</textarea>
 
                             <br /><label class='small'>&Iacute;tem</label>
                             <span class='select search' id='products'>
@@ -97,33 +97,34 @@ class ProductsViews extends View {
                                 </div>
                             </span>
 
-                            <br /><table class='data small'>
-                                <thead>
-                                    <tr>
-                                        <th>&Iacute;tem</th>
-                                        <th class='quantity'>Cant.</th>
-                                    </tr>
-                                </thead>
+                            <div class='item-container'>
+                                <table class='data small'>
+                                    <thead>
+                                        <tr>
+                                            <th>&Iacute;tem</th>
+                                            <th class='actions'></th>
+                                        </tr>
+                                    </thead>
 
-                                <tbody>
+                                    <tbody>
         ";
         if ($items!=null) {
             foreach ($items as $item) {
                 parent::$html .= "
-                                    <tr>
-                                        <td>[".$item['product_id']."] ".$item['product_description']."</td>
-                                        <td class='quantity'>".$item['quantity']."</td>
-                                    </tr>
+                                        <tr>
+                                            <td>[".$item['product_id']."] ".$item['product_description']."</td>
+                                            <td class='actions'><button class='delete' name='delete' value='".$item['product_id']."'><i class='fas fa-times'></i></button></td>
+                                        </tr>
                 ";
             }
         }
         parent::$html .= "
+                                    </tbody>
 
-                                </tbody>
-
-                                <tfoot>
-                                </tfoot>
-                            </table>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
 
                             <span class='actions'>
                                 <button name='action' value='CLEAR' title='Limpiar'><i class='fas fa-eraser button clear'></i></button>
@@ -131,21 +132,49 @@ class ProductsViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='width:calc(55% - 10px);'>
+                        <fieldset>
                             <legend>Tareas asignadas</legend>
-                            <div>
+                            <div class='task-container'>
                                 <table class='data'>
                                     <thead>
                                         <tr>
                                             <th></th>
-                                            <th>Fecha<br/>Tiempo est.</th>
-                                            <th>Responsable<br/>&Aacute;rea</th>
-                                            <th>Descripci&oacute;n<br/>Observaciones</th>
-                                            <th>Prio<br/>Puntaje</th>
+                                            <th>Solicit&oacute;<br/>Report&oacute;</th>
+                                            <th>Fecha<br/>Bodega</th>
+                                            <th>Observaciones</th>
+                                            <th class='quantity'>Reportado</th>
+                                            <th class='actions'></th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
+        ";
+        if ($controls!=null) {
+            foreach ($controls as $control) {
+                parent::$html .= "
+                                        <tr>
+                                            <td style='text-align:center;'><h1 class='status ".$control['class']."' title='".$control['title']."'><i class='fas ".$control['icon']."'></i></h1></td>
+                                            <td class='users'>
+                                                <span title='Ingresado: ".$control['creation_date']."'>".$control['created_by']."</span>
+                                                <br/>
+                                                <span title='Aprobado: ".$control['update_date']."'>".$control['updated_by']."</span>
+                                            </td>
+                                            <td><em>".$control['control_date']."</em><br/>".$control['warehouse_name']."</td>
+                                            <td><span style='display:inline-block; min-width:10em;'>".$control['control_observations']."</span></td>
+                                            <td class='bold quantity'>
+                                                ".$control['reported']." / ".$control['expected']."
+                                                <i class='fas fa-".($control['difference']>0 ? 'exclamation-circle err' : 'check-circle ok')." flag' title='".$control['errors']." Errores'></i>
+                                            </td>
+                                            <td class='actions'>
+                                                <a href='$path/control/view/".$control['control_id']."'><i class='fas fa-eye action table view'></i></a>
+                                                <a href='$path/control/copy/".$control['control_id']."'><i class='fas fa-clone action table view'></i></a>
+                                                <a href='$path/control/discard/".$control['control_id']."'><i class='fas fa-trash action table delete'></i></a>
+                                            </td>
+                                        </tr>
+                ";
+            }
+        }
+        parent::$html .= "
                                     </tbody>
 
                                     <tfoot>
@@ -153,6 +182,118 @@ class ProductsViews extends View {
                                 </table>
                             </div>
                         </fieldset>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_update_inventory_control($path, $control_items) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_update_inventory_control' method='POST' action='$path/control/update'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Control de inventarios
+                        </span>
+
+                        <div style='height:34.75em; max-height:34.75em; overflow-y: auto;'>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>Solicit&oacute;<br/>Report&oacute;</th>
+                                        <th>Fecha<br/>Bodega</th>
+                                        <th>Observaciones</th>
+                                        <th>Item</th>
+                                        <th>Reportado</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+        ";
+        if ($control_items!=null) {
+            $i=-1;
+            foreach ($control_items as $item) {
+                $i++;
+                parent::$html .= "
+                                    <tr>
+                                        <td style='text-align:center;'><h1 class='status ".$item['class']."' title='".$item['title']."'><i class='fas ".$item['icon']."'></i></h1></td>
+                                        <td class='users'>
+                                            <span title='Ingresado: ".$item['creation_date']."'>".$item['created_by']."</span>
+                                            <br/>
+                                            <span title='Reportado: ".$item['review_date']."'>".$item['reviewed_by']."</span>
+                                        </td>
+                                        <td><em>".$item['control_date']."</em><br/>".$item['warehouse_name']."</td>
+                                        <td><span style='display:inline-block; min-width:10em;'>".$item['control_observations']."</span></td>
+                                        <td><em>".$item['product_id']."</em><br/>".$item['product_description']."</td>
+                                        <td>
+                                            <input type='hidden' name='items[$i][control_id]' value='".$item['control_id']."' />
+                                            <input type='hidden' name='items[$i][product_id]' value='".$item['product_id']."' />
+                                            <input class='x-big' type='text' name='items[$i][details]' size='30' placeholder='Detalles...' value='".$item['details']."' />
+                                            <br/><input class='big' type='number' name='items[$i][reported]' min='0' max='99999' placeholder='Cant.' value='".$item['reported']."' />
+                                            <button class='action save' name='index' value='$i'><i class='fas fa-save'></i></button>
+                                        </td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+        ";
+    }
+
+    public static function form_view_inventory_control($path, $control_items) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form id='form_update_inventory_control' method='POST' action='$path/control/view'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Control de inventarios
+                        </span>
+
+                        <div style='height:34.75em; max-height:34.75em; overflow-y: auto;'>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>Solicit&oacute;<br/>Report&oacute;</th>
+                                        <th>Fecha<br/>Bodega</th>
+                                        <th>Observaciones</th>
+                                        <th>Item</th>
+                                        <th>Reportado</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+        ";
+        if ($control_items!=null) {
+            $i=-1;
+            foreach ($control_items as $item) {
+                $i++;
+                parent::$html .= "
+                                    <tr class='".($item['status']==151? '' : ($item['reported']!=$item['expected'] ? 'disabled' : 'enabled'))."'>
+                                        <td style='text-align:center;'><h1 class='status ".$item['class']."' title='".$item['title']."'><i class='fas ".$item['icon']."'></i></h1></td>
+                                        <td class='users'>
+                                            <span title='Ingresado: ".$item['creation_date']."'>".$item['created_by']."</span>
+                                            <br/>
+                                            <span title='Reportado: ".$item['review_date']."'>".$item['reviewed_by']."</span>
+                                        </td>
+                                        <td><em>".$item['control_date']."</em><br/>".$item['warehouse_name']."</td>
+                                        <td><span style='display:inline-block; min-width:10em;'>".$item['control_observations']."</span></td>
+                                        <td><em>".$item['product_id']."</em><br/>".$item['product_description']."</td>
+                                        <td class='bold ".($item['reported']<$item['expected'] ? 'outcome' : 'income')."'>".$item['reported']." / ".$item['expected']."</td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
                     </form>
                 </div>
         ";
@@ -188,7 +329,7 @@ class ProductsViews extends View {
                         <br /><label class='obligatory'>Área de origen</label>
                         <select>
                             <option>Compra</option>
-                            <option>Producción</option>
+                            <option>Producci&oacute;n</option>
                             <option>Despacho</option>
                             <option>Punto de venta</option>
                         </select>
@@ -196,7 +337,7 @@ class ProductsViews extends View {
                         <br /><label class='obligatory'>Área destino</label>
                         <select>
                             <option>Salida</option>
-                            <option>Producción</option>
+                            <option>Producci&oacute;n</option>
                             <option>Despacho</option>
                             <option>Punto de venta</option>
                         </select>
@@ -219,6 +360,35 @@ class ProductsViews extends View {
                         <input type='text' size='30' name='keyword' placeholder='ID/Nombre...' value='".$filter['keyword']."' />
                         <input type='text' size='5' name='section' placeholder='Secc...' value='".$filter['section']."' />
 
+                        <span class='select'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['status_options'] as $option) {
+            if (in_array($option['status'], $filter['status'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
+                                    <i class='fas ".$option['icon']."'></i>
+                                    ".$option['description']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
+                                    <i class='fas ".$option['icon']."'></i>
+                                    ".$option['description']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
                         <span class='actions'>
                             <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
                             <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
@@ -235,9 +405,9 @@ class ProductsViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>Código<br/>Descripción</th>
+                                <th>C&oacute;digo<br/>Descripci&oacute;n</th>
                                 <!--<th>Precio</th>-->
-                                <th>Sección</th>
+                                <th>Secci&oacute;n</th>
                                 <th>Empaque</th>
                                 <th>Unidades</th>
                                 <th></th>
@@ -273,7 +443,7 @@ class ProductsViews extends View {
                                     <span class='select'>
                                         <div class='select-title'><i class='fas fa-caret-down'></i>5600 unidades</div>
                                         <div class='select-content'>
-                                            <span><span>Producción: </span><span>5000</span></span>
+                                            <span><span>Producci&oacute;n: </span><span>5000</span></span>
                                             <span><span>Despacho: </span><span>500</span></span>
                                             <span><span>Punto de venta: </span><span>100</span></span>
                 ";

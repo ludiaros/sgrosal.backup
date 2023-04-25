@@ -450,13 +450,22 @@ class WorkersModel {
         );
     }
 
-    public static function get_departments() {
+    public static function get_departments($filter=null) {
+
+        $where = "status=2";
+
+        if ($filter!=null) {
+
+            if (isset($filter['has_storage']) && $filter['has_storage']!==null) {
+                $where .= " AND has_storage=".$filter['has_storage']."";
+            }
+        }
 
         return DB::select(
             "
                 SELECT department_id, department_name
                 FROM departments
-                WHERE status=2
+                WHERE $where
                 ORDER BY department_name
             "
         );

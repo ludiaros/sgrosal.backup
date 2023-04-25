@@ -78,7 +78,6 @@ class ProductsModel {
                 VALUES ".implode(', ', $new_products)."
             "
         );
-        echo DB::last_query();
 
         DB::update(
             "
@@ -86,7 +85,52 @@ class ProductsModel {
             ",
             $multi=true
         );
-        echo DB::last_query();
+    }
+
+    public static function add_inventory_control($created_by, $control_date, $warehouse_id, $observations, $items) {
+
+        $status = DB::insert(
+            "
+                INSERT IGNORE INTO inventory_controls (
+                    control_date,
+                    control_observations,
+                    warehouse_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$control_date',
+                    '".htmlentities($observations)."',
+                    $warehouse_id,
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            "
+        );
+
+        if ($status===true) {
+            $control = DB::select("SELECT control_id FROM inventory_controls WHERE control_date='$control_date' AND warehouse_id=$warehouse_id");
+
+            $inserts = [];
+            foreach ($items as $item) {
+                if (strlen($item)>3) {
+                    $inserts[] = "(".$control[0]['control_id'].", $item, 151)";
+                }
+            }
+
+            if (count($inserts)>0) {
+                DB::insert(
+                    "
+                        INSERT INTO inventory_control_items (control_id, product_id, status)
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+        }
+
+        return $status;
     }
 
     public static function update_section($product_id, $section) {
@@ -118,6 +162,31 @@ class ProductsModel {
                 UPDATE products
                 SET packing='$packing'
                 WHERE product_id='$product_id';
+            "
+        );
+    }
+    public static function update_inventory_control_item($reviewed_by, $control_id, $product_id, $reported, $details) {
+
+        DB::update(
+            "
+                UPDATE inventory_control_items
+                SET
+                    reported=$reported,
+                    details='".htmlentities($details)."',
+                    reviewed_by=$reviewed_by,
+                    review_date=NOW(),
+                    status=153
+                WHERE control_id=$control_id AND product_id='$product_id'
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE inventory_controls
+                SET
+                    updated_by=$reviewed_by,
+                    update_date=NOW()
+                WHERE control_id=$control_id
             "
         );
     }
@@ -224,6 +293,106 @@ class ProductsModel {
         );
     }
 
+    public static function get_inventory_controls($filter=null) {
+
+        $where = "1";
+        $order = (isset($filter['order']) ? $filter['order'] : "inventory_controls.status ASC");
+
+        if ($filter!=null) {
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    inventory_controls.control_id, inventory_controls.control_date, inventory_controls.control_observations,
+                    warehouses.warehouse_id, warehouses.warehouse_name,
+                    SUM(ABS(inventory_control_items.expected-inventory_control_items.reported)) AS difference,
+                    SUM(IF(inventory_control_items.expected-inventory_control_items.reported!=0 AND inventory_control_items.status!=151, 1, 0)) AS errors,
+                    SUM(inventory_control_items.reported) AS reported, SUM(inventory_control_items.expected) AS expected,
+                    created.username AS created_by, inventory_controls.creation_date,
+                    updated.username AS updated_by, inventory_controls.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM inventory_controls
+                LEFT JOIN warehouses ON warehouses.warehouse_id=inventory_controls.warehouse_id
+                LEFT JOIN inventory_control_items ON inventory_control_items.control_id=inventory_controls.control_id
+                LEFT JOIN user_accounts AS created ON created.user_id=inventory_controls.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=inventory_controls.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=inventory_controls.status
+                WHERE $where
+                GROUP BY inventory_controls.control_id
+            "
+        );
+    }
+    public static function get_inventory_control_items($filter=null) {
+
+        $where = "1";
+        $order = (isset($filter['order']) ? $filter['order'] : "inventory_control_items.control_id, inventory_control_items.status, products.product_description");
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'CL01':
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                break;
+
+                case 'PV01':
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                break;
+            }
+
+            if (isset($filter['control_id'])) {
+                $where .= " AND inventory_control_items.control_id=".$filter['control_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    inventory_control_items.control_id, inventory_control_items.expected, inventory_control_items.reported, inventory_control_items.details,
+                    inventory_controls.control_date, inventory_controls.control_observations, warehouses.warehouse_name,
+                    products.product_id, products.product_description,
+                    created.username AS created_by, inventory_controls.creation_date,
+                    reviewed.username AS reviewed_by, inventory_control_items.review_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM inventory_control_items
+                LEFT JOIN inventory_controls ON inventory_controls.control_id=inventory_control_items.control_id
+                LEFT JOIN warehouses ON warehouses.warehouse_id=inventory_controls.warehouse_id
+                LEFT JOIN products ON products.product_id=inventory_control_items.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=inventory_controls.created_by
+                LEFT JOIN user_accounts AS reviewed ON reviewed.user_id=inventory_control_items.reviewed_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=inventory_control_items.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_warehouses() {
+
+        return DB::select(
+            "
+                SELECT warehouse_id, warehouse_reference, warehouse_name
+                FROM warehouses
+                WHERE status=2
+            "
+        );
+    }
+
     public static function get_product($id) {
 
         return DB::select(
@@ -242,7 +411,7 @@ class ProductsModel {
     public static function get_products($filter=null, $mode=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "products.product_id ASC";
+        $order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
 
         return DB::select(
             "

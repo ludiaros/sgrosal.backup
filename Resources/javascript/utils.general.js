@@ -157,8 +157,31 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null, null); }
         }
 
-        if ($('form_inventory_control')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', 'form_inventory_control', null, null, null); }
+        if ($('form_add_inventory_control')!=null) {
+            if ($('products')!=null) { add_select('product', 'span', 'form_add_inventory_control', null, null, null); }
+        }
+
+        if ($('form_update_inventory_control')!=null) {
+            $$('input').each(
+                function(input) {
+                    input.addEvent(
+                        'click',
+                        function(click) {
+                            click.target.select();
+                        }
+                    );
+
+                    input.addEvent(
+                        'keydown',
+                        function(keydown) {
+                            if (keydown.code===13) {
+                                window.event.stopPropagation();
+                                window.event.preventDefault();
+                            }
+                        }
+                    );
+                }
+            );
         }
 
         if ($('dispatch-resume')!=null) {
