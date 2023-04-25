@@ -238,7 +238,7 @@ class InvoicingModel {
                     referrals.referral_id IN (
                         SELECT referral_id FROM referral_items
                         GROUP BY referral_id, zone_id
-                        HAVING SUM(ready)>0 AND SUM(ready)=SUM(amended) AND SUM(amended)=SUM(invoiced)
+                        HAVING SUM(ready)>0 AND SUM(amended)=SUM(invoiced) AND SUM(ABS(amended-invoiced))!=0
                     )
             "
         );
