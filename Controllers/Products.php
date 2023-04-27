@@ -165,7 +165,8 @@ class Controller {
                             $filter['status'] = array(2);
                             $filter['has_storage'] = true;
                             $warehouses = ProductsModel::get_warehouses($filter);
-                            $products = ProductsModel::get_products($filter);
+                            //$products = ProductsModel::get_products($filter);
+                            $products = ProductsModel::get_pg_products();
 
                             $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
                             $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : array());

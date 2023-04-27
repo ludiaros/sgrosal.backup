@@ -1,5 +1,6 @@
 ﻿<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
 class ProductsModel {
 
@@ -167,10 +168,30 @@ class ProductsModel {
     }
     public static function update_inventory_control_item($reviewed_by, $control_id, $product_id, $reported, $details) {
 
+        $warehouse = DB::select(
+            "
+                SELECT warehouse_reference, m_schema
+                FROM warehouse
+                WHERE warehouse_id=(SELECT warehouse_id FROM inventory_controls WHERE control_id=$control_id)
+            "
+        );
+        $warehouse_reference = $warehouse[0]['warehouse_reference'];
+        $m_schema = $warehouse[0]['m_schema'];
+
+        $item = PG::query(
+            "
+                SELECT pbdproduct, pbdexiste
+                FROM $m_schema.probodega
+                WHERE bodcodigo='$warehouse_reference' AND pbdproduct='$product_id'
+            "
+        );
+        $expected = $item[0]['pbdexiste'];
+
         DB::update(
             "
                 UPDATE inventory_control_items
                 SET
+                    expected=$expected,
                     reported=$reported,
                     details='".htmlentities($details)."',
                     reviewed_by=$reviewed_by,
@@ -428,6 +449,58 @@ class ProductsModel {
                 ORDER BY $order
             ",
             $mode
+        );
+    }
+
+    public static function get_pg_products($filter=null) {
+
+        //$where = self::get_filter_query($filter);
+        //$order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
+
+        return PG::query(
+            "
+                SELECT
+                manager_rosal.producto.procodigo,
+                manager_rosal.producto.pronombre,
+                manager_rosal.probodega.pbdexiste,
+                manager_rosal.empresa.empcodigo,
+                manager_rosal.empresa.empnombre,
+                manager_rosal.bodega.bodcodigo,
+                manager_rosal.bodega.bodnombre
+            FROM manager_rosal.producto
+            LEFT JOIN manager_rosal.probodega ON manager_rosal.probodega.pbdproduct=manager_rosal.producto.procodigo
+            LEFT JOIN manager_rosal.empresa ON manager_rosal.empresa.empcodigo=manager_rosal.probodega.pbdempresa
+            LEFT JOIN manager_rosal.bodega ON manager_rosal.bodega.bodcodigo=manager_rosal.probodega.pbdbodega
+            WHERE manager_rosal.probodega.pbdexiste>0 AND bodcodigo IN ('RO01', 'RO05', 'FER6')
+            UNION
+            SELECT
+                mng_agricola.producto.procodigo,
+                mng_agricola.producto.pronombre,
+                mng_agricola.probodega.pbdexiste,
+                mng_agricola.empresa.empcodigo,
+                mng_agricola.empresa.empnombre,
+                mng_agricola.bodega.bodcodigo,
+                mng_agricola.bodega.bodnombre
+            FROM mng_agricola.producto
+            LEFT JOIN mng_agricola.probodega ON mng_agricola.probodega.pbdproduct=mng_agricola.producto.procodigo
+            LEFT JOIN mng_agricola.empresa ON mng_agricola.empresa.empcodigo=mng_agricola.probodega.pbdempresa
+            LEFT JOIN mng_agricola.bodega ON mng_agricola.bodega.bodcodigo=mng_agricola.probodega.pbdbodega
+            WHERE mng_agricola.probodega.pbdexiste>0 AND bodcodigo IN ('VB05')
+            UNION
+            SELECT
+                manager_sanjoaquin.producto.procodigo,
+                manager_sanjoaquin.producto.pronombre,
+                manager_sanjoaquin.probodega.pbdexiste,
+                manager_sanjoaquin.empresa.empcodigo,
+                manager_sanjoaquin.empresa.empnombre,
+                manager_sanjoaquin.bodega.bodcodigo,
+                manager_sanjoaquin.bodega.bodnombre
+            FROM manager_sanjoaquin.producto
+            LEFT JOIN manager_sanjoaquin.probodega ON manager_sanjoaquin.probodega.pbdproduct=manager_sanjoaquin.producto.procodigo
+            LEFT JOIN manager_sanjoaquin.empresa ON manager_sanjoaquin.empresa.empcodigo=manager_sanjoaquin.probodega.pbdempresa
+            LEFT JOIN manager_sanjoaquin.bodega ON manager_sanjoaquin.bodega.bodcodigo=manager_sanjoaquin.probodega.pbdbodega
+            WHERE manager_sanjoaquin.probodega.pbdexiste>0 AND bodcodigo IN ('SJ01', 'SJ03')
+            "
         );
     }
 

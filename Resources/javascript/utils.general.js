@@ -14,19 +14,6 @@ window.addEvent(
             );
         }
 
-        if ($$('button').length>0) {
-            $$('button').each(
-                function(button) {
-                    button.addEvent(
-                        'click',
-                        function(click) {
-                            click.target.disabled = true;
-                        }
-                    );
-                }
-            );
-        }
-
         if (document.querySelector('input[name=photo]')!=null) {
             document.querySelector('input[name=photo]').addEvent(
                 'change',

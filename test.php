@@ -1,29 +1,8 @@
-<form method="POST" action="test.php">
-    <input type="text" name="a" />
-    <input type="submit" />
-</form>
-<pre>
 <?php
-print_r($_SERVER);
 $conn1 = pg_connect("host=192.168.2.180 dbname=postgres user=mng_dataview password=vistasrosal*") or die('Could not connect: ' . pg_last_error());
 //$conn1 = pg_connect("host=192.168.2.185 dbname=postgres user=mng_dataview password=vistasrosal*") or die('Could not connect: ' . pg_last_error());
 
 //Inventario de productos
-/*$query = "
-SELECT
-    mng_agricola.producto.procodigo,
-    mng_agricola.producto.pronombre,
-    mng_agricola.probodega.pbdexiste,
-    mng_agricola.empresa.empcodigo,
-    mng_agricola.empresa.empnombre,
-    mng_agricola.bodega.bodcodigo,
-    mng_agricola.bodega.bodnombre
-FROM mng_agricola.producto
-LEFT JOIN mng_agricola.probodega ON mng_agricola.probodega.pbdproduct=mng_agricola.producto.procodigo
-LEFT JOIN mng_agricola.empresa ON mng_agricola.empresa.empcodigo=mng_agricola.probodega.pbdempresa
-LEFT JOIN mng_agricola.bodega ON mng_agricola.bodega.bodcodigo=mng_agricola.probodega.pbdbodega
-WHERE mng_agricola.probodega.pbdexiste>0 AND bodcodigo IN ('VB05')
-";*/
 /*$query = "
 SELECT
     manager_rosal.producto.procodigo,
@@ -67,40 +46,6 @@ LEFT JOIN manager_sanjoaquin.empresa ON manager_sanjoaquin.empresa.empcodigo=man
 LEFT JOIN manager_sanjoaquin.bodega ON manager_sanjoaquin.bodega.bodcodigo=manager_sanjoaquin.probodega.pbdbodega
 WHERE manager_sanjoaquin.probodega.pbdexiste>0 AND bodcodigo IN ('SJ01', 'SJ03')
 ";*/
-
-//Consulta de remisiones
-/*$query = "
-SELECT
-    m1.mcnempresa as empresa,
-    m1.mcntipodoc as tipodoc,
-    m1.mcnnumedoc as numero,
-    m1.mcnfecha as fecha,
-    docvincula as nit,
-    vinnombre as nombre_cliente,
-    mcnproduct as codigo,
-    pronombre as nombre,
-    m1.mcncanti_o AS remisionado,
-    mcnpreciox AS facturado,
-    m1.mcncanti_o-mcnpreciox as pendiente,
-    mcnparci_o as valor_total,
-    docvende as cod_vende,
-    vencedula,
-    vennombre as nombre_vendedor,
-    docsucurs as cod_sucursal,
-    sucnombre as nombre_sucursal,
-    mcnnewfec as fecha_reg,
-    proubicaci as seccion,
-    cast(substr(mcndetalle,1,250) as char(250)) as detalle
-FROM
-    manager_ROSAL.mngmcn m1
-LEFT JOIN manager_ROSAL.mngdoc ON (docempresa,docclase,docvinkey,doctipo,docnumero)=(m1.mcnempresa,m1.mcnclase,m1.mcnvinkey,m1.mcntipodoc,m1.mcnnumedoc)
-LEFT JOIN manager_ROSAL.producto ON procodigo = m1.mcnproduct left join manager_ROSAL.vendedor on vencodigo = docvende left join manager_ROSAL.sucursal on succodigo = docsucurs
-LEFT JOIN manager_ROSAL.vinculado ON docvincula = vincedula
-WHERE docvende='.' AND m1.mcnclase='RM00' AND m1.mcnINDINV='E' AND m1.mcncantid<>0 AND m1.mcnfecha BETWEEN '20220101' AND '20230201'
-";*/
-$query = "
-SELECT string_agg(vincedula, ', ') FROM manager_rosal.vinculado WHERE vinactivo=0
-";
 //Lista de tablas
 /*$query = "
 SELECT *
