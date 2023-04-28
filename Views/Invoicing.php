@@ -167,19 +167,19 @@ class InvoicingViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ver remisi&oacute;n
                         </span>
+
                         <br/><label>ID Remisi&oacute;n</label>
                         <input type='number' min='1' max='999999' name='referral_id' value='".$invoice['referral_id']."' disabled />
                         <input type='text' size='2' name='zone_id' value='".$invoice['zone_id']."' disabled />
+
                         <br/><label>Fecha</label>
                         <input type='text' size='15' value='".$invoice['referral_date']."' disabled />
+
                         <br/><label>Cliente</label>
                         <input type='text' size='75' value='".$invoice['client_name']."' disabled />
-                        <br/><label>Posici&oacute;n en ruta</label>
-                        <input type='text' size='20' value='".$invoice['zone_name']."' disabled />
-                        <input type='number' min='0' max='999' value='".$invoice['route_order']."' disabled />
-                        </span>
+
                         <br/><label>Productos</label>
-                        <div style='height:440px; overflow:auto;' >
+                        <div style='height:24em; overflow:auto;'>
                             <table class='data'>
                                 <thead>
                                     <th>COD.</th>
