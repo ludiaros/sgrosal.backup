@@ -30,7 +30,7 @@ class ProductsModel {
                     $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
                     $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
                     $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
-                    $referrals[$referral_id]['file'] = "$zone/$file";
+                    $referrals[$referral_id]['file'] = "$file";
 
                     $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
                     $referrals[$referral_id]['products'][$product_id]['product_id'] = $product_id;
@@ -170,19 +170,20 @@ class ProductsModel {
 
         $warehouse = DB::select(
             "
-                SELECT warehouse_reference, m_schema
-                FROM warehouse
+                SELECT warehouse_reference, m_schema, m_empresa
+                FROM warehouses
                 WHERE warehouse_id=(SELECT warehouse_id FROM inventory_controls WHERE control_id=$control_id)
             "
         );
         $warehouse_reference = $warehouse[0]['warehouse_reference'];
         $m_schema = $warehouse[0]['m_schema'];
+        $m_empresa = $warehouse[0]['m_empresa'];
 
         $item = PG::query(
             "
                 SELECT pbdproduct, pbdexiste
                 FROM $m_schema.probodega
-                WHERE bodcodigo='$warehouse_reference' AND pbdproduct='$product_id'
+                WHERE pbdbodega='$warehouse_reference' AND pbdempresa='$m_empresa' AND pbdproduct='$product_id'
             "
         );
         $expected = $item[0]['pbdexiste'];
@@ -357,6 +358,16 @@ class ProductsModel {
                     ";
                 break;
 
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'IV01':
+                    $where .= "
+                    ";
+                break;
+
                 case 'CL01':
                     $where .= "
                         AND warehouses.manager=".$filter['user_id']."
@@ -403,7 +414,7 @@ class ProductsModel {
         );
     }
 
-    public static function get_warehouses() {
+    public static function get_warehouses($filter=null) {
 
         return DB::select(
             "
@@ -460,48 +471,25 @@ class ProductsModel {
         return PG::query(
             "
                 SELECT
-                manager_rosal.producto.procodigo,
-                manager_rosal.producto.pronombre,
-                manager_rosal.probodega.pbdexiste,
-                manager_rosal.empresa.empcodigo,
-                manager_rosal.empresa.empnombre,
-                manager_rosal.bodega.bodcodigo,
-                manager_rosal.bodega.bodnombre
-            FROM manager_rosal.producto
-            LEFT JOIN manager_rosal.probodega ON manager_rosal.probodega.pbdproduct=manager_rosal.producto.procodigo
-            LEFT JOIN manager_rosal.empresa ON manager_rosal.empresa.empcodigo=manager_rosal.probodega.pbdempresa
-            LEFT JOIN manager_rosal.bodega ON manager_rosal.bodega.bodcodigo=manager_rosal.probodega.pbdbodega
-            WHERE manager_rosal.probodega.pbdexiste>0 AND bodcodigo IN ('RO01', 'RO05', 'FER6')
-            UNION
-            SELECT
-                mng_agricola.producto.procodigo,
-                mng_agricola.producto.pronombre,
-                mng_agricola.probodega.pbdexiste,
-                mng_agricola.empresa.empcodigo,
-                mng_agricola.empresa.empnombre,
-                mng_agricola.bodega.bodcodigo,
-                mng_agricola.bodega.bodnombre
-            FROM mng_agricola.producto
-            LEFT JOIN mng_agricola.probodega ON mng_agricola.probodega.pbdproduct=mng_agricola.producto.procodigo
-            LEFT JOIN mng_agricola.empresa ON mng_agricola.empresa.empcodigo=mng_agricola.probodega.pbdempresa
-            LEFT JOIN mng_agricola.bodega ON mng_agricola.bodega.bodcodigo=mng_agricola.probodega.pbdbodega
-            WHERE mng_agricola.probodega.pbdexiste>0 AND bodcodigo IN ('VB05')
-            UNION
-            SELECT
-                manager_sanjoaquin.producto.procodigo,
-                manager_sanjoaquin.producto.pronombre,
-                manager_sanjoaquin.probodega.pbdexiste,
-                manager_sanjoaquin.empresa.empcodigo,
-                manager_sanjoaquin.empresa.empnombre,
-                manager_sanjoaquin.bodega.bodcodigo,
-                manager_sanjoaquin.bodega.bodnombre
-            FROM manager_sanjoaquin.producto
-            LEFT JOIN manager_sanjoaquin.probodega ON manager_sanjoaquin.probodega.pbdproduct=manager_sanjoaquin.producto.procodigo
-            LEFT JOIN manager_sanjoaquin.empresa ON manager_sanjoaquin.empresa.empcodigo=manager_sanjoaquin.probodega.pbdempresa
-            LEFT JOIN manager_sanjoaquin.bodega ON manager_sanjoaquin.bodega.bodcodigo=manager_sanjoaquin.probodega.pbdbodega
-            WHERE manager_sanjoaquin.probodega.pbdexiste>0 AND bodcodigo IN ('SJ01', 'SJ03')
+                    DISTINCT(producto.procodigo) AS product_id,
+                    producto.pronombre AS product_description,
+                    producto.proactivo,
+                    producto.prolinea
+                FROM manager_rosal.producto
+                WHERE producto.proactivo>0 AND producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
+                ORDER BY product_description
             "
         );
+
+        /*$updates = [];
+        foreach ($products as $product) {
+            $updates[] = "UPDATE IGNORE products SET product_description='".$product['product_description']."' WHERE product_id='".$product['product_id']."'";
+        }
+        if (count($updates)>0) {
+            DB::update(
+                implode(';', $updates)
+            );
+        }*/
     }
 
     public static function get_filter_query($filter) {

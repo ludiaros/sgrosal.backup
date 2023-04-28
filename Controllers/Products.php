@@ -55,7 +55,7 @@ class Controller {
                     break;
 
                 case 'plant':
-                    ProductsModel::update_plant($_POST['product_id'], $_POST['plant_id']);
+                    //ProductsModel::update_plant($_POST['product_id'], $_POST['plant_id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -77,7 +77,7 @@ class Controller {
                         $products = ProductsModel::get_products($filter);
 
                         ProductsViews::open_container($title);
-                        ProductsViews::form_edit_product($path, $product[0], $products);
+                        ProductsViews::form_edit_product($path, $product[0]);//, $products);
                         ProductsViews::close_container();
                     }
                     break;
@@ -160,7 +160,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['control']['items'][$_POST['delete']]);
                         }
 
-                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel'])) {
+                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel', 'IV01'])) {
 
                             $filter['status'] = array(2);
                             $filter['has_storage'] = true;

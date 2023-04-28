@@ -21,6 +21,11 @@ class PG {
     private static $command = null;
     private static $result = null;
 
+    public static function set_debug($debug) {
+
+        self::$debug = $debug;
+    }
+
     private static function connect() {
 
         self::$connection = @pg_connect("host=".self::$host." dbname=".self::$db." user=".self::$user." password=".self::$pass);

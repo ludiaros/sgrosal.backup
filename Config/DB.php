@@ -37,6 +37,19 @@ class DB {
         self::log_query();
     }
 
+    /*public static function upload_file($file) {
+        if (file_exists($file)) {
+            $sql = file_get_contents($file);
+            self::$result = null;
+            self::$command = $sql;
+            self::$connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
+            self::$connection->set_charset("utf8");
+        }
+        else {
+            return false;
+        }
+    }*/
+
     public static function execute_sql($command) {
 
         if (strpos(strtoupper($command), "DROP")!==false) {
