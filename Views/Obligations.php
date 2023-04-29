@@ -530,7 +530,6 @@ class ObligationsViews extends View {
                         <thead>
                             <tr>
                                 <th></th>
-                                <th>ID</th>
                                 <th>Tipo - Motivo<br/>Descripción</th>
                                 <th>Área<br/>Periodo [Alerta]</th>
                                 <th>Vence<br/>&Uacute;ltimo reporte</th>
@@ -547,19 +546,18 @@ class ObligationsViews extends View {
                 parent::$html .= "
                             <tr class='".$obligation['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$obligation['class']."' title='".$obligation['title']."'><i class='fas ".$obligation['icon']."'></i></h1></td>
-                                <td>".$obligation['obligation_id']."</td>
                                 <td>
-                                    ".$obligation['type_description']." - ".$obligation['category_description']."
+                                    ".$obligation['type_description']." - <em>".$obligation['category_description']."</em>
                                     <br/>
                                     ".$obligation['obligation_description']."
                                 </td>
                                 <td>
                                     ".$obligation['department_name']."
                                     <br/>
-                                    ".($obligation['period']!='UNDEFINED' ? 'Cada '.$obligation['quantity'].' '.$periods[$obligation['period']] : $periods[$obligation['period']])." [".$obligation['alert_time']." d&iacute;as antes]
+                                    ".($obligation['period']!='UNDEFINED' ? 'Cada '.$obligation['quantity'].' '.$periods[$obligation['period']] : $periods[$obligation['period']])." [<em>".$obligation['alert_time']." d&iacute;as antes</em>]
                                 </td>
                                 <td>
-                                    ".$obligation['expiration_date']."
+                                    <strong>".$obligation['expiration_date']."</strong>
                                     <br/>
                                     ".($obligation['last_payment']=='' || $obligation['last_payment']==0 ? 'N/A' : "<span class='quantity income'>$ ".number_format($obligation['last_payment'], 2, ',', '.')."</span>")."
                                 </td>
