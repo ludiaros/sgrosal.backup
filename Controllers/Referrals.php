@@ -127,7 +127,7 @@ class Controller {
                         ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['id'], $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
                         ReferralsViews::close_container();
 
-                        $comment_ids = array_column($comments, 'comment_id');
+                        $comment_ids = array_column(($comments!=null ? $comments : []), 'comment_id');
                         ReferralsModel::insert_read_marks($_SESSION[$appname]['profile']['id'], $comment_ids);
                     }
                     break;
