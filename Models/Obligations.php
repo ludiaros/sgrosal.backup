@@ -101,6 +101,22 @@ class ObligationsModel {
         );
     }
 
+    public static function delete_obligation($obligation_id, $user_id) {
+
+        DB::update(
+            "
+                UPDATE
+                    obligations
+                SET
+                    status=32,
+                    reviewed_by=$user_id,
+                    review_date=NOW()
+                WHERE
+                    obligation_id=$obligation_id
+            "
+        );
+    }
+
     public static function update_obligation($obligation_id, $obligation_description, $type_id, $category_id, $quantity, $period, $alert_time, $department_id, $observations) {
 
         DB::update(

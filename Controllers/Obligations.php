@@ -155,6 +155,11 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'delete':
+                    ObligationsModel::delete_obligation($paths[3], $_SESSION[$appname]['profile']['id']);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'view':
                     $obligation = ObligationsModel::get_obligation($paths[3]);
                     $obligation_items = ObligationsModel::get_obligation_items($paths[3], $paths[4]);
