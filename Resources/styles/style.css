@@ -298,6 +298,13 @@ form#form_add_inventory_control fieldset div.item-container { height:19.5em; ove
 form#form_add_inventory_control fieldset div.task-container { height:33.75em; overflow-y:auto; }
 form#form_add_inventory_control fieldset textarea { vertical-align:top;}
 
+form#form_obligation_payments { display:grid; grid-template-columns:calc(40% - 5px) cal(60% - 5px); grid-template-rows:auto auto; gap:0 0.5em; }
+form#form_obligation_payments div.form-title { border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
+form#form_obligation_payments div.form-title { padding:5px 10px; z-index:0; grid-column: 1 / span 2; }
+form#form_obligation_payments fieldset { min-width:100%; max-width:100%; }
+form#form_obligation_payments fieldset div.item-container { height:33.75em; overflow-y:auto; }
+form#form_obligation_payments fieldset textarea { vertical-align:top;}
+
 form#form_settings { height:37.5em; }
 form#form_settings > fieldset#job { height:calc(100% - 43px); width:calc(40% - 10px); }
 form#form_settings > fieldset#jobs { height:calc(100% - 43px); float:right; width:calc(60% - 10px); }

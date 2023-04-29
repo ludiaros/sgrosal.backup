@@ -184,13 +184,13 @@ class ObligationsViews extends View {
     public static function form_obligation_payments($path, $obligation, $payments) {
         parent::$html .= "
                 <div class='form-action'>
-                    <form style='height:100%;' id='form_obligation_payments' method='POST' action='$path/report'>
-                        <span class='form-title'>
+                    <form id='form_obligation_payments' method='POST' action='$path/report'>
+                        <div class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Agregar ".($obligation['modifier']!=0 ? "pago" : "reporte")."
-                        </span>
+                        </div>
 
-                        <fieldset style='height:calc(100% - 43px); width:calc(40% - 10px);'>
+                        <fieldset>
                             <legend>Agregar ".($obligation['modifier']!=0 ? "pago" : "reporte")."</legend>
 
                             <br /><label class='small'>Descripción</label>
@@ -238,10 +238,10 @@ class ObligationsViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='height:calc(100% - 43px); float:right; width:calc(60% - 10px);'>
+                        <fieldset>
                             <legend>".($obligation['modifier']!=0 ? "Pagos" : "Reportes")." anteriores</legend>
 
-                            <div style='height:calc(100% - 5px); overflow:auto;' >
+                            <div class='item-container'>
                                 <table class='data'>
                                     <thead>
                                         <tr>
@@ -292,12 +292,6 @@ class ObligationsViews extends View {
                                 </table>
                             </div>
                         </fieldset>
-
-                        <!--
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
-                        -->
                     </form>
                 </div>
         ";
@@ -567,13 +561,13 @@ class ObligationsViews extends View {
                                 <td>
                                     ".$obligation['expiration_date']."
                                     <br/>
-                                    ".($obligation['last_payment']!='' ? "$ ".number_format($obligation['last_payment'], 2, ',', '.') : '')."
+                                    ".($obligation['last_payment']=='' || $obligation['last_payment']==0 ? 'N/A' : "<span class='quantity income'>$ ".number_format($obligation['last_payment'], 2, ',', '.')."</span>")."
                                 </td>
 
                                 <td>
                                     <form method='POST' action='$path/observation'>
                                         <input type='hidden' name='referral_id' value='".$obligation['obligation_id']."'/>
-                                        <textarea name='observations'>".$obligation['observations']."</textarea>
+                                        <textarea name='observations' rows='1' cols='25'>".$obligation['observations']."</textarea>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
