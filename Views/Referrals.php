@@ -446,10 +446,14 @@ class ReferralsViews extends View {
     public static function form_filter($path, $totals, $filter) {
         parent::$html .= "
                 <div class='form-filter' style='display:flex; float:left; clear:none;'>
-                    Total del d&iacute;a:&nbsp;
+                    Total d&iacute;a:&nbsp;
         ";
         if ($totals['value_ready']<$totals['value_requested']) {
             parent::$html .= "
+                    [<span style='color:#800000; font-weight:bold;'>".number_format($totals['ready'], 0, ',', '.')."</span>
+                    &nbsp;de&nbsp;
+                    <span style='font-weight:bold;'>".number_format($totals['quantity'], 0, ',', '.')."</span>
+                    ]&nbsp;&nbsp;
                     <span style='color:#800000; font-weight:bold;'>$ ".number_format($totals['value_ready'], 0, ',', '.')."</span>
                     &nbsp;de&nbsp;
                     <span style='font-weight:bold;'>$ ".number_format($totals['value_requested'], 0, ',', '.')."</span>
@@ -457,6 +461,10 @@ class ReferralsViews extends View {
         }
         else {
             parent::$html .= "
+                    [<span style='color:#008000; font-weight:bold;'>".number_format($totals['ready'], 0, ',', '.')."</span>
+                    &nbsp;de&nbsp;
+                    <span style='font-weight:bold;'>".number_format($totals['quantity'], 0, ',', '.')."</span>
+                    ]&nbsp;&nbsp;
                     <span style='color:#008000; font-weight:bold;'>$ ".number_format($totals['value_ready'], 0, ',', '.')."</span>
                     &nbsp;de&nbsp;
                     <span style='font-weight:bold;'>$ ".number_format($totals['value_requested'], 0, ',', '.')."</span>
@@ -470,7 +478,7 @@ class ReferralsViews extends View {
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
                         <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
                         <input type='text' size='25' name='client' placeholder='Remisi&oacute;n / cliente...' value='".$filter['client']."' />
-                        <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
+                        <input type='text' size='10' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
 
                         <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>

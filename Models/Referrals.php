@@ -276,7 +276,9 @@ class ReferralsModel {
         $result = DB::select(
             "
                 SELECT
+                    SUM(ready) AS ready,
                     SUM(ready*current_price) AS value_ready,
+                    SUM(quantity) AS quantity,
                     SUM(quantity*current_price) AS value_requested
                 FROM
                     referral_items
@@ -288,7 +290,12 @@ class ReferralsModel {
         );
 
         if ($result==null) {
-            $result[] = array("value_ready"=>0, "value_requested"=>0);
+            $result[] = array(
+                "ready"=>0,
+                "value_ready"=>0,
+                "quantity"=>0,
+                "value_requested"=>0
+            );
         }
         return $result;
     }
@@ -839,8 +846,6 @@ class ReferralsModel {
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where = "
                     referrals.referral_id LIKE '%".$filter['client']."%'
-                    OR
-                    clients.client_id LIKE '%".strtolower($filter['client'])."%'
                     OR
                     LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
                 ";
