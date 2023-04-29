@@ -43,10 +43,6 @@ class Controller {
                     break;
 
                 case 'add':
-                    /*MeetingViews::open_container($title);
-                    MeetingViews::pre($_POST);
-                    MeetingViews::pre($_SESSION[$appname][$path]['assistants']);
-                    MeetingViews::close_container();*/
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
                         unset($_SESSION[$appname][$path]['assistants'][$_POST['delete']]);
                     }

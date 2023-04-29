@@ -54,11 +54,6 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'plant':
-                    //ProductsModel::update_plant($_POST['product_id'], $_POST['plant_id']);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
                 case 'packing':
                     ProductsModel::update_packing($_POST['product_id'], $_POST['packing']);
                     echo "<script>window.location.href = '$path';</script>";
@@ -134,11 +129,6 @@ class Controller {
                         }
 
                         if (isset($_POST['action'])) {
-                            /*
-                            ALTER TABLE `sgrosal`.`inventory_control_items`
-                            DROP INDEX `control_id`,
-                            ADD UNIQUE `control_id` (`control_id`, `product_id`, `status`) USING BTREE;
-                            */
                             if ($_POST['action']=="CREATE") {
                                 $status = ProductsModel::add_inventory_control(
                                     $_SESSION[$appname]['profile']['id'],

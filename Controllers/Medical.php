@@ -161,10 +161,6 @@ class Controller {
                     break;
 
                 case 'pay':
-                    /*MedicalViews::open_container($title);
-                    MedicalViews::pre($paths);
-                    MedicalViews::close_container();*/
-
                     MedicalModel::assign_payment($paths[3], $paths[4]);
                     echo "<script>window.history.go(-1);</script>";
                     break;

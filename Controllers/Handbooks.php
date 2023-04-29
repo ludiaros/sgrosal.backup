@@ -102,12 +102,6 @@ class Controller {
                 case 'edit':
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
-                    /*******************************************/
-                    //if ($paths[3]==33) {
-                    //HandbooksModel::auto_update($_SESSION[$appname]['profile']['id'], $paths[3]);
-                    //}
-                    /*******************************************/
-
                     HandbooksViews::open_container($title);
                     HandbooksViews::form_edit_handbook($path, $paths[3], $chapters, $actions);
                     HandbooksViews::close_container();

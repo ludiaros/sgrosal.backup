@@ -78,9 +78,7 @@ class Controller {
                 case 'sort':
                     $_SESSION[$appname][$path]['filter'][$paths[5]]['order_by'] = $paths[3];
                     $_SESSION[$appname][$path]['filter'][$paths[5]]['order_asc'] = ($paths[4]=='ASC' ? 'DESC' : 'ASC');
-                    //DispatchViews::open_container($title);
-                    //DispatchViews::pre(print_r($paths, true));
-                    //DispatchViews::close_container();
+
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 

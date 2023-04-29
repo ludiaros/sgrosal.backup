@@ -94,8 +94,6 @@ class Controller {
                 break;
 
                 case 'upload':
-                    //INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`, `action_icon`, `action_class`, `action_title`, `type`, `if_status`, `action_access_to`) VALUES (NULL, '6', 'upload', 'return $path.\'/upload\';', 'fa-file-upload', 'action global add', 'Actualizar precios', 'global', '', 'devel,supervisor,administrator')
-
                     if (isset($_POST['action'])) {
                         TasksModel::update_prices($_FILES['file']);
                     }

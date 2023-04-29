@@ -103,19 +103,6 @@ class Controller {
                             }
                         }
                         if ($_POST['action']=="CREATE") {
-                            /*
-CREATE TABLE `plant_arrangement_variants` (
-  `product_id` varchar(20) NOT NULL,
-  `variant_id` int(11) NOT NULL,
-  `variant_photo` varchar(100) DEFAULT NULL,
-  `variant_description` varchar(50) NOT NULL,
-  `status` smallint(6) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-ALTER TABLE `plant_arrangement_variants`
-  ADD PRIMARY KEY (`product_id`,`variant_id`,`status`);
-COMMIT;
-*/
                             header('Access-Control-Allow-Origin: *');
                             $photo_status = ($_FILES['variant_photo']['error']==0 ? Utilities::save_photo($_FILES['variant_photo']) : "");
                             ArrangementsModel::add_variant(
