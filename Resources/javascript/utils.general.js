@@ -14,6 +14,15 @@ window.addEvent(
             );
         }
 
+        if (document.querySelector('i.delete')!=null) {
+            document.querySelector('i.delete').addEvent(
+                'click',
+                function(click){
+                    return confirm('Está seguro que desea eliminar este registro?');
+                }
+            );
+        }
+
         if (document.querySelector('input[name=photo]')!=null) {
             document.querySelector('input[name=photo]').addEvent(
                 'change',
