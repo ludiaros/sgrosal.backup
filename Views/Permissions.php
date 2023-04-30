@@ -10,7 +10,7 @@ class PermissionsViews extends View {
                 <div class='form-action'>
                     <form id='form_execute_sql' method='POST' action='$path/sql'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atr�s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ejecutar SQL
                         </span>
                         <br /><label>SQL</label>

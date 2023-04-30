@@ -291,8 +291,7 @@ form#form_contracts > fieldset > div { height:calc(100% - 5px); overflow:auto; }
 
 form#form_edit_worker { height:100%; }
 
-form#form_execute_sql { height:100%; }
-form#form_execute_sql > div { height:calc(100% - 315px); overflow:auto; }
+form#form_execute_sql > div { height:17.5em; overflow:auto; }
 
 form#form_add_inventory_control { display:grid; grid-template-columns:calc(45% - 5px) cal(55% - 5px); grid-template-rows:auto auto; gap:0 0.5em; }
 form#form_add_inventory_control div.form-title { border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
