@@ -2,8 +2,6 @@ db.log
 api.log
 output.log
 todo.log
-Config/DB.php
-favicon.ico
 export/
 vendor/
 uploads/
