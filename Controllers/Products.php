@@ -123,6 +123,8 @@ class Controller {
                         if (isset($_POST['product_id']) && !isset($_POST['action'])) {
                             $_SESSION[$appname][$path]['control']['resume']['control_date'] = $_POST['control_date'];
                             $_SESSION[$appname][$path]['control']['resume']['warehouse_id'] = $_POST['warehouse_id'];
+                            $_SESSION[$appname][$path]['control']['resume']['worker_id'] = $_POST['worker_id'];
+                            $_SESSION[$appname][$path]['control']['resume']['worker_name'] = $_POST['worker_name'];
                             $_SESSION[$appname][$path]['control']['resume']['observations'] = $_POST['observations'];
                             $_SESSION[$appname][$path]['control']['items'][$_POST['product_id']] = "'".$_POST['product_id']."'";
 
@@ -134,6 +136,7 @@ class Controller {
                                     $_SESSION[$appname]['profile']['id'],
                                     $_POST['control_date'],
                                     $_POST['warehouse_id'],
+                                    $_POST['worker_id'],
                                     $_POST['observations'],
                                     $_SESSION[$appname][$path]['control']['items']
                                 );
@@ -155,8 +158,14 @@ class Controller {
                             $filter['status'] = array(2);
                             $filter['has_storage'] = true;
                             $warehouses = ProductsModel::get_warehouses($filter);
-                            //$products = ProductsModel::get_products($filter);
-                            $products = ProductsModel::get_pg_products();
+
+                            $filter['status'] = array(2);
+                            $filter['with_account'] = true;
+                            $workers = WorkersModel::get_workers($filter);
+
+                            $filter['status'] = array(2);
+                            $products = ProductsModel::get_products($filter);
+                            //$products = ProductsModel::get_pg_products();
 
                             $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
                             $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : array());
@@ -166,7 +175,7 @@ class Controller {
                             $controls = ProductsModel::get_inventory_controls($filter);
 
                             ProductsViews::open_container($title);
-                            ProductsViews::form_add_inventory_control($path, $warehouses, $products, $resume, $items, $controls);
+                            ProductsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $controls);
                             ProductsViews::close_container();
                         }
                         else {

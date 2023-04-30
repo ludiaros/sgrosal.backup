@@ -179,6 +179,7 @@ window.addEvent(
         }
 
         if ($('form_add_inventory_control')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             if ($('products')!=null) { add_select('product', 'span', 'form_add_inventory_control', null, null, null); }
         }
 

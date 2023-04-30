@@ -88,22 +88,24 @@ class ProductsModel {
         );
     }
 
-    public static function add_inventory_control($created_by, $control_date, $warehouse_id, $observations, $items) {
+    public static function add_inventory_control($created_by, $control_date, $warehouse_id, $assigned_to, $observations, $items) {
 
         $status = DB::insert(
             "
                 INSERT IGNORE INTO inventory_controls (
                     control_date,
-                    control_observations,
                     warehouse_id,
+                    assigned_to,
+                    control_observations,
                     created_by,
                     creation_date,
                     status
                 )
                 VALUES (
                     '$control_date',
-                    '".htmlentities($observations)."',
                     $warehouse_id,
+                    ".($assigned_to!='' ? $assigned_to : 'NULL').",
+                    '".htmlentities($observations)."',
                     $created_by,
                     NOW(),
                     2
@@ -328,6 +330,7 @@ class ProductsModel {
                 SELECT
                     inventory_controls.control_id, inventory_controls.control_date, inventory_controls.control_observations,
                     warehouses.warehouse_id, warehouses.warehouse_name,
+                    IFNULL(user_data.name, wh_manager.username) AS assigned_to,
                     SUM(ABS(inventory_control_items.expected-inventory_control_items.reported)) AS difference,
                     SUM(IF(inventory_control_items.expected-inventory_control_items.reported!=0 AND inventory_control_items.status!=151, 1, 0)) AS errors,
                     SUM(inventory_control_items.reported) AS reported, SUM(inventory_control_items.expected) AS expected,
@@ -336,6 +339,8 @@ class ProductsModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM inventory_controls
                 LEFT JOIN warehouses ON warehouses.warehouse_id=inventory_controls.warehouse_id
+                LEFT JOIN user_accounts AS wh_manager ON wh_manager.user_id=warehouses.manager
+                LEFT JOIN user_data ON inventory_controls.assigned_to=user_data.user_data_id
                 LEFT JOIN inventory_control_items ON inventory_control_items.control_id=inventory_controls.control_id
                 LEFT JOIN user_accounts AS created ON created.user_id=inventory_controls.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=inventory_controls.updated_by
@@ -358,11 +363,6 @@ class ProductsModel {
                     ";
                 break;
 
-                case 'AX01':
-                    $where .= "
-                    ";
-                break;
-
                 case 'IV01':
                     $where .= "
                     ";
@@ -370,19 +370,31 @@ class ProductsModel {
 
                 case 'CL01':
                     $where .= "
-                        AND warehouses.manager=".$filter['user_id']."
+                        AND (
+                            warehouses.manager=IF(inventory_controls.assigned_to IS NULL, ".$filter['user_id'].", FALSE)
+                            OR
+                            inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                        )
                     ";
                 break;
 
                 case 'PV01':
                     $where .= "
-                        AND warehouses.manager=".$filter['user_id']."
+                        AND (
+                            warehouses.manager=IF(inventory_controls.assigned_to IS NULL, ".$filter['user_id'].", FALSE)
+                            OR
+                            inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                        )
                     ";
                 break;
 
                 default:
                     $where .= "
-                        AND warehouses.manager=".$filter['user_id']."
+                        AND (
+                            warehouses.manager=IF(inventory_controls.assigned_to IS NULL, ".$filter['user_id'].", FALSE)
+                            OR
+                            inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                        )
                     ";
                 break;
             }

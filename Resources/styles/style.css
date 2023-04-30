@@ -298,7 +298,7 @@ form#form_add_inventory_control { display:grid; grid-template-columns:calc(45% -
 form#form_add_inventory_control div.form-title { border-bottom:1px solid silver; background:#F5F5F5; color:#006633; text-align:left; font-weight:bold; }
 form#form_add_inventory_control div.form-title { padding:5px 10px; z-index:0; grid-column: 1 / span 2; }
 form#form_add_inventory_control fieldset { min-width:100%; max-width:100%; }
-form#form_add_inventory_control fieldset div.item-container { height:19.5em; overflow-y:auto; }
+form#form_add_inventory_control fieldset div.item-container { height:17.25em; overflow-y:auto; }
 form#form_add_inventory_control fieldset div.task-container { height:33.75em; overflow-y:auto; }
 form#form_add_inventory_control fieldset textarea { vertical-align:top;}
 
@@ -697,6 +697,7 @@ table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hi
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
 table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tbody tr td span.select.search { max-width:25em; width:25em; }
+table.data tbody tr td span.bg { max-width:25em; width:25em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
 table.data tfoot tr.subtotals { border-top:4px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; }

@@ -541,6 +541,10 @@ class WorkersModel {
                 $where .= " AND contract_information.position_name IN ('".implode("', '", $filter['position'])."')";
             }
 
+            if (isset($filter['with_account']) && $filter['with_account']!==null) {
+                $where .= " AND user_accounts.username IS NOT NULL";
+            }
+
             if (isset($filter['employee']) && $filter['employee']!==null) {
                 $where .= " AND user_data.is_employee=1";
             }
@@ -571,6 +575,7 @@ class WorkersModel {
                 LEFT JOIN contract_types ON contract_types.contract_type_id=contract_information.contract_type_id
                 LEFT JOIN departments ON departments.department_id=contract_information.department_id
                 LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contract_information.overtime_type_id
+                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
                 WHERE $where
                 GROUP BY user_data.user_data_id

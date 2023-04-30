@@ -43,7 +43,7 @@ class ProductsViews extends View {
         ";
     }
 
-    public static function form_add_inventory_control($path, $warehouses, $products, $resume, $items, $controls) {
+    public static function form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $controls) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_inventory_control' method='POST' action='$path/control'>
@@ -76,6 +76,24 @@ class ProductsViews extends View {
         parent::$html .= "
                             </select>
 
+                            <br /><label class='small'>Responsable</label>
+                            <span class='select search' id='workers'>
+                                <div class='select-title'>
+                                    <input type='hidden' id='worker_id' name='worker_id' value='".(isset($resume['worker_id']) ? $resume['worker_id'] : '')."' />
+                                    <input id='worker_id_visible' name='worker_name' type='text' size='50' placeholder='Seleccione trabajador...' value='".(isset($resume['worker_name']) ? $resume['worker_name'] : '')."' />
+                                </div>
+
+                                <div class='select-content'>
+            ";
+            foreach ($workers as $worker) {
+                parent::$html .= "
+                                    <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+                ";
+            }
+            parent::$html .= "
+                                </div>
+                            </span>
+
                             <br /><label class='small'>Observaciones</label>
                             <textarea name ='observations' placeholder='Observaciones...' rows='1' cols='45'>".(isset($resume['observations']) ? $resume['observations'] : '')."</textarea>
 
@@ -99,20 +117,14 @@ class ProductsViews extends View {
 
                             <div class='item-container'>
                                 <table class='data small'>
-                                    <thead>
-                                        <tr>
-                                            <th>&Iacute;tem</th>
-                                            <th class='actions'></th>
-                                        </tr>
-                                    </thead>
-
                                     <tbody>
         ";
         if ($items!=null) {
             foreach ($items as $item) {
                 parent::$html .= "
                                         <tr>
-                                            <td>[".$item['product_id']."] ".$item['product_description']."</td>
+                                            <td>".$item['product_id']."</td>
+                                            <td><span class='bg'>".$item['product_description']."<span></td>
                                             <td class='actions'><button class='delete' name='delete' value='".$item['product_id']."'><i class='fas fa-times'></i></button></td>
                                         </tr>
                 ";
@@ -120,9 +132,6 @@ class ProductsViews extends View {
         }
         parent::$html .= "
                                     </tbody>
-
-                                    <tfoot>
-                                    </tfoot>
                                 </table>
                             </div>
 
@@ -141,7 +150,7 @@ class ProductsViews extends View {
                                             <th></th>
                                             <th>Solicit&oacute;<br/>Report&oacute;</th>
                                             <th>Fecha<br/>Bodega</th>
-                                            <th>Observaciones</th>
+                                            <th>Responsable<br/>Observaciones</th>
                                             <th class='quantity'>Reportado</th>
                                             <th class='actions'></th>
                                         </tr>
@@ -160,7 +169,11 @@ class ProductsViews extends View {
                                                 <span title='Aprobado: ".$control['update_date']."'>".$control['updated_by']."</span>
                                             </td>
                                             <td><em>".$control['control_date']."</em><br/>".$control['warehouse_name']."</td>
-                                            <td><span style='display:inline-block; min-width:10em;'>".$control['control_observations']."</span></td>
+                                            <td>
+                                                ".$control['assigned_to']."
+                                                <br/>
+                                                <span style='display:inline-block; min-width:10em;'>".$control['control_observations']."</span>
+                                            </td>
                                             <td class='bold quantity'>
                                                 ".$control['reported']." / ".$control['expected']."
                                                 <i class='fas fa-".($control['difference']>0 ? 'exclamation-circle err' : 'check-circle ok')." flag' title='".$control['errors']." Errores'></i>
