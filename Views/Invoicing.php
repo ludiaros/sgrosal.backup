@@ -357,7 +357,11 @@ class InvoicingViews extends View {
                                     ".$invoice['referral_id']." (".$invoice['zone_id']." - ".$invoice['zone_name'].")
                                     <br/>
                                     ".$invoice['invoice_type']." ".$invoice['invoice_id']."</td>
-                                <td>NIT. ".$invoice['client_id']."<br/>".$invoice['client_name']."</td>
+                                <td>
+                                    NIT. ".$invoice['client_id']."
+                                    <br/>
+                                    <span class='md' title='".$invoice['client_name']."'>".$invoice['client_name']."</span>
+                                </td>
                                 <td>".$invoice['reviewed_by_username']."<br/>".$invoice['review_date']."</td>
                                 <!--<td class='quantity'>".$invoice['ready']."</td>-->
                 ";
@@ -392,23 +396,12 @@ class InvoicingViews extends View {
                                 </td>
 
                                 <td>
-                ";
-                if (true) {
-                    parent::$html .= "
                                     <form method='POST' action='$path/observation'>
                                         <input type='hidden' name='referral_id' value='".$invoice['referral_id']."'/>
                                         <input type='hidden' name='zone_id' value='".$invoice['zone_id']."'/>
-                                        <textarea name='observations'>".$invoice['salesman_observations']."</textarea>
+                                        <textarea name='observations' rows='1' cols='25'>".$invoice['salesman_observations']."</textarea>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                    <textarea name='observations' disabled>".$invoice['salesman_observations']."</textarea>
-                    ";
-                }
-                parent::$html .= "
                                 </td>
                                 <td class='actions'>
                 ";

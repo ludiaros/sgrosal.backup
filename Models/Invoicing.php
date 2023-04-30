@@ -235,8 +235,8 @@ class InvoicingModel {
                 WHERE
                     (referrals.status=23 OR referrals.status=24)
                     AND
-                    referrals.referral_id IN (
-                        SELECT referral_id FROM referral_items
+                    (referrals.referral_id, referrals.zone_id) IN (
+                        SELECT referral_id, zone_id FROM referral_items
                         GROUP BY referral_id, zone_id
                         HAVING SUM(ready)>0 AND SUM(ABS(amended-invoiced))=0
                     )

@@ -696,6 +696,7 @@ table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hi
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
 table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tbody tr td span.select.search { max-width:25em; width:25em; }
+table.data tbody tr td span.md { max-width:17.5em; width:17.5em; }
 table.data tbody tr td span.bg { max-width:25em; width:25em; }
 table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
 table.data tfoot tr.subtotals { border-top:4px solid silver; }
