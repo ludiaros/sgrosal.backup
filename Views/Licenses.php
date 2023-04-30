@@ -580,7 +580,7 @@ class LicensesViews extends View {
                     ";
                 }
                 parent::$html .= "
-                                    (".$license['motive'].")
+                                    (".html_entity_decode($license['motive']).")
                                     <br/>
                 ";
                 if ($license['status']>29) {
