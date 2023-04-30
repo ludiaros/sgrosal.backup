@@ -101,11 +101,21 @@ class Controller {
                 case 'edit':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']==='SEND') {
-                            ReferralsModel::add_comment(
+                            if ($_POST['comment']!='') {
+                                ReferralsModel::add_comment(
+                                    $_POST['referral_id'],
+                                    $_POST['zone_id'],
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['comment']
+                                );
+                            }
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        if ($_POST['action']==='UNDO') {
+                            ReferralsModel::undo_last_comment(
                                 $_POST['referral_id'],
                                 $_POST['zone_id'],
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['comment']
+                                $_SESSION[$appname]['profile']['id']
                             );
                             echo "<script>window.history.go(-1);</script>";
                         }

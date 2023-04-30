@@ -231,6 +231,21 @@ class ReferralsModel {
         );
     }
 
+    public static function undo_last_comment($referral_id, $zone_id, $user_id) {
+
+        DB::update(
+            "
+                UPDATE referral_comments
+                SET status=4
+                WHERE comment_id=(
+                    SELECT MAX(comment_id)
+                    FROM referral_comments
+                    WHERE referral_id=$referral_id AND zone_id='$zone_id' AND created_by=$user_id AND  status=3
+                )
+            "
+        );
+    }
+
     public static function end_incidence($referral_id, $zone_id, $responsible) {
 
         DB::insert(

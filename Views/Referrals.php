@@ -280,11 +280,12 @@ class ReferralsViews extends View {
                         <fieldset class='width35'>
                             <legend>Comentarios</legend>
                 ";
-                if ($comments!=null && $comments[count($comments)-1]['status']==3) {
+                if ($comments!=null && $comments[count($comments)-1]['status']>2) {
                     parent::$html .= "
                             <div id='add-comment'>
-                                <input type='text' name='comment' size='40' placeholder='Comentario...' required />
+                                <input type='text' name='comment' size='40' placeholder='Comentario...' />
                                 <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
+                                <button name='action' value='UNDO' title='Deshacer &uacute;ltimo comentario'><i class='fas fa-rotate-left button cancel'></i></button>
                             </div>
                     ";
 
@@ -314,10 +315,9 @@ class ReferralsViews extends View {
                         }
                         parent::$html .= "
                                 <span ".(in_array($user_id, $users) ? "" : "id='new'")." class='comment ".(in_array($user_id, $users) ? "read" : "unread")." ".($comment['user_id']==$user_id ? "own" : "")."'>
-                                    <i class='fas fa-circle-info' title='$marks'></i>
-                                    <em class='writer'><b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
+                                    <em class='writer ".($comment['status']==4 ? "deleted" : "")."'><i class='fas fa-circle-info' title='$marks'></i> <b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
                                     <br/>
-                                    ".$comment['comment']."
+                                    ".($comment['status']<4 ? $comment['comment'] : "")."
                                 </span>
                         ";
                     }
