@@ -131,10 +131,11 @@ class Controller {
                     else {
                         if (isset($paths[4]) && $paths[4]=='') { $paths[4] = '.'; }
                         $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
+                        $workers = ReferralsModel::get_extraction_workers_by_referral($paths[3], $paths[4]);
                         $comments = ReferralsModel::get_comments_by_referral($paths[3], $paths[4]);
 
                         ReferralsViews::open_container($title);
-                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['id'], $_SESSION[$appname]['profile']['role'], $referral[0], $comments);
+                        ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['id'], $_SESSION[$appname]['profile']['role'], $referral[0], $workers, $comments);
                         ReferralsViews::close_container();
 
                         $comment_ids = array_column(($comments!=null ? $comments : []), 'comment_id');

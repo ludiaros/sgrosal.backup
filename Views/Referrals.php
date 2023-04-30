@@ -91,7 +91,7 @@ class ReferralsViews extends View {
                                         <td>".$referral['referral_date']."</td>
                                         <td>".$referral['referral_id']." - ".$referral['zone_id']."<br/>".$referral['client_name']."</td>
                                         <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
-                                        <td>".$referral['responsible']."</td>
+                                        <td><span class='observations big' title='".$referral['responsible']."'>".$referral['responsible']."</span></td>
                                         <td class='quantity'>
                                             <a href='$path/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
                                                 [ ".$referral['messages']." ]
@@ -160,7 +160,7 @@ class ReferralsViews extends View {
         ";
     }
 
-    public static function form_edit_referral($path, $user_id, $role, $referral, $comments) {
+    public static function form_edit_referral($path, $user_id, $role, $referral, $workers, $comments) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_referral' method='POST' action='$path/edit'>
@@ -236,12 +236,12 @@ class ReferralsViews extends View {
                     ";
                     if ($referral_items[5]<$referral_items[4]) {
                         parent::$html .= "
-                                            <td class='outcome'>".$referral_items[5]."</td>
+                                            <td class='outcome'>".$referral_items[5]." <i class='fas fa-circle-info copy' title='".$workers[$referral_items[0]]."'></i></td>
                         ";
                     }
                     else {
                         parent::$html .= "
-                                            <td class='income'>".$referral_items[5]."</td>
+                                            <td class='income'>".$referral_items[5]." <i class='fas fa-circle-info copy' title='".$workers[$referral_items[0]]."'></i></td>
                         ";
                     }
                     if ($referral_items[6]<$referral_items[4]) {
@@ -288,7 +288,6 @@ class ReferralsViews extends View {
                                 <button name='action' value='UNDO' title='Deshacer &uacute;ltimo comentario'><i class='fas fa-rotate-left button cancel'></i></button>
                             </div>
                     ";
-
                     if ($role=='AD01' || $role=='AX01' || $role=='devel') {
                         parent::$html .= "
                             <input type='hidden' name='responsible' size='40' placeholder='Responsable...' />

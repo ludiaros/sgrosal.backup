@@ -156,6 +156,22 @@ window.addEvent(
                     return false;
                 }
             );
+
+            $$('i.copy').each(
+                function(i) {
+                    i.addEvent(
+                        'click',
+                        function(click) {
+                            document.querySelector('i.end.inactive').classList.remove('inactive');
+                            document.querySelector('input[name=responsible]').type='text';
+                            document.querySelector('input[name=responsible]').required = true;
+                            document.querySelector('div#add-comment').destroy();
+                            document.querySelector('input[name=responsible]').value = click.target.title;
+                            //navigator.clipboard.writeText(click.target.title);
+                        }
+                    );
+                }
+            );
         }
 
         if ($('form_assign_worker')!=null) {

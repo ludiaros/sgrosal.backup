@@ -691,6 +691,7 @@ table.data tbody tr td span:not([class~='select']) { float:left; max-width:15em;
 table.data tbody tr td span:not([class~='select']):hover { width:auto; }
 table.data tbody tr td span.name { max-width:12.5em; }
 table.data tbody tr td span.observations { max-width:12.5em; }
+table.data tbody tr td span.observations.big { max-width:25em; }
 table.data tbody tr td span.small_resume { max-width:12.5em; }
 table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
