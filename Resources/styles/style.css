@@ -58,6 +58,7 @@ a.standard-link { color:#117744; }
 a.disabled { color:#660000; text-decoration:line-through; }
 a.empty { color:#660000; }
 a.enabled { color:#003300; }
+a.inactive { color:grey; }
 a.warning { color:#CC6600; }
 
 /*a#notifications > span { position:absolute; top:2px; right:75px; width:16px; padding:2px; border-radius:50%; background:red; color:white; font-size:0.6em; font-weight:bold; text-align:center; }*/
@@ -298,7 +299,7 @@ form#form_add_inventory_control div.form-title { border-bottom:1px solid silver;
 form#form_add_inventory_control div.form-title { padding:5px 10px; z-index:0; grid-column: 1 / span 2; }
 form#form_add_inventory_control fieldset { min-width:100%; max-width:100%; }
 form#form_add_inventory_control fieldset div.item-container { height:17.25em; overflow-y:auto; }
-form#form_add_inventory_control fieldset div.task-container { height:33.75em; overflow-y:auto; }
+form#form_add_inventory_control fieldset div.task-container { height:31.75em; overflow-y:auto; }
 form#form_add_inventory_control fieldset textarea { vertical-align:top;}
 
 form#form_obligation_payments { display:grid; grid-template-columns:calc(40% - 5px) cal(60% - 5px); grid-template-rows:auto auto; gap:0 0.5em; }

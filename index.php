@@ -7,7 +7,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
     <head>
         <meta charset="UTF-8">
         <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0'>
-        <link rel="shorcut icon" type="image/png" href="./Resources/img/logo128px.png" />
+        <link rel='icon' type='image/x-icon' href='<?php echo $_INFO['home'].'/favicon.ico'?>'>
 
         <title>Vivero El Rosal - SG</title>
         <!--<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.4.2/css/all.css' integrity='sha384-/rXc/GQVaYpyDdyxK+ecHPVYJSN9bmVFBvjA/9eOB+pb3F2w2N6fc5qB9Ew5yIns' crossorigin='anonymous'>-->

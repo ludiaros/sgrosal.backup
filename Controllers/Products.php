@@ -81,7 +81,15 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                    $session = (isset($_SESSION[$appname][$path]) ? $_SESSION[$appname][$path] : null);
+                    $filter['control_status'] = (isset($session['filter']['control_status']) && is_numeric($session['filter']['control_status']) ? $session['filter']['control_status'] : 3);
+
                     if (isset($paths[3])) {
+
+                        if ($paths[3]=='filter') {
+                            $_SESSION[$appname][$path]['filter']['control_status'] = $paths[4];
+                            echo "<script>window.location.href = '$path/control';</script>";
+                        }
 
                         if ($paths[3]=='view') {
                             $filter['control_id'] = $paths[4];
@@ -101,6 +109,15 @@ class Controller {
                             foreach ($control_items as $item) {
                                 $_SESSION[$appname][$path]['control']['items'][$item['product_id']] = "'".$item['product_id']."'";
                             }
+
+                            echo "<script>window.location.href = '$path/control';</script>";
+                        }
+
+                        if ($paths[3]=='review') {
+                            ProductsModel::update_inventory_control(
+                                $_SESSION[$appname]['profile']['id'],
+                                $paths[4]
+                            );
 
                             echo "<script>window.location.href = '$path/control';</script>";
                         }
@@ -168,14 +185,15 @@ class Controller {
                             //$products = ProductsModel::get_pg_products();
 
                             $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
-                            $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : array());
+                            $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : []);
                             $filter['order'] = "products.product_description";
                             $items = ProductsModel::get_products($filter);
 
+                            $filter['order'] = "inventory_controls.control_date";
                             $controls = ProductsModel::get_inventory_controls($filter);
 
                             ProductsViews::open_container($title);
-                            ProductsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $controls);
+                            ProductsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $filter['control_status'], $controls);
                             ProductsViews::close_container();
                         }
                         else {
@@ -226,7 +244,7 @@ class Controller {
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(1,2);
+            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : [1, 2];
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
 

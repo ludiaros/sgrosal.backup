@@ -108,7 +108,7 @@ class ProductsModel {
                     '".htmlentities($observations)."',
                     $created_by,
                     NOW(),
-                    2
+                    3
                 )
             "
         );
@@ -168,6 +168,20 @@ class ProductsModel {
             "
         );
     }
+    public static function update_inventory_control($reviewed_by, $control_id) {
+
+        DB::update(
+            "
+                UPDATE inventory_controls
+                SET
+                    reviewed_by=$reviewed_by,
+                    review_date=NOW(),
+                    status=2
+                WHERE control_id=$control_id
+            "
+        );
+    }
+
     public static function update_inventory_control_item($reviewed_by, $control_id, $product_id, $reported, $details) {
 
         $warehouse = DB::select(
@@ -323,6 +337,9 @@ class ProductsModel {
         $order = (isset($filter['order']) ? $filter['order'] : "inventory_controls.status ASC");
 
         if ($filter!=null) {
+            if (isset($filter['control_status']) && is_numeric($filter['control_status'])) {
+                $where .= " AND inventory_controls.status=".$filter['control_status']."";
+            }
         }
 
         return DB::select(

@@ -43,7 +43,7 @@ class ProductsViews extends View {
         ";
     }
 
-    public static function form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $controls) {
+    public static function form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $status, $controls) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_add_inventory_control' method='POST' action='$path/control'>
@@ -143,6 +143,12 @@ class ProductsViews extends View {
 
                         <fieldset>
                             <legend>Tareas asignadas</legend>
+
+                            <label class='small'>Mostrar</label>
+                            <a class='toggle ".($status==2 ? 'inactive' : '')."' href='$path/control/filter/3'><i class='fas fa-exclamation-triangle'></i> Pendientes</a>
+                            &nbsp;&nbsp;
+                            <a class='toggle ".($status==3 ? 'inactive' : '')."' href='$path/control/filter/2'><i class='fas fa-check-circle'></i> Revisados</a>
+
                             <div class='task-container'>
                                 <table class='data'>
                                     <thead>
@@ -181,7 +187,7 @@ class ProductsViews extends View {
                                             <td class='actions'>
                                                 <a href='$path/control/view/".$control['control_id']."'><i class='fas fa-eye action table view'></i></a>
                                                 <a href='$path/control/copy/".$control['control_id']."'><i class='fas fa-clone action table view'></i></a>
-                                                <a href='$path/control/discard/".$control['control_id']."'><i class='fas fa-trash action table delete'></i></a>
+                                                <a href='$path/control/review/".$control['control_id']."'><i class='fas fa-folder-open action table edit'></i></a>
                                             </td>
                                         </tr>
                 ";
