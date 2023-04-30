@@ -693,7 +693,7 @@ class ReferralsModel {
                     user_data.name AS worker_name,
                     routes.plate, routes.driver
                 FROM referral_comments
-                LEFT JOIN referral_comment_views ON referral_comment_views.comment_id=referral_comments.comment_id
+                LEFT JOIN referral_comment_views ON referral_comment_views.comment_id=referral_comments.comment_id AND referral_comment_views.user_id=".$filter['user_id']."
                 LEFT JOIN referrals ON referrals.referral_id=referral_comments.referral_id AND referrals.zone_id=referral_comments.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN extraction_tasks ON DATE(extraction_tasks.start_time)=referrals.referral_date AND extraction_tasks.section_id='JDT'
