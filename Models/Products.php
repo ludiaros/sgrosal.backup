@@ -368,26 +368,6 @@ class ProductsModel {
                     ";
                 break;
 
-                case 'CL01':
-                    $where .= "
-                        AND (
-                            warehouses.manager=IF(inventory_controls.assigned_to IS NULL, ".$filter['user_id'].", FALSE)
-                            OR
-                            inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
-                        )
-                    ";
-                break;
-
-                case 'PV01':
-                    $where .= "
-                        AND (
-                            warehouses.manager=IF(inventory_controls.assigned_to IS NULL, ".$filter['user_id'].", FALSE)
-                            OR
-                            inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
-                        )
-                    ";
-                break;
-
                 default:
                     $where .= "
                         AND (
