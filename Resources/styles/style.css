@@ -464,8 +464,10 @@ i.button.delete::after { content:" BORRAR"; }
 i.flag { font-size:1em; }
 i.flag.ok { color:#009900; }
 i.flag.err { color:#CC0000; }
+i.flag.warning { color:#CC9900; }
 
 i.status.enabled { color:#006600; }
+i.status.warning { color:#CC9900; }
 i.status.disabled { color:#CCCCCC; }
 
 img.photo { display:inline-block; width:5cm; height:auto; border:1px solid silver; vertical-align:top; }
@@ -675,6 +677,7 @@ table.data tbody tr td { padding:4px; vertical-align:middle; overflow:hidden; te
 table.data tbody tr td.centered { text-align:center; }
 table.data tbody tr td.actions { text-align:center; }
 table.data tbody tr td.bold { font-weight:bold; }
+table.data tbody tr td.disabled { text-decoration:line-through; opacity:0.5 !important; }
 table.data tbody tr td.income { text-align:right; color:#006600; white-space:nowrap; }
 table.data tbody tr td.outcome { text-align:right; color:#990000; white-space:nowrap; }
 table.data tbody tr td.warning { text-align:right; color:#CC6600; white-space:nowrap; }

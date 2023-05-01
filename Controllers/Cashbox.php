@@ -75,7 +75,9 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
+
                         $departments = WorkersModel::get_departments();
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('cashbox');
@@ -206,29 +208,12 @@ class Controller {
                     echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;
 
-                case 'override':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['quantity']>0) {
-                            CashboxModel::override_movement(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['movement_id'],
-                                $_POST['quantity'],
-                                $_POST['details']
-                            );
-                            echo "<script>window.location.href = '$path';</script>";
-                        }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $movement = CashboxModel::get_movement($paths[3]);
-
-                        CashboxViews::open_container($title);
-                        CashboxViews::form_override_movement($path, $movement[0]);
-                        CashboxViews::close_container();
-                    }
+                case 'pay':
+                    CashboxModel::update_pending_movement(
+                        $_SESSION[$appname]['profile']['id'],
+                        $paths[3]
+                    );
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'invoice':
@@ -290,7 +275,7 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['linked_id']= isset($session[$path]['filter']['linked_id']) ? $session[$path]['filter']['linked_id']: '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(120,121);
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [120, 121, 122];
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';

@@ -18,6 +18,7 @@ class CashboxModel {
                     cash_reg_id,
                     income,
                     outcome,
+                    paid,
                     created_by,
                     creation_date,
                     status
@@ -33,6 +34,7 @@ class CashboxModel {
                     ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
                     (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
                     $created_by,
                     NOW(),
                     (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
@@ -76,18 +78,16 @@ class CashboxModel {
         return (isset($movement[0]) ? $movement[0] : null);
     }
 
-    public static function override_movement($updated_by, $movement_id, $quantity, $details) {
+    public static function update_pending_movement($updated_by, $movement_id) {
 
         DB::update(
             "
                 UPDATE movements
                 SET
-                    income=IF(income=0, $quantity, income),
-                    outcome=IF(outcome=0, $quantity, outcome),
-                    details='$details',
+                    paid=TRUE,
                     updated_by=$updated_by,
                     update_date=NOW(),
-                    status=121
+                    status=122
                 WHERE movement_id=$movement_id
             "
         );
@@ -98,7 +98,7 @@ class CashboxModel {
         DB::update(
             "
                 UPDATE movements
-                SET status=122
+                SET status=123
                 WHERE movement_id=$movement_id
             "
         );
@@ -331,10 +331,10 @@ class CashboxModel {
         return DB::select(
             "
                 SELECT
-                    movements.movement_id, movements.movement_date,
+                    movements.movement_id, movements.movement_date, movements.paid,
                     movements.parent_id,
                     movement_types.type_id, movement_types.type_description,
-                    movement_categories.category_id, movement_categories.category_description,
+                    movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
                     movements.details,
                     user_data.name AS requested_by,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
@@ -347,7 +347,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status!=122
+                    WHERE movements.parent_id IS NOT NULL AND movements.status!=123 AND movements.paid=TRUE
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -371,12 +371,12 @@ class CashboxModel {
             "
                 SELECT
                     SUM(IF(movements.parent_id IS NULL, movements.income, 0)) AS income,
-                    SUM(movements.outcome-IFNULL(linked.total,0)) AS outcome
+                    SUM(IF(movements.paid=TRUE, movements.outcome-IFNULL(linked.total,0), 0)) AS outcome
                 FROM movements
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status!=122
+                    WHERE movements.parent_id IS NOT NULL AND movements.status!=123 AND movements.paid=TRUE
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id

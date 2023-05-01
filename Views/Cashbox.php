@@ -17,6 +17,24 @@ class CashboxViews extends View {
                         <br /><label class='small'>Fecha</label>
                         <input type='date' name='movement_date' value='".date('Y-m-d')."' required />
 
+                        <br /><label class='small'>Recibe/Entrega</label>
+                        <span class='select search' id='workers'>
+                            <div class='select-title'>
+                                <input type='hidden' id='worker_id' name='worker_id' value='' />
+                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione vinculado...' required />
+                            </div>
+
+                            <div class='select-content'>
+        ";
+        foreach ($workers as $worker) {
+            parent::$html .= "
+                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
+            ";
+        }
+        parent::$html .= "
+                            </div>
+                        </span>
+
                         <br /><label class='small'>Tipo/Motivo</label>
                         <select name='type_id'>
         ";
@@ -55,24 +73,6 @@ class CashboxViews extends View {
                             <option>PECES</option>
                             <option>REDES</option>
                         </select>
-
-                        <br /><label class='small'>Recibe/Entrega</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' required />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
 
                         <br /><label class='small'>Valor</label>
                         <input type='number' name='quantity' min='0' max='999999999' placeholder='Valor...' required />
@@ -791,12 +791,8 @@ class CashboxViews extends View {
 
                         <tbody>
         ";
-        $income=0;
-        $outcome=0;
         if ($movements!=null) {
             foreach ($movements as $movement) {
-                $income += ($movement['status']!=120 ? $movement['income'] : 0);
-                $outcome += ($movement['status']!=120 ? $movement['outcome'] : 0);
                 parent::$html .= "
                             <tr class='".($movement['income']-$movement['outcome']!=0 ? $movement['class'] : '')."'>
                                 <td style='text-align:center;'><h1 class='status ".$movement['class']."' title='".$movement['title']."'><i class='fas ".$movement['icon']."'></i></h1></td>
@@ -817,25 +813,12 @@ class CashboxViews extends View {
                                 <td>
                                     ".$movement['department_name'].($movement['cash_reg_id']!='' ? ' CAJA '.$movement['cash_reg_id'] : '')."
                                     <br/>
-                                    ".$movement['requested_by']."
+                                    <span class='md' title='".$movement['requested_by']."'>".$movement['requested_by']."</span>
                                 </td>
-                                <td class='income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
-                                <td class='".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
-                ";
-                if ($movement['category_description']=='Reintegros' && $movement['parent_id']!='') {
-                    parent::$html .= "
-                                    <span style='text-align:right;float:right;text-decoration:line-through;color:silver;'>
+                                <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
+                                <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
+                                <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." ".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
                                     $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
-                                    </span>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                    $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
-                    ";
-                }
-                parent::$html .= "
                                 </td>
                                 <td class='actions'>
                 ";
@@ -858,33 +841,16 @@ class CashboxViews extends View {
                         </tbody>
 
                         <tfoot>
-                            <!--
                             <tr>
                                 <td></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
                                 <td></td>
-                                <td>SUBTOTAL</td>
-                                <td class='income'>$ ".number_format($income, 0, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($outcome, 0, ',', '.')."</td>
-                                <td class='".($income-$outcome>=0 ? 'income' : 'outcome')."'>
-                                    $ ".number_format($income-$outcome, 0, ',', '.')."
-                                </td>
-                                <td></td>
-                            </tr>
-                            -->
-
-                            <tr>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>TOTAL</td>
-                                <td class='income'>$ ".number_format($totals['income'], 0, ',', '.')."</td>
-                                <td class='outcome'>$ ".number_format($totals['outcome'], 0, ',', '.')."</td>
-                                <td class='".($totals['income']-$totals['outcome']>=0 ? 'income' : 'outcome')."'>
+                                <td class='totals'>TOTAL</td>
+                                <td class='totals income'>$ ".number_format($totals['income'], 0, ',', '.')."</td>
+                                <td class='totals outcome'>$ ".number_format($totals['outcome'], 0, ',', '.')."</td>
+                                <td class='totals ".($totals['income']-$totals['outcome']>=0 ? 'income' : 'outcome')."'>
                                     $ ".number_format($totals['income']-$totals['outcome'], 0, ',', '.')."
                                 </td>
                                 <td></td>
