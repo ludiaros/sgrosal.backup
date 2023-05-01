@@ -42,6 +42,10 @@ class CashboxModel {
             "
         );
 
+        if ($parent_id!=null) {
+            self::update_movement_status($parent_id);
+        }
+
         $movement = DB::select(
             "
                 SELECT
@@ -102,6 +106,39 @@ class CashboxModel {
                 WHERE movement_id=$movement_id
             "
         );
+    }
+
+    public static function update_movement_status($movement_id) {
+
+        $movements = DB::select(
+            "
+                SELECT
+                    movements.movement_id,
+                    SUM(IF(movements.parent_id IS NULL, movements.income, 0)) AS income,
+                    SUM(IF(movements.paid=TRUE, movements.outcome-IFNULL(linked.total,0), 0)) AS outcome
+                FROM movements
+                LEFT JOIN (
+                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    FROM movements
+                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123)
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
+                WHERE status=120 AND movement_id=$movement_id
+                GROUP BY movements.movement_id
+                HAVING income=outcome
+            "
+        );
+
+        if ($movements!=null && count($movements)>0) {
+
+            DB::update(
+                "
+                    UPDATE IGNORE movements
+                    SET status=122
+                    WHERE movement_id IN (".implode(', ', array_column($movements, 'movement_id')).")
+                "
+            );
+        }
     }
 
     public static function add_cashbox_invoice($user_id, $movement_id, $invoice_id, $invoice_date, $supplier_id, $supplier_name, $city, $phone, $email, $base_value, $taxes) {

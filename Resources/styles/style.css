@@ -691,7 +691,7 @@ table.data tbody tr td input[type='number'].big { width:5em; text-align:left; }
 table.data tbody tr td button { margin:0; padding:0; }
 table.data tbody tr td button i { margin:0; padding:0; }
 table.data tbody tr td span:not([class~='select']) { float:left; max-width:15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-table.data tbody tr td span:not([class~='select']):hover { width:auto; }
+/*table.data tbody tr td span:not([class~='select']):hover { width:auto; }*/
 table.data tbody tr td span.name { max-width:12.5em; }
 table.data tbody tr td span.observations { max-width:12.5em; }
 table.data tbody tr td span.observations.big { max-width:25em; }

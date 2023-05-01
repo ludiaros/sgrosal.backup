@@ -794,7 +794,7 @@ class CashboxViews extends View {
         if ($movements!=null) {
             foreach ($movements as $movement) {
                 parent::$html .= "
-                            <tr class='".($movement['income']-$movement['outcome']!=0 ? $movement['class'] : '')."'>
+                            <tr class='".$movement['class']."'>
                                 <td style='text-align:center;'><h1 class='status ".$movement['class']."' title='".$movement['title']."'><i class='fas ".$movement['icon']."'></i></h1></td>
                                 <td>
                                     ".$movement['movement_id'].($movement['parent_id']!='' ? "<br/><a href='$path/view/".$movement['parent_id']."'>[Ref: ".$movement['parent_id']."]</a>" : '')."
