@@ -347,7 +347,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status!=123 AND movements.paid=TRUE
+                    WHERE movements.parent_id IS NOT NULL AND movements.status!=123
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -376,7 +376,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status!=123 AND movements.paid=TRUE
+                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id

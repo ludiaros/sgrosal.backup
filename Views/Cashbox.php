@@ -815,8 +815,8 @@ class CashboxViews extends View {
                                     <br/>
                                     <span class='md' title='".$movement['requested_by']."'>".$movement['requested_by']."</span>
                                 </td>
-                                <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
-                                <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
+                                <td class='".($movement['paid']==0 || $movement['income']==0 ? 'disabled' : 'bold')." income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
+                                <td class='".($movement['paid']==0 || $movement['outcome']==0 ? 'disabled' : 'bold')." outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
                                 <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." ".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
                                     $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
                                 </td>
