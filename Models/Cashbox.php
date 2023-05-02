@@ -364,7 +364,7 @@ class CashboxModel {
 
         $where = self::get_filter_query($filter);
         $order = "movements.status ASC, movements.movement_date DESC, movements.movement_id DESC";
-
+DB::set_debug(true);
         return DB::select(
             "
                 SELECT
@@ -384,7 +384,8 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status!=123
+                    LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                    WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (121,123)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
