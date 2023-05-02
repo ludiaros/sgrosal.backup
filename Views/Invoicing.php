@@ -399,7 +399,7 @@ class InvoicingViews extends View {
                                     <form method='POST' action='$path/observation'>
                                         <input type='hidden' name='referral_id' value='".$invoice['referral_id']."'/>
                                         <input type='hidden' name='zone_id' value='".$invoice['zone_id']."'/>
-                                        <textarea name='observations' rows='1' cols='25'>".$invoice['salesman_observations']."</textarea>
+                                        <textarea name='observations' rows='2' cols='25'>".$invoice['salesman_observations']."</textarea>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
