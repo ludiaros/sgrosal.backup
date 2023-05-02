@@ -181,8 +181,8 @@ class Controller {
                             $workers = WorkersModel::get_workers($filter);
 
                             $filter['status'] = array(2);
-                            $products = ProductsModel::get_products($filter);
-                            //$products = ProductsModel::get_pg_products();
+                            //$products = ProductsModel::get_products($filter);
+                            $products = ProductsModel::get_pg_products();
 
                             $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
                             $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : []);
