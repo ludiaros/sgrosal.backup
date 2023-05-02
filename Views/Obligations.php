@@ -53,7 +53,7 @@ class ObligationsViews extends View {
                         </select>
 
                         <br /><label class='small'>Alerta</label>
-                        <input type='number' name='alert_time' min='0' max='30' value='15' placeholder='Alerta...' required />
+                        <input type='number' name='alert_time' min='0' max='60' value='15' placeholder='Alerta...' required />
                         &nbsp;días previos
 
                         <br /><label class='small'>Área</label>
@@ -147,7 +147,7 @@ class ObligationsViews extends View {
                         </select>
 
                         <br /><label class='small'>Alerta</label>
-                        <input type='number' name='alert_time' min='1' max='30' value='".$obligation['alert_time']."' required />
+                        <input type='number' name='alert_time' min='1' max='60' value='".$obligation['alert_time']."' required />
                         &nbsp;días previos
 
                         <br /><label class='small'>Área</label>
@@ -565,7 +565,7 @@ class ObligationsViews extends View {
                                 <td>
                                     <form method='POST' action='$path/observation'>
                                         <input type='hidden' name='referral_id' value='".$obligation['obligation_id']."'/>
-                                        <textarea name='observations' rows='1' cols='25'>".$obligation['observations']."</textarea>
+                                        <textarea name='observations' rows='2' cols='25'>".$obligation['observations']."</textarea>
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
                                 </td>
