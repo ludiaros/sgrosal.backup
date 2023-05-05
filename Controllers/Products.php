@@ -92,12 +92,26 @@ class Controller {
                         }
 
                         if ($paths[3]=='view') {
-                            $filter['control_id'] = $paths[4];
-                            $control_items = ProductsModel::get_inventory_control_items($filter);
+                            if (isset($_POST['index'])) {
+                                $item = $_POST['items'][$_POST['index']];
 
-                            ProductsViews::open_container($title);
-                            ProductsViews::form_view_inventory_control($path, $control_items);
-                            ProductsViews::close_container();
+                                ProductsModel::add_control_item_observation(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $item['control_id'],
+                                    $item['product_id'],
+                                    $item['observations']
+                                );
+
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                $filter['control_id'] = $paths[4];
+                                $control_items = ProductsModel::get_inventory_control_items($filter);
+
+                                ProductsViews::open_container($title);
+                                ProductsViews::form_view_inventory_control($path, $control_items);
+                                ProductsViews::close_container();
+                            }
                         }
 
                         if ($paths[3]=='copy') {
@@ -149,17 +163,19 @@ class Controller {
 
                         if (isset($_POST['action'])) {
                             if ($_POST['action']=="CREATE") {
-                                $status = ProductsModel::add_inventory_control(
-                                    $_SESSION[$appname]['profile']['id'],
-                                    $_POST['control_date'],
-                                    $_POST['warehouse_id'],
-                                    $_POST['worker_id'],
-                                    $_POST['observations'],
-                                    $_SESSION[$appname][$path]['control']['items']
-                                );
-                                if ($status) {
-                                    unset($_SESSION[$appname][$path]['control']['resume']);
-                                    echo "<script>window.location.href = '$path/control';</script>";
+                                if (isset($_SESSION[$appname][$path]['control']['items']) && count($_SESSION[$appname][$path]['control']['items'])>0) {
+                                    $status = ProductsModel::add_inventory_control(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $_POST['control_date'],
+                                        $_POST['warehouse_id'],
+                                        $_POST['worker_id'],
+                                        $_POST['observations'],
+                                        $_SESSION[$appname][$path]['control']['items']
+                                    );
+                                    if ($status) {
+                                        unset($_SESSION[$appname][$path]['control']['resume']);
+                                        echo "<script>window.location.href = '$path/control';</script>";
+                                    }
                                 }
                             }
                             if ($_POST['action']=="CLEAR") {
@@ -197,6 +213,7 @@ class Controller {
                             ProductsViews::close_container();
                         }
                         else {
+                            $filter['order'] = "inventory_control_items.status, inventory_controls.control_date";
                             $control_items = ProductsModel::get_inventory_control_items($filter);
 
                             ProductsViews::open_container($title);

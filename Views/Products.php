@@ -283,7 +283,7 @@ class ProductsViews extends View {
                                         <th>Fecha<br/>Bodega</th>
                                         <th>Observaciones</th>
                                         <th>Item</th>
-                                        <th>Reportado</th>
+                                        <th class='quantity'>Reportado<br/>Detalles</th>
                                     </tr>
                                 </thead>
 
@@ -301,10 +301,23 @@ class ProductsViews extends View {
                                             <br/>
                                             <span title='Reportado: ".$item['review_date']."'>".$item['reviewed_by']."</span>
                                         </td>
-                                        <td><em>".$item['control_date']."</em><br/>".$item['warehouse_name']."</td>
-                                        <td><span style='display:inline-block; min-width:10em;'>".$item['control_observations']."</span></td>
+                                        <td>
+                                            <em>".$item['control_date']."</em>
+                                            <br/>
+                                            ".$item['warehouse_name']." <i class='fas fa-circle-info info' title='".$item['control_observations']."'></i>
+                                        </td>
+                                        <td>
+                                            <input type='hidden' name='items[$i][control_id]' value='".$item['control_id']."' />
+                                            <input type='hidden' name='items[$i][product_id]' value='".$item['product_id']."' />
+                                            <input class='x-big' type='text' name='items[$i][observations]' size='30' placeholder='Observaciones...' value='".$item['observations']."' />
+                                            <button class='action save' name='index' value='$i'><i class='fas fa-save'></i></button>
+                                        </td>
                                         <td><em>".$item['product_id']."</em><br/>".$item['product_description']."</td>
-                                        <td class='bold ".($item['reported']<$item['expected'] ? 'outcome' : 'income')."'>".$item['reported']." / ".$item['expected']."</td>
+                                        <td class='quantity bold ".($item['reported']<$item['expected'] ? 'outcome' : 'income')."'>
+                                            ".$item['reported']." / ".$item['expected']."
+                                            <br/>
+                                            <span style='float:right;font-weight:normal;color:black;'>".$item['details']."</span>
+                                        </td>
                                     </tr>
                 ";
             }

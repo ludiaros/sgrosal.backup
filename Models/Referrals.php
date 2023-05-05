@@ -6,7 +6,6 @@ class ReferralsModel {
     public static function get_exported_referrals($root, $zone_dirs) {
 
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
-        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
 
         $referrals = array();
 
@@ -18,8 +17,11 @@ class ReferralsModel {
 
             foreach ($files as $file) {
 
-                if (!is_dir("$root/$zone/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
+                $ext = pathinfo($file, PATHINFO_EXTENSION);
 
+                if (!is_dir("$root/$zone/$file") && in_array($ext, ['xls', 'XLS', 'xlsx', 'XLSX'])) {
+
+                    $reader = (in_array($ext, ['xls', 'XLS']) ? \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls') : \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx'));
                     $spreadsheet = $reader->load("$root/$zone/$file");
                     $worksheet = $spreadsheet->getActiveSheet();
 
@@ -27,24 +29,24 @@ class ReferralsModel {
 
                     for ($row=2; $row<=$highestRow; ++$row) {
 
-                        $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+                        $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getValue();
                         $referrals[$referral_id]['referral_id'] = $referral_id;
                         $referrals[$referral_id]['referral_date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
                         $referrals[$referral_id]['sale_date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
-                        $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+                        $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getValue();
                         $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
                         $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
                         $referrals[$referral_id]['file'] = "$zone/$file";
 
-                        $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+                        $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getValue();
                         $details = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
                         $referrals[$referral_id]['products'][$product_id][$details]['product_id'] = $product_id;
                         $referrals[$referral_id]['products'][$product_id][$details]['details'] = $details;
                         $referrals[$referral_id]['products'][$product_id][$details]['product_description'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id][$details]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                        $referrals[$referral_id]['products'][$product_id][$details]['total_value'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['total_value'] = $worksheet->getCellByColumnAndRow(14, $row)->getValue();
                         $referrals[$referral_id]['products'][$product_id][$details]['creation_date'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(19, $row)->getValue())->format('Y-m-d H:i:s');
-                        $referrals[$referral_id]['products'][$product_id][$details]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
+                        $referrals[$referral_id]['products'][$product_id][$details]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getValue();
                     }
                 }
             }
@@ -753,6 +755,16 @@ class ReferralsModel {
             switch ($filter['user_role']) {
 
                 case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX01':
                     $where .= "
                     ";
                 break;

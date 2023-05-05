@@ -114,7 +114,7 @@ class ProductsModel {
         );
 
         if ($status===true) {
-            $control = DB::select("SELECT control_id FROM inventory_controls WHERE control_date='$control_date' AND warehouse_id=$warehouse_id");
+            $control = DB::select("SELECT MAX(control_id) as control_id FROM inventory_controls WHERE control_date='$control_date' AND warehouse_id=$warehouse_id AND status=3");
 
             $inserts = [];
             foreach ($items as $item) {
@@ -134,6 +134,17 @@ class ProductsModel {
         }
 
         return $status;
+    }
+
+    public static function add_control_item_observation($user_id, $control_id, $product_id, $observations) {
+
+        DB::update(
+            "
+                UPDATE inventory_control_items
+                SET observations='".htmlentities($observations)."'
+                WHERE control_id=$control_id AND product_id='$product_id'
+            "
+        );
     }
 
     public static function update_section($product_id, $section) {
@@ -404,7 +415,8 @@ class ProductsModel {
         return DB::select(
             "
                 SELECT
-                    inventory_control_items.control_id, inventory_control_items.expected, inventory_control_items.reported, inventory_control_items.details,
+                    inventory_control_items.control_id, inventory_control_items.expected, inventory_control_items.reported,
+                    inventory_control_items.details, inventory_control_items.observations,
                     inventory_controls.control_date, inventory_controls.control_observations, warehouses.warehouse_name,
                     products.product_id, products.product_description,
                     created.username AS created_by, inventory_controls.creation_date,

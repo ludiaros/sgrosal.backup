@@ -466,6 +466,9 @@ i.flag.ok { color:#009900; }
 i.flag.err { color:#CC0000; }
 i.flag.warning { color:#CC9900; }
 
+i.info { color:#448888 !important; font-size:1.1em; margin:0 0.25em; }
+i.info:hover { cursor:pointer; }
+
 i.status.enabled { color:#006600; }
 i.status.warning { color:#CC9900; }
 i.status.disabled { color:#CCCCCC; }
