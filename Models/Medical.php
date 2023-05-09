@@ -66,13 +66,32 @@ class MedicalModel {
         );
     }
 
-    public static function edit_medical_report($report_id, $observations, $tracking_code) {
+    public static function edit_medical_report($report_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations, $tracking_code) {
 
         DB::update(
             "
                 UPDATE medical_reports
-                SET observations='$observations', tracking_code='$tracking_code', status=41
-                WHERE report_id=$report_id AND status=40 AND '$tracking_code'!=''
+                SET
+                    event_type='$event_type',
+                    start_date='$start_date',
+                    end_date=DATE_ADD('$start_date', INTERVAL ".($days-1)." DAY),
+                    diagnosis_code='$diagnosis_code',
+                    diagnosis_description='$diagnosis_description',
+                    observations='$observations',
+                    tracking_code=".($tracking_code!='' ? "'$tracking_code'" : "NULL").",
+                    status=".($tracking_code!='' ? '41' : '40')."
+                WHERE report_id=$report_id AND status=40
+            "
+        );
+    }
+
+    public static function delete_medical_report($report_id) {
+
+        DB::update(
+            "
+                UPDATE medical_reports
+                SET status=44
+                WHERE report_id=$report_id
             "
         );
     }
@@ -97,6 +116,21 @@ class MedicalModel {
                 SET
                     internal_reference='$internal_reference',
                     status=42
+                WHERE
+                    report_id=$report_id
+            "
+        );
+    }
+
+    public static function add_tracking_code($report_id, $tracking_code) {
+
+        DB::update(
+            "
+                UPDATE
+                    medical_reports
+                SET
+                    tracking_code='$tracking_code',
+                    status=41
                 WHERE
                     report_id=$report_id
             "
@@ -189,6 +223,7 @@ class MedicalModel {
                 SELECT
                     medical_reports.report_id, medical_reports.event_type,
                     medical_reports.start_date, medical_reports.end_date,
+                    DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1 AS days,
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
