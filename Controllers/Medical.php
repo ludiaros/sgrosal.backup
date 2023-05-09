@@ -77,7 +77,7 @@ class Controller {
                     break;
 
                 case 'radicar':
-                    if (true) {
+                    if ($_POST['tracking_code']!="") {
                         MedicalModel::add_tracking_code(
                             $_POST['report_id'],
                             $_POST['tracking_code']
@@ -92,7 +92,7 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        if (true) {
+                        if ($_POST['report_id']!="") {
                             MedicalModel::edit_medical_report(
                                 $_POST['report_id'],
                                 $_POST['event_type'],
