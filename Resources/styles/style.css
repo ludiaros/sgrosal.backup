@@ -513,6 +513,8 @@ input[type='password']:hover { box-shadow:1px 1px 2px #AAEEFF; }
 input[readonly] { cursor:not-allowed; background:#FAFAFA; border:1px solid #990000; }
 input[readonly]:hover { box-shadow:none; }
 
+input[name=internal_reference] { max-width:4em; }
+
 label { display:inline-block; padding:2px 0; margin-top:10px; color:#004422; clear:both; }
 label.obligatory { color:#AA0000; }
 label.obligatory::after { content:' (*)'; }
@@ -664,7 +666,6 @@ table.data thead tr th a.sorter { color:black; cursor:pointer; white-space:nowra
 table.data thead tr th a.sorter:hover { text-decoration:underline; }
 table.data thead tr th span.sorter { font-weight:bold; cursor:pointer; }
 table.data thead tr th span.sorter:hover { text-decoration:underline; }
-table.data tbody { outline:1px solid silver; }
 table.data tbody tr { border:1px solid silver; }
 /*table.data tbody tr:nth-child(even) { }*/
 table.data tbody tr:hover { background:#D0D3D0; }
@@ -705,7 +706,7 @@ table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tbody tr td span.select.search { max-width:25em; width:25em; }
 table.data tbody tr td span.md { max-width:17.5em; width:17.5em; }
 table.data tbody tr td span.bg { max-width:25em; width:25em; }
-table.data tfoot { position:sticky; bottom:-1px; outline:2px solid silver; }
+table.data tfoot { position:sticky; bottom:2px; outline:2px solid silver; }
 table.data tfoot tr.subtotals { border-top:4px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; }
 table.data tfoot tr td.totals { text-align:right; }
