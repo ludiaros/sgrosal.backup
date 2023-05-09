@@ -56,33 +56,41 @@ class MedicalViews extends View {
         ";
     }
 
-    public static function form_edit_medical_report($path, $medical_report) {
+    public static function form_edit_medical_report($path, $report) {
         parent::$html .= "
-                <div id='form_editar_medical_report' class='form-action'>
+                <div id='form_editar_report' class='form-action'>
                     <form method='POST' action='$path/edit'>
                         <span class='form-title'>
                             <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Editar incapacidad
                         </span>
 
-                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
+                        <input type='hidden' name='report_id' value='".$report['report_id']."' />
 
                         <br /><label>Trabajador</label>
-                        <input type='text' size='50' value='[".$medical_report['document_type']." ".$medical_report['document_number']."] ".$medical_report['name']."' disabled />
+                        <input type='text' size='50' value='[".$report['document_type']." ".$report['document_number']."] ".$report['name']."' disabled />
 
-                        <br /><label>Tiempo</label>
-                        <input type='date' name='start_date' value=".$medical_report['start_date']." disabled />
-                        <input type='date' name='end_date' value=".$medical_report['end_date']." disabled />
+                        <br /><label>Duraci&oacute;n</label>
+                        <input type='date' name='start_date' value=".$report['start_date']." />
+                        <input type='number' name='days' min='1' max='999' value='".$report['days']."' onclick='this.select()' />
+                        <label>Días</label>
 
                         <br /><label>Diagn&oacute;stico</label>
-                        <input type='text' size='50' value='".$medical_report['event_type']." [".$medical_report['diagnosis_code']."] - ".$medical_report['diagnosis_description']."' disabled />
+                        <select name='event_type'>
+                            <option>".$report['event_type']."</option>
+                            <option>A.T.</option>
+                            <option>E.G.</option>
+                        </select>
+                        <input type='text' name='diagnosis_code' size='10' value=".$report['diagnosis_code']." placeholder='C&oacute;digo...' />
+                        <input type='text' name='diagnosis_description' size='50' value=".$report['diagnosis_description']." placeholder='Descripci&oacute;n...' />
 
+                        <br /><label>Observaciones</label>
+                        <textarea name='observations' cols='50'>".$report['observations']."</textarea>
         ";
-        if ($medical_report['tracking_code']=='') {
+        if ($report['tracking_code']=='') {
             parent::$html .= "
 
                         <br /><label>Radicar?</label>
-                        <input type='checkbox' name='status' value='26' />
                         <input type='text' name='tracking_code' size='25' placeholder='Número de radicado...' />
             ";
         }
@@ -90,15 +98,11 @@ class MedicalViews extends View {
             parent::$html .= "
 
                         <br /><label># Radicado</label>
-                        <input type='hidden' name='status' value='".$medical_report['status']."' />
-                        <input type='text' name='tracking_code' size='25' value='".$medical_report['tracking_code']."' readonly />
+                        <input type='text' name='tracking_code' size='25' value='".$report['tracking_code']."' readonly />
             ";
         }
 
         parent::$html .= "
-
-                        <br /><label>Observaciones</label>
-                        <textarea name='observations' cols='50'>".$medical_report['observations'].", </textarea>
 
                         <span class='actions'>
                             <button name='action' value='SAVE' title='Abrir'><i class='fas fa-save button save'></i></button>
@@ -620,7 +624,6 @@ class MedicalViews extends View {
                     parent::$html .= "
                                     <form method='POST' action='$path/radicar'>
                                         <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
-                                        <input type='hidden' name='observations' />
                                         <input type='text' name='tracking_code' size='5' value='' />
                                         <button><i class='fas fa-save action table plus'></i></button>
                                     </form>
@@ -699,7 +702,7 @@ class MedicalViews extends View {
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
-                    if (in_array($medical_report['status'], $action['if_status']) && $action['type']=='card') {
+                    if (in_array($medical_report['status'], $action['if_status']) && $action['type']=='table') {
                         parent::$html .= "
                             <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                 <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
