@@ -5,7 +5,7 @@ class MedicalModel {
 
     public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations) {
 
-        $smdlv = 1000000/30;
+        $smdlv = 1160000/30;
 
         $contract = DB::select(
             "
@@ -24,7 +24,7 @@ class MedicalModel {
         else {
             $days_debt = ($days>2 ? $days-2: 0);
             $payment = ($contract[0]['wage']*2/3/30>$smdlv ? $contract[0]['wage']*2/3/30 : $smdlv);
-            $payroll = ($days>2 ? 2: $days);
+            $payroll = ($days>2 ? 2 : $days);
             $eps = $contract[0]['eps'];
         }
 
