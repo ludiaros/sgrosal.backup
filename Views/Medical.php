@@ -573,7 +573,7 @@ class MedicalViews extends View {
                                 <th>Diagn&oacute;stico</th>
                                 <th>Desde<br/>Hasta</th>
                                 <th>EPS<br/>Radicado</th>
-                                <th>D&iacute;as EMPRESA<br/>Valor</th>
+                                <th>D&iacute;as EMP.<br/>Valor</th>
                                 <th>D&iacute;as EPS<br/>Valor</th>
                                 <th>Observaciones</th>
         ";
@@ -608,7 +608,7 @@ class MedicalViews extends View {
                                 <td>
                                     ".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]
                                     <br/>
-                                    <span style='max-width:20em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
+                                    <span style='max-width:17.5em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
                                 </td>
                                 <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
                                 <td>
@@ -652,18 +652,8 @@ class MedicalViews extends View {
                                     ".$medical_report['eps_days']." D&iacute;as
                                     <br/>
                                     <span class='quantity'>$ ".number_format($medical_report['value'], 2, ',', '.')."</span>
-
+                                    <i class='fas fa-circle-info info' title='Pagado: $ ".number_format($medical_report['payment'], 2, ',', '.')."'></i>
                     ";
-                    if (abs($medical_report['payment']-$medical_report['value'])<1) {
-                        parent::$html .= "
-                                    <span class='quantity income'>&nbsp;[$ ".number_format($medical_report['payment'], 2, ',', '.')."]</span>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                    <span class='quantity outcome'>&nbsp;[$ ".number_format($medical_report['payment'], 2, ',', '.')."]</span>
-                        ";
-                    }
                 }
                 parent::$html .= "
                                 </td>
@@ -729,7 +719,7 @@ class MedicalViews extends View {
                                 <td>
                                     ".number_format($totals['payroll_days'], 0, ',', '.')." D&iacute;as
                                     <br/>
-                                    <span>$ ".number_format($totals['payroll_value'], 2, ',', '.')."</span>
+                                    <span style='white-space:nowrap;'>$ ".number_format($totals['payroll_value'], 2, ',', '.')."</span>
                                 </td>
                                 <td>
                                     ".number_format($totals['eps_days'], 0, ',', '.')." D&iacute;as
