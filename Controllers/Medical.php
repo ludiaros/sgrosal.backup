@@ -78,9 +78,8 @@ class Controller {
 
                 case 'radicar':
                     if (true) {
-                        MedicalModel::edit_medical_report(
+                        MedicalModel::add_tracking_code(
                             $_POST['report_id'],
-                            $_POST['observations'],
                             $_POST['tracking_code']
                         );
                         echo "<script>window.location.href = '$path';</script>";
@@ -96,9 +95,13 @@ class Controller {
                         if (true) {
                             MedicalModel::edit_medical_report(
                                 $_POST['report_id'],
+                                $_POST['event_type'],
+                                $_POST['start_date'],
+                                $_POST['days'],
+                                $_POST['diagnosis_code'],
+                                $_POST['diagnosis_description'],
                                 $_POST['observations'],
-                                $_POST['tracking_code'],
-                                $_POST['status']
+                                $_POST['tracking_code']
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -136,6 +139,11 @@ class Controller {
                     MedicalViews::open_container($title);
                     MedicalViews::form_view_medical_report($path, $medical_report[0]);
                     MedicalViews::close_container();
+                    break;
+
+                case 'delete':
+                    MedicalModel::delete_medical_report($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'payments':
