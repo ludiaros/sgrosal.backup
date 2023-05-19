@@ -100,14 +100,13 @@ class LicensesViews extends View {
 
                         <br /><label>Motivo</label>
                         <select name='motive'>
-                            <option>Personal</option>
-                            <option>Familiar</option>
+                            <option>Llega tarde</option>
                             <option>Asuntos m&eacute;dicos</option>
-                            <option>Tr&aacute;mites personales</option>
+                            <option>Asuntos personales</option>
                             <option>Inasistencia no justificada</option>
                             <option>Tiempo compensado</option>
                             <option>Tr&aacute;mites empresa</option>
-                            <option>Llega tarde</option>
+                            <option>Tr&aacute;mites personales</option>
                             <option>Otros</option>
                         </select>
 

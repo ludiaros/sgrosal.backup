@@ -158,7 +158,7 @@ class MeetingModel {
 
     public static function add_assistant($meeting_id, $assistant_id) {
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT IGNORE INTO meeting_assistants (meeting_id, worker_id, stamp, status)
                 VALUES ($meeting_id, $assistant_id, NOW(), 2)
@@ -218,7 +218,7 @@ class MeetingModel {
 
     public static function remove_topic($topic_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE IGNORE meeting_topics
                 SET status=1

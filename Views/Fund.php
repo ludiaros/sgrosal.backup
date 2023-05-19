@@ -826,6 +826,7 @@ class FundViews extends View {
                             <tr>
                                 <td></td>
                                 <td></td>
+                                <td></td>
                                 <td class='totals'>TOTAL</td>
                                 <td class='totals income'>$ ".number_format($totals['income'], 0, ',', '.')."</td>
                                 <td class='totals outcome'>$ ".number_format($totals['outcome'], 0, ',', '.')."</td>

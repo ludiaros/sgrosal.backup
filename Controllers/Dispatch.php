@@ -97,6 +97,7 @@ class Controller {
                         $_POST['product_id'],
                         $_POST['referral_id'],
                         $_POST['insert_date'],
+                        $_POST['details'],
                         $_POST['ready']
                     );
                     echo "<script>window.location.href = '$path';</script>";

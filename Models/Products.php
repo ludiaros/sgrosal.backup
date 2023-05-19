@@ -391,6 +391,11 @@ class ProductsModel {
                     ";
                 break;
 
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
                 case 'IV01':
                     $where .= "
                     ";
@@ -489,7 +494,7 @@ class ProductsModel {
         //$where = self::get_filter_query($filter);
         //$order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
 
-        return PG::query(
+        $products = PG::query(
             "
                 SELECT
                     DISTINCT(producto.procodigo) AS product_id,
@@ -502,6 +507,17 @@ class ProductsModel {
             "
         );
 
+        /*$inserts = [];
+        foreach ($products as $product) {
+            $inserts[] = "('".trim($product['product_id'])."', '".$product['product_description']."', 0, 'INV', 0, '', 0, 0, 2)";
+        }
+        if (count($inserts)>0) {
+            DB::update(
+                "INSERT IGNORE INTO products (product_id, product_description, price, section, quantity, packing, category_id, plant_id, status)
+                VALUES ".implode(',', $inserts)
+            );
+        }*/
+
         /*$updates = [];
         foreach ($products as $product) {
             $updates[] = "UPDATE IGNORE products SET product_description='".$product['product_description']."' WHERE product_id='".$product['product_id']."'";
@@ -511,6 +527,8 @@ class ProductsModel {
                 implode(';', $updates)
             );
         }*/
+
+        return $products;
     }
 
     public static function get_filter_query($filter) {

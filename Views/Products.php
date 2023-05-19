@@ -95,7 +95,7 @@ class ProductsViews extends View {
                             </span>
 
                             <br /><label class='small'>Observaciones</label>
-                            <textarea name ='observations' placeholder='Observaciones...' rows='1' cols='45'>".(isset($resume['observations']) ? $resume['observations'] : '')."</textarea>
+                            <textarea name ='observations' placeholder='Observaciones...' rows='2' cols='45'>".(isset($resume['observations']) ? $resume['observations'] : '')."</textarea>
 
                             <br /><label class='small'>&Iacute;tem</label>
                             <span class='select search' id='products'>

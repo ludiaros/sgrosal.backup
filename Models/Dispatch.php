@@ -25,13 +25,13 @@ class DispatchModel {
         );
     }
 
-    public static function add_ready_items($product_id, $referral_id, $insert_date, $ready) {
+    public static function add_ready_items($product_id, $referral_id, $insert_date, $details, $ready) {
 
         DB::update(
             "
                 UPDATE referral_items
                 SET ready=ready+$ready
-                WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date'
+                WHERE product_id='$product_id' AND referral_id=$referral_id AND details='$details' AND insert_date='$insert_date'
             "
         );
     }
@@ -137,7 +137,7 @@ class DispatchModel {
                 LEFT JOIN routes ON routes.route_id=route_referrals.route_id AND routes.dispatch_date=referrals.referral_date
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 WHERE $where
-                GROUP BY referral_items.product_id, referral_items.referral_id, referral_items.zone_id
+                GROUP BY referral_items.referral_id, referral_items.zone_id, referral_items.product_id, referral_items.details
                 ORDER BY $order_by
             "
         );

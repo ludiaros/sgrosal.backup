@@ -280,14 +280,14 @@ class ReferralsViews extends View {
                         <fieldset class='width35'>
                             <legend>Comentarios</legend>
                 ";
-                if ($comments!=null && $comments[count($comments)-1]['status']>2) {
-                    parent::$html .= "
+                parent::$html .= "
                             <div id='add-comment'>
                                 <input type='text' name='comment' size='40' placeholder='Comentario...' />
                                 <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
                                 <button name='action' value='UNDO' title='Deshacer &uacute;ltimo comentario'><i class='fas fa-rotate-left button cancel'></i></button>
                             </div>
-                    ";
+                ";
+                if ($comments!=null && $comments[count($comments)-1]['status']>2) {
                     if ($role=='AD01' || $role=='AX01' || $role=='devel') {
                         parent::$html .= "
                             <input type='hidden' name='responsible' size='40' placeholder='Responsable...' />

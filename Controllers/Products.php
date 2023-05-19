@@ -157,7 +157,7 @@ class Controller {
                             $_SESSION[$appname][$path]['control']['resume']['worker_id'] = $_POST['worker_id'];
                             $_SESSION[$appname][$path]['control']['resume']['worker_name'] = $_POST['worker_name'];
                             $_SESSION[$appname][$path]['control']['resume']['observations'] = $_POST['observations'];
-                            $_SESSION[$appname][$path]['control']['items'][$_POST['product_id']] = "'".$_POST['product_id']."'";
+                            $_SESSION[$appname][$path]['control']['items'][trim($_POST['product_id'])] = "'".trim($_POST['product_id'])."'";
 
                         }
 

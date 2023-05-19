@@ -200,9 +200,10 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
                         $assistants = $_SESSION[$appname][$path]['assistants'];
+                        $topics = MeetingModel::get_topics($paths[3]);
 
                         MeetingViews::open_container($title);
-                        MeetingViews::form_edit_meeting($path, $meeting, $workers, $departments, $assistants);
+                        MeetingViews::form_edit_meeting($path, $meeting, $workers, $departments, $assistants, $topics);
                         MeetingViews::close_container();
                     }
                     break;
@@ -222,12 +223,12 @@ class Controller {
 
                 case 'assistants':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
-                        $assistants = MeetingModel::remove_assistant($_POST['meeting_id'], $_POST['delete']);
+                        MeetingModel::remove_assistant($_POST['meeting_id'], $_POST['delete']);
                         echo "<script>window.history.go(-1);</script>";
                     }
                     if (isset($_POST['assistant_id'])) {
                         if ($_POST['assistant_id']!='') {
-                            $assistants = MeetingModel::add_assistant($_POST['meeting_id'], $_POST['assistant_id']);
+                            MeetingModel::add_assistant($_POST['meeting_id'], $_POST['assistant_id']);
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
@@ -324,94 +325,6 @@ class Controller {
 
                         MeetingViews::open_container($title);
                         MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $departments, $workers);
-                        MeetingViews::close_container();
-                    }
-                    break;
-
-                case 'upload':
-                    //INSERT INTO `module_actions` (`action_id`, `module_id`, `action`, `action_path`, `action_icon`, `action_class`, `action_title`, `type`, `if_status`, `action_access_to`) VALUES (NULL, '6', 'upload', 'return $path.\'/upload\';', 'fa-file-upload', 'action global add', 'Actualizar precios', 'global', '', 'devel,supervisor,administrator')
-
-                    if (isset($_POST['action'])) {
-                        MeetingModel::update_prices($_FILES['file']);
-                    }
-                    else {
-                        MeetingViews::open_container($title);
-                        MeetingViews::form_upload_prices($path);
-                        MeetingViews::close_container();
-                    }
-                    break;
-
-                case 'edit':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['seccion']!=='' && $_POST['lote']!=='' && $_POST['cantidad_ingresada']!=='') {
-                            MeetingModel::edit_meeting(
-                                $_POST['meeting_id'],
-                                $_POST['seccion'],
-                                $_POST['lote'],
-                                $_POST['mesa'],
-                                $_POST['cantidad_ingresada'],
-                                $_POST['precio_unidad'],
-                                $_POST['observations'],
-                                isset($_POST['status']) ? $_POST['status'] : null
-                            );
-                            echo "<script>window.location.href = '$path';</script>";
-                        }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $meeting = MeetingModel::get_meeting($paths[3]);
-
-                        MeetingViews::open_container($title);
-                        MeetingViews::form_edit_meeting($path, $meeting[0]);
-                        MeetingViews::close_container();
-                    }
-                    break;
-
-                case 'view':
-                    $meeting = MeetingModel::get_meeting($paths[3]);
-
-                    MeetingViews::open_container($title);
-                    MeetingViews::form_view_meeting($path, $meeting[0]);
-                    MeetingViews::close_container();
-                break;
-
-                case 'jobs':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['job_id']>0) {
-                            MeetingModel::edit_job(
-                                $_POST['job_id'],
-                                $_POST['internal_code'],
-                                $_POST['job_description'],
-                                $_POST['price']
-                            );
-                            echo "<script>window.history.go(-2);</script>";
-                        }
-                        else {
-                            MeetingModel::add_job(
-                                $_POST['internal_code'],
-                                $_POST['job_description'],
-                                $_POST['price']
-                            );
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
-                        $filter['status'] = array(2);
-                        $jobs = MeetingModel::get_jobs($filter);
-                        $job = null;
-
-                        if (isset($paths[3]) && $paths[3]=='edit') {
-                            $job = MeetingModel::get_job($paths[4])[0];
-                        }
-
-                        MeetingViews::open_container($title);
-                        MeetingViews::form_jobs($path, $jobs, $job);
                         MeetingViews::close_container();
                     }
                     break;
