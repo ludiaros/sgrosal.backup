@@ -526,6 +526,7 @@ select { padding:3px; margin-right:10px; border:none; border-bottom:1px solid si
 select:hover { box-shadow:1px 1px 2px #AAEEFF; }
 
 span.comment { display:block; clear:both; max-width:80%; margin:4px; padding:5px 10px; border-radius:5px; background:#E9F9E9; }
+span.comment.deleted { text-decoration:line-through; color:#CCAAAA; font-size:0.8em; padding:2px 10px; }
 span.comment em.writer { vertical-align:bottom; margin-right:1em; }
 span.comment em.deleted { text-decoration:line-through; color:#CCAAAA; }
 span.comment i { font-size:1em; margin-right:0.5em; vertical-align:middle; }

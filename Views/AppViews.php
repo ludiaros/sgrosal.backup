@@ -231,7 +231,7 @@ class AppViews {
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 404
                     </span>
-                    <span class='error'>El m�dulo no existe</span>
+                    <span class='error'>El m&oacute;dulo no existe</span>
                 </form>
             </div>
         </main>

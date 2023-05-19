@@ -96,15 +96,16 @@ window.addEvent(
         }
 
         if ($('form_add_meeting')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('callers')!=null) { add_select('caller', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'span', 'form_add_meeting', null, null, null); }
             if ($('departments')!=null) { add_select('department', 'span', '', null, null, null); }
             if ($('assistants')!=null) { add_select('assistant', 'span', 'form_add_meeting', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_edit_meeting')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
-            //$('worker_id_visible').focus();
+            if ($('callers')!=null) { add_select('caller', 'span', '', null, null, null); }
+            //$('caller_id_visible').focus();
         }
 
         if ($('form_add_assigned_task')!=null) {

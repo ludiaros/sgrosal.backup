@@ -44,7 +44,23 @@ class MeetingModel {
 
         if ($meeting!=null) {
 
-            $inserts = array();
+
+            $inserts = [];
+            foreach (explode('\n', $topics) as $topic) {
+                if (strlen($topic)>1) {
+                    $inserts[] = "(".$meeting[0]['meeting_id'].", '".htmlentities($topic)."', $called_by, NOW(), 2)";
+                }
+            }
+            if (count($inserts)>0) {
+                DB::insert(
+                    "
+                        INSERT INTO meeting_topics (meeting_id, topic, created_by, creation_date, status)
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+
+            $inserts = [];
             foreach ($assistants as $assistant) {
                 $inserts[] = "(".$meeting[0]['meeting_id'].", ".$assistant['assistant_id'].", NOW(), 2)";
             }
@@ -140,6 +156,16 @@ class MeetingModel {
         );
     }
 
+    public static function add_assistant($meeting_id, $assistant_id) {
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO meeting_assistants (meeting_id, worker_id, stamp, status)
+                VALUES ($meeting_id, $assistant_id, NOW(), 2)
+            "
+        );
+    }
+
     public static function get_assistants($meeting_id, $mode=null) {
 
         return DB::select(
@@ -155,16 +181,6 @@ class MeetingModel {
         );
     }
 
-    public static function add_assistant($meeting_id, $assistant_id) {
-
-        DB::insert(
-            "
-                INSERT IGNORE INTO meeting_assistants (meeting_id, worker_id, stamp, status)
-                VALUES ($meeting_id, $assistant_id, NOW(), 2)
-            "
-        );
-    }
-
     public static function remove_assistant($meeting_id, $assistant_id) {
 
         DB::update(
@@ -176,15 +192,53 @@ class MeetingModel {
         );
     }
 
+    public static function add_topic($created_by, $meeting_id, $topic) {
+
+        return DB::insert(
+            "
+                INSERT INTO meeting_topics (meeting_id, topic, created_by, creation_date, status)
+                VALUES ($meeting_id, '".htmlentities($topic)."', $created_by, NOW(), 2)
+            "
+        );
+    }
+
+    public static function get_topics($meeting_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    meeting_topics.topic_id, meeting_topics.topic, meeting_topics.creation_date, meeting_topics.status,
+                    user_accounts.username
+                FROM meeting_topics
+                LEFT JOIN user_accounts ON user_accounts.user_id=meeting_topics.created_by
+                WHERE meeting_topics.meeting_id=$meeting_id
+            "
+        );
+    }
+
+    public static function remove_topic($topic_id) {
+
+        DB::update(
+            "
+                UPDATE IGNORE meeting_topics
+                SET status=1
+                WHERE topic_id=$topic_id
+            "
+        );
+    }
+
     public static function get_meeting($meeting_id) {
 
         return DB::select(
             "
                 SELECT
-                    meeting_id, meeting_date, start_hour, meeting_description, placement, topics,
+                    meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement,
+                    GROUP_CONCAT(DISTINCT(meeting_topics.topic) ORDER BY meeting_topics.creation_date SEPARATOR '!') AS topics,
                     departments.department_id, departments.department_name,
-                    user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name
+                    user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name,
+                    meetings.status
                 FROM meetings
+                LEFT JOIN meeting_topics ON meeting_topics.meeting_id=meetings.meeting_id
                 LEFT JOIN departments ON departments.department_id=meetings.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
                 WHERE meetings.meeting_id=$meeting_id
@@ -200,12 +254,14 @@ class MeetingModel {
         return DB::select(
             "
                 SELECT
-                    meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement, meetings.topics,
+                    meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement,
+                    GROUP_CONCAT(DISTINCT(meeting_topics.topic) ORDER BY meeting_topics.creation_date SEPARATOR '\n') AS topics,
                     departments.department_name,
                     CONCAT(user_data.names, ' ', user_data.surnames) AS called_by,
                     user_accounts.username AS created_by, meetings.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM meetings
+                LEFT JOIN meeting_topics ON meeting_topics.meeting_id=meetings.meeting_id
                 LEFT JOIN departments ON departments.department_id=meetings.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
                 LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by

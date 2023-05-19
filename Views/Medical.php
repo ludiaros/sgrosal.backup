@@ -2,9 +2,20 @@
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
+/*require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;*/
 
 class MedicalViews extends View {
 
+    /*public static function form_add_medical_report($path, $workers) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/medical');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render('form_add_medical_report.html.twig', ['path' => $path, 'workers' => $workers]);
+    }*/
     public static function form_add_medical_report($path, $workers) {
         parent::$html .= "
                 <div id='form_add_medical_report' class='form-action'>

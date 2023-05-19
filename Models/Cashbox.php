@@ -364,7 +364,7 @@ class CashboxModel {
 
         $where = self::get_filter_query($filter);
         $order = "movements.status ASC, movements.movement_date DESC, movements.movement_id DESC";
-DB::set_debug(true);
+
         return DB::select(
             "
                 SELECT

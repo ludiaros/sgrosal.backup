@@ -1,0 +1,497 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class FundModel {
+
+    public static function add_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+
+        DB::insert(
+            "
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    fund_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$movement_date',
+                    ".($parent_id==null ? 'NULL' : $parent_id).",
+                    $type_id,
+                    $category_id,
+                    '".htmlentities($details)."',
+                    $worker_id,
+                    $department_id,
+                    ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
+                    (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
+                    $created_by,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
+                )
+            "
+        );
+
+        if ($parent_id!=null) {
+            self::update_movement_status($parent_id);
+        }
+
+        $movement = DB::select(
+            "
+                SELECT
+                    movements.movement_id, movements.movement_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    movements.details,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    departments.department_id, departments.department_name,
+                    movements.income, movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date
+                FROM
+                    movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE
+                    movements.movement_date='$movement_date'
+                    AND
+                    movement_types.type_id=$type_id
+                    AND
+                    movement_categories.category_id=$category_id
+                    AND
+                    departments.department_id=$department_id
+                    AND
+                    movements.details='".htmlentities($details)."'
+            "
+        );
+
+        return (isset($movement[0]) ? $movement[0] : null);
+    }
+
+    public static function update_pending_movement($updated_by, $movement_id) {
+
+        DB::update(
+            "
+                UPDATE movements
+                SET
+                    paid=TRUE,
+                    updated_by=$updated_by,
+                    update_date=NOW(),
+                    status=122
+                WHERE movement_id=$movement_id
+            "
+        );
+    }
+
+    public static function delete_movement($movement_id) {
+
+        DB::update(
+            "
+                UPDATE movements
+                SET status=123
+                WHERE movement_id=$movement_id
+            "
+        );
+    }
+
+    public static function update_movement_status($movement_id) {
+
+        $movements = DB::select(
+            "
+                SELECT
+                    movements.movement_id,
+                    SUM(IF(movements.parent_id IS NULL, movements.income, 0)) AS income,
+                    SUM(IF(movements.paid=TRUE, movements.outcome-IFNULL(linked.total,0), 0)) AS outcome
+                FROM movements
+                LEFT JOIN (
+                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    FROM movements
+                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123)
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
+                WHERE status=120 AND movement_id=$movement_id
+                GROUP BY movements.movement_id
+                HAVING income=outcome
+            "
+        );
+
+        if ($movements!=null && count($movements)>0) {
+
+            DB::update(
+                "
+                    UPDATE IGNORE movements
+                    SET status=122
+                    WHERE movement_id IN (".implode(', ', array_column($movements, 'movement_id')).")
+                "
+            );
+        }
+    }
+
+    public static function add_fund_invoice($user_id, $movement_id, $invoice_id, $invoice_date, $supplier_id, $supplier_name, $city, $phone, $email, $base_value, $taxes) {
+
+        DB::insert(
+            "
+                INSERT INTO invoices (invoice_id, invoice_date, supplier_id, supplier_name, city, phone, email, base_value)
+                VALUES ('$invoice_id', '$invoice_date', $supplier_id, '".htmlentities($supplier_name)."', '".htmlentities($city)."', '$phone', '$email', $base_value)
+            "
+        );
+
+        DB::insert(
+            "
+                INSERT INTO fund_invoices(movement_id, invoice_id, created_by, creation_date, status)
+                VALUES ($movement_id, '$invoice_id', $user_id, NOW(), 2)
+            "
+        );
+
+        $inserts = array();
+        foreach ($taxes as $tax) {
+            if ($tax['value']>0) {
+                $inserts[] = "
+                    INSERT INTO invoice_taxes (invoice_id, tax_name, subtotal, status)
+                    VALUES ('$invoice_id', '".$tax['name']."', '".$tax['value']."', 2)
+                ";
+            }
+        }
+        if (count($inserts)>0) {
+            DB::insert(implode(';', $inserts));
+        }
+    }
+
+    public static function get_workers_used($filter) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    DISTINCT(movements.requested_by) AS user_data_id, user_data.document_type, user_data.document_number, user_data.name
+                FROM movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_departments_used($filter) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    DISTINCT(movements.department_id) AS department_id, departments.department_name
+                FROM movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_movement_categories($module) {
+
+        $where = "status=2 AND module='$module'";
+        $order = "category_description";
+
+        return DB::select(
+            "
+                SELECT
+                    category_id, category_description, modifier
+                FROM movement_categories
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_categories_used($filter) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    DISTINCT(movements.category_id) AS category_id, movement_categories.category_description
+                FROM movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_movement_types() {
+
+        $where = "status=2";
+        $order = "type_description";
+
+        return DB::select(
+            "
+                SELECT
+                    type_id, type_description
+                FROM movement_types
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_invoices($movement_id) {
+
+        $where = "fund_invoices.movement_id=$movement_id";
+        $order = "invoices.invoice_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    invoices.invoice_id, invoices.invoice_date,
+                    invoices.supplier_id, invoices.supplier_name,
+                    invoices.city, invoices.phone, invoices.email,
+                    GROUP_CONCAT(
+                        CONCAT(invoice_taxes.tax_name, '|', invoice_taxes.subtotal)
+                        SEPARATOR '!'
+                    ) AS tax_list,
+                    invoices.base_value,
+                    (invoices.base_value+IFNULL(SUM(invoice_taxes.subtotal),0)) AS total
+                FROM fund_invoices
+                LEFT JOIN invoices ON invoices.invoice_id=fund_invoices.invoice_id
+                LEFT JOIN invoice_taxes ON invoice_taxes.invoice_id=invoices.invoice_id AND invoice_taxes.subtotal>0
+                WHERE $where
+                GROUP BY invoices.invoice_id
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_types_used($filter) {
+
+        $where = self::get_filter_query($filter);
+        $order = "movement_types.type_description";
+
+        return DB::select(
+            "
+                SELECT
+                    DISTINCT(movements.type_id) AS type_id, movement_types.type_description
+                FROM movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_movement($movement_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    movements.movement_id, movements.movement_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    movements.cash_reg_id,
+                    movements.details,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    departments.department_id, departments.department_name,
+                    movements.income, movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date
+                FROM movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE movements.movement_id=$movement_id
+            "
+        );
+    }
+
+    public static function get_reference($movement_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    reference.movement_date, movement_categories.category_description,
+                    user_data.document_number, user_data.name AS requested_by,
+                    reference.income, reference.outcome
+                FROM movements
+                INNER JOIN movements AS reference ON reference.movement_id=movements.parent_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=reference.category_id
+                LEFT JOIN user_data ON user_data.user_data_id=reference.requested_by
+                WHERE movements.movement_id=$movement_id
+            "
+        );
+    }
+
+    public static function get_movements($filter=null) {
+
+        $where = self::get_filter_query($filter);
+        $order = "movements.status ASC, movements.movement_date DESC, movements.movement_id DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    movements.movement_id, movements.movement_date, movements.paid,
+                    movements.parent_id,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
+                    movements.details,
+                    user_data.name AS requested_by,
+                    departments.department_id, departments.department_name, movements.cash_reg_id,
+                    IF(movements.category_id!=1, movements.income, linked.total) AS income,
+                    movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM movements
+                LEFT JOIN (
+                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    FROM movements
+                    LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                    WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (121,123)
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_totals($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        $totals = DB::select(
+            "
+                SELECT
+                    SUM(IF(movements.parent_id IS NULL, movements.income, 0)) AS income,
+                    SUM(IF(movements.paid=TRUE, movements.outcome-IFNULL(linked.total,0), 0)) AS outcome
+                FROM movements
+                LEFT JOIN (
+                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    FROM movements
+                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123)
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.fund_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE $where
+            "
+        );
+
+        if ($totals!=null && count($totals)>0) {
+            return $totals[0];
+        }
+        else {
+            return ['income'=>0, 'outcome'=>0];
+        }
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                /*case 'worker':
+                    $where .= "
+                        AND movements.worker_id=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['parent_id']) && $filter['parent_id']!='') {
+                $where .= " AND movements.parent_id=".$filter['parent_id'];
+            }
+
+            if (isset($filter['linked_id']) && $filter['linked_id']!='') {
+                $where .= " AND (movements.movement_id=".$filter['linked_id']." OR movements.parent_id=".$filter['linked_id'].")";
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND movements.movement_date>='".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND movements.movement_date<='".$filter['date_end']."'";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!='') {
+                $where .= "
+                    AND (
+                        LOWER(movement_types.type_description) LIKE'%".strtolower($filter['keyword'])."%'
+                        OR
+                        LOWER(movement_categories.category_description) LIKE'%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['worker']) && $filter['worker']!='') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.document_number) LIKE'%".strtolower($filter['worker'])."%'
+                        OR
+                        LOWER(user_data.name) LIKE'%".strtolower($filter['worker'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
+                $where .= " AND movements.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
+    }
+}
+?>
