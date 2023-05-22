@@ -10,6 +10,7 @@ class PermissionsModel {
     }
 
     public static function add_account($created_by, $username, $password, $user_data_id, $role_id) {
+
         $module = DB::insert(
             "
                 INSERT INTO user_accounts (
@@ -151,7 +152,6 @@ class PermissionsModel {
                 )
             "
         );
-        DB::log_query();
 
         return $action;
     }

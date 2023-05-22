@@ -1,0 +1,356 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class LoansModel {
+
+    public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $period) {
+
+        $q = (float) $quantity;
+        $i = (float) $interest / 100;
+        $f = (float) $fees;
+
+        $fee = ceil(($q * (((1 + $i)**$f)*$i) / (((1 + $i)**$f)-1) / 50)) * 50;
+
+        $status = DB::insert(
+            "
+                INSERT INTO loans(
+                    loan_date,
+                    worker_id,
+                    quantity,
+                    interest,
+                    fees,
+                    fee,
+                    period,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$loan_date',
+                    $worker_id,
+                    $quantity,
+                    $interest,
+                    $fees,
+                    $fee,
+                    '$period',
+                    $created_by,
+                    NOW(),
+                    160
+                )
+            "
+        );
+
+        if ($status===true) {
+
+            $loan = DB::select(
+                "
+                    SELECT loan_id, loan_date, worker_id, quantity, interest, fee, period
+                    FROM loans
+                    WHERE loan_date='$loan_date' AND worker_id=$worker_id AND status=160
+                "
+            )[0];
+
+            self::add_payment($loan['loan_id'], $loan['loan_date'], $loan['period'], $loan['fee'], $loan['quantity'], 0, $i*$loan['quantity'], $i);
+            return $loan;
+        }
+
+        return null;
+    }
+
+    public static function add_payment($loan_id, $due_date, $period, $fee, $quantity, $penalty, $interest, $i) {
+
+        $expected = min(ceil(($quantity*(1+$i))/50) * 50, $fee);
+
+        if ($quantity>0) {
+            DB::insert(
+                "
+                    INSERT INTO loan_payments (
+                        loan_id,
+                        due_date,
+                        expected,
+                        received,
+                        capital,
+                        interest,
+                        debt,
+                        balance,
+                        status
+                    )
+                    VALUES (
+                        $loan_id,
+                        IF($penalty>0, DATE_ADD(DATE(NOW()), INTERVAL $period), DATE_ADD('$due_date', INTERVAL $period)),
+                        $expected,
+                        0,
+                        0,
+                        $quantity * $i,
+                        $quantity,
+                        $quantity,
+                        165
+                    )
+                "
+            );
+        }
+        else {
+            DB::update(
+                "
+                    UPDATE loans
+                    SET status=162
+                    WHERE loan_id=$loan_id
+                "
+            );
+        }
+    }
+
+    public static function update_payment($updated_by, $payment_id, $loan_id, $payment_date, $received, $observations) {
+
+        $status = DB::update(
+            "
+                UPDATE loan_payments
+                SET
+                    payment_date='$payment_date',
+                    received=$received,
+                    capital=IF($received-interest>=0, $received-interest, 0),
+                    balance=debt-capital+penalty,
+                    observations='".htmlentities($observations)."',
+                    updated_by=$updated_by,
+                    update_date=NOW(),
+                    status=IF(DATEDIFF('$payment_date', due_date)>5, 166, 167)
+                WHERE payment_id=$payment_id
+            "
+        );
+
+        if ($status) {
+
+            DB::update(
+                "
+                    UPDATE loans
+                    SET status=IF(DATEDIFF('$payment_date', due_date)>5, 161, status)
+                    WHERE loan_id=$loan_id
+                "
+            );
+
+            $payment = DB::select(
+                "
+                    SELECT payment_id, loan_id, due_date, payment_date, debt, penalty, expected, received, capital, interest, balance, observations, updated_by, update_date, status
+                    FROM loan_payments
+                    WHERE payment_id=$payment_id
+                "
+            )[0];
+
+            $loan = DB::select(
+                "
+                    SELECT loan_id, loan_date, worker_id, quantity, interest, fee, period
+                    FROM loans
+                    WHERE loan_id=$loan_id
+                "
+            )[0];
+
+            self::add_payment($loan_id, $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
+        }
+
+        return null;
+    }
+
+
+    public static function update_payment_status() {
+
+        $status = DB::update(
+            "
+                UPDATE loan_payments
+                SET
+                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*interest/30, 0),
+                    balance=(debt-capital)+penalty,
+                    status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND status=165, 166, status)
+            "
+        );
+    }
+
+    public static function update_loan_status($loan_id) {
+
+        $loans = DB::select(
+            "
+                SELECT
+                    loans.loan_id,
+                    SUM(IF(loans.parent_id IS NULL, loans.income, 0)) AS income,
+                    SUM(IF(loans.paid=TRUE, loans.outcome-IFNULL(linked.total,0), 0)) AS outcome
+                FROM loans
+                LEFT JOIN (
+                    SELECT loans.parent_id, SUM(loans.income)+SUM(loans.outcome) AS total
+                    FROM loans
+                    WHERE loans.parent_id IS NOT NULL AND loans.status NOT IN (121,123)
+                    GROUP BY loans.parent_id
+                ) AS linked ON linked.parent_id=loans.loan_id
+                WHERE status=120 AND loan_id=$loan_id
+                GROUP BY loans.loan_id
+                HAVING income=outcome
+            "
+        );
+
+        if ($loans!=null && count($loans)>0) {
+
+            DB::update(
+                "
+                    UPDATE IGNORE loans
+                    SET status=122
+                    WHERE loan_id IN (".implode(', ', array_column($loans, 'loan_id')).")
+                "
+            );
+        }
+    }
+
+    public static function get_periods() {
+
+        return [
+            '15 DAY' => ['period_id'=>'15 DAY', 'period_description'=>'Quincenal'],
+            '1 MONTH' => ['period_id'=>'1 MONTH', 'period_description'=>'Mensual']
+        ];
+    }
+
+
+    public static function get_loan($loan_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    loans.loan_id, loans.loan_date,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
+                    loans.observations
+                FROM loans
+                LEFT JOIN user_data ON user_data.user_data_id=loans.worker_id
+                WHERE loans.loan_id=$loan_id
+            "
+        );
+    }
+
+    public static function get_loans($filter=null) {
+
+        self::update_payment_status();
+
+        $where = self::get_filter_query($filter);
+        $order = "loans.status ASC, loans.loan_date DESC, loans.loan_id DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    loans.loan_id, loans.loan_date,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
+                    last.payment_date, last.expected, last.received,
+                    SUM(loan_payments.received) AS paid, SUM(loan_payments.interest) AS interests, SUM(loan_payments.penalty) AS penalties,
+                    created.username AS created_by, loans.creation_date,
+                    loans.observations,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM loans
+                LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                LEFT JOIN loan_payments AS last ON last.loan_id=loans.loan_id AND last.payment_id=(
+                    SELECT MAX(payment_id)
+                    FROM loan_payments
+                    WHERE received>0 AND loan_payments.loan_id=loans.loan_id
+                )
+                LEFT JOIN user_data ON user_data.user_data_id=loans.worker_id
+                LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=loans.status
+                WHERE $where
+                GROUP BY loans.loan_id
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_payments($loan_id) {
+
+        self::update_payment_status();
+
+        $where = "loan_id=$loan_id";
+        $order = "loan_payments.payment_id DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    payment_id,
+                    due_date, payment_date,
+                    expected, received, capital, interest, balance, penalty,
+                    updated.username AS updated_by, loan_payments.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM loan_payments
+                LEFT JOIN user_accounts AS updated ON updated.user_id=loan_payments.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=loan_payments.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_totals($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        $totals = DB::select(
+            "
+                SELECT
+                    SUM(quantity) AS quantity,
+                    SUM(payments.received) AS paid,
+                    SUM(payments.interests+payments.penalties) AS revenue
+                FROM loans
+                LEFT JOIN (
+                    SELECT loan_id,
+                    SUM(received) AS received, SUM(interest) AS interests, SUM(penalty) AS penalties
+                    FROM loan_payments
+                    GROUP BY loan_id
+                ) AS payments ON payments.loan_id=loans.loan_id
+                LEFT JOIN user_data ON user_data.user_data_id=loans.worker_id
+                LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
+                WHERE $where
+            "
+        );
+
+        if ($totals!=null && count($totals)>0) {
+            return $totals[0];
+        }
+        else {
+            return ['quantity'=>0, 'paid'=>0, 'utilities'=>0];
+        }
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                /*case 'worker':
+                    $where .= "
+                        AND loans.worker_id=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND loans.loan_date>='".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND loans.loan_date<='".$filter['date_end']."'";
+            }
+
+            if (isset($filter['worker']) && $filter['worker']!='') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.document_number) LIKE'%".strtolower($filter['worker'])."%'
+                        OR
+                        LOWER(user_data.name) LIKE'%".strtolower($filter['worker'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
+                $where .= " AND loans.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
+    }
+}
+?>

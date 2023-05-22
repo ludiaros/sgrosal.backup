@@ -131,6 +131,45 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('form_add_loan')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+
+            var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
+            $('fee').innerHTML = "$ " + Intl.NumberFormat('es-CO').format(fee);
+
+            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+            render_payments(payments, $('payments').getElement('tbody'));
+
+            $$('input').each(
+                function(input) {
+                    input.addEvent(
+                        'click',
+                        function(click) {
+                            click.target.select();
+                        }
+                    );
+                    input.addEvent(
+                        'keyup',
+                        function() {
+                            var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
+                            $('fee').innerHTML = "$ " + Intl.NumberFormat('es-CO').format(fee);
+
+                            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                            render_payments(payments, $('payments').getElement('tbody'));
+                        }
+                    );
+                }
+            );
+            $('period').addEvent(
+                'change',
+                function() {
+                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                    render_payments(payments, $('payments').getElement('tbody'));
+                }
+            );
+
+        }
+
         if ($('form_add_medical_report')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             $('worker_id_visible').focus();
@@ -690,4 +729,48 @@ function add_clicks(identifier, container) {
             );
         }
     );
+}
+
+function calculate_fee(quantity, interest, fees) {
+    var q = parseFloat(quantity);
+    var i = parseFloat(interest) / 100;
+    var f = parseFloat(fees);
+    console.log(q, i, f);
+    return Math.ceil((q * (((1+i)**f)*i) / (((1+i)**f)-1)) / 50) * 50;
+}
+
+function calculate_payments(due_date, period, balance, interest, fees) {
+    period = period.split(" ");
+    var fee = calculate_fee(balance, interest, fees);
+    var payments = [];
+    while (balance>0) {
+        fee = Math.min(Math.ceil(fee/50)*50, Math.ceil(balance*(1+(interest/100))/50)*50);
+        due_date = moment(due_date).add(period[0], period[1]).format('YYYY-MM-DD');
+        max_date = moment(due_date).add(5, 'DAY').format('YYYY-MM-DD');
+        var interests = balance * interest/100;
+        var capital = fee - interests;
+        balance = balance - capital;
+        payments.push({due_date: due_date, max_date: max_date, interests: interests, capital: capital, balance: balance, fee: fee});
+    }
+
+    return payments;
+}
+
+function render_payments(payments, tbody) {
+    console.log(payments);
+    var rows = "";
+    payments.forEach(payment => {
+        rows += "<tr>";
+        rows += "<td>" + payment.due_date + "<br/>" + payment.max_date + "</td>";
+        rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.fee.toFixed(2)) + "</td>";
+        rows += "<td class='quantity'>";
+        rows += "$ " + Intl.NumberFormat('es-CO').format(payment.interests.toFixed(2));
+        rows += "<br/>";
+        rows += "$ " + Intl.NumberFormat('es-CO').format(payment.capital.toFixed(2));
+        rows += "</td>";
+        rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.balance.toFixed(2)) + "</td>";
+        rows += "</tr>";
+    });
+
+    tbody.innerHTML = rows;
 }
