@@ -111,6 +111,7 @@ class LoansModel {
                     observations,
                     income,
                     outcome,
+                    revenue,
                     last_update,
                     created_by,
                     creation_date,
@@ -123,6 +124,7 @@ class LoansModel {
                     '".htmlentities($observations)."',
                     (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    0,
                     '$investment_date',
                     $created_by,
                     NOW(),
@@ -324,17 +326,38 @@ class LoansModel {
             "
         );
     }
-    public static function get_investments() {
+    public static function get_investments($filter) {
 
         $where = "1";
         $order = "fund_investments.investment_id DESC";
+
+        if ($filter!=null) {
+
+            if (isset($filter['group']) && $filter['group']>0) {
+
+                return DB::select(
+                    "
+                        SELECT
+                            SUM(fund_investments.income) AS income,
+                            SUM(fund_investments.outcome) AS outcome,
+                            SUM(fund_investments.revenue) AS revenue,
+                            user_data.document_type, user_data.document_number, user_data.name
+                        FROM fund_investments
+                        INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
+                        WHERE $where
+                        GROUP BY fund_investments.worker_id
+                        ORDER BY $order
+                    "
+                );
+            }
+        }
 
         return DB::select(
             "
                 SELECT
                     fund_investments.investment_id,
                     fund_investments.investment_date, fund_investments.last_update, fund_investments.observations,
-                    fund_investments.income, fund_investments.outcome,
+                    fund_investments.income, fund_investments.outcome, fund_investments.revenue,
                     user_data.document_type, user_data.document_number, user_data.name,
                     movement_categories.category_id, movement_categories.category_description,
                     created.username AS created_by, fund_investments.creation_date,

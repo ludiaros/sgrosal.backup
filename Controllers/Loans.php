@@ -147,17 +147,26 @@ class Controller {
                         }
                     }
                     else {
+                        if (isset($paths[3])) {
+                            if ($paths[3]=='group') {
+                                $_SESSION[$path][$appname]['group'] = $paths[4];
+                                echo ($_SESSION[$path][$appname]['group']);
+                                //echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['employee'] = true;
                         $filter['status'] = [2];
+                        $filter['group'] = (isset($_SESSION[$path][$appname]['group']) ? $_SESSION[$path][$appname]['group'] : 1);
                         $workers = WorkersModel::get_workers($filter);
                         $categories = CashboxModel::get_movement_categories('fund');
-                        $investments = LoansModel::get_investments();
+                        $investments = LoansModel::get_investments($filter);
 
                         LoansViews::open_container($title);
-                        LoansViews::form_add_investment($path, $workers, $categories, $investments);
+                        LoansViews::form_add_investment($path, $workers, $categories, $filter['group'], $investments);
                         LoansViews::close_container();
                     }
                     break;
