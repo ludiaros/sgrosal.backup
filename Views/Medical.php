@@ -1,7 +1,6 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
 /*require __DIR__ . '/../vendor/autoload.php';
 
 use Twig\Environment;

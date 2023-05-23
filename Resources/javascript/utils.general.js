@@ -131,6 +131,10 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('form_add_investments')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+        }
+
         if ($('form_add_loan')!=null) {
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
 

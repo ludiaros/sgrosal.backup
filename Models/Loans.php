@@ -100,6 +100,43 @@ class LoansModel {
         }
     }
 
+    public static function add_investment($created_by, $investment_date, $worker_id, $category_id, $observations, $quantity) {
+
+        $status = DB::insert(
+            "
+                INSERT INTO fund_investments(
+                    investment_date,
+                    worker_id,
+                    category_id,
+                    observations,
+                    income,
+                    outcome,
+                    last_update,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$investment_date',
+                    $worker_id,
+                    $category_id,
+                    '".htmlentities($observations)."',
+                    (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    '$investment_date',
+                    $created_by,
+                    NOW(),
+                    170
+                )
+            "
+        );
+
+        if ($status) {
+            return true;
+        }
+        return null;
+    }
+
     public static function update_payment($updated_by, $payment_id, $loan_id, $payment_date, $received, $observations) {
 
         $status = DB::update(
@@ -150,7 +187,6 @@ class LoansModel {
         return null;
     }
 
-
     public static function update_payment_status() {
 
         $status = DB::update(
@@ -159,7 +195,7 @@ class LoansModel {
                 SET
                     penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*interest/30, 0),
                     balance=(debt-capital)+penalty,
-                    status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND status=165, 166, status)
+                    status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, status)
             "
         );
     }
@@ -195,6 +231,12 @@ class LoansModel {
                 "
             );
         }
+    }
+
+    public static function update_revenue($start_date, $end_date) {
+
+        //SET @revenue = (SELECT SUM(interest+penalty) FROM loan_payments WHERE received>0 AND (payment_date BETWEEN $start_date AND $end_date));
+        //SET @totals = (SELECT SUM(DATEDIFF($end_date, investment_date)) FROM fund_investments WHERE income>0);
     }
 
     public static function get_periods() {
@@ -236,7 +278,9 @@ class LoansModel {
                     user_data.document_type, user_data.document_number, user_data.name,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     last.payment_date, last.expected, last.received,
-                    SUM(loan_payments.received) AS paid, SUM(loan_payments.interest) AS interests, SUM(loan_payments.penalty) AS penalties,
+                    SUM(loan_payments.received) AS paid,
+                    SUM(IF(loan_payments.received>0, loan_payments.interest, 0)) AS interests,
+                    SUM(loan_payments.penalty) AS penalties,
                     created.username AS created_by, loans.creation_date,
                     loans.observations,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -280,6 +324,33 @@ class LoansModel {
             "
         );
     }
+    public static function get_investments() {
+
+        $where = "1";
+        $order = "fund_investments.investment_id DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    fund_investments.investment_id,
+                    fund_investments.investment_date, fund_investments.last_update, fund_investments.observations,
+                    fund_investments.income, fund_investments.outcome,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    movement_categories.category_id, movement_categories.category_description,
+                    created.username AS created_by, fund_investments.creation_date,
+                    updated.username AS updated_by, fund_investments.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
+                INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
+                LEFT JOIN user_accounts AS created ON created.user_id=fund_investments.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=fund_investments.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_investments.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
 
     public static function get_totals($filter=null) {
 
@@ -293,8 +364,11 @@ class LoansModel {
                     SUM(payments.interests+payments.penalties) AS revenue
                 FROM loans
                 LEFT JOIN (
-                    SELECT loan_id,
-                    SUM(received) AS received, SUM(interest) AS interests, SUM(penalty) AS penalties
+                    SELECT
+                        loan_id,
+                        SUM(received) AS received,
+                        SUM(IF(received>0, interest, 0)) AS interests,
+                        SUM(penalty) AS penalties
                     FROM loan_payments
                     GROUP BY loan_id
                 ) AS payments ON payments.loan_id=loans.loan_id

@@ -1,4 +1,5 @@
 <?php
+
 class Controller {
 
     public function _construct() {
@@ -7,6 +8,7 @@ class Controller {
     public function start($server, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
+        include_once("./Models/Cashbox.php");
         include_once("./Models/Loans.php");
         include_once("./Models/Workers.php");
         include_once("./Models/Users.php");
@@ -125,6 +127,39 @@ class Controller {
                     break;
 
                 case 'wallet':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SAVE") {
+                            $investment = LoansModel::add_investment(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['investment_date'],
+                                $_POST['worker_id'],
+                                $_POST['category_id'],
+                                $_POST['observations'],
+                                $_POST['quantity']
+                            );
+                            if ($investment!=null) {
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['employee'] = true;
+                        $filter['status'] = [2];
+                        $workers = WorkersModel::get_workers($filter);
+                        $categories = CashboxModel::get_movement_categories('fund');
+                        $investments = LoansModel::get_investments();
+
+                        LoansViews::open_container($title);
+                        LoansViews::form_add_investment($path, $workers, $categories, $investments);
+                        LoansViews::close_container();
+                    }
                     break;
 
                 case 'print':

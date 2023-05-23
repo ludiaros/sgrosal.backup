@@ -1,0 +1,104 @@
+<div id="form_add_investments" class="form-action">
+    <form method="POST" action="{{path}}/wallet">
+        <span class="form-title">
+            <a class="back" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+            Inversiones
+        </span>
+
+        <fieldset class="width45">
+            <legend>Nueva inversión o retiro</legend>
+
+            <br /><label class="small">Fecha</label>
+            <input type="date" name="investment_date" value="{{'now'|date('Y-m-d')}}" required />
+
+            <br /><label class="small">Empleado</label>
+            <span class='select search' id='workers'>
+                <div class='select-title'>
+                    <input type='hidden' id='worker_id' name='worker_id' />
+                    <input id='worker_id_visible' type='text' size='45' placeholder='Seleccione vinculado...' required />
+                </div>
+
+                <div class='select-content'>
+                    {% for worker in workers %}
+                    <span class='worker_ids' data-value='{{worker.user_data_id}}'>[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</span>
+                    {% endfor %}
+                </div>
+            </span>
+
+            <br /><label class="small">Tipo</label>
+            <select name="category_id">
+                {% for category in categories %}
+                <option value="{{category.category_id}}">{{category.category_description|raw}}</option>
+                {% endfor %}
+            </select>
+
+            <br /><label class="small">Valor</label>
+            <input type="number" name="quantity" min="50" step="50" placeholder="Valor..." required />
+
+            <br /><label class="small">Observaciones</label>
+            <textarea name="observations" placeholder="Observaciones..." cols="45"></textarea>
+
+            <span class="actions">
+                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+            </span>
+        </fieldset>
+
+        <fieldset class="width55">
+            <legend>Pagos</legend>
+
+            <div style="height:34em; overflow-y:scroll;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ID</th>
+                            <th>Reportó<br/>Actualizó</th>
+                            <th>Fecha<br/>Tipo</th>
+                            <th class="quantity">Ingreso</th>
+                            <th class="quantity">Egreso</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% set income = 0 %}
+                        {% set outcome = 0 %}
+                        {% for investment in investments %}
+                        {% set income = income + investment.income %}
+                        {% set outcome = outcome + investment.outcome %}
+                        <tr class="{{investment.class}}">
+                            <td style='text-align:center;'><h1 class='status {{investment.class}}' title='{{investment.title}}'><i class='fas {{investment.icon}}'></i></h1></td>
+                            <td>{{investment.investment_id}}</td>
+                            <td class="users">
+                                <span title="Ingresado: {{investment.creation_date}}">{{investment.created_by}}</span>
+                                <br/>
+                                <span title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</span>
+                            </td>
+                            <td>
+                                {{investment.investment_date}}
+                                <br/>
+                                {{investment.name}} <i class="fas fa-circle-info info small" title="{{investment.category_description|raw}}"></i>
+                            </td>
+                            <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
+                            <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td class='totals'>TOTALES</td>
+                            <td class='totals income'>$ {{income|number_format(2, ',', '.')}}</td>
+                            <td class='totals outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </fieldset>
+    </form>
+</div>

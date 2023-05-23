@@ -1,0 +1,93 @@
+
+<div id="form_update_payment" class="form-action">
+    <form method="POST" action="{{path}}/payment">
+        <span class="form-title">
+            <a class="back" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+            Reporte de pagos
+        </span>
+        <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
+        <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />
+
+        <fieldset>
+            <legend>Nuevo pago</legend>
+
+            <br /><label>Deudor</label>
+            <input type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
+
+            <br /><label>Préstamo</label>
+            <input type="text" size="30" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % en {{loan.fees}} cuotas" readonly />
+
+            <br /><label>Fecha esperada</label>
+            <input type="date" value="{{payment.due_date}}" readonly />
+
+            <br /><label>Fecha de pago</label>
+            <input type="date" name="payment_date" min="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{'now'|date('Y-m-d')}}" />
+
+            <br /><label>Pago recibido</label>
+            <input type="number" name="received" min="50" max="999999999" step="50" value="{{payment.expected + payment.penalty}}" required />
+            de
+            <span class="quantity">$ {{payment.expected|number_format}}</span>
+            {% if (payment.penalty>0) %} <span class="quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {%endif%}
+
+            <br /><label>Observaciones</label>
+            <textarea name="observations" placeholder="Observaciones..." cols="50"></textarea>
+
+            {% if (payment.received==0) %}
+            <span class="actions">
+                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+            </span>
+            {%endif%}
+
+        </fieldset>
+
+        <fieldset>
+            <legend>Pagos</legend>
+
+            <div style="height:34em; overflow-y:scroll;">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ID</th>
+                            <th>Reportó</th>
+                            <th>Fecha pago<br/>Fecha límite</th>
+                            <th class="quantity">Recibido<br/>Cuota</th>
+                            <th class="quantity">Interés<br/>Capital</th>
+                            <th class="quantity">Saldo<br/>Mora</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr class="{{payment.class}}">
+                            <td style='text-align:center;'><h1 class='status {{payment.class}}' title='{{payment.title}}'><i class='fas {{payment.icon}}'></i></h1></td>
+                            <td>{{payment.payment_id}}</td>
+                            <td class="users">
+                                <span title="Ingresado: {{payment.update_date}}">{{payment.updated_by}}</span>
+                            </td>
+                            <td>{{payment.payment_date}}<br/>{{payment.due_date}}</td>
+                            <td class="quantity">
+                                $ {{payment.received|number_format}}
+                                <br/>
+                                $ {{payment.expected|number_format}}
+                            </td>
+                            <td class="quantity">
+                                $ {{payment.interest|number_format(2, ",", ".")}}
+                                <br/>
+                                $ {{payment.capital|number_format(2, ",", ".")}}
+                            </td>
+                            <td class="quantity">
+                                $ {{payment.balance|number_format(2, ",", ".")}}
+                                <br/>
+                                $ {{payment.penalty|number_format(2, ",", ".")}}
+                            </td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+    </form>
+</div>

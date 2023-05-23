@@ -255,9 +255,11 @@ form { display:inline; margin:0; padding:0; }
 form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
 form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); height:calc(100% - 46px); }
-form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); height:calc(100% - 46px); float:right; }
+form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); height:calc(100% - 46px); }
+form fieldset.width60 { min-width:calc(60% - 10px); width:calc(60% - 10px); height:calc(100% - 46px); }
+form fieldset.width40 { min-width:calc(40% - 10px); width:calc(40% - 10px); height:calc(100% - 46px); }
 form fieldset.width55 { min-width:calc(55% - 10px); width:calc(55% - 10px); height:calc(100% - 46px); }
-form fieldset.width45 { min-width:calc(45% - 10px); width:calc(45% - 10px); height:calc(100% - 46px); float:right; }
+form fieldset.width45 { min-width:calc(45% - 10px); width:calc(45% - 10px); height:calc(100% - 46px); }
 form fieldset.width33 { margin:0 5px; min-width:calc(33% - 15px); width:calc(33% - 15px); height:calc(100% - 46px); }
 form fieldset.full-width { width:100%; }
 form fieldset.left { float:left; }
@@ -468,6 +470,7 @@ i.flag.warning { color:#CC9900; }
 
 i.info { color:#448888 !important; font-size:1.1em; margin:0 0.25em; }
 i.info:hover { cursor:pointer; }
+i.info.small { font-size:0.9em; }
 
 i.status.enabled { color:#006600; }
 i.status.warning { color:#CC9900; }

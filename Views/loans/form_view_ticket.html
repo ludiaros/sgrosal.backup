@@ -1,0 +1,83 @@
+
+<div id='form_view_ticket' class='form-action'>
+    <form method='POST' action='{{path}}/view' autocomplete='off'>
+        <span class='form-title'>
+            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+            Ver ticket
+        </span>
+
+        <fieldset>
+            <legend>Resumen</legend>
+
+            <br /><label>Fecha</label>
+            <input type='date' value='{{loan.loan_date}}' disabled />
+
+            <br /><label>Recibe</label>
+            <input type='text' size='50' value='[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}' disabled />
+
+            <br /><label>Cantidad prestada</label>
+            <input type='text' size='10' value='$ {{loan.quantity|number_format}}' disabled />
+
+            <br /><label>Tasa de interés</label>
+            <input type='text' size='20' value='{{loan.interest}} % {{periods[loan.period].period_description}}' disabled />
+
+            <br /><label>Cuotas</label>
+            <input type='text' size='30' value='{{loan.fees}} cuotas de $ {{loan.fee|number_format}}' disabled />
+
+            <br /><label>Observaciones</label>
+            <textarea name='observations' placeholder='Observaciones adicionales...' cols='50' disabled>{{loan.observations}}</textarea>
+        </fieldset>
+
+        <fieldset>
+            <legend>Pagos</legend>
+
+            <div style='height:34em; overflow-y:scroll;'>
+                <table class='data'>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Reportó</th>
+                            <th>Fecha pago<br/>Fecha límite</th>
+                            <th class='quantity'>Recibido<br/>Cuota</th>
+                            <th class='quantity'>Interés<br/>Capital</th>
+                            <th class='quantity'>Saldo<br/>Mora</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr class='{{payment.class}}'>
+                            <td style='text-align:center;'><h1 class='status {{payment.class}}' title='{{payment.title}}'><i class='fas {{payment.icon}}'></i></h1></td>
+                            <td class='users'>
+                                <span title='Ingresado: {{payment.update_date}}'>{{payment.updated_by}}</span>
+                            </td>
+                            <td>
+                                {{payment.payment_date}}
+                                <br/>
+                                {{payment.due_date}}
+                            </td>
+                            <td class='quantity'>
+                                $ {{payment.received|number_format}}
+                                <br/>
+                                $ {{payment.expected|number_format}}
+                            </td>
+                            <td class='quantity'>
+                                $ {{payment.interest|number_format(2, ',', '.')}}
+                                <br/>
+                                $ {{payment.capital|number_format(2, ',', '.')}}
+                            </td>
+                            <td class='quantity'>
+                                $ {{payment.balance|number_format(2, ',', '.')}}
+                                <br/>
+                                $ {{payment.penalty|number_format(2, ',', '.')}}
+                            </td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+    </form>
+</div>
