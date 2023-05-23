@@ -92,8 +92,7 @@
                             <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
                             <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
                             <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">
-                                $ {{(investment.income+investment.revenue<investment.outcome ? investment.outcome-(investment.income+investment.revenue) : (investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
+                            <td class="quantity">$ {{((investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
                             </td>
                             <td></td>
                         </tr>
@@ -109,7 +108,7 @@
                             <td class='totals income'>$ {{income|number_format(2, ',', '.')}}</td>
                             <td class='totals outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
                             <td class='totals income'>$ {{revenue|number_format(2, ',', '.')}}</td>
-                            <td class='totals income'>$ {{(income+revenue<outcome ? outcome-(income+revenue) : (income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
+                            <td class='totals'>$ {{((income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
                             <td></td>
                         </tr>
                     </tfoot>
@@ -142,9 +141,7 @@
                             <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
                             <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
                             <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">
-                                $ {{(investment.outcome+investment.revenue<investment.outcome ? investment.outcome-(investment.income+investment.revenue) : (investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
-                            </td>
+                            <td class="quantity">$ {{((investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}</td>
                             <td></td>
                         </tr>
                         {% endfor %}
@@ -157,7 +154,7 @@
                             <td class='totals income'>$ {{income|number_format(2, ',', '.')}}</td>
                             <td class='totals outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
                             <td class='totals income'>$ {{revenue|number_format(2, ',', '.')}}</td>
-                            <td class='totals {{income+revenue<outcome ? 'outcome' : 'income'}}'>$ {{(income+revenue<outcome ? outcome-(income+revenue) : (income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
+                            <td class='totals'>$ {{((income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
                             <td></td>
                         </tr>
                     </tfoot>
