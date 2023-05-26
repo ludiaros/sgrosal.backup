@@ -4,7 +4,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class InvoicingModel {
 
     public static function get_exported_invoices($root, $zone_dirs, $date_ini, $date_end) {
-
+                
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
 
         $referrals = array();
@@ -13,13 +13,13 @@ class InvoicingModel {
 
             if (!in_array($zone, $zone_dirs)) { continue; }
 
-            $files = is_dir("$root/$zone") ? scandir("$root/$zone") : array();
+            $files = is_dir("$root/$zone") ? scandir("$root/$zone") : [];
 
             foreach ($files as $file) {
 
                 $ext = pathinfo($file, PATHINFO_EXTENSION);
 
-                if (!is_dir("$root/$zone/$file") && in_array($ext, ['xls', 'XLS', 'xlsx', 'XLSX'])) {
+                if (!is_dir("$root/$zone/$file") && in_array($ext, ['xls', 'XLS'])) {
 
                     $reader = (in_array($ext, ['xls', 'XLS']) ? \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls') : \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx'));
                     $spreadsheet = $reader->load("$root/$zone/$file");

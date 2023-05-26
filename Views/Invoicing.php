@@ -18,7 +18,7 @@ class InvoicingViews extends View {
                         <input type='date' id='date_ini' name='date_ini' value='".$date_ini."' />
                         <input type='date' id='date_end' name='date_end' max='$date_end' value='".$date_end."' />
                         <button name='action' value='SEARCH' title='Buscar planillas'><i class='fas fa-search button search'></i></button>
-                        <div style='height:calc(100% - 120px); overflow:auto;'>
+                        <div style='height:30.95em; overflow:auto;'>
                             <table class='data'>
                                 <thead>
                                     <tr>

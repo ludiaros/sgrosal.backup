@@ -58,7 +58,7 @@ class Controller {
                         $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime(' -1 month')));
                         $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime(' -1 day')));
 
-                        $root = "D:/Facturación";
+                        $root = "D:/FacturaciÃ³n";
                         $invoices = InvoicingModel::get_exported_invoices($root, $zone_dirs, $date_ini, $date_end);
 
                         InvoicingViews::open_container($title);
