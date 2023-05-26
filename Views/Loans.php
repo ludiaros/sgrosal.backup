@@ -223,10 +223,10 @@ class LoansViews extends View {
                                 <td></td>
                                 <td></td>
                                 <td class='totals'>TOTAL</td>
-                                <td class='totals'>$ ".number_format($totals['revenue'], 0, ',', '.')."</td>
-                                <td class='totals outcome'>$ ".number_format($totals['quantity'], 0, ',', '.')."</td>
-                                <td class='totals income'>$ ".number_format($totals['paid'], 0, ',', '.')."</td>
-                                <td class='totals ".($totals['paid']<$totals['quantity'] ? 'outcome' : 'income')."'>$ ".number_format($totals['paid']-$totals['quantity'], 0, ',', '.')."</td>
+                                <td class='totals'>$ ".number_format(floatval($totals['revenue']), 0, ',', '.')."</td>
+                                <td class='totals outcome'>$ ".number_format(floatval($totals['quantity']), 0, ',', '.')."</td>
+                                <td class='totals income'>$ ".number_format(floatval($totals['paid']), 0, ',', '.')."</td>
+                                <td class='totals ".($totals['paid']<$totals['quantity'] ? 'outcome' : 'income')."'>$ ".number_format(floatval($totals['paid']-$totals['quantity']), 0, ',', '.')."</td>
                                 <td></td>
                             </tr>
                         </tfoot>

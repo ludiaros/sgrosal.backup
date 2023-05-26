@@ -416,7 +416,7 @@ class ExtractionViews extends View {
                                         <td>
                                             ".substr($extraction['start_time'], 0, 16)."
                                             <br/>
-                                            ".($extraction['end_time']!='0000-00-00 00:00:00' ? substr($extraction['end_time'], 0, 16) : '')."
+                                            ".($extraction['end_time']!='0000-00-00 00:00:00' ? substr(strval($extraction['end_time']), 0, 16) : '')."
                                         </td>
                                         <td class='actions'>
                 ";

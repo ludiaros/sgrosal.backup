@@ -159,13 +159,13 @@ class LoansModel {
 
         if ($status) {
 
-            DB::update(
+            /*DB::update(
                 "
                     UPDATE loans
                     SET status=IF(DATEDIFF('$payment_date', due_date)>5, 161, status)
                     WHERE loan_id=$loan_id
                 "
-            );
+            );*/
 
             $payment = DB::select(
                 "
@@ -223,7 +223,7 @@ class LoansModel {
             "
         );
 
-        if ($loans!=null && count($loans)>0) {
+        if (gettype($loans)=="array") {
 
             DB::update(
                 "
@@ -401,7 +401,7 @@ class LoansModel {
             "
         );
 
-        if ($totals!=null && count($totals)>0) {
+        if (gettype($totals)=="array") {
             return $totals[0];
         }
         else {

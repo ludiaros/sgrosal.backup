@@ -623,7 +623,7 @@ class MeetingViews extends View {
                                 <td class='users'>
                                     <span title='Ingresado: ".$meeting['creation_date']."'>".$meeting['created_by']."</span>
                                 </td>
-                                <td>".$meeting['meeting_date']." <em>".substr($meeting['start_hour'], 0, 5)."</em> - ".$meeting['placement']."<br/>".$meeting['called_by']."</td>
+                                <td>".$meeting['meeting_date']." <em>".substr(strval($meeting['start_hour']), 0, 5)."</em> - ".$meeting['placement']."<br/>".$meeting['called_by']."</td>
                                 <td>".$meeting['department_name']."<br />".$meeting['meeting_description']."</td>
                                 <td><span title='".$meeting['topics']."'>".implode('<br/>', explode('\n', $meeting['topics']))."</span></td>
                                 <td></td>

@@ -58,7 +58,7 @@ class Controller {
                             if ($_POST['action']=='PRINT') {
 
                                 LoansViews::open_container($title);
-                                LoansViews::form_view_ticket($path, $loan);
+                                //LoansViews::form_view_ticket($path, $loan);
                                 LoansViews::close_container();
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
@@ -174,7 +174,7 @@ class Controller {
                 case 'print':
                     $loan = LoansModel::get_loan($paths[3]);
                     LoansViews::open_container($title);
-                    LoansViews::form_view_ticket($path, $loan[0]);
+                    //LoansViews::form_view_ticket($path, $loan[0]);
                     LoansViews::close_container();
 
                     echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
@@ -194,7 +194,7 @@ class Controller {
                     break;
 
                 case 'delete':
-                    LoansModel::delete_loan($paths[3]);
+                    //LoansModel::delete_loan($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

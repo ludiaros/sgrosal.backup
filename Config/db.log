@@ -1,0 +1,16 @@
+************************************************************
+  Date: 2023-05-23 12:10:10
+ Query: 
+                UPDATE loan_payments
+                SET
+                    payment_date='2023-05-23',
+                    received=150000,
+                    capital=IF(150000-interest>=0, 150000-interest, 0),
+                    balance=debt-capital+penalty,
+                    observations='',
+                    updated_by=1,
+                    update_date=NOW(),
+                    status=IF(DATEDIFF('2023-05-23', due_date)>5, 166, 167)
+                WHERE payment_id=1
+            
+Result: 1

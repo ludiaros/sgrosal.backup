@@ -151,7 +151,7 @@ class RoutesViews extends View {
                                                     <option title=''>- Seleccione -</option>
                 ";
                 foreach ($workers as $worker) {
-                    if (trim($worker['name'])==trim($route['driver'])) {
+                    if (trim(strval($worker['name']))==trim(strval($route['driver']))) {
                         parent::$html .= "
                                                     <option title='".$worker['user_data_id']."' selected>".$worker['name']."</option>
                         ";

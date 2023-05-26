@@ -283,7 +283,7 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('cashbox');
             $filter['workers'] = CashboxModel::get_workers_used($filter);
-            $filter['departments'] = CashboxModel::get_departments_used($filter);
+            //$filter['departments'] = CashboxModel::get_departments_used($filter);
             $filter['categories'] = CashboxModel::get_categories_used($filter);
             $filter['types'] = CashboxModel::get_types_used($filter);
 
