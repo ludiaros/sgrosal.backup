@@ -254,9 +254,9 @@ div#details { padding:5px 15px; }
 form { display:inline; margin:0; padding:0; }
 form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
-form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); height:calc(100% - 46px); }
-form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); height:calc(100% - 46px); }
-form fieldset.width60 { min-width:calc(60% - 10px); width:calc(60% - 10px); height:calc(100% - 46px); }
+form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); }
+form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); }
+form fieldset.width60 { min-width:calc(60% - 10px); width:calc(60% - 10px); }
 form fieldset.width40 { min-width:calc(40% - 10px); width:calc(40% - 10px); height:calc(100% - 46px); }
 form fieldset.width55 { min-width:calc(55% - 10px); width:calc(55% - 10px); height:calc(100% - 46px); }
 form fieldset.width45 { min-width:calc(45% - 10px); width:calc(45% - 10px); height:calc(100% - 46px); }

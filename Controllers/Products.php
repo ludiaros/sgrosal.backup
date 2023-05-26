@@ -114,6 +114,23 @@ class Controller {
                             }
                         }
 
+                        if ($paths[3]=='print') {
+                            $filter['control_id'] = $paths[4];
+                            $control_items = ProductsModel::get_inventory_control_items($filter);
+
+                            ProductsViews::open_container($title);
+                            ProductsViews::form_print_inventory_control($path, $control_items);
+                            ProductsViews::close_container();
+
+                            
+                            echo "
+                                <script>
+                                    window.onafterprint = function(event) { window.history.go(-1); }
+                                    window.print();
+                                </script>
+                            ";
+                        }
+
                         if ($paths[3]=='copy') {
                             unset($_SESSION[$appname][$path]['control']['items']);
 
