@@ -585,7 +585,6 @@ class MedicalViews extends View {
                                 <th>EPS<br/>Radicado</th>
                                 <th>D&iacute;as EMP.<br/>Valor</th>
                                 <th>D&iacute;as EPS<br/>Valor</th>
-                                <th>Observaciones</th>
         ";
         if ($role=='ssgt') {
             parent::$html .= "
@@ -667,7 +666,6 @@ class MedicalViews extends View {
                 }
                 parent::$html .= "
                                 </td>
-                                <td>".$medical_report['observations']."</td>
                                 <td>
                 ";
                 if ($role=='ssgt') {
