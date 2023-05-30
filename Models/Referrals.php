@@ -452,14 +452,14 @@ class ReferralsModel {
             "
         );
     }
-
+    
     public static function get_extraction_workers_by_referral($referral_id, $zone_id) {
 
         return DB::select(
             "
                 SELECT
                     referral_items.product_id,
-                    GROUP_CONCAT(user_data.name SEPARATOR ', ') AS name
+                    GROUP_CONCAT(DISTINCT(user_data.name) SEPARATOR ', ') AS name
                 FROM referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
                 LEFT JOIN extraction_products ON extraction_products.product_id=referral_items.product_id

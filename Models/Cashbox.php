@@ -4,44 +4,13 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class CashboxModel {
 
     public static function add_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
-
-        DB::insert(
-            "
-                INSERT INTO movements (
-                    movement_date,
-                    parent_id,
-                    type_id,
-                    category_id,
-                    details,
-                    requested_by,
-                    cashbox_id,
-                    cash_reg_id,
-                    income,
-                    outcome,
-                    paid,
-                    created_by,
-                    creation_date,
-                    status
-                )
-                VALUES (
-                    '$movement_date',
-                    ".($parent_id==null ? 'NULL' : $parent_id).",
-                    $type_id,
-                    $category_id,
-                    '".htmlentities($details)."',
-                    $worker_id,
-                    $department_id,
-                    ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
-                    (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
-                    (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
-                    (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
-                    $created_by,
-                    NOW(),
-                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
-                )
-            "
-        );
-
+DB::set_debug(true);
+        if ($category_id==1) {
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            $category_id = 28;
+        }
+        
         if ($parent_id!=null) {
             self::update_movement_status($parent_id);
         }
@@ -80,6 +49,56 @@ class CashboxModel {
         );
 
         return (isset($movement[0]) ? $movement[0] : null);
+    }
+
+    private static function insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+        
+        $return = DB::insert(
+            "
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$movement_date',
+                    ".($parent_id==null ? 'NULL' : $parent_id).",
+                    $type_id,
+                    ".$category_id.",
+                    '".htmlentities($details)."',
+                    $worker_id,
+                    $department_id,
+                    ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
+                    (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
+                    $created_by,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
+                )
+            "
+        );
+
+        if ($return===true) {
+            return DB::select(
+                "
+                    SELECT movement_id
+                    FROM movements
+                    WHERE movement_date='$movement_date' AND type_id=$type_id AND category_id=$category_id AND cashbox_id=$department_id AND details='".htmlentities($details)."'
+                "
+            );
+        }
     }
 
     public static function update_pending_movement($updated_by, $movement_id) {
@@ -375,14 +394,18 @@ class CashboxModel {
                     movements.details,
                     user_data.name AS requested_by,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
-                    IF(movements.category_id!=1, movements.income, linked.total) AS income,
+                    IF(movements.category_id=28, linked.income, movements.income) AS income,
+                    IF(movements.category_id=28, linked.outcome, movements.outcome) AS outcome,
                     movements.outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM movements
                 LEFT JOIN (
-                    SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
+                    SELECT 
+                        movements.parent_id, 
+                        IF(movement_categories.sum_as_income=1, SUM(movements.income+movements.outcome), 0) AS income,
+                        IF(movement_categories.sum_as_income=0, SUM(movements.income+movements.outcome), 0) AS outcome
                     FROM movements
                     LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                     WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (121,123)

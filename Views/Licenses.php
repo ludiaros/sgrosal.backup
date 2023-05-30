@@ -10,7 +10,7 @@ class LicensesViews extends View {
                 <div class='form-action'>
                     <form id='form_add_license' method='POST' action='$path/license' autocomplete='off'>
                         <span class='form-title'>
-                            <a class='back' title='Ir atr�s'><i class='fas fa-chevron-left action back'></i></a>
+                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
                             Reportar licencia
                         </span>
 

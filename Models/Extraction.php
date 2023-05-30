@@ -115,7 +115,7 @@ class ExtractionModel {
             $where .= " AND DATE(extraction_tasks.end_time)<='$date_end'";
         }
 
-        $result = DB::select(
+        return DB::select(
             "
                 SELECT logs.log_date AS task_date, user_data.name, '09:00:00' AS work_time, ' | | | | ' AS tasks
                 FROM logs
@@ -152,8 +152,6 @@ class ExtractionModel {
                 ORDER BY task_date DESC
             "
         );
-        DB::log_query();
-        return $result;
     }
 
     public static function get_extraction_tasks($filter=null) {

@@ -31,7 +31,14 @@ class DispatchModel {
             "
                 UPDATE referral_items
                 SET ready=ready+$ready
-                WHERE product_id='$product_id' AND referral_id=$referral_id AND details='$details' AND insert_date='$insert_date'
+                WHERE 
+                    product_id='$product_id' 
+                    AND 
+                    referral_id=$referral_id 
+                    AND 
+                    REPLACE(details, '\n',  ' ')=REPLACE('".htmlentities($details)."', '\r\n',  ' ')
+                    AND 
+                    insert_date='$insert_date'
             "
         );
     }

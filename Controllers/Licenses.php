@@ -216,6 +216,36 @@ class Controller {
                     echo "<script>window.history.go(-1);</script>";
                     break;
 
+                case 'xls':
+                    $session = $_SESSION[$appname];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+
+                    $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+                    $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+                    $filter['motive']   = isset($session[$path]['filter']['motive'])    ? $session[$path]['filter']['motive']   : '';
+                    $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+                    $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29,30);
+
+                    $_SESSION['export']['data'] = LicensesModel::get_licenses($filter);
+                    $_SESSION['export']['settings']['columns'] = [
+                        ['id'=>'A', 'title'=>'DOCUMENTO', 'field'=>'document_number'],
+                        ['id'=>'B', 'title'=>'TRABAJADOR', 'field'=>'name'],
+                        ['id'=>'C', 'title'=>'DESDE', 'field'=>'start_date'],
+                        ['id'=>'D', 'title'=>'HASTA', 'field'=>'end_date'],
+                        ['id'=>'E', 'title'=>'TIEMPO', 'field'=>'time'],
+                        ['id'=>'F', 'title'=>'DESCUENTO', 'field'=>'value'],
+                        ['id'=>'G', 'title'=>'TIPO', 'field'=>'type'],
+                        ['id'=>'H', 'title'=>'MOTIVO', 'field'=>'motive'],
+                        ['id'=>'I', 'title'=>'DETALLES', 'field'=>'observations'],
+                        ['id'=>'J', 'title'=>'PLANILLA', 'field'=>'spreadsheet_id']
+                    ];
+                    $_SESSION['export']['settings']['title'] = "A1:J1";
+                    $_SESSION['export']['settings']['money'] = "F";
+
+                    header("Location: ../../export/index.php?type=export");
+                    break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                     break;

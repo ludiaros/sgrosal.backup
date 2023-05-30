@@ -1,16 +1,314 @@
 ************************************************************
-  Date: 2023-05-23 12:10:10
+  Date: 2023-05-30 17:06:44
  Query: 
-                UPDATE loan_payments
-                SET
-                    payment_date='2023-05-23',
-                    received=150000,
-                    capital=IF(150000-interest>=0, 150000-interest, 0),
-                    balance=debt-capital+penalty,
-                    observations='',
-                    updated_by=1,
-                    update_date=NOW(),
-                    status=IF(DATEDIFF('2023-05-23', due_date)>5, 166, 167)
-                WHERE payment_id=1
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '2023-05-30',
+                    NULL,
+                    1,
+                    28,
+                    '',
+                    1,
+                    13,
+                    NULL,
+                    (SELECT IF(modifier=1, 500000, 0) FROM movement_categories WHERE category_id=28),
+                    (SELECT IF(modifier=-1, 500000, 0) FROM movement_categories WHERE category_id=28),
+                    (SELECT accountable FROM movement_categories WHERE category_id=28),
+                    1,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=28)
+                )
             
 Result: 1
+************************************************************
+  Date: 2023-05-30 17:06:44
+ Query: 
+                    SELECT movement_id
+                    FROM movements
+                    WHERE movement_date='2023-05-30' AND type_id=1 AND category_id=28 AND department_id=13 AND details=''
+                
+Result: Unknown column 'department_id' in 'where clause'
+************************************************************
+  Date: 2023-05-30 17:06:44
+ Query: 
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '2023-05-30',
+                    NULL,
+                    1,
+                    1,
+                    '',
+                    1,
+                    13,
+                    NULL,
+                    (SELECT IF(modifier=1, 500000, 0) FROM movement_categories WHERE category_id=1),
+                    (SELECT IF(modifier=-1, 500000, 0) FROM movement_categories WHERE category_id=1),
+                    (SELECT accountable FROM movement_categories WHERE category_id=1),
+                    1,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=1)
+                )
+            
+Result: 1
+************************************************************
+  Date: 2023-05-30 17:06:44
+ Query: 
+                    SELECT movement_id
+                    FROM movements
+                    WHERE movement_date='2023-05-30' AND type_id=1 AND category_id=1 AND department_id=13 AND details=''
+                
+Result: Unknown column 'department_id' in 'where clause'
+************************************************************
+  Date: 2023-05-30 17:06:44
+ Query: 
+                SELECT
+                    movements.movement_id, movements.movement_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    movements.details,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    departments.department_id, departments.department_name,
+                    movements.income, movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date
+                FROM
+                    movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE
+                    movements.movement_date='2023-05-30'
+                    AND
+                    movement_types.type_id=1
+                    AND
+                    movement_categories.category_id=28
+                    AND
+                    departments.department_id=13
+                    AND
+                    movements.details=''
+            
+Result: Array
+(
+    [0] => Array
+        (
+            [movement_id] => 17483
+            [movement_date] => 2023-05-30
+            [type_id] => 1
+            [type_description] => Fiscal
+            [category_id] => 28
+            [category_description] => BALANCE PR&Eacute;STAMOS
+            [details] => 
+            [document_type] => C.C.
+            [document_number] => 1115068427
+            [phone] => 3174244265
+            [requested_by] => LUIS DIDIER ARIAS OSORIO
+            [department_id] => 13
+            [department_name] => SISTEMAS
+            [income] => 0
+            [outcome] => 0
+            [created_by] => ludiaros
+            [creation_date] => 2023-05-30 17:06:44
+            [updated_by] => 
+            [update_date] => 
+        )
+
+)
+
+************************************************************
+  Date: 2023-05-30 17:10:04
+ Query: 
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '2023-05-30',
+                    NULL,
+                    1,
+                    28,
+                    '',
+                    1,
+                    13,
+                    NULL,
+                    (SELECT IF(modifier=1, 500000, 0) FROM movement_categories WHERE category_id=28),
+                    (SELECT IF(modifier=-1, 500000, 0) FROM movement_categories WHERE category_id=28),
+                    (SELECT accountable FROM movement_categories WHERE category_id=28),
+                    1,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=28)
+                )
+            
+Result: 1
+************************************************************
+  Date: 2023-05-30 17:10:04
+ Query: 
+                    SELECT movement_id
+                    FROM movements
+                    WHERE movement_date='2023-05-30' AND type_id=1 AND category_id=28 AND cashbox_id=13 AND details=''
+                
+Result: Array
+(
+    [0] => Array
+        (
+            [movement_id] => 17485
+        )
+
+)
+
+************************************************************
+  Date: 2023-05-30 17:10:04
+ Query: 
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '2023-05-30',
+                    17485,
+                    1,
+                    1,
+                    '',
+                    1,
+                    13,
+                    NULL,
+                    (SELECT IF(modifier=1, 500000, 0) FROM movement_categories WHERE category_id=1),
+                    (SELECT IF(modifier=-1, 500000, 0) FROM movement_categories WHERE category_id=1),
+                    (SELECT accountable FROM movement_categories WHERE category_id=1),
+                    1,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=1)
+                )
+            
+Result: 1
+************************************************************
+  Date: 2023-05-30 17:10:04
+ Query: 
+                    SELECT movement_id
+                    FROM movements
+                    WHERE movement_date='2023-05-30' AND type_id=1 AND category_id=1 AND cashbox_id=13 AND details=''
+                
+Result: Array
+(
+    [0] => Array
+        (
+            [movement_id] => 17486
+        )
+
+)
+
+************************************************************
+  Date: 2023-05-30 17:10:04
+ Query: 
+                SELECT
+                    movements.movement_id, movements.movement_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    movements.details,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    departments.department_id, departments.department_name,
+                    movements.income, movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date
+                FROM
+                    movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE
+                    movements.movement_date='2023-05-30'
+                    AND
+                    movement_types.type_id=1
+                    AND
+                    movement_categories.category_id=28
+                    AND
+                    departments.department_id=13
+                    AND
+                    movements.details=''
+            
+Result: Array
+(
+    [0] => Array
+        (
+            [movement_id] => 17485
+            [movement_date] => 2023-05-30
+            [type_id] => 1
+            [type_description] => Fiscal
+            [category_id] => 28
+            [category_description] => BALANCE PR&Eacute;STAMOS
+            [details] => 
+            [document_type] => C.C.
+            [document_number] => 1115068427
+            [phone] => 3174244265
+            [requested_by] => LUIS DIDIER ARIAS OSORIO
+            [department_id] => 13
+            [department_name] => SISTEMAS
+            [income] => 0
+            [outcome] => 0
+            [created_by] => ludiaros
+            [creation_date] => 2023-05-30 17:10:04
+            [updated_by] => 
+            [update_date] => 
+        )
+
+)
+

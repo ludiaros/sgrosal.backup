@@ -341,10 +341,10 @@ class LicensesModel {
                     IFNULL(
                         IF(
                             licenses.type='Permiso',
-                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1000000)/30/8,
+                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1160000)/30/8,
                             IF (
                                 licenses.type='Licencia',
-                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1000000)/30,
+                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1160000)/30,
                                 0
                             )
                         ),

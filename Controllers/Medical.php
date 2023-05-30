@@ -173,6 +173,38 @@ class Controller {
                     echo "<script>window.history.go(-1);</script>";
                     break;
 
+                case 'xls':
+                    $session = $_SESSION[$appname];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+
+                    $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+                    $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+                    $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+                    $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
+                    $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : array('A.T.', 'E.G.');
+                    $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(40,41);
+                    
+                    $_SESSION['export']['data'] = MedicalModel::get_medical_reports($filter);
+                    $_SESSION['export']['settings']['columns'] = [
+                        ['id'=>'A', 'title'=>'DOCUMENTO', 'field'=>'document_number'],
+                        ['id'=>'B', 'title'=>'TRABAJADOR', 'field'=>'name'],
+                        ['id'=>'C', 'title'=>'TIPO', 'field'=>'event_type'],
+                        ['id'=>'D', 'title'=>'CÓDIGO', 'field'=>'diagnosis_code'],
+                        ['id'=>'E', 'title'=>'DIAGNÓSTICO', 'field'=>'diagnosis_description'],
+                        ['id'=>'F', 'title'=>'DESDE', 'field'=>'start_date'],
+                        ['id'=>'G', 'title'=>'HASTA', 'field'=>'end_date'],
+                        ['id'=>'H', 'title'=>'EPS', 'field'=>'eps'],
+                        ['id'=>'I', 'title'=>'RADICADO', 'field'=>'tracking_code'],
+                        ['id'=>'J', 'title'=>'DÍAS EMP.', 'field'=>'payroll_days'],
+                        ['id'=>'K', 'title'=>'DÍAS EPS', 'field'=>'eps_days']
+                    ];
+                    $_SESSION['export']['settings']['title'] = "A1:K1";
+                    //$_SESSION['export']['settings']['money'] = "F";
+
+                    header("Location: ../../export/index.php?type=export");
+                    break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                     break;
