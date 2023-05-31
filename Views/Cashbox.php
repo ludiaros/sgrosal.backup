@@ -817,9 +817,23 @@ class CashboxViews extends View {
                                 </td>
                                 <td class='".($movement['paid']==0 || $movement['income']==0 ? 'disabled' : 'bold')." income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
                                 <td class='".($movement['paid']==0 || $movement['outcome']==0 ? 'disabled' : 'bold')." outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
+                ";
+                if ($movement['status']!=120) {
+                    parent::$html .= "
                                 <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." ".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
                                     $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
                                 </td>
+                    ";
+                }
+                else {
+                    parent::$html .= "
+                                <td class='bold ".($movement['income']-$movement['outcome']>=0 ? 'exceed' : 'outcome')."'>
+                                    $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
+                                </td>
+                    ";
+
+                }
+                parent::$html .= "
                                 <td class='actions'>
                 ";
                 foreach ($actions as $action) {
@@ -850,8 +864,8 @@ class CashboxViews extends View {
                                 <td class='totals'>TOTAL</td>
                                 <td class='totals income'>$ ".number_format($totals['income'], 0, ',', '.')."</td>
                                 <td class='totals outcome'>$ ".number_format($totals['outcome'], 0, ',', '.')."</td>
-                                <td class='totals ".($totals['income']-$totals['outcome']>=0 ? 'income' : 'outcome')."'>
-                                    $ ".number_format($totals['income']-$totals['outcome'], 0, ',', '.')."
+                                <td class='totals ".($totals['total']>=0 ? 'income' : 'outcome')."'>
+                                    $ ".number_format($totals['total'], 0, ',', '.')."
                                 </td>
                                 <td></td>
                             </tr>
