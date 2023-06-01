@@ -60,11 +60,19 @@ class ExtractionModel {
 
         $inserts = array();
         foreach($products as $product) {
-            $inserts[] = "(".$extraction_task[0]['extraction_id'].", '".$product['product_id']."', '".$product['details']."', ".($product['quantity']-$product['extracting']).")";
+            $inserts[] = "
+                (
+                    ".$extraction_task[0]['extraction_id'].", 
+                    '".$product['product_id']."', 
+                    '".$product['details']."', 
+                    (SELECT products.packing FROM products WHERE products.product_id=extraction_products.product_id AND products.packing IS NOT NULL AND products.packing!=''),
+                    ".($product['quantity']-$product['extracting'])."
+                )
+            ";
         }
         DB::insert(
             "
-                INSERT IGNORE INTO extraction_products (extraction_id, product_id, details, quantity)
+                INSERT IGNORE INTO extraction_products (extraction_id, product_id, details, packing, quantity)
                 VALUES ".implode(', ', $inserts)."
             "
         );
@@ -117,12 +125,12 @@ class ExtractionModel {
 
         return DB::select(
             "
-                SELECT logs.log_date AS task_date, user_data.name, '09:00:00' AS work_time, ' | | | | ' AS tasks
+                /*SELECT logs.log_date AS task_date, user_data.name, '09:00:00' AS work_time, ' | | | | ' AS tasks
                 FROM logs
                 JOIN user_accounts ON user_accounts.user_id=logs.user_id
                 JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 WHERE logs.role_name IN ('DP01', 'PR01')
-                UNION
+                UNION*/
                 SELECT
                     DATE(extraction_tasks.start_time) AS task_date,
                     user_data.name,
@@ -150,6 +158,30 @@ class ExtractionModel {
                 WHERE $where
                 GROUP BY DATE(extraction_tasks.start_time), extraction_workers.worker_id
                 ORDER BY task_date DESC
+            "
+        );
+    }
+
+    public static function get_workers_with_packing($date_ini, $date_end) {
+
+        $where = "(extraction_tasks.status=9 OR extraction_tasks.status=11)";
+
+        if ($date_ini!='') {
+            $where .= " AND DATE(extraction_tasks.start_time)>='$date_ini'";
+        }
+        if ($date_end!='') {
+            $where .= " AND DATE(extraction_tasks.end_time)<='$date_end'";
+        }
+        
+        return DB::select(
+            "
+                SELECT user_data.name, SUM(extraction_products.quantity), extraction_products.packing
+                FROM extraction_workers
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                LEFT JOIN extraction_tasks ON extraction_tasks.extraction_id=extraction_workers.extraction_id
+                LEFT JOIN extraction_products ON extraction_products.extraction_id=extraction_tasks.extraction_id
+                WHERE $where AND extraction_products.packing IS NOT NULL AND extraction_products.packing!=''
+                GROUP BY extraction_workers.worker_id, extraction_products.packing
             "
         );
     }

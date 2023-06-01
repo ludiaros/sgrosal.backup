@@ -85,9 +85,10 @@ class Controller {
                     $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d'));
                     $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
                     $workers = ExtractionModel::get_workers_by_day($date_ini, $date_end);
+                    $packing = ExtractionModel::get_workers_with_packing($date_ini, $date_end);
 
                     ExtractionViews::open_container($title);
-                    ExtractionViews::form_view_workers($path, $date_ini, $date_end, $workers);
+                    ExtractionViews::form_view_workers($path, $date_ini, $date_end, $workers, $packing);
                     ExtractionViews::close_container();
                     break;
 

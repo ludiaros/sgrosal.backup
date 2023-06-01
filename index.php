@@ -12,7 +12,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <title>Vivero El Rosal - SG</title>
         <!--<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.4.2/css/all.css' integrity='sha384-/rXc/GQVaYpyDdyxK+ecHPVYJSN9bmVFBvjA/9eOB+pb3F2w2N6fc5qB9Ew5yIns' crossorigin='anonymous'>-->
 
-        <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/6.1.1/css/all.css' />
+        <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/6.4.0/css/all.css' />
 
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/reset.css' />
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/style.css' />
