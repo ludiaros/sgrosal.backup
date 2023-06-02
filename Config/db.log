@@ -1,0 +1,1877 @@
+************************************************************
+  Date: 2023-06-02 11:28:13
+ Query: 
+                    INSERT IGNORE INTO contracts (
+                        worker_id, 
+                        position_name, 
+                        wage, 
+                        start_date, 
+                        contract_type_id, 
+                        eps, 
+                        afp, 
+                        ccf, 
+                        arp, 
+                        risk_level, 
+                        company_id, 
+                        created_by, 
+                        creation_date, 
+                        status
+                    ) VALUES 
+                
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=2679297),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1115068427),
+                        'AUXILIAR DE SISTEMAS',
+                        1200000.00,
+                        '2023-05-26',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' SALUD TOTAL S.A. EPS ARS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=4133530),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1423299.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1192890321),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2019-12-06',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1114458827),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2023-05-26',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14892252),
+                        'GERENTE ADMINISTRACION',
+                        9157252.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14889641),
+                        'GERENTE ADMINISTRACION',
+                        9157252.00,
+                        '2015-01-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112103423),
+                        'AUXILIAR ADMINISTRATIVA',
+                        2300000.00,
+                        '2017-01-10',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116437534),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1594877.00,
+                        '2015-05-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116268968),
+                        'CONDUCTOR',
+                        1160000.00,
+                        '2021-11-04',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N4-RIESGO NIVEL 4',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116240801),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2022-07-07',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14801007),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2022-05-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1059700351),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2019-03-28',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EMSSANAR E.S.S',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112302840),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2022-05-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116274056),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2020-11-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112300878),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2021-09-29',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1117015447),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2023-03-24',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1123160556),
+                        'AUXILIAR ADMINISTRATIVA',
+                        870000.00,
+                        '2022-11-17',
+                        (SELECT type_id FROM contract_types WHERE contract_type='S01-APRENDIZAJE SENA'),
+                        ' E.P.S. SANITAS S.A.',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=31794995),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1423299.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112304110),
+                        'AUXILIAR DE DESPACHO 2',
+                        1160000.00,
+                        '2018-09-07',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=31793086),
+                        'CAJERO',
+                        1160000.00,
+                        '2018-08-08',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116724190),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2018-05-05',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1115421431),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2022-10-24',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94155020),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=6550406),
+                        'CONDUCTOR',
+                        1160000.00,
+                        '2023-04-24',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SALUD TOTAL S.A. EPS ARS',
+                        ' PROTECCION S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N4-RIESGO NIVEL 4',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14799657),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1403600.00,
+                        '2020-10-27',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1115094528),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1508000.00,
+                        '2022-07-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1113675072),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2021-01-27',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116283503),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1423299.00,
+                        '2021-03-20',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116279758),
+                        'AUXILIAR DE SISTEMAS',
+                        1160000.00,
+                        '2021-12-20',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=24338116),
+                        'COORDINADOR DE PRODUCCION',
+                        3480000.00,
+                        '2022-04-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SALUD TOTAL S.A. EPS ARS',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1010095431),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2022-09-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112101151),
+                        'VENTAS EXTERNAS Y SERVICIO AL CLIENTE',
+                        1423299.00,
+                        '2018-06-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116251569),
+                        'MANTENIMIENTO LOCATIVO Y TRABAJO DE SOLDADURA',
+                        1160000.00,
+                        '2023-05-09',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=66723475),
+                        'CAJERO',
+                        2006800.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=16367716),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1797768.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1006462536),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2023-03-10',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        ' PROTECCION S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1053860229),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2020-12-23',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'ASMET SALUD EPS E.S.S',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14797754),
+                        'MANTENIMIENTO LOCATIVO Y TRABAJO DE SOLDADURA',
+                        1160000.00,
+                        '2020-08-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116261678),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1669356.00,
+                        '2020-03-10',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1114118811),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2019-10-25',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112905260),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2018-01-16',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'ASMET SALUD EPS E.S.S',
+                        'PORVENIR S.A.',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94365896),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116256390),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2018-02-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116234070),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1423299.00,
+                        '2020-09-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116239911),
+                        'MANTENIMIENTO LOCATIVO Y TRABAJO DE SOLDADURA',
+                        1160000.00,
+                        '2022-03-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1193099134),
+                        'ASISTENTE SENA',
+                        870000.00,
+                        '2022-12-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='S01-APRENDIZAJE SENA'),
+                        'COOSALUD EPS SA',
+                        '0002-PORVENIR PENSIONES',
+                        'NA - NO APLICA',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116252813),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2022-09-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94151825),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116273798),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1006426656),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2022-03-23',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14801438),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1594877.00,
+                        '2018-05-21',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=75104641),
+                        'COORDINADOR DE PRODUCCION',
+                        3480000.00,
+                        '2022-01-27',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SALUD TOTAL S.A. EPS ARS',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116248354),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2016-08-10',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116264037),
+                        'TRASPLANTE DE PLANTAS ORNAMENTALES',
+                        1160000.00,
+                        '2018-01-03',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=16368895),
+                        'CONDUCTOR',
+                        1160000.00,
+                        '2017-01-03',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N4-RIESGO NIVEL 4',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116280424),
+                        'ASISTENTE SENA',
+                        580000.00,
+                        '2023-03-10',
+                        (SELECT type_id FROM contract_types WHERE contract_type='S01-APRENDIZAJE SENA'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        '.',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1111776981),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2021-10-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        ' PROTECCION S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1006425743),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2022-09-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116249236),
+                        'CONDUCTOR',
+                        1160000.00,
+                        '2020-08-24',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N4-RIESGO NIVEL 4',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112103345),
+                        'AUXILIAR ADMINISTRATIVA',
+                        2320000.00,
+                        '2020-12-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116270744),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2020-08-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116260272),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2022-05-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1006267972),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2022-09-20',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116254100),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EMSSANAR SAS',
+                        'PORVENIR S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=16363715),
+                        'JEFE DE DESPACHO',
+                        1160000.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112298992),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2023-05-09',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        ' PROTECCION S.A.',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116250381),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2018-01-03',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94191943),
+                        'CONDUCTOR',
+                        1160000.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N4-RIESGO NIVEL 4',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14800089),
+                        'MANTENIMIENTO LOCATIVO Y TRABAJO DE SOLDADURA',
+                        1669356.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116265707),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2022-09-07',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94145143),
+                        'AUXILIAR DE DESPACHO',
+                        1160000.00,
+                        '2018-08-24',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=66718674),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2018-01-03',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94152320),
+                        'LLENO DE BOLSAS CON TIERRA Y TRANSPLANTE DE PLANTA',
+                        1160000.00,
+                        '2018-01-03',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EMSSANAR E.S.S',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1114452836),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1423299.00,
+                        '2016-12-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=6446481),
+                        'VENTAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2018-08-03',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116912165),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2022-11-17',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'ASMET SALUD EPS E.S.S',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=94393615),
+                        'AUXILIAR DE DESPACHO',
+                        1160000.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1117013972),
+                        'ASISTENTE SENA',
+                        580000.00,
+                        '2023-05-08',
+                        (SELECT type_id FROM contract_types WHERE contract_type='S01-APRENDIZAJE SENA'),
+                        'EMSSANAR SAS',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        '.',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1176419),
+                        'AUXILIAR DE DESPACHO 2',
+                        1160000.00,
+                        '2023-03-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112303911),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2022-03-11',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0003-PROTECCION PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116270077),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2023-05-26',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0006-COLFONDOS PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116276348),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1423299.00,
+                        '2018-11-19',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116252623),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2022-07-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=16363829),
+                        'CONDUCTOR',
+                        1160000.00,
+                        '2018-11-30',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N4-RIESGO NIVEL 4',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1112298568),
+                        'VENTAS EXTERNAS Y SERVICIO AL CLIENTE',
+                        1497856.00,
+                        '2018-09-24',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1002854426),
+                        'MANTENIMIENTO DE CAMPO Y SEDE DE LA EMPRESA',
+                        1160000.00,
+                        '2022-09-07',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1006433415),
+                        'MANTENIMIENTO DE CAMPO Y ABONADOR',
+                        1160000.00,
+                        '2022-08-23',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1006463034),
+                        'ASISTENTE SENA',
+                        870000.00,
+                        '2022-07-26',
+                        (SELECT type_id FROM contract_types WHERE contract_type='S01-APRENDIZAJE SENA'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        'NA - NO APLICA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116263917),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116274750),
+                        'MANTENIMIENTO DE CAMPO Y RIEGO',
+                        1160000.00,
+                        '2019-09-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EMSSANAR SAS',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116249833),
+                        'CONTADOR',
+                        2716735.00,
+                        '2012-08-13',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=6501550),
+                        'AUIXILIAR DE RECURSO HUMANO',
+                        1727125.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        ' E.P.S. SANITAS S.A.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=14800335),
+                        'AUXILIAR DE DESPACHO',
+                        1160000.00,
+                        '2018-11-01',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'Nueva Promotora de Salud - Nueva EPS',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1007178493),
+                        'VENTAS EXTERNAS Y SERVICIO AL CLIENTE',
+                        1160000.00,
+                        '2020-12-12',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        '0002-PORVENIR PENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=1116276095),
+                        'AUXILIAR ADMINISTRATIVA',
+                        1423299.00,
+                        '2022-09-26',
+                        (SELECT type_id FROM contract_types WHERE contract_type='E01-A TERMINO FIJO INFERIOR A 1 AÑO'),
+                        ' SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S.',
+                        '0001-ADMINISTRADORA COLOMBIA DE PENS. COLPENSIONES',
+                        'CAJA DE COMPENSACION FAMILIAR COMFANDI',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N1-RIESGO NIVEL 1',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                ,
+                    (
+                        (SELECT user_data_id FROM user_data WHERE document_number=4742212),
+                        'JEFE DE SECCION',
+                        1160000.00,
+                        '2012-01-02',
+                        (SELECT type_id FROM contract_types WHERE contract_type='CONTRATO TERMINO FIJO'),
+                        'EPS Y MEDICINA PREPAGADA SURAMERICANA S.A',
+                        '0002-PORVENIR PENSIONES',
+                        '0003-CCF DEL VALLE DEL CAUCA COMFAMILIAR ANDI-COMF',
+                        'SEGUROS DE VIDA SURAMERICANA S.A-ARL SURA',
+                        'N3-RIESGO NIVEL 3',
+                        (SELECT company_id FROM companies WHERE company_name='TULUA ROSAL'),
+                        1, 
+                        NOW(), 
+                        2
+                    )
+                
+Result: 1
+************************************************************
+  Date: 2023-06-02 11:28:13
+ Query: 
+                SELECT
+                    contract_information.contract_id,
+                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames,
+                    contract_information.risk_score, contract_information.eps, contract_information.arl, contract_information.afp,
+                    contract_information.start_date, contract_information.end_date,
+                    contract_information.wage, contract_information.overtime_type_id,
+                    departments.department_name, contract_information.position_name,
+                    contract_types.contract_type_id, contract_types.contract_type
+                FROM
+                    contract_information
+                LEFT JOIN user_data ON user_data.user_data_id=contract_information.worker_id
+                LEFT JOIN departments ON departments.department_id=contract_information.department_id
+                LEFT JOIN contract_types ON contract_types.contract_type_id=contract_information.contract_type_id
+                WHERE 1
+                ORDER By user_data.surnames ASC, user_data.names ASC
+            
+Result: Unknown column 'contract_types.contract_type_id' in 'field list'
+************************************************************
+  Date: 2023-06-02 11:28:13
+ Query: 
+                SELECT contract_type_id, contract_type
+                FROM contract_types
+                WHERE status=2
+            
+Result: Unknown column 'contract_type_id' in 'field list'
+************************************************************
+  Date: 2023-06-02 11:28:13
+ Query: 
+                SELECT department_id, department_name
+                FROM departments
+                WHERE status=2
+                ORDER BY department_name
+            
+Result: Array
+(
+    [0] => Array
+        (
+            [department_id] => 1
+            [department_name] => - N/A -
+        )
+
+    [1] => Array
+        (
+            [department_id] => 2
+            [department_name] => ADMINISTRATIVO
+        )
+
+    [2] => Array
+        (
+            [department_id] => 9
+            [department_name] => AGR&Iacute;COLA EL ROSAL
+        )
+
+    [3] => Array
+        (
+            [department_id] => 12
+            [department_name] => BIOFERTIL
+        )
+
+    [4] => Array
+        (
+            [department_id] => 8
+            [department_name] => BOSQUE TROPICAL
+        )
+
+    [5] => Array
+        (
+            [department_id] => 3
+            [department_name] => COMERCIAL
+        )
+
+    [6] => Array
+        (
+            [department_id] => 15
+            [department_name] => COMPRAS
+        )
+
+    [7] => Array
+        (
+            [department_id] => 18
+            [department_name] => CONTABILIDAD
+        )
+
+    [8] => Array
+        (
+            [department_id] => 4
+            [department_name] => DESPACHO
+        )
+
+    [9] => Array
+        (
+            [department_id] => 16
+            [department_name] => INVENTARIOS
+        )
+
+    [10] => Array
+        (
+            [department_id] => 10
+            [department_name] => JAZM&Iacute;N
+        )
+
+    [11] => Array
+        (
+            [department_id] => 21
+            [department_name] => LABORATORIOS
+        )
+
+    [12] => Array
+        (
+            [department_id] => 14
+            [department_name] => MARKETING
+        )
+
+    [13] => Array
+        (
+            [department_id] => 6
+            [department_name] => MATERAS
+        )
+
+    [14] => Array
+        (
+            [department_id] => 5
+            [department_name] => PRODUCCION
+        )
+
+    [15] => Array
+        (
+            [department_id] => 11
+            [department_name] => PUNTO DE VENTA
+        )
+
+    [16] => Array
+        (
+            [department_id] => 7
+            [department_name] => SAN JOAQU&Iacute;N
+        )
+
+    [17] => Array
+        (
+            [department_id] => 19
+            [department_name] => SGSST
+        )
+
+    [18] => Array
+        (
+            [department_id] => 13
+            [department_name] => SISTEMAS
+        )
+
+    [19] => Array
+        (
+            [department_id] => 17
+            [department_name] => TALENTO HUMANO
+        )
+
+    [20] => Array
+        (
+            [department_id] => 20
+            [department_name] => TALLER
+        )
+
+)
+
+************************************************************
+  Date: 2023-06-02 11:28:13
+ Query: 
+                SELECT overtime_type_id, overtime_type
+                FROM overtime_types
+                WHERE status=2
+            
+Result: Array
+(
+    [0] => Array
+        (
+            [overtime_type_id] => 1
+            [overtime_type] => 
+        )
+
+    [1] => Array
+        (
+            [overtime_type_id] => 2
+            [overtime_type] => BANCO
+        )
+
+    [2] => Array
+        (
+            [overtime_type_id] => 3
+            [overtime_type] => DESTAJO
+        )
+
+    [3] => Array
+        (
+            [overtime_type_id] => 4
+            [overtime_type] => EXCEDENTE
+        )
+
+    [4] => Array
+        (
+            [overtime_type_id] => 5
+            [overtime_type] => N/A
+        )
+
+)
+
