@@ -46,7 +46,7 @@ class Controller {
                     }
                     else {
                         $root = "D:/htdocs/Personal";
-                        $workers = WorkersModel::get_exported_workers($root);
+                        $workers = WorkersModel::sync_pg_workers();
 
                         WorkersViews::open_container($title);
                         WorkersViews::form_load_workers($path, $root, $workers);
