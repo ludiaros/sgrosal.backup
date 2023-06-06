@@ -115,36 +115,33 @@ class Controller {
                 case 'edit':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SEND') {
-                            WorkersModel::edit_worker(
+                            WorkersModel::add_observation(
+                                $_SESSION[$appname]['profile']['id'],
                                 $_POST['user_data_id'],
-                                $_POST['names'],
-                                $_POST['surnames'],
-                                $_POST['address'],
-                                $_POST['phone'],
-                                $_POST['email']
+                                $_POST['observation']
                             );
+                            echo "<script>window.history.go(-1);</script>";
                         }
                         if ($_POST['action']=='SAVE') {
                             WorkersModel::edit_worker(
                                 $_POST['user_data_id'],
-                                $_POST['names'],
-                                $_POST['surnames'],
+                                $_POST['document_type'],
+                                $_POST['document_number'],
+                                $_POST['name'],
                                 $_POST['address'],
-                                $_POST['phone'],
+                                $_POST['city'],
+                                $_POST['phones'],
                                 $_POST['email']
                             );
+                            echo "<script>window.location.href = '$path';</script>";
                         }
-                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $worker = WorkersModel::get_worker($paths[3]);
                         $observations = WorkersModel::get_observations($paths[3]);
-                        $contracts = WorkersModel::get_contracts($paths[3]);
-                        $departments = WorkersModel::get_departments();
-                        $overtime_types = WorkersModel::get_overtime_types();
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $contracts, $departments, $overtime_types);
+                        WorkersViews::form_edit_worker($path, $worker[0], $observations);
                         WorkersViews::close_container();
                     }
                     break;

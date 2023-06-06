@@ -293,8 +293,6 @@ form#form_contracts { height:100%; }
 form#form_contracts > fieldset { height:calc(100% - 50px); }
 form#form_contracts > fieldset > div { height:calc(100% - 5px); overflow:auto; }
 
-form#form_edit_worker { height:100%; }
-
 form#form_execute_sql > div { height:17.5em; overflow:auto; }
 
 form#form_add_inventory_control { display:grid; grid-template-columns:calc(45% - 5px) cal(55% - 5px); grid-template-rows:auto auto; gap:0 0.5em; }
@@ -712,6 +710,7 @@ table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tbody tr td span.select.search { max-width:25em; width:25em; }
 table.data tbody tr td span.md { max-width:17.5em; width:17.5em; }
 table.data tbody tr td span.bg { max-width:25em; width:25em; }
+table.data tbody tr td span.lg { max-width:25em; width:25em; }
 table.data tfoot { position:sticky; bottom:2px; outline:2px solid silver; }
 table.data tfoot tr.subtotals { border-top:4px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; }
@@ -813,6 +812,14 @@ ul#treeview span { display:block; }
 ul#treeview li.first-level { margin-left:0px; padding:2px; background:#F0F0F0; margin-bottom:2px; }
 ul#treeview li.second-level { margin-left:25px; padding:2px; background:#F6F6F6; margin-bottom:2px; }
 ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; margin-bottom:2px; }
+
+#form_edit_worker span.photo { display:inline-block; width:10em; vertical-align:top; }
+#form_edit_worker span.photo img { width:calc(100% - 15px); }
+#form_edit_worker span.data { display:inline-block; width:20em; }
+
+#form_view_worker span.photo { display:inline-block; width:10em; vertical-align:top; }
+#form_view_worker span.photo img { width:calc(100% - 15px); }
+#form_view_worker span.data { display:inline-block; width:20em; }
 
 /* Add Animation */
 @-webkit-keyframes animatetop { from {top:-500px; opacity:0}  to {top:0; opacity:1} }

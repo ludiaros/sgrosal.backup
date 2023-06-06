@@ -14,7 +14,7 @@ class WorkersViews extends View {
                             Sincronizar empleados
                         </span>
 
-                        <div style='height:36.35em; overflow-y:scroll;'>
+                        <div style='height:33.85em; overflow-y:scroll;'>
                             <table class='data'>
                                 <thead>
                                     <tr>
@@ -35,8 +35,12 @@ class WorkersViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td class='centered'><input type='checkbox' name='workers[]' value='".htmlentities(json_encode($worker))."' checked/></td>
-                                        <td>$i</td>
-                                        <td>".$worker['document_type']." ".$worker['document_number']."<br/>".$worker['name']."</td>
+                                        <td>$i <i class='fas fa-circle-info' title='".$worker['vinmodfec']."'></i></td>
+                                        <td>
+                                            ".$worker['document_type']." ".$worker['document_number']."
+                                            <br/>
+                                            <span class='lg'>".$worker['name']."</span>
+                                        </td>
                                         <td>".$worker['address']."<br/>".$worker['city']."</td>
                                         <td>".$worker['phone']."<br/>".$worker['email']."</td>
                                         <td>".$worker['hiring_date']."<br/>".$worker['birth_date']."</td>
@@ -154,36 +158,52 @@ class WorkersViews extends View {
         ";
     }
 
-    public static function form_edit_worker($path, $worker, $observations, $contracts, $departments, $overtime_types) {
+    public static function form_edit_worker($path, $worker, $observations) {
         parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_edit_worker' method='POST' action='$path/edit' enctype='multipart/form-data'>
+                <div id='form_edit_worker' class='form-action'>
+                    <form method='POST' action='$path/edit' enctype='multipart/form-data'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Editar datos de trabajador
                         </span>
 
-                        <fieldset class='left'>
+                        <input type='hidden' name='user_data_id' value='".$worker['user_data_id']."' />
+
+                        <fieldset>
                             <legend>Datos personales</legend>
+
+                            <span class='photo'>
         ";
 
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
+                                <img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
+                                <input type='file' name='photo' />
             ";
         }
 
         parent::$html .= "
+                            </span>
+
                             <span class='data'>
-                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']."
+                                <i class='fas fa-id-card label'></i>
+                                <input type='text' name='document_type' size='4' value='".$worker['document_type']."' />
+                                <input type='text' name='document_number' size='15' value='".$worker['document_number']."' />
                                 <br/>
-                                <i class='fas fa-file-signature label'></i> ".$worker['surnames']." ".$worker['names']."
+                                <i class='fas fa-file-signature label'></i>
+                                <input type='text' name='name' size='35' value='".$worker['name']."' /> 
                                 <br/>
-                                <i class='fas fa-location-dot label'></i> ".$worker['address']."
+                                <i class='fas fa-map-location label'></i>
+                                <input type='text' name='address' size='25' value='".$worker['address']."' />
                                 <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['phones']."
+                                <i class='fas fa-location-dot label'></i>
+                                <input type='text' name='city' size='25' value='".$worker['city']."' />
                                 <br/>
-                                <i class='fas fa-at label'></i> ".$worker['email']."
+                                <i class='fas fa-phone label'></i>
+                                <input type='text' name='phones' size='10' value='".$worker['phones']."' /> 
+                                <br/>
+                                <i class='fas fa-at label'></i>
+                                <input type='text' name='email' size='25' value='".$worker['email']."' />
                             </span>
 
                             <span class='actions'>
@@ -191,17 +211,16 @@ class WorkersViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset class='right'>
+                        <fieldset>
                             <legend>Anotaciones</legend>
 
                             <input type='text' name='observation' size='50' placeholder='Observaciones...' />
                             <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
 
-                            <div>
+                            <div style='height:32.95em; overflow-y:scroll;'>
                                 <table class='data'>
                                     <thead>
                                         <tr>
-                                            <th>Fecha</th>
                                             <th>Report&oacute;</th>
                                             <th>Observaciones</th>
                                         </tr>
@@ -212,8 +231,7 @@ class WorkersViews extends View {
             foreach($observations as $observation) {
                 parent::$html .= "
                                         <tr>
-                                            <td>".$observation['creation_date']."</td>
-                                            <td>".$observation['username']."</td>
+                                            <td title='Ingresado: ".$observation['creation_date']."'>".$observation['username']."</td>
                                             <td>".$observation['observation']."</td>
                                         </tr>
                 ";
@@ -246,7 +264,8 @@ class WorkersViews extends View {
         if ($contract!=null) {
             parent::$html .= "
                             <input type='hidden' name='contract_id' value='".$contract['contract_id']."' />
-                            <input type='text' size='50' value='[".$contract['document_type']." ".$contract['document_number']."] ".$contract['name']."' readonly />
+                            <input type='text' size='40' value='[".$contract['document_type']." ".$contract['document_number']."] ".$contract['name']."' readonly />
+                            <a href='$path/contracts'><i class='fas fa-eraser action table clear'></i></a>
             ";
         }
         else {
@@ -314,7 +333,7 @@ class WorkersViews extends View {
                             </select>
 
                             <br /><label class='small'>Salario/Ext.</label>
-                            <input type='number' name='wage' min='0' max='99999999' value='".($contract!=null ? $contract['wage'] : '')."' />
+                            <input type='number' name='wage' min='0' max='99999999' value='".($contract!=null ? $contract['wage'] : '1160000')."' />
 
                             <br /><label class='small'>EPS</label>
                             <input type='text' name='eps' size='25' placeholder='Promotora de salud...' value='".($contract!=null ? $contract['eps'] : '')."' />
@@ -360,7 +379,7 @@ class WorkersViews extends View {
 
                         <fieldset class='width60'>
                             <legend>Contratos</legend>
-                            <div style='height:36.15em;'>
+                            <div style='height:35.55em;'>
                                 <table class='data small'>
                                     <thead>
                                         <tr>
@@ -710,19 +729,21 @@ class WorkersViews extends View {
 
     public static function form_view_worker($path, $worker, $contracts, $observations) {
         parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_view_worker' method='POST' action='$path/view'>
+                <div id='form_view_worker' class='form-action'>
+                    <form method='POST' action='$path/view'>
                         <span class='form-title'>
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ver datos del trabajador
                         </span>
-                        <fieldset class='width33'>
+                        <fieldset class='width40'>
                             <legend>Datos personales</legend>
         ";
 
         if ($worker['photo']!="") {
             parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
+                            <span class='photo'>
+                                <img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
+                            </span>
             ";
         }
 

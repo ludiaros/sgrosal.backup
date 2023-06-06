@@ -10,6 +10,7 @@ class WorkersModel {
         $workers = PG::query(
             "
                 SELECT 
+                    vinmodfec,
                     (
                         CASE 
                             WHEN vintipoced='C' THEN 'C.C.'
@@ -17,8 +18,8 @@ class WorkersModel {
                             ELSE vintipoced
                         END
                     ) AS document_type,
-                    vincedula AS document_number,
-                    vinnombre AS name,
+                    TRIM(vincedula) AS document_number,
+                    TRIM(vinnombre) AS name,
                     vintelefon AS phone,
                     vindirecci AS address,
                     vinciudad AS city,
@@ -28,6 +29,7 @@ class WorkersModel {
                     vinfnacio as birth_date
                 FROM manager_rosal.vinculado
                 WHERE vinactivo=1 AND vinemplea=1 AND vincedula IN (SELECT nemcedula FROM manager_rosal.nmempleado)
+                ORDER BY vinmodfec DESC
             "
         );
 
@@ -180,12 +182,19 @@ class WorkersModel {
         );
     }
 
-    public static function edit_worker($user_data_id, $names, $surnames, $address, $phone, $email) {
+    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email) {
 
         DB::update(
             "
                 UPDATE user_data
-                SET names='$names', surnames='$surnames', address='$address', phone='$phone', email='$email'
+                SET 
+                    document_type='$document_type', 
+                    document_number='$document_number', 
+                    name='".htmlentities($name)."', 
+                    address='$address', 
+                    city='$city', 
+                    phone='$phones', 
+                    email='$email'
                 WHERE user_data_id=$user_data_id;
             "
         );
@@ -445,7 +454,6 @@ class WorkersModel {
                 VALUES ($worker_id, '".htmlentities($observation)."', $created_by, NOW(), 2)
             "
         );
-        DB::log_query();
     }
 
     public static function get_observations($filter) {
@@ -512,16 +520,15 @@ class WorkersModel {
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.phone as phones, user_data.email,
+                    user_data.address, user_data.city, user_data.phone as phones, user_data.email,
                     departments.department_name, contracts.position_name,
-                    overtime_types.overtime_type,
-                    contract_types.contract_type_id, contract_types.contract_type,
-                    contracts.eps, contracts.afp, contracts.risk_score
+                    contract_types.type_id, contract_types.contract_type,
+                    contracts.eps, contracts.afp, contracts.arp, contracts.risk_level
                 FROM user_data
-                LEFT JOIN contracts ON contracts.worker_id=user_data.user_data_id
-                LEFT JOIN contract_types ON contract_types.contract_type_id=contracts.contract_type_id
+                LEFT JOIN contracts ON contracts.document_number=user_data.document_number
+                LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
                 LEFT JOIN departments ON departments.department_id=contracts.department_id
-                LEFT JOIN overtime_types ON overtime_types.overtime_type_id=contracts.overtime_type_id
+                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
                 WHERE user_data.user_data_id=$worker_id
             "
         );
