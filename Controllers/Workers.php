@@ -160,11 +160,10 @@ class Controller {
                                 $_POST['position_name'],
                                 $_POST['contract_type'],
                                 $_POST['wage'],
-                                $_POST['overtime_type_id'],
-                                $_POST['extras'],
                                 $_POST['eps'],
                                 $_POST['afp'],
-                                $_POST['arl'],
+                                $_POST['ccf'],
+                                $_POST['arp'],
                                 $_POST['risk_level']
                             );
                         }
@@ -177,11 +176,10 @@ class Controller {
                                 $_POST['position_name'],
                                 $_POST['contract_type'],
                                 $_POST['wage'],
-                                $_POST['overtime_type_id'],
-                                $_POST['extras'],
                                 $_POST['eps'],
                                 $_POST['afp'],
-                                $_POST['arl'],
+                                $_POST['ccf'],
+                                $_POST['arp'],
                                 $_POST['risk_level']
                             );
                         }

@@ -237,8 +237,8 @@ class WorkersModel {
         );
     }
 
-    public static function edit_contract($contract_id, $start_date, $end_date, $department_id, $position_name, $contract_type, $wage, $overtime_type_id, $extras, $eps, $afp, $arl, $risk_level) {
-
+    public static function edit_contract($contract_id, $start_date, $end_date, $department_id, $position_name, $contract_type, $wage, $eps, $afp, $ccf, $arp, $risk_level) {
+        
         DB::insert(
             "
                 UPDATE
@@ -247,14 +247,14 @@ class WorkersModel {
                     position_name='$position_name',
                     department_id=$department_id,
                     contract_type_id=$contract_type,
-                    risk_score='$risk_level',
                     eps='$eps',
                     afp='$afp',
-                    arl='$arl',
+                    ccf='$ccf',
+                    arp='$arp',
+                    risk_level='$risk_level',
                     start_date='$start_date',
-                    end_date='$end_date',
-                    wage=$wage,
-                    overtime_type_id=$overtime_type_id
+                    end_date=".($end_date!='' ? "'$end_date'" : "NULL").",
+                    wage=$wage
                 WHERE contract_id=$contract_id
             "
         );

@@ -238,7 +238,7 @@ class WorkersViews extends View {
                             Listar contratos
                         </span>
 
-                        <fieldset class='width45'>
+                        <fieldset class='width40'>
                             <legend>Contrato</legend>
 
                             <br /><label class='small'>Trabajador</label>
@@ -322,7 +322,10 @@ class WorkersViews extends View {
                             <br /><label class='small'>AFP</label>
                             <input type='text' name='afp' size='25' placeholder='Fondo de pensiones...' value='".($contract!=null ? $contract['afp'] : '')."' />
 
-                            <br /><label class='small'>ARL</label>
+                            <br /><label class='small'>CCF</label>
+                            <input type='text' name='ccf' size='25' placeholder='Caja de compensación...' value='".($contract!=null ? $contract['ccf'] : 'COMFANDI')."' />
+
+                            <br /><label class='small'>ARP</label>
                             <input type='text' name='arp' size='25' placeholder='Riesgos laborales...' value='".($contract!=null ? $contract['arp'] : 'SURA')."' />
                             <select name='risk_level'>
         ";
@@ -332,6 +335,11 @@ class WorkersViews extends View {
             ";
         }
         parent::$html .= "
+                                <option value='NIVEL 1'>NIVEL 1</option>
+                                <option value='NIVEL 2'>NIVEL 2</option>
+                                <option value='NIVEL 3'>NIVEL 3</option>
+                                <option value='NIVEL 4'>NIVEL 4</option>
+                                <option value='NIVEL 5'>NIVEL 5</option>
                             </select>
 
                             <span class='actions'>
@@ -350,16 +358,16 @@ class WorkersViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset class='width55'>
+                        <fieldset class='width60'>
                             <legend>Contratos</legend>
-                            <div style='height:37.45em;'>
+                            <div style='height:36.15em;'>
                                 <table class='data small'>
                                     <thead>
                                         <tr>
-                                            <th>Trabajador</th>
+                                            <th>Empleado</th>
                                             <th>Desde<br/>Hasta</th>
-                                            <th>&Aacute;rea<br/>Cargo<br/>Contrato (Salario)</th>
-                                            <th>EPS<br/>AFP<br/>ARL</th>
+                                            <th>&Aacute;rea<br/>Cargo<br/>Contrato<br/>Salario</th>
+                                            <th>EPS<br/>AFP<br/>CCF<br/>ARL</th>
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -384,15 +392,19 @@ class WorkersViews extends View {
                                             <td>
                                                 ".$contract_information['department_name']."
                                                 <br/>
-                                                <span>".$contract_information['position_name']."</span>
+                                                <span class='md' title='".$contract_information['position_name']."'>".$contract_information['position_name']."</span>
                                                 <br/>
-                                                ".$contract_information['contract_type']." ($ ".number_format($contract_information['wage'], 0, ',', '.').")
+                                                ".$contract_information['contract_type']."
+                                                <br/>
+                                                $ ".number_format($contract_information['wage'], 0, ',', '.')."
                                             </td>
 
                                             <td>
                                                 ".$contract_information['eps']."
                                                 <br/>
                                                 ".$contract_information['afp']."
+                                                <br/>
+                                                ".$contract_information['ccf']."
                                                 <br/>
                                                 ".$contract_information['arp']." ".$contract_information['risk_level']."
                                             </td>
