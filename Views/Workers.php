@@ -83,7 +83,7 @@ class WorkersViews extends View {
                                 <option value='P.P.'>P.P.</option>
                                 <option value='NIT.'>NIT.</option>
                             </select>
-                            <input type='text' name='document_number' size='20' placeholder='N�mero de documento...' required />
+                            <input type='text' name='document_number' size='20' placeholder='Número de documento...' required />
 
                             <br /><label class='obligatory'>Nombre</label>
                             <input type='text' name='names' size='20' placeholder='Nombres completos...' required />
@@ -92,8 +92,8 @@ class WorkersViews extends View {
                             <br /><label>Direcci&oacute;n</label>
                             <input type='text' name='address' size='50' placeholder='Direcci&oacute;n...' />
 
-                            <br /><label>Tel�fono</label>
-                            <input type='number' name='phone' size='15' placeholder='Tel�fono' />
+                            <br /><label>Teléfono</label>
+                            <input type='number' name='phone' size='15' placeholder='Teléfono' />
 
                             <br /><label>Correo electr&oacute;nico</label>
                             <input type='text' name='email' size='50' placeholder='Correo electr&oacute;nico...' />
@@ -238,7 +238,7 @@ class WorkersViews extends View {
                             Listar contratos
                         </span>
 
-                        <fieldset style='width:calc(40% - 10px);' class='left'>
+                        <fieldset class='width45'>
                             <legend>Contrato</legend>
 
                             <br /><label class='small'>Trabajador</label>
@@ -246,7 +246,7 @@ class WorkersViews extends View {
         if ($contract!=null) {
             parent::$html .= "
                             <input type='hidden' name='contract_id' value='".$contract['contract_id']."' />
-                            <input type='text' size='40' value='[".$contract['document_type']." ".$contract['document_number']."] ".$contract['names']." ".$contract['surnames']."' readonly />
+                            <input type='text' size='50' value='[".$contract['document_type']." ".$contract['document_number']."] ".$contract['name']."' readonly />
             ";
         }
         else {
@@ -254,7 +254,7 @@ class WorkersViews extends View {
                             <span class='select search' id='workers'>
                                 <div class='select-title'>
                                     <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                    <input id='worker_id_visible' type='text' size='40' placeholder='Seleccione trabajador...' autocomplete='off' required />
+                                    <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' autocomplete='off' required />
                                 </div>
 
                                 <div class='select-content'>
@@ -293,20 +293,20 @@ class WorkersViews extends View {
                             </select>
 
                             <br /><label class='small'>Cargo</label>
-                            <input type='text' name='position_name' size='40' placeholder='Cargo...' value='".($contract!=null ? $contract['position_name'] : '')."' />
+                            <input type='text' name='position_name' size='50' placeholder='Cargo...' value='".($contract!=null ? $contract['position_name'] : '')."' />
 
                             <br /><label class='small'>Contrato</label>
                             <select name='contract_type'>
         ";
         foreach ($contract_types as $contract_type) {
-            if ($contract!=null && $contract['contract_type_id']==$contract_type['contract_type_id']) {
+            if ($contract!=null && $contract['contract_type_id']==$contract_type['type_id']) {
                 parent::$html .= "
-                                <option value='".$contract_type['contract_type_id']."' selected>".$contract_type['contract_type']."</option>
+                                <option value='".$contract_type['type_id']."' selected>".$contract_type['contract_type']."</option>
                 ";
             }
             else {
                 parent::$html .= "
-                                <option value='".$contract_type['contract_type_id']."'>".$contract_type['contract_type']."</option>
+                                <option value='".$contract_type['type_id']."'>".$contract_type['contract_type']."</option>
                 ";
             }
         }
@@ -315,23 +315,6 @@ class WorkersViews extends View {
 
                             <br /><label class='small'>Salario/Ext.</label>
                             <input type='number' name='wage' min='0' max='99999999' value='".($contract!=null ? $contract['wage'] : '')."' />
-                            <select name='overtime_type_id'>
-        ";
-        foreach ($overtime_types as $overtime_type) {
-            if ($contract!=null && $contract['overtime_type_id']==$overtime_type['overtime_type_id']) {
-                parent::$html .= "
-                                <option value='".$overtime_type['overtime_type_id']."' selected>".$overtime_type['overtime_type']."</option>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <option value='".$overtime_type['overtime_type_id']."'>".$overtime_type['overtime_type']."</option>
-                ";
-            }
-        }
-        parent::$html .= "
-                            </select>
-                            <input type='number' name='extras' min='0' max='99' value='0' />
 
                             <br /><label class='small'>EPS</label>
                             <input type='text' name='eps' size='25' placeholder='Promotora de salud...' value='".($contract!=null ? $contract['eps'] : '')."' />
@@ -340,19 +323,15 @@ class WorkersViews extends View {
                             <input type='text' name='afp' size='25' placeholder='Fondo de pensiones...' value='".($contract!=null ? $contract['afp'] : '')."' />
 
                             <br /><label class='small'>ARL</label>
-                            <input type='text' name='arl' size='25' placeholder='Riesgos laborales...' value='".($contract!=null ? $contract['arl'] : 'SURA')."' />
+                            <input type='text' name='arp' size='25' placeholder='Riesgos laborales...' value='".($contract!=null ? $contract['arp'] : 'SURA')."' />
                             <select name='risk_level'>
         ";
         if ($contract!=null) {
             parent::$html .= "
-                                <option value='".$contract['risk_score']."'>RIESGO ".$contract['risk_score']."</option>
+                                <option value='".$contract['risk_level']."'>".$contract['risk_level']."</option>
             ";
         }
         parent::$html .= "
-                                <option value='I'>RIESGO I</option>
-                                <option value='II'>RIESGO II</option>
-                                <option value='III'>RIESGO III</option>
-                                <option value='IIII'>RIESGO IIII</option>
                             </select>
 
                             <span class='actions'>
@@ -371,9 +350,9 @@ class WorkersViews extends View {
                             </span>
                         </fieldset>
 
-                        <fieldset style='width:calc(60% - 10px);' class='right'>
+                        <fieldset class='width55'>
                             <legend>Contratos</legend>
-                            <div>
+                            <div style='height:37.45em;'>
                                 <table class='data small'>
                                     <thead>
                                         <tr>
@@ -393,7 +372,7 @@ class WorkersViews extends View {
                                             <td>
                                                 ".$contract_information['document_type']." ".$contract_information['document_number']."
                                                 <br/>
-                                                ".$contract_information['surnames']." ".$contract_information['names']."
+                                                ".$contract_information['name']."
                                             </td>
 
                                             <td>
@@ -405,7 +384,7 @@ class WorkersViews extends View {
                                             <td>
                                                 ".$contract_information['department_name']."
                                                 <br/>
-                                                ".$contract_information['position_name']."
+                                                <span>".$contract_information['position_name']."</span>
                                                 <br/>
                                                 ".$contract_information['contract_type']." ($ ".number_format($contract_information['wage'], 0, ',', '.').")
                                             </td>
@@ -415,7 +394,7 @@ class WorkersViews extends View {
                                                 <br/>
                                                 ".$contract_information['afp']."
                                                 <br/>
-                                                ".$contract_information['arl']." RIESGO ".$contract_information['risk_score']."
+                                                ".$contract_information['arp']." ".$contract_information['risk_level']."
                                             </td>
 
                                             <td>

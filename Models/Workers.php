@@ -17,14 +17,13 @@ class WorkersModel {
                             ELSE vintipoced
                         END
                     ) AS document_type,
-                    vincedula AS document_number, 
-                    vinnombre AS name, 
+                    vincedula AS document_number,
+                    vinnombre AS name,
                     vintelefon AS phone,
                     vindirecci AS address,
                     vinciudad AS city,
-                    vinemail AS email, 
-                    vincliente, vinprovee, vinemplea, 
-                    vinactivo AS status, 
+                    vinemail AS email,
+                    vincliente AS is_client, vinprovee AS is_provider, vinemplea AS is_employee,
                     vinfechain AS hiring_date, 
                     vinfnacio as birth_date
                 FROM manager_rosal.vinculado
@@ -85,97 +84,62 @@ class WorkersModel {
 
         $new_workers = array();
         $upd_workers = array();
-        $new_contracts = array();
-        //$upd_contracts = array();
 
         foreach ($workers as $worker) {
 
             $worker = json_decode($worker, true);
-            $contract = $worker['contract'];
 
-            $new_workers[$worker['worker_id']] = "
+            $new_workers[$worker['document_number']] = "
                 (
                     'C.C.',
-                    '".$worker['worker_id']."',
-                    '".htmlentities(trim($worker['names'])." ".trim($worker['surnames']))."',
-                    '".htmlentities(trim($worker['names']))."',
-                    '".htmlentities(trim($worker['surnames']))."',
+                    '".$worker['document_number']."',
+                    '".htmlentities(trim($worker['name']))."',
+                    '',
+                    '',
                     '',
                     '".htmlentities(trim($worker['address']))."',
                     '".$worker['phone']."',
                     '".$worker['email']."',
+                    '".$worker['hiring_date']."',
+                    '".$worker['birth_date']."',
+                    '".$worker['is_client']."',
+                    '".$worker['is_provider']."',
+                    '".$worker['is_employee']."',
                     $user_id,
                     NOW(),
                     2
                 )
             ";
 
-            $upd_workers[$worker['worker_id']] = "
+            $upd_workers[$worker['document_number']] = "
                 UPDATE IGNORE
                     user_data
                 SET
-                    name='".htmlentities(trim($worker['names'])." ".trim($worker['surnames']))."',
-                    names='".htmlentities(trim($worker['names']))."',
-                    surnames='".htmlentities(trim($worker['surnames']))."',
+                    name='".htmlentities(trim($worker['name']))."',
+                    names='',
+                    surnames='',
                     address='".htmlentities(trim($worker['address']))."',
                     phone='".$worker['phone']."',
-                    email='".$worker['email']."'
+                    email='".$worker['email']."',
+                    hiring_date='".$worker['hiring_date']."',
+                    birth_date='".$worker['birth_date']."',
+                    is_client='".$worker['is_client']."',
+                    is_provider='".$worker['is_provider']."',
+                    is_employee='".$worker['is_employee']."'
                 WHERE
-                    document_number='".$worker['worker_id']."'
-            ";
-
-            $new_contracts[$worker['worker_id']] = "
-                (
-                    (SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."'),
-                    '".strtoupper($contract['cargo'])."',
-                    (SELECT department_id FROM departments WHERE UPPER(department_name)='".strtoupper($contract['area'])."'),
-                    '".$contract['riesgo']."',
-                    '".$contract['eps']."',
-                    '".$contract['afp']."',
-                    '".$contract['ingreso']."',
-                    ".$contract['sueldo'].",
-                    (SELECT contract_type_id FROM contract_types WHERE contract_type='".$contract['extras']."'),
-                    2
-                )
-            ";
-
-            $upd_contracts[$worker['worker_id']] = "
-                UPDATE IGNORE contracts
-                SET
-                    position_id=(SELECT position_id FROM department_positions WHERE UPPER(position_name)='".strtoupper($contract['cargo'])."'),
-                    department_id=(SELECT department_id FROM departments WHERE UPPER(department_name)='".strtoupper($contract['area'])."'),
-                    risk_score='".$contract['riesgo']."',
-                    eps='".$contract['eps']."',
-                    afp='".$contract['afp']."',
-                    start_date='".$contract['ingreso']."',
-                    wage=".$contract['sueldo']."
-                    overtime_type_id=(SELECT contract_type_id FROM contract_types WHERE contract_type='".$contract['extras']."')
-                WHERE worker_id=(SELECT user_data_id FROM user_data WHERE document_number='".$worker['worker_id']."')
+                    document_number='".$worker['document_number']."'
             ";
         }
 
         DB::insert(
             "
-                INSERT IGNORE INTO user_data (document_type, document_number, name, names, surnames, photo, address, phone, email, created_by, creation_date, status)
+                INSERT IGNORE INTO user_data (document_type, document_number, name, names, surnames, photo, address, phone, email, hiring_date, birth_date, is_client, is_provider, is_employee, created_by, creation_date, status)
                 VALUES ".implode(', ', $new_workers)."
             "
         );
         DB::update(
             "
                 ".implode(';', $upd_workers)."
-            ",
-            $multi=true
-        );
-
-        DB::insert(
-            "
-                INSERT IGNORE INTO contracts (worker_id, position_id, department_id, risk_score, eps, afp, start_date, wage, overtime_type_id, status)
-                VALUES ".implode(', ', $new_contracts)."
-            "
-        );
-        DB::update(
-            "
-                ".implode(';', $upd_contracts)."
             ",
             $multi=true
         );
@@ -322,7 +286,7 @@ class WorkersModel {
 
         return DB::select(
             "
-                SELECT contract_type_id, contract_type
+                SELECT type_id, contract_type
                 FROM contract_types
                 WHERE status=2
             "
@@ -398,17 +362,16 @@ class WorkersModel {
             "
                 SELECT
                     contracts.contract_id,
-                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames,
-                    contracts.risk_score, contracts.eps, contracts.arl, contracts.afp,
+                    user_data.document_type, contracts.document_number, user_data.name,
+                    contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level,
                     contracts.start_date, contracts.end_date,
-                    contracts.wage, contracts.overtime_type_id,
-                    departments.department_id, departments.department_name, contracts.position_name,
-                    contract_types.contract_type_id, contract_types.contract_type
-                FROM
-                    contracts
-                LEFT JOIN user_data ON user_data.user_data_id=contracts.worker_id
+                    contracts.position_name, contracts.wage,
+                    departments.department_id, departments.department_name,
+                    contracts.contract_type_id, contract_types.type_id, contract_types.contract_type
+                FROM contracts
+                LEFT JOIN user_data ON user_data.document_number=contracts.document_number
                 LEFT JOIN departments ON departments.department_id=contracts.department_id
-                LEFT JOIN contract_types ON contract_types.contract_type_id=contracts.contract_type_id
+                LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
                 WHERE contracts.contract_id=$contract_id
             "
         );
@@ -417,7 +380,7 @@ class WorkersModel {
     public static function get_contracts($filter=null) {
 
         $where = "1";
-        $order = "user_data.surnames ASC, user_data.names ASC";
+        $order = "user_data.name ASC";
 
         if ($filter!=null) {
             /*switch ($filter['user_role']) {
@@ -457,17 +420,17 @@ class WorkersModel {
             "
                 SELECT
                     contracts.contract_id,
-                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames,
-                    contracts.risk_score, contracts.eps, contracts.arl, contracts.afp,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level,
                     contracts.start_date, contracts.end_date,
-                    contracts.wage, contracts.overtime_type_id,
-                    departments.department_name, contracts.position_name,
-                    contract_types.contract_type_id, contract_types.contract_type
+                    contracts.position_name, contracts.wage,
+                    departments.department_name,
+                    contract_types.type_id, contract_types.contract_type
                 FROM
                     contracts
-                LEFT JOIN user_data ON user_data.user_data_id=contracts.worker_id
+                LEFT JOIN user_data ON user_data.document_number=contracts.document_number
                 LEFT JOIN departments ON departments.department_id=contracts.department_id
-                LEFT JOIN contract_types ON contract_types.contract_type_id=contracts.contract_type_id
+                LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
                 WHERE $where
                 ORDER By $order
             "
