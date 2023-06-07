@@ -1,0 +1,158 @@
+
+<div class="form-action">
+    <form id="form_contracts" method="POST" action="$path/contracts" enctype="multipart/form-data">
+        <span class="form-title">
+            <a class="back" title="Ir atras"><i class="fas fa-chevron-left action back"></i></a>
+            Listar contratos
+        </span>
+
+        <fieldset class="width40">
+            <legend>Contrato</legend>
+
+            <br /><label class="small">Trabajador</label>
+            {% if (contract!=null) %}
+            <input type="hidden" name="contract_id" value="{{contract.contract_id}}" />
+            <input type="text" size="40" value="[{{contract.document_type}} {{contract.document_number}}] {{contract.name}}" readonly />
+            <a href="$path/contracts"><i class="fas fa-eraser action table clear"></i></a>
+            {% else %}
+            <span class="select search" id="workers">
+                <div class="select-title">
+                    <input type="hidden" id="worker_id" name="worker_id" value="" />
+                    <input id="worker_id_visible" type="text" size="50" placeholder="Seleccione trabajador..." autocomplete="off" required />
+                </div>
+
+                <div class="select-content">
+                    {% for worker in workers %}
+                    <span class="worker_ids" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</span>
+                    {% endfor %}
+                </div>
+            </span>
+            {% endif %}
+            
+            <br /><label class="small">Periodo</label>
+            <input type="date" name="start_date" value="".($contract!=null ? $contract.start_date : "")."" />
+            <input type="date" name="end_date" value="".($contract!=null ? $contract.end_date : "")."" />
+
+            <br /><label class="small">&Aacute;rea</label>
+            <select name="department_id">
+                {% for department in departments %}
+                {% if (contract!=null and contract.department_id==department.department_id) %}
+                <option value="{{department.department_id}}" selected>{{department.department_name}}</option>
+                {% else %}
+                <option value="{{department.department_id}}">{{department.department_name}}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+
+            <br /><label class="small">Cargo</label>
+            <input type="text" name="position_name" size="50" placeholder="Cargo..." value="".($contract!=null ? $contract.position_name : "")."" />
+
+            <br /><label class="small">Contrato</label>
+            <select name="contract_type">
+                {% for contract_type in contract_types %}
+                {% if (contract!=null and contract.contract_type_id==contract_type.type_id) %}
+                <option value="{{contract_type.type_id}}" selected>{{contract_type.contract_type}}</option>
+                {% else %}
+                <option value="{{contract_type.type_id}}">{{contract_type.contract_type}}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+
+            <br /><label class="small">Salario/Ext.</label>
+            <input type="number" name="wage" min="0" max="99999999" value="{{(contract!=null ? contract.wage : 1160000)}}" />
+
+            <br /><label class="small">EPS</label>
+            <input type="text" name="eps" size="25" placeholder="Promotora de salud..." value="{{(contract!=null ? contract.eps : '')}}" />
+
+            <br /><label class="small">AFP</label>
+            <input type="text" name="afp" size="25" placeholder="Fondo de pensiones..." value="{{(contract!=null ? contract.afp : '')}}" />
+
+            <br /><label class="small">CCF</label>
+            <input type="text" name="ccf" size="25" placeholder="Caja de compensación..." value="{{(contract!=null ? contract.ccf : 'COMFANDI')}}" />
+
+            <br /><label class="small">ARP</label>
+            <input type="text" name="arp" size="25" placeholder="Riesgos laborales..." value="{{contract!=null ? contract.arp : 'SURA'}}" />
+            <select name="risk_level">
+                {% if (contract!=null) %}
+                <option value="{{contract.risk_level}}">{{contract.risk_level}}</option>
+                {% endif %}
+                <option value="NIVEL 1">NIVEL 1</option>
+                <option value="NIVEL 2">NIVEL 2</option>
+                <option value="NIVEL 3">NIVEL 3</option>
+                <option value="NIVEL 4">NIVEL 4</option>
+                <option value="NIVEL 5">NIVEL 5</option>
+            </select>
+
+            <span class="actions">
+                {% if (contract!=null) %}
+                <button name="action" value="UPDATE" title="Actualizar"><i class="fas fa-redo button update"></i></button>
+                {% else %}
+                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                {% endif %}
+            </span>
+        </fieldset>
+
+        <fieldset class="width60">
+            <legend>Contratos</legend>
+            <div style="height:35.55em;">
+                <table class="data small">
+                    <thead>
+                        <tr>
+                            <th>Empleado</th>
+                            <th>Desde<br/>Hasta</th>
+                            <th>&Aacute;rea<br/>Cargo<br/>Contrato<br/>Salario</th>
+                            <th>EPS<br/>AFP<br/>CCF<br/>ARL</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        {% if (contracts!=null) %}
+                        {% for contract_information in contracts %}
+                        <tr>
+                            <td>
+                                {{contract_information.document_type}} {{contract_information.document_number}}
+                                <br/>
+                                {{contract_information.name}}
+                            </td>
+
+                            <td>
+                                {{contract_information.start_date}}
+                                <br/>
+                                {{contract_information.end_date}}
+                            </td>
+
+                            <td>
+                                {{contract_information.department_name}}
+                                <br/>
+                                <span class="md" title="{{contract_information.position_name}}">{{contract_information.position_name}}</span>
+                                <br/>
+                                {{contract_information.contract_type}}
+                                <br/>
+                                $ {{contract_information.wage|number_format(0, ",", ".")}}
+                            </td>
+
+                            <td>
+                                {{contract_information.eps}}
+                                <br/>
+                                {{contract_information.afp}}
+                                <br/>
+                                {{contract_information.ccf}}
+                                <br/>
+                                {{contract_information.arp}} {{contract_information.risk_level}}
+                            </td>
+
+                            <td>
+                                <a href="{{path}}/contracts/{{contract_information.contract_id}}" title="Editar contrato">
+                                    <i class="fas fa-edit action table edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+    </form>
+</div>

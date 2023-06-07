@@ -45,11 +45,10 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $root = "D:/htdocs/Personal";
                         $workers = WorkersModel::sync_pg_workers();
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_load_workers($path, $root, $workers);
+                        WorkersViews::form_load_workers($path, $workers);
                         WorkersViews::close_container();
                     }
                 break;
@@ -60,14 +59,16 @@ class Controller {
                         $photo_status = Utilities::save_photo($_FILES['photo']);
                         if ($_POST['document_number']!='' && $_POST['names']!='' && $_POST['surnames']!='') {
                             WorkersModel::add_worker(
-                                $_POST['created_by'],
+                                $_SESSION[$appname]['profile']['id'],
                                 $_POST['document_type'],
                                 $_POST['document_number'],
                                 $_POST['names'],
                                 $_POST['surnames'],
                                 $_POST['address'],
+                                $_POST['city'],
                                 $_POST['phone'],
                                 $_POST['email'],
+                                $_POST['driver_license'],
                                 $photo_status
                             );
 
@@ -99,11 +100,8 @@ class Controller {
                         }
                     }
                     else {
-                        $departments = WorkersModel::get_departments();
-                        $overtime_types = WorkersModel::get_overtime_types();
-
                         WorkersViews::open_container($title);
-                        WorkersViews::form_add_worker($path, $_SESSION[$appname]['profile']['id'], $departments, $overtime_types);
+                        WorkersViews::form_add_worker($path);
                         WorkersViews::close_container();
 
                         if (isset($paths[4]) && $paths[4]=='return') {
@@ -123,6 +121,9 @@ class Controller {
                             echo "<script>window.history.go(-1);</script>";
                         }
                         if ($_POST['action']=='SAVE') {
+                            header('Access-Control-Allow-Origin: *');
+                            $photo_status = Utilities::save_photo($_FILES['photo']);
+                            
                             WorkersModel::edit_worker(
                                 $_POST['user_data_id'],
                                 $_POST['document_type'],
@@ -131,14 +132,19 @@ class Controller {
                                 $_POST['address'],
                                 $_POST['city'],
                                 $_POST['phones'],
-                                $_POST['email']
+                                $_POST['email'],
+                                $_POST['driver_license'],
+                                $photo_status
                             );
-                            echo "<script>window.location.href = '$path';</script>";
+                            //echo "<script>window.location.href = '$path';</script>";
                         }
                     }
                     else {
                         $worker = WorkersModel::get_worker($paths[3]);
-                        $observations = WorkersModel::get_observations($paths[3]);
+                        $filter['worker_id'] = $worker[0]['user_data_id'];
+
+                        $contracts = WorkersModel::get_contracts($filter);
+                        $observations = WorkersModel::get_observations($filter);
 
                         WorkersViews::open_container($title);
                         WorkersViews::form_edit_worker($path, $worker[0], $observations);
@@ -148,7 +154,7 @@ class Controller {
 
                 case 'contracts':
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=='SAVE') {
+                        if ($_POST['action']=="SAVE") {
                             WorkersModel::add_contract(
                                 $_POST['worker_id'],
                                 $_POST['start_date'],
@@ -163,8 +169,9 @@ class Controller {
                                 $_POST['arp'],
                                 $_POST['risk_level']
                             );
+                            echo "<script>window.history.go(-2);</script>";
                         }
-                        if ($_POST['action']=='UPDATE') {
+                        if ($_POST['action']=="UPDATE") {
                             WorkersModel::edit_contract(
                                 $_POST['contract_id'],
                                 $_POST['start_date'],
@@ -179,38 +186,36 @@ class Controller {
                                 $_POST['arp'],
                                 $_POST['risk_level']
                             );
+                            echo "<script>window.history.go(-1);</script>";
                         }
-                        echo "<script>window.history.go(-2);</script>";
                     }
                     else {
                         if (isset($paths[3])) {
-                            $filter['user_type'] = 'worker';
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                            $filter['employee'] = true;
 
                             $contract = WorkersModel::get_contract($paths[3]);
                             $contracts = WorkersModel::get_contracts($filter);
                             $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
-                            $overtime_types = WorkersModel::get_overtime_types();
 
                             WorkersViews::open_container($title);
-                            WorkersViews::form_contracts($path, $contract[0], null, $contracts, $contract_types, $departments, $overtime_types);
+                            WorkersViews::form_contracts($path, $contract[0], null, $contracts, $contract_types, $departments);
                             WorkersViews::close_container();
                         }
                         else {
-                            $filter['user_type'] = 'worker';
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                            $filter['employee'] = true;
                             $workers = WorkersModel::get_workers($filter);
 
                             $contracts = WorkersModel::get_contracts($filter);
                             $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
-                            $overtime_types = WorkersModel::get_overtime_types();
 
                             WorkersViews::open_container($title);
-                            WorkersViews::form_contracts($path, null, $workers, $contracts, $contract_types, $departments, $overtime_types);
+                            WorkersViews::form_contracts($path, null, $workers, $contracts, $contract_types, $departments);
                             WorkersViews::close_container();
                         }
                     }
@@ -280,22 +285,18 @@ class Controller {
                     break;
 
                 case 'view':
-                    if (isset($_POST['action'])) {
-                        WorkersModel::add_observation(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['worker_id'],
-                            $_POST['observation']
-                        );
-                        echo "<script>window.history.go(-1);</script>";
-                    }
-
-                    $filter['worker'] = $paths[3];
                     $worker = WorkersModel::get_worker($paths[3]);
+                    
+                    $filter['worker'] = $worker[0]['document_number'];
+                    $filter['worker_id'] = $worker[0]['user_data_id'];
                     $contracts = WorkersModel::get_contracts($filter);
                     $observations = WorkersModel::get_observations($filter);
+                    $studies = WorkersModel::get_worker_studies($filter);
+                    $experience = WorkersModel::get_worker_experience($filter);
+                    //$references = WorkersModel::get_worker_references($filter);
 
                     WorkersViews::open_container($title);
-                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations);
+                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations, $studies, $experience);
                     WorkersViews::close_container();
                     break;
 

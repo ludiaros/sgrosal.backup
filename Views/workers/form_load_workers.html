@@ -1,0 +1,48 @@
+
+<div class="form-action">
+    <form id="form_load_workers" method="POST" action="{{path}}/upload">
+        <span class="form-title">
+            <a class="back" title="Ir atras"><i class="fas fa-chevron-left action back"></i></a>
+            Sincronizar empleados
+        </span>
+
+        <div style="height:33.85em; overflow-y:scroll;">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th class="centered"><input id="check_all" type="checkbox" checked/></th>
+                        <th>#</th>
+                        <th>Documento<br/>Nombre</th>
+                        <th>Dirección<br/>Ciudad</th>
+                        <th>Teléfono<br/>Email</th>
+                        <th>Ingreso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if (workers|length>0) %}
+                    {% set i = 0 %}
+                    {% for worker in workers %}
+                    {% set i = i+1 %}
+                    <tr>
+                        <td class="centered"><input type="checkbox" name="workers[]" value="{{worker|json_encode()}}" checked/></td>
+                        <td>{{i}} <i class="fas fa-circle-info" title="{{worker.vinmodfec}}"></i></td>
+                        <td>
+                            {{worker.document_type}} {{worker.document_number}}
+                            <br/>
+                            <span class="lg">{{worker.name}}</span>
+                        </td>
+                        <td>{{worker.address}}<br/>{{worker.city}}</td>
+                        <td>{{worker.phone}}<br/>{{worker.email}}</td>
+                        <td>{{worker.hiring_date}}</td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <span class="actions">
+            <button name="action" value="UPLOAD" title="Guardar cambios"><i class="fas fa-upload button upload"></i></button>
+        </span>
+    </form>
+</div>

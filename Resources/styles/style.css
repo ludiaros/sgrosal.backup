@@ -255,8 +255,9 @@ form { display:inline; margin:0; padding:0; }
 form span.form-title { position:sticky; top:0; z-index:10; }
 form fieldset { width:calc(50% - 10px); border:1px solid silver; display:inline-block; vertical-align:top; }
 form fieldset.width65 { min-width:calc(65% - 10px); width:calc(65% - 10px); }
-form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); }
 form fieldset.width60 { min-width:calc(60% - 10px); width:calc(60% - 10px); }
+form fieldset.width35 { min-width:calc(35% - 10px); width:calc(35% - 10px); }
+form fieldset.width30 { min-width:calc(30% - 10px); width:calc(30% - 10px); }
 form fieldset.width40 { min-width:calc(40% - 10px); width:calc(40% - 10px); height:calc(100% - 46px); }
 form fieldset.width55 { min-width:calc(55% - 10px); width:calc(55% - 10px); height:calc(100% - 46px); }
 form fieldset.width45 { min-width:calc(45% - 10px); width:calc(45% - 10px); height:calc(100% - 46px); }
@@ -708,6 +709,7 @@ table.data tbody tr td span.select { width:15em; white-space:nowrap; overflow:hi
 table.data tbody tr td span.select div.select-content { position:relative; width:inherit; }
 table.data tbody tr td span.select div.select-content span { font-size:0.85em; }
 table.data tbody tr td span.select.search { max-width:25em; width:25em; }
+table.data tbody tr td span.sm { max-width:15em; width:15em; }
 table.data tbody tr td span.md { max-width:17.5em; width:17.5em; }
 table.data tbody tr td span.bg { max-width:25em; width:25em; }
 table.data tbody tr td span.lg { max-width:25em; width:25em; }
@@ -813,14 +815,17 @@ ul#treeview li.first-level { margin-left:0px; padding:2px; background:#F0F0F0; m
 ul#treeview li.second-level { margin-left:25px; padding:2px; background:#F6F6F6; margin-bottom:2px; }
 ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; margin-bottom:2px; }
 
-#form_edit_worker span.photo { display:inline-block; width:10em; vertical-align:top; }
-#form_edit_worker span.photo img { width:calc(100% - 15px); }
-#form_edit_worker span.data { display:inline-block; width:20em; }
+#form_edit_worker span.photo { display:inline-block; width:12.5em; text-align:center; vertical-align:top; overflow-x:hidden; }
+#form_edit_worker span.photo img { width:auto; height:13.15em; }
+#form_edit_worker span.data { display:inline-block; width:25em; margin-top:0.25em; }
 
-#form_view_worker span.photo { display:inline-block; width:10em; vertical-align:top; }
-#form_view_worker span.photo img { width:calc(100% - 15px); }
-#form_view_worker span.data { display:inline-block; width:20em; }
+#form_view_worker span.photo { display:inline-block; vertical-align:top; }
+#form_view_worker span.photo img { width:auto; height:11.15em; }
+#form_view_worker span.data { display:inline-block; width:17.5em; margin-top:0.25em; }
 
+div.cv { height:23.15em; padding:0.5em; overflow-y:scroll; font-size:0.95em; }
+div.cv p { margin:0.75em; }
+div.cv section { margin-bottom:1.5em; }
 /* Add Animation */
 @-webkit-keyframes animatetop { from {top:-500px; opacity:0}  to {top:0; opacity:1} }
 @keyframes animatetop { from {top:-500px; opacity:0} to {top:0; opacity:1} }

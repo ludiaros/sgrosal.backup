@@ -36,52 +36,6 @@ class WorkersModel {
         return $workers;
     }
 
-    public static function get_exported_workers($root) {
-
-        require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
-        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
-
-        $workers = array();
-
-        $files = is_dir("$root") ? scandir("$root") : array();
-
-        foreach ($files as $file) {
-
-            if (!is_dir("$root/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xlsx') {
-
-                $spreadsheet = $reader->load("$root/$file");
-                $worksheet = $spreadsheet->getActiveSheet();
-
-                $highestRow = $worksheet->getHighestRow();
-
-                for ($row=3; $row<=$highestRow; ++$row) {
-
-                    $worker_id = $worksheet->getCellByColumnAndRow(2, $row)->getValue();
-                    $workers[$worker_id]['worker_id'] = $worker_id;
-
-                    $workers[$worker_id]['surnames'] = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
-                    $workers[$worker_id]['names'] = $worksheet->getCellByColumnAndRow(4, $row)->getFormattedValue();
-                    $workers[$worker_id]['birthdate'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
-                    $workers[$worker_id]['address'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
-                    $workers[$worker_id]['phone'] = $worksheet->getCellByColumnAndRow(7, $row)->getFormattedValue();
-                    $workers[$worker_id]['email'] = $worksheet->getCellByColumnAndRow(8, $row)->getFormattedValue();
-
-                    $workers[$worker_id]['contract']['cargo'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['area'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['riesgo'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['eps'] = $worksheet->getCellByColumnAndRow(12, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['afp'] = $worksheet->getCellByColumnAndRow(13, $row)->getFormattedValue();
-                    $workers[$worker_id]['contract']['ingreso'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
-                    //$workers[$worker_id]['contract']['ingreso'] = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(14, $row)->getValue())->format('Y-m-d');
-                    $workers[$worker_id]['contract']['sueldo'] = $worksheet->getCellByColumnAndRow(16, $row)->getValue();
-                    $workers[$worker_id]['contract']['extras'] = $worksheet->getCellByColumnAndRow(17, $row)->getFormattedValue();
-                }
-            }
-        }
-
-        return $workers;
-    }
-
     public static function upload_workers($user_id, $workers) {
 
         $new_workers = array();
@@ -147,7 +101,7 @@ class WorkersModel {
         );
     }
 
-    public static function add_worker($created_by, $document_type, $document_number, $names, $surnames, $address, $phone, $email, $photo) {
+    public static function add_worker($created_by, $document_type, $document_number, $names, $surnames, $address, $city, $phone, $email, $driver_license, $photo) {
 
         DB::insert(
             "
@@ -159,8 +113,10 @@ class WorkersModel {
                     surnames,
                     photo,
                     address,
+                    city,
                     phone,
                     email,
+                    driver_license,
                     created_by,
                     creation_date,
                     status)
@@ -172,8 +128,10 @@ class WorkersModel {
                     '".htmlentities($surnames)."',
                     '$photo',
                     '".htmlentities($address)."',
+                    '".htmlentities($city)."',
                     '$phone',
                     '$email',
+                    '$driver_license',
                     $created_by,
                     NOW(),
                     2
@@ -182,7 +140,7 @@ class WorkersModel {
         );
     }
 
-    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email) {
+    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $photo) {
 
         DB::update(
             "
@@ -191,10 +149,12 @@ class WorkersModel {
                     document_type='$document_type', 
                     document_number='$document_number', 
                     name='".htmlentities($name)."', 
+                    ".($photo!='' ? "photo='$photo'," : "")."
                     address='$address', 
-                    city='$city', 
+                    city='$city',
                     phone='$phones', 
-                    email='$email'
+                    email='$email',
+                    driver_license='$driver_license'
                 WHERE user_data_id=$user_data_id;
             "
         );
@@ -388,8 +348,8 @@ class WorkersModel {
 
     public static function get_contracts($filter=null) {
 
-        $where = "1";
-        $order = "user_data.name ASC";
+        $where = "contracts.status=2";
+        $order = "contracts.status DESC, contracts.end_date DESC, user_data.name ASC";
 
         if ($filter!=null) {
             /*switch ($filter['user_role']) {
@@ -421,7 +381,7 @@ class WorkersModel {
                 $where .= " AND contracts.position_id IN (".implode(',', $filter['position']).")";
             }*/
             if (isset($filter['worker']) && $filter['worker']!=='') {
-                $where .= " AND contracts.worker_id=".$filter['worker']."";
+                $where .= " AND contracts.document_number='".$filter['worker']."'";
             }
         }
 
@@ -462,8 +422,8 @@ class WorkersModel {
         $order = "worker_observations.creation_date DESC";
 
         if ($filter!=null) {
-            if (isset($filter['worker']) && $filter['worker']!=='') {
-                $where .= " AND worker_observations.worker_id=".$filter['worker']."";
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_observations.worker_id=".$filter['worker_id']."";
             }
         }
         return DB::select(
@@ -474,6 +434,46 @@ class WorkersModel {
                 FROM
                     worker_observations
                 LEFT JOIN user_accounts ON user_accounts.user_id=worker_observations.created_by
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_worker_studies($filter) {
+
+        $where = "1";
+        $order = "worker_studies.graduation_year DESC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_studies.worker_id=".$filter['worker_id']."";
+            }
+        }
+        return DB::select(
+            "
+                SELECT worker_studies.obtained_title, worker_studies.institution_name, worker_studies.city, worker_studies.graduation_year
+                FROM worker_studies
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_worker_experience($filter) {
+
+        $where = "1";
+        $order = "worker_experience.start_date DESC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_experience.worker_id=".$filter['worker_id']."";
+            }
+        }
+        return DB::select(
+            "
+                SELECT experience_id, worker_id, company_name, position_name, city, work_description, start_date, end_date
+                FROM worker_experience
                 WHERE $where
                 ORDER BY $order
             "
@@ -501,17 +501,6 @@ class WorkersModel {
         );
     }
 
-    public static function get_overtime_types() {
-
-        return DB::select(
-            "
-                SELECT overtime_type_id, overtime_type
-                FROM overtime_types
-                WHERE status=2
-            "
-        );
-    }
-
     public static function get_worker($worker_id) {
 
         return DB::select(
@@ -519,8 +508,8 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.city, user_data.phone as phones, user_data.email,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo, user_data.profile,
+                    user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license,
                     departments.department_name, contracts.position_name,
                     contract_types.type_id, contract_types.contract_type,
                     contracts.eps, contracts.afp, contracts.arp, contracts.risk_level
@@ -593,7 +582,7 @@ class WorkersModel {
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.phone as phones, user_data.email,
+                    user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license,
                     departments.department_name, contracts.position_name,
                     contract_types.type_id, contract_types.contract_type,
                     contracts.eps, contracts.afp, contracts.arp, contracts.risk_level,

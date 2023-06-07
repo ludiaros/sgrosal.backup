@@ -1,0 +1,147 @@
+
+<div id='form_view_worker' class='form-action'>
+    <form method='POST' action='{{path}}/view'>
+        <span class='form-title'>
+            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+            Ver datos del trabajador
+        </span>
+        <fieldset class='width35'>
+            <legend>Datos personales</legend>
+
+            <span class='photo'>
+                {% if (worker.photo!="") %}
+                <img class='photo' alt='FOTO' src='../../../{{worker.photo}}' />
+                {% endif %}
+            </span>
+            
+            <span class='data'>
+                <i class='fas fa-id-card label'></i> {{worker.document_type}} {{worker.document_number}}
+                <br/>
+                <i class='fas fa-file-signature label'></i> {{worker.name}}
+                <br/>
+                <i class='fas fa-map-marked label'></i> {{worker.address}}
+                <br/>
+                <i class='fas fa-location-dot label'></i> {{worker.city}}
+                <br/>
+                <i class='fas fa-phone label'></i> {{worker.phones}}
+                <br/>
+                <i class='fas fa-at label'></i> {{worker.email}}
+                <br/>
+                <i class='fas fa-car-side label'></i> {{worker.driver_license}}
+            </span>
+
+            <div class="cv">
+                <section>
+                    <h1>PERFIL</h1>
+                    <p>{{worker.profile}}</p>
+                </section>
+                
+                <section>
+                    <h1>FORMACIÓN ACADÉMICA</h1>
+                    {% for study in studies %}
+                    <p>
+                        {{study.obtained_title|upper}}
+                        <br/>
+                        {{study.institution_name}} | {{study.city}}, {{study.graduation_year}}
+                    </p>
+                    {% endfor %}
+                </section>
+
+                <section>
+                    <h1>EXPERIENCIA LABORAL</h1>
+                    {% for work in experience %}
+                    <p>
+                        {{work.company_name|upper}}
+                        <br/>
+                        {{work.start_date}} - {{work.end_date}}
+                        <br/>
+                        Tareas:
+                        <br/>
+                        {{work.work_description|replace({'-':'\n-'})}}
+                    </p>
+                    {% endfor %}
+                </section>
+            </div>
+        </fieldset>
+
+        <fieldset class='width35'>
+            <legend>Contratos</legend>
+
+            <div style="height:12em; overflow-y:scroll;">
+                <table class='data small'>
+                    <thead>
+                        <tr>
+                            <th>Desde<br/>Hasta</th>
+                            <th>&Aacute;rea<br/>Cargo<br/>Contrato<br/>Salario</th>
+                            <th>EPS<br/>AFP<br/>CCF<br/>ARP</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% if (contracts!=null) %}
+                        {% for contract_information in contracts %}
+                        <tr>
+                            <td>
+                                {{contract_information.start_date}}
+                                <br/>
+                                {{contract_information.end_date}}
+                            </td>
+
+                            <td>
+                                {{contract_information.department_name}}
+                                <br/>
+                                <span class="sm" title="{{contract_information.position_name}}">{{contract_information.position_name}}</span>
+                                <br/>
+                                {{contract_information.contract_type}}
+                                <br/>
+                                $ {{contract_information.wage|number_format(0, ",", ".")}}
+                            </td>
+
+                            <td>
+                                {{contract_information.eps}}
+                                <br/>
+                                {{contract_information.afp}}
+                                <br/>
+                                {{contract_information.ccf}}
+                                <br/>
+                                {{contract_information.arp}} {{contract_information.risk_level}}
+                            </td>
+
+                            <td>
+                                <a href="{{path}}/contracts/{{contract_information.contract_id}}" title="Editar contrato">
+                                    <i class="fas fa-edit action table edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+        <fieldset class='width30'>
+            <legend>Anotaciones</legend>
+            <div style="height:35.85em">
+                <table class='data'>
+                    <thead>
+                        <tr>
+                            <th>Report&oacute;</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                        
+                    <tbody>
+                        {% if (observations!=null) %}
+                        {% for observation in observations %}
+                        <tr>
+                            <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
+                            <td><span class="sm" title="{{observation.observation}}">{{observation.observation}}</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+    </form>
+</div>

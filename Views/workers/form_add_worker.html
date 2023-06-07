@@ -1,0 +1,44 @@
+
+<div class="form-action">
+    <form id="form_add_worker" method="POST" action="{{path}}/add" enctype="multipart/form-data">
+        <span class="form-title">
+            <a class="back" title="Ir atras"><i class="fas fa-chevron-left action back"></i></a>
+            Agregar nuevo trabajador
+        </span>
+
+        <span class="message obligatory">Los campos marcados con (*) son obligatorios</span>
+
+        <br /><label>Foto</label>
+        <input type="file" accept="image/*" capture="camera" name="photo" />
+
+        <br /><label class="obligatory">Identificaci&oacute;n</label>
+        <select name="document_type">
+            <option value="C.C.">C.C.</option>
+            <option value="C.E.">C.E.</option>
+            <option value="P.P.">P.P.</option>
+            <option value="NIT.">NIT.</option>
+        </select>
+        <input type="text" name="document_number" size="20" placeholder="Número de documento..." required />
+
+        <br /><label class="obligatory">Nombre</label>
+        <input type="text" name="names" size="30" placeholder="Nombres completos..." required />
+        <input type="text" name="surnames" size="30" placeholder="Apellidos completos..." required />
+
+        <br /><label>Direcci&oacute;n</label>
+        <input type="text" name="address" size="40" placeholder="Direcci&oacute;n..." />
+        <input type="text" name="city" size="20" placeholder="Ciudad..." />
+
+        <br /><label>Tel&eacute;fono</label>
+        <input type="number" name="phone" size="15" placeholder="Tel&eacute;fono" />
+
+        <br /><label>Correo electr&oacute;nico</label>
+        <input type="text" name="email" size="50" placeholder="Correo electr&oacute;nico..." />
+
+        <br /><label>Licencia de conducci&oacute;n</label>
+        <input type="text" name="driver_license" size="10" placeholder="A2, B1 etc..." />
+
+        <span class="actions">
+            <button name="action" value="CREATE" title="Guardar cambios"><i class="fas fa-plus button create"></i></button>
+        </span>
+    </form>
+</div>
