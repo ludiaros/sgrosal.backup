@@ -271,13 +271,25 @@ class LoansModel {
         )[0]['total'];
     }
 
-    public static function get_collected_funds() {
+    public static function get_collected_funds($filter) {
+
+        $where = 'loan_payments.status>165';
+
+        if ($filter!=null) {
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND loan_payments.payment_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND loan_payments.payment_date<='".$filter['date_end']."'";
+            }
+        }
 
         return DB::select(
             "
-                SELECT SUM(loan_payments.received-loan_payments.capital) AS total
+                SELECT 0.8*SUM(loan_payments.received-loan_payments.capital) AS total
                 FROM loan_payments
-                WHERE loan_payments.status>165
+                WHERE $where
             "
         )[0]['total'];
     }
