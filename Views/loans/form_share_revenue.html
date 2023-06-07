@@ -1,0 +1,61 @@
+<div id="form_share_revenue" class="form-action">
+    <form method="POST" action="{{path}}/revenue" autocomplete="off">
+        <span class="form-title">
+            <a class="back" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+            Asignar utilidades
+        </span>
+
+        <label>Periodo</label>
+        <input type="date" name="date_ini" value="{{period.date_start}}" disabled />
+        <input type="date" name="date_end" min="{{period.date_start|date_modify('+15 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-2 DAY')|date('Y-m-d')}}" value="{{'now'|date_modify('-2 DAY')|date('Y-m-d')}}" />
+        <button name="action" value="SEARCH" title="Buscar"><i class="fas fa-search button search"></i></button>
+
+        <br/><label>Invertido</label>
+        <span class="quantity income">$ {{total|number_format(2, ',', '.')}}</span>
+
+        <br/><label>Utilidades</label>
+        <span class="quantity income">$ {{collected|number_format(2, ',', '.')}}</span>
+
+        <div style="height:30em; overflow-y:scroll;">
+            <table class="data" id="payments">
+                <thead>
+                    <tr>
+                        <th>Fecha inversión</th>
+                        <th>Inversor</th>
+                        <th class="quantity">Capital</th>
+                        <th class="quantity">%</th>
+                        <th class="quantity">Intereses</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% set income = 0 %}
+                    {% set percent = 0 %}
+                    {% set revenue = 0 %}
+                    {% for investment in investments %}
+                    {% set income = income + investment.income %}
+                    {% set percent = percent + (investment.pc*100) %}
+                    {% set revenue = revenue + investment.revenue %}
+                    <tr>
+                        <td>{{investment.investment_date}}</td>
+                        <td>{{investment.document_type}} {{investment.document_number}} - {{investment.name}}</td>
+                        <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
+                        <td class="quantity income">{{(investment.pc*100)|number_format(2, ',', '.')}} %</td>
+                        <td class="total income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td class="totals">TOTALES</td>
+                        <td class="totals income">$ {{income|number_format(2, ',', '.')}}</td>
+                        <td class="totals income">{{percent|number_format(2, ',', '.')}} %</td>
+                        <td class="totals income">$ {{revenue|number_format(2, ',', '.')}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </form>
+</div>

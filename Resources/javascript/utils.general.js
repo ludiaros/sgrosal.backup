@@ -139,7 +139,7 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
 
             var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
-            $('fee').innerHTML = "$ " + Intl.NumberFormat('es-CO').format(fee);
+            $('fee').value = fee;
 
             var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
             render_payments(payments, $('payments').getElement('tbody'));
@@ -154,12 +154,19 @@ window.addEvent(
                     );
                     input.addEvent(
                         'keyup',
-                        function() {
-                            var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
-                            $('fee').innerHTML = "$ " + Intl.NumberFormat('es-CO').format(fee);
-
-                            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
-                            render_payments(payments, $('payments').getElement('tbody'));
+                        function(keyup) {
+                            if (keyup.target.id=='fee') {
+                                var fees = calculate_fees($('quantity').value, $('interest').value, $('fee').value);
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                            else {
+                                var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
+                                $('fee').value = fee;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
                         }
                     );
                 }
@@ -739,8 +746,14 @@ function calculate_fee(quantity, interest, fees) {
     var q = parseFloat(quantity);
     var i = parseFloat(interest) / 100;
     var f = parseFloat(fees);
-    console.log(q, i, f);
     return Math.ceil((q * (((1+i)**f)*i) / (((1+i)**f)-1)) / 50) * 50;
+}
+
+function calculate_fees(quantity, interest, fee) {
+    var q = parseFloat(quantity);
+    var i = parseFloat(interest) / 100;
+    var f = parseFloat(fee);
+    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.01) * 0.01;
 }
 
 function calculate_payments(due_date, period, balance, interest, fees) {
@@ -761,7 +774,6 @@ function calculate_payments(due_date, period, balance, interest, fees) {
 }
 
 function render_payments(payments, tbody) {
-    console.log(payments);
     var rows = "";
     payments.forEach(payment => {
         rows += "<tr>";

@@ -24,7 +24,7 @@
             <input type="date" name="payment_date" min="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{'now'|date('Y-m-d')}}" />
 
             <br /><label>Pago recibido</label>
-            <input type="number" name="received" min="50" max="999999999" step="50" value="{{payment.expected + payment.penalty}}" required />
+            <input type="number" name="received" min="50" max="999999999" step="50" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
             de
             <span class="quantity">$ {{payment.expected|number_format}}</span>
             {% if (payment.penalty>0) %} <span class="quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {%endif%}

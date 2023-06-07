@@ -124,6 +124,25 @@ class Controller {
                     break;
 
                 case 'revenue':
+                    if (isset($_POST['action'])) {
+
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $period = LoansModel::get_fund_closing();
+                        $total = LoansModel::get_active_funds();
+                        $collected = LoansModel::get_collected_funds();
+                        $filter['date_ini'] = $period['date_start'];
+                        $filter['date_end'] = $period['date_end'];
+                        $filter['status'] = 170;
+                        $investments = LoansModel::get_revenue($filter, $total, $collected);
+
+                        LoansViews::open_container($title);
+                        LoansViews::form_share_revenue($path, $period, $total, $collected, $investments);
+                        LoansViews::close_container();
+                    }
                     break;
 
                 case 'wallet':

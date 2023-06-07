@@ -72,6 +72,23 @@ class LoansViews extends View {
         );
     }
 
+    public static function form_share_revenue($path, $period, $total, $collected, $investments) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/loans');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_share_revenue.html',
+            [
+                'path' => $path,
+                'period' => $period,
+                'total' => $total,
+                'collected' => $collected,
+                'investments' => $investments
+            ]
+        );
+    }
+
     public static function form_add_investment($path, $workers, $categories, $group, $investments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');

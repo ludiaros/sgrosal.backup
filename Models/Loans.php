@@ -249,6 +249,38 @@ class LoansModel {
         ];
     }
 
+    public static function get_fund_closing() {
+
+        return DB::select(
+            "
+                SELECT date_start, date_end
+                FROM fund_distributions
+                WHERE status=2
+            "
+        )[0];
+    }
+
+    public static function get_active_funds() {
+
+        return DB::select(
+            "
+                SELECT SUM(fund_investments.income-fund_investments.outcome) AS total
+                FROM fund_investments
+                WHERE fund_investments.status=170
+            "
+        )[0]['total'];
+    }
+
+    public static function get_collected_funds() {
+
+        return DB::select(
+            "
+                SELECT SUM(loan_payments.received-loan_payments.capital) AS total
+                FROM loan_payments
+                WHERE loan_payments.status>165
+            "
+        )[0]['total'];
+    }
 
     public static function get_loan($loan_id) {
 
@@ -326,6 +358,7 @@ class LoansModel {
             "
         );
     }
+
     public static function get_investments($filter) {
 
         $where = "1";
@@ -358,6 +391,46 @@ class LoansModel {
                     fund_investments.investment_id,
                     fund_investments.investment_date, fund_investments.last_update, fund_investments.observations,
                     fund_investments.income, fund_investments.outcome, fund_investments.revenue,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    movement_categories.category_id, movement_categories.category_description,
+                    created.username AS created_by, fund_investments.creation_date,
+                    updated.username AS updated_by, fund_investments.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
+                INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
+                LEFT JOIN user_accounts AS created ON created.user_id=fund_investments.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=fund_investments.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_investments.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_revenue($filter, $total, $collected) {
+
+        $where = "1";
+        $order = "fund_investments.investment_id DESC";
+
+        if ($filter!=null) {
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND fund_investments.investment_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    fund_investments.investment_id,
+                    fund_investments.investment_date,
+                    fund_investments.income, fund_investments.outcome,
+                    fund_investments.income/$total AS pc,
+                    $collected*fund_investments.income/$total AS revenue,
                     user_data.document_type, user_data.document_number, user_data.name,
                     movement_categories.category_id, movement_categories.category_description,
                     created.username AS created_by, fund_investments.creation_date,
