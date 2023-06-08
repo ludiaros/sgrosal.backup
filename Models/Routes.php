@@ -6,7 +6,7 @@ class RoutesModel {
     public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $positions) {
 
         $start_time = date('Y-m-d H:i:s');
-
+        
         $status = DB::insert(
             "
                 INSERT INTO routes (route_name, dispatch_date, creation_date, created_by, status)

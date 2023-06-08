@@ -1,7 +1,5 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
 class RoutesViews extends View {
 
@@ -27,7 +25,7 @@ class RoutesViews extends View {
                     <div class='card complete referrals'>
                         <form method='POST' action='$path/add'>
                             <span class='card-title'>
-                                <input type='date' name='dispatch_date' value='".$filter['referral_date']."' readonly />
+                                <input type='date' name='dispatch_date' value='".$filter['dispatch_date']."' readonly />
                                 <input type='text' name='route_name' size='25' placeholder='Nombre de la ruta' />
                             </span>
 
