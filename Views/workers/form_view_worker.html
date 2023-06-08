@@ -19,9 +19,7 @@
                 <br/>
                 <i class='fas fa-file-signature label'></i> {{worker.name}}
                 <br/>
-                <i class='fas fa-map-marked label'></i> {{worker.address}}
-                <br/>
-                <i class='fas fa-location-dot label'></i> {{worker.city}}
+                <i class='fas fa-map-marked label'></i> {{worker.address}}, {{worker.city}}
                 <br/>
                 <i class='fas fa-phone label'></i> {{worker.phones}}
                 <br/>
@@ -33,14 +31,14 @@
             <div class="cv">
                 <section>
                     <h1>PERFIL</h1>
-                    <p>{{worker.profile}}</p>
+                    <p>{{worker.profile|replace({'-':'<br/>-'})|raw}}
                 </section>
                 
                 <section>
                     <h1>FORMACIÓN ACADÉMICA</h1>
                     {% for study in studies %}
                     <p>
-                        {{study.obtained_title|upper}}
+                        <em>{{study.obtained_title|upper}}</em>
                         <br/>
                         {{study.institution_name}} | {{study.city}}, {{study.graduation_year}}
                     </p>
@@ -51,13 +49,12 @@
                     <h1>EXPERIENCIA LABORAL</h1>
                     {% for work in experience %}
                     <p>
-                        {{work.company_name|upper}}
+                        <em>{{work.company_name|upper}}</em>
                         <br/>
-                        {{work.start_date}} - {{work.end_date}}
+                        {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
                         <br/>
                         Tareas:
-                        <br/>
-                        {{work.work_description|replace({'-':'\n-'})}}
+                        {{work.work_description|replace({'-':'<br/>-'})|raw}}
                     </p>
                     {% endfor %}
                 </section>
