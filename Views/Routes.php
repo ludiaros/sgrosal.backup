@@ -1,5 +1,7 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
 
 class RoutesViews extends View {
 
@@ -53,7 +55,7 @@ class RoutesViews extends View {
                 parent::$html .= "
                                         <tr>
                                             <td class='centered'><input type='checkbox' name='referrals[]' value='".$referral['referral_id']."' checked/></td>
-                                            <td class='centered'><input type='text' size='2' name='positions[".$referral['referral_id']."]' value='$i' /></td>
+                                            <td class='centered'><input style='width:2em;' type='text' size='2' name='positions[".$referral['referral_id']."]' value='$i' /></td>
                                             <!--<td class='quantity'>$i</td>-->
                                             <td>
                                                 <span style='max-width:480px;' title='".$referral['client_name']."'>".$referral['referral_id']." - ".$referral['zone_name']."</span>

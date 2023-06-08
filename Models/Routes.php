@@ -6,7 +6,7 @@ class RoutesModel {
     public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $positions) {
 
         $start_time = date('Y-m-d H:i:s');
-        
+
         $status = DB::insert(
             "
                 INSERT INTO routes (route_name, dispatch_date, creation_date, created_by, status)
@@ -29,8 +29,6 @@ class RoutesModel {
                         referrals.zone_id=clients.zone_id
                         AND
                         referrals.referral_id IN (".implode(', ', $referrals).")
-                        AND
-                        referrals.referral_date='$dispatch_date'
                     ORDER BY clients.route_order;
                 "
             );
@@ -115,10 +113,10 @@ class RoutesModel {
                 break;*/
             }
             if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
-                $where .= " AND dispatch_date>='".$filter['date_ini']."'";
+                $where .= " AND routes.dispatch_date>='".$filter['date_ini']."'";
             }
             if (isset($filter['date_end']) && $filter['date_end']!=='') {
-                $where .= " AND dispatch_date<='".$filter['date_end']."'";
+                $where .= " AND routes.dispatch_date<='".$filter['date_end']."'";
             }
         }
 
