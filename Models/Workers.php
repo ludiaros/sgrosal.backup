@@ -4,15 +4,15 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class WorkersModel {
 
     public static function sync_pg_workers() {
-        
+
         require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
         $workers = PG::query(
             "
-                SELECT 
+                SELECT
                     vinmodfec,
                     (
-                        CASE 
+                        CASE
                             WHEN vintipoced='C' THEN 'C.C.'
                             WHEN vintipoced='N' THEN 'C.C.'
                             ELSE vintipoced
@@ -25,7 +25,7 @@ class WorkersModel {
                     vinciudad AS city,
                     vinemail AS email,
                     vincliente AS is_client, vinprovee AS is_provider, vinemplea AS is_employee,
-                    vinfechain AS hiring_date, 
+                    vinfechain AS hiring_date,
                     vinfnacio as birth_date
                 FROM manager_rosal.vinculado
                 WHERE vinactivo=1 AND vinemplea=1 AND vincedula IN (SELECT nemcedula FROM manager_rosal.nmempleado)
@@ -145,14 +145,14 @@ class WorkersModel {
         DB::update(
             "
                 UPDATE user_data
-                SET 
-                    document_type='$document_type', 
-                    document_number='$document_number', 
-                    name='".htmlentities($name)."', 
+                SET
+                    document_type='$document_type',
+                    document_number='$document_number',
+                    name='".htmlentities($name)."',
                     ".($photo!='' ? "photo='$photo'," : "")."
-                    address='$address', 
+                    address='$address',
                     city='$city',
-                    phone='$phones', 
+                    phone='$phones',
                     email='$email',
                     driver_license='$driver_license'
                 WHERE user_data_id=$user_data_id;
@@ -207,7 +207,7 @@ class WorkersModel {
     }
 
     public static function edit_contract($contract_id, $start_date, $end_date, $department_id, $position_name, $contract_type, $wage, $eps, $afp, $ccf, $arp, $risk_level) {
-        
+
         DB::insert(
             "
                 UPDATE

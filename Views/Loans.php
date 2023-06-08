@@ -83,7 +83,8 @@ class LoansViews extends View {
                 'path' => $path,
                 'period' => $period,
                 'total' => $total,
-                'collected' => $collected,
+                'collected' => $collected['total'],
+                'insurance' => $collected['insurance'],
                 'investments' => $investments
             ]
         );

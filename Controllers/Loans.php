@@ -125,25 +125,36 @@ class Controller {
 
                 case 'revenue':
                     if (isset($_POST['action'])) {
-
+                        if ($_POST['action']=="SEARCH") {
+                        }
+                        if ($_POST['action']=="SAVE") {
+                            LoansModel::add_revenue(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['investments'],
+                                $_POST['distribution_id'],
+                                $_POST['date_ini'],
+                                $_POST['date_end'],
+                                $_POST['funds'],
+                                $_POST['collected'],
+                                $_POST['insurance']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                     }
-                    else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $period = LoansModel::get_fund_closing();
-                        $filter['date_ini'] = $period['date_start'];
-                        $filter['date_end'] = $period['date_end'];
-                        $filter['status'] = 170;
+                    $period = LoansModel::get_current_period();
+                    $filter['date_ini'] = $period['date_start'];
+                    $filter['date_end'] = $period['date_end'];
+                    $filter['status'] = 170;
 
-                        $total = LoansModel::get_active_funds();
-                        $collected = LoansModel::get_collected_funds($filter);
-                        $investments = LoansModel::get_revenue($filter, $total, $collected);
+                    $total = LoansModel::get_active_funds($filter);
+                    $collected = LoansModel::get_collected_funds($filter);
+                    $investments = LoansModel::get_revenue($filter, $total, $collected['total']);
 
-                        LoansViews::open_container($title);
-                        LoansViews::form_share_revenue($path, $period, $total, $collected, $investments);
-                        LoansViews::close_container();
-                    }
+                    LoansViews::open_container($title);
+                    LoansViews::form_share_revenue($path, $period, $total, $collected, $investments);
                     break;
 
                 case 'wallet':

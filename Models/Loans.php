@@ -249,24 +249,44 @@ class LoansModel {
         ];
     }
 
-    public static function get_fund_closing() {
+    public static function get_current_period() {
 
         return DB::select(
             "
-                SELECT date_start, date_end
+                SELECT
+                    distribution_id,
+                    date_start,
+                    IFNULL(date_end, DATE_SUB(DATE(NOW()), INTERVAL 2 DAY)) AS date_end,
+                    (SELECT SUM(insurance) FROM fund_distributions) AS insurance
                 FROM fund_distributions
                 WHERE status=2
             "
         )[0];
     }
 
-    public static function get_active_funds() {
+    public static function get_active_funds($filter) {
+
+        $where = 'fund_investments.status=170';
+
+        if ($filter!=null) {
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
+            }
+        }
 
         return DB::select(
             "
-                SELECT SUM(fund_investments.income-fund_investments.outcome) AS total
+                SELECT
+                    SUM(
+                        (
+                            DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                            /
+                            DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                        )*IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)
+                    ) AS total
                 FROM fund_investments
-                WHERE fund_investments.status=170
+                WHERE $where
             "
         )[0]['total'];
     }
@@ -287,11 +307,13 @@ class LoansModel {
 
         return DB::select(
             "
-                SELECT 0.8*SUM(loan_payments.received-loan_payments.capital) AS total
+                SELECT
+                    0.8*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)) AS total,
+                    0.2*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)) AS insurance
                 FROM loan_payments
                 WHERE $where
             "
-        )[0]['total'];
+        )[0];
     }
 
     public static function get_loan($loan_id) {
@@ -420,6 +442,43 @@ class LoansModel {
         );
     }
 
+    public static function add_revenue($updated_by, $investments, $distribution_id, $date_ini, $date_end, $total, $collected, $insurance) {
+
+        $updates = [];
+
+        foreach ($investments as $investment) {
+
+            $investment = json_decode($investment, true);
+
+            $updates[$investment['investment_id']] = "
+                UPDATE IGNORE fund_investments
+                SET
+                    revenue=revenue+".$investment['revenue'].",
+                    updated_by=$updated_by,
+                    update_date=NOW()
+                WHERE investment_id=".$investment['investment_id']."
+            ";
+        }
+
+        if (count($updates)>0) {
+
+            $status = DB::update(implode(';', $updates));
+            DB::update(
+                "
+                    UPDATE fund_distributions
+                    SET funds=$total, utilities=$collected, insurance=$insurance, updated_by=$updated_by, update_date=NOW(), status=1
+                    WHERE distribution_id=$distribution_id
+                "
+            );
+            DB::insert(
+                "
+                    INSERT INTO fund_distributions (date_start, funds, utilities, insurance, updated_by, update_date, status)
+                    VALUES (DATE_ADD('$date_end', INTERVAL 1 DAY), 0, 0, 0, $updated_by, NOW(), 2)
+                "
+            );
+        }
+    }
+
     public static function get_revenue($filter, $total, $collected) {
 
         $where = "1";
@@ -427,9 +486,6 @@ class LoansModel {
 
         if ($filter!=null) {
 
-            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
-                $where .= " AND fund_investments.investment_date>='".$filter['date_ini']."'";
-            }
             if (isset($filter['date_end']) && $filter['date_end']!='') {
                 $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
             }
@@ -440,19 +496,31 @@ class LoansModel {
                 SELECT
                     fund_investments.investment_id,
                     fund_investments.investment_date,
-                    fund_investments.income, fund_investments.outcome,
-                    fund_investments.income/$total AS pc,
-                    $collected*fund_investments.income/$total AS revenue,
+                    (
+                        DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                    ) AS days,
+                    (
+                        DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                    ) AS period,
+                    fund_investments.income,
+                    fund_investments.outcome,
+                    (
+                        DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                        /
+                        DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                    )*fund_investments.income/$total AS netpc,
+                    fund_investments.income/$total AS fullpc,
+                    (
+                        DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                        /
+                        DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                    )*$collected*fund_investments.income/$total AS revenue,
                     user_data.document_type, user_data.document_number, user_data.name,
                     movement_categories.category_id, movement_categories.category_description,
-                    created.username AS created_by, fund_investments.creation_date,
-                    updated.username AS updated_by, fund_investments.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM fund_investments
                 INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
                 INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
-                LEFT JOIN user_accounts AS created ON created.user_id=fund_investments.created_by
-                LEFT JOIN user_accounts AS updated ON updated.user_id=fund_investments.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=fund_investments.status
                 WHERE $where
                 ORDER BY $order
