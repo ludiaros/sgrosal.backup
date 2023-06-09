@@ -301,7 +301,7 @@ class WorkersModel {
     }
 
     public static function delete_experience($experience_id) {
-DB::set_debug(true);
+
         DB::delete(
             "
                 DELETE FROM worker_experience
