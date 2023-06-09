@@ -716,9 +716,10 @@ table.data tbody tr td span.lg { max-width:25em; width:25em; }
 table.data tfoot { position:sticky; bottom:2px; outline:2px solid silver; }
 table.data tfoot tr.subtotals { border-top:4px solid silver; }
 table.data tfoot tr td { padding:5px; background:#FEFEFE; font-weight:bold; }
-table.data tfoot tr td.totals { text-align:right; }
-table.data tfoot tr td.income { color:#006600; white-space:nowrap; }
-table.data tfoot tr td.outcome { color:#990000; white-space:nowrap; }
+table.data tfoot tr td.totals { text-align:right; white-space:nowrap; }
+table.data tfoot tr td.income { color:#006600; }
+table.data tfoot tr td.outcome { color:#990000; }
+table.data tfoot tr td.warning { color:#CC6600; }
 table.data tfoot tr td.quantity { white-space:nowrap; }
 table.data tfoot tr td.centered { text-align:center; }
 

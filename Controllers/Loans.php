@@ -138,7 +138,7 @@ class Controller {
                                 $_POST['collected'],
                                 $_POST['insurance']
                             );
-                            echo "<script>window.history.go(-1);</script>";
+                            //echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -151,10 +151,11 @@ class Controller {
 
                     $total = LoansModel::get_active_funds($filter);
                     $collected = LoansModel::get_collected_funds($filter);
-                    $investments = LoansModel::get_revenue($filter, $total, $collected['total']);
+                    $investments = LoansModel::get_revenue($filter, $total['total'], $collected['total']);
+                    $distributions = LoansModel::get_distributions($filter);
 
                     LoansViews::open_container($title);
-                    LoansViews::form_share_revenue($path, $period, $total, $collected, $investments);
+                    LoansViews::form_share_revenue($path, $period, $total['total'], $total['nettotal'], $collected, $investments, $distributions);
                     break;
 
                 case 'wallet':

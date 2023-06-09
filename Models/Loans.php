@@ -256,7 +256,10 @@ class LoansModel {
                 SELECT
                     distribution_id,
                     date_start,
-                    IFNULL(date_end, DATE_SUB(DATE(NOW()), INTERVAL 2 DAY)) AS date_end,
+                    IFNULL(
+                        date_end,
+                        LEAST(DATE_SUB(DATE(NOW()), INTERVAL 1 DAY), DATE_ADD(date_start, INTERVAL 1 MONTH))
+                    ) AS date_end,
                     (SELECT SUM(insurance) FROM fund_distributions) AS insurance
                 FROM fund_distributions
                 WHERE status=2
@@ -284,11 +287,12 @@ class LoansModel {
                             /
                             DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
                         )*IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)
-                    ) AS total
+                    ) AS total,
+                    SUM(IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)) AS nettotal
                 FROM fund_investments
                 WHERE $where
             "
-        )[0]['total'];
+        )[0];
     }
 
     public static function get_collected_funds($filter) {
@@ -454,6 +458,7 @@ class LoansModel {
                 UPDATE IGNORE fund_investments
                 SET
                     revenue=revenue+".$investment['revenue'].",
+                    last_update=DATE(NOW()),
                     updated_by=$updated_by,
                     update_date=NOW()
                 WHERE investment_id=".$investment['investment_id']."
@@ -463,10 +468,19 @@ class LoansModel {
         if (count($updates)>0) {
 
             $status = DB::update(implode(';', $updates));
+
             DB::update(
                 "
                     UPDATE fund_distributions
-                    SET funds=$total, utilities=$collected, insurance=$insurance, updated_by=$updated_by, update_date=NOW(), status=1
+                    SET
+                        date_end='$date_end',
+                        funds=$total,
+                        loans=(SELECT SUM(quantity) FROM loans WHERE loan_date>='$date_ini' AND loan_date<='$date_end'),
+                        utilities=$collected,
+                        insurance=$insurance,
+                        updated_by=$updated_by,
+                        update_date=NOW(),
+                        status=1
                     WHERE distribution_id=$distribution_id
                 "
             );
@@ -477,6 +491,27 @@ class LoansModel {
                 "
             );
         }
+    }
+
+    public static function get_distributions($filter) {
+
+        $where = "fund_distributions.status=1";
+        $order = "fund_distributions.distribution_id DESC";
+
+        return DB::select(
+            "
+                SELECT distribution_id,
+                fund_distributions.date_start, fund_distributions.date_end,
+                fund_distributions.funds, fund_distributions.loans, fund_distributions.utilities, fund_distributions.insurance,
+                updated.username, fund_distributions.update_date,
+                status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_distributions
+                LEFT JOIN user_accounts AS updated ON updated.user_id=fund_distributions.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_distributions.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
     }
 
     public static function get_revenue($filter, $total, $collected) {

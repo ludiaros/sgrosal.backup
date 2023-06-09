@@ -6,74 +6,129 @@
         </span>
 
         <input type="hidden" name="distribution_id" value="{{period.distribution_id}}" />
-        <input type="hidden" name="funds" value="{{total}}" />
+        <input type="hidden" name="funds" value="{{nettotal}}" />
         <input type="hidden" name="collected" value="{{collected}}" />
         <input type="hidden" name="insurance" value="{{insurance}}" />
 
-        <label>Periodo</label>
-        <input type="date" name="date_ini" value="{{period.date_start}}" readonly />
-        <input type="date" name="date_end" min="{{period.date_start|date_modify('+1 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-2 DAY')|date('Y-m-d')}}" value="{{'now'|date_modify('-2 DAY')|date('Y-m-d')}}" />
-        <button name="action" value="SEARCH" title="Buscar"><i class="fas fa-search button search"></i></button>
+        <fieldset>
+            <legend>Cerrar periodo</legend>
 
-        <br/><label>Utilidades</label>
-        <span class="quantity income">$ {{collected|number_format(2, ',', '.')}}</span>
+            <label>Periodo</label>
+            <input type="date" name="date_ini" value="{{period.date_start}}" readonly />
+            <input type="date" name="date_end" min="{{period.date_start|date_modify('+1 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" />
+            <!--<button name="action" value="SEARCH" title="Buscar"><i class="fas fa-search button search"></i></button>-->
 
-        <br/><label>Fondo de emergencias</label>
-        <span class="quantity outcome">+$ {{insurance|number_format(2, ',', '.')}}</span> <label>(TOTAL: <span class="quantity outcome">$ {{(insurance + period.insurance)|number_format(2, ',', '.')}}</span>)</label>
+            <br/><label>Utilidades</label>
+            <span class="quantity income">$ {{collected|number_format(2, ',', '.')}}</span>
 
-        <br/><label>Inversiones</label>
-        <div style="height:24.25em; overflow-y:scroll;">
-            <table class="data" id="payments">
-                <thead>
-                    <tr>
-                        <th class="centered"><input id="check_all" type="checkbox" checked/></th>
-                        <th>Fecha inversión</th>
-                        <th>Empleado</th>
-                        <th class="quantity">Capital</th>
-                        <th class="quantity">Tiempo</th>
-                        <th class="quantity">%</th>
-                        <th class="quantity">Intereses</th>
-                    </tr>
-                </thead>
+            <br/><label>Fondo de emergencias</label>
+            <span class="quantity outcome">+$ {{insurance|number_format(2, ',', '.')}}</span> <label>(TOTAL: <span class="quantity outcome">$ {{(insurance + period.insurance)|number_format(2, ',', '.')}}</span>)</label>
 
-                <tbody>
-                    {% set income = 0 %}
-                    {% set percent = 0 %}
-                    {% set revenue = 0 %}
-                    {% for investment in investments %}
-                    {% set income = income + investment.income %}
-                    {% set percent = percent + (investment.netpc*100) %}
-                    {% set revenue = revenue + investment.revenue %}
-                    <tr>
-                        <td class="centered"><input type="checkbox" name="investments[]" value="{{investment|json_encode()}}" checked/></td>
-                        <td>{{investment.investment_date}}</td>
-                        <td>{{investment.document_type}} {{investment.document_number}} - {{investment.name}}</td>
-                        <td class="quantity">$ {{investment.income|number_format(2, ',', '.')}}</td>
-                        <td class="quantity {{(investment.days < investment.period ? 'outcome' : 'income')}}">{{investment.days}} Días</td>
-                        <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}}">
-                            {{(investment.netpc*100)|number_format(2, ',', '.')}} %
-                        </td>
-                        <td class="total income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
+            <br/><label>Inversiones</label>
+            <div style="height:22.95em; overflow-y:scroll;">
+                <table class="data small" id="payments">
+                    <thead>
+                        <tr>
+                            <th class="centered"></th>
+                            <th>Fecha inversión</th>
+                            <th>Empleado</th>
+                            <th class="quantity">Capital</th>
+                            <th class="quantity">Tiempo</th>
+                            <th class="quantity">Intereses</th>
+                        </tr>
+                    </thead>
 
-                <tfoot>
-                    <tr>
-                        <td></td>
-                        <td></td>
-                        <td class="totals">TOTALES</td>
-                        <td class="totals">$ {{income|number_format(2, ',', '.')}}</td>
-                        <td></td>
-                        <td class="totals {{(percent < 100 ? 'outcome' : '')}}">{{percent|number_format(2, ',', '.')}} %</td>
-                        <td class="totals income">$ {{revenue|number_format(2, ',', '.')}}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
+                    <tbody>
+                        {% set income = 0 %}
+                        {% set percent = 0 %}
+                        {% set revenue = 0 %}
+                        {% for investment in investments %}
+                        {% set income = income + investment.income %}
+                        {% set percent = percent + (investment.netpc*100) %}
+                        {% set revenue = revenue + investment.revenue %}
+                        <tr>
+                            <td class="centered"><input type="hidden" name="investments[]" value="{{investment|json_encode()}}" /></td>
+                            <td>{{investment.investment_date}}</td>
+                            <td>{{investment.document_type}} {{investment.document_number}}<br/>{{investment.name}}</td>
+                            <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}}">
+                                $ {{investment.income|number_format(2, ',', '.')}}
+                                <br/>
+                                {{(investment.netpc*100)|number_format(2, ',', '.')}} %
+                            </td>
+                            <td class="quantity {{(investment.days < investment.period ? 'outcome' : 'income')}}">{{investment.days}} Días</td>
+                            <td class="total income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
 
-        <span class="actions">
-            <button name="action" value="SAVE" title="Guardar cambios"><i class="fas fa-save button save"></i></button>
-        </span>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td class="totals">TOTALES</td>
+                            <td style="white-space:nowrap;" class="totals">
+                                $ {{income|number_format(2, ',', '.')}}
+                                <br/>
+                                {{percent|number_format(2, ',', '.')}} %
+                            </td>
+                            <td class="totals"></td>
+                            <td class="totals income">$ {{revenue|number_format(2, ',', '.')}}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <span class="actions">
+                <button name="action" value="SAVE" title="Guardar cambios"><i class="fas fa-save button save"></i></button>
+            </span>
+        </fieldset>
+
+        <fieldset>
+            <legend>Periodos</legend>
+            <div style="height:34.65em; overflow-y:scroll;">
+                <table class="data small" id="payments">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Desde<br/>Hasta</th>
+                            <th class="quantity">Fondos</th>
+                            <th class="quantity">Préstamos</th>
+                            <th class="quantity">Utilidades</th>
+                            <th class="quantity">Contingencia</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% set loans = 0 %}
+                        {% set utilities = 0 %}
+                        {% set insurance = 0 %}
+                        {% for distribution in distributions %}
+                        {% set loans = distribution.loans %}
+                        {% set utilities = utilities + distribution.utilities %}
+                        {% set insurance = insurance + distribution.insurance %}
+                        <tr>
+                            <td>{{distribution.distribution_id}}</td>
+                            <td>{{distribution.date_start}}<br/>{{distribution.date_end}}</td>
+                            <td class="quantity">$ {{distribution.funds|number_format(2, ',', '.')}}</td>
+                            <td class="quantity outcome">$ {{distribution.loans|number_format(2, ',', '.')}}</td>
+                            <td class="quantity income">$ {{distribution.utilities|number_format(2, ',', '.')}}</td>
+                            <td class="quantity warning">$ {{distribution.insurance|number_format(2, ',', '.')}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td class="totals">TOTALES</td>
+                            <td class="totals outcome">$ {{loans|number_format(2, ',', '.')}}</td>
+                            <td class="totals income">$ {{utilities|number_format(2, ',', '.')}}</td>
+                            <td class="totals warning">$ {{insurance|number_format(2, ',', '.')}}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </fieldset>
     </form>
 </div>

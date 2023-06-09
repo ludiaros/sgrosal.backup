@@ -72,7 +72,7 @@ class LoansViews extends View {
         );
     }
 
-    public static function form_share_revenue($path, $period, $total, $collected, $investments) {
+    public static function form_share_revenue($path, $period, $total, $nettotal, $collected, $investments, $distributions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
@@ -83,9 +83,11 @@ class LoansViews extends View {
                 'path' => $path,
                 'period' => $period,
                 'total' => $total,
+                'nettotal' => $nettotal,
                 'collected' => $collected['total'],
                 'insurance' => $collected['insurance'],
-                'investments' => $investments
+                'investments' => $investments,
+                'distributions' => $distributions
             ]
         );
     }
