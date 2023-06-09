@@ -28,10 +28,10 @@
                 </div>
             </span>
             {% endif %}
-            
+
             <br /><label class="small">Periodo</label>
-            <input type="date" name="start_date" value="".($contract!=null ? $contract.start_date : "")."" />
-            <input type="date" name="end_date" value="".($contract!=null ? $contract.end_date : "")."" />
+            <input type="date" name="start_date" value="{{(contract!=null ? contract.start_date : "")}}" />
+            <input type="date" name="end_date" value="{{(contract!=null ? contract.end_date : "")}}" />
 
             <br /><label class="small">&Aacute;rea</label>
             <select name="department_id">
@@ -45,7 +45,7 @@
             </select>
 
             <br /><label class="small">Cargo</label>
-            <input type="text" name="position_name" size="50" placeholder="Cargo..." value="".($contract!=null ? $contract.position_name : "")."" />
+            <input type="text" name="position_name" size="50" placeholder="Cargo..." value="{{(contract!=null ? contract.position_name : "")}}" />
 
             <br /><label class="small">Contrato</label>
             <select name="contract_type">
@@ -58,7 +58,7 @@
                 {% endfor %}
             </select>
 
-            <br /><label class="small">Salario/Ext.</label>
+            <br /><label class="small">Salario</label>
             <input type="number" name="wage" min="0" max="99999999" value="{{(contract!=null ? contract.wage : 1160000)}}" />
 
             <br /><label class="small">EPS</label>
@@ -87,7 +87,7 @@
                 {% if (contract!=null) %}
                 <button name="action" value="UPDATE" title="Actualizar"><i class="fas fa-redo button update"></i></button>
                 {% else %}
-                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                <!--<button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>-->
                 {% endif %}
             </span>
         </fieldset>
@@ -105,7 +105,7 @@
                             <th></th>
                         </tr>
                     </thead>
-                    
+
                     <tbody>
                         {% if (contracts!=null) %}
                         {% for contract_information in contracts %}

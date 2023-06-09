@@ -140,6 +140,56 @@ class WorkersModel {
         );
     }
 
+    public static function add_study($worker_id, $obtained_title, $institution_name, $city, $graduation_year) {
+
+        DB::insert(
+            "
+                INSERT INTO worker_studies (
+                    worker_id,
+                    obtained_title,
+                    institution_name,
+                    city,
+                    graduation_year
+                )
+                VALUES (
+                    $worker_id,
+                    '".htmlentities($obtained_title)."',
+                    '".htmlentities($institution_name)."',
+                    '$city',
+                    $graduation_year
+                )
+            "
+        );
+    }
+
+    public static function add_experience($worker_id, $company_name, $position_name, $city, $work_description, $start_date, $end_date) {
+
+        DB::insert(
+            "
+                INSERT INTO worker_experience(
+                    worker_id,
+                    company_name,
+                    position_name,
+                    city,
+                    work_description,
+                    start_date,
+                    end_date,
+                    status
+                )
+                VALUES (
+                    $worker_id,
+                    '".htmlentities($company_name)."',
+                    '".htmlentities($position_name)."',
+                    '$city',
+                    '".htmlentities($work_description)."',
+                    '$start_date',
+                    '$end_date',
+                    2
+                )
+            "
+        );
+    }
+
     public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $photo) {
 
         DB::update(
@@ -160,16 +210,7 @@ class WorkersModel {
         );
     }
 
-    public static function add_contract($worker_id, $start_date, $end_date, $department_id, $position_name, $contract_type, $wage, $overtime_type_id, $extras, $eps, $afp, $arl, $risk_level) {
-
-        /*if ($worker_id==0) {
-            $worker = DB::select(
-                "
-
-                "
-            );
-
-            $worker_id=$worker[0]['worker_id'];*/
+    public static function add_contract($worker_id, $start_date, $end_date, $department_id, $position_name, $contract_type, $wage, $eps, $afp, $ccf, $arp, $risk_level) {
 
         DB::insert(
             "
@@ -181,11 +222,10 @@ class WorkersModel {
                     risk_score,
                     eps,
                     afp,
-                    arl,
+                    arp,
                     start_date,
                     end_date,
                     wage,
-                    overtime_type_id,
                     status
                 )
                 VALUES (
@@ -196,11 +236,10 @@ class WorkersModel {
                     '$risk_level',
                     '$eps',
                     '$afp',
-                    '$arl',
+                    '$arp',
                     '$start_date',
                     ".($end_date!='' ? "'$end_date'" : 'NULL').",
-                    ".($wage!='' ? $wage : '1160000').",
-                    $overtime_type_id, 2
+                    ".($wage!='' ? $wage : '1160000')."
                 )
             "
         );
@@ -246,7 +285,27 @@ class WorkersModel {
             "
                 UPDATE user_data
                 SET status=1
-                WHERE user_data_id=$worker_id;
+                WHERE user_data_id=$worker_id
+            "
+        );
+    }
+
+    public static function delete_study($study_id) {
+
+        DB::delete(
+            "
+                DELETE FROM worker_studies
+                WHERE study_id=$study_id
+            "
+        );
+    }
+
+    public static function delete_experience($experience_id) {
+DB::set_debug(true);
+        DB::delete(
+            "
+                DELETE FROM worker_experience
+                WHERE experience_id=$experience_id
             "
         );
     }
@@ -452,7 +511,7 @@ class WorkersModel {
         }
         return DB::select(
             "
-                SELECT worker_studies.obtained_title, worker_studies.institution_name, worker_studies.city, worker_studies.graduation_year
+                SELECT study_id, obtained_title, institution_name, city, graduation_year
                 FROM worker_studies
                 WHERE $where
                 ORDER BY $order

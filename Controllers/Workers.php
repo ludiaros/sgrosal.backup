@@ -111,6 +111,18 @@ class Controller {
                     break;
 
                 case 'edit':
+                    if (isset($_POST['delete_st'])) {
+                        WorkersModel::delete_study($_POST['delete_st']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    if (isset($_POST['delete_ex'])) {
+                        WorkersModel::delete_experience($_POST['delete_ex']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    if (isset($_POST['delete_re'])) {
+                        //WorkersModel::delete_reference($_POST['delete_re']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SEND') {
                             WorkersModel::add_observation(
@@ -123,7 +135,7 @@ class Controller {
                         if ($_POST['action']=='SAVE') {
                             header('Access-Control-Allow-Origin: *');
                             $photo_status = Utilities::save_photo($_FILES['photo']);
-                            
+
                             WorkersModel::edit_worker(
                                 $_POST['user_data_id'],
                                 $_POST['document_type'],
@@ -138,6 +150,30 @@ class Controller {
                             );
                             //echo "<script>window.location.href = '$path';</script>";
                         }
+
+                        if ($_POST['action']=="SAVE_ST") {
+                            WorkersModel::add_study(
+                                $_POST['user_data_id'],
+                                $_POST['obtained_title'],
+                                $_POST['institution_name'],
+                                $_POST['city'],
+                                $_POST['graduation_year']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+
+                        if ($_POST['action']=="SAVE_EX") {
+                            WorkersModel::add_experience(
+                                $_POST['user_data_id'],
+                                $_POST['company_name'],
+                                $_POST['position_name'],
+                                $_POST['city'],
+                                $_POST['work_description'],
+                                $_POST['start_date'],
+                                $_POST['end_date']
+                            );
+                            //echo "<script>window.history.go(-1);</script>";
+                        }
                     }
                     else {
                         $worker = WorkersModel::get_worker($paths[3]);
@@ -145,16 +181,18 @@ class Controller {
 
                         $contracts = WorkersModel::get_contracts($filter);
                         $observations = WorkersModel::get_observations($filter);
+                        $studies = WorkersModel::get_worker_studies($filter);
+                        $experience = WorkersModel::get_worker_experience($filter);
 
                         WorkersViews::open_container($title);
-                        WorkersViews::form_edit_worker($path, $worker[0], $observations);
+                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $studies, $experience);
                         WorkersViews::close_container();
                     }
                     break;
 
                 case 'contracts':
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=="SAVE") {
+                        /*if ($_POST['action']=="SAVE") {
                             WorkersModel::add_contract(
                                 $_POST['worker_id'],
                                 $_POST['start_date'],
@@ -170,7 +208,7 @@ class Controller {
                                 $_POST['risk_level']
                             );
                             echo "<script>window.history.go(-2);</script>";
-                        }
+                        }*/
                         if ($_POST['action']=="UPDATE") {
                             WorkersModel::edit_contract(
                                 $_POST['contract_id'],
@@ -286,7 +324,7 @@ class Controller {
 
                 case 'view':
                     $worker = WorkersModel::get_worker($paths[3]);
-                    
+
                     $filter['worker'] = $worker[0]['document_number'];
                     $filter['worker_id'] = $worker[0]['user_data_id'];
                     $contracts = WorkersModel::get_contracts($filter);

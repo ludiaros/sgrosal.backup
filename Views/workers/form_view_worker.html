@@ -13,7 +13,7 @@
                 <img class='photo' alt='FOTO' src='../../../{{worker.photo}}' />
                 {% endif %}
             </span>
-            
+
             <span class='data'>
                 <i class='fas fa-id-card label'></i> {{worker.document_type}} {{worker.document_number}}
                 <br/>
@@ -33,7 +33,7 @@
                     <h1>PERFIL</h1>
                     <p>{{worker.profile|replace({'-':'<br/>-'})|raw}}
                 </section>
-                
+
                 <section>
                     <h1>FORMACIÓN ACADÉMICA</h1>
                     {% for study in studies %}
@@ -52,6 +52,8 @@
                         <em>{{work.company_name|upper}}</em>
                         <br/>
                         {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
+                        <br/>
+                        {{work.position_name}}
                         <br/>
                         Tareas:
                         {{work.work_description|replace({'-':'<br/>-'})|raw}}
@@ -103,12 +105,6 @@
                                 <br/>
                                 {{contract_information.arp}} {{contract_information.risk_level}}
                             </td>
-
-                            <td>
-                                <a href="{{path}}/contracts/{{contract_information.contract_id}}" title="Editar contrato">
-                                    <i class="fas fa-edit action table edit"></i>
-                                </a>
-                            </td>
                         </tr>
                         {% endfor %}
                         {% endif %}
@@ -126,7 +122,7 @@
                             <th>Observaciones</th>
                         </tr>
                     </thead>
-                        
+
                     <tbody>
                         {% if (observations!=null) %}
                         {% for observation in observations %}

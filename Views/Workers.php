@@ -35,7 +35,7 @@ class WorkersViews extends View {
         );
     }
 
-    public static function form_edit_worker($path, $worker, $observations) {
+    public static function form_edit_worker($path, $worker, $observations, $studies, $experience) {
 
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
@@ -46,6 +46,8 @@ class WorkersViews extends View {
                 'path' => $path,
                 'worker' => $worker,
                 'observations' => $observations,
+                'studies' => $studies,
+                'experience' => $experience
             ]
         );
     }

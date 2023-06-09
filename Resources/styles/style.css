@@ -819,6 +819,7 @@ ul#treeview li.third-level { margin-left:25px; padding:2px; background:#FCFCFC; 
 #form_edit_worker span.photo { display:inline-block; width:10.5em; text-align:center; vertical-align:top; overflow-x:hidden; }
 #form_edit_worker span.photo img { width:auto; height:11.15em; }
 #form_edit_worker span.data { display:inline-block; width:25em; margin-top:0.25em; }
+#form_edit_worker div.cv { height:19em; }
 
 #form_view_worker span.photo { display:inline-block; vertical-align:top; }
 #form_view_worker span.photo img { width:auto; height:9.55em; }
