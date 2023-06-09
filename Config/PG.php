@@ -67,5 +67,45 @@ class PG {
 
         return $result;
     }
+
+    public static function multi_query($queries) {
+        
+        self::$command = $queries;
+
+        if (!isset(self::$connection)) {
+            self::connect();
+        }
+
+        $results = [];
+
+        foreach ($queries as $query) {
+
+            $return = @pg_query(self::$connection, $query);
+
+            if ($return === FALSE) {
+                $error = pg_last_error(self::$connection);
+                if (stripos($error, "deadlock detected") !== false) throw(new DependencyException());
+
+                throw(new PostgresException($error.": ".$query));
+            }
+
+            $result = [];
+            while ( ($row = pg_fetch_assoc($return)) !== FALSE) {
+                $result[] = $row;
+            }
+
+            if (self::$debug==true) {
+
+                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, " Query: ".print_r($queries, true)."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+            }
+
+            $results[] = $result;
+        }
+
+        return $results;
+    }
 }
 ?>
