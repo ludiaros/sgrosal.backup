@@ -1,47 +1,82 @@
 
-<div id="form_update_payment" class="form-action">
-    <form method="POST" action="{{path}}/payment">
-        <span class="form-title">
-            <a class="back" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-            Reporte de pagos
-        </span>
+<div id="form_update_payment" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Reporte de pagos
+    </div>
+
+    <form class="row m-1" method="POST" action="{{path}}/payment">
+
         <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
         <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />
 
-        <fieldset>
-            <legend>Nuevo pago</legend>
+        <fieldset class="col-6 border">
+            <legend class="fs-6 border-bottom fw-semibold">Nuevo pago</legend>
 
-            <br /><label>Deudor</label>
-            <input type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-user"></i></label>
+                    <input class="form-control p-0 px-2" type="text" name="investment_date" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
+                </div>
+            </div>
 
-            <br /><label>Préstamo</label>
-            <input type="text" size="30" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % en {{loan.fees}} cuotas" readonly />
+            <br/>
 
-            <br /><label>Fecha esperada</label>
-            <input type="date" value="{{payment.due_date}}" readonly />
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                    <input class="form-control p-0 px-2" type="text" size="30" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % en {{loan.fees}} cuotas" readonly />
+                </div>
+            </div>
 
-            <br /><label>Fecha de pago</label>
-            <input type="date" name="payment_date" min="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{'now'|date('Y-m-d')}}" />
+            <br/>
 
-            <br /><label>Pago recibido</label>
-            <input type="number" name="received" min="50" max="999999999" step="50" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
-            de
-            <span class="quantity">$ {{payment.expected|number_format}}</span>
-            {% if (payment.penalty>0) %} <span class="quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {%endif%}
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                    <input class="form-control p-0 px-2" type="date" value="{{payment.due_date}}" readonly />
+                </div>
+            </div>
 
-            <br /><label>Observaciones</label>
-            <textarea name="observations" placeholder="Observaciones..." cols="50"></textarea>
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-calendar-check"></i></label>
+                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{'now'|date('Y-m-d')}}" />
+                </div>
+            </div>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
+                    <input class="form-control p-0 px-2" type="number" name="received" min="50" max="999999999" step="50" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
+                    <span class="input-group-text p-0 px-2"> de </span>
+                    <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{payment.expected|number_format}}</span>
+                    {% if (payment.penalty>0) %} <span class="input-group-text bg-white p-0 px-2 quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {% endif %}
+                    <span class="input-group-text p-0 px-2">$</span>
+
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
+                </div>
+            </div>
+
+            <br/>
 
             {% if (payment.received==0) %}
-            <span class="actions">
-                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
-            </span>
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+            </div>
             {%endif%}
-
         </fieldset>
 
-        <fieldset>
-            <legend>Pagos</legend>
+        <fieldset class="col-6 border">
+            <legend class="fs-6 border-bottom fw-semibold">Pagos</legend>
 
             <div style="height:34em; overflow-y:scroll;">
                 <table class="data">

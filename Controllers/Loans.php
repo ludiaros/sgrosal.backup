@@ -155,7 +155,8 @@ class Controller {
                     $distributions = LoansModel::get_distributions($filter);
 
                     LoansViews::open_container($title);
-                    LoansViews::form_share_revenue($path, $period, $total['total'], $total['nettotal'], $collected, $investments, $distributions);
+                    LoansViews::form_add_revenue($path, $period, $total['total'], $total['nettotal'], $collected, $investments, $distributions);
+                    LoansViews::close_container();
                     break;
 
                 case 'wallet':

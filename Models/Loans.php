@@ -244,8 +244,8 @@ class LoansModel {
     public static function get_periods() {
 
         return [
-            '15 DAY' => ['period_id'=>'15 DAY', 'period_description'=>'Quincenal'],
-            '1 MONTH' => ['period_id'=>'1 MONTH', 'period_description'=>'Mensual']
+            '1 MONTH' => ['period_id'=>'1 MONTH', 'period_description'=>'Mensual'],
+            '15 DAY' => ['period_id'=>'15 DAY', 'period_description'=>'Quincenal']
         ];
     }
 

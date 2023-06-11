@@ -132,11 +132,11 @@ window.addEvent(
         }
 
         if ($('form_add_investments')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
         }
 
         if ($('form_add_loan')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
 
             var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
             $('fee').value = fee;
@@ -620,15 +620,15 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
         $(identifier + '_id_visible').addEvent(
             'click',
             function() {
-                var div = $(identifier + 's').getElement('div.select-content');
-                if (div.getStyle('display')=='none') {
+                var items = $(identifier + 's').getElement('.select-content');
+                if (items.getStyle('display')=='none') {
                     if (!$(identifier + '_id_visible').get('readonly')) {
                         $(identifier + '_id_visible').select();
-                        $(identifier + 's').getElement('div.select-content').setStyle('display', 'block');
+                        $(identifier + 's').getElement('.select-content').setStyle('display', 'block');
                     }
                 }
                 else {
-                    $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
+                    $(identifier + 's').getElement('.select-content').setStyle('display', 'none');
                 }
             }
         );
@@ -637,9 +637,9 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
             'keyup',
             function() {
                 $(identifier + '_id').value = "";
-                if ($(identifier + 's').getElement('div.select-content').getStyle('display')=='none') {
+                if ($(identifier + 's').getElement('.select-content').getStyle('display')=='none') {
                     if (!$(identifier + '_id_visible').get('readonly')) {
-                        $(identifier + 's').getElement('div.select-content').setStyle('display', 'block');
+                        $(identifier + 's').getElement('.select-content').setStyle('display', 'block');
                     }
                 }
                 $$(container + '.' + identifier + '_ids').each(
@@ -672,14 +672,14 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
                                 function(chain) {
                                     $(chain + '_id_visible').value = '';
                                     $(chain + '_id').value = '';
-                                    $(chain + 's').getElement('div.select-content').innerHTML = '';
+                                    $(chain + 's').getElement('.select-content').innerHTML = '';
                                     let data = JSON.parse(e.get('data-' + chain + 's'));
-                                    $(chain + 's').getElement('div.select-content').set('html', '');
+                                    $(chain + 's').getElement('.select-content').set('html', '');
                                     if (data!=null) {
                                         data[1].split('!').forEach(
                                             function(item) {
                                                 item = item.split('|');
-                                                $(chain + 's').getElement('div.select-content').appendHTML(
+                                                $(chain + 's').getElement('.select-content').appendHTML(
                                                     "<span class='item-description " + chain + "_ids' data-value='" + item[0] + "'>" +
                                                      item[1] + (item[3]!=null ? ' ('+ (item[3]-item[4]-item[5]) + ')' : '') +
                                                      "</span>"
@@ -694,7 +694,7 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
                         let visible = e.get('data-visible')!=null ? e.get('data-visible') : e.innerHTML.replace("<br>", " ").trim();
                         $(identifier + '_id_visible').value = visible;
                         $(identifier + '_id').value = e.get('data-value');
-                        $(identifier + 's').getElement('div.select-content').setStyle('display', 'none');
+                        $(identifier + 's').getElement('.select-content').setStyle('display', 'none');
                         if (form_id!='') { $(form_id).submit(); }
 
                         if (istaglist!=null) {

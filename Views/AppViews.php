@@ -20,7 +20,7 @@ class AppViews {
 
     public static function open_content_area() {
         self::$html .= "
-        <main>
+        <main class='mt-0 pt-2 px-2 bg-light vh-100'>
         ";
     }
 
@@ -156,7 +156,7 @@ class AppViews {
 
     public static function make_menu($home, $paths, $modules, $role) {
         self::$html .= "
-        <nav>
+        <nav class='nav shadow'>
             <span class='menu-toggle'><i class='fas fa-bars' title='Toggle menu'></i></span>
             <div class='menu-items'>
                 <a href='$home' title='Go to start page'>
@@ -168,7 +168,7 @@ class AppViews {
                 if ($paths[0]==$ig) {
                     self::$html .= "
                 <div class='menu selected'>
-                    <a class='menu-group selected' title='".trim($group['groupname'])."'>
+                    <a class='text-decoration-none menu-group selected' title='".trim($group['groupname'])."'>
                         <i class='fa-solid ".$group['groupicon']."'></i>
                         <span>".utf8_decode(trim($group['groupname']))."</span>
                     </a>
@@ -178,7 +178,7 @@ class AppViews {
                 else {
                     self::$html .= "
                 <div class='menu'>
-                    <a class='menu-group' title='".trim($group['groupname'])."'>
+                    <a class='text-decoration-none menu-group' title='".trim($group['groupname'])."'>
                         <i class='fa-solid ".$group['groupicon']."'></i>
                         <span>".utf8_decode(trim($group['groupname']))."</span>
                     </a>
@@ -190,12 +190,12 @@ class AppViews {
                         if (in_array($role, $module['access_to']) && in_array($role, $module['visible_to'])) {
                             if (isset($paths[1]) && $paths[1]==$im) {
                                 self::$html .= "
-                        <a class='menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
+                        <a class='text-decoration-none menu-item selected' href='".trim($module['path'])."' title='".trim($module['description'])."'>
                                 ";
                             }
                             else {
                                 self::$html .= "
-                        <a class='menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
+                        <a class='text-decoration-none menu-item' href='".trim($module['path'])."' title='".trim($module['description'])."'>
                                 ";
                             }
                             self::$html .= "

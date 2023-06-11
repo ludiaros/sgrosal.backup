@@ -38,7 +38,7 @@ class View {
     public static function open_container($title) {
 
         self::$html .= "
-            <h1 class='title'>".utf8_decode($title)."</h1>
+            <h1 class='title fs-4 m-0 p-0'>".utf8_decode($title)."</h1>
         ";
     }
 
@@ -56,8 +56,8 @@ class View {
         foreach ($actions as $action) {
             if ($action['type']=='global') {
                 self::$html .= "
-                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                    <a class='btn btn-lg btn-primary rounded-circle border-0 p-2 global ".$action['action_class']."' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                        <i class='fas ".$action['action_icon']."'></i>
                     </a>
                 ";
             }
