@@ -16,7 +16,7 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-user"></i></label>
-                    <input class="form-control p-0 px-2" type="text" name="investment_date" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
+                    <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
                 </div>
             </div>
 
@@ -25,7 +25,7 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                    <input class="form-control p-0 px-2" type="text" size="30" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % en {{loan.fees}} cuotas" readonly />
+                    <input class="form-control p-0 px-2" type="text" size="50" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % {{periods[loan.period].period_description}}, {{loan.fees}} cuotas" readonly />
                 </div>
             </div>
 
@@ -79,11 +79,10 @@
             <legend class="fs-6 border-bottom fw-semibold">Pagos</legend>
 
             <div style="height:34em; overflow-y:scroll;">
-                <table class="data">
-                    <thead>
-                        <tr>
+                <table class="table table-hover">
+                    <thead class="text-uppercase">
+                        <tr class="sticky-top">
                             <th></th>
-                            <th>ID</th>
                             <th>Reportó</th>
                             <th>Fecha pago<br/>Fecha límite</th>
                             <th class="quantity">Recibido<br/>Cuota</th>
@@ -95,9 +94,8 @@
 
                     <tbody>
                         {% for payment in payments %}
-                        <tr class="{{payment.class}}">
-                            <td style='text-align:center;'><h1 class='status {{payment.class}}' title='{{payment.title}}'><i class='fas {{payment.icon}}'></i></h1></td>
-                            <td>{{payment.payment_id}}</td>
+                        <tr class="table-{{payment.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                            <td class='text-center'><span class="badge rounded-circle status {{payment.class}}" title="{{payment.title}}"><i class="fas {{payment.icon}}"></i></span></td>
                             <td class="users">
                                 <span title="Ingresado: {{payment.update_date}}">{{payment.updated_by}}</span>
                             </td>

@@ -169,6 +169,7 @@ class AppModel {
             $modules[$row['grouppath']][$row['module']]['file']            = $row['file'];
             $modules[$row['grouppath']][$row['module']]['pages']           = $row['pages'];
             $modules[$row['grouppath']][$row['module']]['icon']            = $row['icon'];
+            $modules[$row['grouppath']][$row['module']]['group']           = utf8_encode($row['groupname']);
             $modules[$row['grouppath']][$row['module']]['name']            = utf8_encode($row['name']);
             $modules[$row['grouppath']][$row['module']]['shortname']       = utf8_encode($row['shortname']);
             $modules[$row['grouppath']][$row['module']]['description']     = utf8_encode($row['description']);

@@ -35,11 +35,23 @@ class View {
         self::$html = "";
     }
 
-    public static function open_container($title) {
+    public static function open_container($path, $group=null, $module="") {
 
-        self::$html .= "
-            <h1 class='title fs-4 m-0 p-0'>".utf8_decode($title)."</h1>
-        ";
+        if ($group!=null) {
+            self::$html .= "
+                <h1 class='title fs-5 m-0 p-0 pb-1' aria-label='breadcrumb'>
+                    <ol class='breadcrumb m-0 p-0'>
+                        <li class='breadcrumb-item'>$group</li>
+                        <li class='breadcrumb-item active' aria-current='page'><a class='link-secondary text-decoration-none' href='$path'>$module</a></li>
+                    </ol>
+                </h1>
+            ";
+        }
+        else {
+            self::$html .= "
+                <h1 class='title fs-4 m-0 p-0'>".utf8_decode($path)."</h1>
+            ";
+        }
     }
 
     public static function close_container() {

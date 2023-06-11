@@ -98,7 +98,7 @@
                         {% set outcome = outcome + investment.outcome %}
                         {% set revenue = revenue + investment.revenue %}
                         <tr class="{{investment.class}}">
-                            <td style="text-align:center;"><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
+                            <td class='text-center'><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
                             <td>{{investment.investment_id}}</td>
                             <td class="users">
                                 <span title="Ingresado: {{investment.creation_date}}">{{investment.created_by}}</span>

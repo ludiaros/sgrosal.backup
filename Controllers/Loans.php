@@ -15,6 +15,7 @@ class Controller {
         include_once("./Views/Loans.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -80,7 +81,7 @@ class Controller {
 
                         $periods = LoansModel::get_periods();
 
-                        LoansViews::open_container($title);
+                        LoansViews::open_container($path, $group, $title);
                         LoansViews::form_add_loan($path, $workers, $periods);
                         LoansViews::close_container();
                     }
@@ -116,9 +117,10 @@ class Controller {
 
                         $loan = LoansModel::get_loan($paths[3]);
                         $payments = LoansModel::get_payments($paths[3]);
+                        $periods = LoansModel::get_periods();
 
                         LoansViews::open_container($title);
-                        LoansViews::form_update_payment($path, $loan[0], $payments);
+                        LoansViews::form_update_payment($path, $loan[0], $payments, $periods);
                         LoansViews::close_container();
                     }
                     break;
@@ -257,7 +259,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $loans);
             $loans = $paginator['slice'];
 
-            LoansViews::open_container($title);
+            LoansViews::open_container($path, $group, $title);
             LoansViews::form_actions($path, $actions);
             LoansViews::form_filter($path, $filter);
             LoansViews::list_loans($path, $loans, $periods, $totals, $actions);

@@ -1,76 +1,115 @@
 
-<div id='form_view_loan' class='form-action'>
-    <form method='POST' action='{{path}}/view' autocomplete='off'>
-        <span class='form-title'>
-            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-            Ver préstamo
-        </span>
+<div id="form_view_loan" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver préstamo
+    </div>
 
-        <fieldset>
-            <legend>Resumen</legend>
+    <form class="row m-1" method="POST" action="{{path}}/view">
+        <fieldset class="col-6 border">
+            <legend class="fs-6 border-bottom fw-semibold">Resumen</legend>
 
-            <br /><label>Fecha</label>
-            <input type='date' value='{{loan.loan_date}}' disabled />
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                    <input class="form-control p-0 px-2" type="date" value="{{loan.loan_date}}" readonly />
+                </div>
+            </div>
 
-            <br /><label>Recibe</label>
-            <input type='text' size='50' value='[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}' disabled />
+            <br/>
 
-            <br /><label>Cantidad prestada</label>
-            <input type='text' size='10' value='$ {{loan.quantity|number_format}}' disabled />
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-user"></i></label>
+                    <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
+                </div>
+            </div>
 
-            <br /><label>Tasa de interés</label>
-            <input type='text' size='20' value='{{loan.interest}} % {{periods[loan.period].period_description}}' disabled />
 
-            <br /><label>Cuotas</label>
-            <input type='text' size='30' value='{{loan.fees}} cuotas de $ {{loan.fee|number_format}}' disabled />
+            <br/>
 
-            <br /><label>Observaciones</label>
-            <textarea name='observations' placeholder='Observaciones adicionales...' cols='50' disabled>{{loan.observations}}</textarea>
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                    <span class="input-group-text bg-white p-0 px-2 quantity outcome">$ {{loan.quantity|number_format}}</span>
+                    <span class="input-group-text p-0 px-2"> al </span>
+                    <span class="input-group-text bg-white p-0 px-2 quantity">{{loan.interest}}</span>
+                    <span class="input-group-text p-0 px-2">%</span>
+                </div>
+            </div>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
+                    <span class="input-group-text bg-white p-0 px-2">{{periods[loan.period].period_description}}</span>
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-list-ol"></i></label>
+                    <span class="input-group-text bg-white p-0 px-2 quantity">{{loan.fees|number_format}}</span>
+                    <span class="input-group-text p-0 px-2"> de </span>
+                    <span class="input-group-text bg-white p-0 px-2 quantity outcome">$ {{loan.fee|number_format}}</span>
+                    <span class="input-group-text p-0 px-2">$</span>
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones adicionales..." cols="50" readonly>{{loan.observations}}</textarea>
+                </div>
+            </div>
         </fieldset>
 
-        <fieldset>
-            <legend>Pagos</legend>
+        <fieldset class="col-6 border">
+            <legend class="fs-6 border-bottom fw-semibold">Pagos</legend>
 
-            <div style='height:34em; overflow-y:scroll;'>
-                <table class='data'>
-                    <thead>
-                        <tr>
+            <div style="height:34em; overflow-y:scroll;">
+                <table class="table table-hover">
+                    <thead class="text-uppercase">
+                        <tr class="sticky-top">
                             <th></th>
                             <th>Reportó</th>
                             <th>Fecha pago<br/>Fecha límite</th>
-                            <th class='quantity'>Recibido<br/>Cuota</th>
-                            <th class='quantity'>Interés<br/>Capital</th>
-                            <th class='quantity'>Saldo<br/>Mora</th>
+                            <th class="quantity">Recibido<br/>Cuota</th>
+                            <th class="quantity">Interés<br/>Capital</th>
+                            <th class="quantity">Saldo<br/>Mora</th>
                             <th></th>
                         </tr>
                     </thead>
 
                     <tbody>
                         {% for payment in payments %}
-                        <tr class='{{payment.class}}'>
-                            <td style='text-align:center;'><h1 class='status {{payment.class}}' title='{{payment.title}}'><i class='fas {{payment.icon}}'></i></h1></td>
-                            <td class='users'>
-                                <span title='Ingresado: {{payment.update_date}}'>{{payment.updated_by}}</span>
+                        <tr class="table-{{payment.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                            <td class='text-center'><span class="badge rounded-circle status {{payment.class}}" title="{{payment.title}}"><i class="fas {{payment.icon}}"></i></span></td>
+                            <td class="users">
+                                <span title="Ingresado: {{payment.update_date}}">{{payment.updated_by}}</span>
                             </td>
                             <td>
                                 {{payment.payment_date}}
                                 <br/>
                                 {{payment.due_date}}
                             </td>
-                            <td class='quantity'>
+                            <td class="quantity">
                                 $ {{payment.received|number_format}}
                                 <br/>
                                 $ {{payment.expected|number_format}}
                             </td>
-                            <td class='quantity'>
-                                $ {{payment.interest|number_format(2, ',', '.')}}
+                            <td class="quantity">
+                                $ {{payment.interest|number_format(2, ",", ".")}}
                                 <br/>
-                                $ {{payment.capital|number_format(2, ',', '.')}}
+                                $ {{payment.capital|number_format(2, ",", ".")}}
                             </td>
-                            <td class='quantity'>
-                                $ {{payment.balance|number_format(2, ',', '.')}}
+                            <td class="quantity">
+                                $ {{payment.balance|number_format(2, ",", ".")}}
                                 <br/>
-                                $ {{payment.penalty|number_format(2, ',', '.')}}
+                                $ {{payment.penalty|number_format(2, ",", ".")}}
                             </td>
                             <td></td>
                         </tr>

@@ -56,7 +56,7 @@ class LoansViews extends View {
         );
     }
 
-    public static function form_update_payment($path, $loan, $payments) {
+    public static function form_update_payment($path, $loan, $payments, $periods) {
 
         $payment = $payments[0];
         $loader = new FilesystemLoader(__DIR__ . '/loans');
@@ -68,7 +68,8 @@ class LoansViews extends View {
                 'path' => $path,
                 'loan' => $loan,
                 'payment' => $payments[0],
-                'payments' => $payments
+                'payments' => $payments,
+                'periods' => $periods
             ]
         );
     }
