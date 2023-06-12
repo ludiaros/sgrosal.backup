@@ -20,7 +20,7 @@ class AppViews {
 
     public static function open_content_area() {
         self::$html .= "
-        <main class='mt-0 pt-2 px-2 bg-light vh-100'>
+        <main class='mt-0 pt-2 px-2 bg-secondary bg-opacity-10 vh-100'>
         ";
     }
 
