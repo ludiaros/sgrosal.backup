@@ -4,187 +4,190 @@
         Agregar inversión
     </div>
 
-    <input type="hidden" name="category_id" value="26" />
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/wallet">
 
-    <form class="row m-1" method="POST" action="{{path}}/wallet">
-        <fieldset class="col-5 border">
-            <legend class="fs-6 border-bottom fw-semibold">Resumen</legend>
+            <input type="hidden" name="category_id" value="26" />
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-calendar"></i></label>
-                    <input class="form-control p-0 px-2" type="date" name="investment_date" value="{{'now'|date('Y-m-d')}}" />
+            <fieldset class="col-sm-5 border">
+                <legend class="fs-6 border-bottom fw-semibold">Resumen</legend>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar"></i></label>
+                        <input class="form-control p-0 px-2" type="date" name="investment_date" value="{{'now'|date('Y-m-d')}}" />
+                    </div>
                 </div>
-            </div>
 
-            <br/>
+                <br/>
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-user"></i></label>
-                    <span class="form-control p-0 px-2 select search" id="workers">
-                        <input type="hidden" id="worker_id" name="worker_id" value="" />
-                        <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
 
-                        <ul class="select-content list-group">
-                            {% for worker in workers %}
-                            <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <input class="form-control p-0 px-2" type="number" id="quantity" name="quantity" min="50" step="50" placeholder="Valor..." required />
+                        <span class="input-group-text p-0 px-2">$</span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="col-sm-7 border">
+                <legend class="fs-6 border-bottom fw-semibold">Listado</legend>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-eye"></i></label>
+                        <a class="input-group-text text-decoration-none  bg-white p-0 px-2 {{(group==1 ? 'fw-semibold link-success' : 'link-secondary')}}" href="{{path}}/wallet/group/1"><i class='fas fa-folder-tree'></i>&nbsp;Agrupado</a>
+                        <a class="input-group-text text-decoration-none  bg-white p-0 px-2 {{(group==0 ? 'fw-semibold link-success' : 'link-secondary')}}" href="{{path}}/wallet/group/0"><i class='fas fa-list'></i>&nbsp;Individual</a>
+                    </div>
+                </div>
+
+                <div style="height:31em; overflow-y:scroll;">
+                    {% if group==0 %}
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top">
+                                <th></th>
+                                <th>ID</th>
+                                <th>Reportó</th>
+                                <th>Fecha<br/>Vinculado</th>
+                                <th class="quantity">Ingreso</th>
+                                <th class="quantity">Egreso</th>
+                                <th class="quantity">Utilidad</th>
+                                <th class="quantity">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
+                            {% set revenue = 0 %}
+                            {% for investment in investments %}
+                            {% set income = income + investment.income %}
+                            {% set outcome = outcome + investment.outcome %}
+                            {% set revenue = revenue + investment.revenue %}
+                            <tr class="{{investment.class}}">
+                                <td class='text-center'><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
+                                <td>{{investment.investment_id}}</td>
+                                <td class="users">
+                                    <span title="Ingresado: {{investment.creation_date}}">{{investment.created_by}}</span>
+                                    <br/>
+                                    <span title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</span>
+                                </td>
+                                <td>
+                                    {{investment.investment_date}}
+                                    <br/>
+                                    {{investment.name}} <i class="fas fa-circle-info info small" title="{{investment.category_description|raw}}"></i>
+                                </td>
+                                <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
+                                <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">
+                                    $ {{(investment.income+investment.revenue<investment.outcome ? investment.outcome-(investment.income+investment.revenue) : (investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
+                                </td>
+                                <td></td>
+                            </tr>
                             {% endfor %}
-                        </ul>
-                    </span>
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class='quantity'>SUBTOTAL</td>
+                                <td class='quantity income'>$ {{income|number_format(2, ',', '.')}}</td>
+                                <td class='quantity outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
+                                <td class='quantity income'>$ {{revenue|number_format(2, ',', '.')}}</td>
+                                <td class='quantity income'>$ {{(income+revenue<outcome ? outcome-(income+revenue) : (income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    {% else %}
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top">
+                                <th></th>
+                                <th>Vinculado</th>
+                                <th class="quantity">Ingreso</th>
+                                <th class="quantity">Egreso</th>
+                                <th class="quantity">Utilidad</th>
+                                <th class="quantity">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
+                            {% set revenue = 0 %}
+                            {% for investment in investments %}
+                            {% set income = income + investment.income %}
+                            {% set outcome = outcome + investment.outcome %}
+                            {% set revenue = revenue + investment.revenue %}
+                            <tr>
+                                <td style='text-align:center;'></td>
+                                <td>{{investment.name}}</td>
+                                <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
+                                <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">
+                                    $ {{(investment.outcome+investment.revenue<investment.outcome ? investment.outcome-(investment.income+investment.revenue) : (investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
+                                </td>
+                                <td></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td class='quantity'>SUBTOTAL</td>
+                                <td class='quantity income'>$ {{income|number_format(2, ',', '.')}}</td>
+                                <td class='quantity outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
+                                <td class='quantity income'>$ {{revenue|number_format(2, ',', '.')}}</td>
+                                <td class='quantity {{income+revenue<outcome ? 'outcome' : 'income'}}'>$ {{(income+revenue<outcome ? outcome-(income+revenue) : (income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    {% endif %}
                 </div>
-            </div>
-
-            <br />
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                    <input class="form-control p-0 px-2" type="number" id="quantity" name="quantity" min="50" step="50" placeholder="Valor..." required />
-                    <span class="input-group-text p-0 px-2">$</span>
-                </div>
-            </div>
-
-            <br/>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
-                </div>
-            </div>
-
-            <br/>
-
-            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
-            </div>
-        </fieldset>
-
-        <fieldset class="col-7 border">
-            <legend class="fs-6 border-bottom fw-semibold">Listado</legend>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-eye"></i></label>
-                    <a class="input-group-text text-decoration-none  bg-white p-0 px-2 {{(group==1 ? 'fw-semibold link-success' : 'link-secondary')}}" href="{{path}}/wallet/group/1"><i class='fas fa-folder-tree'></i>&nbsp;Agrupado</a>
-                    <a class="input-group-text text-decoration-none  bg-white p-0 px-2 {{(group==0 ? 'fw-semibold link-success' : 'link-secondary')}}" href="{{path}}/wallet/group/0"><i class='fas fa-list'></i>&nbsp;Individual</a>
-                </div>
-            </div>
-
-            <div style="height:31em; overflow-y:scroll;">
-                {% if group==0 %}
-                <table class="table table-hover">
-                    <thead class="text-uppercase">
-                        <tr class="sticky-top">
-                            <th></th>
-                            <th>ID</th>
-                            <th>Reportó</th>
-                            <th>Fecha<br/>Vinculado</th>
-                            <th class="quantity">Ingreso</th>
-                            <th class="quantity">Egreso</th>
-                            <th class="quantity">Utilidad</th>
-                            <th class="quantity">Total</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% set income = 0 %}
-                        {% set outcome = 0 %}
-                        {% set revenue = 0 %}
-                        {% for investment in investments %}
-                        {% set income = income + investment.income %}
-                        {% set outcome = outcome + investment.outcome %}
-                        {% set revenue = revenue + investment.revenue %}
-                        <tr class="{{investment.class}}">
-                            <td class='text-center'><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
-                            <td>{{investment.investment_id}}</td>
-                            <td class="users">
-                                <span title="Ingresado: {{investment.creation_date}}">{{investment.created_by}}</span>
-                                <br/>
-                                <span title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</span>
-                            </td>
-                            <td>
-                                {{investment.investment_date}}
-                                <br/>
-                                {{investment.name}} <i class="fas fa-circle-info info small" title="{{investment.category_description|raw}}"></i>
-                            </td>
-                            <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
-                            <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">
-                                $ {{(investment.income+investment.revenue<investment.outcome ? investment.outcome-(investment.income+investment.revenue) : (investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
-                            </td>
-                            <td></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                    <tfoot>
-                        <tr class="sticky-bottom">
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td class='quantity'>SUBTOTAL</td>
-                            <td class='quantity income'>$ {{income|number_format(2, ',', '.')}}</td>
-                            <td class='quantity outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
-                            <td class='quantity income'>$ {{revenue|number_format(2, ',', '.')}}</td>
-                            <td class='quantity income'>$ {{(income+revenue<outcome ? outcome-(income+revenue) : (income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
-                {% else %}
-                <table class="table table-hover">
-                    <thead class="text-uppercase">
-                        <tr class="sticky-top">
-                            <th></th>
-                            <th>Vinculado</th>
-                            <th class="quantity">Ingreso</th>
-                            <th class="quantity">Egreso</th>
-                            <th class="quantity">Utilidad</th>
-                            <th class="quantity">Total</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% set income = 0 %}
-                        {% set outcome = 0 %}
-                        {% set revenue = 0 %}
-                        {% for investment in investments %}
-                        {% set income = income + investment.income %}
-                        {% set outcome = outcome + investment.outcome %}
-                        {% set revenue = revenue + investment.revenue %}
-                        <tr>
-                            <td style='text-align:center;'></td>
-                            <td>{{investment.name}}</td>
-                            <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
-                            <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">
-                                $ {{(investment.outcome+investment.revenue<investment.outcome ? investment.outcome-(investment.income+investment.revenue) : (investment.income+investment.revenue)-investment.outcome)|number_format(2, ',', '.')}}
-                            </td>
-                            <td></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-
-                    <tfoot>
-                        <tr class="sticky-bottom">
-                            <td></td>
-                            <td class='quantity'>SUBTOTAL</td>
-                            <td class='quantity income'>$ {{income|number_format(2, ',', '.')}}</td>
-                            <td class='quantity outcome'>$ {{outcome|number_format(2, ',', '.')}}</td>
-                            <td class='quantity income'>$ {{revenue|number_format(2, ',', '.')}}</td>
-                            <td class='quantity {{income+revenue<outcome ? 'outcome' : 'income'}}'>$ {{(income+revenue<outcome ? outcome-(income+revenue) : (income+revenue)-outcome)|number_format(2, ',', '.')}}</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
-                {% endif %}
-            </div>
-        </fieldset>
-    </form>
+            </fieldset>
+        </form>
+    </div>
 </div>

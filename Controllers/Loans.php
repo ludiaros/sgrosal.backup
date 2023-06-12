@@ -119,7 +119,7 @@ class Controller {
                         $payments = LoansModel::get_payments($paths[3]);
                         $periods = LoansModel::get_periods();
 
-                        LoansViews::open_container($title);
+                        LoansViews::open_container($path, $group, $title);
                         LoansViews::form_update_payment($path, $loan[0], $payments, $periods);
                         LoansViews::close_container();
                     }
@@ -156,7 +156,7 @@ class Controller {
                     $investments = LoansModel::get_revenue($filter, $total['total'], $collected['total']);
                     $distributions = LoansModel::get_distributions($filter);
 
-                    LoansViews::open_container($title);
+                    LoansViews::open_container($path, $group, $title);
                     LoansViews::form_add_revenue($path, $period, $total['total'], $total['nettotal'], $collected, $investments, $distributions);
                     LoansViews::close_container();
                     break;
@@ -200,7 +200,7 @@ class Controller {
                         $categories = CashboxModel::get_movement_categories('fund');
                         $investments = LoansModel::get_investments($filter);
 
-                        LoansViews::open_container($title);
+                        LoansViews::open_container($path, $group, $title);
                         LoansViews::form_add_investment($path, $workers, $categories, $filter['group'], $investments);
                         LoansViews::close_container();
                     }
@@ -208,7 +208,7 @@ class Controller {
 
                 case 'print':
                     $loan = LoansModel::get_loan($paths[3]);
-                    LoansViews::open_container($title);
+                    LoansViews::open_container($path, $group, $title);
                     //LoansViews::form_view_ticket($path, $loan[0]);
                     LoansViews::close_container();
 
@@ -223,7 +223,7 @@ class Controller {
                     $periods = LoansModel::get_periods();
                     $payments = LoansModel::get_payments($paths[3]);
 
-                    LoansViews::open_container($title);
+                    LoansViews::open_container($path, $group, $title);
                     LoansViews::form_view_loan($path, $loan[0], $periods, $payments);
                     LoansViews::close_container();
                     break;

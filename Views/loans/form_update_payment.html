@@ -1,11 +1,11 @@
-
 <div id="form_update_payment" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Reporte de pagos
     </div>
 
-    <form class="row m-1" method="POST" action="{{path}}/payment">
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/payment">
 
         <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
         <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />

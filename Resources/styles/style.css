@@ -863,7 +863,7 @@ div.cv section { margin-bottom:1.5em; }
     h1.section-title { margin-top:25px; }
     a.section-item { display:block; margin:10px; background:#FCFCFC; border:1px solid #eeeeee; border-radius:5px; }
     img.section-icon { margin:25px 5px 25px 5px; width:64px; vertical-align:middle; }
-    span.section-item-title { clear:both; }
+    span.section-item-title { clear:both; }*/
 
     img.logo.big { width:156px; }
 
@@ -876,7 +876,7 @@ div.cv section { margin-bottom:1.5em; }
     nav div.menu-items { display:none; }
     nav:hover div.menu-items { display:block; }
 
-    nav a.menu-item { padding:10px 5px 10px 20px; }*/
+    nav a.menu-item { padding:10px 5px 10px 20px; }
 
     nav div.menu a.menu-group { display:none; }
     nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }

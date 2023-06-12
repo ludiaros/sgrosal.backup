@@ -4,147 +4,150 @@
         Asignar utilidades
     </div>
 
-    <form class="row m-1" method="POST" action="{{path}}/revenue" autocomplete="off">
-        <input type="hidden" name="distribution_id" value="{{period.distribution_id}}" />
-        <input type="hidden" name="funds" value="{{nettotal}}" />
-        <input type="hidden" name="collected" value="{{collected}}" />
-        <input type="hidden" name="insurance" value="{{insurance}}" />
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/revenue">
 
-        <fieldset class="col-6 border">
-            <legend class="fs-6 border-bottom fw-semibold">Cerrar periodo</legend>
+            <input type="hidden" name="distribution_id" value="{{period.distribution_id}}" />
+            <input type="hidden" name="funds" value="{{nettotal}}" />
+            <input type="hidden" name="collected" value="{{collected}}" />
+            <input type="hidden" name="insurance" value="{{insurance}}" />
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
-                    <input class="form-control p-0 px-2" type="date" name="date_ini" value="{{period.date_start}}" readonly />
-                    <input class="form-control p-0 px-2" type="date" name="date_end" min="{{period.date_start|date_modify('+1 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" required />
+            <fieldset class="col-sm-6 border">
+                <legend class="fs-6 border-bottom fw-semibold">Cerrar periodo</legend>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control p-0 px-2" type="date" name="date_ini" value="{{period.date_start}}" readonly />
+                        <input class="form-control p-0 px-2" type="date" name="date_end" min="{{period.date_start|date_modify('+1 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" required />
+                    </div>
                 </div>
-            </div>
 
-            <br/>
+                <br/>
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                    <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{collected|number_format(2, ',', '.')}}</span>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{collected|number_format(2, ',', '.')}}</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-triangle-exclamation"></i></label>
-                    <span class="input-group-text bg-white p-0 px-2 quantity outcome">$ {{insurance|number_format(2, ',', '.')}}</span>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-triangle-exclamation"></i></label>
+                        <span class="input-group-text bg-white p-0 px-2 quantity outcome">$ {{insurance|number_format(2, ',', '.')}}</span>
+                    </div>
                 </div>
-            </div>
 
-            <br/>
+                <br/>
 
-            <div style="height:24em; overflow-y:scroll;">
-                <table class="table table-hover" id="payments">
-                    <caption class="text-center fw-semibold">Inversiones</caption>
-                    <thead class="text-uppercase">
-                        <tr class="sticky-top">
-                            <th class="centered"></th>
-                            <th>Fecha inversión</th>
-                            <th>Empleado</th>
-                            <th class="quantity">Capital</th>
-                            <th class="quantity">Tiempo</th>
-                            <th class="quantity">Intereses</th>
-                        </tr>
-                    </thead>
+                <div style="height:24em; overflow-y:scroll;">
+                    <table class="table table-hover" id="payments">
+                        <caption class="text-center fw-semibold">Inversiones</caption>
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top">
+                                <th class="centered"></th>
+                                <th>Fecha inversión</th>
+                                <th>Empleado</th>
+                                <th class="quantity">Capital</th>
+                                <th class="quantity">Tiempo</th>
+                                <th class="quantity">Intereses</th>
+                            </tr>
+                        </thead>
 
-                    <tbody>
-                        {% set income = 0 %}
-                        {% set percent = 0 %}
-                        {% set revenue = 0 %}
-                        {% for investment in investments %}
-                        {% set income = income + investment.income %}
-                        {% set percent = percent + (investment.netpc*100) %}
-                        {% set revenue = revenue + investment.revenue %}
-                        <tr>
-                            <td class="centered"><input type="hidden" name="investments[]" value="{{investment|json_encode()}}" /></td>
-                            <td>{{investment.investment_date}}</td>
-                            <td>{{investment.document_type}} {{investment.document_number}}<br/>{{investment.name}}</td>
-                            <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}}">
-                                $ {{investment.income|number_format(2, ',', '.')}}
-                                <br/>
-                                {{(investment.netpc*100)|number_format(2, ',', '.')}} %
-                            </td>
-                            <td class="quantity {{(investment.days < investment.period ? 'outcome' : 'income')}}">{{investment.days}} Días</td>
-                            <td class="total income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
+                        <tbody>
+                            {% set income = 0 %}
+                            {% set percent = 0 %}
+                            {% set revenue = 0 %}
+                            {% for investment in investments %}
+                            {% set income = income + investment.income %}
+                            {% set percent = percent + (investment.netpc*100) %}
+                            {% set revenue = revenue + investment.revenue %}
+                            <tr>
+                                <td class="centered"><input type="hidden" name="investments[]" value="{{investment|json_encode()}}" /></td>
+                                <td>{{investment.investment_date}}</td>
+                                <td>{{investment.document_type}} {{investment.document_number}}<br/>{{investment.name}}</td>
+                                <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}}">
+                                    $ {{investment.income|number_format(2, ',', '.')}}
+                                    <br/>
+                                    {{(investment.netpc*100)|number_format(2, ',', '.')}} %
+                                </td>
+                                <td class="quantity {{(investment.days < investment.period ? 'outcome' : 'income')}}">{{investment.days}} Días</td>
+                                <td class="total income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
 
-                    <tfoot>
-                        <tr class="sticky-bottom">
-                            <td></td>
-                            <td></td>
-                            <td class="totals">TOTALES</td>
-                            <td style="white-space:nowrap;" class="totals">
-                                $ {{income|number_format(2, ',', '.')}}
-                                <br/>
-                                {{percent|number_format(2, ',', '.')}} %
-                            </td>
-                            <td class="totals"></td>
-                            <td class="totals income">$ {{revenue|number_format(2, ',', '.')}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td></td>
+                                <td class="totals">TOTALES</td>
+                                <td style="white-space:nowrap;" class="totals">
+                                    $ {{income|number_format(2, ',', '.')}}
+                                    <br/>
+                                    {{percent|number_format(2, ',', '.')}} %
+                                </td>
+                                <td class="totals"></td>
+                                <td class="totals income">$ {{revenue|number_format(2, ',', '.')}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
 
-            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
-            </div>
-        </fieldset>
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                </div>
+            </fieldset>
 
-        <fieldset class="col-6 borderd">
-            <legend class="fs-6 border-bottom fw-semibol">Periodos</legend>
+            <fieldset class="col-sm-6 borderd">
+                <legend class="fs-6 border-bottom fw-semibol">Periodos</legend>
 
-            <div style="height:34em; overflow-y:scroll;">
-                <table class="table table-hover">
-                    <thead class="text-uppercase">
-                        <tr class="sticky-top">
-                            <th>ID</th>
-                            <th>Desde<br/>Hasta</th>
-                            <th class="quantity">Fondos</th>
-                            <th class="quantity">Préstamos</th>
-                            <th class="quantity">Utilidades</th>
-                            <th class="quantity">Contingencia</th>
-                        </tr>
-                    </thead>
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top">
+                                <th>ID</th>
+                                <th>Desde<br/>Hasta</th>
+                                <th class="quantity">Fondos</th>
+                                <th class="quantity">Préstamos</th>
+                                <th class="quantity">Utilidades</th>
+                                <th class="quantity">Contingencia</th>
+                            </tr>
+                        </thead>
 
-                    <tbody>
-                        {% set loans = 0 %}
-                        {% set utilities = 0 %}
-                        {% set insurance = 0 %}
-                        {% for distribution in distributions %}
-                        {% set loans = distribution.loans %}
-                        {% set utilities = utilities + distribution.utilities %}
-                        {% set insurance = insurance + distribution.insurance %}
-                        <tr>
-                            <td>{{distribution.distribution_id}}</td>
-                            <td>{{distribution.date_start}}<br/>{{distribution.date_end}}</td>
-                            <td class="quantity">$ {{distribution.funds|number_format(2, ',', '.')}}</td>
-                            <td class="quantity outcome">$ {{distribution.loans|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">$ {{distribution.utilities|number_format(2, ',', '.')}}</td>
-                            <td class="quantity warning">$ {{distribution.insurance|number_format(2, ',', '.')}}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
+                        <tbody>
+                            {% set loans = 0 %}
+                            {% set utilities = 0 %}
+                            {% set insurance = 0 %}
+                            {% for distribution in distributions %}
+                            {% set loans = distribution.loans %}
+                            {% set utilities = utilities + distribution.utilities %}
+                            {% set insurance = insurance + distribution.insurance %}
+                            <tr>
+                                <td>{{distribution.distribution_id}}</td>
+                                <td>{{distribution.date_start}}<br/>{{distribution.date_end}}</td>
+                                <td class="quantity">$ {{distribution.funds|number_format(2, ',', '.')}}</td>
+                                <td class="quantity outcome">$ {{distribution.loans|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">$ {{distribution.utilities|number_format(2, ',', '.')}}</td>
+                                <td class="quantity warning">$ {{distribution.insurance|number_format(2, ',', '.')}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
 
-                    <tfoot>
-                        <tr class="sticky-bottom">
-                            <td></td>
-                            <td></td>
-                            <td class="quantity">TOTALES</td>
-                            <td class="quantity outcome">$ {{loans|number_format(2, ',', '.')}}</td>
-                            <td class="quantity income">$ {{utilities|number_format(2, ',', '.')}}</td>
-                            <td class="quantity warning">$ {{insurance|number_format(2, ',', '.')}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </fieldset>
-    </form>
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td></td>
+                                <td class="quantity">TOTALES</td>
+                                <td class="quantity outcome">$ {{loans|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">$ {{utilities|number_format(2, ',', '.')}}</td>
+                                <td class="quantity warning">$ {{insurance|number_format(2, ',', '.')}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </fieldset>
+        </form>
+    </div>
 </div>
