@@ -59,9 +59,14 @@ object { display:block; width:100%; }
 .global.add { background-color:#33AAAA !important; }
 .global.money { background-color:#117744 !important; }
 .global.settings { background-color:#999933 !important; }
+.global.export { background-color:#117744 !important; }
+.global.upload { background-color:#33AAAA !important; }
 
 .local.money { color:#117744 !important; }
 .local.view { color:#33AAAA !important; }
+.local.lock { color:#AA0000 !important; }
+.local.unlock { color:#009900 !important; }
+.local.edit { color:#999933 !important; }
 
 .enabled { color:#009900 !important; }
 .disabled { color:#AA0000 !important; }

@@ -1,0 +1,34 @@
+<div style="height:calc(100% - 9.25em); overflow-y:scroll;" class="card m-1 p-1">
+<div class="d-flex flex-row flex-wrap justify-content-between gap-3">
+    {% for worker in workers %}
+    <div style="width:calc(33% - 10px);" class="card text-sm shadow p-0">
+        <div class="card-header m-0 p-2">
+            <p class="fw-semibold fs-6 m-0 {{worker.class}}" title="{{worker.title}}"><i class="fas {{worker.icon}}"></i> {{worker.name}}</p>
+            <i class="fas fa-id-card"></i>&nbsp;{{worker.document_type}} {{worker.document_number}}
+        </div>
+        <div class="card-body row g-0 m-0 p-1">
+            <div class="col-auto g-0 m-0 p-0">
+                <img style="width:6.25em;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(worker.photo != '' ? worker.photo : 'uploads/default.png')}}" />
+            </div>
+
+            <div class="col-sm-9 g-0 m-0 p-1">
+                <p class="card-text m-1 text-nowrap overflow-hidden" title="{{worker.department_name}} ({{worker.position_name}})"><i class="fas fa-warehouse"></i> {{worker.department_name}} ({{worker.position_name}})</p>
+                <p class="card-text m-1 text-nowrap overflow-hidden"><i class="fas fa-map-marked"></i> {{worker.address}}</p>
+                <p class="card-text m-1 text-nowrap overflow-hidden"><i class="fas fa-phone"></i> {{worker.phones}}</p>
+                <p class="card-text m-1 text-nowrap overflow-hidden"><i class="fas fa-at"></i> {{worker.email}}</p>
+                <p class="card-text m-1 text-nowrap overflow-hidden"><i class="fas fa-notes-medical"></i> {{worker.eps}} / {{worker.afp}} / {{worker.arp}} - {{worker.risk_level}}</p>
+            </div>
+        </div>
+        <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
+            {% for action in actions %}
+            {% if ((worker.status in action.if_status) and action.type=="card") %}
+            <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': worker.user_data_id})}}" title="{{action.action_title}}">
+                <i class="fas {{action.action_icon}}"></i>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</div>

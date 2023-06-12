@@ -71,7 +71,7 @@ class WorkersViews extends View {
     }
 
     public static function form_contracts($path, $contract, $workers, $contracts, $contract_types, $departments) {
-        
+
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
 
@@ -369,98 +369,33 @@ class WorkersViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='keyword' placeholder='ID/Nombre trabajador' value='".$filter['keyword']."' />
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/workers');
+        $twig = new Environment($loader);
 
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_workers($path, $workers, $actions) {
-        parent::$html .= "
-                <div class='card-list'>
-        ";
-        if ($workers != null) {
-            foreach ($workers as $worker) {
-                parent::$html .= "
-                    <div class='card'>
-                        <span class='card-title'>
-                            <h1 class='status ".$worker['class']."' title='".$worker['title']."'><i class='fas ".$worker['icon']."'></i> ".$worker['name']."</h1>
-                            <i class='fas fa-id-card'></i> ".$worker['document_type']." ".$worker['document_number']."
 
-                            <i style='float:right; color:#990000;' class='fas fa-umbrella-beach'></i>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/workers');
+        $twig = new Environment($loader);
 
-                        <span class='card-block'>
-                            <img class='photo' alt='FOTO' src='../".$worker['photo']."' />
-                        </span>
-
-                        <span class='card-block'>
-                            <span class='card-line'><i class='fas fa-warehouse'></i> ".$worker['department_name']." (".$worker['position_name'].")</span>
-                            <span class='card-line'><i class='fas fa-map-marked'></i> ".$worker['address']."</span>
-                            <span class='card-line'><i class='fas fa-phone'></i> ".$worker['phones']."</span>
-                            <span class='card-line'><i class='fas fa-at'></i> ".$worker['email']."</span>
-                            <span class='card-line'><i class='fas fa-notes-medical'></i> ".$worker['eps']." / ".$worker['afp']." / ".$worker['arp']." - ".$worker['risk_level']."</span>
-                        </span>
-                ";
-
-                parent::$html .= "
-                        <span class='card-actions'>
-                ";
-                foreach ($actions as $action) {
-                    if (in_array($worker['status'], $action['if_status']) && $action['type']=='card') {
-                        parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                        </span>
-                    </div>
-                ";
-            }
-        }
-        parent::$html .= "
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'list_workers.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'actions' => $actions
+            ]
+        );
     }
 }
 ?>
