@@ -35,21 +35,22 @@ class View {
         self::$html = "";
     }
 
-    public static function open_container($path, $group=null, $module="") {
+    public static function open_container($home, $path="", $group="", $module="") {
 
-        if ($group!=null) {
+        if ($path!="") {
             self::$html .= "
                 <h1 class='title fs-5 m-0 p-0 pb-1' aria-label='breadcrumb'>
-                    <ol class='breadcrumb m-0 p-0'>
+                    <ol class='breadcrumb m-0 p-0 ps-1'>
+                        <li class='breadcrumb-item'><a class='link-default text-decoration-none' href='$home'><i class='fas fa-table'></i></a></li>
                         <li class='breadcrumb-item'>$group</li>
-                        <li class='breadcrumb-item active' aria-current='page'><a class='link-secondary text-decoration-none' href='$path'>$module</a></li>
+                        <li class='breadcrumb-item active' aria-current='page'><a class='link-secondary text-decoration-none' href='$path'>$module</li>
                     </ol>
                 </h1>
             ";
         }
         else {
             self::$html .= "
-                <h1 class='title fs-4 m-0 p-0'>".utf8_decode($path)."</h1>
+                <h1 class='title fs-4 m-0 p-0'>".utf8_decode($home)."</h1>
             ";
         }
     }

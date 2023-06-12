@@ -1,7 +1,7 @@
 <div style="height:calc(100% - 9.25em); overflow-y:scroll;" class="card m-1 p-1">
 <div class="d-flex flex-row flex-wrap justify-content-between gap-3">
     {% for worker in workers %}
-    <div style="width:calc(33% - 10px);" class="card text-sm shadow p-0">
+    <div style="min-width:calc(33% - 10px);" class="card col-sm-3 text-sm shadow p-0">
         <div class="card-header m-0 p-2">
             <p class="fw-semibold fs-6 m-0 {{worker.class}}" title="{{worker.title}}"><i class="fas {{worker.icon}}"></i> {{worker.name}}</p>
             <i class="fas fa-id-card"></i>&nbsp;{{worker.document_type}} {{worker.document_number}}
