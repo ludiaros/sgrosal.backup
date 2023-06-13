@@ -1,47 +1,72 @@
 
-<div id="form_edit_worker" class="form-action">
-    <form method="POST" action="{{path}}/edit" enctype="multipart/form-data">
-        <span class="form-title">
-            <a class="back" title="Ir atras"><i class="fas fa-chevron-left action back"></i></a>
-            Editar datos de trabajador
-        </span>
+<div id="form_edit_worker" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar datos de empleado
+    </div>
 
-        <input type="hidden" name="user_data_id" value="{{worker.user_data_id}}" />
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/edit" enctype="multipart/form-data">
 
-        <fieldset>
-            <legend>Datos personales</legend>
+            <input type="hidden" name="user_data_id" value="{{worker.user_data_id}}" />
 
-            <input type="file" name="photo" />
-            <br/>
-            <span class="photo">
-                {% if (worker.photo!="") %}
-                <img class="photo" alt="FOTO" src="../../../{{worker.photo}}" />
-                {% else %}
-                <img class="photo" alt="FOTO" src="../../../uploads/default.png" />
-                {% endif %}
-            </span>
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos personales</h2>
 
-            <span class="data">
-                <i class="fas fa-id-card label"></i>
-                <input type="text" name="document_type" size="4" value="{{worker.document_type}}" />
-                <input type="text" name="document_number" size="15" value="{{worker.document_number}}" />
-                <br/>
-                <i class="fas fa-file-signature label"></i>
-                <input type="text" name="name" size="35" value="{{worker.name}}" />
-                <br/>
-                <i class="fas fa-map-location label"></i>
-                <input type="text" name="address" size="20" value="{{worker.address}}" />
-                <input type="text" name="city" size="10" value="{{worker.city}}" placeholder="Ciudad..." />
-                <br/>
-                <i class="fas fa-phone label"></i>
-                <input type="text" name="phones" size="10" value="{{worker.phones}}" />
-                <br/>
-                <i class="fas fa-at label"></i>
-                <input type="text" name="email" size="25" value="{{worker.email}}" />
-                <br/>
-                <i class="fas fa-car-side label"></i>
-                <input type="text" name="driver_license" size="10" value="{{worker.driver_license}}" />
-            </span>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-image"></i></label>
+                        <input class="form-control p-0 px-2" type="file" name="photo" accept="image/*" capture="camera" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    {% if (worker.photo!="") %}
+                    <img class="col-3 img" alt="FOTO" src="../../../{{worker.photo}}" />
+                    {% else %}
+                    <img class="col-3 img" alt="FOTO" src="../../../uploads/default.png" />
+                    {% endif %}
+
+                    <div class="col-auto">
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-id-card"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="document_type" size="4" value="{{worker.document_type}}" />
+                                <input class="form-control p-0 px-2" type="text" name="document_number" size="15" value="{{worker.document_number}}" />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="name" size="35" value="{{worker.name}}" />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-map-location"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="address" size="20" value="{{worker.address}}" />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="city" size="10" value="{{worker.city}}" placeholder="Ciudad..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <br/>
+                        <i class="fas fa-phone label"></i>
+                        <input type="text" name="phones" size="10" value="{{worker.phones}}" />
+                        <br/>
+                        <i class="fas fa-at label"></i>
+                        <input type="text" name="email" size="25" value="{{worker.email}}" />
+                        <br/>
+                        <i class="fas fa-car-side label"></i>
+                        <input type="text" name="driver_license" size="10" value="{{worker.driver_license}}" />
+                    </div>
+                </div>
 
             <div class="cv">
                 <section>
@@ -101,7 +126,7 @@
             <span class="actions">
                 <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
             </span>
-        </fieldset>
+        </div>
 
         <fieldset>
             <legend>Anotaciones</legend>

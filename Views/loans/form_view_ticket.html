@@ -11,8 +11,8 @@
                 Ver ticket
             </span>
 
-            <fieldset class="col-sm-6 border">
-                <legend class="fs-6 border-bottom fw-semibold">Resumen</legend>
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
 
                 <br /><label>Fecha</label>
                 <input type='date' value='{{loan.loan_date}}' disabled />
@@ -31,10 +31,10 @@
 
                 <br /><label>Observaciones</label>
                 <textarea name='observations' placeholder='Observaciones adicionales...' cols='50' disabled>{{loan.observations}}</textarea>
-            </fieldset>
+            </div>
 
-            <fieldset class="col-6 border">
-                <legend class="fs-6 border-bottom fw-semibold">Pagos</legend>
+            <div class="col-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Pagos</h2>
 
                 <div style='height:34em; overflow-y:scroll;'>
                     <table class='data'>
@@ -83,7 +83,7 @@
                         </tbody>
                     </table>
                 </div>
-            </fieldset>
+            </div>
         </form>
     </div>
 </div>

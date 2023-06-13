@@ -5,8 +5,8 @@
             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
             Ver datos del trabajador
         </span>
-        <fieldset class='width35'>
-            <legend>Datos personales</legend>
+        <div class='width35'>
+            <h2>Datos personales</h2>
 
             <span class='photo'>
                 {% if (worker.photo!="") %}
@@ -61,10 +61,10 @@
                     {% endfor %}
                 </section>
             </div>
-        </fieldset>
+        </div>
 
-        <fieldset class='width35'>
-            <legend>Contratos</legend>
+        <div class='width35'>
+            <h2>Contratos</h2>
 
             <div style="height:12em; overflow-y:scroll;">
                 <table class='data small'>
@@ -111,9 +111,9 @@
                     </tbody>
                 </table>
             </div>
-        </fieldset>
-        <fieldset class='width30'>
-            <legend>Anotaciones</legend>
+        </div>
+        <div class='width30'>
+            <h2>Anotaciones</h2>
             <div style="height:35.85em">
                 <table class='data'>
                     <thead>
@@ -135,6 +135,6 @@
                     </tbody>
                 </table>
             </div>
-        </fieldset>
+        </div>
     </form>
 </div>

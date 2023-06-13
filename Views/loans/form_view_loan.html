@@ -6,8 +6,8 @@
 
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/view">
-            <fieldset class="col-sm-6 border">
-                <legend class="fs-6 border-bottom fw-semibold">Resumen</legend>
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -65,10 +65,10 @@
                         <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones adicionales..." cols="50" readonly>{{loan.observations}}</textarea>
                     </div>
                 </div>
-            </fieldset>
+            </div>
 
-            <fieldset class="col-sm-6 border">
-                <legend class="fs-6 border-bottom fw-semibold">Pagos</legend>
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Pagos</h2>
 
                 <div style="height:34em; overflow-y:scroll;">
                     <table class="table table-hover">
@@ -117,7 +117,7 @@
                         </tbody>
                     </table>
                 </div>
-            </fieldset>
+            </div>
         </form>
     </div>
 </div>

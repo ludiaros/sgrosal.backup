@@ -72,7 +72,9 @@ switch ($paths[0]) {
 
             AppViews::make_header($_INFO['home'], "viveroelrosal.com", $name, $user, $role);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);
+            AppViews::open_content_area();
             AppViews::form_login($_INFO['home'], $error);
+            AppViews::close_content_area();
         }
         break;
 

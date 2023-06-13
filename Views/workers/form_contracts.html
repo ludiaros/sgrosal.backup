@@ -1,158 +1,210 @@
 
-<div class="form-action">
-    <form id="form_contracts" method="POST" action="$path/contracts" enctype="multipart/form-data">
-        <span class="form-title">
-            <a class="back" title="Ir atras"><i class="fas fa-chevron-left action back"></i></a>
-            Listar contratos
-        </span>
+<div id="form_contracts" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Listar contratos
+    </div>
 
-        <fieldset class="width40">
-            <legend>Contrato</legend>
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/contracts" enctype="multipart/form-data">
 
-            <br /><label class="small">Trabajador</label>
-            {% if (contract!=null) %}
-            <input type="hidden" name="contract_id" value="{{contract.contract_id}}" />
-            <input type="text" size="40" value="[{{contract.document_type}} {{contract.document_number}}] {{contract.name}}" readonly />
-            <a href="$path/contracts"><i class="fas fa-eraser action table clear"></i></a>
-            {% else %}
-            <span class="select search" id="workers">
-                <div class="select-title">
-                    <input type="hidden" id="worker_id" name="worker_id" value="" />
-                    <input id="worker_id_visible" type="text" size="50" placeholder="Seleccione trabajador..." autocomplete="off" required />
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Contrato</h2>
+
+                {% if (contract!=null) %}
+                <input type="hidden" name="contract_id" value="{{contract.contract_id}}" />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{contract.document_type}} {{contract.document_number}}] {{contract.name}}" readonly />
+                        <a class="btn btn-danger p-0 px-2" href="{{path}}/contracts"><i class="fas fa-eraser"></i></a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <label class="input-group-text">Desde</label>
+                        <input class="form-control p-0 px-2" type="date" name="start_date" value="{{(contract!=null ? contract.start_date : "")}}" />
+                        <label class="input-group-text">Hasta</label>
+                        <input class="form-control p-0 px-2" type="date" name="end_date" value="{{(contract!=null ? contract.end_date : "")}}" />
+                    </div>
                 </div>
 
-                <div class="select-content">
-                    {% for worker in workers %}
-                    <span class="worker_ids" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</span>
-                    {% endfor %}
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 px-2" name="department_id">
+                            {% for department in departments %}
+                            {% if (contract!=null and contract.department_id==department.department_id) %}
+                            <option value="{{department.department_id}}" selected>{{department.department_name}}</option>
+                            {% else %}
+                            <option value="{{department.department_id}}">{{department.department_name}}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
-            </span>
-            {% endif %}
 
-            <br /><label class="small">Periodo</label>
-            <input type="date" name="start_date" value="{{(contract!=null ? contract.start_date : "")}}" />
-            <input type="date" name="end_date" value="{{(contract!=null ? contract.end_date : "")}}" />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="position_name" size="50" placeholder="Cargo..." value="{{(contract!=null ? contract.position_name : "")}}" />
+                    </div>
+                </div>
 
-            <br /><label class="small">&Aacute;rea</label>
-            <select name="department_id">
-                {% for department in departments %}
-                {% if (contract!=null and contract.department_id==department.department_id) %}
-                <option value="{{department.department_id}}" selected>{{department.department_name}}</option>
-                {% else %}
-                <option value="{{department.department_id}}">{{department.department_name}}</option>
-                {% endif %}
-                {% endfor %}
-            </select>
+                <br/>
 
-            <br /><label class="small">Cargo</label>
-            <input type="text" name="position_name" size="50" placeholder="Cargo..." value="{{(contract!=null ? contract.position_name : "")}}" />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-file-contract"></i></label>
+                        <select class="form-select p-0 px-2" name="contract_type">
+                            {% for contract_type in contract_types %}
+                            {% if (contract!=null and contract.contract_type_id==contract_type.type_id) %}
+                            <option value="{{contract_type.type_id}}" selected>{{contract_type.contract_type}}</option>
+                            {% else %}
+                            <option value="{{contract_type.type_id}}">{{contract_type.contract_type}}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
 
-            <br /><label class="small">Contrato</label>
-            <select name="contract_type">
-                {% for contract_type in contract_types %}
-                {% if (contract!=null and contract.contract_type_id==contract_type.type_id) %}
-                <option value="{{contract_type.type_id}}" selected>{{contract_type.contract_type}}</option>
-                {% else %}
-                <option value="{{contract_type.type_id}}">{{contract_type.contract_type}}</option>
-                {% endif %}
-                {% endfor %}
-            </select>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-check-dollar"></i></label>
+                        <input class="form-control p-0 px-2" type="number" name="wage" min="0" max="99999999" value="{{(contract!=null ? contract.wage : 1160000)}}" />
+                        <span class="input-group-text p-0 px-2">$</span>
+                    </div>
+                </div>
 
-            <br /><label class="small">Salario</label>
-            <input type="number" name="wage" min="0" max="99999999" value="{{(contract!=null ? contract.wage : 1160000)}}" />
+                <br/>
 
-            <br /><label class="small">EPS</label>
-            <input type="text" name="eps" size="25" placeholder="Promotora de salud..." value="{{(contract!=null ? contract.eps : '')}}" />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text">EPS</label>
+                        <input class="form-control p-0 px-2" type="text" name="eps" size="15" placeholder="Promotora de salud..." value="{{(contract!=null ? contract.eps : '')}}" />
+                    </div>
+                </div>
 
-            <br /><label class="small">AFP</label>
-            <input type="text" name="afp" size="25" placeholder="Fondo de pensiones..." value="{{(contract!=null ? contract.afp : '')}}" />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text">AFP</label>
+                        <input class="form-control p-0 px-2" type="text" name="afp" size="15" placeholder="Fondo de pensiones..." value="{{(contract!=null ? contract.afp : '')}}" />
+                    </div>
+                </div>
 
-            <br /><label class="small">CCF</label>
-            <input type="text" name="ccf" size="25" placeholder="Caja de compensación..." value="{{(contract!=null ? contract.ccf : 'COMFANDI')}}" />
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text">CCF</label>
+                        <input class="form-control p-0 px-2" type="text" name="ccf" size="15" placeholder="Caja de compensación..." value="{{(contract!=null ? contract.ccf : 'COMFANDI')}}" />
+                    </div>
+                </div>
 
-            <br /><label class="small">ARP</label>
-            <input type="text" name="arp" size="25" placeholder="Riesgos laborales..." value="{{contract!=null ? contract.arp : 'SURA'}}" />
-            <select name="risk_level">
-                {% if (contract!=null) %}
-                <option value="{{contract.risk_level}}">{{contract.risk_level}}</option>
-                {% endif %}
-                <option value="NIVEL 1">NIVEL 1</option>
-                <option value="NIVEL 2">NIVEL 2</option>
-                <option value="NIVEL 3">NIVEL 3</option>
-                <option value="NIVEL 4">NIVEL 4</option>
-                <option value="NIVEL 5">NIVEL 5</option>
-            </select>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text">ARP</label>
+                        <input class="form-control p-0 px-2" type="text" name="arp" size="15" placeholder="Riesgos laborales..." value="{{contract!=null ? contract.arp : 'SURA'}}" />
+                        <select class="form-select p-0 px-2" name="risk_level">
+                            {% if (contract!=null) %}
+                            <option value="{{contract.risk_level}}">{{contract.risk_level}}</option>
+                            {% endif %}
+                            {% for i in range(1, 5) %}
+                            <option value="NIVEL {{i}}">NIVEL {{i}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
 
-            <span class="actions">
-                {% if (contract!=null) %}
-                <button name="action" value="UPDATE" title="Actualizar"><i class="fas fa-redo button update"></i></button>
-                {% else %}
-                <!--<button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>-->
-                {% endif %}
-            </span>
-        </fieldset>
-
-        <fieldset class="width60">
-            <legend>Contratos</legend>
-            <div style="height:35.55em;">
-                <table class="data small">
-                    <thead>
-                        <tr>
-                            <th>Empleado</th>
-                            <th>Desde<br/>Hasta</th>
-                            <th>&Aacute;rea<br/>Cargo<br/>Contrato<br/>Salario</th>
-                            <th>EPS<br/>AFP<br/>CCF<br/>ARL</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% if (contracts!=null) %}
-                        {% for contract_information in contracts %}
-                        <tr>
-                            <td>
-                                {{contract_information.document_type}} {{contract_information.document_number}}
-                                <br/>
-                                {{contract_information.name}}
-                            </td>
-
-                            <td>
-                                {{contract_information.start_date}}
-                                <br/>
-                                {{contract_information.end_date}}
-                            </td>
-
-                            <td>
-                                {{contract_information.department_name}}
-                                <br/>
-                                <span class="md" title="{{contract_information.position_name}}">{{contract_information.position_name}}</span>
-                                <br/>
-                                {{contract_information.contract_type}}
-                                <br/>
-                                $ {{contract_information.wage|number_format(0, ",", ".")}}
-                            </td>
-
-                            <td>
-                                {{contract_information.eps}}
-                                <br/>
-                                {{contract_information.afp}}
-                                <br/>
-                                {{contract_information.ccf}}
-                                <br/>
-                                {{contract_information.arp}} {{contract_information.risk_level}}
-                            </td>
-
-                            <td>
-                                <a href="{{path}}/contracts/{{contract_information.contract_id}}" title="Editar contrato">
-                                    <i class="fas fa-edit action table edit"></i>
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    {% if (contract!=null) %}
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
+                    {% else %}
+                    <!--<button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"> GUARDAR</i></button>-->
+                    {% endif %}
+                </div>
             </div>
-        </fieldset>
-    </form>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Contratos</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-1">
+                                <th>Empleado</th>
+                                <th>Desde<br/>Hasta</th>
+                                <th>&Aacute;rea<br/>Cargo<br/>Contrato<br/>Salario</th>
+                                <th>EPS<br/>AFP<br/>CCF<br/>ARL</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for contract_information in contracts %}
+                            <tr>
+                                <td>
+                                    {{contract_information.document_type}} {{contract_information.document_number}}
+                                    <br/>
+                                    {{contract_information.name}}
+                                </td>
+
+                                <td class="text-nowrap">
+                                    {{contract_information.start_date}}
+                                    <br/>
+                                    {{contract_information.end_date}}
+                                </td>
+
+                                <td>
+                                    {{contract_information.department_name}}
+                                    <p class="description description-sm m-0 p-0" title="{{contract_information.position_name}}">{{contract_information.position_name}}</p>
+                                    {{contract_information.contract_type}}
+                                    <br/>
+                                    $ {{contract_information.wage|number_format(0, ",", ".")}}
+                                </td>
+
+                                <td>
+                                    {{contract_information.eps}}
+                                    <br/>
+                                    {{contract_information.afp}}
+                                    <br/>
+                                    {{contract_information.ccf}}
+                                    <br/>
+                                    {{contract_information.arp}} {{contract_information.risk_level}}
+                                </td>
+
+                                <td>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/contracts/{{contract_information.contract_id}}" title="Editar contrato">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>

@@ -170,7 +170,8 @@ class AppViews {
                 'paths' => $paths,
                 'groups' => $groups,
                 'role' => $role
-            ]);
+            ]
+        );
     }
 
     public static function make_menu($home, $paths, $groups, $role) {
@@ -189,7 +190,7 @@ class AppViews {
                 <div class='menu selected'>
                     <a class='text-decoration-none menu-group selected' title='".trim($group['groupname'])."'>
                         <i class='fa-solid ".$group['groupicon']."'></i>
-                        <span>".utf8_decode(trim($group['groupname']))."</span>
+                        <span>".trim($group['groupname'])."</span>
                     </a>
                     <span class='submenu'>
                     ";
@@ -199,7 +200,7 @@ class AppViews {
                 <div class='menu'>
                     <a class='text-decoration-none menu-group' title='".trim($group['groupname'])."'>
                         <i class='fa-solid ".$group['groupicon']."'></i>
-                        <span>".utf8_decode(trim($group['groupname']))."</span>
+                        <span>".trim($group['groupname'])."</span>
                     </a>
                     <span class='submenu'>
                     ";
@@ -218,7 +219,7 @@ class AppViews {
                                 ";
                             }
                             self::$html .= "
-                            <span>&middot; ".utf8_decode(trim($module['shortname']))."</span>
+                            <span>&middot; ".trim($module['shortname'])."</span>
                         </a>
                             ";
                         }
@@ -297,46 +298,18 @@ class AppViews {
     }
 
     public static function form_login($path, $error) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/layout');
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            'login.html', [
+                'path' => $path,
+                'error' => $error
+            ]
+        );
+
         self::$html .= "
-        <main class='unlogged'>
-            <h1 class='title'>&nbsp;</h1>
-            <div class='form-action inline'>
-                <form id='login' method='POST' action='$path/login'>
-                    <span class='form-title'>Inicia sesi&oacute;n</span>
-
-                    <label>Nombre de usuario</label>
-                    <input type='text' name='user' size='50' placeholder='User name...' />
-
-                    <label>Contrase&ntilde;a</label>
-                    <input type='password' name='pass' size='50' placeholder='Password...' />
-
-                    <br/>
-        ";
-        if ($error!=="") {
-            self::$html .= "
-                    <span class='form-line message warning'>Error: $error</span>
-            ";
-        }
-        self::$html .= "
-                    <!--
-                    <span class='form-line'>
-                        Mantener sesi&oacute;n abierta&nbsp;
-                        <input type='checkbox' name='remember' />
-                    </span>
-
-                    <br/>
-
-                    <span class='form-line'>
-                        <a href='$path/password'>Olvidaste tu contrase&ntilde;a?</a>
-                    </span>
-                    -->
-
-                    <span class='actions'>
-                        <button name='action' value='LOGIN' title='Ingresar'><i class='fas fa-sign-in-alt button login'></i></button>
-                    </span>
-                </form>
-            </div>
-        </main>
         ";
     }
 

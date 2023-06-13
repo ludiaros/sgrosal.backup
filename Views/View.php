@@ -53,7 +53,7 @@ class View {
         }
         else {
             self::$html .= "
-                <h1 class='title fs-4 m-0 p-0'>".utf8_decode($home)."</h1>
+                <h1 class='title fs-5 m-0 p-0'>".$home."</h1>
             ";
         }
     }
