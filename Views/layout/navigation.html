@@ -1,0 +1,63 @@
+<nav class="sticky-top col-auto d-flex flex-column bg-light vh-100 p-0 m-0 shadow">
+    <span class="menu-toggle"><i class="fas fa-bars" title="Toggle menu"></i></span>
+
+    <div class="menu-items">
+        <a href="{{home}}" title="Go to start page">
+            <img id="logo" alt="RNM" src="{{home}}/Resources/img/logo.png" />
+        </a>
+
+        {% for ig, group in groups %}
+        {% if (role in group.visible_to) %}
+        <div class="menu {{(paths[0] == ig ? 'selected' : '')}}">
+            <a class="text-decoration-none menu-group {{(paths[0] == ig ? 'selected' : '')}}" title="{{group.groupname|trim}}">
+                <i class="fa-solid {{group.groupicon}}"></i>
+                <span>{{group.groupname|trim}}</span>
+            </a>
+
+            <span class="submenu">
+        {% for im, module in group %}
+        {% if (role in module.access_to and role in module.visible_to) %}
+                <a class="text-decoration-none menu-item {{(paths[1] == im ? 'selected' : '')}}" href="{{module.path|trim}}" title="{{module.description|trim}}">
+                    <span>&middot; {{module.shortname|trim}}</span>
+                </a>
+        {% endif %}
+        {% endfor %}
+            </span>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</nav>
+<!--
+<nav class="nav">
+    <span class="menu-toggle"><i class="fas fa-bars" title="Toggle menu"></i></span>
+
+    <a href="{{home}}" title="Go to start page">
+        <img id="logo" alt="El Rosal" src="{{home}}/Resources/img/logo.png" />
+    </a>
+
+    <ul class="nav flex-column" id="menu">
+        {% set i = 0 %}
+        {% for ig, group in modules %}
+        {% if (role in group.visible_to) %}
+        {% set i = i + 1 %}
+        <li class="border border-dark">
+            <div class="dropend">
+                <a class="nav-link fw-bold border-end border-4 border-secondary" href="#submenu{{i}}" data-bs-toggle="collapse">
+                    <i class="{{group.groupicon}}"></i> <span>{{group.groupname|trim}}</span>
+                </a>
+
+                <ul class="nav collapse flex-column rounded-0 p-0 ps-4" id="submenu{{i}}" data-bs-parent="#menu">
+                    {% for im, module in group %}
+                    {% if (role in module.visible_to) %}
+                    <li><a  class="nav-link p-0 py-1" href="{{module.path}}"><i class="fas fa-minus"></i> {{module.shortname}}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+-->

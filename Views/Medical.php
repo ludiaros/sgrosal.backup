@@ -1,10 +1,10 @@
 ﻿<?php
 if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
-/*require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../vendor/autoload.php';
 
 use Twig\Environment;
-use Twig\Loader\FilesystemLoader;*/
+use Twig\Loader\FilesystemLoader;
 
 class MedicalViews extends View {
 
@@ -494,254 +494,33 @@ class MedicalViews extends View {
     }
 */
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
-                        <input type='text' size='20' name='eps_arl' placeholder='EPS/ARL' value='".$filter['eps_arl']."' />
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Tipo...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['event_types'] as $key=>$event) {
-            if (in_array($key, $filter['event_type'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='event_type[]' value='".$key."' checked='checked' />
-                                    ".$event."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='event_type[]' value='".$key."' />
-                                    ".$event."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/medical');
+        $twig = new Environment($loader);
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter medical_report'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_medical_reports($path, $role, $medical_reports, $totals, $actions) {
-        parent::$html .= "
-                <div class='content'>
-                    <table class='data'>
-                        <thead>
-                            <tr>
-                                <th></th>
 
-                                <!--
-                                <th>Report&oacute;<br/>Fecha</th>
-                                -->
+        $loader = new FilesystemLoader(__DIR__ . '/medical');
+        $twig = new Environment($loader);
 
-                                <th>Empleado</th>
-                                <th>Diagn&oacute;stico</th>
-                                <th>Desde<br/>Hasta</th>
-                                <th>EPS<br/>Radicado</th>
-                                <th>D&iacute;as EMP.<br/>Valor</th>
-                                <th>D&iacute;as EPS<br/>Valor</th>
-        ";
-        if ($role=='ssgt') {
-            parent::$html .= "
-                                <th>Nro. Incapacidad<br/>Nombre m&eacute;dico</th>
-            ";
-        }
-        else {
-            parent::$html .= "
-                                <th>Consecutivo</th>
-            ";
-        }
-        parent::$html .= "
-                                <th></th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-        ";
-        if ($medical_reports!=null) {
-            foreach ($medical_reports as $medical_report) {
-                parent::$html .= "
-                            <tr>
-                                <td style='text-align:center;'><h1 class='status ".$medical_report['class']."' title='".$medical_report['title']."'><i class='fas ".$medical_report['icon']."'></i></h1></td>
-
-                                <!--
-                                <td>".$medical_report['username']."<br/>".$medical_report['creation_date']."</td>
-                                -->
-
-                                <td>".$medical_report['document_type']." ".$medical_report['document_number']."<br/>".$medical_report['name']."</td>
-                                <td>
-                                    ".$medical_report['event_type']." [".$medical_report['diagnosis_code']."]
-                                    <br/>
-                                    <span style='max-width:17.5em;' title='".$medical_report['diagnosis_description']."'>".$medical_report['diagnosis_description']."</span>
-                                </td>
-                                <td>".$medical_report['start_date']."<br/>".$medical_report['end_date']."</td>
-                                <td>
-                                    ".$medical_report['eps']."
-                                    <br/>
-                ";
-                if ($medical_report['tracking_code']!='') {
-                    parent::$html .= "
-                                    ".$medical_report['tracking_code']."
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                    <form method='POST' action='$path/radicar'>
-                                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
-                                        <input type='text' name='tracking_code' size='5' value='' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                    ";
-                }
-                parent::$html .= "
-                                </td>
-                                <td>
-
-                ";
-                if ($medical_report['payroll_days']>0) {
-                    parent::$html .= "
-                                    ".$medical_report['payroll_days']." D&iacute;as
-                                    <br/>
-                                    <span class='quantity'>$ ".number_format($medical_report['payroll'], 2, ',', '.')."</span>
-
-                    ";
-                }
-                parent::$html .= "
-                                </td>
-                                <td>
-
-                ";
-                if ($medical_report['eps_days']>0) {
-                    parent::$html .= "
-                                    ".$medical_report['eps_days']." D&iacute;as
-                                    <br/>
-                                    <span class='quantity'>$ ".number_format($medical_report['value'], 2, ',', '.')."</span>
-                                    <i class='fas fa-circle-info info' title='Pagado: $ ".number_format($medical_report['payment'], 2, ',', '.')."'></i>
-                    ";
-                }
-                parent::$html .= "
-                                </td>
-                                <td>
-                ";
-                if ($role=='ssgt') {
-                    parent::$html .= "
-                                    <form method='POST' action='$path/document'>
-                                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
-                                        <input type='text' name='document_code' size='10' placeholder='# Referencia' value='".$medical_report['document_code']."' />
-                                        <br/>
-                                        <input type='text' name='medic_name' size='25' placeholder='Nombre m&eacute;dico' value='".$medical_report['medic_name']."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                    ";
-                }
-                else {
-                    if ($medical_report['internal_reference']!='') {
-                        parent::$html .= "
-                                    ".$medical_report['internal_reference']."
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                    <form method='POST' action='$path/register'>
-                                        <input type='hidden' name='report_id' value='".$medical_report['report_id']."' />
-                                        <input type='text' name='internal_reference' size='5' value='".$medical_report['internal_reference']."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </td>
-                                <td class='actions'>
-                ";
-                foreach ($actions as $action) {
-                    if (in_array($medical_report['status'], $action['if_status']) && $action['type']=='table') {
-                        parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </td>
-                            </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </tbody>
-
-                        <tfoot>
-                            <tr>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>TOTAL</td>
-                                <td>
-                                    ".number_format($totals['payroll_days'], 0, ',', '.')." D&iacute;as
-                                    <br/>
-                                    <span style='white-space:nowrap;'>$ ".number_format($totals['payroll_value'], 2, ',', '.')."</span>
-                                </td>
-                                <td>
-                                    ".number_format($totals['eps_days'], 0, ',', '.')." D&iacute;as
-                                    <br/>
-                                    <span>$ ".number_format($totals['eps_value'], 2, ',', '.')."</span>
-                                </td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'list_medical_reports.html',
+            [
+                'path' => $path,
+                'role' => $role,
+                'medical_reports' => $medical_reports,
+                'totals' => $totals,
+                'actions' => $actions
+            ]
+        );
     }
 }
 ?>

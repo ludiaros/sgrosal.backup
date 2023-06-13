@@ -1,7 +1,7 @@
-<div style="height:calc(100% - 9.25em); overflow-y:scroll;" class="bg-transparent m-1 p-1">
+<div style="height:calc(100% - 9.25em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
     <table class="table table-sm table-hover shadow">
         <thead class="text-uppercase">
-            <tr class="sticky-top">
+            <tr class="sticky-top z-1">
                 <th></th>
                 <th>Reportó</th>
                 <th>Fecha<br/>Empleado</th>
@@ -18,7 +18,7 @@
         <tbody>
             {% for loan in loans %}
             <tr class="{{loan.class}}">
-                <td style="text-align:center;"><span class="badge rounded-circle status {{loan.class}}" title="{{loan.title}}"><i class="fas {{loan.icon}}"></i></span></td>
+                <td class="text-center"><span class="badge rounded-circle status {{loan.class}}" title="{{loan.title}}"><i class="fas {{loan.icon}}"></i></span></td>
                 <td class="users">
                     <span title="Ingresado: {{loan.creation_date}}">{{loan.created_by}}</span>
                 </td>
@@ -63,7 +63,7 @@
         </tbody>
 
         <tfoot>
-            <tr class="sticky-bottom">
+            <tr class="sticky-bottom z-1">
                 <td></td>
                 <td></td>
                 <td></td>

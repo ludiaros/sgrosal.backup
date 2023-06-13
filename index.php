@@ -5,8 +5,8 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
 ?>
 <html lang="es-CO">
     <head>
-        <meta charset="UTF-8">
-        <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0'>
+        <meta charset="UTF-8" />
+        <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0' />
         <link rel='icon' type='image/x-icon' href='<?php echo $_INFO['home'].'/favicon.ico'?>'>
 
         <title>Vivero El Rosal - SG</title>
@@ -40,8 +40,6 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
     </head>
 
     <body class="container-fluid m-0 p-0">
-        <?php //echo "<script>alert(screen.availWidth + ', ' + screen.availHeight);</script>"; ?>
         <?php include_once("Controllers/AppController.php"); ?>
-        <br/>
     </body>
 </html>

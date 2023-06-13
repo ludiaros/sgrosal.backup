@@ -78,7 +78,7 @@
                     {% if group==0 %}
                     <table class="table table-hover">
                         <thead class="text-uppercase">
-                            <tr class="sticky-top">
+                            <tr class="sticky-top z-1">
                                 <th></th>
                                 <th>ID</th>
                                 <th>Reportó</th>
@@ -124,7 +124,7 @@
                         </tbody>
 
                         <tfoot>
-                            <tr class="sticky-bottom">
+                            <tr class="sticky-bottom z-1">
                                 <td></td>
                                 <td></td>
                                 <td></td>
@@ -140,7 +140,7 @@
                     {% else %}
                     <table class="table table-hover">
                         <thead class="text-uppercase">
-                            <tr class="sticky-top">
+                            <tr class="sticky-top z-1">
                                 <th></th>
                                 <th>Vinculado</th>
                                 <th class="quantity">Ingreso</th>
@@ -174,7 +174,7 @@
                         </tbody>
 
                         <tfoot>
-                            <tr class="sticky-bottom">
+                            <tr class="sticky-bottom z-1">
                                 <td></td>
                                 <td class='quantity'>SUBTOTAL</td>
                                 <td class='quantity income'>$ {{income|number_format(2, ',', '.')}}</td>
