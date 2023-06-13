@@ -1,4 +1,9 @@
 <?php
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
 class AppViews {
 
     static $html = "";
@@ -20,7 +25,7 @@ class AppViews {
 
     public static function open_content_area() {
         self::$html .= "
-        <main class='mt-0 pt-2 px-2 bg-secondary bg-opacity-10 vh-100'>
+        <main class='bg-secondary bg-opacity-10 vh-100 m-0 p-2'>
         ";
     }
 
@@ -154,7 +159,21 @@ class AppViews {
         ";
     }
 
-    public static function make_menu($home, $paths, $modules, $role) {
+    public static function _make_menu($home, $paths, $groups, $role) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/layout');
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            'navigation.html', [
+                'home' => $home,
+                'paths' => $paths,
+                'groups' => $groups,
+                'role' => $role
+            ]);
+    }
+
+    public static function make_menu($home, $paths, $groups, $role) {
         self::$html .= "
         <nav class='nav shadow'>
             <span class='menu-toggle'><i class='fas fa-bars' title='Toggle menu'></i></span>
@@ -163,7 +182,7 @@ class AppViews {
                     <img id='logo' alt='RNM' src='$home/Resources/img/logo.png' />
                 </a>
         ";
-        foreach ($modules as $ig=>$group) {
+        foreach ($groups as $ig=>$group) {
             if (in_array($role, $group['visible_to'])) {
                 if ($paths[0]==$ig) {
                     self::$html .= "
@@ -199,8 +218,7 @@ class AppViews {
                                 ";
                             }
                             self::$html .= "
-                            <i class='fa-solid ".$module['icon']."'></i>
-                            <span>".utf8_decode(trim($module['shortname']))."</span>
+                            <span>&middot; ".utf8_decode(trim($module['shortname']))."</span>
                         </a>
                             ";
                         }

@@ -37,6 +37,9 @@ class View {
 
     public static function open_container($home, $path="", $group="", $module="") {
 
+        self::$html .= "
+            <section class='m-0 p-0'>
+        ";
         if ($path!="") {
             self::$html .= "
                 <h1 class='title fs-5 m-0 p-0 pb-1' aria-label='breadcrumb'>
@@ -58,6 +61,7 @@ class View {
     public static function close_container() {
 
         self::$html .= "
+            </section>
         ";
     }
 

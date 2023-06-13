@@ -19,7 +19,7 @@ nav > span { display:block; width:100%; padding:10px 0; text-align:center; color
 nav > span.menu-toggle { display:none; }
 nav > span.menu-toggle i:hover { cursor:pointer; color:#006633; }
 nav img#logo { display:block; width:64px; margin:0 auto; padding:10px 0; }
-nav div.menu a.menu-group { display:block; color:#BBCCAA; border-bottom:1px solid #224400; padding:0.5em 0; }
+nav div.menu a.menu-group { display:block; color:#BBCCAA; border-bottom:1px solid #224400; padding:0.5em 1em 0.5em 0; }
 nav div.menu a.menu-group i { font-size:1em; padding:0 0.5em; }
 nav div.menu a.menu-group span { font-size:1em; font-weight:bold; }
 nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
@@ -37,13 +37,15 @@ nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; te
 nav div.menu.selected:hover span.submenu { display:block; }
 nav div.menu.selected span.submenu a.menu-item:hover { background:#990000; }
 
-main { width:calc(100% - 10em); height:calc(100% - 30px); padding-top:1.5em; float:right; }
+main { float:right; }
 main.unlogged { text-align:center; }
 main.unlogged > * { text-align:left; }
-main > h1.title { border-bottom:1px solid #006633; margin-right:10px; color:#006633; font-size:1.2em; font-weight:bold; }
-main > h1.title a.link-default { color:#006633 !important; }
-main > h1.title a.link-default i { font-size:0.75em !important; }
-main > div { margin:0 auto; padding:0; }
+
+section { height:calc(100% - 1px); }
+section > h1.title { border-bottom:1px solid #006633; margin-right:10px; color:#006633; font-size:1.2em; font-weight:bold; }
+section > h1.title a.link-default { color:#006633 !important; }
+section > h1.title a.link-default i { font-size:0.75em !important; }
+section > div { margin:0 auto; padding:0; }
 
 footer { font-size:1.25em; }
 footer { display:inline-block; position:fixed; bottom:10px; left:8.5em; z-index:99; }
@@ -959,9 +961,9 @@ div.cv section { margin-bottom:1.5em; }
     img.section-icon { margin:25px 5px 25px 5px; width:64px; vertical-align:middle; }
     span.section-item-title { clear:both; }*/
 
-    nav { float:left; width:10em; position:fixed; z-index:0; top:0; bottom:0; padding:0; border-right:2px solid #BBCCCC; }
+    nav { float:left; width:9.25em; position:fixed; z-index:0; top:0; bottom:0; padding:0; }
 
-    main { width:calc(100% - 10em); }
+    main { width:calc(100% - 9.25em); }
     /*main form span { display:inline-block; }
 
     div#logo img { width:192px; padding:16px; }

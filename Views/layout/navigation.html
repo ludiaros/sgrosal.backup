@@ -1,4 +1,4 @@
-<nav class="sticky-top col-auto d-flex flex-column bg-light vh-100 p-0 m-0 shadow">
+<nav class="shadow">
     <span class="menu-toggle"><i class="fas fa-bars" title="Toggle menu"></i></span>
 
     <div class="menu-items">
@@ -9,16 +9,16 @@
         {% for ig, group in groups %}
         {% if (role in group.visible_to) %}
         <div class="menu {{(paths[0] == ig ? 'selected' : '')}}">
-            <a class="text-decoration-none menu-group {{(paths[0] == ig ? 'selected' : '')}}" title="{{group.groupname|trim}}">
+            <a class="text-decoration-none menu-group {{(paths[0] == ig ? 'selected' : '')}}" title="{{group.groupname|trim|raw}}">
                 <i class="fa-solid {{group.groupicon}}"></i>
-                <span>{{group.groupname|trim}}</span>
+                <span>{{group.groupname|trim|raw}}</span>
             </a>
 
             <span class="submenu">
         {% for im, module in group %}
         {% if (role in module.access_to and role in module.visible_to) %}
-                <a class="text-decoration-none menu-item {{(paths[1] == im ? 'selected' : '')}}" href="{{module.path|trim}}" title="{{module.description|trim}}">
-                    <span>&middot; {{module.shortname|trim}}</span>
+                <a class="text-decoration-none menu-item {{(paths[1] == im ? 'selected' : '')}}" href="{{module.path|trim|raw}}" title="{{module.description|trim|raw}}">
+                    <span>&middot; {{module.shortname|trim|raw}}</span>
                 </a>
         {% endif %}
         {% endfor %}
