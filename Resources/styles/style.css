@@ -19,20 +19,21 @@ nav > span { display:block; width:100%; padding:10px 0; text-align:center; color
 nav > span.menu-toggle { display:none; }
 nav > span.menu-toggle i:hover { cursor:pointer; color:#006633; }
 nav img#logo { display:block; width:64px; margin:0 auto; padding:10px 0; }
-nav div.menu a.menu-group { display:block; color:#BBCCAA; border-bottom:1px solid #224400; padding:0.5em 1em 0.5em 0; }
+nav div.menu a.menu-group { display:block; color:#BBCCAA; border-bottom:1px solid #224400; padding:0.5em 0; }
 nav div.menu a.menu-group i { font-size:1em; padding:0 0.5em; }
 nav div.menu a.menu-group span { font-size:1em; font-weight:bold; }
-nav div.menu a.menu-group.selected { background:#002010; color:#F0F0F0; }
+nav div.menu a.menu-group.selected { color:#F0F0F0; }
 nav div.menu span.submenu { display:none; }
 nav div.menu span.submenu a.menu-item { display:block; color:#BBCCAA; text-align:left; padding:0.25em 1.75em; }
 nav div.menu span.submenu a.menu-item:hover { background:#990000; color:#FFFFFF; text-decoration:none; }
-nav div.menu span.submenu a.menu-item.selected { background:#336600; color:#F0F0F0; font-weight:bold; }
+nav div.menu span.submenu a.menu-item.selected { color:#F0F0F0; font-weight:bold; }
 nav div.menu span.submenu a.menu-item i { display:inline; font-size:1em; }
 nav div.menu span.submenu a.menu-item span { display:inline; font-size:1em; }
 nav div.menu:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; }
 nav div.menu:hover span.submenu { display:block; background:#113300; }
+nav div.menu.selected { background:#113300; }
 nav div.menu.selected a.menu-group { font-weight:bold; }
-nav div.menu.selected span.submenu { display:block; background:#113300; }
+nav div.menu.selected span.submenu { display:block; background:#224400; }
 nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; }
 nav div.menu.selected:hover span.submenu { display:block; }
 nav div.menu.selected span.submenu a.menu-item:hover { background:#990000; }

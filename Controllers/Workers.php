@@ -6,15 +6,17 @@ class Controller {
     public static function _construct() {
     }
 
-    public static function start($server, $module, $paths, $appname) {
+    public static function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Workers.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -47,7 +49,7 @@ class Controller {
                     else {
                         $workers = WorkersModel::sync_pg_workers();
 
-                        WorkersViews::open_container($title);
+                        WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_load_workers($path, $workers);
                         WorkersViews::close_container();
                     }
@@ -100,7 +102,7 @@ class Controller {
                         }
                     }
                     else {
-                        WorkersViews::open_container($title);
+                        WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_add_worker($path);
                         WorkersViews::close_container();
 
@@ -184,7 +186,7 @@ class Controller {
                         $studies = WorkersModel::get_worker_studies($filter);
                         $experience = WorkersModel::get_worker_experience($filter);
 
-                        WorkersViews::open_container($title);
+                        WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_edit_worker($path, $worker[0], $observations, $studies, $experience);
                         WorkersViews::close_container();
                     }
@@ -238,7 +240,7 @@ class Controller {
                             $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
 
-                            WorkersViews::open_container($title);
+                            WorkersViews::open_container($home, $path, $group, $title);
                             WorkersViews::form_contracts($path, $contract[0], null, $contracts, $contract_types, $departments);
                             WorkersViews::close_container();
                         }
@@ -252,7 +254,7 @@ class Controller {
                             $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
 
-                            WorkersViews::open_container($title);
+                            WorkersViews::open_container($home, $path, $group, $title);
                             WorkersViews::form_contracts($path, null, $workers, $contracts, $contract_types, $departments);
                             WorkersViews::close_container();
                         }
@@ -274,7 +276,7 @@ class Controller {
                         $worker = WorkersModel::get_worker($paths[3]);
                         $vacations = WorkersModel::get_vacations($paths[3]);
 
-                        WorkersViews::open_container($title);
+                        WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_vacations($path, $worker[0], $vacations);
                         WorkersViews::close_container();
                     }
@@ -296,7 +298,7 @@ class Controller {
                         $worker = WorkersModel::get_worker($paths[3]);
                         $references = WorkersModel::get_references($paths[3]);
 
-                        WorkersViews::open_container($title);
+                        WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_references($path, $worker[0], $references);
                         WorkersViews::close_container();
                     }
@@ -316,7 +318,7 @@ class Controller {
                         $worker = WorkersModel::get_worker($paths[3]);
                         $relatives = WorkersModel::get_relatives($paths[3]);
 
-                        WorkersViews::open_container($title);
+                        WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_relatives($path, $worker[0], $relatives);
                         WorkersViews::close_container();
                     }
@@ -333,7 +335,7 @@ class Controller {
                     $experience = WorkersModel::get_worker_experience($filter);
                     //$references = WorkersModel::get_worker_references($filter);
 
-                    WorkersViews::open_container($title);
+                    WorkersViews::open_container($home, $path, $group, $title);
                     WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations, $studies, $experience);
                     WorkersViews::close_container();
                     break;
@@ -371,7 +373,7 @@ class Controller {
 
             $workers = WorkersModel::get_workers($filter);
 
-            WorkersViews::open_container($title);
+            WorkersViews::open_container($home, $path, $group, $title);
             WorkersViews::form_actions($path, $actions);
             WorkersViews::form_filter($path, $filter);
             WorkersViews::list_workers($path, $workers, $actions);

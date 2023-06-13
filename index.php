@@ -39,7 +39,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/utils.notifications.js'></script>
     </head>
 
-    <body class="container-fluid m-0 p-0">
+    <body class="container-fluid bg-secondary bg-opacity-10 m-0 p-0">
         <?php include_once("Controllers/AppController.php"); ?>
     </body>
 </html>

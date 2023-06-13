@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Medical.php");
@@ -12,6 +12,7 @@ class Controller {
         include_once("./Views/Medical.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -70,7 +71,7 @@ class Controller {
 
                         $workers = WorkersModel::get_workers($filter);
 
-                        MedicalViews::open_container($title);
+                        MedicalViews::open_container($home, $path, $group, $title);
                         MedicalViews::form_add_medical_report($path, $workers);
                         MedicalViews::close_container();
                     }
@@ -113,7 +114,7 @@ class Controller {
                     else {
                         $medical_report = MedicalModel::get_medical_report($paths[3]);
 
-                        MedicalViews::open_container($title);
+                        MedicalViews::open_container($home, $path, $group, $title);
                         MedicalViews::form_edit_medical_report($path, $medical_report[0]);
                         MedicalViews::close_container();
                     }
@@ -136,7 +137,7 @@ class Controller {
                 case 'view':
                     $medical_report = MedicalModel::get_medical_report($paths[3]);
 
-                    MedicalViews::open_container($title);
+                    MedicalViews::open_container($home, $path, $group, $title);
                     MedicalViews::form_view_medical_report($path, $medical_report[0]);
                     MedicalViews::close_container();
                     break;
@@ -162,7 +163,7 @@ class Controller {
                         $epss = MedicalModel::get_eps();
                         $payments = MedicalModel::get_pending_payments();//get_eps_payments();
 
-                        MedicalViews::open_container($title);
+                        MedicalViews::open_container($home, $path, $group, $title);
                         MedicalViews::form_payment_record($path, $actions, $epss, $payments);
                         MedicalViews::close_container();
                     }
@@ -184,7 +185,7 @@ class Controller {
                     $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
                     $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : array('A.T.', 'E.G.');
                     $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(40,41);
-                    
+
                     $_SESSION['export']['data'] = MedicalModel::get_medical_reports($filter);
                     $_SESSION['export']['settings']['columns'] = [
                         ['id'=>'A', 'title'=>'DOCUMENTO', 'field'=>'document_number'],
@@ -232,7 +233,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $medical_reports);
             $medical_reports = $paginator['slice'];
 
-            MedicalViews::open_container($title);
+            MedicalViews::open_container($home, $path, $group, $title);
             MedicalViews::form_actions($path, $actions);
             MedicalViews::form_filter($path, $filter);
             MedicalViews::list_medical_reports($path, $filter['user_role'], $medical_reports, $totals, $actions);
