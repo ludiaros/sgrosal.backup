@@ -1,140 +1,175 @@
+<div id="form_edit_worker" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver datos del trabajador
+    </div>
 
-<div id='form_view_worker' class='form-action'>
-    <form method='POST' action='{{path}}/view'>
-        <span class='form-title'>
-            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-            Ver datos del trabajador
-        </span>
-        <div class='width35'>
-            <h2>Datos personales</h2>
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method='POST' action='{{path}}/view'>
 
-            <span class='photo'>
-                {% if (worker.photo!="") %}
-                <img class='photo' alt='FOTO' src='../../../{{worker.photo}}' />
-                {% endif %}
-            </span>
+            <div class="col-sm-4 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos personales</h2>
 
-            <span class='data'>
-                <i class='fas fa-id-card label'></i> {{worker.document_type}} {{worker.document_number}}
-                <br/>
-                <i class='fas fa-file-signature label'></i> {{worker.name}}
-                <br/>
-                <i class='fas fa-map-marked label'></i> {{worker.address}}, {{worker.city}}
-                <br/>
-                <i class='fas fa-phone label'></i> {{worker.phones}}
-                <br/>
-                <i class='fas fa-at label'></i> {{worker.email}}
-                <br/>
-                <i class='fas fa-car-side label'></i> {{worker.driver_license}}
-            </span>
+                <div class="row ps-2">
+                    <div class="col-4 m-0 p-1">
+                        <img class="img img-thumbnail" alt="FOTO" src="../../../{{(worker.photo != '' ? worker.photo : 'uploads/default.png')}}" />
+                    </div>
 
-            <div class="cv">
-                <section>
-                    <h1>PERFIL</h1>
-                    <p>{{worker.profile|replace({'-':'<br/>-'})|raw}}
-                </section>
-
-                <section>
-                    <h1>FORMACIÓN ACADÉMICA</h1>
-                    {% for study in studies %}
-                    <p>
-                        <em>{{study.obtained_title|upper}}</em>
+                    <div class="col-auto">
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-id-card"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.document_type}} {{worker.document_number}}</label>
+                            </div>
+                        </div>
                         <br/>
-                        {{study.institution_name}} | {{study.city}}, {{study.graduation_year}}
-                    </p>
-                    {% endfor %}
-                </section>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.name}}</label>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-map-location"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.address}}, {{worker.city}}</label>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-phone"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.phones}}</label>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-at"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.email}}</label>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-address-card"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.driver_license}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                <section>
-                    <h1>EXPERIENCIA LABORAL</h1>
-                    {% for work in experience %}
-                    <p>
-                        <em>{{work.company_name|upper}}</em>
-                        <br/>
-                        {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
-                        <br/>
-                        {{work.position_name}}
-                        <br/>
-                        Tareas:
-                        {{work.work_description|replace({'-':'<br/>-'})|raw}}
-                    </p>
-                    {% endfor %}
-                </section>
+                <div class="d-flex flex-column">
+                    <h2 class="fs-6 border-bottom fw-semibold">Anotaciones</h2>
+
+                    <div style="height:20em; overflow-y:scroll;">
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div class='width35'>
-            <h2>Contratos</h2>
+            <div class="col-sm-3 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Hoja de vida</h2>
 
-            <div style="height:12em; overflow-y:scroll;">
-                <table class='data small'>
-                    <thead>
-                        <tr>
-                            <th>Desde<br/>Hasta</th>
-                            <th>&Aacute;rea<br/>Cargo<br/>Contrato<br/>Salario</th>
-                            <th>EPS<br/>AFP<br/>CCF<br/>ARP</th>
-                        </tr>
-                    </thead>
+                <div style="height:35.75em; overflow-y:scroll;" class="d-flex flex-column p-1">
+                    <div class=" mt-0">
+                        <h3 class="fs-6 border-bottom fw-semibold">PERFIL</h3>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-file-lines"></i></label>
+                                <label class="form-control p-0 px-2">{{worker.profile|replace({'-':'<br/>-'})|raw}}</label>
+                            </div>
+                        </div>
+                    </div>
 
-                    <tbody>
-                        {% if (contracts!=null) %}
-                        {% for contract_information in contracts %}
-                        <tr>
-                            <td>
-                                {{contract_information.start_date}}
-                                <br/>
-                                {{contract_information.end_date}}
-                            </td>
+                    <div class=" mt-4">
+                        <h3 class="fs-6 border-bottom fw-semibold">FORMACIÓN ACADÉMICA</h3>
 
-                            <td>
-                                {{contract_information.department_name}}
-                                <br/>
-                                <span class="sm" title="{{contract_information.position_name}}">{{contract_information.position_name}}</span>
-                                <br/>
-                                {{contract_information.contract_type}}
-                                <br/>
-                                $ {{contract_information.wage|number_format(0, ",", ".")}}
-                            </td>
+                        <div class="d-flex flex-column">
+                            {% for study in studies %}
+                            <div class="card my-2">
+                                <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                                    <em class="fw-semibold">{{study.obtained_title|upper}}</em>
+                                </div>
+                                <div class="card-body p-1">{{study.institution_name}} | {{study.city}}, {{study.graduation_year}}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
 
-                            <td>
-                                {{contract_information.eps}}
-                                <br/>
-                                {{contract_information.afp}}
-                                <br/>
-                                {{contract_information.ccf}}
-                                <br/>
-                                {{contract_information.arp}} {{contract_information.risk_level}}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
+                    <div class=" mt-4">
+                        <h3 class="fs-6 border-bottom fw-semibold">EXPERIENCIA LABORAL</h3>
+
+                        <div class="d-flex flex-column">
+                            {% for work in experience %}
+                            <div class="card my-2">
+                                <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                                    <em class="fw-semibold">{{work.company_name|upper}}</em>
+                                </div>
+                                <div class="card-body p-1">
+                                    <p class="m-0 p-0">{{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}</p>
+                                    <p class="m-0 p-0">{{work.position_name}}</p>
+                                    <p class="m-0 p-0 pt-1"><em>Tareas: </em>{{work.work_description|replace({'-':'<br/>-'})|raw}}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class='width30'>
-            <h2>Anotaciones</h2>
-            <div style="height:35.85em">
-                <table class='data'>
-                    <thead>
-                        <tr>
-                            <th>Report&oacute;</th>
-                            <th>Observaciones</th>
-                        </tr>
-                    </thead>
+            <div class="col-sm-5 d-flex flex-column border">
+                <div class="d-flex flex-column">
+                    <h2 class="fs-6 border-bottom fw-semibold">Contrato</h2>
 
-                    <tbody>
-                        {% if (observations!=null) %}
-                        {% for observation in observations %}
-                        <tr>
-                            <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
-                            <td><span class="sm" title="{{observation.observation}}">{{observation.observation}}</span></td>
-                        </tr>
-                        {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
+                    <div style="height:16.85em; overflow-y:scroll;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Desde<br/>Hasta</th>
+                                    <th>Área<br/>Cargo</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for contract in contracts %}
+                                <tr>
+                                    <td>{{contract.start_date}}<br/>{{contract.end_date}}</td>
+                                    <td>{{contract.department_name}}<br/>{{contract.position_name}}</td>
+                                    <td></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column">
+                    <h2 class="fs-6 border-bottom fw-semibold">Anotaciones</h2>
+
+                    <div style="height:16.85em; overflow-y:scroll;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Report&oacute;</th>
+                                    <th>Observaciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% if (observations!=null) %}
+                                {% for observation in observations %}
+                                <tr>
+                                    <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
+                                    <td>{{observation.observation}}</td>
+                                </tr>
+                                {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>

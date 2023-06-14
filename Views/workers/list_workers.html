@@ -2,7 +2,7 @@
         {% for worker in workers %}
         <div style="min-width:calc(33% - 1em);" class="card col-md-3 shadow p-0">
             <div class="card-header m-0 p-2">
-                <p class="fw-semibold fs-6 m-0 {{worker.class}}" title="{{worker.title}}"><i class="fas {{worker.icon}}"></i> {{worker.name}}</p>
+                <p class="fw-semibold fs-6 m-0 {{worker.class}}" title="{{worker.title}}"><i class="fas {{worker.icon}}"></i> {{worker.name|raw}}</p>
                 <i class="fas fa-id-card"></i>&nbsp;{{worker.document_type}} {{worker.document_number}}
             </div>
             <div class="card-body row g-0 m-0 p-1">

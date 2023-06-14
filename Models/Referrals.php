@@ -452,7 +452,7 @@ class ReferralsModel {
             "
         );
     }
-    
+
     public static function get_extraction_workers_by_referral($referral_id, $zone_id) {
 
         return DB::select(
@@ -685,7 +685,11 @@ class ReferralsModel {
 
                 case 'PR01':
                     $where .= "
-                        AND referral_comments.created_by!=".$filter['user_id']."
+                        AND (
+                            referral_comments.created_by!=".$filter['user_id']."
+                            OR
+                            zones.salesman=".$filter['user_id']."
+                        )
                     ";
                 break;
 
@@ -704,12 +708,6 @@ class ReferralsModel {
                             AND
                             referral_comments.created_by!=".$filter['user_id']."
                         )
-                    ";
-                break;
-
-                case 'PR01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
                     ";
                 break;
 
@@ -885,7 +883,7 @@ class ReferralsModel {
                     AND (referrals.referral_id, referrals.zone_id) NOT IN (
                         SELECT referral_id, zone_id
                         FROM route_referrals, routes
-                        WHERE route_referrals.route_id=routes.route_id AND routes.dispatch_date='".$filter['dispatch_date']."'
+                        WHERE route_referrals.route_id=routes.route_id AND routes.dispatch_date>='".$filter['referral_date_ini']."'
                     )
                 ";
             }
