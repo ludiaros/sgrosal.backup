@@ -122,7 +122,7 @@ class Controller {
                             ProductsViews::form_print_inventory_control($path, $control_items);
                             ProductsViews::close_container();
 
-                            
+
                             echo "
                                 <script>
                                     window.onafterprint = function(event) { window.history.go(-1); }

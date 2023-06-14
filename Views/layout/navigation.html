@@ -1,3 +1,4 @@
+<!--
 <nav class="nav shadow">
     <span class="menu-toggle"><i class="fas fa-bars" title="Toggle menu"></i></span>
 
@@ -28,7 +29,7 @@
         {% endfor %}
     </div>
 </nav>
-<!--
+-->
 <nav class="nav d-flex flex-column vh-100 p-0 m-0 shadow">
     <span class="menu-toggle"><i class="fas fa-bars" title="Toggle menu"></i></span>
 
@@ -36,21 +37,21 @@
         <img id="logo" alt="El Rosal" src="{{home}}/Resources/img/logo.png" />
     </a>
 
-    <ul class="nav flex-column" id="menu">
+    <ul class="nav flex-column m-0 p-0" id="menu">
         {% set i = 0 %}
         {% for ig, group in groups %}
         {% if (role in group.visible_to) %}
         {% set i = i + 1 %}
         <li class="menu m-0 ps-1">
             <div class="dropend">
-                <a class="menu-title nav-link fw-bold m-0 p-0 py-1 {{(paths[0] == ig ? 'active' : '')}}" href="#submenu{{i}}" data-bs-toggle="collapse">
+                <a class="menu-title nav-link link-light fw-bold m-0 px-1 py-2 {{(paths[0] == ig ? 'active' : '')}}" href="#submenu{{i}}" data-bs-toggle="collapse">
                     <i class="fas {{group.groupicon}}"></i> <span>{{group.groupname|trim|raw}}</span>
                 </a>
 
-                <ul class="menu-group nav flex-column p-0 ps-3 {{(paths[0] == ig ? '' : 'collapse active')}}" id="submenu{{i}}" data-bs-parent="#menu">
+                <ul class="menu-group nav flex-column m-0 p-0 {{(paths[0] == ig ? 'active' : 'collapse')}}" id="submenu{{i}}" data-bs-parent="#menu">
                     {% for im, module in group %}
                     {% if (role in module.visible_to) %}
-                    <li><a class="menu-item nav-link p-0 py-1 {{(paths[1] == im ? 'active' : '')}}" href="{{module.path}}">&middot; {{module.shortname|trim|raw}}</a></li>
+                    <li><a class="menu-item nav-link link-light m-0 p-1 ps-3 {{(paths[1] == im ? 'active fw-bold' : 'fw-semibold')}}" href="{{module.path}}">&middot; {{module.shortname|trim|raw}}</a></li>
                     {% endif %}
                     {% endfor %}
                 </ul>
@@ -60,4 +61,3 @@
         {% endfor %}
     </ul>
 </nav>
--->

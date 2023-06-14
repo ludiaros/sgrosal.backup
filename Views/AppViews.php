@@ -159,7 +159,7 @@ class AppViews {
         ";
     }
 
-    public static function _make_menu($home, $paths, $groups, $role) {
+    public static function make_menu($home, $paths, $groups, $role) {
 
         $loader = new FilesystemLoader(__DIR__ . '/layout');
         $twig = new Environment($loader);
@@ -174,7 +174,7 @@ class AppViews {
         );
     }
 
-    public static function make_menu($home, $paths, $groups, $role) {
+    public static function _make_menu($home, $paths, $groups, $role) {
         self::$html .= "
         <nav class='nav shadow'>
             <span class='menu-toggle'><i class='fas fa-bars' title='Toggle menu'></i></span>

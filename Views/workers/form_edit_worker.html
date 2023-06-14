@@ -22,9 +22,9 @@
 
                 <div class="row">
                     {% if (worker.photo!="") %}
-                    <img class="col-3 img" alt="FOTO" src="../../../{{worker.photo}}" />
+                    <img class="col-3 img img-fluid" alt="FOTO" src="../../../{{worker.photo}}" />
                     {% else %}
-                    <img class="col-3 img" alt="FOTO" src="../../../uploads/default.png" />
+                    <img class="col-3 img img-fluid" alt="FOTO" src="../../../uploads/default.png" />
                     {% endif %}
 
                     <div class="col-auto">
@@ -68,93 +68,93 @@
                     </div>
                 </div>
 
-            <div class="cv">
-                <section>
-                    <h1>PERFIL</h1>
-                    <textarea name="profile" rows="5" cols="50">{{worker.profile|replace({'-':'<br/>-'})|raw}}</textarea>
-                </section>
+                <div style="height:17.1em; overflow-y:scroll;" class="row">
+                    <section>
+                        <h1>PERFIL</h1>
+                        <textarea name="profile" rows="5" cols="50">{{worker.profile|replace({'-':'<br/>-'})|raw}}</textarea>
+                    </section>
 
-                <section>
-                    <h1>FORMACIÓN ACADÉMICA</h1>
+                    <section>
+                        <h1>FORMACIÓN ACADÉMICA</h1>
 
-                    <input type="text" name="obtained_title" size="40" placeholder="Título obtenido..." />
-                    <br/>
-                    <input type="text" name="institution_name" size="20" placeholder="Institución..." />
-                    <input type="text" name="city" size="10" placeholder="Ciudad..." />
-                    <input type="number" name="graduation_year" min="1900" max="{{'now'|date('Y')}}" placeholder="Año..." />
-                    <button name="action" value="SAVE_ST"><i class="fas fa-save action save"></i></button>
-
-                    {% for study in studies %}
-                    <p>
-                        <button name="delete_st" value="{{study.study_id}}"><i class="fas fa-times-circle delete"></i></button>
-                        <em>{{study.obtained_title|upper}}</em>
+                        <input type="text" name="obtained_title" size="40" placeholder="Título obtenido..." />
                         <br/>
-                        {{study.institution_name}} | {{study.city}}, {{study.graduation_year}}
-                    </p>
-                    {% endfor %}
-                </section>
+                        <input type="text" name="institution_name" size="20" placeholder="Institución..." />
+                        <input type="text" name="city" size="10" placeholder="Ciudad..." />
+                        <input type="number" name="graduation_year" min="1900" max="{{'now'|date('Y')}}" placeholder="Año..." />
+                        <button name="action" value="SAVE_ST"><i class="fas fa-save action save"></i></button>
 
-                <section>
-                    <h1>EXPERIENCIA LABORAL</h1>
-
-                    <input type="text" name="company_name" size="40" placeholder="Empresa/Organización..." />
-                    <br/>
-                    <input type="date" name="start_date" placeholder="Inicio..." />
-                    <input type="date" name="end_date" placeholder="Fin..." />
-                    <br/>
-                    <input type="text" name="position_name" size="40" placeholder="Cargo..." />
-                    <br/>
-                    <textarea name="work_description" rows="4" cols="50" placeholder="Funciones..."></textarea>
-                    <button name="action" value="SAVE_EX"><i class="fas fa-save action save"></i></button>
-
-                    {% for work in experience %}
-                    <p>
-                        <button name="delete_ex" value="{{work.experience_id}}"><i class="fas fa-times-circle delete"></i></button>
-                        <em>{{work.company_name|upper}}</em>
-                        <br/>
-                        {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
-                        <br/>
-                        {{work.position_name}}
-                        <br/>
-                        Tareas:
-                        {{work.work_description|replace({'-':'<br/>-'})|raw}}
-                    </p>
-                    {% endfor %}
-                </section>
-            </div>
-
-            <span class="actions">
-                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
-            </span>
-        </div>
-
-        <fieldset>
-            <legend>Anotaciones</legend>
-
-            <input type="text" name="observation" size="50" placeholder="Observaciones..." />
-            <button name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane button send"></i></button>
-
-            <div style="height:34.1em; overflow-y:scroll;">
-                <table class="data">
-                    <thead>
-                        <tr>
-                            <th>Report&oacute;</th>
-                            <th>Observaciones</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% if (observations!=null) %}
-                        {% for observation in observations %}
-                        <tr>
-                            <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
-                            <td>{{observation.observation}}</td>
-                        </tr>
+                        {% for study in studies %}
+                        <p>
+                            <button name="delete_st" value="{{study.study_id}}"><i class="fas fa-times-circle delete"></i></button>
+                            <em>{{study.obtained_title|upper}}</em>
+                            <br/>
+                            {{study.institution_name}} | {{study.city}}, {{study.graduation_year}}
+                        </p>
                         {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
+                    </section>
+
+                    <section>
+                        <h1>EXPERIENCIA LABORAL</h1>
+
+                        <input type="text" name="company_name" size="40" placeholder="Empresa/Organización..." />
+                        <br/>
+                        <input type="date" name="start_date" placeholder="Inicio..." />
+                        <input type="date" name="end_date" placeholder="Fin..." />
+                        <br/>
+                        <input type="text" name="position_name" size="40" placeholder="Cargo..." />
+                        <br/>
+                        <textarea name="work_description" rows="4" cols="50" placeholder="Funciones..."></textarea>
+                        <button name="action" value="SAVE_EX"><i class="fas fa-save action save"></i></button>
+
+                        {% for work in experience %}
+                        <p>
+                            <button name="delete_ex" value="{{work.experience_id}}"><i class="fas fa-times-circle delete"></i></button>
+                            <em>{{work.company_name|upper}}</em>
+                            <br/>
+                            {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
+                            <br/>
+                            {{work.position_name}}
+                            <br/>
+                            Tareas:
+                            {{work.work_description|replace({'-':'<br/>-'})|raw}}
+                        </p>
+                        {% endfor %}
+                    </section>
+                </div>
+
+                <span class="actions">
+                    <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                </span>
             </div>
-        </fieldset>
+
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Anotaciones</h2>
+
+                <input type="text" name="observation" size="50" placeholder="Observaciones..." />
+                <button name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane button send"></i></button>
+
+                <div style="height:34.1em; overflow-y:scroll;">
+                    <table class="data">
+                        <thead>
+                            <tr>
+                                <th>Report&oacute;</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% if (observations!=null) %}
+                            {% for observation in observations %}
+                            <tr>
+                                <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
+                                <td>{{observation.observation}}</td>
+                            </tr>
+                            {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
     </form>
 </div>

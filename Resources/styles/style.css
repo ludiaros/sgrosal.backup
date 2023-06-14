@@ -19,7 +19,14 @@ nav > span { display:block; width:100%; padding:10px 0; text-align:center; color
 nav > span.menu-toggle { display:none; }
 nav > span.menu-toggle i:hover { cursor:pointer; color:#006633; }
 nav img#logo { display:block; width:64px; margin:0 auto; padding:10px 0; }
-nav div.menu a.menu-group { display:block; color:#BBCCAA; border-bottom:1px solid #224400; padding:0.5em 0; }
+nav a.menu-title { color:#BBCCAA !important; border-bottom:2px solid #113300; }
+nav a.menu-title.active { background-color:#113300; color:#EEDDCC !important; }
+nav a.menu-item { color:#BBCCAA !important; }
+nav a.menu-item.active { color:#EEDDCC !important; }
+nav a.menu-item:hover { background-color:#990000; color:#EEDDCC !important; }
+nav ul.menu-group { background-color:#224400; }
+nav div.dropend:hover a.menu-title { border-bottom:2px solid #990000; }
+/*nav div.menu a.menu-group { display:block; color:#BBCCAA; border-bottom:1px solid #224400; padding:0.5em 0; }
 nav div.menu a.menu-group i { font-size:1em; padding:0 0.5em; }
 nav div.menu a.menu-group span { font-size:1em; font-weight:bold; }
 nav div.menu a.menu-group.selected { color:#F0F0F0; }
@@ -36,7 +43,7 @@ nav div.menu.selected a.menu-group { font-weight:bold; }
 nav div.menu.selected div.submenu { display:block; background:#224400; }
 nav div.menu.selected:hover a.menu-group { background:#990000; color:#FFFFFF; text-decoration:none; }
 nav div.menu.selected:hover div.submenu { display:block; }
-nav div.menu.selected div.submenu a.menu-item:hover { background:#990000; }
+nav div.menu.selected div.submenu a.menu-item:hover { background:#990000; }*/
 
 main { float:right; }
 main.unlogged { text-align:center; }
@@ -53,7 +60,7 @@ footer { display:inline-block; position:fixed; bottom:10px; left:8.5em; z-index:
 footer a:hover { opacity:0.5; }
 footer span { color:#003300; }
 
-i { width:1.5em; }
+i { width:1.25em; }
 
 object { display:block; width:100%; }
 
