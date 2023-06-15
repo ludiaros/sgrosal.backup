@@ -18,6 +18,7 @@ class LoansModel {
                     worker_id,
                     quantity,
                     interest,
+                    interest_daily,
                     fees,
                     fee,
                     period,
@@ -30,6 +31,7 @@ class LoansModel {
                     $worker_id,
                     $quantity,
                     $interest,
+                    $interest/DATEDIFF(DATE_ADD('$loan_date', INTERVAL $period), '$loan_date'),
                     $fees,
                     $fee,
                     '$period',
@@ -193,11 +195,12 @@ class LoansModel {
 
         $status = DB::update(
             "
-                UPDATE loan_payments
+                UPDATE loan_payments, loans
                 SET
-                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*interest/30, 0),
+                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*balance*loans.interest_daily/100, 0),
                     balance=(debt-capital)+penalty,
-                    status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, status)
+                    loan_payments.status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, loan_payments.status)
+                WHERE loan_payments.loan_id=loans.loan_id
             "
         );
     }
