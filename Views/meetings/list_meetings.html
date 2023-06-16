@@ -6,7 +6,7 @@
                 <th>Report&oacute;</th>
                 <th>Fecha - Lugar<br/>Convoc&oacute;</th>
                 <th>&Aacute;rea<br/>Descripci&oacute;n</th>
-                <th>Orden del d&iacute;a</th>
+                <th class="text-nowrap">Orden del d&iacute;a</th>
                 <th>Asistentes</th>
                 <th></th>
             </tr>
@@ -14,12 +14,12 @@
 
         <tbody>
             {% for meeting in meetings %}
-            <tr class="{{meeting.class}}">
+            <tr class="table-{{meeting.class|replace({'enabled':'success', 'disabled':'danger'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{meeting.class}}" title="{{meeting.title}}"><i class="fas {{meeting.icon}}"></i></span></td>
                 <td><span title="Ingresado: {{meeting.creation_date}}">{{meeting.created_by}}</span></td>
                 <td>{{meeting.meeting_date}} <em>{{meeting.start_hour|slice(0, 5)}}</em> - {{meeting.placement}}<br/>{{meeting.called_by}}</td>
                 <td>{{meeting.department_name}}<br />{{meeting.meeting_description}}</td>
-                <td><span title="{{meeting.topics}}">{{meeting.topics|replace({'\n':'<br/>'})|raw}}</span></td>
+                <td><p class="description description-sm m-0 p-0" title="{{meeting.topics|raw}}">{{meeting.topics|raw}}</p></td>
                 <td></td>
                 <td class="actions">
                     {% for action in actions %}
@@ -33,20 +33,5 @@
             </tr>
             {% endfor %}
         </tbody>
-
-        <tfoot>
-            <tr class="sticky-bottom z-1">
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td class="quantity">TOTAL</td>
-                <td class="quantity">$ {{totals.revenue|number_format(0, ",", ".")}}</td>
-                <td class="quantity outcome">$ {{totals.quantity|number_format(0, ",", ".")}}</td>
-                <td class="quantity income">$ {{totals.paid|number_format(0, ",", ".")}}</td>
-                <td class="quantity {{(totals.paid<totals.quantity ? "outcome" : "income")}}">$ {{(totals.paid-totals.quantity)|number_format(0, ",", ".")}}</td>
-                <td></td>
-            </tr>
-        </tfoot>
     </table>
 </div>
