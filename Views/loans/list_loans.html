@@ -19,9 +19,7 @@
             {% for loan in loans %}
             <tr class="{{loan.class}}">
                 <td class="text-center"><span class="badge rounded-circle status {{loan.class}}" title="{{loan.title}}"><i class="fas {{loan.icon}}"></i></span></td>
-                <td class="users">
-                    <span title="Ingresado: {{loan.creation_date}}">{{loan.created_by}}</span>
-                </td>
+                <td><span title="Ingresado: {{loan.creation_date}}">{{loan.created_by}}</span></td>
                 <td>
                     {{loan.loan_date}}
                     <br/>

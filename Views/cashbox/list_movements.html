@@ -1,0 +1,74 @@
+﻿<div style="height:calc(100% - 8.75em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th></th>
+                <th>ID</th>
+                <th>Report&oacute;</th>
+                <th>Fecha</th>
+                <th>Tipo - Motivo<br/>Detalles</th>
+                <th>&Aacute;rea<br/>Recibi&oacute;/Entreg&oacute;</th>
+                <th class="quantity">Ingreso</th>
+                <th class="quantity">Egreso</th>
+                <th class="quantity">Saldo</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for movement in movements %}
+            <tr class="table-{{movement.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{movement.class}}" title="{{movement.title}}"><i class="fas {{movement.icon}}"></i></span></td>
+                <td>{{movement.movement_id}}{{movement.parent_id!='' ? '<br/><a href="{{path}}/view/{{movement.parent_id}}">[Ref: {{movement.parent_id}}]</a>' : ''}}</td>
+                <td><span title="Ingresado: {{movement.creation_date}}">{{movement.created_by}}</span></td>
+                <td>{{movement.movement_date}}</td>
+                <td>
+                    {{movement.type_description}} - {{movement.category_description|raw}}
+                    <p class="description description-md m-0 p-0" title="{{movement.details|raw}}">{{movement.details|raw}}</p>
+                </td>
+                <td class="text-nowrap">
+                    {{movement.department_name}}{{movement.cash_reg_id!='' ? ' CAJA '~movement.cash_reg_id : ''}}
+                    <p class="description description-md m-0 p-0" title="{{movement.requested_by}}">{{movement.requested_by}}</p>
+                </td>
+                <td class="quantity {{movement.paid==0 or movement.income==0 ? 'disabled' : 'bold'}} income">$ {{movement.income|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{movement.paid==0 or movement.outcome==0 ? 'disabled' : 'bold'}} outcome">$ {{movement.outcome|number_format(0, ",", ".")}}</td>
+                {% if (movement.status != 120) %}
+                <td class="quantity {{movement.paid==0 ? 'disabled' : 'bold'}} {{(movement.income - movement.outcome) >= 0 ? 'income' : 'outcome'}}">
+                    $ {{(movement.income - movement.outcome)|number_format(0, ',', '.')}}
+                </td>
+                {% else %}
+                <td class="quantity bold {{(movement.income - movement.outcome) >= 0 ? 'exceed' : 'outcome'}}">
+                    $ {{(movement.income - movement.outcome)|number_format(0, ",", ".")}}
+                </td>
+                {% endif %}
+                <td class="actions">
+                    {% for action in actions %}
+                    {% if ((loan.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': movement.movement_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="quantity">TOTAL</td>
+                <td class="quantity income">$ {{totals.income|number_format(0, ",", ".")}}</td>
+                <td class="quantity outcome">$ {{totals.outcome|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{totals.total > 0 ? 'income' : 'outcome'}}">
+                    $ {{totals.total|number_format(0, ",", ".")}}
+                </td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

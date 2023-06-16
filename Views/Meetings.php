@@ -1,7 +1,10 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class MeetingViews extends View {
 
@@ -522,7 +525,18 @@ class MeetingViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/meetings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='date_ini' value='".$filter['date_ini']."' />
@@ -594,11 +608,23 @@ class MeetingViews extends View {
                         </span>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function list_meetings($path, $meetings, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/meetings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_meetings.html',
+            [
+                'path' => $path,
+                'meetings' => $meetings,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='content'>
                     <table class='data'>
                         <thead>
@@ -648,7 +674,7 @@ class MeetingViews extends View {
                         </tbody>
                     </table>
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

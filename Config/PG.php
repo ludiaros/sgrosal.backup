@@ -10,10 +10,21 @@ class DependencyException extends PostgresException {
 
 class PG {
 
-    private static $host = "192.168.2.180";
-    private static $user = "mng_dataview";
-    private static $pass = "vistasrosal*";
-    private static $db = "postgres";
+    private static $settings = [
+        'ROSAL' => [
+            'host' => "192.168.2.180",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
+            'db' => "postgres"
+        ],
+        'JAZMIN' => [
+            'host' => "192.168.2.185",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
+            'db' => "postgres"
+        ]
+    ];
+
     private static $debug = false;
     private static $log_file = __DIR__."/pg.log";
 
@@ -26,21 +37,26 @@ class PG {
         self::$debug = $debug;
     }
 
-    private static function connect() {
+    private static function connect($server) {
 
-        self::$connection = @pg_connect("host=".self::$host." dbname=".self::$db." user=".self::$user." password=".self::$pass);
+        self::$connection = @pg_connect(
+            "host=".self::$settings[$server]['host']."
+            dbname=".self::$settings[$server]['db']."
+            user=".self::$settings[$server]['user']."
+            password=".self::$settings[$server]['pass']
+        );
 
         if (self::$connection === FALSE) {
             throw(new PostgresException("Connection failed: ".pg_last_error()));
         }
     }
 
-    public static function query($sql) {
+    public static function query($sql, $server='ROSAL') {
 
         self::$command = $sql;
 
         if (!isset(self::$connection)) {
-            self::connect();
+            self::connect($server);
         }
 
         $return = @pg_query(self::$connection, $sql);
@@ -59,21 +75,21 @@ class PG {
 
         if (self::$debug==true) {
 
-            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
-            file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
-            file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
-            file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$settings[$server]['log_file'], "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$settings[$server]['log_file'], "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$settings[$server]['log_file'], " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$settings[$server]['log_file'], "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
         }
 
         return $result;
     }
 
-    public static function multi_query($queries) {
-        
+    public static function multi_query($queries, $server='ROSAL') {
+
         self::$command = $queries;
 
         if (!isset(self::$connection)) {
-            self::connect();
+            self::connect($server);
         }
 
         $results = [];
@@ -82,7 +98,7 @@ class PG {
 
             $return = @pg_query(self::$connection, $query);
 
-            if ($return === FALSE) {
+            if ($return === false) {
                 $error = pg_last_error(self::$connection);
                 if (stripos($error, "deadlock detected") !== false) throw(new DependencyException());
 
@@ -90,16 +106,16 @@ class PG {
             }
 
             $result = [];
-            while ( ($row = pg_fetch_assoc($return)) !== FALSE) {
+            while ( ($row = pg_fetch_assoc($return)) !== false) {
                 $result[] = $row;
             }
 
             if (self::$debug==true) {
 
-                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
-                file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
-                file_put_contents(self::$log_file, " Query: ".print_r($queries, true)."\n", FILE_APPEND | LOCK_EX);
-                file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$settings[$server]['log_file'], "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$settings[$server]['log_file'], "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$settings[$server]['log_file'], " Query: ".print_r($queries, true)."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$settings[$server]['log_file'], "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
             }
 
             $results[] = $result;

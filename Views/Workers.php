@@ -373,7 +373,6 @@ class WorkersViews extends View {
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
 
-
         parent::$html .= $twig->render(
             'form_filter.html',
             [

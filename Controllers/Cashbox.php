@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Cashbox.php");
@@ -13,6 +13,7 @@ class Controller {
         include_once("./Views/Cashbox.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -294,7 +295,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $movements);
             $movements = $paginator['slice'];
 
-            CashboxViews::open_container($title);
+            CashboxViews::open_container($title, $path, $group, $title);
             CashboxViews::form_actions($path, $actions);
             CashboxViews::form_filter($path, $filter);
             CashboxViews::list_movements($path, $movements, $totals, $actions);

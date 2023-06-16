@@ -1,0 +1,81 @@
+﻿<div id="form_edit_sections" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Secciones
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <div style="height:37em; overflow-y:scroll;" class="col-sm-3 border">
+                <div class="handbook-sections edit">
+                    {% for chapter in chapters %}
+                    {% if (chapter.status == 113) %}
+                    <section class="chapter">
+                        <span>
+                            <a class="hb-section" href="#{{chapter.section_type}}{{chapter.hb_section_id}}" title="{{chapter.section_title}}">
+                                {{chapter.section_index}}. {{chapter.section_title}}
+                            </a>
+                        </span>
+                        {% for section in chapter.sections %}
+                        {% if (section.status == 113) %}
+                        <section class="section">
+                            <span>
+                                <a class="hb-section" href="#{{section.section_type}}{{section.hb_section_id}}" title="{{section.section_title}}">
+                                    {{chapter.section_index}}.{{section.section_index}}. {{section.section_title}}
+                                </a>
+                            </span>
+                            {% for subsect in section.subsections %}
+                            <section class="subsection">
+                                <span>
+                                    <a class="hb-section" href="#{{subsect.section_type}}{{subsect.hb_section_id}}" title="{{subsect.section_title}}">
+                                        {{chapter.section_index}}.{{section.section_index}}.{{subsect.section_index}}. {{subsect.section_title}}
+                                    </a>
+                                </span>
+                            </section>
+                            {% endfor %}
+                        </section>
+                        {% endif %}
+                        {% endfor %}
+                    </section>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="height:37em; overflow-y:scroll;" class="col-sm-9 border">
+                <div class="handbook-content p-2">
+                    {% for chapter in chapters %}
+                    <section class="chapter" id="{{chapter.section_type}}{{chapter.hb_section_id}}">
+                        <h1>
+                            {{chapter.section_index}}. {{chapter.section_title}}
+                        </h1>
+                        <article id="{{chapter.section_type}}{{chapter.hb_section_id}}-content">
+                            {{chapter.section_content!="" ? source(chapter.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ""}}
+                        </article>
+                        {% for section in chapter.sections %}
+                        <section class="section" id="{{section.section_type}}{{section.hb_section_id}}">
+                            <h2>
+                                {{chapter.section_index}}.{{section.section_index}}. {{section.section_title}}
+                            </h2>
+                            <article id="{{section.section_type}}.section.hb_section_id}}-content">
+                                {{section.section_content!="" ? source(section.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ""}}
+                            </article>
+                            {% for subsect in section.subsections %}
+                            <section class="subsection" id="{{subsect.section_type}}{{subsect.hb_section_id}}">
+                                <h3>
+                                    {{chapter.section_index}}.{{section.section_index}}.{{subsect.section_index}}. {{subsect.section_title}}
+                                </h3>
+                                <article id="{{subsect.section_type}}.subsect.hb_section_id}}-content">
+                                    {{subsect.section_content!="" ? source(subsect.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ""}}
+                                </article>
+                            </section>
+                            {% endfor %}
+                        </section>
+                        {% endfor %}
+                    </section>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

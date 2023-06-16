@@ -1,0 +1,45 @@
+<div style="height:calc(100% - 8.75em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th></th>
+                <th>Cre&oacute;<br/>Modific&oacute;</th>
+                <th>&Aacute;rea<br/>Cargo</th>
+                <th>T&iacute;tulo<br/>Descripci&oacute;n</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for handbook in handbooks %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{handbook.class}}" title="{{handbook.title}}"><i class="fas {{handbook.icon}}"></i></span></td>
+                <td class="users">
+                    <span title="Ingresado: {{handbook.creation_date}}">{{handbook.created_by}}</span>
+                    <br/>
+                    <span title="Actualizado: {{handbook.update_date}}">{{handbook.updated_by}}</span>
+                </td>
+                <td>
+                    {{handbook.department_name|raw}}
+                    <br/>
+                    {{handbook.position_name|raw}}
+                </td>
+                <td>
+                    {{handbook.handbook_title|raw}}
+                    <br/>
+                    {{handbook.handbook_description|raw}}
+                </td>
+                <td class="actions">
+                    {% for action in actions %}
+                    {% if ((handbook.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': handbook.handbook_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -111,7 +111,7 @@ class Controller {
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
                     HandbooksViews::open_container($title);
-                    HandbooksViews::form_view_handbook($path, $chapters, $actions);
+                    HandbooksViews::form_view_handbook($path, $chapters);
                     HandbooksViews::close_container();
                     break;
 

@@ -1,7 +1,10 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class CashboxViews extends View {
 
@@ -721,158 +724,33 @@ class CashboxViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' name='linked_id' size='2' placeholder='Ref..' value='".$filter['linked_id']."' />
-                        <input type='text' name='keyword' size='20' placeholder='Tipo/Motivo...' value='".$filter['keyword']."' />
-                        <input type='text' name='worker' size='30' placeholder='Recibi&oacute;/Entreg&oacute;...' value='".$filter['worker']."' />
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
 
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter movement'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_movements($path, $movements, $totals, $actions) {
-        parent::$html .= "
-                <div class='content'>
-                    <table class='data'>
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>ID</th>
-                                <th>
-                                    Report&oacute;
-                                </th>
-                                <th>Fecha</th>
-                                <th>Tipo - Motivo<br/>Detalles</th>
-                                <th>&Aacute;rea<br/>Recibi&oacute;/Entreg&oacute;</th>
-                                <th class='quantity'>Ingreso</th>
-                                <th class='quantity'>Egreso</th>
-                                <th class='quantity'>Saldo</th>
-                                <th class='actions'></th>
-                            </tr>
-                        </thead>
 
-                        <tbody>
-        ";
-        if ($movements!=null) {
-            foreach ($movements as $movement) {
-                parent::$html .= "
-                            <tr class='".$movement['class']."'>
-                                <td style='text-align:center;'><h1 class='status ".$movement['class']."' title='".$movement['title']."'><i class='fas ".$movement['icon']."'></i></h1></td>
-                                <td>
-                                    ".$movement['movement_id'].($movement['parent_id']!='' ? "<br/><a href='$path/view/".$movement['parent_id']."'>[Ref: ".$movement['parent_id']."]</a>" : '')."
-                                </td>
-                                <td class='users'>
-                                    <span title='Ingresado: ".$movement['creation_date']."'>".$movement['created_by']."</span>
-                                    <br/>
-                                    <span title='Actualizado: ".$movement['update_date']."'>".$movement['updated_by']."</span>
-                                </td>
-                                <td>".$movement['movement_date']."</td>
-                                <td>
-                                    ".$movement['type_description']." - ".$movement['category_description']."
-                                    <br/>
-                                    <span>".$movement['details']."</span>
-                                </td>
-                                <td>
-                                    ".$movement['department_name'].($movement['cash_reg_id']!='' ? ' CAJA '.$movement['cash_reg_id'] : '')."
-                                    <br/>
-                                    <span class='md' title='".$movement['requested_by']."'>".$movement['requested_by']."</span>
-                                </td>
-                                <td class='".($movement['paid']==0 || $movement['income']==0 ? 'disabled' : 'bold')." income'>$ ".number_format($movement['income'], 0, ',', '.')."</td>
-                                <td class='".($movement['paid']==0 || $movement['outcome']==0 ? 'disabled' : 'bold')." outcome'>$ ".number_format($movement['outcome'], 0, ',', '.')."</td>
-                ";
-                if ($movement['status']!=120) {
-                    parent::$html .= "
-                                <td class='".($movement['paid']==0 ? 'disabled' : 'bold')." ".($movement['income']-$movement['outcome']>=0 ? 'income' : 'outcome')."'>
-                                    $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
-                                </td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td class='bold ".($movement['income']-$movement['outcome']>=0 ? 'exceed' : 'outcome')."'>
-                                    $ ".number_format($movement['income']-$movement['outcome'], 0, ',', '.')."
-                                </td>
-                    ";
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
 
-                }
-                parent::$html .= "
-                                <td class='actions'>
-                ";
-                foreach ($actions as $action) {
-                    if (in_array($movement['status'], $action['if_status']) && $action['type']=='table') {
-                        parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </td>
-                            </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </tbody>
-
-                        <tfoot>
-                            <tr>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td class='totals'>TOTAL</td>
-                                <td class='totals income'>$ ".number_format($totals['income'], 0, ',', '.')."</td>
-                                <td class='totals outcome'>$ ".number_format($totals['outcome'], 0, ',', '.')."</td>
-                                <td class='totals ".($totals['total']>=0 ? 'income' : 'outcome')."'>
-                                    $ ".number_format($totals['total'], 0, ',', '.')."
-                                </td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'list_movements.html',
+            [
+                'path' => $path,
+                'movements' => $movements,
+                'totals' => $totals,
+                'actions' => $actions
+            ]
+        );
     }
 }
 ?>

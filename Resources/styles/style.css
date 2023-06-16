@@ -106,6 +106,7 @@ object { display:block; width:100%; }
 .global-actions { display:inline-block; position:fixed; bottom:10px; right:10px; z-index:50; }
 
 #info i { font-size:1.75em; }
+#form_edit_sections img { width:50%; height:auto; margin:0 auto; display:block; clear:both; }
 /*a { color:#006633; text-decoration:none; cursor:pointer; }
 a:hover { color:#006633; }
 

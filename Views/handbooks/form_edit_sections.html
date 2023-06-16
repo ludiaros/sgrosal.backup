@@ -1,0 +1,146 @@
+﻿<div id="form_edit_sections" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Secciones
+    </div>
+
+    <input type="hidden" name="handbook_id" id="handbook_id" value="{{handbook_id}}" />
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <div class="col-sm-3 border">
+                <div class="handbook-sections edit">
+                    {% for chapter in chapters %}
+                    {% if (chapter.status == 113) %}
+                    <section class="chapter">
+                        <span>
+                            <a class="hb-section" id="{{chapter.hb_section_id}}" href="#{{chapter.section_type}}{{chapter.hb_section_id}}" title="{{chapter.section_title}}">
+                                {{chapter.section_index}}. {{chapter.section_title}}
+                            </a>
+                            <form class="edit" method="POST" action="{{path}}/section">
+                                <input type="hidden" name="hb_section_id" value="{{chapter.hb_section_id}}" />
+                                <input type="number" name="section_index" min="0" max="999" value="{{chapter.section_index}}" />
+                                <input type="text" name="section_title" size="20" value="{{chapter.section_title}}" />
+                                <button name="action" value="EDIT"><i class="fas fa-save action small save"></i></button>
+                                <button name="action" value="DELETE"><i class="fas fa-trash action small delete"></i></button>
+                            </form>
+                        </span>
+                        {% for section in chapter.sections %}
+                        {% if (section.status == 113) %}
+                        <section class="section">
+                            <span>
+                                <a class="hb-section" id="{{section.hb_section_id}}" href="#{{section.section_type}}.$section.hb_section_id}}" title="{{section.section_title}}">
+                                    {{chapter.section_index}}.{{section.section_index}}. {{section.section_title}}
+                                </a>
+                                <form class="edit" method="POST" action="{{path}}/section">
+                                    <input type="hidden" name="hb_section_id" value="{{section.hb_section_id}}" />
+                                    <input type="number" name="section_index" min="0" max="999" value="{{section.section_index}}" />
+                                    <input type="text" name="section_title" size="20" value="{{section.section_title}}" />
+                                    <button name="action" value="EDIT"><i class="fas fa-save action small save"></i></button>
+                                    <button name="action" value="DELETE"><i class="fas fa-trash action small delete"></i></button>
+                                </form>
+                            </span>
+                            {% for subsect in section.subsections %}
+                            <section class="subsection">
+                                <span>
+                                    <a class="hb-section" id="{{subsect.hb_section_id}}" href="#{{subsect.section_type}}.$subsect.hb_section_id}}" title="{{subsect.section_title}}">
+                                        {{chapter.section_index}}.{{section.section_index}}.{{subsect.section_index}}. {{subsect.section_title}}
+                                    </a>
+                                    <form class="edit" method="POST" action="{{path}}/section">
+                                        <input type="hidden" name="hb_section_id" value="{{subsect.hb_section_id}}" />
+                                        <input type="number" name="section_index" min="0" max="999" value="{{subsect.section_index}}" />
+                                        <input type="text" name="section_title" size="20" value="{{subsect.section_title}}" />
+                                        <button name="action" value="EDIT"><i class="fas fa-save action small save"></i></button>
+                                        <button name="action" value="DELETE"><i class="fas fa-trash action small delete"></i></button>
+                                    </form>
+                                </span>
+                            </section>
+                            {% endfor %}
+                            <span class="add subsect">
+                                <form class="add subsect" method="POST" action="{{path}}/section">
+                                    <input type="hidden" name="section_type" value="subsection" />
+                                    <input type="hidden" name="handbook_id" value="{{handbook_id}}" />
+                                    <input type="hidden" name="chapter_id" value="{{section.chapter_id}}" />
+                                    <input type="hidden" name="section_id" value="{{section.hb_section_id}}" />
+                                    <input type="number" name="section_index" min="1" max="999" placeholder="&Iacute;ndice" />
+                                    <input type="text" name="section_title" size="20" placeholder="T&iacute;tulo" />
+                                    <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                                </form>
+                                <i class="fas fa-plus button small add subsect"></i>
+                            </span>
+                        </section>
+                        {% endif %}
+                        {% endfor %}
+                        <span class="add section">
+                            <form class="add section" method="POST" action="{{path}}/section">
+                                <input type="hidden" name="section_type" value="section" />
+                                <input type="hidden" name="handbook_id" value="{{handbook_id}}" />
+                                <input type="hidden" name="chapter_id" value="{{chapter.hb_section_id}}" />
+                                <input type="hidden" name="section_id" value="0" />
+                                <input type="number" name="section_index" min="1" max="999" placeholder="&Iacute;ndice" />
+                                <input type="text" name="section_title" size="20" placeholder="T&iacute;tulo" />
+                                <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                            </form>
+                            <i class="fas fa-plus button small add section"></i>
+                        </span>
+                    </section>
+                    {% endif %}
+                    {% endfor %}
+                    <span class="add chapter">
+                        <form class="add chapter" method="POST" action="{{path}}/section">
+                            <input type="hidden" name="section_type" value="chapter" />
+                            <input type="hidden" name="handbook_id" value="{{handbook_id}}" />
+                            <input type="hidden" name="chapter_id" value="0" />
+                            <input type="hidden" name="section_id" value="0" />
+                            <input type="number" name="section_index" min="0" max="999" placeholder="&Iacute;ndice" />
+                            <input type="text" name="section_title" size="20" placeholder="T&iacute;tulo" />
+                            <button name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                        </form>
+                        <i class="fas fa-plus button small add chapter"></i>
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-sm-9 border">
+                <div class="handbook-content p-2">
+                    {% for chapter in chapters %}
+                    <section class="chapter" id="{{chapter.section_type}}{{chapter.hb_section_id}}">
+                        <span class="editable">
+                            <h1>
+                                {{chapter.section_index}}. {{chapter.section_title|raw}}
+                            </h1>
+                            <article data-id="{{chapter.hb_section_id}}" id="{{chapter.section_type}}{{chapter.hb_section_id}}-content">
+                                {{chapter.section_content!='' ? source(chapter.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ''}}
+                            </article>
+                        </span>
+                        {% for section in chapter.sections %}
+                        <section class="section" id="{{section.section_type}}{{section.hb_section_id}}">
+                            <span class="editable">
+                                <h2>
+                                    {{chapter.section_index}}.{{section.section_index}}. {{section.section_title|raw}}
+                                </h2>
+                                <article data-id="{{section.hb_section_id}}" id="{{section.section_type}}{{section.hb_section_id}}-content">
+                                    {{section.section_content!='' ? source(section.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ''}}
+                                </article>
+                            </span>
+                            {% for subsect in section.subsections %}
+                            <section class="subsection" id="{{subsect.section_type}}{{subsect.hb_section_id}}">
+                                <span class="editable">
+                                    <h3>
+                                        {{chapter.section_index}}.{{section.section_index}}.{{subsect.section_index}}. {{subsect.section_title|raw}}
+                                    </h3>
+                                    <article data-id="{{subsect.hb_section_id}}" id="{{subsect.section_type}}{{subsect.hb_section_id}}-content">
+                                        {{subsect.section_content!='' ? source(subsect.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ''}}
+                                    </article>
+                                </span>
+                            </section>
+                            {% endfor %}
+                        </section>
+                        {% endfor %}
+                    </section>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

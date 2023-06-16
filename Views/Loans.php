@@ -58,7 +58,6 @@ class LoansViews extends View {
 
     public static function form_update_payment($path, $loan, $payments, $periods) {
 
-        $payment = $payments[0];
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
 
@@ -116,7 +115,6 @@ class LoansViews extends View {
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
 
-
         parent::$html .= $twig->render(
             'form_filter.html',
             [
@@ -130,9 +128,6 @@ class LoansViews extends View {
 
         $loader = new FilesystemLoader(__DIR__ . '/');
         $twig = new Environment($loader);
-
-        $eval = new TwigFunction('eval', function ($str) { return eval($str); });
-        $twig->addFunction($eval);
 
         parent::$html .= $twig->render(
             'loans/list_loans.html',
