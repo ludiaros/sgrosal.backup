@@ -256,7 +256,7 @@ class Controller {
                     $linked = CashboxModel::get_movements($filter);
 
                     CashboxViews::open_container($title);
-                    CashboxViews::form_view_movement($path, $movement[0], $reference, $linked, $invoices, $actions);
+                    CashboxViews::form_view_movement($path, $movement[0], $reference, $linked, $invoices);
                     CashboxViews::close_container();
                     break;
 

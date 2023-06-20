@@ -1,9 +1,7 @@
 <form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
     <span>
         <div class="input-group input-group-sm">
-            <input class="form-control" type="date" name="date_ini" value="{{filter.date_ini}}" />
-            <input class="form-control" type="date" name="date_end" value="{{filter.date_end}}" />
-            <input class="form-control" type="text" name="worker" size="30" placeholder="ID/Nombre empleado..." value="{{filter.worker}}" />
+            <input class="form-control" type="text" name="keyword" size="30" placeholder="Buscar..." value="{{filter.keyword}}" />
 
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Área</button>
             <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">

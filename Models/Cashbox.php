@@ -13,7 +13,7 @@ class CashboxModel {
         else {
             self::insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
         }
-        
+
         if ($parent_id!=null) {
             //self::update_movement_status($parent_id);
         }
@@ -55,7 +55,7 @@ class CashboxModel {
     }
 
     private static function insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
-        
+
         $return = DB::insert(
             "
                 INSERT INTO movements (
@@ -366,8 +366,8 @@ class CashboxModel {
     }
 
     public static function get_reference($movement_id) {
-
-        return DB::select(
+DB::set_debug(true);
+        $reference = DB::select(
             "
                 SELECT
                     reference.movement_date, movement_categories.category_description,
@@ -380,6 +380,7 @@ class CashboxModel {
                 WHERE movements.movement_id=$movement_id
             "
         );
+        return ($reference!==null ? $reference[0] : null);
     }
 
     public static function get_movements($filter=null) {
@@ -404,8 +405,8 @@ class CashboxModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM movements
                 LEFT JOIN (
-                    SELECT 
-                        movements.parent_id, 
+                    SELECT
+                        movements.parent_id,
                         IF(movement_categories.sum_as_income= 1, (movements.income+movements.outcome), 0) AS income,
                         IF(movement_categories.sum_as_income=-1, (movements.income+movements.outcome), 0) AS outcome
                     FROM movements

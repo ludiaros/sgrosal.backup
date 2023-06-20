@@ -21,7 +21,7 @@
                 <td>{{meeting.department_name}}<br />{{meeting.meeting_description}}</td>
                 <td><p class="description description-sm m-0 p-0" title="{{meeting.topics|raw}}">{{meeting.topics|raw}}</p></td>
                 <td></td>
-                <td class="actions">
+                <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((meeting.status in action.if_status) and action.type=="table") %}
                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": meeting.meeting_id})}}" title="{{action.action_title}}">

@@ -1,0 +1,103 @@
+<div id="form_add_movement" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Registrar movimiento de caja
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" id="movement_date" name="movement_date" value="{{'now'|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-folder-open"></i></label>
+                        <select class="form-select w-auto p-0 px-2 pe-5" id="type_id" name="type_id">
+                            {% for type in types %}
+                            <option value="{{type.type_id}}">{{type.type_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                        <select class="form-select w-auto p-0 px-2 pe-5" id="category_id" name="category_id">
+                            {% for category in categories %}
+                            <option value="{{category.category_id}}">{{category.category_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select w-auto p-0 px-2 pe-5" id="department_id" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
+                            {% endfor %}
+                        </select>
+                        <select class="form-select w-auto p-0 px-2 pe-5" id='cash_reg_id' name='cash_reg_id' style='display:none;'>
+                            <option value='0'>GENERAL</option>
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>PECES</option>
+                            <option>REDES</option>
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <input class="form-control p-0 px-2" type="number" id="quantity" name="quantity" min="1" max="1000000000" step="0.01" placeholder="Valor..." required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="details" placeholder="Detalles adicionales..." cols="50"></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                    <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print button print"></i> IMPRIMIR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

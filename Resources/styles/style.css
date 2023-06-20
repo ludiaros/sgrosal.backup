@@ -77,6 +77,7 @@ object { display:block; width:100%; }
 .global.export { background-color:#117744 !important; }
 .global.upload { background-color:#33AAAA !important; }
 
+.local.plus { color:#117744 !important; }
 .local.money { color:#117744 !important; }
 .local.view { color:#33AAAA !important; }
 .local.lock { color:#AA0000 !important; }

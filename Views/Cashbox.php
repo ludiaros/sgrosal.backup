@@ -9,258 +9,55 @@ use Twig\Loader\FilesystemLoader;
 class CashboxViews extends View {
 
     public static function form_add_initial_movement($path, $workers, $departments, $types, $categories) {
-        parent::$html .= "
-                <div id='form_add_movement' class='form-action'>
-                    <form method='POST' action='$path/add' autocomplete='off'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Registrar movimiento de caja
-                        </span>
 
-                        <br /><label class='small'>Fecha</label>
-                        <input type='date' name='movement_date' value='".date('Y-m-d')."' required />
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
 
-                        <br /><label class='small'>Recibe/Entrega</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione vinculado...' required />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-                        <br /><label class='small'>Tipo/Motivo</label>
-                        <select name='type_id'>
-        ";
-        foreach ($types as $type) {
-            parent::$html .= "
-                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-                        <select name='category_id'>
-        ";
-        foreach ($categories as $category) {
-            parent::$html .= "
-                            <option value='".$category['category_id']."'>".$category['category_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>&Aacute;rea</label>
-                        <select id='department_id' name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-                        <select id='cash_reg_id' name='cash_reg_id' style='display:none;'>
-                            <option value='0'>GENERAL</option>
-                            <option>1</option>
-                            <option>2</option>
-                            <option>3</option>
-                            <option>PECES</option>
-                            <option>REDES</option>
-                        </select>
-
-                        <br /><label class='small'>Valor</label>
-                        <input type='number' name='quantity' min='0' max='999999999' placeholder='Valor...' required />
-
-                        <br /><label class='small'>Detalles</label>
-                        <textarea name='details' placeholder='Detalles adicionales...' cols='50'></textarea>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Crear'><i class='fas fa-plus button create'></i></button>
-                            <button name='action' value='PRINT' title='Imprimir'><i class='fas fa-print button print'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_add_initial_movement.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'departments' => $departments,
+                'types' => $types,
+                'categories' => $categories
+            ]
+        );
     }
 
     public static function form_add_movement($path, $movement, $workers, $departments, $types, $categories) {
-        parent::$html .= "
-                <div id='form_add_movement' class='form-action'>
-                    <form method='POST' action='$path/movement' autocomplete='off'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Registrar movimiento de caja
-                        </span>
 
-                        <fieldset>
-                            <legend>Datos</legend>
-                            <br /><label class='small'>Referencia</label>
-                            <input type='text' size='4' name='parent_id' value='".$movement['movement_id']."' readonly />
-                            <input type='text' size='50' value='[".$movement['movement_date']."] ".$movement['category_description']."' readonly />
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
 
-                            <br /><label class='small'>Fecha</label>
-                            <input type='date' name='movement_date' value='".date('Y-m-d')."' required />
-
-                            <br /><label class='small'>Tipo/Motivo</label>
-                            <select name='type_id'>
-        ";
-        foreach ($types as $type) {
-            parent::$html .= "
-                                <option value='".$type['type_id']."'>".$type['type_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-                            <select name='category_id'>
-        ";
-        foreach ($categories as $category) {
-            parent::$html .= "
-                                <option value='".$category['category_id']."'>".$category['category_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-
-                            <br /><label class='small'>&Aacute;rea</label>
-                            <select id='department_id' name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-                            <select id='cash_reg_id' name='cash_reg_id' style='display:none;'>
-                                <option value='0'>GENERAL</option>
-                                <option>1</option>
-                                <option>2</option>
-                                <option>3</option>
-                                <option>PECES</option>
-                                <option>REDES</option>
-                            </select>
-
-                            <br /><label class='small'>Recibe/Entrega</label>
-                            <span class='select search' id='workers'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                    <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' required />
-                                </div>
-
-                                <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                    <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                                </div>
-                            </span>
-
-                            <br /><label class='small'>Valor</label>
-                            <input type='number' name='quantity' min='0' max='999999999' placeholder='Valor...' required />
-
-                            <br /><label class='small'>Detalles</label>
-                            <textarea name='details' placeholder='Detalles adicionales...' cols='50'></textarea>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Factura (opcional)</legend>
-                            <br /><label class='small'>Fecha</label>
-                            <input type='date' name='invoice_date' value='".$movement['movement_date']."' />
-
-                            <br /><label class='small'>N&uacute;mero</label>
-                            <input type='text' name='invoice_id' size='15' placeholder='N&uacute;mero de factura...' />
-
-                            <br /><label class='small'>Proveedor</label>
-                            <input type='text' name='supplier_id' size='15' placeholder='NIT proveedor...' />
-                            <input type='text' name='supplier_name' size='40' placeholder='Nombre proveedor...' />
-
-                            <br /><label class='small'>Contacto</label>
-                            <input type='text' name='city' size='15' placeholder='Ciudad...' />
-                            <input type='text' name='phone' size='10' placeholder='Tel&eacute;fono...' />
-                            <input type='text' name='email' size='20' placeholder='Correo electr&oacute;nico...' />
-
-                            <br /><label class='small'>Base grabable</label>
-                            <input type='number' name='base_value' step='0.01' min='1' max='999999999' placeholder='Valor base...' />
-
-                            <!--
-                            <br /><label class='small'>Observaciones</label>
-                            <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
-                            -->
-
-                            <br /><label class='small top-align'>Impuestos</label>
-                            <table class='data inline' id='invoice_taxes'>
-
-                                <tbody>
-                                    <tr>
-                                        <td><input type='text' name='taxes[0][name]' size='20' placeholder='Otro (especificar)...' /></td>
-                                        <td class='quantity'><input type='number' name='taxes[0][value]' step='0.01' min='0' max='99999999' value='0' /></td>
-                                    </tr>
-                                    <tr>
-                                        <td><input type='text' name='taxes[1][name]' size='20' value='IVA' readonly /></td>
-                                        <td class='quantity'><input type='number' name='taxes[1][value]' step='0.01' min='0' max='99999999' value='0' /></td>
-                                    </tr>
-                                    <tr>
-                                        <td><input type='text' name='taxes[2][name]' size='20' value='Impuesto consumo' readonly /></td>
-                                        <td class='quantity'><input type='number' name='taxes[2][value]' step='0.01' min='0' max='99999999' value='0' /></td>
-                                    </tr>
-                                    <tr>
-                                        <td><input type='text' name='taxes[3][name]' size='20' value='Retenci&oacute;n en la fuente' readonly /></td>
-                                        <td class='quantity'><input type='number' name='taxes[3][value]' step='0.01' min='0' max='99999999' value='0' /></td>
-                                    </tr>
-                                    <tr>
-                                        <td><input type='text' name='taxes[4][name]' size='20' value='ICA retenido' readonly /></td>
-                                        <td class='quantity'><input type='number' name='taxes[4][value]' step='0.01' min='0' max='99999999' value='0' /></td>
-                                    </tr>
-                                    <tr>
-                                        <td><input type='text' name='taxes[5][name]' size='20' value='IVA retenido' readonly /></td>
-                                        <td class='quantity'><input type='number' name='taxes[5][value]' step='0.01' min='0' max='99999999' value='0' /></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </fieldset>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Crear'><i class='fas fa-plus button create'></i></button>
-                            <button name='action' value='PRINT' title='Imprimir'><i class='fas fa-print button print'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_add_movement.html',
+            [
+                'path' => $path,
+                'movement' => $movement,
+                'workers' => $workers,
+                'departments' => $departments,
+                'types' => $types,
+                'categories' => $categories
+            ]
+        );
     }
 
-    public static function form_view_movement($path, $movement, $reference, $linked, $invoices, $actions) {
-        parent::$html .= "
-                <div id='form_view_movement' class='form-action'>
-                    <form method='POST' action='$path/view' autocomplete='off'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver movimiento de caja
-                        </span>
+    public static function form_view_movement($path, $movement, $reference, $linked, $invoices) {
 
-                        <fieldset>
-        ";
-        if ($reference!=null) {
-            parent::$html .= "
-                            <br /><label class='small'>Referencia</label>
-                            <input type='date' value='".$reference[0]['movement_date']."' readonly />
-                            <br /><label class='small'></label>
-                            <input type='text' size='45' value='".$reference[0]['category_description']." ($ ".number_format($reference[0]['outcome'], 0, ',', '.').")' readonly />
-                            <br /><label class='small'></label>
-                            <input type='text' size='45' value='[".$reference[0]['document_number']."] ".$reference[0]['requested_by']."' readonly />
-            ";
-        }
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_movement.html',
+            [
+                'path' => $path,
+                'movement' => $movement,
+                'reference' => $reference,
+                'linked' => $linked,
+                'invoices' => $invoices
+            ]
+        );
         parent::$html .= "
                             <br /><label class='small'>Fecha</label>
                             <input type='date' value='".$movement['movement_date']."' readonly />

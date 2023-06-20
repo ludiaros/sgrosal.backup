@@ -4,7 +4,6 @@ if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 require __DIR__ . '/../vendor/autoload.php';
 
 use Twig\Environment;
-use Twig\TwigFunction;
 use Twig\Loader\FilesystemLoader;
 
 class LoansViews extends View {
@@ -126,11 +125,11 @@ class LoansViews extends View {
 
     public static function list_loans($path, $loans, $periods, $totals, $actions) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/');
+        $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'loans/list_loans.html',
+            'list_loans.html',
             [
                 'path' => $path,
                 'loans' => $loans,

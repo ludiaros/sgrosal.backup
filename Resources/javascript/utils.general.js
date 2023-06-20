@@ -271,7 +271,7 @@ window.addEvent(
         }
 
         if ($('form_add_movement')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             $('department_id').addEvent(
                 'change',
                 function(e) {

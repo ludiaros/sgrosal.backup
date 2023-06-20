@@ -47,7 +47,7 @@
                 <td class="quantity outcome">$ {{loan.quantity|number_format(0, ",", ".")}}</td>
                 <td class="quantity income">$ {{loan.paid|number_format(0, ",", ".")}}</td>
                 <td class="quantity {{(loan.paid < loan.quantity ? 'outcome' : 'income')}}">$ {{(loan.paid-loan.quantity)|number_format(0, ",", ".")}}</td>
-                <td class="actions">
+                <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((loan.status in action.if_status) and action.type=="table") %}
                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': loan.loan_id})}}" title="{{action.action_title}}">
