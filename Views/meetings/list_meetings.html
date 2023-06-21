@@ -1,4 +1,4 @@
-﻿<div style="height:calc(100% - 8.75em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+<div style="height:calc(100% - 8.75em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
     <table class="table table-sm table-hover shadow">
         <thead class="text-uppercase">
             <tr class="sticky-top z-1">
@@ -18,7 +18,7 @@
                 <td class="text-center"><span class="badge rounded-circle status {{meeting.class}}" title="{{meeting.title}}"><i class="fas {{meeting.icon}}"></i></span></td>
                 <td><span title="Ingresado: {{meeting.creation_date}}">{{meeting.created_by}}</span></td>
                 <td>{{meeting.meeting_date}} <em>{{meeting.start_hour|slice(0, 5)}}</em> - {{meeting.placement}}<br/>{{meeting.called_by}}</td>
-                <td>{{meeting.department_name}}<br />{{meeting.meeting_description}}</td>
+                <td>{{meeting.department_name}}<br />{{meeting.meeting_description|raw}}</td>
                 <td><p class="description description-sm m-0 p-0" title="{{meeting.topics|raw}}">{{meeting.topics|raw}}</p></td>
                 <td></td>
                 <td class="actions text-nowrap">

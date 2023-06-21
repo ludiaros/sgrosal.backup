@@ -184,7 +184,7 @@ class Controller {
                         }
                     }
                     else {
-                        $movement = CashboxModel::get_movement($paths[3]);
+                        $reference = CashboxModel::get_movement($paths[3]);
 
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -195,7 +195,7 @@ class Controller {
                         $categories = CashboxModel::get_movement_categories('cashbox');
 
                         CashboxViews::open_container($title);
-                        CashboxViews::form_add_movement($path, $movement[0], $workers, $departments, $types, $categories);
+                        CashboxViews::form_add_movement($path, $reference[0], $workers, $departments, $types, $categories);
                         CashboxViews::close_container();
                     }
                     break;

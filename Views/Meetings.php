@@ -9,6 +9,20 @@ use Twig\Loader\FilesystemLoader;
 class MeetingViews extends View {
 
     public static function form_add_meeting($path, $meeting, $workers, $departments, $assistants) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/meetings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_meeting.html',
+            [
+                'path' => $path,
+                'meeting' => $meeting,
+                'workers' => $workers,
+                'departments' => $departments,
+                'assistants' => $assistants
+            ]
+        );
         parent::$html .= "
                 <div class='form-action'>
                     <form method='POST' id='form_add_meeting' action='$path/add'>
@@ -19,48 +33,6 @@ class MeetingViews extends View {
 
                         <fieldset>
                             <legend>Resumen</legend>
-
-                            <br /><label class='small'>Fecha</label>
-                            <input type='date' name='meeting_date' value='".($meeting!=null ? $meeting['meeting_date'] : date('Y-m-d'))."' />
-
-                            <br /><label class='small'>Hora</label>
-                            <input type='time' name='start_hour' value='".($meeting!=null ? $meeting['start_hour'] : '')."' />
-
-                            <br /><label class='small'>Convoc&oacute;</label>
-                            <span class='select search' id='callers'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='caller_id' name='caller_id' value='".($meeting!=null ? $meeting['caller_id'] : '')."' />
-                                    <input id='caller_id_visible' name='caller_name' type='text' size='50' placeholder='Seleccione trabajador...' value='".($meeting!=null ? $meeting['caller_name'] : '')."' autocomplete='off' />
-                                </div>
-
-                                <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                    <span class='caller_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                                </div>
-                            </span>
-
-                            <br /><label class='small'>Lugar</label>
-                            <input type='text' name='placement' size='50' placeholder='Lugar de la reuni&oacute;n...' value='".($meeting!=null ? $meeting['placement'] : '')."' />
-
-                            <br /><label class='small'>&Aacute;rea</label>
-                            <select name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            $selected = ($meeting!=null && $meeting['department_id']==$department['department_id'] ? 'selected' : '');
-            parent::$html .= "
-                                <option value='".$department['department_id']."' $selected>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-
-                            <br /><label class='small'>Descripci&oacute;n</label>
-                            <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' value='".($meeting!=null ? $meeting['meeting_description'] : '')."' />
 
                             <br /><label class='small'>Asistentes</label>
                             <span style='display:inline-block; max-width:50%; vertical-align:top; margin-top:0.75em;'>
@@ -536,79 +508,6 @@ class MeetingViews extends View {
                 'filter' => $filter
             ]
         );
-        /*parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-
-                        <span class='select big'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> &Aacute;rea...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['departments'] as $department) {
-            if (in_array($department['department_id'], $filter['department'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' checked='checked' />
-                                    ".$department['department_name']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' />
-                                    ".$department['department_name']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador...' value='".$filter['worker']."' />
-
-                        <input type='text' size='25' name='keyword' placeholder='Buscar...' value='".$filter['keyword']."' />
-
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter meeting'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";*/
     }
 
     public static function list_meetings($path, $meetings, $actions) {
@@ -624,57 +523,6 @@ class MeetingViews extends View {
                 'actions' => $actions
             ]
         );
-        /*parent::$html .= "
-                <div class='content'>
-                    <table class='data'>
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>Report&oacute;</th>
-                                <th>Fecha - Lugar<br/>Convoc&oacute;</th>
-                                <th>&Aacute;rea<br/>Descripci&oacute;n</th>
-                                <th>Orden del d&iacute;a</th>
-                                <th>Asistentes</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-        ";
-        if ($meetings!=null && count($meetings)>0) {
-            foreach ($meetings as $meeting) {
-                parent::$html .= "
-                            <tr class='".$meeting['class']."'>
-                                <td style='text-align:center;'><h1 class='status ".$meeting['class']."' title='".$meeting['title']."'><i class='fas ".$meeting['icon']."'></i></h1></td>
-                                <td class='users'>
-                                    <span title='Ingresado: ".$meeting['creation_date']."'>".$meeting['created_by']."</span>
-                                </td>
-                                <td>".$meeting['meeting_date']." <em>".substr(strval($meeting['start_hour']), 0, 5)."</em> - ".$meeting['placement']."<br/>".$meeting['called_by']."</td>
-                                <td>".$meeting['department_name']."<br />".$meeting['meeting_description']."</td>
-                                <td><span title='".$meeting['topics']."'>".implode('<br/>', explode('\n', $meeting['topics']))."</span></td>
-                                <td></td>
-                                <td class='actions'>
-                ";
-                foreach ($actions as $action) {
-                    if (in_array($meeting['status'], $action['if_status']) && $action['type']=='table') {
-                        parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </td>
-                            </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </tbody>
-                    </table>
-                </div>
-        ";*/
     }
 }
 ?>

@@ -10,13 +10,12 @@
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Nuevo manual</h2>
 
-
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="col-auto input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select p-0 px-2" name="department_id">
                             {% for department in departments %}
-                            <option value="{{department.department_id}}">{{department.department_name}}</option>
+                            <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>

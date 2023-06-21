@@ -25,7 +25,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_add_movement($path, $movement, $workers, $departments, $types, $categories) {
+    public static function form_add_movement($path, $reference, $workers, $departments, $types, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -34,7 +34,7 @@ class CashboxViews extends View {
             'form_add_movement.html',
             [
                 'path' => $path,
-                'movement' => $movement,
+                'reference' => $reference,
                 'workers' => $workers,
                 'departments' => $departments,
                 'types' => $types,
@@ -58,141 +58,6 @@ class CashboxViews extends View {
                 'invoices' => $invoices
             ]
         );
-        parent::$html .= "
-                            <br /><label class='small'>Fecha</label>
-                            <input type='date' value='".$movement['movement_date']."' readonly />
-
-                            <br /><label class='small'>Tipo/Motivo</label>
-                            <input type='text' size='10' value='".$movement['type_description']."' readonly />
-                            <input type='text' size='30' value='".$movement['category_description']."' readonly />
-
-                            <br /><label class='small'>&Aacute;rea</label>
-                            <input type='text' size='20' value='".$movement['department_name'].($movement['cash_reg_id']!='' ? " [".$movement['cash_reg_id']."]" : '')."' readonly />
-
-                            <br /><label class='small'>Recibe/Entrega</label>
-                            <input type='text' size='45' value='[".$movement['document_number']."] ".$movement['requested_by']."' readonly />
-
-                            <br /><label class='small'>Valor</label>
-                            <input type='text' size='15' value='$ ".number_format($movement['income']-$movement['outcome'], 2, ',', '.')."' readonly />
-
-                            <br /><label class='small'>Detalles</label>
-                            <textarea placeholder='Detalles adicionales...' cols='50' readonly>".$movement['details']."</textarea>
-                        </fieldset>
-
-                        <fieldset>
-        ";
-        if ($linked!=null) {
-            $total = 0;
-            $income = 0;
-            $outcome = 0;
-            parent::$html .= "
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>[ID] Descripci&oacute;n</th>
-                                        <th>Detalles</th>
-                                        <th class='quantity'>Ingreso</th>
-                                        <th class='quantity'>Egreso</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-            ";
-            foreach ($linked as $movement) {
-                $total += abs($movement['income']-$movement['outcome']);
-                $income += $movement['income'];
-                $outcome += $movement['outcome'];
-                parent::$html .= "
-                                        <tr>
-                                            <td><a href='$path/view/".$movement['movement_id']."'>[".$movement['movement_id']."] ".$movement['category_description']."</td>
-                                            <td>".$movement['details']."</a></td>
-                                            <td class='quantity income'>$ ".number_format($movement['income'], 2, ',', '.')."</td>
-                                            <td class='quantity outcome'>$ ".number_format($movement['outcome'], 2, ',', '.')."</td>
-                                            <td></td>
-                                        </tr>
-                ";
-            }
-            parent::$html .= "
-                                </tbody>
-
-                                <tfoot>
-                                    <tr>
-                                        <td></td>
-                                        <td class='right'>SUBTOTAL</td>
-                                        <td class='quantity income'>$ ".number_format($income, 2, ',', '.')."</td>
-                                        <td class='quantity outcome'>$ ".number_format($outcome, 2, ',', '.')."</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr class='subtotals'>
-                                        <td></td>
-                                        <td>TOTAL REPORTADO</td>
-                                        <td class='centered' colspan='2'>$ ".number_format($total, 2, ',', '.')."</td>
-                                        <td></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-            ";
-        }
-        if ($invoices!=null) {
-            parent::$html .= "
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Nro. Factura<br/>Fecha</th>
-                                        <th>Proveedor</th>
-                                        <th class='quantity'>Total</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-            ";
-            foreach ($invoices as $invoice) {
-                if ($invoice['invoice_id']!='') {
-                    parent::$html .= "
-                                        <tr>
-                                            <td>".$invoice['invoice_id']."<br/>".$invoice['invoice_date']."</td>
-                                            <td title='Tel&eacute;fono: ".$invoice['phone']."\nEmail: ".$invoice['email']."\nCiudad: ".$invoice['city']."'>
-                                                NIT. ".$invoice['supplier_id']."<br/>".$invoice['supplier_name']." <i class='fas fa-circle-info'></i>
-                                            </td>
-                                            <td class='quantity'>
-                                                <span class='select'>
-                                                    <div class='select-title'>$ ".number_format($invoice['total'], 0, ',', '.')."</div>
-                                                    <div class='select-content'>
-                                                        <div>
-                                                            <span style='width:8em;'>Base grabable</span>$ ".number_format($invoice['base_value'], 2, ',', '.')."
-                                                        </div>
-                    ";
-                    if ($invoice['tax_list']!='') {
-                        foreach (explode('!', $invoice['tax_list']) as $tax) {
-                            $tax = explode('|', $tax);
-                            parent::$html .= "
-                                                        <div>
-                                                            <span style='width:8em;'>".$tax[0]."</span> $ ".number_format($tax[1], 2, ',', '.')."
-                                                        </div>
-                            ";
-                        }
-                    }
-                    parent::$html .= "
-                                                    </div>
-                                                </span>
-                                            </td>
-                                            <td></td>
-                                        </tr>
-                    ";
-                }
-            }
-            parent::$html .= "
-                                </tbody>
-                            </table>
-            ";
-        }
-        parent::$html .= "
-                        </fieldset>
-                    </form>
-                </div>
-        ";
     }
 
     public static function form_invoice($path, $movement_id, $invoices, $invoice) {

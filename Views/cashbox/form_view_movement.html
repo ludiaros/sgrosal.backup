@@ -40,15 +40,8 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-folder-open"></i></label>
-                        <select class="form-select w-auto p-0 px-2 pe-5" id="type_id" name="type_id">
-                            {% for type in types %}
-                            <option value="{{type.type_id}}">{{type.type_description|raw}}</option>
-                            {% endfor %}
-                        </select>
-                        <select class="form-select w-auto p-0 px-2 pe-5" id="category_id" name="category_id">
-                            {% for category in categories %}
-                            <option value="{{category.category_id}}">{{category.category_description|raw}}</option>
-                            {% endfor %}
+                        <input class="form-control w-auto p-0 px-2" type="text" size="10" value="{{movement.type_description|raw}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{movement.category_description|raw}}" readonly />
                         </select>
                     </div>
                 </div>
@@ -58,125 +51,130 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select w-auto p-0 px-2 pe-5" id="department_id" name="department_id">
-                            {% for department in departments %}
-                            <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
-                            {% endfor %}
-                        </select>
-                        <select class="form-select w-auto p-0 px-2 pe-5" id='cash_reg_id' name='cash_reg_id' style='display:none;'>
-                            <option value='0'>GENERAL</option>
-                            <option>1</option>
-                            <option>2</option>
-                            <option>3</option>
-                            <option>PECES</option>
-                            <option>REDES</option>
-                        </select>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{movement.department_name|raw}} {{movement.cash_reg_id!= '' ? 'CAJA '~movement.cash_reg_id : ''}}" readonly />
                     </div>
                 </div>
 
                 <br/>
 
+                {% if (movement.income-movement.outcome != 0) %}
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control p-0 px-2" type="number" id="quantity" name="quantity" min="50" max="1000000000" step="0.01" placeholder="Valor..." required />
+                        <label class="input-group-text bg-transparent p-0 px-2"><span class="quantity {{(movement.income-movement.outcome)<0 ? 'outcome' : 'income'}}">$ {{(movement.income-movement.outcome)|number_format(0, ',', '.')}}</span></label>
                     </div>
                 </div>
 
                 <br/>
+                {% endif %}
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="details" placeholder="Detalles adicionales..." cols="50"></textarea>
+                        <textarea class="form-control p-0 px-2" cols="40" readonly>{{movement.details|raw}}</textarea>
                     </div>
                 </div>
             </div>
 
             <div class="col-sm-6 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Factura (opcional)</h2>
+                {% if (linked!=null) %}
+                {% set total=0 %}
+                {% set income=0 %}
+                {% set outcome=0 %}
+                <h2 class="fs-6 border-bottom fw-semibold">Detalles</h2>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="date" name="invoice_date" value="{{movement.movement_date}}" />
-                    </div>
-                </div>
+                <table class="table table-sm table-hover">
+                    <thead class="text-uppercase">
+                        <tr class="sticky-top z-1">
+                            <th>[ID] Descripci&oacute;n</th>
+                            <th>Detalles</th>
+                            <th class='quantity'>Ingreso</th>
+                            <th class='quantity'>Egreso</th>
+                            <th></th>
+                        </tr>
+                    </thead>
 
-                <br/>
+                    <tbody>
+                        {% for movement in linked %}
+                        {% set total = total + (movement.income-movement.outcome)|abs %}
+                        {% set income = income + movement.income %}
+                        {% set outcome = outcome + movement.outcome %}
+                        <tr>
+                            <td><a href="{{path}}/view/{{movement.movement_id}}">[{{movement.movement_id}}] {{movement.category_description|raw}}</a></td>
+                            <td>{{movement.details|raw}}</td>
+                            <td class="quantity income">$ {{movement.income|number_format(2, ',', '.')}}</td>
+                            <td class="quantity outcome">$ {{movement.outcome|number_format(2, ',', '.')}}</td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td class="quantity">SUBTOTAL</td>
+                            <td class="quantity income">$ {{income|number_format(2, ',', '.')}}</td>
+                            <td class="quantity outcome">$ {{outcome|number_format(2, ',', '.')}}</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td class="quantity">TOTAL REPORTADO</td>
+                            <td class="text-center quantity" colspan="2">$ {{total|number_format(2, ',', '.')}}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                {% endif %}
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="invoice_id" size="15" placeholder="Nro. Factura..." />
-                    </div>
-                </div>
+                {% if (invoices != null) %}
+                <h2 class="fs-6 border-bottom fw-semibold">Facturas</h2>
 
-                <br/>
+                <table class='table table-sm table-hover'>
+                    <thead>
+                        <tr>
+                            <th>Nro. Factura<br/>Fecha</th>
+                            <th>Proveedor</th>
+                            <th class='quantity'>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-shop"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="supplier_id" size="15" placeholder="NIT proveedor..." />
-                        <input class="form-control w-auto p-0 px-2" type="text" name="supplier_name" size="40" placeholder="Nombre proveedor..." />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-address-book"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="city" size="10" placeholder="Ciudad..." />
-                        <input class="form-control w-auto p-0 px-2" type="text" name="phone" size="10" placeholder="Tel&eacute;fono..." />
-                        <input class="form-control w-auto p-0 px-2" type="text" name="email" size="20" placeholder="Correo electr&oacute;nico..." />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control p-0 px-2" type="number" name="base_value" step="0.01" min="1" max="1000000000" placeholder="Valor base..." />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-percent"></i></label>
-                        <table class="form-control table table-sm" id="invoice_taxes">
-                            <tbody>
-                                <tr>
-                                    <td><input class="form-control m-0 p-0 ps-1" type="text" name="taxes[0][name]" size="20" placeholder="Otro (especificar)..." /></td>
-                                    <td class="quantity"><input class="form-control m-0 p-0 ps-1" type="number" name="taxes[0][value]" step="0.01" min="0" max="99999999" value="0" /></td>
-                                </tr>
-                                <tr>
-                                    <td><input class="form-control m-0 p-0 ps-1" type="text" name="taxes[1][name]" size="20" value="IVA" readonly /></td>
-                                    <td class="quantity"><input class="form-control m-0 p-0 ps-1" type="number" name="taxes[1][value]" step="0.01" min="0" max="99999999" value="0" /></td>
-                                </tr>
-                                <tr>
-                                    <td><input class="form-control m-0 p-0 ps-1" type="text" name="taxes[2][name]" size="20" value="Impuesto consumo" readonly /></td>
-                                    <td class="quantity"><input class="form-control m-0 p-0 ps-1" type="number" name="taxes[2][value]" step="0.01" min="0" max="99999999" value="0" /></td>
-                                </tr>
-                                <tr>
-                                    <td><input class="form-control m-0 p-0 ps-1" type="text" name="taxes[3][name]" size="20" value="Retenci&oacute;n en la fuente" readonly /></td>
-                                    <td class="quantity"><input class="form-control m-0 p-0 ps-1" type="number" name="taxes[3][value]" step="0.01" min="0" max="99999999" value="0" /></td>
-                                </tr>
-                                <tr>
-                                    <td><input class="form-control m-0 p-0 ps-1" type="text" name="taxes[4][name]" size="20" value="ICA retenido" readonly /></td>
-                                    <td class="quantity"><input class="form-control m-0 p-0 ps-1" type="number" name="taxes[4][value]" step="0.01" min="0" max="99999999" value="0" /></td>
-                                </tr>
-                                <tr>
-                                    <td><input class="form-control m-0 p-0 ps-1" type="text" name="taxes[5][name]" size="20" value="IVA retenido" readonly /></td>
-                                    <td class="quantity"><input class="form-control m-0 p-0 ps-1" type="number" name="taxes[5][value]" step="0.01" min="0" max="99999999" value="0" /></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                    <tbody>
+                        {% for invoice in invoices %}
+                        {% if (invoice.invoice_id!='') %}
+                        <tr>
+                            <td>{{invoice.invoice_id}}<br/>{{invoice.invoice_date}}</td>
+                            <td>
+                                NIT. {{invoice.supplier_id}}<br/>{{invoice.supplier_name}}
+                                <i class="fas fa-circle-info" title="Tel&eacute;fono: {{invoice.phone}}\nEmail: {{invoice.email}}\nCiudad: {{invoice.city|raw}}"></i>
+                            </td>
+                            <td class='quantity'>
+                                <div class="dropdown">
+                                    <a class="btn btn-sm btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        $ {{invoice.total|number_format(0, ',', '.')}}
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li class="dropdown-item d-flex flex-row justify-content-between border-bottom">
+                                            <span class="description description-sm">Base grabable</span>
+                                            <span class="quantity">$ {{invoice.base_value|number_format(2, ',', '.')}}</span>
+                                        </li>
+                                        {% for tax in invoice.tax_list|split('!') %}
+                                        {% set tax = tax|split('|') %}
+                                        <li class="dropdown-item d-flex flex-row justify-content-between border-bottom">
+                                            <span class="description description-sm">{{tax[0]}}</span>
+                                            <span class="quantity">$ {{tax[1]|number_format(2, ',', '.')}}</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </td>
+                            <td></td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
             </div>
         </div>
 

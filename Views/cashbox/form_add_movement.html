@@ -6,14 +6,16 @@
 
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/movement">
+            <input type="hidden" name="parent_id" value="{{reference.movement_id}}" />
+
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
-                        <label class="input-group-text p-0 px-2"><em>{{movement.movement_id}}</em></label>
-                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{movement.movement_date}}] {{movement.category_description|raw}}" readonly />
+                        <label class="input-group-text bg-transparent p-0 px-2"><em>{{reference.movement_id}}</em></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{reference.movement_date}}] {{reference.category_description|raw}}" readonly />
                     </div>
                 </div>
 
@@ -32,8 +34,8 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
-                            <input type="hidden" id="worker_id" name="worker_id" value="" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{reference.requested_id}}" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." value="[{{reference.document_type}} {{reference.document_number}}] {{reference.requested_by}}" autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -50,11 +52,13 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-folder-open"></i></label>
                         <select class="form-select w-auto p-0 px-2 pe-5" id="type_id" name="type_id">
+                            <option value="">- Tipo -</option>
                             {% for type in types %}
                             <option value="{{type.type_id}}">{{type.type_description|raw}}</option>
                             {% endfor %}
                         </select>
                         <select class="form-select w-auto p-0 px-2 pe-5" id="category_id" name="category_id">
+                            <option value="">- Categoría -</option>
                             {% for category in categories %}
                             <option value="{{category.category_id}}">{{category.category_description|raw}}</option>
                             {% endfor %}
@@ -68,6 +72,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select w-auto p-0 px-2 pe-5" id="department_id" name="department_id">
+                            <option value="{{reference.department_id}}">{{reference.department_name|raw}}</option>
                             {% for department in departments %}
                             <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
                             {% endfor %}

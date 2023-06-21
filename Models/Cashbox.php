@@ -151,7 +151,7 @@ class CashboxModel {
             "
         );
 
-        if ($movements!=null && count($movements)>0) {
+        if (is_array($movements) && count($movements)>0) {
 
             DB::update(
                 "
@@ -290,7 +290,7 @@ class CashboxModel {
 
     public static function get_invoices($movement_id) {
 
-        $where = "cashbox_invoices.movement_id=$movement_id";
+        $where = "cashbox_invoices.movement_id=$movement_id OR cashbox_invoices.movement_id IN (SELECT movement_id FROM movements WHERE parent_id=$movement_id)";
         $order = "invoices.invoice_date DESC";
 
         return DB::select(
@@ -348,7 +348,7 @@ class CashboxModel {
                     movement_categories.category_id, movement_categories.category_description,
                     movements.cash_reg_id,
                     movements.details,
-                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    movements.requested_by AS requested_id, user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
                     movements.income, movements.outcome,
                     created.username AS created_by, movements.creation_date,
@@ -366,10 +366,11 @@ class CashboxModel {
     }
 
     public static function get_reference($movement_id) {
-DB::set_debug(true);
+
         $reference = DB::select(
             "
                 SELECT
+                    reference.movement_id,
                     reference.movement_date, movement_categories.category_description,
                     user_data.document_number, user_data.name AS requested_by,
                     reference.income, reference.outcome
