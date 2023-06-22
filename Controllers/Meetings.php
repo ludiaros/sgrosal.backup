@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Products.php");
@@ -14,6 +14,7 @@ class Controller {
         include_once("./Views/Meetings.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -95,7 +96,7 @@ class Controller {
                         $assistants = (isset($_SESSION[$appname][$path]['meeting']) ? $_SESSION[$appname][$path]['meeting']['assistants'] : []);
                         $meeting = (isset($_SESSION[$appname][$path]['meeting']) ? $_SESSION[$appname][$path]['meeting'] : null);
 
-                        MeetingViews::open_container($title);
+                        MeetingViews::open_container($home, $path, $group, $title);
                         MeetingViews::form_add_meeting($path, $meeting, $workers, $departments, $assistants);
                         MeetingViews::close_container();
                     }
@@ -103,7 +104,15 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['delete'])) {
-                        MeetingModel::remove_topic($_POST['delete']);
+                        MeetingModel::remove_assistant($_POST['meeting_id'], $_POST['delete']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    if (isset($_POST['assistant_id']) && $_POST['assistant_id']!='') {
+                        MeetingModel::add_assistant($_POST['meeting_id'], $_POST['assistant_id']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    if (isset($_POST['delete_topic'])) {
+                        MeetingModel::remove_topic($_POST['delete_topic']);
                         echo "<script>window.history.go(-1);</script>";
                     }
                     if (isset($_POST['action'])) {
@@ -158,7 +167,7 @@ class Controller {
                             $assistants = MeetingModel::get_assistants($paths[3]);
                             $topics = MeetingModel::get_topics($paths[3]);
 
-                            MeetingViews::open_container($title);
+                            MeetingViews::open_container($home, $path, $group, $title);
                             MeetingViews::form_edit_meeting($path, $meeting, $workers, $departments, $assistants, $topics);
                             MeetingViews::close_container();
                         }
@@ -202,7 +211,7 @@ class Controller {
                         $assistants = $_SESSION[$appname][$path]['assistants'];
                         $topics = MeetingModel::get_topics($paths[3]);
 
-                        MeetingViews::open_container($title);
+                        MeetingViews::open_container($home, $path, $group, $title);
                         MeetingViews::form_edit_meeting($path, $meeting, $workers, $departments, $assistants, $topics);
                         MeetingViews::close_container();
                     }
@@ -216,7 +225,7 @@ class Controller {
                     $assistants = MeetingModel::get_assistants($paths[3]);
                     $topics = MeetingModel::get_topics($paths[3]);
 
-                    MeetingViews::open_container($title);
+                    MeetingViews::open_container($home, $path, $group, $title);
                     MeetingViews::form_view_meeting($path, $meeting, $assistants, $topics);
                     MeetingViews::close_container();
                     break;
@@ -241,7 +250,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
                         $assistants = MeetingModel::get_assistants($paths[3]);
 
-                        MeetingViews::open_container($title);
+                        MeetingViews::open_container($home, $path, $group, $title);
                         MeetingViews::form_add_assistants($path, $meeting, $workers, $assistants);
                         MeetingViews::close_container();
                     }
@@ -290,7 +299,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
                         $tasks = MeetingModel::get_assigned_tasks($filter);
 
-                        MeetingViews::open_container($title);
+                        MeetingViews::open_container($home, $path, $group, $title);
                         MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $departments, $workers);
                         MeetingViews::close_container();
                     }
@@ -323,7 +332,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
                         $tasks = MeetingModel::get_assigned_tasks($filter);
 
-                        MeetingViews::open_container($title);
+                        MeetingViews::open_container($home, $path, $group, $title);
                         MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $departments, $workers);
                         MeetingViews::close_container();
                     }
@@ -367,7 +376,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $meetings);
             $meetings = $paginator['slice'];
 
-            MeetingViews::open_container($title);
+            MeetingViews::open_container($home, $path, $group, $title);
             MeetingViews::form_actions($path, $actions);
             MeetingViews::form_filter($path, $filter);
             MeetingViews::list_meetings($path, $meetings, $actions);

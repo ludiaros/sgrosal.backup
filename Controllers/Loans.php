@@ -58,7 +58,7 @@ class Controller {
                             );
                             if ($_POST['action']=='PRINT') {
 
-                                LoansViews::open_container($title);
+                                LoansViews::open_container($home, $path, $group, $title);
                                 //LoansViews::form_view_ticket($path, $loan);
                                 LoansViews::close_container();
 

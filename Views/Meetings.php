@@ -23,178 +23,24 @@ class MeetingViews extends View {
                 'assistants' => $assistants
             ]
         );
-        parent::$html .= "
-                <div class='form-action'>
-                    <form method='POST' id='form_add_meeting' action='$path/add'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Convocar reuni&oacute;n
-                        </span>
-
-                        <fieldset>
-                            <legend>Resumen</legend>
-
-                            <br /><label class='small'>Asistentes</label>
-                            <span style='display:inline-block; max-width:50%; vertical-align:top; margin-top:0.75em;'>
-                                <span class='select search' id='assistants'>
-                                    <div class='select-title'>
-                                        <input type='hidden' id='assistant_id' name='assistant_id' value='' />
-                                        <input id='assistant_id_visible' name='assistant_name' type='text' size='50' placeholder='Seleccione trabajador asistente...' />
-                                    </div>
-                                    <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                        <span class='assistant_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                                    </div>
-                                </span>
-                            <br/>
-
-        ";
-        if ($assistants!=null) {
-            foreach ($assistants as $assistant) {
-                parent::$html .= "
-                            <span class='item big' style='max-width:25em; font-size:1em; margin:0.2em; padding:0.1em 0.5em;'>
-                                <button name='delete' value='".$assistant['assistant_id']."' title='Clear filter'><i class='fas fa-times-circle' style='font-size:1em;'></i></button>
-                                ".$assistant['assistant_name']."
-                            </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Orden del d&iacute;a</legend>
-                            <textarea name='topics' placeholder='Invitados (Opcional)...\nOrden del d&iacute;a...' rows='25' cols='70'>".($meeting!=null ? $meeting['topics'] : '')."</textarea>
-                        </fieldset>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
     }
 
     public static function form_edit_meeting($path, $meeting, $workers, $departments, $assistants, $topics) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form method='POST' id='form_edit_meeting' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar reuni&oacute;n
-                        </span>
 
-                        <input type='hidden' name='meeting_id' value='".$meeting['meeting_id']."' />
+        $loader = new FilesystemLoader(__DIR__ . '/meetings');
+        $twig = new Environment($loader);
 
-                        <fieldset>
-                            <legend>Resumen</legend>
-
-                            <br /><label class='small'>Fecha</label>
-                            <input type='date' name='meeting_date' value='".$meeting['meeting_date']."' />
-
-                            <br /><label class='small'>Hora</label>
-                            <input type='time' name='start_hour' value='".$meeting['start_hour']."' />
-
-                            <br /><label class='small'>Convoc&oacute;</label>
-                            <span class='select search' id='callers'>
-                                <div class='select-title'>
-                                    <input type='hidden' id='caller_id' name='caller_id' value='".$meeting['worker_id']."' />
-                                    <input id='caller_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' value='[".$meeting['document_type']." ".$meeting['document_number']."] ".$meeting['name']."' autocomplete='off' />
-                                </div>
-
-                                <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                    <span class='caller_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                                </div>
-                            </span>
-
-                            <br /><label class='small'>Lugar</label>
-                            <input type='text' name='placement' size='50' value='".$meeting['placement']."' />
-
-                            <br /><label class='small'>&Aacute;rea</label>
-                            <select name='department_id'>
-                                <option value='".$meeting['department_id']."'>".$meeting['department_name']."</option>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                                <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                            </select>
-
-                            <br /><label class='small'>Descripci&oacute;n</label>
-                            <input type='text' name='meeting_description' size='50' placeholder='Descripci&oacute;n de la reuni&oacute;n...' value='".$meeting['meeting_description']."' />
-
-                            <br /><label class='small'>Asistentes</label>
-
-        ";
-        if ($assistants!=null) {
-            foreach ($assistants as $assistant) {
-                parent::$html .= "
-                            <span class='item big' style='max-width:25em; font-size:1em; margin:0.2em; padding:0.1em 0.5em;'>
-                                ".$assistant['assistant_name']."
-                            </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Orden del d&iacute;a</legend>
-                            <input type='text' name='comment' size='40' placeholder='Comentario...' />
-                            <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
-
-                            <div style='height:27.85em; overflow-y:scroll;'>
-
-        ";
-        foreach ($topics as $topic) {
-            if ($topic['status']==2) {
-                parent::$html .= "
-                                <span class='comment'>
-                ";
-                if ($meeting['status']<133) {
-                    parent::$html .= "
-                                    <button name='delete' value='".$topic['topic_id']."' title='Borrar comentario'><i class='fas fa-times-circle'></i></button>
-                    ";
-                }
-                parent::$html .= "
-                                    ".$topic['topic']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span class='comment deleted'>
-                                    ".$topic['topic']."
-                                </span>
-                ";
-
-            }
-        }
-        parent::$html .= "
-                            </div>
-                        </fieldset>
-
-                        <span class='actions'>
-                            <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-rotate-right button update'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_edit_meeting.html',
+            [
+                'path' => $path,
+                'meeting' => $meeting,
+                'workers' => $workers,
+                'departments' => $departments,
+                'assistants' => $assistants,
+                'topics' => $topics
+            ]
+        );
     }
 
     public static function form_view_meeting($path, $meeting, $assistants, $topics) {

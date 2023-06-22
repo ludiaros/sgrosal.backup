@@ -6,20 +6,20 @@
 
     <div class="card-body grid m-0 p-0">
         <form id="form_add_meeting" class="row m-0 p-0" method="POST" action="{{path}}/add">
-            <div class="col-sm-5 border">
+            <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="date" name="meeting_date" value="{{meeting.meeting_date != '' ? meeting.meeting_date : 'now'|date('Y-m-d')}}" required />
+                        <input class="form-control p-0 px-2" type="date" name="meeting_date" value="{{meeting != null ? meeting.meeting_date : 'now'|date('Y-m-d')}}" required />
                     </div>
                 </div>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="start_hour" value="{{meeting.start_hour != '' ? meeting.start_hour : ''}}" required />
+                        <input class="form-control p-0 px-2" type="time" name="start_hour" value="{{meeting != null ? meeting.start_hour : ''}}" required />
                     </div>
                 </div>
 
@@ -29,8 +29,8 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-microphone"></i></label>
                         <span class="form-control p-0 px-1 select search" id="callers">
-                            <input type="hidden" id="caller_id" name="caller_id" value="{{meeting.caller_id != '' ? meeting.caller_id : ''}}" />
-                            <input class="border-0" id="caller_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." value="{{meeting.caller_name != '' ? meeting.caller_name : ''}}" autocomplete="off" required />
+                            <input type="hidden" id="caller_id" name="caller_id" value="{{meeting != null ? meeting.caller_id : ''}}" />
+                            <input class="border-0" id="caller_id_visible" name="caller_name" type="text" size="50" placeholder="Seleccione vinculado..." value="{{meeting != null ? meeting.caller_name : ''}}" autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -46,7 +46,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
-                        <input class="form-control p-0 px-2" type="text" id="placement" name="placement" size="50" placeholder="Lugar de la reuni&oacute;n..." />
+                        <input class="form-control p-0 px-2" type="text" id="placement" name="placement" size="50" placeholder="Lugar de la reuni&oacute;n..." value="{{meeting != null ? meeting.placement : ''}}" />
                     </div>
                 </div>
 
@@ -57,7 +57,7 @@
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select p-0 px-2" name="department_id">
                             {% for department in departments %}
-                            <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
+                            <option value="{{department.department_id}}" {{department.department_id == meeting.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -68,7 +68,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <input class="form-control p-0 px-2" type="text" id="meeting_description" name="meeting_description" size="50" placeholder="Descripci&oacute;n de la reuni&oacute;n..." />
+                        <input class="form-control p-0 px-2" type="text" id="meeting_description" name="meeting_description" size="50" placeholder="Descripci&oacute;n de la reuni&oacute;n..." value="{{meeting != null ? meeting.meeting_description : ''}}" />
                     </div>
                 </div>
 
@@ -77,45 +77,43 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-users"></i></label>
-                        <span class="form-control p-0 px-1 select search" id="workers">
-                            <input type="hidden" id="worker_id" name="worker_id" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+                        <div class="form-control">
+                            <span class="form-control p-0 px-1 select search" id="assistants">
+                                <input type="hidden" id="assistant_id" name="assistant_id" />
+                                <input class="border-0" id="assistant_id_visible"name="assistant_name" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" />
 
-                            <ul class="select-content list-group">
-                                {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                <ul class="select-content list-group">
+                                    {% for worker in workers %}
+                                    <li class="assistant_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                    {% endfor %}
+                                </ul>
+                            </span>
+                            {% if (assistants!=null) %}
+                            <div class="d-flex flex-row flex-wrap mt-2 gap-1">
+                                {% for assistant in assistants %}
+                                <span class="badge text-bg-light border border-secondary d-inline-flex align-items-center justify-content-between m-0 p-1 gap-1">
+                                    <span class="align-middle m-0 p-0">{{assistant.assistant_name}}</span>
+                                    <button class="btn-close btn-sm m-0 p-0" name="delete" value="{{assistant.assistant_id}}" aria-label="Close"></button>
+                                </span>
                                 {% endfor %}
-                            </ul>
-                        </span>
+                            </div>
+                            {% endif %}
+                        </div>
                     </div>
-                </div>
-
-                <br/>
-
-                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
-                    <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print button print"></i> IMPRIMIR</button>
                 </div>
             </div>
 
-            <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Amortización</h2>
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Orden del d&iacute;a</h2>
 
-                <div style="height:34em; overflow-y:scroll;">
-                    <table class="table table-striped table-hover" id="payments">
-                        <thead class="text-uppercase">
-                            <tr class="sticky-top z-1">
-                                <th>Fecha pago<br/>Fecha límite</th>
-                                <th class="quantity">Cuota</th>
-                                <th class="quantity">Interés<br/>Capital</th>
-                                <th class="quantity">Saldo</th>
-                            </tr>
-                        </thead>
+                <div style="height:32.75em; overflow-y:scroll;">
 
-                        <tbody>
-                        </tbody>
-                    </table>
+                    <textarea name="topics" placeholder="{{'Invitados (Opcional)...\r\nOrden del d&iacute;a...'|raw}}" rows="25" cols="70">{{meeting!=null ? meeting.topics : ''}}</textarea>
                 </div>
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
             </div>
         </form>
     </div>

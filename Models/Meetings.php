@@ -172,7 +172,7 @@ class MeetingModel {
             "
                 SELECT
                     meeting_assistants.worker_id as assistant_id,
-                    CONCAT(user_data.names, ' ', user_data.surnames) AS assistant_name
+                    CONCAT('[', user_data.document_type, ' ', user_data.document_number, '] ', user_data.name) AS assistant_name
                 FROM meeting_assistants
                 LEFT JOIN user_data ON user_data.user_data_id=meeting_assistants.worker_id
                 WHERE meeting_assistants.meeting_id=$meeting_id AND meeting_assistants.status=2
@@ -235,7 +235,8 @@ class MeetingModel {
                     meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement,
                     GROUP_CONCAT(DISTINCT(meeting_topics.topic) ORDER BY meeting_topics.creation_date SEPARATOR '!') AS topics,
                     departments.department_id, departments.department_name,
-                    user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id AS caller_id,
+                    CONCAT('[', user_data.document_type, ' ', user_data.document_number, '] ', user_data.name) AS caller_name,
                     meetings.status
                 FROM meetings
                 LEFT JOIN meeting_topics ON meeting_topics.meeting_id=meetings.meeting_id

@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Handbooks.php");
@@ -12,6 +12,7 @@ class Controller {
         include_once("./Views/Handbooks.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -63,7 +64,7 @@ class Controller {
 
                         $departments = WorkersModel::get_departments();
 
-                        HandbooksViews::open_container($title);
+                        HandbooksViews::open_container($home, $path, $group, $title);
                         HandbooksViews::form_add_handbook($path, $departments);
                         HandbooksViews::close_container();
                     }
@@ -102,7 +103,7 @@ class Controller {
                 case 'edit':
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
-                    HandbooksViews::open_container($title);
+                    HandbooksViews::open_container($home, $path, $group, $title);
                     HandbooksViews::form_edit_handbook($path, $paths[3], $chapters, $actions);
                     HandbooksViews::close_container();
                     break;
@@ -110,7 +111,7 @@ class Controller {
                 case 'view':
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
-                    HandbooksViews::open_container($title);
+                    HandbooksViews::open_container($home, $path, $group, $title);
                     HandbooksViews::form_view_handbook($path, $chapters);
                     HandbooksViews::close_container();
                     break;
@@ -143,7 +144,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $handbooks);
             $handbooks = $paginator['slice'];
 
-            HandbooksViews::open_container($title);
+            HandbooksViews::open_container($home, $path, $group, $title);
             HandbooksViews::form_actions($path, $actions);
             HandbooksViews::form_filter($path, $filter);
             HandbooksViews::list_handbooks($path, $handbooks, $actions);

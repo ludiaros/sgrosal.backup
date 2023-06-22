@@ -59,7 +59,7 @@ class Controller {
                             );
                             if ($_POST['action']=='PRINT') {
 
-                                CashboxViews::open_container($title);
+                                CashboxViews::open_container($home, $path, $group, $title);
                                 CashboxViews::form_view_ticket($path, $movement);
                                 CashboxViews::close_container();
 
@@ -83,7 +83,7 @@ class Controller {
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('cashbox');
 
-                        CashboxViews::open_container($title);
+                        CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_add_initial_movement($path, $workers, $departments, $types, $categories);
                         CashboxViews::close_container();
                     }
@@ -132,7 +132,7 @@ class Controller {
                             $user = UsersModel::get_user_data($filter)[0];
                         }
 
-                        CashboxViews::open_container($title);
+                        CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_add_user($path, $users, $user);
                         CashboxViews::close_container();
                     }
@@ -170,7 +170,7 @@ class Controller {
                             }
                             if ($_POST['action']=='PRINT') {
 
-                                CashboxViews::open_container($title);
+                                CashboxViews::open_container($home, $path, $group, $title);
                                 CashboxViews::form_view_ticket($path, $movement);
                                 CashboxViews::close_container();
 
@@ -194,7 +194,7 @@ class Controller {
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('cashbox');
 
-                        CashboxViews::open_container($title);
+                        CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_add_movement($path, $reference[0], $workers, $departments, $types, $categories);
                         CashboxViews::close_container();
                     }
@@ -202,7 +202,7 @@ class Controller {
 
                 case 'print':
                     $movement = CashboxModel::get_movement($paths[3]);
-                    CashboxViews::open_container($title);
+                    CashboxViews::open_container($home, $path, $group, $title);
                     CashboxViews::form_view_ticket($path, $movement[0]);
                     CashboxViews::close_container();
 
@@ -239,7 +239,7 @@ class Controller {
                     else {
                         $invoices = CashboxModel::get_invoices($paths[3]);
 
-                        CashboxViews::open_container($title);
+                        CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_invoice($path, $paths[3], $invoices, null);
                         CashboxViews::close_container();
                     }
@@ -255,7 +255,7 @@ class Controller {
                     $filter['parent_id'] = $paths[3];
                     $linked = CashboxModel::get_movements($filter);
 
-                    CashboxViews::open_container($title);
+                    CashboxViews::open_container($home, $path, $group, $title);
                     CashboxViews::form_view_movement($path, $movement[0], $reference, $linked, $invoices);
                     CashboxViews::close_container();
                     break;
