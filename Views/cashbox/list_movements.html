@@ -1,4 +1,4 @@
-<div style="height:calc(100% - 8.75em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
     <table class="table table-sm table-hover shadow">
         <thead class="text-uppercase">
             <tr class="sticky-top z-1">
@@ -19,7 +19,7 @@
             {% for movement in movements %}
             <tr class="table-{{movement.class|replace({'enabled':'success', 'disabled':'danger'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{movement.class}}" title="{{movement.title}}"><i class="fas {{movement.icon}}"></i></span></td>
-                <td>{{movement.movement_id}}{% if (movement.parent_id!='') %}<br/><a href="{{path}}/view/{{movement.parent_id}}">[Ref: {{movement.parent_id}}]</a>{% endif %}</td>
+                <td class="text-nowrap">{{movement.movement_id}}{% if (movement.parent_id!='') %}<br/><a href="{{path}}/view/{{movement.parent_id}}">[{{movement.parent_id}}]</a>{% endif %}</td>
                 <td><span title="Ingresado: {{movement.creation_date}}">{{movement.created_by}}</span></td>
                 <td class="text-nowrap">{{movement.movement_date}}</td>
                 <td>

@@ -230,32 +230,6 @@ class Controller {
                     MeetingViews::close_container();
                     break;
 
-                case 'assistants':
-                    if (isset($_POST['delete']) && $_POST['delete']!='') {
-                        MeetingModel::remove_assistant($_POST['meeting_id'], $_POST['delete']);
-                        echo "<script>window.history.go(-1);</script>";
-                    }
-                    if (isset($_POST['assistant_id'])) {
-                        if ($_POST['assistant_id']!='') {
-                            MeetingModel::add_assistant($_POST['meeting_id'], $_POST['assistant_id']);
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    }
-                    else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                        $filter['employee'] = true;
-
-                        $meeting = MeetingModel::get_meeting($paths[3]);
-                        $workers = WorkersModel::get_workers($filter);
-                        $assistants = MeetingModel::get_assistants($paths[3]);
-
-                        MeetingViews::open_container($home, $path, $group, $title);
-                        MeetingViews::form_add_assistants($path, $meeting, $workers, $assistants);
-                        MeetingViews::close_container();
-                    }
-                    break;
-
                 case 'tasks':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
@@ -297,10 +271,10 @@ class Controller {
 
                         $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers($filter);
-                        $tasks = MeetingModel::get_assigned_tasks($filter);
+                        $assigned_tasks = MeetingModel::get_assigned_tasks($filter);
 
                         MeetingViews::open_container($home, $path, $group, $title);
-                        MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $tasks, $departments, $workers);
+                        MeetingViews::form_add_assigned_tasks($path, $meeting, $task, $assigned_tasks, $departments, $workers);
                         MeetingViews::close_container();
                     }
                     break;

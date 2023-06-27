@@ -26,7 +26,7 @@ class AssignedTaskModel {
                 VALUES (
                     $meeting_id,
                     '$start_date',
-                    $estimated_time,
+                    ".($estimated_time!='' ? $estimated_time : 'NULL').",
                     '".htmlentities($units)."',
                     '".htmlentities($task_description)."',
                     $type_id,
@@ -131,7 +131,7 @@ class AssignedTaskModel {
                     assigned_tasks.task_description, assigned_tasks.observations,
                     assigned_tasks.score, assigned_tasks.priority,
                     task_types.type_id, task_types.type_description,
-                    user_data.user_data_id, user_data.document_type, user_data.document_number, CONCAT(user_data.names, ' ', user_data.surnames) AS name,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     departments.department_id, departments.department_name,
                     user_accounts.username AS created_by, assigned_tasks.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -160,7 +160,7 @@ class AssignedTaskModel {
                     assigned_tasks.task_description, assigned_tasks.observations,
                     assigned_tasks.score, assigned_tasks.priority,
                     task_types.type_id, task_types.type_description,
-                    CONCAT(user_data.names, ' ', user_data.surnames) AS assigned_to,
+                    user_data.name AS assigned_to,
                     departments.department_name,
                     user_accounts.username AS created_by, assigned_tasks.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title

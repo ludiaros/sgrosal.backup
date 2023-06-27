@@ -1,0 +1,114 @@
+<div id="form_add_assigned_task" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver tarea
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/view">
+
+            <input type="hidden" name="task_id" value="{{task.task_id}}" />
+
+            <div class="col-sm border">
+                <h2 class="fs-6 border-bottom fw-semibold">Detalles</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar"></i></label>
+                        <input class="form-control p-0 px-2" type="date" value="{{task.start_date}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-stopwatch"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" value="{{task.estimated_time}}" readonly />
+                        <input class="form-control w-auto p-0 ps-2" type="number" value="{{task.units}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="type_id">
+                            {% for type in types %}
+                            <option value="{{type.type_id}}" {{type.type_id == task.type_id ? 'selected' : ''}}>{{type.type_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="task_description" size="40" placeholder="Descripci&oacute;n..." value="{{task.task_description|raw}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{task.user_data_id}}" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." value="{{task.name}}" autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 px-2" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}"  {{department.department_id == task.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="5">{{task.observations|raw}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-star-half-stroke"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="score" min="0" max="100" value="{{task.score}}" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-arrow-up-wide-short"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="priority" min="0" max="10" value="{{task.priority}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                {% if (assigned_task!=null) %}
+                <button class="btn btn-sm btn-primary" name="action" value="UPDATE"><i class="fas fa-refresh button update"></i> ACTUALIZAR</button>
+                {% else %}
+                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

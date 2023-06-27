@@ -9,7 +9,7 @@
 
             <input type="hidden" name="category_id" value="26" />
 
-            <div class="col-sm-5 border">
+            <div class="col-sm-4 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -26,7 +26,7 @@
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+                            <input class="border-0" id="worker_id_visible" type="text" size="40" placeholder="Seleccione vinculado..." autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -52,7 +52,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="40"></textarea>
                     </div>
                 </div>
 
@@ -63,7 +63,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-7 border">
+            <div class="col-sm-8 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Listado</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -107,7 +107,7 @@
                                     <br/>
                                     <span title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</span>
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     {{investment.investment_date}}
                                     <br/>
                                     {{investment.name}} <i class="fas fa-circle-info info small" title="{{investment.category_description|raw}}"></i>

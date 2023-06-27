@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
@@ -12,6 +12,7 @@ class Controller {
         include_once("./Views/AssignedTasks.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -71,7 +72,7 @@ class Controller {
                         $departments = WorkersModel::get_departments();
                         $types = AssignedTaskModel::get_types();
 
-                        AssignedTaskViews::open_container($title);
+                        AssignedTaskViews::open_container($home, $path, $group, $title);
                         AssignedTaskViews::form_add_assigned_task($path, $workers, $departments, $types);
                         AssignedTaskViews::close_container();
                     }
@@ -108,10 +109,18 @@ class Controller {
 
                         $task = AssignedTaskModel::get_assigned_task($paths[3]);
 
-                        AssignedTaskViews::open_container($title);
+                        AssignedTaskViews::open_container($home, $path, $group, $title);
                         AssignedTaskViews::form_edit_assigned_task($path, $task[0], $workers, $departments, $types);
                         AssignedTaskViews::close_container();
                     }
+                    break;
+
+                case 'view':
+                    $task = AssignedTaskModel::get_assigned_task($paths[3]);
+
+                    AssignedTaskViews::open_container($home, $path, $group, $title);
+                    AssignedTaskViews::form_view_assigned_task($path, $task[0]);
+                    AssignedTaskViews::close_container();
                     break;
 
                 case 'priority':
@@ -167,7 +176,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $assigned_tasks);
             $assigned_tasks = $paginator['slice'];
 
-            AssignedTaskViews::open_container($title);
+            AssignedTaskViews::open_container($home, $path, $group, $title);
             AssignedTaskViews::form_actions($path, $actions);
             AssignedTaskViews::form_filter($path, $filter);
             AssignedTaskViews::list_assigned_tasks($path, $assigned_tasks, $actions);

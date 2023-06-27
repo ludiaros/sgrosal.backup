@@ -141,7 +141,7 @@ class MeetingModel {
                     $meeting_id,
                     '$start_date',
                     $estimated_time,
-                    '$units',
+                    '".htmlentities($units)."',
                     '".htmlentities($task_description)."',
                     ".($worker_id!='' ? $worker_id : 0).",
                     $department_id,
@@ -158,6 +158,14 @@ class MeetingModel {
 
     public static function add_assistant($meeting_id, $assistant_id) {
 
+        DB::insert(
+            "
+                UPDATE IGNORE meeting_assistants
+                SET stamp=NOW(), status=2
+                WHERE meeting_id=$meeting_id AND worker_id=$assistant_id
+            "
+        );
+
         return DB::insert(
             "
                 INSERT IGNORE INTO meeting_assistants (meeting_id, worker_id, stamp, status)
@@ -172,7 +180,7 @@ class MeetingModel {
             "
                 SELECT
                     meeting_assistants.worker_id as assistant_id,
-                    CONCAT('[', user_data.document_type, ' ', user_data.document_number, '] ', user_data.name) AS assistant_name
+                    user_data.name AS assistant_name
                 FROM meeting_assistants
                 LEFT JOIN user_data ON user_data.user_data_id=meeting_assistants.worker_id
                 WHERE meeting_assistants.meeting_id=$meeting_id AND meeting_assistants.status=2
@@ -258,7 +266,7 @@ class MeetingModel {
                     meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement,
                     GROUP_CONCAT(DISTINCT(meeting_topics.topic) ORDER BY meeting_topics.creation_date SEPARATOR '\n') AS topics,
                     departments.department_name,
-                    CONCAT(user_data.names, ' ', user_data.surnames) AS called_by,
+                    user_data.name AS called_by,
                     user_accounts.username AS created_by, meetings.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM meetings
@@ -308,7 +316,7 @@ class MeetingModel {
                     task_id, meeting_id, start_date, estimated_time, units, task_description,
                     observations, score, priority,
                     departments.department_name,
-                    CONCAT(user_data.names, ' ', user_data.surnames) AS assigned_to,
+                    user_data.name AS assigned_to,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM assigned_tasks
                 LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to

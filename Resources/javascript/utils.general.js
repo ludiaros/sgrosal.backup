@@ -110,7 +110,7 @@ window.addEvent(
         }
 
         if ($('form_add_assigned_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
         }
 
         if ($('form_edit_assigned_task')!=null) {

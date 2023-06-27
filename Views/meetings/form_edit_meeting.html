@@ -49,7 +49,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
-                        <input class="form-control p-0 px-2" type="text" id="placement" name="placement" size="50" placeholder="Lugar de la reuni&oacute;n..." value="{{meeting != null ? meeting.placement : ''}}" />
+                        <input class="form-control p-0 px-2" type="text" id="placement" name="placement" size="50" placeholder="Lugar de la reuni&oacute;n..." value="{{meeting != null ? meeting.placement|raw : ''}}" />
                     </div>
                 </div>
 
@@ -71,7 +71,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <input class="form-control p-0 px-2" type="text" id="meeting_description" name="meeting_description" size="50" placeholder="Descripci&oacute;n de la reuni&oacute;n..." value="{{meeting != null ? meeting.meeting_description : ''}}" />
+                        <input class="form-control p-0 px-2" type="text" id="meeting_description" name="meeting_description" size="50" placeholder="Descripci&oacute;n de la reuni&oacute;n..." value="{{meeting != null ? meeting.meeting_description|raw : ''}}" />
                     </div>
                 </div>
 
@@ -95,7 +95,7 @@
                             <div class="d-flex flex-row flex-wrap mt-2 gap-1">
                                 {% for assistant in assistants %}
                                 <span class="badge text-bg-light border border-secondary d-inline-flex align-items-center justify-content-between m-0 p-1 gap-1">
-                                    <span class="align-middle m-0 p-0">{{assistant.assistant_name}}</span>
+                                    <span class="align-middle m-0 p-0">{{assistant.assistant_name|raw}}</span>
                                     <button class="btn-close btn-sm m-0 p-0" name="delete" value="{{assistant.assistant_id}}" aria-label="Close"></button>
                                 </span>
                                 {% endfor %}
