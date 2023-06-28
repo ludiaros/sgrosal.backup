@@ -1,0 +1,162 @@
+<div id="form_add_assigned_task" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar {{obligation.modifier != 0 ? "pago" : 'reporte'}}
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/report">
+
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">{{obligation.modifier != 0 ? 'Pago' : 'Reporte'}}</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <label class="input-group-text p-0 px-2" name="obligation_id">{{obligation.obligation_id}}</label>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="obligation_description" size="50" value="{{obligation.obligation_description|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_ini" value="{{obligation.expiration_date|date_modify('+1 DAY')|date('Y-m-d')}}" />
+                        {% if (obligation.period!='UNDEFINED') %}
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_end" value="{{obligation.expiration_date|date_modify('+' ~ obligation.quantity ~ ' ' ~ obligation.period)|date('Y-m-d')}}" />
+                        {% else %}
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_end" />
+                        {% endif %}
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="task_description" size="35" value="{{assigned_task != null ? assigned_task.task_description : ''}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="40" placeholder="Seleccione vinculado..." autocomplete="off" required />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 px-2" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}" {{department.department_id == meeting.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="40">{{assigned_task != null ? assigned_task.observations : ''}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-star-half-stroke"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="score" min="0" max="100" value="{{assigned_task != null ? assigned_task.score : 0}}" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-arrow-up-wide-short"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="priority" min="0" max="10" value="{{assigned_task != null ? assigned_task.priority : 5}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                {% if (assigned_task!=null) %}
+                <button class="btn btn-sm btn-primary" name="action" value="UPDATE"><i class="fas fa-refresh button update"></i> ACTUALIZAR</button>
+                {% else %}
+                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                {% endif %}
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Tareas asignadas</h2>
+
+                <div style="height:36.25em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-1">
+                                <th></th>
+                                <th>Fecha<br/>Tiempo est.</th>
+                                <th>Responsable<br/>&Aacute;rea</th>
+                                <th>Descripci&oacute;n<br/>Observaciones</th>
+                                <th>Prio<br/>Puntaje</th>
+                                <!--<th></th>-->
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for task in assigned_tasks %}
+                            <tr class="table-{{task.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                                <td class='text-center'><span class="badge rounded-circle status {{task.class}}" title="{{task.title}}"><i class="fas {{task.icon}}"></i></span></td>
+                                <td>{{task.start_date}}<br/>{{task.estimated_time}} {{task.units|raw}}</td>
+                                <td>{{task.assigned_to}}<br/>{{task.department_name}}</td>
+                                <td class="text-nowrap">
+                                    <p class="description description-sm m-0 p-0" title="{{task.task_description|raw}}">{{task.task_description|raw}}</p>
+                                    <p class="description description-sm m-0 p-0" title="{{task.observations|raw}}">{{task.observations|raw}}</p>
+                                </td>
+                                <td class="text-nowrap">
+                                    <div class="input-group input-group-sm m-0 p-0">
+                                        <input class="form-control m-0 p-0 ps-2" type="text" name="priority" size="2" value="{{task.priority}}" readonly />
+                                        <label class="input-group-text"><i class="fas fa-star-half-stroke"></i></label>
+                                    </div>
+                                    <div class="input-group input-group-sm m-0 p-0">
+                                        <input class="form-control m-0 p-0 ps-2" type="text" name="score" size="2" value="{{task.score}}" readonly />
+                                        <label class="input-group-text"><i class="fas fa-arrow-up-wide-short"></i></label>
+                                    </div>
+                                </td>
+                                <!--
+                                <td>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/tasks/{{meeting != null ? meeting.meeting_id : ''}}/edit/{{task.task_id}}">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                                -->
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

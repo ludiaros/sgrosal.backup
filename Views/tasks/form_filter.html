@@ -1,0 +1,47 @@
+<form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
+    <span>
+        <div class="input-group input-group-sm">
+            <input class="form-control w-auto" type='date' name='date_ini' value='{{filter.date_ini}}' />
+            <input class="form-control w-auto" type='date' name='date_end' value='{{filter.date_end}}' />
+            <input class="form-control w-auto" type='text' name='keyword' size='25' placeholder='Descripci&oacute;n...' value='{{filter.keyword}}' />
+            <input class="form-control w-auto" type='text' name='worker' size='25' placeholder='ID/Nombre trabajador...' value='{{filter.worker}}' />
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Concepto</button>
+            <ul class="dropdown-menu p-0">
+                {% for type in filter.task_types %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="type[]" value="{{type.type_id}}" {{(type.type_id in filter.type ? 'checked' : '')}} />
+                    {{type.type_description}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Área</button>
+            <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
+                {% for department in filter.departments %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="department[]" value="{{department.department_id}}" {{(department.department_id in filter.department ? 'checked' : '')}} />
+                    {{department.department_name|raw}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
+            <ul class="dropdown-menu p-0">
+                {% for option in filter.status_options %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="status[]" value="{{option.status}}" {{(option.status in filter.status ? 'checked' : '')}} />
+                    <i class="fas {{option.icon}}"></i>
+                    {{option.description}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
+        </div>
+    </span>
+</form>

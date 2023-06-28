@@ -90,8 +90,10 @@ window.addEvent(
         }
 
         if ($('form_add_task')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
-            if ($('plant_froms')!=null) { add_select('plant_from', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+            if ($('jobs')!=null) { add_select('job', 'li', '', null, null, null); }
+            if ($('plants')!=null) { add_select('plant', 'li', '', null, null, null); }
+            if ($('plant_froms')!=null) { add_select('plant_from', 'li', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
@@ -458,106 +460,20 @@ window.addEvent(
         }
 
         if ($('form_add_task')!=null) {
-            $$('span.worker_ids').each(
-                function(e) {
-                    e.addEvent(
-                        'click',
-                        function() {
-                            $('worker_id_visible').value = e.innerHTML.replace("<br>", " ");
-                            $('worker_id').value = e.get('data-value');
-                            $$('div.select-content')[0].setStyle('display', 'none');
-                        }
-                    );
-                }
-            );
 
-            $$('span.job_ids').each(
+            $$('li.job_ids').each(
                 function(e) {
                     e.addEvent(
                         'click',
                         function() {
 
                             $('job_id_visible').value = e.innerHTML.replaceAll('<br>', ' ');
-                            $('job_id').value = e.get('data-value');
-                            $$('div.select-content')[1].setStyle('display', 'none');
 
                             $('precio_unidad').readOnly = true;
                             $('precio_unidad').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
 
                             if ($('precio_unidad').value=='0') {
                                 $('precio_unidad').readOnly = false;
-                            }
-                        }
-                    );
-                }
-            );
-
-            $$('span.plant_ids').each(
-                function(e) {
-                    e.addEvent(
-                        'click',
-                        function() {
-                            $('plant_id_visible').value = e.innerHTML.replace("<br>", " ");
-                            $('plant_id').value = e.get('data-value');
-                            $$('div.select-content')[2].setStyle('display', 'none');
-                        }
-                    );
-                }
-            );
-
-
-            $('job_id_visible').addEvent(
-                'click',
-                function() {
-                    $('job_id_visible').select();
-                    var div = $('jobs').getElement('div.select-content');
-                    if (div.getStyle('display')=='none') {
-                        $('jobs').getElement('div.select-content').setStyle('display', 'block');
-                    }
-                    else {
-                        $('jobs').getElement('div.select-content').setStyle('display', 'none');
-                    }
-                }
-            );
-
-            $('plant_id_visible').addEvent(
-                'click',
-                function() {
-                    $('plant_id_visible').select();
-                    var div = $('plants').getElement('div.select-content');
-                    if (div.getStyle('display')=='none') {
-                        $('plants').getElement('div.select-content').setStyle('display', 'block');
-                    }
-                    else {
-                        $('plants').getElement('div.select-content').setStyle('display', 'none');
-                    }
-                }
-            );
-
-            $('job_id_visible').addEvent(
-                'keyup',
-                function() {
-                    $('job_id').value = "";
-                    $$('span.job_ids').each(
-                        function(e) {
-                            e.setStyle('display', 'none');
-                            if (e.innerHTML.toLowerCase().contains($('job_id_visible').value.toLowerCase())) {
-                                e.setStyle('display', 'block');
-                            }
-                        }
-                    );
-                }
-            );
-
-            $('plant_id_visible').addEvent(
-                'keyup',
-                function() {
-                    $('plant_id').value = "";
-                    $$('span.plant_ids').each(
-                        function(e) {
-                            e.setStyle('display', 'none');
-                            if (e.innerHTML.toLowerCase().contains($('plant_id_visible').value.toLowerCase())) {
-                                e.setStyle('display', 'block');
                             }
                         }
                     );

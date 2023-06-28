@@ -1,7 +1,10 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class TasksViews extends View {
 
@@ -26,117 +29,19 @@ class TasksViews extends View {
     }
 
     public static function form_add_task($path, $workers, $jobs, $plants) {
-        parent::$html .= "
-                <div id='form_add_task' class='form-action'>
-                    <form method='POST' action='$path/add' autocomplete='off'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar labor
-                        </span>
 
-                        <br /><label>Fecha</label>
-                        <input type='date' name='day' value='".date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'))."' />
+        $loader = new FilesystemLoader(__DIR__ . '/tasks');
+        $twig = new Environment($loader);
 
-                        <br /><label>Trabajador</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' value='' />
-                                <input id='worker_id_visible' type='text' size='50' placeholder='Seleccione trabajador...' />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."]<br/>".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-                        <br /><label>Labor</label>
-                        <span class='select search' id='jobs'>
-                            <div class='select-title'>
-                                <input type='hidden' id='job_id' name='job_id' />
-                                <input id='job_id_visible' type='text' size='50' placeholder='Seleccione labor...' />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($jobs as $job) {
-            parent::$html .= "
-                                <span class='job_ids' data-value='".$job['job_id']."'>[".$job['internal_code']."]<br/>".$job['job_description']."<br/>(V.U $ ".$job['price'].")</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-                        <br /><label>Precio por unidad</label>
-                        $ <input type='number' id='precio_unidad' name='precio_unidad' min='0.1' max='9999999' step='0.1' readonly />
-
-                        <br /><label>Planta</label>
-                        <input name='cantidad_ingresada' type='text' size='10' placeholder='Fil*Col+Uni' />
-                        <span class='select search' id='plants'>
-                            <div class='select-title'>
-                                <input type='hidden' id='plant_id' name='plant_id' value='1' />
-                                <input id='plant_id_visible' type='text' size='45' value='- Sin definir -' />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($plants as $plant) {
-            parent::$html .= "
-                                <span class='plant_ids' data-value='".$plant['product_id']."'>".$plant['common_name']." [".$plant['packing']."]</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-                        <br /><label>Desde</label>
-                        <input name='cantidad_usada' type='text' size='10' placeholder='Fil*Col+Uni' />
-                        <span class='select search' id='plant_froms'>
-                            <div class='select-title'>
-                                <input type='hidden' id='plant_from_id' name='plant_from_id' value='1' />
-                                <input id='plant_from_id_visible' type='text' size='45' value='- Sin definir -' />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($plants as $plant) {
-            parent::$html .= "
-                                <span class='plant_from_ids' data-value='".$plant['product_id']."'>".$plant['common_name']." [".$plant['packing']."]</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-
-                        <input type='hidden' name='lote' value='0' />
-
-                        <br /><label>Secci&oacute;n</label>
-                        <input type='text' name='seccion' size='3' value='0' />
-
-                        <br /><label>Secci&oacute;n origen</label>
-                        <input type='text' name='seccion_origen' size='3' value='0' />
-
-                        <br /><label>Mesa</label>
-                        <input type='text' name='mesa' size='3' value='0' />
-
-                        <br /><label>Observaciones</label>
-                        <textarea name='observations' placeholder='Observaciones...' cols='45'></textarea>
-
-                        <br /><label>Calificaci&oacute;n</label>
-                        <input type='number' name='calification' min='0' max='100' value='100' />
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_add_task.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'jobs' => $jobs,
+                'plants' => $plants
+            ]
+        );
     }
 
     public static function form_edit_task($path, $task) {

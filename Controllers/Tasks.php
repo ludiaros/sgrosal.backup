@@ -85,7 +85,8 @@ class Controller {
                         $jobs = TasksModel::get_jobs($filter);
 
                         $filter['status'] = array(2);
-                        $plants = PlantsModel::get_products($filter);
+                        //$plants = PlantsModel::get_products($filter);
+                        $plants = PlantsModel::pg_get_plants();
 
                         TasksViews::open_container($title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);

@@ -42,7 +42,7 @@ class Controller {
                     if (isset($_POST['action'])) {
                         if ($_POST['obligation_description']!='') {
                             ObligationsModel::add_obligation(
-                                $_POST['created_by'],
+                                $_SESSION[$appname]['profile']['id'],
                                 $_POST['obligation_description'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
@@ -67,7 +67,7 @@ class Controller {
                         $periods = ObligationsModel::get_periods();
 
                         ObligationsViews::open_container($title);
-                        ObligationsViews::form_add_obligation($path, $_SESSION[$appname]['profile']['id'], $departments, $workers, $types, $categories, $periods);
+                        ObligationsViews::form_add_obligation($path, $departments, $workers, $types, $categories, $periods);
                         ObligationsViews::close_container();
                     }
                     break;
@@ -160,14 +160,14 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'view':
+                /*case 'view':
                     $obligation = ObligationsModel::get_obligation($paths[3]);
                     $obligation_items = ObligationsModel::get_obligation_items($paths[3], $paths[4]);
 
                     ObligationsViews::open_container($title);
                     ObligationsViews::form_view_obligation($path, $obligation[0], $obligation_items);
                     ObligationsViews::close_container();
-                    break;
+                    break;*/
 
                 default:
                     echo "<script>window.history.go(-1);</script>";

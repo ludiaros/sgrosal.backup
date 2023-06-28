@@ -218,6 +218,65 @@ class PlantsModel {
         );
     }
 
+    public static function pg_get_plants() {
+
+        require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
+
+        $plants = PG::query(
+            "
+                SELECT
+                    TRIM(procodigo) AS product_id, TRIM(pronombre) AS product_description, TRIM(tllnombre) AS packing,
+                    TRIM(proubicaci) AS section, 0 AS price,
+                    TRIM(procodigo) AS plant_id, TRIM(procorto) AS common_name,
+                    '' AS substratum, '' AS irrigation, '' AS sunlight,
+                    proactivo AS status, '' AS icon, '' AS class, 'Activo' AS title
+                FROM manager_rosal.producto
+                LEFT JOIN manager_rosal.talla ON tllcodigo=protalla
+                WHERE prolinea IN ('20', '26', '33', '40') AND proactivo>0
+                ORDER BY product_description, packing;
+            "
+        );
+
+        /*$inserts = [];
+        $updates = [];
+
+        foreach ($plants as $plant) {
+            $inserts[] = "
+                (
+                    '".$plant['product_id']."',
+                    '".htmlentities($plant['product_description'])."',
+                    ".$plant['price'].",
+                    '".$plant['section']."',
+                    0,
+                    '".$plant['packing']."',
+                    0,
+                    0,
+                    ".$plant['status']."+1,
+                )
+            ";
+            $updates[] = "
+                UPDATE IGNORE products
+                SET
+                    product_description='".htmlentities($plant['product_description'])."',
+                    section='".$plant['section']."',
+                    packing='".$plant['packing']."'
+                WHERE product_id='".$plant['product_id']."'
+            ";
+        }
+
+        DB::set_debug(true);
+
+        DB::insert(
+            "
+                INSERT IGNORE INTO products (product_id, product_description, price, section, quantity, packing, category_id, plant_id, status)
+                VALUES ".implode(',', $inserts)."
+            "
+        );
+        DB::update(implode(';', $updates));*/
+
+        return $plants;
+    }
+
     public static function get_products($filter=null, $mode=null) {
 
         $where = "plant_products.plant_id!=0";
@@ -265,7 +324,6 @@ class PlantsModel {
             ",
             $mode
         );
-
     }
 }
 ?>

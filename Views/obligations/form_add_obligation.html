@@ -1,0 +1,92 @@
+<div id="form_add_obligation" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar obligación
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm border">
+                <h2 class="fs-6 border-bottom fw-semibold">Detalles</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="obligation_description" size="50" placeholder="Descripci&oacute;n..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="type_id">
+                            {% for type in types %}
+                            <option value="{{type.type_id}}">{{type.type_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="category_id">
+                            <option value="0">- Seleccione -</option>
+                            {% for category in categories %}
+                            <option value="{{category.category_id}}">{{category.category_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-stopwatch"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="365" value="1" />
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="period">
+                            {% for key,value in periods %}
+                            <option value="{{key}}">{{value|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-bell"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="alert_time" min="0" max="60" value="15" />
+                        <label class="input-group-text p-0 px-2"> días previos</label>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 px-2" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

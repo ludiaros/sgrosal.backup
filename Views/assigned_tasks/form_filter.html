@@ -21,7 +21,7 @@
             <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
                 {% for department in filter.departments %}
                 <li class="p-2 border-bottom">
-                    <input type="checkbox" name="department[]" value="{{department.department_id}}" {{(option.status in filter.department ? 'checked' : '')}} />
+                    <input type="checkbox" name="department[]" value="{{department.department_id}}" {{(department.department_id in filter.department ? 'checked' : '')}} />
                     {{department.department_name|raw}}
                 </li>
                 {% endfor %}

@@ -69,8 +69,11 @@ class PG {
         }
 
         $result = [];
+        $i=0;
         while ( ($row = pg_fetch_assoc($return)) !== FALSE) {
-            $result[] = $row;
+            $result[$i] = $row;
+            $result[$i]["index"] = $i;
+            $i++;
         }
 
         if (self::$debug==true) {
@@ -106,8 +109,11 @@ class PG {
             }
 
             $result = [];
-            while ( ($row = pg_fetch_assoc($return)) !== false) {
-                $result[] = $row;
+            $i=0;
+            while ( ($row = pg_fetch_assoc($return)) !== FALSE) {
+                $result[$i] = $row;
+                $result[$i]["index"] = $i;
+                $i++;
             }
 
             if (self::$debug==true) {

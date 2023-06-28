@@ -150,7 +150,7 @@ class AssignedTaskModel {
     public static function get_assigned_tasks($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "assigned_tasks.status ASC, assigned_tasks.priority ASC, assigned_tasks.start_date ASC";
+        $order = "assigned_tasks.status ASC, assigned_tasks.priority DESC, assigned_tasks.start_date ASC";
 
         return DB::select(
             "

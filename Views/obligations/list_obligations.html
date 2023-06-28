@@ -1,0 +1,53 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th></th>
+                <th>Tipo - Motivo<br/>Descripción</th>
+                <th>Área<br/>Periodo [Alerta]</th>
+                <th>Vence<br/>&Uacute;ltimo reporte</th>
+                <th>Observaciones</th>
+                <th>Revisó</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for obligation in obligations %}
+            <tr class="table-{{obligation.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{obligation.class}}" title="{{obligation.title}}"><i class="fas {{obligation.icon}}"></i></span></td>
+                <td>{{obligation.type_description}} - <em>{{obligation.category_description}}</em><br/>{{obligation.obligation_description|raw}}</td>
+                <td>
+                    {{obligation.department_name|raw}}
+                    <br/>
+                    {{obligation.period != 'UNDEFINED' ? 'Cada '~obligation.quantity~' '~periods[obligation.period] : periods[obligation.period]}} [<em>{{obligation.alert_time}} d&iacute;as antes</em>]
+                </td>
+                <td>
+                    <strong>{{obligation.expiration_date}}</strong>
+                    <br/>
+                    {{obligation.last_payment=='' or obligation.last_payment==0 ? 'N/A' : ('<span class="quantity income">$ '~obligation.last_payment|number_format(2, ',', '.')~'</span>')|raw}}
+                </td>
+                <td>
+                    <form method="POST" action="{{path}}/observation">
+                        <div class="input-group input-group-sm">
+                            <input type="hidden" name="referral_id" value="{{obligation.obligation_id}}" />
+                            <textarea class="form-control m-0 p-0 ps-1" name="observations" rows="2" cols="15">{{obligation.observations}}</textarea>
+                            <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                </td>
+                <td title="{{obligation.review_date}}">{{obligation.username}}</td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((obligation.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": obligation.obligation_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

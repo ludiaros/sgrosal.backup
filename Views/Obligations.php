@@ -1,198 +1,64 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class ObligationsViews extends View {
 
-    public static function form_add_obligation($path, $created_by, $departments, $workers, $types, $categories, $periods) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_add_obligation' method='POST' action='$path/add'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar obligación
-                        </span>
+    public static function form_add_obligation($path, $departments, $workers, $types, $categories, $periods) {
 
-                        <input type='hidden' name='created_by' value='$created_by' />
+        $loader = new FilesystemLoader(__DIR__ . '/obligations');
+        $twig = new Environment($loader);
 
-                        <br /><label class='small'>Descripci&oacute;n</label>
-                        <input type='text' name='obligation_description' size='50' placeholder='Descripción...' required />
-
-                        <br /><label class='small'>Tipo/Motivo</label>
-                        <select name='type_id'>
-        ";
-        foreach ($types as $type) {
-            parent::$html .= "
-                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-                        <select name='category_id'>
-        ";
-        foreach ($categories as $category) {
-            parent::$html .= "
-                            <option value='".$category['category_id']."'>".$category['category_description']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Periodo</label>
-                        <span class='form-field'>Cada</span>
-                        <input type='number' name='quantity' min='1' max='365' value='1' />
-                        <select name='period' required>
-        ";
-        foreach ($periods as $key=>$value) {
-            parent::$html .= "
-                            <option value='".$key."'>".$value."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Alerta</label>
-                        <input type='number' name='alert_time' min='0' max='60' value='15' placeholder='Alerta...' required />
-                        &nbsp;días previos
-
-                        <br /><label class='small'>Área</label>
-                        <select name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Observaciones</label>
-                        <textarea name='observations' cols='50'></textarea>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Guardar cambios'><i class='fas fa-plus button create'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_add_obligation.html',
+            [
+                'path' => $path,
+                'departments' => $departments,
+                'workers' => $workers,
+                'types' => $types,
+                'categories' => $categories,
+                'periods' => $periods
+            ]
+        );
     }
 
     public static function form_edit_obligation($path, $obligation, $departments, $workers, $types, $categories, $periods) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_add_obligation' method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar obligación
-                        </span>
 
-                        <br /><label class='small'>ID</label>
-                        <input type='text' name='obligation_id' size='10' value='".$obligation['obligation_id']."' readonly />
+        $loader = new FilesystemLoader(__DIR__ . '/obligations');
+        $twig = new Environment($loader);
 
-                        <br /><label class='small'>Descripci&oacute;n</label>
-                        <input type='text' name='obligation_description' size='50' value='".$obligation['obligation_description']."' required />
-
-                        <br /><label class='small'>Tipo/Motivo</label>
-                        <select name='type_id'>
-        ";
-        foreach ($types as $type) {
-            if ($type['type_id']==$obligation['type_id']) {
-                parent::$html .= "
-                            <option value='".$type['type_id']."' selected>".$type['type_description']."</option>
-                ";
-            }
-            else {
-                parent::$html .= "
-                            <option value='".$type['type_id']."'>".$type['type_description']."</option>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </select>
-                        <select name='category_id'>
-        ";
-        foreach ($categories as $category) {
-            if ($category['category_id']==$obligation['category_id']) {
-                parent::$html .= "
-                            <option value='".$category['category_id']."' selected>".$category['category_description']."</option>
-                ";
-            }
-            else {
-                parent::$html .= "
-                            <option value='".$category['category_id']."'>".$category['category_description']."</option>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Periodo</label>
-                        <input type='number' name='quantity' min='1' max='365' value='".$obligation['quantity']."' />
-                        <select name='period' required>
-        ";
-        foreach ($periods as $key=>$value) {
-            if ($key==$obligation['period']) {
-                parent::$html .= "
-                            <option value='".$key."' selected>".$value."</option>
-                ";
-            }
-            else {
-                parent::$html .= "
-                            <option value='".$key."'>".$value."</option>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Alerta</label>
-                        <input type='number' name='alert_time' min='1' max='60' value='".$obligation['alert_time']."' required />
-                        &nbsp;días previos
-
-                        <br /><label class='small'>Área</label>
-                        <select name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-            ";
-            if ($department['department_id']==$obligation['department_id']) {
-                parent::$html .= "
-                            <option value='".$department['department_id']."' selected>".$department['department_name']."</option>
-                ";
-            }
-            else {
-                parent::$html .= "
-                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Observaciones</label>
-                        <textarea name='observations' cols='50'>".$obligation['observations']."</textarea>
-
-                        <span class='actions'>
-                            <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-rotate button update'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_edit_obligation.html',
+            [
+                'path' => $path,
+                'obligation' => $obligation,
+                'departments' => $departments,
+                'workers' => $workers,
+                'types' => $types,
+                'categories' => $categories,
+                'periods' => $periods
+            ]
+        );
     }
 
     public static function form_obligation_payments($path, $obligation, $payments) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/obligations');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_obligation_payments.html',
+            [
+                'path' => $path,
+                'obligation' => $obligation,
+                'payments' => $payments
+            ]
+        );
         parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_obligation_payments' method='POST' action='$path/report'>
-                        <div class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar ".($obligation['modifier']!=0 ? "pago" : "reporte")."
-                        </div>
-
-                        <fieldset>
-                            <legend>Agregar ".($obligation['modifier']!=0 ? "pago" : "reporte")."</legend>
-
                             <br /><label class='small'>Descripción</label>
                             <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
                             <input type='text' size='40' value='".$obligation['obligation_description']."' readonly />
@@ -426,173 +292,33 @@ class ObligationsViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='keyword' placeholder='Descripci&oacute;n...' value='".$filter['keyword']."' />
 
-                        <span class='select big'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Tipo...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['types'] as $type) {
-            if (in_array($type['type_id'], $filter['type'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='type[]' value='".$type['type_id']."' checked='checked' />
-                                    ".$type['type_description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='type[]' value='".$type['type_id']."' />
-                                    ".$type['type_description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/obligations');
+        $twig = new Environment($loader);
 
-                        <span class='select big'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> &Aacute;rea...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['departments'] as $department) {
-            if (in_array($department['department_id'], $filter['department'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' checked='checked' />
-                                    ".$department['department_name']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='department[]' value='".$department['department_id']."' />
-                                    ".$department['department_name']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_obligations($path, $obligations, $periods, $actions) {
-        parent::$html .= "
-                <div class='content'>
-                    <table class='data'>
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>Tipo - Motivo<br/>Descripción</th>
-                                <th>Área<br/>Periodo [Alerta]</th>
-                                <th>Vence<br/>&Uacute;ltimo reporte</th>
-                                <th>Observaciones</th>
-                                <th>Revisó</th>
-                                <th></th>
-                            </tr>
-                        </thead>
 
-                        <tbody>
-        ";
-        if ($obligations != null) {
-            foreach ($obligations as $obligation) {
-                parent::$html .= "
-                            <tr class='".$obligation['class']."'>
-                                <td style='text-align:center;'><h1 class='status ".$obligation['class']."' title='".$obligation['title']."'><i class='fas ".$obligation['icon']."'></i></h1></td>
-                                <td>
-                                    ".$obligation['type_description']." - <em>".$obligation['category_description']."</em>
-                                    <br/>
-                                    ".$obligation['obligation_description']."
-                                </td>
-                                <td>
-                                    ".$obligation['department_name']."
-                                    <br/>
-                                    ".($obligation['period']!='UNDEFINED' ? 'Cada '.$obligation['quantity'].' '.$periods[$obligation['period']] : $periods[$obligation['period']])." [<em>".$obligation['alert_time']." d&iacute;as antes</em>]
-                                </td>
-                                <td>
-                                    <strong>".$obligation['expiration_date']."</strong>
-                                    <br/>
-                                    ".($obligation['last_payment']=='' || $obligation['last_payment']==0 ? 'N/A' : "<span class='quantity income'>$ ".number_format($obligation['last_payment'], 2, ',', '.')."</span>")."
-                                </td>
+        $loader = new FilesystemLoader(__DIR__ . '/obligations');
+        $twig = new Environment($loader);
 
-                                <td>
-                                    <form method='POST' action='$path/observation'>
-                                        <input type='hidden' name='referral_id' value='".$obligation['obligation_id']."'/>
-                                        <textarea name='observations' rows='2' cols='25'>".$obligation['observations']."</textarea>
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                                </td>
-                                <td title='".$obligation['review_date']."'>".$obligation['username']."</td>
-
-                                <td class='actions'>
-                ";
-                foreach ($actions as $action) {
-                    if (in_array($obligation['status'], $action['if_status']) && $action['type']=='card') {
-                        parent::$html .= "
-                                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                                    </a>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </td>
-                            </tr>
-                        ";
-            }
-        }
-        parent::$html .= "
-                        </tbody>
-                    </table>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'list_obligations.html',
+            [
+                'path' => $path,
+                'obligations' => $obligations,
+                'periods' => $periods,
+                'actions' => $actions
+            ]
+        );
     }
 }
 ?>

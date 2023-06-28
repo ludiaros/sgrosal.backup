@@ -141,10 +141,10 @@ class ObligationsModel {
 
         return array(
             'UNDEFINED' =>'Sin definir',
-            'DAY'       =>'D&iacute;a(s)',
+            'DAY'       =>'Día(s)',
             'WEEK'      =>'Semana(s)',
             'MONTH'     =>'Mes(es)',
-            'YEAR'      =>'A&ntilde;o(s)'
+            'YEAR'      =>'Año(s)'
         );
     }
 
