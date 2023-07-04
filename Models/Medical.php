@@ -182,6 +182,18 @@ class MedicalModel {
         );
     }
 
+    public static function get_event_types() {
+
+        return [
+            'E.G.'=>'Enfermedad general',
+            'E.L.'=>'Enfermedad laboral',
+            'A.T.'=>'Accidente de trabajo',
+            'L.M.'=>'Licencia de maternidad',
+            'L.P.'=>'Licencia de paternidad (Ley María)',
+            'A.V.'=>'Accidente de tránsito (SOAT)'
+        ];
+    }
+
     public static function get_pending_payments() {
 
         return DB::select(

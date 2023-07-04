@@ -58,113 +58,23 @@ class ObligationsViews extends View {
                 'payments' => $payments
             ]
         );
-        parent::$html .= "
-                            <br /><label class='small'>Descripción</label>
-                            <input type='hidden' name='obligation_id' value='".$obligation['obligation_id']."' />
-                            <input type='text' size='40' value='".$obligation['obligation_description']."' readonly />
-
-                            <br /><label class='small'>Desde</label>
-                            <input type='date' name='date_ini' value='".date('Y-m-d', strtotime($obligation['expiration_date']." +1 DAYS"))."' required />
-        ";
-        if ($obligation['period']!='UNDEFINED') {
-            parent::$html .= "
-                            <br /><label class='small'>Hasta</label>
-                            <input type='date' name='date_end' value='".date('Y-m-d', strtotime($obligation['expiration_date']." +".$obligation['quantity']." ".$obligation['period']."S"))."' required />
-            ";
-        }
-        else {
-            parent::$html .= "
-                            <input type='date' name='date_end' />
-            ";
-        }
-
-        if ($obligation['modifier']!=0) {
-            parent::$html .= "
-
-                            <br /><label class='small'>Valor</label>
-                            <input type='number' name='paid' step='0.01' min='0.01' max='9999999999' value='".$obligation['last_payment']."' placeholder='Valor...' required />
-
-                            <br /><label class='small'>Proveedor</label>
-                            <input type='text' name='provider' size='40' placeholder='Nombre empresa...' />
-
-                            <br /><label class='small'>Contacto</label>
-                            <input type='text' name='contact_name' size='25' placeholder='Nombre...' />
-                            <input type='text' name='contact_phone' size='10' placeholder='Teléfono...' />
-            ";
-        }
-        parent::$html .= "
-                            <br /><label class='small'>Observaciones</label>
-                            <textarea name='observations' cols='40'></textarea>
-
-                            <br /><label class='small'>Consecutivo</label>
-                            <input type='text' name='internal_reference' size='15' placeholder='ID...' />
-
-                            <span class='actions'>
-                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>".($obligation['modifier']!=0 ? "Pagos" : "Reportes")." anteriores</legend>
-
-                            <div class='item-container'>
-                                <table class='data'>
-                                    <thead>
-                                        <tr>
-                                            <th>Periodo</th>
-                                            <th>Reportó<br/>Fecha</th>
-        ";
-        if ($obligation['modifier']!=0) {
-            parent::$html .= "
-                                            <th>Proveedor<br/>Valor</th>
-                                            <th>Contacto</th>
-            ";
-        }
-        parent::$html .= "
-                                            <th>Observaciones</th>
-                                            <th>Referencia</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-        ";
-        if ($payments!=null && count($payments)>0) {
-            foreach ($payments as $payment) {
-                parent::$html .= "
-                                        <tr>
-                                            <td>".$payment['date_ini']."<br/>".$payment['date_end']."</td>
-                                            <td>".$payment['username']."<br/>".$payment['creation_date']."</td>
-                ";
-                if ($obligation['modifier']!=0) {
-                    parent::$html .= "
-                                            <td>".$payment['provider']."<br/>$ ".number_format($payment['paid'], 0, ',', '.')."</td>
-                                            <td>".$payment['contact_name']."<br/>".$payment['contact_phone']."</td>
-                    ";
-                }
-                parent::$html .= "
-                                            <td>".$payment['observations']."</td>
-                                            <td>".$payment['internal_reference']."</td>
-                                            <td></td>
-                                        </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                                    </tbody>
-
-                                    <tfoot>
-                                    </tfoot>
-                                </table>
-                            </div>
-                        </fieldset>
-                    </form>
-                </div>
-        ";
     }
 
-    public static function form_view_obligation($path, $obligation, $obligation_items) {
-        parent::$html .= "
+    public static function form_view_obligation($path, $obligation, $periods, $payments) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/obligations');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_obligation.html',
+            [
+                'path' => $path,
+                'obligation' => $obligation,
+                'periods' => $periods,
+                'payments' => $payments
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_obligation' method='POST' action='$path/view'>
                         <span class='form-title'>
@@ -288,7 +198,7 @@ class ObligationsViews extends View {
                         </div>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function form_filter($path, $filter) {

@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Cashbox.php");
@@ -16,8 +16,10 @@ class Controller {
         include_once("./Views/Obligations.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -66,7 +68,7 @@ class Controller {
                         $categories = CashboxModel::get_movement_categories('obligations');
                         $periods = ObligationsModel::get_periods();
 
-                        ObligationsViews::open_container($title);
+                        ObligationsViews::open_container($home, $path, $group, $title);
                         ObligationsViews::form_add_obligation($path, $departments, $workers, $types, $categories, $periods);
                         ObligationsViews::close_container();
                     }
@@ -101,7 +103,7 @@ class Controller {
                         $categories = CashboxModel::get_movement_categories('obligations');
                         $periods = ObligationsModel::get_periods();
 
-                        ObligationsViews::open_container($title);
+                        ObligationsViews::open_container($home, $path, $group, $title);
                         ObligationsViews::form_edit_obligation($path, $obligation[0], $departments, $workers, $types, $categories, $periods);
                         ObligationsViews::close_container();
                     }
@@ -144,7 +146,7 @@ class Controller {
                         $obligation = ObligationsModel::get_obligation($paths[3]);
                         $payments = ObligationsModel::get_obligation_payments($paths[3]);
 
-                        ObligationsViews::open_container($title);
+                        ObligationsViews::open_container($home, $path, $group, $title);
                         ObligationsViews::form_obligation_payments($path, $obligation[0], $payments);
                         ObligationsViews::close_container();
                     }
@@ -160,14 +162,15 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                /*case 'view':
+                case 'view':
                     $obligation = ObligationsModel::get_obligation($paths[3]);
-                    $obligation_items = ObligationsModel::get_obligation_items($paths[3], $paths[4]);
+                    $payments = ObligationsModel::get_obligation_payments($paths[3]);
+                    $periods = ObligationsModel::get_periods();
 
-                    ObligationsViews::open_container($title);
-                    ObligationsViews::form_view_obligation($path, $obligation[0], $obligation_items);
+                    ObligationsViews::open_container($home, $path, $group, $title);
+                    ObligationsViews::form_view_obligation($path, $obligation[0], $periods, $payments);
                     ObligationsViews::close_container();
-                    break;*/
+                    break;
 
                 default:
                     echo "<script>window.history.go(-1);</script>";
@@ -196,7 +199,7 @@ class Controller {
             $obligations = ObligationsModel::get_obligations($filter);
             $periods = ObligationsModel::get_periods();
 
-            ObligationsViews::open_container($title);
+            ObligationsViews::open_container($home, $path, $group, $title);
             ObligationsViews::form_actions($path, $actions);
             ObligationsViews::form_filter($path, $filter);
             ObligationsViews::list_obligations($path, $obligations, $periods, $actions);

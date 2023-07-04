@@ -70,9 +70,10 @@ class Controller {
                         $filter['employee'] = true;
 
                         $workers = WorkersModel::get_workers($filter);
+                        $event_types = MedicalModel::get_event_types();
 
                         MedicalViews::open_container($home, $path, $group, $title);
-                        MedicalViews::form_add_medical_report($path, $workers);
+                        MedicalViews::form_add_medical_report($path, $workers, $event_types);
                         MedicalViews::close_container();
                     }
                     break;
@@ -113,9 +114,10 @@ class Controller {
                     }
                     else {
                         $medical_report = MedicalModel::get_medical_report($paths[3]);
+                        $event_types = MedicalModel::get_event_types();
 
                         MedicalViews::open_container($home, $path, $group, $title);
-                        MedicalViews::form_edit_medical_report($path, $medical_report[0]);
+                        MedicalViews::form_edit_medical_report($path, $medical_report[0], $event_types);
                         MedicalViews::close_container();
                     }
                     break;
@@ -136,9 +138,10 @@ class Controller {
 
                 case 'view':
                     $medical_report = MedicalModel::get_medical_report($paths[3]);
+                    $event_types = MedicalModel::get_event_types();
 
                     MedicalViews::open_container($home, $path, $group, $title);
-                    MedicalViews::form_view_medical_report($path, $medical_report[0]);
+                    MedicalViews::form_view_medical_report($path, $medical_report[0], $event_types);
                     MedicalViews::close_container();
                     break;
 
@@ -224,7 +227,7 @@ class Controller {
             $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(40,41);
 
             $filter['status_options'] = Utilities::get_status_descriptions('medical');
-            $filter['event_types'] = array('A.T.'=>'Accidente de trabajo', 'E.G.'=>'Enfermedad general');
+            $filter['event_types'] = MedicalModel::get_event_types();
 
             $medical_reports = MedicalModel::get_medical_reports($filter);
             $totals = MedicalModel::get_totals($filter)[0];

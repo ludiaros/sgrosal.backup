@@ -8,161 +8,49 @@ use Twig\Loader\FilesystemLoader;
 
 class MedicalViews extends View {
 
-    /*public static function form_add_medical_report($path, $workers) {
+    public static function form_add_medical_report($path, $workers, $event_types) {
 
         $loader = new FilesystemLoader(__DIR__ . '/medical');
         $twig = new Environment($loader);
 
-        parent::$html .= $twig->render('form_add_medical_report.html.twig', ['path' => $path, 'workers' => $workers]);
-    }*/
-    public static function form_add_medical_report($path, $workers) {
-        parent::$html .= "
-                <div id='form_add_medical_report' class='form-action'>
-                    <form method='POST' action='$path/add' autocomplete='off'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar incapacidad
-                        </span>
-
-                        <br /><label>Trabajador</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='55' placeholder='Seleccione trabajador...' />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-                        <br /><label>Duraci&oacute;n</label>
-                        <input type='date' name='start_date' />
-                        <input type='number' name='days' min='1' max='999' value='1' onclick='this.select()' />
-                        <label>Días</label>
-
-                        <br /><label>Diagn&oacute;stico</label>
-                        <select name='event_type'>
-                            <option>A.T.</option>
-                            <option>E.G.</option>
-                        </select>
-                        <input type='text' name='diagnosis_code' size='10' placeholder='C&oacute;digo...' />
-                        <input type='text' name='diagnosis_description' size='50' placeholder='Descripci&oacute;n...' />
-
-                        <br /><label>Observaciones</label>
-                        <textarea name='observations' placeholder='Observaciones...' cols='50'></textarea>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_add_medical_report.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'event_types' => $event_types
+            ]
+        );
     }
 
-    public static function form_edit_medical_report($path, $report) {
-        parent::$html .= "
-                <div id='form_editar_report' class='form-action'>
-                    <form method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar incapacidad
-                        </span>
+    public static function form_edit_medical_report($path, $report, $event_types) {
 
-                        <input type='hidden' name='report_id' value='".$report['report_id']."' />
+        $loader = new FilesystemLoader(__DIR__ . '/medical');
+        $twig = new Environment($loader);
 
-                        <br /><label>Trabajador</label>
-                        <input type='text' size='50' value='[".$report['document_type']." ".$report['document_number']."] ".$report['name']."' disabled />
-
-                        <br /><label>Duraci&oacute;n</label>
-                        <input type='date' name='start_date' value=".$report['start_date']." />
-                        <input type='number' name='days' min='1' max='999' value='".$report['days']."' onclick='this.select()' />
-                        <label>Días</label>
-
-                        <br /><label>Diagn&oacute;stico</label>
-                        <select name='event_type'>
-                            <option>".$report['event_type']."</option>
-                            <option>A.T.</option>
-                            <option>E.G.</option>
-                        </select>
-                        <input type='text' name='diagnosis_code' size='10' value=".$report['diagnosis_code']." placeholder='C&oacute;digo...' />
-                        <input type='text' name='diagnosis_description' size='50' value=".$report['diagnosis_description']." placeholder='Descripci&oacute;n...' />
-
-                        <br /><label>Observaciones</label>
-                        <textarea name='observations' cols='50'>".$report['observations']."</textarea>
-        ";
-        if ($report['tracking_code']=='') {
-            parent::$html .= "
-
-                        <br /><label>Radicar?</label>
-                        <input type='text' name='tracking_code' size='25' placeholder='Número de radicado...' />
-            ";
-        }
-        else {
-            parent::$html .= "
-
-                        <br /><label># Radicado</label>
-                        <input type='text' name='tracking_code' size='25' value='".$report['tracking_code']."' readonly />
-            ";
-        }
-
-        parent::$html .= "
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Abrir'><i class='fas fa-save button save'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_edit_medical_report.html',
+            [
+                'path' => $path,
+                'report' => $report,
+                'event_types' => $event_types
+            ]
+        );
     }
 
-    public static function form_view_medical_report($path, $medical_report) {
-        parent::$html .= "
-                <div id='form_add_medical_report' class='form-action'>
-                    <form method='POST' action='$path/view'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver incapacidad
-                        </span>
+    public static function form_view_medical_report($path, $report, $event_types) {
 
-                        <br /><label>Fecha de registro</label>
-                        <input type='text' size='25' value='".$medical_report['creation_date']."' disabled />
+        $loader = new FilesystemLoader(__DIR__ . '/medical');
+        $twig = new Environment($loader);
 
-                        <br /><label>Fecha de labor</label>
-                        <input type='text' size='15' value='".$medical_report['day']."' disabled />
-
-                        <br /><label>Trabajador</label>
-                        <input type='text' size='50' value='[".$medical_report['document_type']." ".$medical_report['document_number']."] ".$medical_report['name']."' disabled />
-
-                        <br /><label>Labor</label>
-                        <input type='text' size='50' value='[".$medical_report['internal_code']."] ".$medical_report['job_description']."' disabled />
-
-                        <br /><label>Planta</label>
-                        <input type='text' size='50' value='".$medical_report['common_name']." <<".$medical_report['scientific_name'].">>' disabled />
-
-                        <br /><label>Seccion - Lote - Mesa</label>
-                        <input type='text' size='15' value='".$medical_report['seccion']." - ".$medical_report['lote']." - ".$medical_report['mesa']."' disabled />
-
-                        <br /><label>Cantidad</label>
-                        <input type='text' size='50' value='".$medical_report['cantidad_ingresada']." = ".$medical_report['cantidad_unidades']."' disabled />
-
-                        <br /><label>Precio unidad</label>
-                        <input type='text' size='15' value='$ ".number_format($medical_report['price'], 2, ',', '.')."' disabled />
-
-                        <br /><label>Total a pagar</label>
-                        <input type='text' size='25' value='$ ".number_format($medical_report['cantidad_unidades']*$medical_report['price'], 2, ',', '.')."' disabled />
-
-                        <br /><label>Observaciones</label>
-                        <textarea cols='50' disabled>".$medical_report['observations']."</textarea>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_view_medical_report.html',
+            [
+                'path' => $path,
+                'report' => $report,
+                'event_types' => $event_types
+            ]
+        );
     }
 
     public static function form_payment_record($path, $actions, $epss, $payments) {
@@ -501,6 +389,7 @@ class MedicalViews extends View {
         parent::$html .= $twig->render(
             'form_filter.html',
             [
+                'path' => $path,
                 'filter' => $filter
             ]
         );

@@ -424,7 +424,7 @@ class TasksModel {
                     tasks.plant_id, tasks.plant_from_id,
                     products_from.packing AS packing_from,
                     products_to.packing AS packing_to,
-                    plants.common_name,
+                    products_to.shortname AS common_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id

@@ -245,6 +245,7 @@ class PlantsModel {
                 (
                     '".$plant['product_id']."',
                     '".htmlentities($plant['product_description'])."',
+                    '".htmlentities($plant['common_name'])."',
                     ".$plant['price'].",
                     '".$plant['section']."',
                     0,
@@ -258,6 +259,7 @@ class PlantsModel {
                 UPDATE IGNORE products
                 SET
                     product_description='".htmlentities($plant['product_description'])."',
+                    shortname='".htmlentities($plant['common_name'])."',
                     section='".$plant['section']."',
                     packing='".$plant['packing']."'
                 WHERE product_id='".$plant['product_id']."'
@@ -268,7 +270,7 @@ class PlantsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO products (product_id, product_description, price, section, quantity, packing, category_id, plant_id, status)
+                INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, category_id, plant_id, status)
                 VALUES ".implode(',', $inserts)."
             "
         );
@@ -324,6 +326,7 @@ class PlantsModel {
             ",
             $mode
         );
+
     }
 }
 ?>

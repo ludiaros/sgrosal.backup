@@ -16,7 +16,7 @@
             {% for obligation in obligations %}
             <tr class="table-{{obligation.class|replace({'enabled':'success', 'disabled':'danger'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{obligation.class}}" title="{{obligation.title}}"><i class="fas {{obligation.icon}}"></i></span></td>
-                <td>{{obligation.type_description}} - <em>{{obligation.category_description}}</em><br/>{{obligation.obligation_description|raw}}</td>
+                <td>{{obligation.type_description}} - <em>{{obligation.category_description|raw}}</em><br/>{{obligation.obligation_description|raw}}</td>
                 <td>
                     {{obligation.department_name|raw}}
                     <br/>
@@ -31,7 +31,7 @@
                     <form method="POST" action="{{path}}/observation">
                         <div class="input-group input-group-sm">
                             <input type="hidden" name="referral_id" value="{{obligation.obligation_id}}" />
-                            <textarea class="form-control m-0 p-0 ps-1" name="observations" rows="2" cols="15">{{obligation.observations}}</textarea>
+                            <textarea class="form-control m-0 p-0 ps-1" name="observations" rows="2" cols="15">{{obligation.observations|raw}}</textarea>
                             <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-save"></i></button>
                         </div>
                     </form>

@@ -185,7 +185,7 @@ window.addEvent(
         }
 
         if ($('form_add_medical_report')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 

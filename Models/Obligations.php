@@ -283,7 +283,8 @@ class ObligationsModel {
 
     public static function get_obligation_payments($obligation_id) {
 
-        $order_by = "obligation_payments.obligation_id";
+        $where = "obligation_payments.obligation_id=$obligation_id";
+        $order = "obligation_payments.date_ini DESC";
 
         return DB::select(
             "
@@ -298,8 +299,8 @@ class ObligationsModel {
                 FROM obligation_payments
                 LEFT JOIN user_accounts ON user_accounts.user_id=obligation_payments.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=obligation_payments.status
-                WHERE obligation_id=$obligation_id
-                ORDER BY $order_by
+                WHERE $where
+                ORDER BY $order
             "
         );
     }

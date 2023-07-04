@@ -8,7 +8,7 @@
                 <th>Desde<br/>Hasta</th>
                 <th class="quantity">D&iacute;as EMP.<br/>Valor</th>
                 <th class="quantity">D&iacute;as EPS<br/>Valor</th>
-                <th>EPS/ARP<br/>Radicado</th>
+                {% if (role!='ssgt') %}<th>EPS/ARP<br/>Radicado</th>{% endif %}
                 {% if (role=='ssgt') %}
                 <th>Nro. Incapacidad<br/>Nombre m&eacute;dico</th>
                 {% else %}
@@ -25,7 +25,7 @@
                 <td>{{report.document_type}} {{report.document_number}}<br/>{{report.name}}</td>
                 <td>
                     {{report.event_type}} [{{report.diagnosis_code}}]
-                    <p class="description description-md m-0 p-0" title="{{report.diagnosis_description}}">{{report.diagnosis_description}}</p>
+                    <p class="description description-md m-0 p-0" title="{{report.diagnosis_description|raw}}">{{report.diagnosis_description|raw}}</p>
                 </td>
                 <td class="text-nowrap">{{report.start_date}}<br/>{{report.end_date}}</td>
                 <td class="quantity">
@@ -43,6 +43,7 @@
                     <i class="fas fa-circle-info info" title="Pagado: $ {{report.payment|number_format(2, ',', '.')}}"></i>
                     {% endif %}
                 </td>
+                {% if (role!='ssgt') %}
                 <td>
                     {{report.eps}}
                     <br/>
@@ -56,6 +57,7 @@
                     </form>
                     {% endif %}
                 </td>
+                {% endif %}
                 <td>
                     {% if (role=='ssgt') %}
                     <form class="d-inline-flex" method="POST" action="{{path}}/document">
