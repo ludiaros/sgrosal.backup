@@ -52,7 +52,12 @@ class Controller {
                                 $_POST['days'],
                                 $_POST['diagnosis_code'],
                                 $_POST['diagnosis_description'],
-                                $_POST['observations']
+                                $_POST['observations'],
+                                $_POST['document_code'],
+                                $_POST['ips'],
+                                $_POST['medic_name'],
+                                (isset($_POST['extended']) ? 1 : 0)
+
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -103,7 +108,11 @@ class Controller {
                                 $_POST['diagnosis_code'],
                                 $_POST['diagnosis_description'],
                                 $_POST['observations'],
-                                $_POST['tracking_code']
+                                $_POST['tracking_code'],
+                                $_POST['document_code'],
+                                $_POST['ips'],
+                                $_POST['medic_name'],
+                                (isset($_POST['extended']) ? 1 : 0)
                             );
                             echo "<script>window.location.href = '$path';</script>";
                         }

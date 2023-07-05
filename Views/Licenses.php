@@ -1,7 +1,10 @@
 <?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class LicensesViews extends View {
 
@@ -64,39 +67,20 @@ class LicensesViews extends View {
         ";
     }
 
-    public static function form_add_permit($path, $workers) {
+    public static function form_add_permit($path, $workers, $motives) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/licenses');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_permit.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'motives' => $motives
+            ]
+        );
         parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_add_permit' method='POST' action='$path/permit' autocomplete='off'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atr�s'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar permiso
-                        </span>
-
-                        <input type='hidden' name='type' value='Permiso' />
-
-                        <br /><label>Trabajador</label>
-                        <span class='select search' id='workers'>
-                            <div class='select-title'>
-                                <input type='hidden' id='worker_id' name='worker_id' />
-                                <input id='worker_id_visible' type='text' size='55' placeholder='Seleccione trabajador...' />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($workers as $worker) {
-            parent::$html .= "
-                                <span class='worker_ids' data-value='".$worker['user_data_id']."'>[".$worker['document_type']." ".$worker['document_number']."] ".$worker['name']."</span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-                        <br /><label>Duraci&oacute;n</label>
-                        <input type='date' name='start_date' value=".date('Y-m-d')." />
-                        <input type='time' name='start_hour' />
-                        <input type='time' name='end_hour' />
 
                         <br /><label>Motivo</label>
                         <select name='motive'>
@@ -410,253 +394,35 @@ class LicensesViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <input type='text' size='20' name='motive' placeholder='Tipo/motivo' value='".$filter['motive']."' />
-                        <input type='text' size='20' name='worker' placeholder='ID/Nombre trabajador' value='".$filter['worker']."' />
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/licenses');
+        $twig = new Environment($loader);
 
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter license'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
-    public static function list_licenses($path, $role, $licenses, $totals, $actions) {
-        parent::$html .= "
-                <div class='content'>
-                    <table class='data' id='licenses'>
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th>
-                                    Report&oacute;
-                                    <br/>
-                                    Aprob&oacute;
-                                </th>
-                                <th>Trabajador</th>
-                                <th>Desde<br/>Hasta</th>
-                                <th>Tiempo<br/>Valor desc.</th>
-                                <th>Tipo (Motivo)<br/>Observaciones</th>
-                                <th>Planilla<br/>Consecutivo</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-        ";
-        if ($licenses!=null && count($licenses)>0) {
-            foreach ($licenses as $license) {
-                parent::$html .= "
-                            <tr>
-                                <td style='text-align:center;'><h1 class='status ".$license['class']."' title='".$license['title']."'><i class='fas ".$license['icon']."'></i></h1></td>
-                                <td class='users'>
-                                    <span title='Ingresado: ".$license['creation_date']."'>".$license['created_by']."</span>
-                                    <!--
-                                    <br/>
-                                    <span title='Actualizado: ".$license['update_date']."'>".$license['updated_by']."</span>
-                                    -->
-                                    <br/>
-                                    <span title='Aprobado: ".$license['approval_date']."'>".$license['approved_by']."</span>
-                                </td>
-                                <td>".$license['document_type']." ".$license['document_number']."<br />".$license['name']."</td>
-                ";
-                if (strpos($license['type'], "Licencia")!==false) {
-                    parent::$html .= "
-                                <td>
-                                    ".substr($license['start_date'], 0, 10)."
-                                    <br />
-                                    ".substr($license['end_date'], 0, 10)."
-                                </td>
-                                <td>
-                                    ".$license['days']." D&iacute;as
-                                    <br/>
-                                    <span class='quantity ".($license['value']>0 ? 'income' : 'outcome')."'>$ ".number_format($license['value'], 2, ',', '.')."</span>
-                                </td>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                <td>
-                    ";
-                    if ($license['end_date']!='') {
-                        parent::$html .= "
-                                    ".substr($license['start_date'], 0, 16)."
-                                    <br />
-                                    ".substr($license['end_date'], 0, 16)."
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                    ".substr($license['start_date'], 0, 10)."
-                                    <br/>
-                                    <form method='POST' action='$path/time'>
-                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='hidden' name='start_date' value='".substr($license['start_date'], 0, 10)."' >
-                                        <input type='time' name='start_hour' value='".substr($license['start_date'], 11)."' />
-                                        <br/>
-                                        <input type='time' name='end_hour' min='".substr($license['start_date'], 11)."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                        ";
-                    }
-                    parent::$html .= "
-                                </td>
-                                <td>
-                                    ".($license['end_date']!='' ? substr($license['time'], 0, 5)." Horas" : "")."
-                                    <br/>
-                                    <span class='quantity ".($license['value']>0 ? 'income' : 'outcome')."'>$ ".number_format($license['value'], 2, ',', '.')."</span>
-                                </td>
-                    ";
-                }
-                parent::$html .= "
-                                <td>
-                ";
-                if ($role=='HR01') {
-                    if ($license['status']<42) {
-                        $types = array("Permiso", "Permiso pagado", "Licencia", "Licencia remunerada");
-                        parent::$html .= "
-                                    <form method='POST' action='$path/type'>
-                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <select name='type'>
-                        ";
-                        foreach ($types as $type) {
-                            if ($license['type']==$type) {
-                                parent::$html .= "
-                                            <option selected>$type</option>
-                                ";
-                            }
-                            else {
-                                parent::$html .= "
-                                            <option>$type</option>
-                                ";
-                            }
-                        }
-                        parent::$html .= "
-                                        </select>
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                        ";
+    public static function list_licenses($path, $role, $licenses, $types, $totals, $actions) {
 
-                    }
-                }
-                else {
-                    parent::$html .= "
-                                    ".$license['type']."
-                    ";
-                }
-                parent::$html .= "
-                                    (".html_entity_decode($license['motive']).")
-                                    <br/>
-                ";
-                if ($license['status']>29) {
-                    parent::$html .= "
-                                    <span class='observations' title='".$license['observations']."'>".$license['observations']."</span>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                    <form method='POST' action='$path/observations'>
-                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input class='x-big' type='text' name='observations' size='40' placeholder='Observaciones...' value='".$license['observations']."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                    ";
-                }
-                parent::$html .= "
-                                </td>
-                                <td>
-                ";
-                if ($license['status']>29) {
-                    parent::$html .= "
-                                    <span>".$license['spreadsheet_id']."</span>
-                                    <span>".$license['internal_reference']."</span>
-                    ";
-                }
-                else {
-                    parent::$html .= "
-                                    <form method='POST' action='$path/approve'>
-                                        <input type='hidden' name='license_id' value='".$license['license_id']."' />
-                                        <input type='text' name='spreadsheet_id' size='4' value='".$license['spreadsheet_id']."' />
-                                        <button><i class='fas fa-save action table plus'></i></button>
-                                    </form>
-                    ";
-                }
-                parent::$html .= "
-                                </td>
-                                <td class='actions'>
-                ";
-                foreach ($actions as $action) {
-                    if (in_array($license['status'], $action['if_status']) && $action['type']=='card') {
-                        parent::$html .= "
-                            <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                            </a>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </td>
-                            </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                        </tbody>
+        $loader = new FilesystemLoader(__DIR__ . '/licenses');
+        $twig = new Environment($loader);
 
-                        <tfoot>
-                            <tr>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>TOTAL</td>
-                                <td style='white-space:nowrap;'>
-                                    ".$totals['days']." D ".$totals['hours']." H
-                                    <br/>
-                                    $ ".number_format($totals['value'], 2, ',', '.')."
-                                </td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'list_licenses.html',
+            [
+                'path' => $path,
+                'role' => $role,
+                'licenses' => $licenses,
+                'types' => $types,
+                'totals' => $totals,
+                'actions' => $actions
+            ]
+        );
     }
 }
 ?>

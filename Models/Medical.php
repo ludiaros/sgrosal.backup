@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class MedicalModel {
 
-    public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations) {
+    public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations, $document_code, $ips, $medic_name, $extended) {
 
         $smdlv = 1160000/30;
 
@@ -38,6 +38,10 @@ class MedicalModel {
                     diagnosis_code,
                     diagnosis_description,
                     observations,
+                    document_code,
+                    ips,
+                    medic_name,
+                    extended,
                     eps,
                     tracking_code,
                     value,
@@ -54,6 +58,10 @@ class MedicalModel {
                     '$diagnosis_code',
                     '".htmlentities($diagnosis_description)."',
                     '".htmlentities($observations)."',
+                    '$document_code',
+                    '".htmlentities($ips)."',
+                    '".htmlentities($medic_name)."',
+                    $extended,
                     '$eps',
                     '',
                     $days_debt*$payment,
@@ -66,7 +74,7 @@ class MedicalModel {
         );
     }
 
-    public static function edit_medical_report($report_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations, $tracking_code) {
+    public static function edit_medical_report($report_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations, $tracking_code, $document_code, $ips, $medic_name, $extended) {
 
         DB::update(
             "
@@ -76,9 +84,13 @@ class MedicalModel {
                     start_date='$start_date',
                     end_date=DATE_ADD('$start_date', INTERVAL ".($days-1)." DAY),
                     diagnosis_code='$diagnosis_code',
-                    diagnosis_description='$diagnosis_description',
+                    diagnosis_description='".htmlentities($diagnosis_description)."',
                     observations='$observations',
                     tracking_code=".($tracking_code!='' ? "'$tracking_code'" : "NULL").",
+                    document_code=".($document_code!='' ? "'$document_code'" : "NULL").",
+                    medic_name=".($medic_name!='' ? "'".htmlentities($medic_name)."'" : "NULL").",
+                    ips=".($ips!='' ? "'".htmlentities($ips)."'" : "NULL").",
+                    extended=$extended,
                     status=".($tracking_code!='' ? '41' : '40')."
                 WHERE report_id=$report_id AND status=40
             "
@@ -238,6 +250,7 @@ class MedicalModel {
                     DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1 AS days,
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
                     medical_reports.observations,
+                    medical_reports.document_code, medical_reports.ips, medical_reports.medic_name, medical_reports.extended,
                     medical_reports.eps, medical_reports.tracking_code,
                     medical_reports.value, medical_reports.payment,
                     user_data.document_type, user_data.document_number, user_data.name,
@@ -263,7 +276,7 @@ class MedicalModel {
                     IF(event_type='E.G.', GREATEST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1-2, 0), DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1) AS eps_days,
                     IF(event_type='E.G.', LEAST(DATEDIFF(medical_reports.end_date, medical_reports.start_date)+1, 2), 0) AS payroll_days,
                     medical_reports.diagnosis_code, medical_reports.diagnosis_description,
-                    medical_reports.document_code, medical_reports.medic_name,
+                    medical_reports.document_code, medical_reports.ips, medical_reports.medic_name, medical_reports.extended,
                     medical_reports.observations,
                     medical_reports.eps, medical_reports.tracking_code,
                     medical_reports.value, medical_reports.payroll, medical_reports.payment, medical_reports.internal_reference,

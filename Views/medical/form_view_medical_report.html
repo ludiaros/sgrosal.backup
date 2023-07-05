@@ -7,7 +7,7 @@
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/view">
 
-            <div class="col-sm border">
+            <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -62,6 +62,45 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-barcode"></i></label>
                         <input class="form-control p-0 px-2" type="text" size="25" value="{{report.tracking_code}}" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Documento</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="20" placeholder="Nro. Incapacidad..." value="{{report.document_code}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-house-medical"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="20" placeholder="IPS de atención..." value="{{report.ips|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user-doctor"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="40" placeholder="Profesional..." value="{{report.medic_name|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-plus"></i></label>
+                        <label class="input-group-text p-0 px-2 text-bg-light"><i class="fas fa-square-check text-primary"></i> Prórroga</label>
+                          </div>
                     </div>
                 </div>
             </div>

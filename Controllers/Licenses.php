@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Plants.php");
@@ -13,6 +13,7 @@ class Controller {
         include_once("./Views/Licenses.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -71,7 +72,7 @@ class Controller {
 
                         $workers = WorkersModel::get_workers($filter);
 
-                        LicensesViews::open_container($title);
+                        LicensesViews::open_container($home, $path, $group, $title);
                         LicensesViews::form_add_license($path, $workers);
                         LicensesViews::close_container();
                     }
@@ -106,9 +107,10 @@ class Controller {
                         $filter['employee'] = true;
 
                         $workers = WorkersModel::get_workers($filter);
+                        $motives = LicensesModel::get_license_motives('permit');
 
-                        LicensesViews::open_container($title);
-                        LicensesViews::form_add_permit($path, $workers);
+                        LicensesViews::open_container($home, $path, $group, $title);
+                        LicensesViews::form_add_permit($path, $workers, $motives);
                         LicensesViews::close_container();
                     }
                     break;
@@ -161,14 +163,14 @@ class Controller {
                 case 'view':
                     $license = LicensesModel::get_license($paths[3]);
 
-                    LicensesViews::open_container($title);
+                    LicensesViews::open_container($home, $path, $group, $title);
                     LicensesViews::form_view_license($path, $license[0]);
                     LicensesViews::close_container();
                     break;
 
                 case 'liquidate':
                     if (isset($_POST['action']) && $_POST['action']=='SAVE') {
-                        LicensesViews::open_container($title);
+                        LicensesViews::open_container($home, $path, $group, $title);
                         LicensesViews::close_container();
                         LicensesModel::liquidate_licenses(
                             $_SESSION[$appname]['profile']['id'],
@@ -187,33 +189,10 @@ class Controller {
                         $filter['status'] = array(30);
                         $licenses = LicensesModel::get_liquidation_resume($filter);
 
-                        LicensesViews::open_container($title);
+                        LicensesViews::open_container($home, $path, $group, $title);
                         LicensesViews::form_liquidate($path, $filter['date_ini'], $filter['date_end'], $licenses, $actions);
                         LicensesViews::close_container();
                     }
-                    break;
-
-                case 'settings':
-                    if (isset($_POST['action'])) {
-                        LicensesModel::add_job(
-                            $_POST['internal_code'],
-                            $_POST['job_description'],
-                            $_POST['price']
-                        );
-                        echo "<script>window.history.go(-1);</script>";
-                    }
-                    else {
-                        $jobs = LicensesModel::get_jobs($status="(1,2)");
-
-                        LicensesViews::open_container($title);
-                        LicensesViews::form_settings($path, $jobs);
-                        LicensesViews::close_container();
-                    }
-                    break;
-
-                case 'cancel':
-                    $jobs = LicensesModel::cancel_license($paths[3]);
-                    echo "<script>window.history.go(-1);</script>";
                     break;
 
                 case 'xls':
@@ -265,16 +244,17 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('licenses');
 
             $licenses = LicensesModel::get_licenses($filter);
+            $types = LicensesModel::get_license_types();
             $totals = LicensesModel::get_totals($filter)[0];
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $licenses);
             $licenses = $paginator['slice'];
 
-            LicensesViews::open_container($title);
+            LicensesViews::open_container($home, $path, $group, $title);
             LicensesViews::form_actions($path, $actions);
             LicensesViews::form_filter($path, $filter);
-            LicensesViews::list_licenses($path, $filter['user_role'], $licenses, $totals, $actions);
+            LicensesViews::list_licenses($path, $filter['user_role'], $licenses, $types, $totals, $actions);
             LicensesViews::form_pagination($path, $paginator);
             LicensesViews::close_container();
         }

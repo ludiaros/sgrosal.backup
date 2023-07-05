@@ -125,12 +125,12 @@ window.addEvent(
         }
 
         if ($('form_add_permit')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_license')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             $('worker_id_visible').focus();
         }
 

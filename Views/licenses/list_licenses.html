@@ -1,0 +1,132 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow m-0 p-0">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th></th>
+                <th>Report&oacute;<br/>Aprob&oacute;</th>
+                <th>Trabajador</th>
+                <th>Desde<br/>Hasta</th>
+                <th class="text-end">Tiempo<br/>Valor desc.</th>
+                <th>Tipo (Motivo)<br/>Observaciones</th>
+                <th>Planilla<br/>Consecutivo</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for license in licenses %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{license.class}}" title="{{license.title}}"><i class="fas {{license.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0" title="Ingresado: {{license.creation_date}}">{{license.created_by}}</p>
+                    <p class="m-0 p-0" title="Ingresado: {{license.approval_date}}">{{license.approved_by}}</p>
+                </td>
+                <td>{{license.document_type}} {{license.document_number}}<br/>{{license.name|raw}}</td>
+                {% if ("Licencia" in license.type) %}
+                <td>
+                    <p class="m-0 p-0">{{license.start_date|slice(0, 10)}}</p>
+                    <p class="m-0 p-0">{{license.end_date|slice(0, 10)}}</p>
+                </td>
+                <td>
+                    <p class="quantity m-0 p-0">{{license.days}} D&iacute;as</p>
+                    <p class="quantity {{license.value > 0 ? 'income' : 'outcome'}}  m-0 p-0">$ {{license.value|number_format(2, ',', '.')}}</p>
+                </td>
+                {% else %}
+                <td>
+                    {% if (license.end_date!='') %}
+                    <p class="m-0 p-0">{{license.start_date|slice(0, 16)}}</p>
+                    <p class="m-0 p-0">{{license.end_date|slice(0, 16)}}</p>
+                    {% else %}
+                    <p class="m-0 p-0">{{license.start_date|slice(0, 10)}}</p>
+                    <form class="d-flex flex-column" method="POST" action="{{path}}/time">
+                        <input type="hidden" name="license_id" value="{{license.license_id}}" />
+                        <input type="hidden" name="start_date" value="{{license.start_date|slice(0, 10)}}" />
+                        <input class="form-control w-auto m-0 p-0 px-2" type="time" name="start_hour" value="{{license.start_date|slice(11, 5)}}" />
+                        <input class="form-control w-auto m-0 p-0 px-2" type="time" name="end_hour" min="{{license.start_date|slice(11, 5)}}" />
+                        <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                    </form>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if (license.end_date!='') %}
+                    <p class="quantity m-0 p-0">{{license.time|slice(0, 5)~' Horas'}}</p>
+                    <p class="quantity m-0 p-0 {{license.value > 0 ? 'income' : 'outcome'}}">$ {{license.value|number_format(2, ',', '.')}}</p>
+                    {% endif %}
+                </td>
+                {% endif %}
+                <td>
+                    {% if (role in ['HR01', 'devel']) %}
+                    {% if (license.status < 42) %}
+                    <form class="d-inline-flex" method="POST" action="{{path}}/type">
+                        <input type="hidden" name="license_id" value="{{license.license_id}}" />
+                        <div class="input-group">
+                            <select class="form-select w-auto m-0 p-0 px-2" name="type">
+                                {% for type in types %}
+                                <option {{license.type == type ? 'selected' : ''}}>{{type}}</option>
+                                {% endfor %}
+                            </select>
+                            <label class="input-group-text m-0 p-0 px-2">({{license.motive|raw}})</label>
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form><br/>
+                    {% endif %}
+                    {% else %}
+                    {{license.type}} ({{license.motive|raw}})<br/>
+                    {% endif %}
+                    {% if (license.status > 29) %}
+                    <p class="m-0 p-0" title="{{license.observations}}">{{license.observations}}</p>
+                    {% else %}
+                    <form class="d-inline-flex" method="POST" action="{{path}}/observations">
+                        <input type="hidden" name="license_id" value="{{license.license_id}}" />
+                        <div class="input-group">
+                            <input class="form-control w-auto m-0 p-0 px-2" type="text" name="observations" size="35" placeholder="Observaciones..." value="{{license.observations|raw}}" />
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if (license.status > 29) %}
+                    <p class="m-0 p-0">{{license.spreadsheet_id}}</p>
+                    <p class="m-0 p-0">{{license.internal_reference}}</p>
+                    {% else %}
+                    <form class="d-inline-flex" method="POST" action="{{path}}/approve">
+                        <input type="hidden" name="license_id" value="{{license.license_id}}" />
+                        <div class="input-group">
+                            <input class="form-control w-auto m-0 p-0 px-2" type="text" name="spreadsheet_id" size="4" value="{{license.spreadsheet_id}}" />
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((license.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': license.license_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr class="sticky-bottom z-1">
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>TOTAL</td>
+                <td class="text-nowrap">
+                    <p class="quantity m-0 p-0">{{totals.days}} D, {{totals.hours|slice(0, (totals.hours|length-3))}} H</p>
+                    <p class="quantity outcome m-0 p-0">$ {{totals.value|number_format(2, ',', '.')}}</p>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

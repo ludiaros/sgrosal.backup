@@ -178,17 +178,28 @@ class LicensesModel {
         );
     }
 
-    public static function get_jobs($status="(2)", $order="status DESC, internal_code ASC", $mode=null) {
+    public static function get_license_types() {
 
-        return DB::select(
-            "
-                SELECT job_id, internal_code, job_description, price, status
-                FROM jobs
-                WHERE status IN $status
-                ORDER BY $order
-            ",
-            $mode
-        );
+        return ["Permiso", "Permiso pagado", "Licencia", "Licencia remunerada"];
+    }
+
+    public static function get_license_motives($class) {
+
+        if ($class == 'license') {
+            return null;
+        }
+        if ($class == 'permit') {
+            return [
+                "Llega tarde",
+                "Asuntos m&eacute;dicos",
+                "Asuntos personales",
+                "Inasistencia no justificada",
+                "Tiempo compensado",
+                "Tr&aacute;mites empresa",
+                "Tr&aacute;mites personales",
+                "Otros"
+            ];
+        }
     }
 
     public static function enable_job($job_id) {

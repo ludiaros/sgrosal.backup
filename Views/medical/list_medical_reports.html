@@ -6,11 +6,12 @@
                 <th>Empleado</th>
                 <th>Diagn&oacute;stico</th>
                 <th>Desde<br/>Hasta</th>
-                <th class="quantity">D&iacute;as EMP.<br/>Valor</th>
-                <th class="quantity">D&iacute;as EPS<br/>Valor</th>
+                <th class="quantity">D&iacute;as EMP.{% if (role!='ssgt') %}<br/>Valor{% endif %}</th>
+                <th class="quantity">D&iacute;as EPS{% if (role!='ssgt') %}<br/>Valor{% endif %}</th>
                 {% if (role!='ssgt') %}<th>EPS/ARP<br/>Radicado</th>{% endif %}
                 {% if (role=='ssgt') %}
-                <th>Nro. Incapacidad<br/>Nombre m&eacute;dico</th>
+                <th>Nro. Incapacidad - IPS<br/>Nombre m&eacute;dico</th>
+                <th class="text-end">Pr&oacute;rroga</th>
                 {% else %}
                 <th>Consecutivo</th>
                 {% endif %}
@@ -30,17 +31,19 @@
                 <td class="text-nowrap">{{report.start_date}}<br/>{{report.end_date}}</td>
                 <td class="quantity">
                     {% if (report.payroll_days>0) %}
-                    {{report.payroll_days}} D&iacute;as
-                    <br/>
-                    <span class="outcome">$ {{report.payroll|number_format(2, ',', '.')}}</span>
+                    <p>{{report.payroll_days}} D&iacute;as</p>
+                    {% if (role!='ssgt') %}<p class="outcome">$ {{report.payroll|number_format(2, ',', '.')}}</p>{% endif %}
                     {% endif %}
                 </td>
                 <td class="quantity">
                     {% if (report.eps_days>0) %}
-                    {{report.eps_days}} D&iacute;as
-                    <br/>
-                    <span class="quantity">$ {{report.value|number_format(2, ",", ".")}}</span>
-                    <i class="fas fa-circle-info info" title="Pagado: $ {{report.payment|number_format(2, ',', '.')}}"></i>
+                    <p>{{report.eps_days}} D&iacute;as</p>
+                    {% if (role!='ssgt') %}
+                    <p class="quantity">
+                        $ {{report.value|number_format(2, ",", ".")}}
+                        <i class="fas fa-circle-info info" title="Pagado: $ {{report.payment|number_format(2, ',', '.')}}"></i>
+                    </p>
+                    {% endif %}
                     {% endif %}
                 </td>
                 {% if (role!='ssgt') %}
@@ -58,16 +61,14 @@
                     {% endif %}
                 </td>
                 {% endif %}
+                {% if (role=='ssgt') %}
                 <td>
-                    {% if (role=='ssgt') %}
-                    <form class="d-inline-flex" method="POST" action="{{path}}/document">
-                        <input type="hidden" name="report_id" value="{{report.report_id}}" />
-                        <input type="text" name="document_code" size="10" placeholder="# Referencia" value="{{report.document_code}}" />
-                        <br/>
-                        <input type="text" name="medic_name" size="25" placeholder="Nombre m&eacute;dico" value="{{report.medic_name}}" />
-                        <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
-                    </form>
-                    {% else %}
+                    <p class="m-0 p-0">{{report.document_code}} - {{report.ips}}</p>
+                    <p class="m-0 p-0">{{report.medic_name}}</p>
+                </td>
+                <td class="text-end">{% if (report.extended==1) %}<i class="fas fa-square-check"></i>{% endif %}</td>
+                {% else %}
+                <td>
                     {% if (report.internal_reference!='') %}
                     {{report.internal_reference}}
                     {% else %}
@@ -77,8 +78,8 @@
                         <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
                     </form>
                     {% endif %}
-                    {% endif %}
                 </td>
+                {% endif %}
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((report.status in action.if_status) and action.type=="table") %}
@@ -92,8 +93,9 @@
             {% endfor %}
         </tbody>
 
+        {% if (role!='ssgt') %}
         <tfoot>
-            <tr class="sticky-bottom">
+            <tr class="sticky-bottom z-1">
                 <td></td>
                 <td></td>
                 <td></td>
@@ -113,5 +115,6 @@
                 <td></td>
             </tr>
         </tfoot>
+        {% endif %}
     </table>
 </div>
