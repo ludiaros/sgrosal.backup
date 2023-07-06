@@ -14,8 +14,8 @@ window.addEvent(
             );
         }
 
-        if (document.querySelector('i.delete')!=null) {
-            document.querySelector('i.delete').addEvent(
+        if (document.querySelector('a.delete')!=null) {
+            document.querySelector('a.delete').addEvent(
                 'click',
                 function(click){
                     return confirm('Está seguro que desea eliminar este registro?');
@@ -23,8 +23,8 @@ window.addEvent(
             );
         }
 
-        if (document.querySelector('i.cancel')!=null) {
-            document.querySelector('i.cancel').addEvent(
+        if (document.querySelector('a.cancel')!=null) {
+            document.querySelector('a.cancel').addEvent(
                 'click',
                 function(click){
                     return confirm('Está seguro que desea eliminar este registro?');

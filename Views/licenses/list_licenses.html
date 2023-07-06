@@ -66,7 +66,7 @@
                                 {% endfor %}
                             </select>
                             <label class="input-group-text m-0 p-0 px-2">({{license.motive|raw}})</label>
-                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                            <button class="btn btn-sm btn-outline-success p-0 px-2 z-0"><i class="fas fa-save"></i></button>
                         </div>
                     </form><br/>
                     {% endif %}
@@ -80,7 +80,7 @@
                         <input type="hidden" name="license_id" value="{{license.license_id}}" />
                         <div class="input-group">
                             <input class="form-control w-auto m-0 p-0 px-2" type="text" name="observations" size="35" placeholder="Observaciones..." value="{{license.observations|raw}}" />
-                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                            <button class="btn btn-sm btn-outline-success p-0 px-2 z-0"><i class="fas fa-save"></i></button>
                         </div>
                     </form>
                     {% endif %}
@@ -94,7 +94,7 @@
                         <input type="hidden" name="license_id" value="{{license.license_id}}" />
                         <div class="input-group">
                             <input class="form-control w-auto m-0 p-0 px-2" type="text" name="spreadsheet_id" size="4" value="{{license.spreadsheet_id}}" />
-                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                            <button class="btn btn-sm btn-outline-success p-0 px-2 z-0"><i class="fas fa-save"></i></button>
                         </div>
                     </form>
                     {% endif %}

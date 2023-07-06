@@ -1,0 +1,75 @@
+
+<div id="form_liquidate" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Liquidar permisos y licencias
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/liquidate">
+
+            <div class="col-sm border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_ini" value="{{date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{date_end}}" />
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                    </div>
+                </div>
+
+                <div style="height:30.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-1">
+                                <th class="text-center"><input id="check_all" type="checkbox" checked /></th>
+                                <th>ID</th>
+                                <th>Trabajador</th>
+                                <th>Desde<br/>Hasta</th>
+                                <th class="text-end">Tiempo<br/>Valor</th>
+                                <th>Consecutivo</th>
+                                <th>Tipo<br/>Motivo</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% for license in licenses %}
+                            <tr>
+                                <td class="text-center"><input type="checkbox" name="license_ids[{{i}}]" value='{{license.license_id}}' checked /></td>
+                                <td>{{license.license_id}}</td>
+                                <td class="text-nowrap">{{license.document_type}} {{license.document_number}}<br/>{{license.name|raw}}</td>
+                                {% if ("Licencia" in license.type) %}
+                                <td class="text-nowrap">{{license.start_date|slice(0, 10)}}<br/>{{license.end_date|slice(0, 10)}}</td>
+                                <td>
+                                    <p class="quantity m-0 p-0">{{license.days}} D&iacute;as</p>
+                                    <p class="quantity {{license.value > 0 ? 'income' : 'outcome'}} m-0 p-0">$ {{license.value|number_format(2, ',', '.')}}</p>
+                                </td>
+                                {% else %}
+                                <td class="text-nowrap">{{license.start_date}}<br/>{{license.end_date}}</td>
+                                <td>
+                                    <p class="quantity m-0 p-0">{{license.time|slice(0, 5)}} Horas</p>
+                                    <p class="quantity {{license.value > 0 ? 'income' : 'outcome'}} m-0 p-0">$ {{license.value|number_format(2, ',', '.')}}</p>
+                                </td>
+                                {% endif %}
+                                <td>
+                                    {% if (license.value > 1500) %}
+                                    <input class="form-control m-0 p-0 px-1" type="text" name="internal_references[{{i}}]" size="10" placeholder="#..." />
+                                    {% endif %}
+                                </td>
+                                <td class="text-nowrap">{{license.type}}<br/>{{license.motive|raw}}</td>
+                                <td><p class="observations m-0 p-0" title="{{license.observations|raw}}">{{license.observations|raw}}</p></td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -186,7 +186,12 @@ class LicensesModel {
     public static function get_license_motives($class) {
 
         if ($class == 'license') {
-            return null;
+            return [
+                "Asuntos personales",
+                "Asuntos familiares",
+                "Inasistencia no justificada",
+                "Otros"
+            ];
         }
         if ($class == 'permit') {
             return [

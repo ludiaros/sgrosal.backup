@@ -4,13 +4,14 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Payroll.php");
         include_once("./Models/Utilities.php");
         include_once("./Views/Payroll.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -61,7 +62,7 @@ class Controller {
                         $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : $period[0]['date_end']);
                         $liquidation_resume = PayrollModel::get_liquidation_resume($filter, $date_ini, $date_end);
 
-                        PayrollViews::open_container($title);
+                        PayrollViews::open_container($home, $path, $group, $title);
                         PayrollViews::form_liquidate($path, $date_ini, $date_end, $liquidation_resume, $actions);
                         PayrollViews::close_container();
                     }
@@ -79,7 +80,7 @@ class Controller {
                     else {
                         $payroll_parameters = PayrollModel::get_parameters();
 
-                        PayrollViews::open_container($title);
+                        PayrollViews::open_container($home, $path, $group, $title);
                         PayrollViews::form_settings($path, $payroll_parameters);
                         PayrollViews::close_container();
                     }
@@ -102,7 +103,7 @@ class Controller {
                         $payroll = PayrollModel::get_payroll($paths[3]);
                         $payroll_resume = PayrollModel::get_payroll_resume($paths[3]);
 
-                        PayrollViews::open_container($title);
+                        PayrollViews::open_container($home, $path, $group, $title);
                         PayrollViews::view_payroll($path, $payroll[0], $payroll_resume, $actions);
                         PayrollViews::close_container();
                     }
@@ -126,7 +127,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $payrolls);
             $payrolls = $paginator['slice'];
 
-            PayrollViews::open_container($title);
+            PayrollViews::open_container($home, $path, $group, $title);
             PayrollViews::form_actions($path, $actions);
             PayrollViews::form_filter($path, $filter);
             PayrollViews::list_payrolls($path, $payrolls, $actions);

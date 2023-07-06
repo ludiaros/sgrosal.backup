@@ -1,0 +1,73 @@
+<div id="form_update_payment" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Parámetros de nómina
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/settings">
+
+        <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
+        <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />
+
+        <div class="col-sm-6 border">
+            <h2 class="fs-6 border-bottom fw-semibold">Nuevo parámetro</h2>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                    <input class="form-control w-auto p-0 px-2" type="text" name="parameter_description" size="40" placeholder="Descripción..." />
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
+                    <select class="form-select w-auto p-0 ps-2 pe-5" name="modifier">
+                        <option value="-1">Descuento</option>
+                        <option value="1">Incremento</option>
+                    </select>
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                    <input class="form-control p-0 px-2" type="number" name="value" step="0.01" min="0" max="99999999" value="0" />
+                </div>
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+            </div>
+        </div>
+
+        <div class="col-sm-6 border">
+            <h2 class="fs-6 border-bottom fw-semibold">Parámetros</h2>
+
+            <div style="height:34em; overflow-y:scroll;">
+                <table class="table table-hover">
+                    <thead class="text-uppercase">
+                        <tr class="sticky-top z-1">
+                            <th>Descripción</th>
+                            <th class='quantity'>Valor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for payroll_parameter in payroll_parameters %}
+                        <tr>
+                            <td>{{payroll_parameter.parameter_description}}</td>
+                            <td class="income {{payroll_parameter.modifier < 0 ? 'outcome' : 'income'}}">$ {{(payroll_parameter.modifier * payroll_parameter.value)|number_format( 0, ',', '.')}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</div>

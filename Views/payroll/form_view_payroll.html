@@ -1,0 +1,60 @@
+
+<div id="form_liquidate" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Resumen de nómina
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/view">
+            <div class="col-sm border">
+                <div style="height:37.85em; overflow-y:scroll;">
+                    {% set total_earnings = 0 %}
+                    {% set total_deductions = 0 %}
+                    {% set total_other_earnings = 0 %}
+                    {% set net_total = 0 %}
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-1">
+                                <th>Periodo</th>
+                                <th>Trabajador</th>
+                                <th class="text-end">Destajo</th>
+                                <th class="text-end">Prestaciones</th>
+                                <th class="text-end">Otros</th>
+                                <th class="text-end">Balance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payroll in payroll_resume %}
+                            {% set total_earnings = total_earnings + payroll.earnings %}
+                            {% set total_deductions = total_deductions + payroll.deductions %}
+                            {% set total_other_earnings = total_other_earnings + payroll.other_earnings %}
+                            {% set net_total = net_total + payroll.net_total %}
+                            <tr>
+                                <td>{{payroll.date_from}}<br/>{{payroll.date_to}}</td>
+                                <td class="text-nowrap">{{payroll.document_type}} {{payroll.document_number}}<br/>{{payroll.name|raw}}</td>
+                                <td class="text-end quantity income">$ {{payroll.earnings|number_format(2, ',', '.')}}</td>
+                                <td class="text-end quantity outcome">$ {{payroll.deductions|number_format(2, ',', '.')}}</td>
+                                <td class="text-end quantity {{payroll.other_earnings > 0 ? 'income' : 'outcome'}}">$ {{payroll.other_earnings|number_format(2, ',', '.')}}</td>
+                                <td class="text-end quantity {{payroll.net_total > 0 ? 'income' : 'outcome'}}">$ {{payroll.net_total|number_format(2, ',', '.')}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="sticky-bottom z-1">
+                                <td></td>
+                                <td class="quantity">TOTAL</td>
+                                <td class="quantity income">$ {{total_earnings|number_format(2, ',', '.')}}</td>
+                                <td class="quantity outcome">$ {{total_deductions|number_format(2, ',', '.')}}</td>
+                                <td class="text-end quantity {{other_earnings > 0 ? 'income' : 'outcome'}}">$ {{total_other_earnings|number_format(2, ',', '.')}}</td>
+                                <td class="text-end quantity {{net_total > 0 ? 'income' : 'outcome'}}">$ {{net_total|number_format(2, ',', '.')}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

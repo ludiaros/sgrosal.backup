@@ -1,0 +1,38 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th>ID</th>
+                <th>Desde</th>
+                <th>Hasta</th>
+                <th class="text-end">Pagos<br/>Total</th>
+                <th>Report&oacute;<br/>Fecha</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for payroll in payrolls %}
+            <tr>
+                <td>{{payroll.payroll_id}}</td>
+                <td>{{payroll.date_ini}}</td>
+                <td>{{payroll.date_end}}</td>
+                <td>
+                    <p class="quantity m-0 p-0">{{payroll.workers}}</p>
+                    <p class="quantity income m-0 p-0">$ {{payroll.total|number_format(0, ',', '.')}}</p>
+                </td>
+                <td>{{payroll.name}}<br/>{{payroll.creation_date}}</td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((payroll.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": payroll.payroll_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

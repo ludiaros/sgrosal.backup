@@ -71,9 +71,10 @@ class Controller {
                         $filter['employee'] = true;
 
                         $workers = WorkersModel::get_workers($filter);
+                        $motives = LicensesModel::get_license_motives('license');
 
                         LicensesViews::open_container($home, $path, $group, $title);
-                        LicensesViews::form_add_license($path, $workers);
+                        LicensesViews::form_add_license($path, $workers, $motives);
                         LicensesViews::close_container();
                     }
                     break;
@@ -193,6 +194,11 @@ class Controller {
                         LicensesViews::form_liquidate($path, $filter['date_ini'], $filter['date_end'], $licenses, $actions);
                         LicensesViews::close_container();
                     }
+                    break;
+
+                case 'cancel':
+                    LicensesModel::cancel_license($paths[3]);
+                    echo "<script>window.history.go(-1);</script>";
                     break;
 
                 case 'xls':
