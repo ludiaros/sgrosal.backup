@@ -96,7 +96,8 @@ object { display:block; width:100%; }
 .table thead th { vertical-align:middle; }
 .table tbody td { vertical-align:middle; }
 
-.description { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.description { display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.description-xs { width:10em !important; max-width:10em !important; }
 .description-sm { width:15em !important; max-width:15em !important; }
 .description-md { width:20em !important; max-width:20em !important; }
 .description-lg { width:25em !important; max-width:25em !important; }

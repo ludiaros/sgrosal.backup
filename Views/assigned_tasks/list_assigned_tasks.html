@@ -25,10 +25,10 @@
                     <br />
                     {{assigned_task.estimated_time != 0 ? assigned_task.estimated_time : ''}} {{assigned_task.units|raw}}
                 </td>
-                <td>{{assigned_task.assigned_to}}<br />{{assigned_task.department_name|raw}}</td>
+                <td class="text-nowrap">{{assigned_task.assigned_to}}<br />{{assigned_task.department_name|raw}}</td>
                 <td>
-                    <p class="description description-md m-0 p-0"><strong>{{assigned_task.type_description}}</strong> - {{assigned_task.task_description|raw}}</p>
-                    <p class="description description-md m-0 p-0" title="{{assigned_task.observations|raw}}">{{assigned_task.observations|raw}}</p>
+                    <p class="description description-lg m-0 p-0"><strong>{{assigned_task.type_description}}</strong> - {{assigned_task.task_description|raw}}</p>
+                    <p class="description description-lg m-0 p-0" title="{{assigned_task.observations|raw}}">{{assigned_task.observations|raw}}</p>
                 </td>
                 <td>
                     <form method="POST" action="{{path}}/priority">

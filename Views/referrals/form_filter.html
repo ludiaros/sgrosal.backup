@@ -1,0 +1,38 @@
+<form class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
+    <span class="d-inline-flex">
+        <div class="input-group input-group-sm">
+            <label class="input-group-text"><i class="fas fa-cubes"></i></label>
+            <span class="form-control w-auto"><span class="quantity {{(totals.value_ready < totals.value_requested) ? 'outcome' : 'income'}}">{{totals.ready|number_format(0, ',', '.')}}</span></span>
+            <label class="input-group-text">de</label>
+            <span class="form-control w-auto"><span class="quantity">{{totals.quantity|number_format(0, ',', '.')}}</span></span>
+            <label class="input-group-text"><i class="fas fa-dollar-sign"></i></label>
+            <span class="form-control w-auto"><span class="quantity {{(totals.value_ready < totals.value_requested) ? 'outcome' : 'income'}}">$ {{totals.value_ready|number_format(0, ',', '.')}}</span></span>
+            <label class="input-group-text">de</label>
+            <span class="form-control w-auto"><span class="quantity">$ {{totals.value_requested|number_format(0, ',', '.')}}</span></span>
+        </div>
+    </span>
+
+    <span>
+        <div class="input-group input-group-sm">
+            <input class="form-control w-auto" type='date' name='date_ini' value='{{filter.referral_date_ini}}' />
+            <input class="form-control w-auto" type='date' name='date_end' value='{{filter.referral_date_end}}' />
+            <input class="form-control w-auto" type='text' name='client' size='30' placeholder='Remisi&oacute;n/Cliente...' value='{{filter.client}}' />
+            <input class="form-control w-auto" type='text' name='zone' size='5' placeholder='Zona...' value='{{filter.zone}}' />
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
+            <ul class="dropdown-menu p-0">
+                {% for option in filter.status_options %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="status[]" value="{{option.status}}" {{(option.status in filter.status ? 'checked' : '')}} />
+                    <i class="fas {{option.icon}}"></i>
+                    {{option.description|raw}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
+        </div>
+    </span>
+</form>

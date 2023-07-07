@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Products.php");
         include_once("./Models/Referrals.php");
@@ -14,6 +14,7 @@ class Controller {
         include_once("./Views/Referrals.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -43,7 +44,7 @@ class Controller {
                     break;
 
                 case 'upload':
-                    if (isset($_POST['action'])) {
+                    if (isset($_POST['action']) && $_POST['action']=='SAVE') {
                         ReferralsModel::upload_referrals(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['dispatch_date'],
@@ -54,20 +55,26 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['zones'] = (isset($_POST['zones']) ? $_POST['zones'] : []);
+                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d'));
+                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
                         $zone_dirs = ReferralsModel::get_zone_dirs($filter);
+                        $colors = ReferralsModel::get_zone_colors($filter);
 
                         $root = "D:/Despacho";
-                        $referrals = ReferralsModel::get_exported_referrals($root, $zone_dirs);
+                        //$referrals = ReferralsModel::get_exported_referrals($root, $zone_dirs);
+                        $referrals = ReferralsModel::pg_get_referrals($filter);
 
-                        ReferralsViews::open_container($title);
-                        ReferralsViews::form_load_referrals($path, $root, $referrals);
+                        ReferralsViews::open_container($home, $path, $group, $title);
+                        ReferralsViews::form_load_referrals($path, $root, $filter, $colors, $referrals);
                         ReferralsViews::close_container();
                     }
                     break;
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        $referral = ReferralsModel::add_item(
+                        ReferralsModel::add_item(
                             $_POST['referral_id'],
                             $_POST['zone_id'],
                             $_POST['product_id'],
@@ -81,7 +88,7 @@ class Controller {
                         $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
                         $products = ProductsModel::get_products();
 
-                        ReferralsViews::open_container($title);
+                        ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_add_item($path, $referral[0], $products);
                         ReferralsViews::close_container();
                     }
@@ -93,7 +100,7 @@ class Controller {
 
                     $comments = ReferralsModel::get_all_comments($filter);
 
-                    ReferralsViews::open_container($title);
+                    ReferralsViews::open_container($home, $path, $group, $title);
                     ReferralsViews::form_list_comments($path, $comments);
                     ReferralsViews::close_container();
                     break;
@@ -134,7 +141,7 @@ class Controller {
                         $workers = ReferralsModel::get_extraction_workers_by_referral($paths[3], $paths[4]);
                         $comments = ReferralsModel::get_comments_by_referral($paths[3], $paths[4]);
 
-                        ReferralsViews::open_container($title);
+                        ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_edit_referral($path, $_SESSION[$appname]['profile']['id'], $_SESSION[$appname]['profile']['role'], $referral[0], $workers, $comments);
                         ReferralsViews::close_container();
 
@@ -145,14 +152,14 @@ class Controller {
 
                 case 'delete':
                     if (isset($_POST['action'])) {
-                        $referral = ReferralsModel::delete_referral($_POST['referral_id'], $_POST['zone_id']);
+                        ReferralsModel::delete_referral($_POST['referral_id'], $_POST['zone_id']);
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         if ($paths[4]=='') { $paths[4] = '.'; }
                         $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
 
-                        ReferralsViews::open_container($title);
+                        ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_delete_referral($path, $referral[0]);
                         ReferralsViews::close_container();
                     }
@@ -191,7 +198,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $referrals);
             //$referrals = $paginator['slice'];
 
-            ReferralsViews::open_container($title);
+            ReferralsViews::open_container($home, $path, $group, $title);
             ReferralsViews::form_actions($path, $actions);
             ReferralsViews::form_filter($path, $totals[0], $filter);
             ReferralsViews::list_referrals($path, $referrals, $actions);

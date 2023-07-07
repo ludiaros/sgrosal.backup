@@ -141,10 +141,10 @@ class ObligationsModel {
 
         return array(
             'UNDEFINED' =>'Sin definir',
-            'DAY'       =>'Día(s)',
+            'DAY'       =>'D&iacute;a(s)',
             'WEEK'      =>'Semana(s)',
             'MONTH'     =>'Mes(es)',
-            'YEAR'      =>'Año(s)'
+            'YEAR'      =>'A&ntilde;o(s)'
         );
     }
 
@@ -283,8 +283,7 @@ class ObligationsModel {
 
     public static function get_obligation_payments($obligation_id) {
 
-        $where = "obligation_payments.obligation_id=$obligation_id";
-        $order = "obligation_payments.date_ini DESC";
+        $order_by = "obligation_payments.obligation_id";
 
         return DB::select(
             "
@@ -299,8 +298,8 @@ class ObligationsModel {
                 FROM obligation_payments
                 LEFT JOIN user_accounts ON user_accounts.user_id=obligation_payments.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=obligation_payments.status
-                WHERE $where
-                ORDER BY $order
+                WHERE obligation_id=$obligation_id
+                ORDER BY $order_by
             "
         );
     }
@@ -327,6 +326,26 @@ class ObligationsModel {
                     break;
 
                 case 'TR01':
+                    $where .= "
+                        AND (
+                            movement_categories.modifier!=0
+                            OR
+                            obligations.created_by=".$filter['user_id']."
+                        )
+                    ";
+                    break;
+
+                case 'IV01':
+                    $where .= "
+                        AND (
+                            movement_categories.modifier!=0
+                            OR
+                            obligations.created_by=".$filter['user_id']."
+                        )
+                    ";
+                    break;
+
+                case 'AX02':
                     $where .= "
                         AND (
                             movement_categories.modifier!=0

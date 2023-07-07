@@ -1,5 +1,6 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
 class ReferralsModel {
 
@@ -284,6 +285,93 @@ class ReferralsModel {
             ",
             $mode='KEYVALUE'
         );
+    }
+
+    public static function get_zone_colors($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'VD01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+            }
+            if (isset($filter['zone']) && $filter['zone']!=='') {
+                $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT DISTINCT(zones.zone_id) AS zone, class
+                FROM zones
+                WHERE $where
+                ORDER BY zone_dir
+            "
+        );
+    }
+
+    public static function pg_get_referrals($filter) {
+
+        $where = "mcncantid<>0 AND mcnclase='RM00' AND mcnindinv='E' AND mcntipodoc IN ('RMV1', 'RMV2', 'RPT1', 'RV01', 'RV02', 'RV03')";
+
+        if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
+            $where .= " AND mcnfecha>='".$filter['date_ini']."'";
+        }
+        if (isset($filter['date_end']) && $filter['date_end']!=='') {
+            $where .= " AND mcnfecha<='".$filter['date_end']."'";
+        }
+        if (isset($filter['zones']) && count($filter['zones'])>0) {
+            $where .= " AND mcnvende IN ('".implode("', '", $filter['zones'])."')";
+        }
+
+        $products = PG::query(
+            "
+                SELECT
+                    mcnfecha, mcnnewfec,
+                    mcntipodoc, mcnnumedoc,
+                    procodigo, pronombre, mcndetalle, proubicaci,
+                    vincedula, vinnombre,
+                    mcnvende,
+                    mcncanti_o AS remisionado,
+                    mcnparci_o as valor_total
+                FROM manager_ROSAL.mngmcn
+                LEFT JOIN manager_ROSAL.mngdoc ON (docempresa,docclase,docvinkey,doctipo,docnumero)=(mcnempresa,mcnclase,mcnvinkey,mcntipodoc,mcnnumedoc)
+                LEFT JOIN manager_ROSAL.producto ON procodigo = mngmcn.mcnproduct
+                LEFT JOIN manager_ROSAL.vinculado ON docvincula = vincedula
+                left join manager_ROSAL.mngcco ON ccocodigo = docccosto
+                WHERE $where
+                ORDER BY mcnvende, mcntipodoc, mcnnumedoc
+            "
+        );
+
+        $referrals = [];
+        foreach ($products as $product) {
+
+            $referral_id = $product['mcnnumedoc'];
+            $referrals[$referral_id]['referral_id'] = $referral_id;
+            $referrals[$referral_id]['referral_date'] = $product['mcnfecha'];
+            $referrals[$referral_id]['sale_date'] = $product['mcnfecha'];
+            $referrals[$referral_id]['client_id'] = $product['vincedula'];
+            $referrals[$referral_id]['client_name'] = $product['vinnombre'];
+            $referrals[$referral_id]['zone_id'] = $product['mcnvende'];
+            $referrals[$referral_id]['file'] = "M+";
+
+            $product_id = $product['procodigo'];
+            $details = $product['mcndetalle'];
+            $referrals[$referral_id]['products'][$product_id][$details]['product_id'] = $product_id;
+            $referrals[$referral_id]['products'][$product_id][$details]['details'] = $details;
+            $referrals[$referral_id]['products'][$product_id][$details]['product_description'] = $product['pronombre'];
+            $referrals[$referral_id]['products'][$product_id][$details]['quantity'] = $product['remisionado'];
+            $referrals[$referral_id]['products'][$product_id][$details]['total_value'] = $product['valor_total'];
+            $referrals[$referral_id]['products'][$product_id][$details]['creation_date'] = $product['mcnnewfec'];
+            $referrals[$referral_id]['products'][$product_id][$details]['section'] = $product['proubicaci'];
+        }
+
+        return $referrals;
     }
 
     public static function get_totals($filter) {

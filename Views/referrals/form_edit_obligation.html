@@ -1,0 +1,92 @@
+<div id="form_edit_obligation" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar obligación
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/edit">
+            <div class="col-sm border">
+                <h2 class="fs-6 border-bottom fw-semibold">Detalles</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <label class="input-group-text p-0 px-2" name="obligation_id">{{obligation.obligation_id}}</label>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="obligation_description" size="50" value="{{obligation.obligation_description}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="type_id">
+                            {% for type in types %}
+                            <option value="{{type.type_id}}" {{obligation.type_id == type.type_id ? 'selected' : ''}}>{{type.type_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="category_id">
+                            {% for category in categories %}
+                            <option value="{{category.category_id}}" {{obligation.category_id == category.category_id ? 'selected' : ''}}>{{category.category_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-stopwatch"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="365" value="{{obligation.quantity}}" />
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="period">
+                            {% for key,value in periods %}
+                            <option value="{{key}}" {{obligation.period == key ? 'selected' : ''}}>{{value|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-bell"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="alert_time" min="0" max="365" value="{{obligation.alert_time}}" />
+                        <label class="input-group-text p-0 px-2"> días previos</label>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}" {{obligation.department_id == department.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2">{{obligation.observations}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-rotate button save"></i> ACTUALIZAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,12 +1,29 @@
 <?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class ReferralsViews extends View {
 
-    public static function form_load_referrals($path, $root, $referrals) {
-        parent::$html .= "
+    public static function form_load_referrals($path, $root, $filter, $colors, $referrals) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_load_referrals.html',
+            [
+                'path' => $path,
+                'root' => $root,
+                'filter' => $filter,
+                'colors' => $colors,
+                'referrals' => $referrals
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-action'>
                     <form style='height:100%;' id='form_view_referral' method='POST' action='$path/upload'>
                         <span class='form-title'>
@@ -56,7 +73,7 @@ class ReferralsViews extends View {
                         </span>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function form_list_comments($path, $comments) {
@@ -443,7 +460,19 @@ class ReferralsViews extends View {
     }
 
     public static function form_filter($path, $totals, $filter) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'totals' => $totals,
+                'filter' => $filter
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-filter' style='display:flex; float:left; clear:none;'>
                     Total d&iacute;a:&nbsp;
         ";
@@ -514,11 +543,23 @@ class ReferralsViews extends View {
                         </span>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function list_referrals($path, $referrals, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_referrals.html',
+            [
+                'path' => $path,
+                'referrals' => $referrals,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='card-list'>
         ";
         if ($referrals != null) {
@@ -646,7 +687,7 @@ class ReferralsViews extends View {
         }
         parent::$html .= "
                 </div>
-        ";
+        ";*/
     }
 }
 ?>
