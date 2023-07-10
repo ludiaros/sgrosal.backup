@@ -44,7 +44,7 @@ class Controller {
                     break;
 
                 case 'upload':
-                    if (isset($_POST['action']) && $_POST['action']=='SAVE') {
+                    if (isset($_POST['action']) && $_POST['action']=='UPLOAD') {
                         ReferralsModel::upload_referrals(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['dispatch_date'],
@@ -62,12 +62,12 @@ class Controller {
                         $zone_dirs = ReferralsModel::get_zone_dirs($filter);
                         $colors = ReferralsModel::get_zone_colors($filter);
 
-                        $root = "D:/Despacho";
+                        //$root = "D:/Despacho";
                         //$referrals = ReferralsModel::get_exported_referrals($root, $zone_dirs);
                         $referrals = ReferralsModel::pg_get_referrals($filter);
 
                         ReferralsViews::open_container($home, $path, $group, $title);
-                        ReferralsViews::form_load_referrals($path, $root, $filter, $colors, $referrals);
+                        ReferralsViews::form_load_referrals($path, $filter, $colors, $referrals);
                         ReferralsViews::close_container();
                     }
                     break;

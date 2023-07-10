@@ -55,7 +55,7 @@ class PG {
 
         self::$command = $sql;
 
-        if (!isset(self::$connection)) {
+        if (self::$connection==null) {
             self::connect($server);
         }
 
@@ -75,6 +75,9 @@ class PG {
             $result[$i]["index"] = $i;
             $i++;
         }
+
+        @pg_close(self::$connection);
+        self::$connection = null;
 
         if (self::$debug==true) {
 

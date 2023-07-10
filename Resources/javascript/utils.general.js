@@ -345,6 +345,32 @@ window.addEvent(
             }
         );
 
+        if ($('check_referrals')!=null) {
+            $('check_referrals').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[name="referrals[]"]').each(
+                        function(cb) {
+                            cb.checked = $('check_referrals').checked;
+                        }
+                    );
+                }
+            );
+        }
+
+        if ($('check_zones')!=null) {
+            $('check_zones').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[name="zones[]"]').each(
+                        function(cb) {
+                            cb.checked = $('check_zones').checked;
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('check_all')!=null) {
             $('check_all').addEvent(
                 'change',

@@ -2,7 +2,7 @@
 <div id="form_liquidate" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Liquidar permisos y licencias
+        Cargar remisiones
     </div>
 
     <div class="card-body grid m-0 p-0">
@@ -18,10 +18,12 @@
                         <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{filter.date_end}}" />
                         <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
                         <div class="btn-group" role="group">
+                            <input type="checkbox" class="btn-check" id="check_zones" checked />
+                            <label class="btn btn-sm btn-outline-secondary fw-bold" for="check_zones">TODO</label>
                             {% set i = 0 %}
                             {% for color in colors %}
                             {% set i = i + 1 %}
-                            <input type="checkbox" class="btn-check" id="btncheck{{i}}" name="zones[]" value="{{color.zone}}" checked />
+                            <input type="checkbox" class="btn-check" id="btncheck{{i}}" name="zones[]" value="{{color.zone}}" {{(color.zone in filter.zones or filter.zones|length==0) ? 'checked' : ''}} />
                             <label class="btn btn-sm btn-outline-{{color.class}} fw-bold" for="btncheck{{i}}">{{color.zone}}</label>
                             {% endfor %}
                         </div>
@@ -33,13 +35,13 @@
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-1">
-                                <th class="text-center"><input id='check_all' type='checkbox' checked/></th>
+                                <th class="text-center"><input id='check_referrals' type='checkbox' checked/></th>
                                 <th class="text-end">Remisi&oacute;n</th>
                                 <th class="text-end">C.V.</th>
                                 <th class="text-end">Fecha</th>
                                 <th class="text-end">Nit</th>
                                 <th>Cliente</th>
-                                <th>Archivo</th>
+                                <th>Sistema</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -47,12 +49,12 @@
                             {% for referral in referrals %}
                             <tr>
                                 <td class="text-center"><input type="checkbox" name="referrals[]" value="{{referral|json_encode()}}" checked/></td>
-                                <td class="text-end">{{referral.referral_id}}</td>
+                                <td class="text-end">{{referral.referral_type}} - <strong>{{referral.referral_id}}</strong></td>
                                 <td class="text-end">{{referral.zone_id}}</td>
                                 <td class="text-end">{{referral.sale_date|date('Y-m-d')}}</td>
                                 <td class="text-end">{{referral.client_id}}</td>
                                 <td>{{referral.client_name}}</td>
-                                <td>{{referral.file}}</td>
+                                <td>{{referral.server}}</td>
                             </tr>
                             {% set i = i+1 %}
                             {% endfor %}
@@ -61,7 +63,7 @@
                 </div>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                    <button class="btn btn-sm btn-primary" name="action" value="UPLOAD"><i class="fas fa-upload button save"></i> CARGAR</button>
                 </div>
             </div>
         </form>

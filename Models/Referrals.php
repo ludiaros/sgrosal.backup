@@ -38,6 +38,7 @@ class ReferralsModel {
                         $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
                         $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
                         $referrals[$referral_id]['file'] = "$zone/$file";
+                        $referrals[$referral_id]['server'] = "$zone/$file";
 
                         $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getValue();
                         $details = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
@@ -306,7 +307,7 @@ class ReferralsModel {
 
         return DB::select(
             "
-                SELECT DISTINCT(zones.zone_id) AS zone, class
+                SELECT DISTINCT(zones.zone_id) AS zone, color, class
                 FROM zones
                 WHERE $where
                 ORDER BY zone_dir
@@ -316,7 +317,7 @@ class ReferralsModel {
 
     public static function pg_get_referrals($filter) {
 
-        $where = "mcncantid<>0 AND mcnclase='RM00' AND mcnindinv='E' AND mcntipodoc IN ('RMV1', 'RMV2', 'RPT1', 'RV01', 'RV02', 'RV03')";
+        $where = "mcncantid<>0 AND mcnclase='RM00' AND mcnindinv='E' AND mcntipodoc IN ('RMV1', 'RMV2', 'RMVJ', 'RPT1', 'RV01', 'RV02', 'RV03')";
 
         if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
             $where .= " AND mcnfecha>='".$filter['date_ini']."'";
@@ -328,37 +329,65 @@ class ReferralsModel {
             $where .= " AND mcnvende IN ('".implode("', '", $filter['zones'])."')";
         }
 
-        $products = PG::query(
+        $products1 = PG::query(
             "
                 SELECT
                     mcnfecha, mcnnewfec,
-                    mcntipodoc, mcnnumedoc,
+                    mcntipodoc, mcnnumedoc::INTEGER,
                     procodigo, pronombre, mcndetalle, proubicaci,
                     vincedula, vinnombre,
                     mcnvende,
                     mcncanti_o AS remisionado,
-                    mcnparci_o as valor_total
+                    mcnparci_o as valor_total,
+                    'SIST. ANT.' AS server
+                FROM mng_jazmin_1.mngmcn
+                LEFT JOIN mng_jazmin_1.mngdoc ON (docempresa,docclase,docvinkey,doctipo,docnumero)=(mcnempresa,mcnclase,mcnvinkey,mcntipodoc,mcnnumedoc)
+                LEFT JOIN mng_jazmin_1.producto ON procodigo = mngmcn.mcnproduct
+                LEFT JOIN mng_jazmin_1.vinculado ON docvincula = vincedula
+                LEFT join mng_jazmin_1.mngcco ON ccocodigo = docccosto
+                WHERE $where
+                ORDER BY mcnvende, mcntipodoc, mcnnumedoc
+            ",
+            'JAZMIN'
+        );
+
+        $products2 = PG::query(
+            "
+                SELECT
+                    mcnfecha, mcnnewfec,
+                    mcntipodoc, mcnnumedoc::INTEGER,
+                    procodigo, pronombre, mcndetalle, proubicaci,
+                    vincedula, vinnombre,
+                    mcnvende,
+                    mcncanti_o AS remisionado,
+                    mcnparci_o as valor_total,
+                    'ROSAL' AS server
                 FROM manager_ROSAL.mngmcn
                 LEFT JOIN manager_ROSAL.mngdoc ON (docempresa,docclase,docvinkey,doctipo,docnumero)=(mcnempresa,mcnclase,mcnvinkey,mcntipodoc,mcnnumedoc)
                 LEFT JOIN manager_ROSAL.producto ON procodigo = mngmcn.mcnproduct
                 LEFT JOIN manager_ROSAL.vinculado ON docvincula = vincedula
-                left join manager_ROSAL.mngcco ON ccocodigo = docccosto
+                LEFT join manager_ROSAL.mngcco ON ccocodigo = docccosto
                 WHERE $where
                 ORDER BY mcnvende, mcntipodoc, mcnnumedoc
-            "
+            ",
+            'ROSAL'
         );
+
+        $products = array_merge($products1, $products2);
 
         $referrals = [];
         foreach ($products as $product) {
 
             $referral_id = $product['mcnnumedoc'];
             $referrals[$referral_id]['referral_id'] = $referral_id;
+            $referrals[$referral_id]['referral_type'] = $product['mcntipodoc'];
             $referrals[$referral_id]['referral_date'] = $product['mcnfecha'];
             $referrals[$referral_id]['sale_date'] = $product['mcnfecha'];
             $referrals[$referral_id]['client_id'] = $product['vincedula'];
             $referrals[$referral_id]['client_name'] = $product['vinnombre'];
             $referrals[$referral_id]['zone_id'] = $product['mcnvende'];
-            $referrals[$referral_id]['file'] = "M+";
+            $referrals[$referral_id]['server'] = $product['server'];
+            $referrals[$referral_id]['file'] = $product['server'];
 
             $product_id = $product['procodigo'];
             $details = $product['mcndetalle'];

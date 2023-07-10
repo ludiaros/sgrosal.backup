@@ -1,0 +1,78 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th>Fecha<br/>Reportó</th>
+                <th>Trabajador</th>
+                <th>Labor</th>
+                <th>S.O. &raquo; S,M</th>
+                <th>Calificaci&oacute;n<br/>Observaciones</th>
+                <th class='quantity'>Cantidad<br/>(F*C+U)</th>
+                <th class='quantity'>V.U.</th>
+                <th class='quantity'>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% set plants = 0 %}
+            {% set earnings = 0 %}
+            {% for task in tasks %}
+            {% set plants = plants + task.cantidad_unidades %}
+            {% set earnings = earnings + task.total %}
+            <tr>
+                <td>
+                    <p class="fw-semibold m-0 p-0">{{task.day}}</p>
+                    <p class="m-0 p-0" title="Ingresado: {{task.creation_date}}"><em>{{task.username}}</em></p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="fw-semibold m-0 p-0">{{task.document_type}} {{task.document_number}}</p>
+                    <p class="m-0 p-0">{{task.name}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="fw-semibold m-0 p-0">{{task.internal_code}}</p>
+                    <p class="description description-sm m-0 p-0">{{task.job_description}}</p>
+                </td>
+                <td class="text-nowrap">{{task.seccion_origen}} &raquo; {{task.seccion}}, {{task.mesa}} </td>
+                <td>
+                    <p class="{{task.calification < 90 ? 'outcome' : 'income'}} fw-semibold m-0 p-0">{{task.calification}} %</p>
+                    <p class="description description-sm m-0 p-0" title="{{task.observations|raw}}">{{task.observations|raw}}</p>
+                </td>
+                <td>
+                    <p class="quantity m-0 p-0">{{task.cantidad_unidades}}</p>
+                    <p class="quantity fw-normal m-0 p-0"><em>{{task.cantidad_ingresada}}</em></p>
+                </td>
+                <td>
+                    <p class="quantity income m-0 p-0">$ {{(task.price * task.modifier)|number_format(2, ',', '.')}}</p>
+                </td>
+                <td>
+                    <p class="quantity income m-0 p-0">$ {{task.total|number_format(2, ',', '.')}}</p>
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((task.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": task.task_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr class="sticky-bottom z-1">
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="quantity">TOTAL</td>
+                <td class="quantity">{{plants}}</td>
+                <td class="quantity income">$ {{plants != 0 ? (earnings / plants)|number_format(2, ',', '.') : '0'}}</td>
+                <td class="quantity {{earnings > 0 ? 'income' : 'outcome'}}">$ {{earnings|number_format(2, ',', '.')}}</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

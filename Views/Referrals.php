@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class ReferralsViews extends View {
 
-    public static function form_load_referrals($path, $root, $filter, $colors, $referrals) {
+    public static function form_load_referrals($path, $filter, $colors, $referrals) {
 
         $loader = new FilesystemLoader(__DIR__ . '/referrals');
         $twig = new Environment($loader);
@@ -17,7 +17,6 @@ class ReferralsViews extends View {
             'form_load_referrals.html',
             [
                 'path' => $path,
-                'root' => $root,
                 'filter' => $filter,
                 'colors' => $colors,
                 'referrals' => $referrals

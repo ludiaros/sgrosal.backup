@@ -276,6 +276,19 @@ class TasksViews extends View {
     }
 
     public static function list_tasks($path, $tasks, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/tasks');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_tasks.html',
+            [
+                'path' => $path,
+                'tasks' => $tasks,
+                'actions' => $actions
+            ]
+        );
+        /*
         parent::$html .= "
                 <div class='content'>
                     <table class='data'>
@@ -377,6 +390,7 @@ class TasksViews extends View {
                     </table>
                 </div>
         ";
+        */
     }
 }
 ?>
