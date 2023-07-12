@@ -1,5 +1,6 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
 class LoansModel {
 
@@ -226,13 +227,15 @@ class LoansModel {
             "
         );
 
+        $ids = (is_array($loans) ? array_column($loans, 'loan_id') : []);
+
         if (gettype($loans)=="array") {
 
             DB::update(
                 "
                     UPDATE IGNORE loans
                     SET status=122
-                    WHERE loan_id IN (".implode(', ', array_column($loans, 'loan_id')).")
+                    WHERE loan_id IN (".implode(', ', $ids).")
                 "
             );
         }

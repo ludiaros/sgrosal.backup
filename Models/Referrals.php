@@ -317,7 +317,7 @@ class ReferralsModel {
 
     public static function pg_get_referrals($filter) {
 
-        $where = "mcncantid<>0 AND mcnclase='RM00' AND mcnindinv='E' AND mcntipodoc IN ('RMV1', 'RMV2', 'RMVJ', 'RPT1', 'RV01', 'RV02', 'RV03')";
+        $where = "mcncantid<>0 AND mcnclase='RM00' AND mcnindinv='E' AND mcntipodoc IN ('RMV1', 'RMV2', 'RMVJ', 'RV01', 'RV02', 'RV03')";
 
         if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
             $where .= " AND mcnfecha>='".$filter['date_ini']."'";
