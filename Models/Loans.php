@@ -198,7 +198,7 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*balance*loans.interest_daily/100, 0),
+                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
                     balance=(debt-capital)+penalty,
                     loan_payments.status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, loan_payments.status)
                 WHERE loan_payments.loan_id=loans.loan_id

@@ -1,0 +1,98 @@
+************************************************************
+  Date: 2023-07-13 11:45:33
+ Query:
+                UPDATE loan_payments, loans
+                SET
+                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*balance*loans.interest_daily/100, 0),
+                    balance=(debt-capital)+penalty,
+                    loan_payments.status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, loan_payments.status)
+                WHERE loan_payments.loan_id=loans.loan_id
+
+Result: 1
+************************************************************
+  Date: 2023-07-13 11:45:33
+ Query:
+                SELECT
+                    payment_id,
+                    due_date, payment_date,
+                    expected, received, capital, interest, balance, penalty,
+                    updated.username AS updated_by, loan_payments.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM loan_payments
+                LEFT JOIN user_accounts AS updated ON updated.user_id=loan_payments.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=loan_payments.status
+                WHERE loan_id=40
+                ORDER BY loan_payments.payment_id DESC
+
+Result: Array
+(
+    [0] => Array
+        (
+            [payment_id] => 40
+            [due_date] => 2022-11-14
+            [payment_date] =>
+            [expected] => 100000
+            [received] => 0
+            [capital] => 0
+            [interest] => 5000
+            [balance] =>
+            [penalty] => 68504.8
+            [updated_by] =>
+            [update_date] =>
+            [status] => 166
+            [icon] => fa-exclamation-circle
+            [class] => disabled
+            [title] => Pago atrasado
+        )
+
+)
+
+************************************************************
+  Date: 2023-07-13 11:45:34
+ Query:
+                UPDATE loan_payments, loans
+                SET
+                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*balance*loans.interest_daily/100, 0),
+                    balance=(debt-capital)+penalty,
+                    loan_payments.status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, loan_payments.status)
+                WHERE loan_payments.loan_id=loans.loan_id
+
+Result: 1
+************************************************************
+  Date: 2023-07-13 11:45:34
+ Query:
+                SELECT
+                    payment_id,
+                    due_date, payment_date,
+                    expected, received, capital, interest, balance, penalty,
+                    updated.username AS updated_by, loan_payments.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM loan_payments
+                LEFT JOIN user_accounts AS updated ON updated.user_id=loan_payments.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=loan_payments.status
+                WHERE loan_id=40
+                ORDER BY loan_payments.payment_id DESC
+
+Result: Array
+(
+    [0] => Array
+        (
+            [payment_id] => 40
+            [due_date] => 2022-11-14
+            [payment_date] =>
+            [expected] => 100000
+            [received] => 0
+            [capital] => 0
+            [interest] => 5000
+            [balance] => 568505
+            [penalty] =>
+            [updated_by] =>
+            [update_date] =>
+            [status] => 166
+            [icon] => fa-exclamation-circle
+            [class] => disabled
+            [title] => Pago atrasado
+        )
+
+)
+
