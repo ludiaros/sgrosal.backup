@@ -80,7 +80,7 @@
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-1">
                                 <th></th>
-                                <th>ID</th>
+                                <th>ID<br/>Ref.</th>
                                 <th>Reportó</th>
                                 <th>Fecha<br/>Vinculado</th>
                                 <th class="quantity">Ingreso</th>
@@ -101,16 +101,17 @@
                             {% set revenue = revenue + investment.revenue %}
                             <tr class="{{investment.class}}">
                                 <td class='text-center'><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
-                                <td>{{investment.investment_id}}</td>
+                                <td>
+                                    <p class="m-0 p-0">{{investment.investment_id}}</p>
+                                    <p class="m-0 p-0">{{investment.mng_reference}}</p>
+                                </td>
                                 <td class="users">
-                                    <span title="Ingresado: {{investment.creation_date}}">{{investment.created_by}}</span>
-                                    <br/>
-                                    <span title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</span>
+                                    <p class="m-0 p-0" title="Ingresado: {{investment.creation_date}}">{{investment.created_by}}</p>
+                                    <p class="m-0 p-0" title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</p>
                                 </td>
                                 <td class="text-nowrap">
-                                    {{investment.investment_date}}
-                                    <br/>
-                                    {{investment.name}} <i class="fas fa-circle-info info small" title="{{investment.category_description|raw}}"></i>
+                                    <p class="m-0 p-0">{{investment.investment_date}}</p>
+                                    <p class="description description-sm m-0 p-0" title="{{investment.name|raw}}">{{investment.name|raw}}</p>
                                 </td>
                                 <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
                                 <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
@@ -161,7 +162,7 @@
                             {% set revenue = revenue + investment.revenue %}
                             <tr>
                                 <td style='text-align:center;'></td>
-                                <td>{{investment.name}}</td>
+                                <td><p class="description description-sm m-0 p-0" title="{{investment.name|raw}}">{{investment.name|raw}}</p></td>
                                 <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
                                 <td class="quantity outcome">$ {{investment.outcome|number_format(2, ',', '.')}}</td>
                                 <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>

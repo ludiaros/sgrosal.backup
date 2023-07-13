@@ -336,7 +336,7 @@ class LoansModel {
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     loans.observations
                 FROM loans
-                LEFT JOIN user_data ON user_data.user_data_id=loans.worker_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 WHERE loans.loan_id=$loan_id
             "
         );
@@ -407,7 +407,7 @@ class LoansModel {
     public static function get_investments($filter) {
 
         $where = "1";
-        $order = "fund_investments.investment_id DESC";
+        $order = "user_data.name ASC, fund_investments.investment_date";
 
         if ($filter!=null) {
 
@@ -421,7 +421,7 @@ class LoansModel {
                             SUM(fund_investments.revenue) AS revenue,
                             user_data.document_type, user_data.document_number, user_data.name
                         FROM fund_investments
-                        INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
+                        INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
                         WHERE $where
                         GROUP BY fund_investments.worker_id
                         ORDER BY $order
@@ -433,7 +433,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    fund_investments.investment_id,
+                    fund_investments.investment_id, fund_investments.mng_reference,
                     fund_investments.investment_date, fund_investments.last_update, fund_investments.observations,
                     fund_investments.income, fund_investments.outcome, fund_investments.revenue,
                     user_data.document_type, user_data.document_number, user_data.name,
@@ -442,7 +442,7 @@ class LoansModel {
                     updated.username AS updated_by, fund_investments.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM fund_investments
-                INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
                 INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
                 LEFT JOIN user_accounts AS created ON created.user_id=fund_investments.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=fund_investments.updated_by
