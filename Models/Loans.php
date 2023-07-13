@@ -359,6 +359,7 @@ class LoansModel {
                     SUM(loan_payments.received) AS paid,
                     SUM(IF(loan_payments.received>0, loan_payments.interest, 0)) AS interests,
                     SUM(loan_payments.penalty) AS penalties,
+                    loans.mng_reference,
                     created.username AS created_by, loans.creation_date,
                     loans.observations,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -369,7 +370,7 @@ class LoansModel {
                     FROM loan_payments
                     WHERE received>0 AND loan_payments.loan_id=loans.loan_id
                 )
-                LEFT JOIN user_data ON user_data.user_data_id=loans.worker_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=loans.status
                 WHERE $where
