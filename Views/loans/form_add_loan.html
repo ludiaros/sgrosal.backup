@@ -27,7 +27,7 @@
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
                                 {% endfor %}
                             </ul>
                         </span>

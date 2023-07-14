@@ -39,6 +39,8 @@
                     <span class="quantity {{(loan.received < loan.expected ? 'outcome' : 'income')}}">$ {{loan.received|number_format(0, ",", ".")}}</span>
                     <span>&nbsp;/&nbsp;</span>
                     <span class="quantity">$ {{loan.expected|number_format(0, ",", ".")}}</span>
+                    {% else %}
+                    {{loan.last_payment}}
                     {% endif %}
                 </td>
                 <td class="quantity">

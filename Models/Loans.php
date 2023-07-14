@@ -354,7 +354,7 @@ class LoansModel {
                 SELECT
                     loans.loan_id, loans.loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
-                    loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
+                    loans.quantity, loans.interest, loans.fees, loans.fee, loans.period, loans.last_payment,
                     last.payment_date, last.expected, last.received,
                     SUM(loan_payments.received) AS paid,
                     SUM(IF(loan_payments.received>0, loan_payments.interest, 0)) AS interests,
