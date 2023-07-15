@@ -318,8 +318,8 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    0.8*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)) AS total,
-                    0.2*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)) AS insurance
+                    IFNULL(0.8*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS total,
+                    IFNULL(0.2*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS insurance
                 FROM loan_payments
                 WHERE $where
             "
@@ -378,6 +378,18 @@ class LoansModel {
                 ORDER BY $order
             "
         );
+
+        /*$updates = [];
+        foreach ($loans as $loan) {
+            $id = $loan['loan_id'];
+            $interest = $loan['interest'];
+            $loan_date = $loan['loan_date'];
+            $period = $loan['period'];
+            $updates[] = "UPDATE loans SET interest_daily=ROUND(interest/IF(period='1 MONTH', 30, 15), 3) WHERE loan_id=$id";
+        }
+        if (count($updates)>0) {
+            DB::update(implode(';', $updates));
+        }*/
     }
 
     public static function get_payments($loan_id) {
@@ -416,9 +428,9 @@ class LoansModel {
                 return DB::select(
                     "
                         SELECT
-                            SUM(fund_investments.income) AS income,
+                            SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
                             SUM(fund_investments.outcome) AS outcome,
-                            SUM(fund_investments.revenue) AS revenue,
+                            SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue,
                             user_data.document_type, user_data.document_number, user_data.name
                         FROM fund_investments
                         INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
@@ -433,7 +445,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    fund_investments.investment_id, fund_investments.mng_reference,
+                    fund_investments.investment_id,
                     fund_investments.investment_date, fund_investments.last_update, fund_investments.observations,
                     fund_investments.income, fund_investments.outcome, fund_investments.revenue,
                     user_data.document_type, user_data.document_number, user_data.name,
@@ -561,7 +573,7 @@ class LoansModel {
                     movement_categories.category_id, movement_categories.category_description,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM fund_investments
-                INNER JOIN user_data ON user_data.user_data_id=fund_investments.worker_id
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
                 INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=fund_investments.status
                 WHERE $where
