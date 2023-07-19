@@ -114,12 +114,14 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $date_end = isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d');
+
                         $loan = LoansModel::get_loan($paths[3]);
-                        $payments = LoansModel::get_payments($paths[3]);
+                        $payments = LoansModel::get_payments($paths[3], $date_end);
                         $periods = LoansModel::get_periods();
 
                         LoansViews::open_container($home, $path, $group, $title);
-                        LoansViews::form_update_payment($path, $loan[0], $payments, $periods);
+                        LoansViews::form_update_payment($path, $loan[0], $date_end, $payments, $periods);
                         LoansViews::close_container();
                     }
                     break;
@@ -218,9 +220,11 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                    $date_end = isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d');
+
                     $loan = LoansModel::get_loan($paths[3]);
                     $periods = LoansModel::get_periods();
-                    $payments = LoansModel::get_payments($paths[3]);
+                    $payments = LoansModel::get_payments($paths[3], $date_end);
 
                     LoansViews::open_container($home, $path, $group, $title);
                     LoansViews::form_view_loan($path, $loan[0], $periods, $payments);

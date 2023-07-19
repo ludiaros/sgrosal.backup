@@ -55,7 +55,7 @@ class LoansViews extends View {
         );
     }
 
-    public static function form_update_payment($path, $loan, $payments, $periods) {
+    public static function form_update_payment($path, $loan, $date_end, $payments, $periods) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
@@ -65,6 +65,7 @@ class LoansViews extends View {
             [
                 'path' => $path,
                 'loan' => $loan,
+                'date_end' => $date_end,
                 'payment' => $payments[0],
                 'payments' => $payments,
                 'periods' => $periods

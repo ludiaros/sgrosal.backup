@@ -60,7 +60,7 @@ class LoansModel {
         return null;
     }
 
-    public static function add_payment($loan_id, $due_date, $period, $fee, $quantity, $penalty, $interest, $i) {
+    public static function add_payment($loan_id, $last_payment, $period, $fee, $quantity, $penalty, $interest, $i) {
 
         $expected = min(ceil(($quantity*(1+$i))/50) * 50, $fee);
 
@@ -69,6 +69,7 @@ class LoansModel {
                 "
                     INSERT INTO loan_payments (
                         loan_id,
+                        last_payment,
                         due_date,
                         expected,
                         received,
@@ -80,7 +81,8 @@ class LoansModel {
                     )
                     VALUES (
                         $loan_id,
-                        IF($penalty>0, DATE_ADD(DATE(NOW()), INTERVAL $period), DATE_ADD('$due_date', INTERVAL $period)),
+                        '$last_payment',
+                        IF($penalty>0, DATE_ADD(DATE(NOW()), INTERVAL $period), DATE_ADD('$last_payment', INTERVAL $period)),
                         $expected,
                         0,
                         0,
@@ -150,8 +152,8 @@ class LoansModel {
                 SET
                     payment_date='$payment_date',
                     received=$received,
-                    capital=IF($received-interest>=0, $received-interest, 0),
-                    balance=debt-capital+penalty,
+                    capital=IF($received-(interest+penalty)>=0, $received-(interest+penalty), 0),
+                    balance=debt-capital,
                     observations='".htmlentities($observations)."',
                     updated_by=$updated_by,
                     update_date=NOW(),
@@ -192,15 +194,16 @@ class LoansModel {
         return null;
     }
 
-    public static function update_payment_status() {
+    public static function update_payment_status($date_end) {
 
-        $status = DB::update(
+        return DB::update(
             "
                 UPDATE loan_payments, loans
                 SET
-                    penalty=IF(DATEDIFF(DATE(NOW()), due_date)>5, DATEDIFF(DATE(NOW()), due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
-                    balance=(debt-capital)+penalty,
-                    loan_payments.status=IF(DATEDIFF(DATE(NOW()), due_date)>5 AND received=0, 166, loan_payments.status)
+                    interest_backup=DATEDIFF(MIN('$date_end', due_date), last_payment)*IFNULL(balance,0)*loans.interest_daily/100,
+                    penalty=IF(DATEDIFF('$date_end', due_date)>5, DATEDIFF('$date_end', due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
+                    balance=debt-capital,
+                    loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
                 WHERE loan_payments.loan_id=loans.loan_id
             "
         );
@@ -344,7 +347,7 @@ class LoansModel {
 
     public static function get_loans($filter=null) {
 
-        self::update_payment_status();
+        self::update_payment_status($filter['date_end']);
 
         $where = self::get_filter_query($filter);
         $order = "loans.status ASC, loans.loan_date DESC, loans.loan_id DESC";
@@ -356,8 +359,8 @@ class LoansModel {
                     user_data.document_type, user_data.document_number, user_data.name,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period, loans.last_payment,
                     last.payment_date, last.expected, last.received,
-                    SUM(loan_payments.received) AS paid,
-                    SUM(IF(loan_payments.received>0, loan_payments.interest, 0)) AS interests,
+                    SUM(loan_payments.capital) AS paid,
+                    SUM(loan_payments.interest) AS interests,
                     SUM(loan_payments.penalty) AS penalties,
                     loans.mng_reference,
                     created.username AS created_by, loans.creation_date,
@@ -392,9 +395,9 @@ class LoansModel {
         }*/
     }
 
-    public static function get_payments($loan_id) {
+    public static function get_payments($loan_id, $date_end) {
 
-        self::update_payment_status();
+        self::update_payment_status($date_end);
 
         $where = "loan_id=$loan_id";
         $order = "loan_payments.payment_id DESC";
@@ -590,19 +593,19 @@ class LoansModel {
             "
                 SELECT
                     SUM(quantity) AS quantity,
-                    SUM(payments.received) AS paid,
+                    SUM(payments.capital) AS paid,
                     SUM(payments.interests+payments.penalties) AS revenue
                 FROM loans
                 LEFT JOIN (
                     SELECT
                         loan_id,
-                        SUM(received) AS received,
-                        SUM(IF(received>0, interest, 0)) AS interests,
+                        SUM(capital) AS capital,
+                        SUM(interest) AS interests,
                         SUM(penalty) AS penalties
                     FROM loan_payments
                     GROUP BY loan_id
                 ) AS payments ON payments.loan_id=loans.loan_id
-                LEFT JOIN user_data ON user_data.user_data_id=loans.worker_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
                 WHERE $where
             "

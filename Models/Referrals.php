@@ -348,7 +348,7 @@ class ReferralsModel {
                 WHERE $where
                 ORDER BY mcnvende, mcntipodoc, mcnnumedoc
             ",
-            'JAZMIN'
+            'SISANT'
         );
 
         $products2 = PG::query(

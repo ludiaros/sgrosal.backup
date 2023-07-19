@@ -41,7 +41,7 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-calendar-check"></i></label>
-                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{'now'|date('Y-m-d')}}" />
+                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-5 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
                 </div>
             </div>
 
@@ -86,8 +86,8 @@
                             <th>Reportó</th>
                             <th>Fecha pago<br/>Fecha límite</th>
                             <th class="quantity">Recibido<br/>Cuota</th>
-                            <th class="quantity">Interés<br/>Capital</th>
-                            <th class="quantity">Saldo<br/>Mora</th>
+                            <th class="quantity">Interés<br/>Mora</th>
+                            <th class="quantity">Saldo<br/>Capital</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -108,12 +108,12 @@
                             <td class="quantity">
                                 $ {{payment.interest|number_format(2, ",", ".")}}
                                 <br/>
-                                $ {{payment.capital|number_format(2, ",", ".")}}
+                                $ {{payment.penalty|number_format(2, ",", ".")}}
                             </td>
                             <td class="quantity">
                                 $ {{payment.balance|number_format(2, ",", ".")}}
                                 <br/>
-                                $ {{payment.penalty|number_format(2, ",", ".")}}
+                                $ {{payment.capital|number_format(2, ",", ".")}}
                             </td>
                             <td></td>
                         </tr>
