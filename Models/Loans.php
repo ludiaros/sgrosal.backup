@@ -4,6 +4,11 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class LoansModel {
 
+    private static $days = [
+        '1 MONTH'=>30,
+        '15 DAY'=>15
+    ];
+
     public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $period) {
 
         $q = (float) $quantity;
@@ -32,7 +37,7 @@ class LoansModel {
                     $worker_id,
                     $quantity,
                     $interest,
-                    $interest/DATEDIFF(DATE_ADD('$loan_date', INTERVAL $period), '$loan_date'),
+                    $interest/".$days[$period].",
                     $fees,
                     $fee,
                     '$period',
@@ -200,9 +205,9 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    interest_backup=DATEDIFF(MIN('$date_end', due_date), last_payment)*IFNULL(balance,0)*loans.interest_daily/100,
-                    penalty=IF(DATEDIFF('$date_end', due_date)>5, DATEDIFF('$date_end', due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
-                    balance=debt-capital,
+                    loan_payments.interest=DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment)*IFNULL(balance,0)*loans.interest_daily/100,
+                    loan_payments.penalty=IF(DATEDIFF('$date_end', due_date)>5, DATEDIFF('$date_end', due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
+                    loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
                 WHERE loan_payments.loan_id=loans.loan_id
             "

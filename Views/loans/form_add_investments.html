@@ -110,7 +110,7 @@
                                     <p class="m-0 p-0" title="Actualizado: {{investment.update_date}}">{{investment.updated_by}}</p>
                                 </td>
                                 <td class="text-nowrap">
-                                    <p class="m-0 p-0">{{investment.investment_date}}</p>
+                                    <p class="m-0 p-0">{{investment.investment_date}} - {{investment.category_description|raw}}</p>
                                     <p class="description description-sm m-0 p-0" title="{{investment.name|raw}}">{{investment.name|raw}}</p>
                                 </td>
                                 <td class="quantity income">$ {{investment.income|number_format(2, ',', '.')}}</td>
