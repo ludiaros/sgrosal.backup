@@ -253,6 +253,7 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                     $filter['parent_id'] = $paths[3];
+                    $filter['status'] = [120,121,122];
                     $linked = CashboxModel::get_movements($filter);
 
                     CashboxViews::open_container($home, $path, $group, $title);

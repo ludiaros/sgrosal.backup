@@ -37,7 +37,7 @@ class LoansModel {
                     $worker_id,
                     $quantity,
                     $interest,
-                    $interest/".$days[$period].",
+                    $interest/".self::$days[$period].",
                     $fees,
                     $fee,
                     '$period',
