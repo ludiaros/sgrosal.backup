@@ -97,8 +97,8 @@ switch ($paths[0]) {
         $role = (isset($_SESSION[$_INFO['name']]['profile']['role']) ? $_SESSION[$_INFO['name']]['profile']['role'] : 'unlogged');
         $desc = (isset($_SESSION[$_INFO['name']]['profile']['desc']) ? $_SESSION[$_INFO['name']]['profile']['desc'] : 'unlogged');
 
-        $server = $_INFO['home'];
-        $modules = (isset($_SESSION[$_INFO['name']]['modules']) ? $_SESSION[$_INFO['name']]['modules'] : $modules);
+        $home = $_INFO['home'];
+        $modules = (isset($_SESSION[$_INFO['name']]['modules']) ? $_SESSION[$_INFO['name']]['modules'] : AppModel::get_unlogged_menu($home));
 
         $controller = AppModel::get_controller($paths, $modules, $role);
         if ($controller != null) {
@@ -111,7 +111,7 @@ switch ($paths[0]) {
             }
             else {
                 $c = new Controller();
-                AppViews::add( $c->start($server, $modules[$paths[0]][$paths[1]], $paths, $_INFO['name']) );
+                AppViews::add( $c->start($home, $modules[$paths[0]][$paths[1]], $paths, $_INFO['name']) );
             }
             AppViews::close_content_area();
         }
