@@ -150,7 +150,7 @@ class LoansModel {
     }
 
     public static function update_payment($updated_by, $payment_id, $loan_id, $payment_date, $received, $observations) {
-        DB::set_debug(true);
+
         $status = DB::update(
             "
                 UPDATE loan_payments
