@@ -118,6 +118,7 @@ class Controller {
                                 $_POST['cantidad_ingresada'],
                                 $_POST['precio_unidad'],
                                 $_POST['observations'],
+                                $_POST['calification'],
                                 isset($_POST['status']) ? $_POST['status'] : null
                             );
                             echo "<script>window.location.href = '$path';</script>";

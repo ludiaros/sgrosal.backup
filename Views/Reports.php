@@ -1,7 +1,10 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class ReportViews extends View {
 
@@ -175,7 +178,19 @@ class ReportViews extends View {
     }
 
     public static function list_tasks($path, $tasks, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_tasks.html',
+            [
+                'path' => $path,
+                'tasks' => $tasks,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='content'>
                     <table class='data' id='tasks'>
                         <thead>
@@ -278,7 +293,7 @@ class ReportViews extends View {
                         </tfoot>
                     </table>
                 </div>
-        ";
+        ";*/
     }
 
     public static function pdf_export($path) {

@@ -133,7 +133,7 @@ class TasksModel {
         }
     }
 
-    public static function edit_task($task_id, $seccion, $seccion_origen, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $status=null) {
+    public static function edit_task($task_id, $seccion, $seccion_origen, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $calification, $status=null) {
 
         $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
         if ($status!=null) { $status = ", status=$status"; }
@@ -157,7 +157,8 @@ class TasksModel {
                     mesa='$mesa',
                     cantidad_ingresada='$cantidad_ingresada',
                     cantidad_unidades=".eval("return $cantidad_formateada;").",
-                    observations='".htmlentities($observations)."'
+                    observations='".htmlentities($observations)."',
+                    calification=$calification
                     $precio_unidad
                     $status
                 WHERE task_id=$task_id;
@@ -292,16 +293,24 @@ class TasksModel {
                     tasks.task_id, tasks.day, tasks.creation_date,
                     tasks.seccion, tasks.seccion_origen, tasks.mesa,
                     tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
+                    tasks.cantidad_usada,
                     tasks.observations,
+                    tasks.calification,
                     user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
                     jobs.job_id, jobs.internal_code, jobs.job_description, jobs.price,
-                    plants.scientific_name, plants.common_name
+                    tasks.plant_id, tasks.plant_from_id,
+                    products_from.packing AS packing_from,
+                    products_to.packing AS packing_to,
+                    products_to.shortname AS common_name
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=tasks.created_by
                 LEFT JOIN jobs ON jobs.job_id=tasks.job_id
-                LEFT JOIN plants ON plants.plant_id=tasks.plant_id
+                LEFT JOIN products AS products_from ON products_from.product_id=tasks.plant_from_id
+                LEFT JOIN products AS products_to ON products_to.product_id=tasks.plant_id
+                LEFT JOIN plant_products ON plant_products.product_id=products_from.product_id
+                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
                 WHERE tasks.task_id=$task_id
             "
         );

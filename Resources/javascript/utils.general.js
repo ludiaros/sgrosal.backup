@@ -91,7 +91,7 @@ window.addEvent(
 
         if ($('form_add_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
-            if ($('jobs')!=null) { add_select('job', 'li', '', null, null, null); }
+            if ($('jobs')!=null) { add_select('job', 'li', '', null, ['precio_unidad'], null); }
             if ($('plants')!=null) { add_select('plant', 'li', '', null, null, null); }
             if ($('plant_froms')!=null) { add_select('plant_from', 'li', '', null, null, null); }
             $('worker_id_visible').focus();
@@ -504,7 +504,31 @@ window.addEvent(
                             $('job_id_visible').value = e.innerHTML.replaceAll('<br>', ' ');
 
                             $('precio_unidad').readOnly = true;
-                            $('precio_unidad').value = e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1);
+                            console.log(parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.')));
+                            $('precio_unidad').value = parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.'));
+
+                            if ($('precio_unidad').value=='0') {
+                                $('precio_unidad').readOnly = false;
+                            }
+                        }
+                    );
+                }
+            );
+        }
+
+        if ($('form_edit_task')!=null) {
+
+            $$('li.job_ids').each(
+                function(e) {
+                    e.addEvent(
+                        'click',
+                        function() {
+
+                            $('job_id_visible').value = e.innerHTML.replaceAll('<br>', ' ');
+
+                            $('precio_unidad').readOnly = true;
+                            console.log(parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.')));
+                            $('precio_unidad').value = parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.'));
 
                             if ($('precio_unidad').value=='0') {
                                 $('precio_unidad').readOnly = false;

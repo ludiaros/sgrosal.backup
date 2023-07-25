@@ -1,0 +1,85 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-1">
+                <th></th>
+                <th>Fecha<br/>Trabajador</th>
+                <th>Labor</th>
+                <th>Planta</th>
+                <th>S.O. &raquo; S,M</th>
+                <th>Calificaci&oacute;n<br/>Observaciones</th>
+                <th class="quantity">Cantidad</th>
+                <th class="quantity">V.U.</th>
+                <th class="quantity">Total</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% set plants = 0 %}
+            {% set earnings = 0 %}
+            {% for task in tasks %}
+            {% set plants = plants + task.cantidad_unidades %}
+            {% set earnings = earnings + task.total %}
+            <tr>
+                <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
+                <td>".$task['day']."<br/>".$task['name']."</td>
+                <td><span title='".$task['job_description']."'>".$task['internal_code']."<br/>".$task['job_description']."</span></td>
+                <td>
+                    ".$task['common_name']."
+                    <br/>
+                    ".($task['packing_from']!='' ? 'De <b>'.$task['packing_from'].'</b>' : '')."
+                    ".($task['packing_to']!='' ? ' a <b>'.$task['packing_to'].'</b>' : '')."
+                </td>
+                <td>".$task['seccion_origen']." &raquo; ".$task['seccion'].", ".$task['mesa']."</td>
+                <td>
+                    <span class='quantity ".($task['calification']<90 ? 'outcome' : 'income')."'>".$task['calification']." %</span>
+                    <br />
+                    <span title='".$task['observations']."'>".$task['observations']."</span>
+                </td>
+                <td class='quantity'>".$task['cantidad_unidades']."</td>
+                <td class='income'>$ ".number_format($task['price'], 2, ',', '.')."</td>
+";
+if (intval($task['total'])<0) {
+    parent::$html .= "
+                <td class='outcome'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+    ";
+}
+else {
+    parent::$html .= "
+                <td class='income'>$ ".number_format($task['total'], 2, ',', '.')."</td>
+    ";
+}
+parent::$html .= "
+                <td class='actions'>
+";
+foreach ($actions as $action) {
+    if (in_array($task['status'], $action['if_status']) && $action['type']=='card') {
+        parent::$html .= "
+                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                    </a>
+        ";
+    }
+}
+parent::$html .= "
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr class="sticky-bottom z-1">
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="quantity">TOTAL</td>
+                <td class="quantity">{{plants}}</td>
+                <td class="quantity income">$ {{plants != 0 ? (earnings / plants)|number_format(2, ',', '.') : '0'}}</td>
+                <td class="quantity {{earnings > 0 ? 'income' : 'outcome'}}">$ {{earnings|number_format(2, ',', '.')}}</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

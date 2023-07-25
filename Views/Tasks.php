@@ -59,59 +59,21 @@ class TasksViews extends View {
                 'plants' => $plants
             ]
         );
-        /**parent::$html .= "
-                <div id='form_editar_task' class='form-action'>
-                    <form method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar labor
-                        </span>
-
-                        <input type='hidden' name='task_id' value='".$task['task_id']."' />
-
-                        <br /><label>Fecha de labor</label>
-                        <input type='date' size='15' value='".$task['day']."' readonly />
-
-                        <br /><label>Trabajador</label>
-                        <input type='text' size='50' value='[".$task['document_type']." ".$task['document_number']."] ".$task['name']."' readonly />
-
-                        <br /><label>Labor</label>
-                        <input type='text' size='50' value='[".$task['internal_code']."] ".$task['job_description']."' readonly />
-
-                        <br /><label>Planta</label>
-                        <input type='text' size='50' value='".$task['common_name']." <<".$task['scientific_name'].">>' readonly />
-
-                        <br /><label>Seccion</label>
-                        <input type='text' name='seccion' size='3' value='".$task['seccion']."' />
-
-                        <br /><label>Seccion origen</label>
-                        <input type='text' name='seccion_origen' size='3' value='".$task['seccion_origen']."' />
-
-                        <br /><label>Mesa</label>
-                        <input type='text' name='mesa' size='3' value='".$task['mesa']."' />
-
-                        <br /><label>Cantidad</label>
-                        <input type='text' name='cantidad_ingresada' size='15' value='".$task['cantidad_ingresada']."' />
-
-                        <br /><label>Precio unidad</label>
-                        <input type='number' name='precio_unidad' value='".$task['price']."' />
-
-                        <br /><label>Observaciones</label>
-                        <textarea name='observations' cols='50'>".$task['observations']."</textarea>
-
-                        <br /><label>Eliminar?</label>
-                        <input type='checkbox' name='status' value='6' />
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Abrir'><i class='fas fa-save button save'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";*/
     }
 
     public static function form_view_task($path, $task) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/tasks');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_task.html',
+            [
+                'path' => $path,
+                'task' => $task
+            ]
+        );
+        /*parent::$html .= "
                 <div id='form_add_task' class='form-action'>
                     <form method='POST' action='$path/view'>
                         <span class='form-title'>
@@ -156,7 +118,7 @@ class TasksViews extends View {
                         <textarea cols='50' disabled>".$task['observations']."</textarea>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function form_configure_jobs($path, $jobs, $job) {

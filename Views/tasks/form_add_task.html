@@ -45,7 +45,7 @@
 
                             <ul class="select-content list-group">
                                 {% for job in jobs %}
-                                <li class="job_ids list-group-item" data-value="{{job.job_id}}">[{{job.internal_code}}]<br/>{{job.job_description}}<br/>(V.U. $ {{job.price|number_format(2, ',', '.')}})</li>
+                                <li class="job_ids list-group-item" data-value="{{job.job_id}}">[{{job.internal_code}}]<br/>{{job.job_description|raw}}<br/>(V.U. $ {{job.price|number_format(2, ',', '.')}})</li>
                                 {% endfor %}
                             </ul>
                         </span>
@@ -107,8 +107,6 @@
                         <input class="form-control p-0 px-1" type="text" name="seccion" size="4" placeholder="Sección" />
                     </div>
                 </div>
-
-                <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">

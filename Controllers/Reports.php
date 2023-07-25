@@ -6,7 +6,7 @@ class Controller {
     public static function _construct() {
     }
 
-    public static function start($server, $module, $paths, $appname) {
+    public static function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Reports.php");
@@ -15,6 +15,7 @@ class Controller {
         include_once("./Views/Reports.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -46,13 +47,13 @@ class Controller {
                 case 'view':
                     $task = TasksModel::get_task($paths[3]);
 
-                    ReportViews::open_container($title);
+                    ReportViews::open_container($home, $path, $group, $title);
                     ReportViews::form_view_task($path, $task[0]);
                     ReportViews::close_container();
                     break;
 
                 case 'pdf':
-                    ReportViews::open_container($title);
+                    ReportViews::open_container($home, $path, $group, $title);
                     ReportViews::pdf_export($path);
                     ReportViews::close_container();
                     //header("Location: ../export");
@@ -96,7 +97,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $tasks);
             $paged_tasks = $paginator['slice'];
 
-            ReportViews::open_container($title);
+            ReportViews::open_container($home, $path, $group, $title);
             ReportViews::form_actions($path, $actions);
             ReportViews::form_filter($path, $filter);
             ReportViews::form_filter_modal($path, $filter, $workers, $jobs);

@@ -1,0 +1,99 @@
+<div id="form_configure_jobs" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Configurar labores
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-5 border">
+
+                {% if (job != null) %}
+                <h2 class="fs-6 border-bottom fw-semibold">Actualizar labor</h2>
+                {% else %}
+                <h2 class="fs-6 border-bottom fw-semibold">Nueva labor</h2>
+                {% endif %}
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="number" name="job_id" min="0" max="999999" value="{{job != null ? job.job_id : '0'}}" readonly />
+                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/jobs"><i class="fas fa-eraser"></i></a>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="internal_code" size="4" value="{{job != null ? job.internal_code : ''}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="job_description" cols="50">{{job != null ? job.job_description : ''}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="price" min="0.01" max="9999999" step="0.01" value="{{job != null ? job.price : ''}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    {% if (job != null) %}
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
+                    {% else %}
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Labores</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="table table-striped table-hover" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-1">
+                                <th>ID</th>
+                                <th>Descripción</th>
+                                <th class="quantity">V.U.</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for job in jobs %}
+                            <tr>
+                                <td>{{job.internal_code}}</td>
+                                <td>{{job.job_description|raw}}</td>
+                                <td class="quantity income">$ {{job.price|number_format(2, ',', '.')}}</td>
+                                <td class="actions text-nowrap">
+                                    {% if (job.status == 2) %}
+                                    <a class="btn btn-sm btn-outline-success p-1 py-0" href="{{path}}/disable/{{job.job_id}}"><i class='fas fa-toggle-on'></i></a>
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/jobs/edit/{{job.job_id}}"><i class='fas fa-edit'></i></a>
+                                    {% else %}
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0" href="{{path}}/enable/{{job.job_id}}"><i class='fas fa-toggle-off'></i></a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -9,6 +9,8 @@
             <div class="col-sm border">
                 <h2 class="fs-6 border-bottom fw-semibold">Detalles</h2>
 
+                <input type="hidden" name="task_id" value="{{task.task_id}}" />
+
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar"></i></label>
@@ -40,12 +42,12 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
                         <span class="form-control p-0 px-2 select search" id="jobs">
-                            <input type="text" id="job_id" name="job_id" value="{{task != null ? task.job_id : ''}}" />
-                            <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." value="[{{task.internal_code}}] {{task.job_description}}" autocomplete="off" />
+                            <input type="hidden" id="job_id" name="job_id" value="{{task != null ? task.job_id : ''}}" />
+                            <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." value="[{{task.internal_code}}] {{task.job_description|raw}}" autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for job in jobs %}
-                                <li class="job_ids list-group-item" data-value="{{job.job_id}}">[{{job.internal_code}}]<br/>{{job.job_description}}<br/>(V.U. $ {{job.price|number_format(2, ',', '.')}})</li>
+                                <li class="job_ids list-group-item" data-value="{{job.job_id}}">[{{job.internal_code}}]<br/>{{job.job_description|raw}}<br/>(V.U. $ {{job.price|number_format(2, ',', '.')}})</li>
                                 {% endfor %}
                             </ul>
                         </span>
@@ -55,7 +57,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-dollar-sign"></i></label>
-                        <input class="form-control p-0 px-2" type="number" id="precio_unidad" name="precio_unidad" min="0.01" max="9999999" step="0.01" readonly />
+                        <input class="form-control p-0 ps-2" type="number" id="precio_unidad" name="precio_unidad" min="0.001" max="9999999" value="{{task.price}}" step="0.001" readonly />
                     </div>
                 </div>
 
@@ -64,10 +66,10 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-seedling"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_ingresada" size="10" placeholder="Fil*Col+Uni" />
+                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_ingresada" size="10" value="{{task.cantidad_ingresada}}" placeholder="Fil*Col+Uni" />
                         <span class="form-control w-auto p-0 px-2 select search" id="plants">
-                            <input type="hidden" id="plant_id" name="plant_id" value="1" />
-                            <input class="border-0" id="plant_id_visible" type="text" size="45" value="- Sin definir -" autocomplete="off" />
+                            <input type="hidden" id="plant_id" name="plant_id" value="{{task != null ? task.plant_id : '1'}}" />
+                            <input class="border-0" id="plant_id_visible" type="text" size="45" value="{{task.common_name}} [{{task.packing_to}}]" autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for plant in plants %}
@@ -83,10 +85,10 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-arrow-up-from-bracket"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_usada" size="10" placeholder="Fil*Col+Uni" />
+                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_usada" size="10" value="{{task.cantidad_usada}}" placeholder="Fil*Col+Uni" />
                         <span class="form-control w-auto p-0 px-2 select search" id="plant_froms">
-                            <input type="hidden" id="plant_from_id" name="plant_from_id" value="1" />
-                            <input class="border-0" id="plant_from_id_visible" type="text" size="45" value="- Sin definir -" autocomplete="off" />
+                            <input type="hidden" id="plant_from_id" name="plant_from_id" value="{{task != null ? task.plant_from_id : '1'}}" />
+                            <input class="border-0" id="plant_from_id_visible" type="text" size="45" value="{{task.common_name}} [{{task.packing_from}}]" autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for plant_from in plants %}
@@ -102,18 +104,16 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-table-cells"></i></label>
-                        <input class="form-control p-0 px-1" type="text" name="seccion_origen" size="4" placeholder="Origen" />
+                        <input class="form-control p-0 px-1" type="text" name="seccion_origen" size="4" value="{{task.seccion_origen}}" placeholder="Origen" />
                         <label class="input-group-text"><i class="fas fa-arrow-right-to-bracket"></i></label>
-                        <input class="form-control p-0 px-1" type="text" name="seccion" size="4" placeholder="Sección" />
+                        <input class="form-control p-0 px-1" type="text" name="seccion" size="4" value="{{task.seccion}}" placeholder="Sección" />
                     </div>
                 </div>
-
-                <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-location-crosshairs"></i></label>
-                        <input class="form-control p-0 ps-2" type="text" name="mesa" size="4" placeholder="Mesa" />
+                        <input class="form-control p-0 ps-2" type="text" name="mesa" size="4" value="{{task.mesa}}" placeholder="Mesa" />
                     </div>
                 </div>
 
@@ -122,7 +122,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
-                        <textarea class="form-control p-0 ps-2" name="observations" cols="45" rows="2" placeholder="Observaciones..."></textarea>
+                        <textarea class="form-control p-0 ps-2" name="observations" cols="45" rows="2" placeholder="Observaciones...">{{task.observations}}</textarea>
                     </div>
                 </div>
 
@@ -131,7 +131,18 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-star-half-stroke"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" name="calification" min="0" max="100" value="100" />
+                        <input class="form-control p-0 ps-2" type="number" name="calification" min="0" max="100" value="{{task.calification != '' ? task.calification : '100'}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <div class="form-check form-control p-1 ps-5">
+                            <input class="form-check-input" type="checkbox" id="status" name="status" value="6" />
+                            <label class="form-check-label" for="status">Eliminar?</label>
+                        </div>
                     </div>
                 </div>
 
