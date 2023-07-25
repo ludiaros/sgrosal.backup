@@ -150,7 +150,7 @@ class LoansModel {
     }
 
     public static function update_payment($updated_by, $payment_id, $loan_id, $payment_date, $received, $observations) {
-
+        DB::set_debug(true);
         $status = DB::update(
             "
                 UPDATE loan_payments
@@ -209,7 +209,7 @@ class LoansModel {
                     loan_payments.penalty=IF(DATEDIFF('$date_end', due_date)>5, DATEDIFF('$date_end', due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
-                WHERE loan_payments.loan_id=loans.loan_id
+                WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
             "
         );
     }

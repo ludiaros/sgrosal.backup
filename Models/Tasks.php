@@ -246,9 +246,9 @@ class TasksModel {
                     $where .= " AND false";
             }
 
-            if (isset($filter['status']) && $filter['status']!=null) {
+            /*if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND jobs.status IN (".implode(',', $filter['status']).")";
-            }
+            }*/
         }
 
         return DB::select(
@@ -293,9 +293,9 @@ class TasksModel {
                     tasks.seccion, tasks.seccion_origen, tasks.mesa,
                     tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
                     tasks.observations,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_accounts.username,
-                    jobs.internal_code, jobs.job_description, jobs.price,
+                    jobs.job_id, jobs.internal_code, jobs.job_description, jobs.price,
                     plants.scientific_name, plants.common_name
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id

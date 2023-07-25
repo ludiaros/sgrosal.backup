@@ -5,7 +5,7 @@ class CashboxModel {
 
     public static function add_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
-        if ($category_id==1) {
+        if ($category_id==1 && $parent_id==null) {
             $parent = self::insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
             self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
             $category_id = 28;
@@ -80,8 +80,8 @@ class CashboxModel {
                     $worker_id,
                     $department_id,
                     ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
-                    (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
-                    (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
                     $created_by,
                     NOW(),
@@ -89,6 +89,7 @@ class CashboxModel {
                 )
             "
         );
+        DB::log_query();
 
         if ($return===true) {
             return DB::select(
@@ -101,7 +102,8 @@ class CashboxModel {
                         type_id=$type_id AND
                         category_id=$category_id AND
                         cashbox_id=$department_id AND
-                        details='".htmlentities($details)."'
+                        details='".htmlentities($details)."' AND
+                        status=120
                 "
             );
         }
@@ -455,7 +457,11 @@ class CashboxModel {
                         ) AS total
                     FROM movements
                     LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                    WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (121,123)
+                    WHERE
+                        movements.parent_id IS NOT NULL AND
+                        /*movement_categories.accountable=TRUE AND*/
+                        movements.category_id!=29 AND
+                        movements.status NOT IN (121,123)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -481,6 +487,11 @@ class CashboxModel {
                     $where .= "
                     ";
                 break;
+
+                /*case 'AX01':
+                    $where .= "
+                    ";
+                break;*/
 
                 default:
                     $where .= "

@@ -27,10 +27,11 @@ class WorkersModel {
                     vincliente AS is_client, vinprovee AS is_provider, vinemplea AS is_employee,
                     vinfechain AS hiring_date,
                     vinfnacio as birth_date
-                FROM manager_rosal.vinculado
-                WHERE vinactivo=1 AND vinemplea=1 AND vincedula IN (SELECT nemcedula FROM manager_rosal.nmempleado)
+                FROM mng_jazmin_1.vinculado
+                WHERE vinactivo=1 AND vinemplea=1 AND vincedula IN (SELECT nemcedula FROM mng_jazmin_1.nmempleado)
                 ORDER BY vinmodfec DESC
-            "
+            ",
+            'JAZMIN'
         );
 
         return $workers;

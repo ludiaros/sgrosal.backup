@@ -57,11 +57,7 @@
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select p-0 px-2" name="department_id">
                             {% for department in departments %}
-                            {% if (contract!=null and contract.department_id==department.department_id) %}
-                            <option value="{{department.department_id}}" selected>{{department.department_name}}</option>
-                            {% else %}
-                            <option value="{{department.department_id}}">{{department.department_name}}</option>
-                            {% endif %}
+                            <option value="{{department.department_id}}" {{contract.department_id == department.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>

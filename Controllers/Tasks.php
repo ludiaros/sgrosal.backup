@@ -4,7 +4,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Products.php");
@@ -14,8 +14,10 @@ class Controller {
         include_once("./Views/Tasks.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -88,7 +90,7 @@ class Controller {
                         //$plants = PlantsModel::get_products($filter);
                         $plants = PlantsModel::pg_get_plants();
 
-                        TasksViews::open_container($title);
+                        TasksViews::open_container($home, $path, $group, $title);
                         TasksViews::form_add_task($path, $workers, $jobs, $plants);
                         TasksViews::close_container();
                     }
@@ -99,7 +101,7 @@ class Controller {
                         TasksModel::update_prices($_FILES['file']);
                     }
                     else {
-                        TasksViews::open_container($title);
+                        TasksViews::open_container($home, $path, $group, $title);
                         TasksViews::form_upload_prices($path);
                         TasksViews::close_container();
                     }
@@ -126,10 +128,26 @@ class Controller {
                         }
                     }
                     else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         $task = TasksModel::get_task($paths[3]);
 
-                        TasksViews::open_container($title);
-                        TasksViews::form_edit_task($path, $task[0]);
+                        $filter['employee'] = true;
+                        //$filter['department'] = array(1,2,3,4,5);
+
+                        $filter['status'] = array(2);
+                        $workers = WorkersModel::get_workers($filter);
+
+                        $filter['status'] = array(2);
+                        $jobs = TasksModel::get_jobs($filter);
+
+                        $filter['status'] = array(2);
+                        //$plants = PlantsModel::get_products($filter);
+                        $plants = PlantsModel::pg_get_plants();
+
+                        TasksViews::open_container($home, $path, $group, $title);
+                        TasksViews::form_edit_task($path, $task[0], $workers, $jobs, $plants);
                         TasksViews::close_container();
                     }
                 break;
@@ -137,7 +155,7 @@ class Controller {
                 case 'view':
                     $task = TasksModel::get_task($paths[3]);
 
-                    TasksViews::open_container($title);
+                    TasksViews::open_container($home, $path, $group, $title);
                     TasksViews::form_view_task($path, $task[0]);
                     TasksViews::close_container();
                 break;
@@ -174,8 +192,8 @@ class Controller {
                             $job = TasksModel::get_job($paths[4])[0];
                         }
 
-                        TasksViews::open_container($title);
-                        TasksViews::form_jobs($path, $jobs, $job);
+                        TasksViews::open_container($home, $path, $group, $title);
+                        TasksViews::form_configure_jobs($path, $jobs, $job);
                         TasksViews::close_container();
                     }
                 break;
@@ -204,7 +222,7 @@ class Controller {
 
             $tasks = TasksModel::get_tasks($filter);
 
-            TasksViews::open_container($title);
+            TasksViews::open_container($home, $path, $group, $title);
             TasksViews::form_actions($path, $actions);
             TasksViews::form_filter($path, $filter);
             TasksViews::list_tasks($path, $tasks, $actions);

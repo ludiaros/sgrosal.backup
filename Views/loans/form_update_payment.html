@@ -41,7 +41,7 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-calendar-check"></i></label>
-                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-7 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
+                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-15 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
                 </div>
             </div>
 
