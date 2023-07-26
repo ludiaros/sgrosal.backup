@@ -1,0 +1,51 @@
+    <div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="d-flex flex-row flex-wrap justify-content-around bg-transparent gap-3 m-1 p-0">
+        {% for plant in plants %}
+        {% set r = plant.sunlight * 255 / 100 %}
+        {% set g = plant.sunlight * 239 / 100 %}
+        {% set style = 'style="width:calc('~plant.sunlight~'px * 92 / 100); background-color:rgb('~r~', '~g~', 0) !important;"' %}
+        <div style="min-width:calc(33% - 1em);" class="card col-md-3 shadow p-0">
+            <div class="card-header m-0 p-2">
+                <p class="fw-semibold fs-6 m-0 {{plant.class}}" title="{{plant.title}}"><i class="fas {{plant.icon}}"></i> {{plant.common_name|raw}}</p>
+            </div>
+            <div class="card-body row g-0 m-0 p-1">
+                <div class="col-auto g-0 m-0 p-0">
+                    <img style="width:7em;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(plant.photo != '' ? plant.photo : 'uploads/default.png')}}" />
+                </div>
+
+                <div class="col-sm-8 g-0 m-0 p-0">
+                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class="fas fa-signature"></i> {{plant.scientific_name}}</p>
+                    <p class="card-text m-1 text-nowrap overflow-hidden">
+                        <i class="fas fa-table"></i> {{plant.address}}
+                        {% if (plant.tags != "") %}
+                        <span>
+                            {% for tag in plant.tags|split(',') %}
+                            <span class="badge text-bg-secondary">{{tag}}</span>
+                            {% endfor %}
+                        </span>
+                        {% endif %}
+                    </p>
+                    <p class="card-text m-1 text-nowrap overflow-hidden">
+                        <i class="fas fa-umbrella"></i>
+                        <span {{style|raw}} class="badge text-bg-secondary">{{plant.sunlight}}</span>
+                        <i class="fas fa-sun"></i>
+                    </p>
+
+                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class='fas fa-water'></i> {{plant.irrigation}}</p>
+                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class='fas fa-bowl-rice'></i> {{plant.substratum}}</p>
+                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class='fas fa-ruler-vertical'></i> {{plant.height}} cm</p>
+                    <p class="card-text m-1 text-nowrap overflow-hidden" title="{{plant.warning|raw}}"><i class="fas fa-exclamation-triangle"></i> {{plant.warning|raw}}</p>
+                    <p class="card-text m-1 text-nowrap overflow-hidden" title="{{plant.comments|raw}}"><i class="fas fa-comment-dots"></i> {{plant.comments|raw}}</p>
+                </div>
+            </div>
+            <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
+                {% for action in actions %}
+                {% if ((plant.status in action.if_status) and action.type=="card") %}
+                <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': plant.user_data_id})}}" title="{{action.action_title}}">
+                    <i class="fas {{action.action_icon}}"></i>
+                </a>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>

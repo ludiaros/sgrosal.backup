@@ -1,7 +1,10 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class PlantsViews extends View {
 
@@ -408,51 +411,34 @@ class PlantsViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='keyword' placeholder='Nombre...' value='".$filter['keyword']."' />
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/plants');
+        $twig = new Environment($loader);
 
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_plants($path, $plants, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/plants');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_plants.html',
+            [
+                'path' => $path,
+                'plants' => $plants,
+                'actions' => $actions
+            ]
+        );
+
+        /*parent::$html .= "
                 <div class='card-list'>
         ";
         if ($plants != null) {
@@ -520,7 +506,7 @@ class PlantsViews extends View {
         }
         parent::$html .= "
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

@@ -97,6 +97,14 @@ window.addEvent(
             $('worker_id_visible').focus();
         }
 
+        if ($('modalFilter')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+            if ($('jobs')!=null) { add_select('job', 'li', '', null, ['precio_unidad'], null); }
+            if ($('plants')!=null) { add_select('plant', 'li', '', null, null, null); }
+            if ($('plant_froms')!=null) { add_select('plant_from', 'li', '', null, null, null); }
+            $('worker_id_visible').focus();
+        }
+
         if ($('form_edit_task')!=null) {
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             if ($('jobs')!=null) { add_select('job', 'li', '', null, null, null); }

@@ -9,7 +9,18 @@ use Twig\Loader\FilesystemLoader;
 class ReportViews extends View {
 
     public static function form_view_task($path, $task) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_task.html',
+            [
+                'path' => $path,
+                'task' => $task
+            ]
+        );
+        /*parent::$html .= "
                 <div id='form_add_task' class='form-action'>
                     <form method='POST' action='$path/view'>
                         <span class='form-title'>
@@ -48,10 +59,24 @@ class ReportViews extends View {
                         <textarea cols='50' disabled>".$task['observations']."</textarea>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
-    public static function form_filter_modal($path, $filter, $workers, $jobs) {
+    public static function form_filter($path, $filter, $workers, $jobs) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+                'workers' => $workers,
+                'jobs' => $jobs
+            ]
+        );
+        /*
         parent::$html .= "
                 <div id='modal-box' class='modal'>
                     <div class='modal-box-content'>
@@ -147,9 +172,10 @@ class ReportViews extends View {
                         </div>
                     </div>
                 </div>
-        ";
+        ";*/
     }
-    public static function form_filter($path, $filter) {
+
+    /*public static function form_filter($path, $filter) {
         parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
@@ -175,7 +201,7 @@ class ReportViews extends View {
                     </form>
                 </div>
         ";
-    }
+    }*/
 
     public static function list_tasks($path, $tasks, $actions) {
 

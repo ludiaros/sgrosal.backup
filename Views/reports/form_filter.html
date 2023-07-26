@@ -1,12 +1,124 @@
 <form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
     <span>
         <div class="input-group input-group-sm">
-            <input class="form-control w-auto" type='date' name='date_ini' value='{{filter.date_ini}}' />
-            <input class="form-control w-auto" type='date' name='date_end' value='{{filter.date_end}}' />
-            <input class="form-control w-auto" type='text' name='worker' size='25' placeholder='ID/Nombre trabajador...' value='{{filter.worker}}' />
 
-            <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalFilter">
+                <i class='fas fa-search-plus'></i>
+                {% if (filter.date_ini != '') %} [Desde: {{filter.date_ini}}] {% endif %}
+                {% if (filter.date_end != '') %} [Hasta: {{filter.date_end}}] {% endif %}
+                {% if (filter.worker != '') %} [Trabajador: {{filter.worker}}] {% endif %}
+                {% if (filter.job != '') %} [Labor: {{filter.job}}] {% endif %}
+                {% if (filter.seccion_origen != '') %} [Orig.: {{filter.seccion_origen}}] {% endif %}
+                {% if (filter.seccion != '') %} [Secc.: {{filter.seccion}}] {% endif %}
+                {% if (filter.mesa != '') %} [Mesa: {{filter.mesa}}] {% endif %}
+                {% if (filter.plant != '') %} [Planta: {{filter.plant}}] {% endif %}
+            </button>
             <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
         </div>
     </span>
+
+    <div class="modal fade" id="modalFilter" tabindex="-1" aria-labelledby="modalFilterLabel" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="modalFilterLabel">Búsqueda avanzada</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                            <input class="form-control p-0 px-2" type="date" name="date_ini" value="{{filter.date_ini}}" />
+                            <input class="form-control p-0 px-2" type="date" name="date_end" value="{{filter.date_end}}" />
+                        </div>
+                    </div>
+
+                    <br />
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-user"></i></label>
+                            <span class="form-control p-0 px-2 select search" id="workers">
+                                <input type="hidden" id="worker_id" name="worker_id" value="" />
+                                <input class="border-0" id="worker_id_visible" type="text" name="worker" size="50" value="{{filter.worker}}" placeholder="Seleccione vinculado..." autocomplete="off" />
+
+                                <ul class="select-content list-group">
+                                    {% for worker in workers %}
+                                    <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">{{worker.name|raw}}</li>
+                                    {% endfor %}
+                                </ul>
+                            </span>
+                        </div>
+                    </div>
+
+                    <br />
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                            <span class="form-control p-0 px-2 select search" id="jobs">
+                                <input type="hidden" id="job_id" name="job_id" />
+                                <input class="border-0" id="job_id_visible" type="text" name="job" size="50" value="{{filter.job}}" placeholder="Seleccione labor..." autocomplete="off" />
+
+                                <ul class="select-content list-group">
+                                    {% for job in jobs %}
+                                    <li class="job_ids list-group-item" data-value="{{job.job_id}}">{{job.job_description|raw}}</li>
+                                    {% endfor %}
+                                </ul>
+                            </span>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-table-cells"></i></label>
+                            <input class="form-control p-0 px-1" type="text" name="seccion_origen" size="4" value="{{filter.seccion_origen}}" placeholder="Origen" />
+                            <label class="input-group-text"><i class="fas fa-arrow-right-to-bracket"></i></label>
+                            <input class="form-control p-0 px-1" type="text" name="seccion" size="4" value="{{filter.seccion}}" placeholder="Sección" />
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-location-crosshairs"></i></label>
+                            <input class="form-control p-0 ps-2" type="text" name="mesa" size="4" value="{{filter.mesa}}" placeholder="Mesa" />
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-seedling"></i></label>
+                            <input class="form-control p-0 ps-2" type="text" name="plant" size="25" value="{{filter.plant}}" placeholder="Planta" />
+                        </div>
+                    </div>
+
+                    <br />
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-filter"></i></label>
+                            <ul class="list-group">
+                                {% for option in filter.status_options %}
+                                <li class="list-group-item">
+                                    <input type='checkbox' name='task_status[]' value="{{option.status}}" {{option.status in filter.task_status ? 'checked' : ''}} />
+                                    <i class="fas {{option.icon}}"></i>
+                                    {{option.description}}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </form>

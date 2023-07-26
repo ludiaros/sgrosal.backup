@@ -22,7 +22,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="{{task != null ? task.worker_id : ''}}" />
                             <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione empleado..." value="[{{task.document_type}} {{task.document_number}}] {{task.name}}" autocomplete="off" />
@@ -40,7 +40,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
                         <span class="form-control p-0 px-2 select search" id="jobs">
                             <input type="hidden" id="job_id" name="job_id" value="{{task != null ? task.job_id : ''}}" />
                             <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." value="[{{task.internal_code}}] {{task.job_description|raw}}" autocomplete="off" />

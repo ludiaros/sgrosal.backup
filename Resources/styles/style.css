@@ -72,6 +72,8 @@ object { display:block; width:100%; }
 .status { font-size:1em !important; }
 
 .global.add { background-color:#33AAAA !important; }
+.global.xls { background-color:#117744 !important; }
+.global.pdf { background-color:#AA0000 !important; }
 .global.money { background-color:#117744 !important; }
 .global.settings { background-color:#999933 !important; }
 .global.export { background-color:#117744 !important; }
@@ -106,6 +108,9 @@ object { display:block; width:100%; }
 .quantity { text-align:right; font-weight:bold; white-space:nowrap; }
 
 .global-actions { display:inline-block; position:fixed; bottom:10px; right:10px; z-index:50; }
+
+.meter { display:inline-block;width:92px;height:0.8em;vertical-align:middle;margin-bottom:3px;border:1px solid grey; border-radius:0.5em; }
+.meter > div { height:inherit; border-radius:0.4em; }
 
 #info i { font-size:1.75em; }
 #form_edit_sections img { width:50%; height:auto; margin:0 auto; display:block; clear:both; }

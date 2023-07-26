@@ -22,47 +22,38 @@
             {% set plants = plants + task.cantidad_unidades %}
             {% set earnings = earnings + task.total %}
             <tr>
-                <td style='text-align:center;'><h1 class='status ".$task['class']."' title='".$task['title']."'><i class='fas ".$task['icon']."'></i></h1></td>
-                <td>".$task['day']."<br/>".$task['name']."</td>
-                <td><span title='".$task['job_description']."'>".$task['internal_code']."<br/>".$task['job_description']."</span></td>
+                <td class="text-center"><span class="badge rounded-circle status {{task.class}}" title="{{task.title}}"><i class="fas {{task.icon}}"></i></span></td>
                 <td>
-                    ".$task['common_name']."
-                    <br/>
-                    ".($task['packing_from']!='' ? 'De <b>'.$task['packing_from'].'</b>' : '')."
-                    ".($task['packing_to']!='' ? ' a <b>'.$task['packing_to'].'</b>' : '')."
+                    <p class="m-0 p-0">{{task.day}}</p>
+                    <p class="m-0 p-0">{{task.name|raw}}</p>
                 </td>
-                <td>".$task['seccion_origen']." &raquo; ".$task['seccion'].", ".$task['mesa']."</td>
                 <td>
-                    <span class='quantity ".($task['calification']<90 ? 'outcome' : 'income')."'>".$task['calification']." %</span>
-                    <br />
-                    <span title='".$task['observations']."'>".$task['observations']."</span>
+                    <p class="m-0 p-0" title="{{task.job_description}}">{{task.internal_code}}</p>
+                    <p class="m-0 p-0">{{task.job_description|raw}}</p>
                 </td>
-                <td class='quantity'>".$task['cantidad_unidades']."</td>
-                <td class='income'>$ ".number_format($task['price'], 2, ',', '.')."</td>
-";
-if (intval($task['total'])<0) {
-    parent::$html .= "
-                <td class='outcome'>$ ".number_format($task['total'], 2, ',', '.')."</td>
-    ";
-}
-else {
-    parent::$html .= "
-                <td class='income'>$ ".number_format($task['total'], 2, ',', '.')."</td>
-    ";
-}
-parent::$html .= "
-                <td class='actions'>
-";
-foreach ($actions as $action) {
-    if (in_array($task['status'], $action['if_status']) && $action['type']=='card') {
-        parent::$html .= "
-                    <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                        <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
+                <td>
+                    <p class="m-0 p-0">{{task.common_name}}</p>
+                    <p class="m-0 p-0">
+                        {{task.packing_from != '' ? ('De <b>'~task.packing_from~'</b>')|raw : ''}}
+                        {{task.packing_to != '' ? (' a <b>'~task.packing_to~'</b>')|raw : ''}}
+                    </p>
+                </td>
+                <td>{{task.seccion_origen}} &raquo; {{task.seccion}}, {{task.mesa}}</td>
+                <td>
+                    <p class="{{(task.calification < 90 ? 'outcome' : 'income')}} m-0 p-0">{{task.calification}} %</p>
+                    <p class="description description-sm m-0 p-0" title="{{task.observations|raw}}">{{task.observations|raw}}</p>
+                </td>
+                <td class="quantity">{{task.cantidad_unidades}}</td>
+                <td class="quantity income">$ {{task.price|number_format(2, ',', '.')}}</td>
+                <td class="quantity {{task.total > 0 ? 'income' : 'outcome'}}">$ {{task.total|number_format(2, ',', '.')}}</td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((task.status in action.if_status) and action.type == 'table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': task.task_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
                     </a>
-        ";
-    }
-}
-parent::$html .= "
+                    {% endif %}
+                    {% endfor %}
                 </td>
             </tr>
             {% endfor %}
@@ -74,9 +65,10 @@ parent::$html .= "
                 <td></td>
                 <td></td>
                 <td></td>
+                <td></td>
                 <td class="quantity">TOTAL</td>
                 <td class="quantity">{{plants}}</td>
-                <td class="quantity income">$ {{plants != 0 ? (earnings / plants)|number_format(2, ',', '.') : '0'}}</td>
+                <td class="quantity income">$  {{plants != 0 ? (earnings / plants)|number_format(2, ',', '.') : '0'}}</td>
                 <td class="quantity {{earnings > 0 ? 'income' : 'outcome'}}">$ {{earnings|number_format(2, ',', '.')}}</td>
                 <td></td>
             </tr>

@@ -1,0 +1,233 @@
+
+<div id="form_edit_worker" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar datos de empleado
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/edit" enctype="multipart/form-data">
+
+            <input type="hidden" name="user_data_id" value="{{worker.user_data_id}}" />
+
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos personales</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-image"></i></label>
+                        <input class="form-control p-0 px-2" type="file" name="photo" accept="image/*" capture="camera" />
+                    </div>
+                </div>
+
+                <div class="row ps-2">
+                    <div class="col-3 m-0 p-1">
+                        <img class="img img-thumbnail" alt="FOTO" src="../../../{{(worker.photo != '' ? worker.photo : 'uploads/default.png')}}" />
+                    </div>
+
+                    <div class="col-auto">
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-id-card"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="document_type" size="4" value="{{worker.document_type}}" />
+                                <input class="form-control p-0 px-2" type="text" name="document_number" size="15" value="{{worker.document_number}}" />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="name" size="35" value="{{worker.name}}" />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-map-location"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="address" size="20" value="{{worker.address}}" placeholder="Dirección..." />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="city" size="10" value="{{worker.city}}" placeholder="Ciudad..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-phone"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="phones" size="10" value="{{worker.phones}}" placeholder="Teléfono..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-at"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="email" size="30" value="{{worker.email}}" placeholder="Correo electrónico..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-address-card"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="driver_license" size="10" value="{{worker.driver_license}}" placeholder="A2, B1 etc..." />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column">
+                    <h2 class="fs-6 border-bottom fw-semibold">Anotaciones</h2>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group input-group-sm my-1">
+                            <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
+                            <input class="form-control p-0 px-2" type="text" name="observation" size="50" placeholder="Anotaciones..." />
+                            <button class="btn btn-primary" name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane button send"></i></button>
+                        </div>
+                    </div>
+
+                    <div style="height:10em; overflow-y:scroll;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Report&oacute;</th>
+                                    <th>Observaciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% if (observations!=null) %}
+                                {% for observation in observations %}
+                                <tr>
+                                    <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
+                                    <td>{{observation.observation}}</td>
+                                </tr>
+                                {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Hoja de vida</h2>
+
+                <div style="height:31.25em; overflow-y:scroll;" class="d-flex flex-column p-1">
+                    <div class=" mt-3">
+                        <h3 class="fs-6 border-bottom fw-semibold">PERFIL</h3>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-file-lines"></i></label>
+                                <textarea class="form-control p-0 px-2" name="profile" rows="4" cols="55">{{worker.profile|replace({'-':'<br/>-'})|raw}}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class=" mt-3">
+                        <h3 class="fs-6 border-bottom fw-semibold">FORMACIÓN ACADÉMICA</h3>
+
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-graduation-cap"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="obtained_title" size="50" placeholder="Título obtenido..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-building-columns"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="institution_name" size="20" placeholder="Institución..." />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="city" size="10" placeholder="Ciudad..." />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                                <input class="form-control p-0 px-2" type="number" name="graduation_year" min="1900" max="{{'now'|date('Y')}}" placeholder="Año..." />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <button class="btn btn-sm btn-outline-success m-0 p-0 px-1" name="action" value="SAVE_ST"><i class="fas fa-save action save"></i></button>
+                        </div>
+
+                        <div class="d-flex flex-column">
+                            {% for study in studies %}
+                            <div class="card my-2">
+                                <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                                    <em class="fw-semibold">{{study.obtained_title|upper}}</em>
+                                    <button type="button" class="btn btn-sm btn-close m-0 p-0" name="delete_st" value="{{study.study_id}}" aria-label="Close"></button>
+                                </div>
+                                <div class="card-body p-1">{{study.institution_name}} | {{study.city}}, {{study.graduation_year}}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class=" mt-3">
+                        <h3 class="fs-6 border-bottom fw-semibold">EXPERIENCIA LABORAL</h3>
+
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-graduation-cap"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="company_name" size="40" placeholder="Empresa/Organización..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                                <input class="form-control p-0 px-2" type="date" name="start_date" placeholder="Inicio..." />
+                                <input class="form-control p-0 px-2" type="date" name="end_date" placeholder="Fin..." />
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-graduation-cap"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="position_name" size="30" placeholder="Cargo..." />
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-file-lines"></i></label>
+                                <textarea class="form-control p-0 px-2" name="work_description" rows="3" cols="50" placeholder="Funciones..."></textarea>
+                            </div>
+                        </div>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <button class="btn btn-sm btn-outline-success m-0 p-0 px-1" name="action" value="SAVE_EX"><i class="fas fa-save action save"></i></button>
+                        </div>
+
+                        <div class="d-flex flex-column">
+                            {% for work in experience %}
+                            <div class="card my-2">
+                                <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                                    <em class="fw-semibold">{{work.company_name|upper}}</em>
+                                    <button type="button" class="btn btn-sm btn-close m-0 p-0" name="delete_st" value="{{study.study_id}}" aria-label="Close"></button>
+                                </div>
+                                <div class="card-body p-1">
+                                    <p class="m-0 p-0">{{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}</p>
+                                    <p class="m-0 p-0">{{work.position_name}}</p>
+                                    <p class="m-0 p-0 pt-1"><em>Tareas: </em>{{work.work_description|replace({'-':'<br/>-'})|raw}}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card-footer d-flex flex-row gap-2 justify-content-end p-2">
+            <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+        </div>
+    </div>
+</div>
