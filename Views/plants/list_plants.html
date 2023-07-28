@@ -3,13 +3,13 @@
         {% set r = plant.sunlight * 255 / 100 %}
         {% set g = plant.sunlight * 239 / 100 %}
         {% set style = 'style="width:calc('~plant.sunlight~'px * 92 / 100); background-color:rgb('~r~', '~g~', 0) !important;"' %}
-        <div style="min-width:calc(33% - 1em);" class="card col-md-3 shadow p-0">
+        <div style="min-width:calc(50% - 1em);" class="card col-md-3 shadow p-0">
             <div class="card-header m-0 p-2">
                 <p class="fw-semibold fs-6 m-0 {{plant.class}}" title="{{plant.title}}"><i class="fas {{plant.icon}}"></i> {{plant.common_name|raw}}</p>
             </div>
             <div class="card-body row g-0 m-0 p-1">
                 <div class="col-auto g-0 m-0 p-0">
-                    <img style="width:7em;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(plant.photo != '' ? plant.photo : 'uploads/default.png')}}" />
+                    <img style="width:9.25em;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(plant.photo != '' ? plant.photo : 'uploads/default.png')}}" />
                 </div>
 
                 <div class="col-sm-8 g-0 m-0 p-0">

@@ -451,6 +451,22 @@ class ProductsModel {
         );
     }
 
+    public static function get_lines() {
+
+        $where = "1";
+        $order = "product_lines.line_name ASC";
+
+        return DB::select(
+            "
+                SELECT
+                    product_lines.line_id, product_lines.line_name
+                FROM product_lines
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_product($id) {
 
         return DB::select(
@@ -476,10 +492,45 @@ class ProductsModel {
                 SELECT
                     products.product_id, products.product_description, products.price, products.section, products.quantity, products.packing,
                     GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants,
+
+                    SUM(IFNULL(inventory_movements.quantity, 0)) AS stock,
+                    task_t.planted,
+                    task_f.used,
+                    sold.invoiced,
+                    (
+                        SUM(IFNULL(inventory_movements.quantity, 0))
+                        +
+                        IFNULL(task_t.planted,0)
+                        -
+                        IFNULL(task_f.used,0)
+                        -
+                        IFNULL(sold.invoiced,0)
+                    ) AS total,
+
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
                 LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
+
+                LEFT JOIN inventory_movements ON inventory_movements.product_id=products.product_id
+                LEFT JOIN (
+                    SELECT plant_id, SUM(IFNULL(cantidad_unidades, 0)) AS planted
+                    FROM tasks
+                    GROUP BY plant_id
+                ) AS task_t ON task_t.plant_id=products.product_id
+
+                LEFT JOIN (
+                    SELECT plant_from_id, SUM(IFNULL(cantidad_usada, 0)) AS used
+                    FROM tasks
+                    GROUP BY plant_from_id
+                ) AS task_f ON task_f.plant_from_id=products.product_id
+
+                LEFT JOIN (
+                    SELECT product_id, SUM(IFNULL(invoiced, 0)) AS invoiced
+                    FROM referral_items
+                    GROUP BY product_id
+                ) AS sold ON sold.product_id=products.product_id
+
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
                 GROUP BY products.product_id
@@ -572,6 +623,10 @@ class ProductsModel {
 
             if (isset($filter['category']) && $filter['category']!=null) {
                 $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
+            }
+
+            if (isset($filter['lines']) && count($filter['lines'])>0) {
+                $where .= " AND products.line_id IN (".implode(',', $filter['lines']).")";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {

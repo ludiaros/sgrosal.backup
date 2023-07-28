@@ -53,6 +53,21 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $colors = ReferralsModel::get_zone_colors($filter);
+
+                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime("-3 MONTHS")));
+                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime("-2 DAYS")));
+                        $filter['zones'] = (isset($_POST['zones']) ? $_POST['zones'] : array_column($colors, 'zone'));
+
+                        $invoices = InvoicingModel::pg_get_invoices($filter);
+
+                        InvoicingViews::open_container($title);
+                        InvoicingViews::form_load_invoices($path, $filter, $colors, $invoices);
+                        InvoicingViews::close_container();
+
+                        /*$filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $zone_dirs = ReferralsModel::get_zone_dirs($filter);
 
                         $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime(' -1 month')));
@@ -63,7 +78,7 @@ class Controller {
 
                         InvoicingViews::open_container($title);
                         InvoicingViews::form_load_invoices($path, $date_ini, $date_end, $root, $invoices, $_SESSION[$appname]['profile']['id']);
-                        InvoicingViews::close_container();
+                        InvoicingViews::close_container();*/
                     }
                     break;
 

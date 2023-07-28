@@ -278,9 +278,11 @@ class Controller {
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : [1, 2];
+            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : [];
+            $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
+            $filter['line_options'] = ProductsModel::get_lines();
 
             $products = ProductsModel::get_products($filter);
 

@@ -1,11 +1,93 @@
 <?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class InvoicingViews extends View {
 
-    public static function form_load_invoices($path, $date_ini, $date_end, $root, $invoices, $reviewed_by) {
+    public static function form_load_invoices($path, $filter, $colors, $invoices) {
+        parent::$html .= "
+                <div class='form-action'>
+                    <form style='height:100%;' id='form_load_invoices' method='POST' action='$path/upload'>
+                        <span class='form-title'>
+                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
+                            Sincronizar remisiones
+                        </span>
+
+                        <!--
+                        <label>Fecha de despacho</label>
+                        <input type='date' name='dispatch_date' min='".date('Y-m-d')."' value='".date('Y-m-d')."' />
+                        -->
+
+                        <label class='small'>Fecha rem.</label>
+                        <input type='hidden' name='dispatch_date' value='".date('Y-m-d')."' />
+
+                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
+                        <input type='date' name='date_end' value='".$filter['date_end']."' />
+
+                        <span style='border:1px solid gray; color:gray; font-weight:bold; padding:1px 3px;'>
+                            <input id='check_zones' type='checkbox' checked /> TODO
+                        </span>
+        ";
+        foreach ($colors as $color) {
+            parent::$html .= "
+                        <span style='border:1px solid ".$color['color']."; color:".$color['color']."; font-weight:bold; padding:1px 3px;'>
+                            <input type='checkbox' name='zones[]'  value='".$color['zone']."' ".(in_array($color['zone'], $filter['zones']) || count($filter['zones'])==0 ? 'checked' : '')." /> ".$color['zone']." ".$color['abbr']."
+                        </span>
+            ";
+        }
+        parent::$html .= "
+                        <button name='action' value='SEARCH' title='Buscar remisiones'><i class='fas fa-search button search'></i></button>
+
+                        <div style='height:30em; overflow-y:scroll;'>
+                            <table class='data'>
+                                <thead>
+                                    <tr>
+                                        <th class='centered'><input id='check_invoices' type='checkbox' checked /></th>
+                                        <th class='quantity'>Remisi&oacute;n</th>
+                                        <th class='quantity'>Factura</th>
+                                        <th class='quantity'>C.V.</th>
+                                        <th class='quantity'>Fecha</th>
+                                        <th class='quantity'>Nit</th>
+                                        <th>Cliente</th>
+                                        <th class='quantity'>Items</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        ";
+        if (count($invoices)>0) {
+            foreach ($invoices as $invoice) {
+                parent::$html .= "
+                                    <tr>
+                                        <td class='centered'><input type='checkbox' name='invoices[]' value='".htmlentities(json_encode($invoice))."' checked/></td>
+                                        <td class='quantity'>".$invoice['referral_type']." - <strong>".$invoice['referral_id']."</strong></td>
+                                        <td class='quantity'>".$invoice['invoice_type']." - <strong>".$invoice['invoice_id']."</strong></td>
+                                        <td class='quantity'>".$invoice['zone_id']."</td>
+                                        <td class='quantity'>".$invoice['sale_date']."</td>
+                                        <td class='quantity'>".$invoice['client_id']."</td>
+                                        <td>".$invoice['client_name']."</td>
+                                        <td class='quantity'>".$invoice['total_invoiced_items']."</td>
+                                    </tr>
+                ";
+            }
+        }
+        parent::$html .= "
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <span class='actions'>
+                            <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
+                        </span>
+                    </form>
+                </div>
+        ";
+    }
+
+    /*public static function form_load_invoices($path, $date_ini, $date_end, $root, $invoices, $reviewed_by) {
         parent::$html .= "
                 <div class='form-action'>
                     <form style='height:100%;' id='form_load_invoices' method='POST' action='$path/upload'>
@@ -60,7 +142,7 @@ class InvoicingViews extends View {
                     </form>
                 </div>
         ";
-    }
+    }*/
 
     public static function form_review_invoice($path, $invoice, $invoice_items) {
         parent::$html .= "

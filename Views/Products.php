@@ -445,6 +445,33 @@ class ProductsViews extends View {
                         <input type='text' size='5' name='section' placeholder='Secc...' value='".$filter['section']."' />
 
                         <span class='select'>
+                            <div class='select-title'><i class='fas fa-caret-down'></i> L&iacute;nea...</div>
+                            <div class='select-content'>
+        ";
+        foreach ($filter['line_options'] as $line) {
+            if (in_array($line['line_id'], $filter['lines'])) {
+                parent::$html .= "
+                                <span>
+                                    <input type='checkbox' name='lines[]' value='".$line['line_id']."' checked='checked' />
+                                    ".$line['line_name']."
+                                </span>
+                ";
+            }
+            else {
+                parent::$html .= "
+                                <span >
+                                    <input type='checkbox' name='lines[]' value='".$line['line_id']."' />
+                                    ".$line['line_name']."
+                                </span>
+                ";
+            }
+        }
+        parent::$html .= "
+                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
+                            </div>
+                        </span>
+
+                        <span class='select'>
                             <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
                             <div class='select-content'>
         ";
@@ -523,23 +550,15 @@ class ProductsViews extends View {
                                     </form>
                                 </td>
                                 <td>
-                                    <!--
                                     <span class='select'>
-                                        <div class='select-title'><i class='fas fa-caret-down'></i>5600 unidades</div>
+                                        <div class='select-title'><i class='fas fa-caret-down'></i>".$product['total']." unidades</div>
                                         <div class='select-content'>
-                                            <span><span>Producci&oacute;n: </span><span>5000</span></span>
-                                            <span><span>Despacho: </span><span>500</span></span>
-                                            <span><span>Punto de venta: </span><span>100</span></span>
-                ";
-                /*foreach (explode('!', $extraction['products']) as $product) {
-                    parent::$html .= "
-                                            <span title='$product'>$product</span>
-                    ";
-                }*/
-                parent::$html .= "
+                                            <span><span>Stock: </span><span>".$product['stock']."</span></span>
+                                            <span><span>Plantado: </span><span>".$product['planted']."</span></span>
+                                            <span><span>Usado: </span><span>".$product['used']."</span></span>
+                                            <span><span>Vendido: </span><span>".$product['invoiced']."</span></span>
                                         </div>
                                     </span>
-                                    -->
                                 </td>
                                 <td>
                 ";

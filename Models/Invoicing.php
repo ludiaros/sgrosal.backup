@@ -4,7 +4,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class InvoicingModel {
 
     public static function get_exported_invoices($root, $zone_dirs, $date_ini, $date_end) {
-                
+
         require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
 
         $referrals = array();
@@ -112,7 +112,7 @@ class InvoicingModel {
                     referrals
                 SET
                     invoice_type='".$invoice['invoice_type']."',
-                    invoice_id='".$invoice['invoice_number']."',
+                    invoice_id='".$invoice['invoice_id']."',
                     filename='".$invoice['file']."',
                     reviewed_by=$user_id,
                     review_date='".date('Y-m-d H:i:s')."',
@@ -121,64 +121,68 @@ class InvoicingModel {
                     referral_id=".$invoice['referral_id']." AND zone_id='".$invoice['zone_id']."' AND status<25
             ";
 
-            foreach ($invoice['products'] as $product) {
+            foreach ($invoice['products'] as $details) {
+                foreach ($details as $product) {
 
-                $new_products[$product['product_id']] = "
-                    (
-                        '".$product['product_id']."',
-                        '".$product['product_description']."',
-                        ".($product['total_value']/$product['quantity']).",
-                        '".$product['section']."',
-                        2
-                    )
-                ";
+                    $new_products[$product['product_id']] = "
+                        (
+                            '".$product['product_id']."',
+                            '".$product['product_description']."',
+                            ".($product['total_value']/$product['quantity']).",
+                            '".$product['section']."',
+                            2
+                        )
+                    ";
 
-                $products[$product['product_id']] = "
-                    UPDATE IGNORE
-                        products
-                    SET
-                        product_description='".$product['product_description']."',
-                        price=".($product['total_value']/$product['quantity']).",
-                        section='".$product['section']."'
-                    WHERE
-                        product_id='".$product['product_id']."'
-                ";
+                    $products[$product['product_id']] = "
+                        UPDATE IGNORE
+                            products
+                        SET
+                            product_description='".$product['product_description']."',
+                            price=".($product['total_value']/$product['quantity']).",
+                            section='".$product['section']."'
+                        WHERE
+                            product_id='".$product['product_id']."'
+                    ";
 
-                $new_invoice_items[] = "
-                    (
-                        ".$invoice['referral_id'].",
-                        '".$invoice['zone_id']."',
-                        '".$product['product_id']."',
-                        '".$product['section']."',
-                        '".trim($product['details'], " .\t\n\r\0\x0B")."',
-                        ".$product['quantity'].",
-                         0,
-                         0,
-                        ".$product['quantity'].",
-                        ".$product['invoiced'].",
-                        ".($product['total_value']/$product['quantity']).",
-                        ".($product['total_value']/$product['quantity']).",
-                        '".$product['creation_date']."',
-                        21
-                    )
-                ";
+                    $new_invoice_items[] = "
+                        (
+                            ".$invoice['referral_id'].",
+                            '".$invoice['zone_id']."',
+                            '".$product['product_id']."',
+                            '".$product['section']."',
+                            '".trim($product['details'], " .\t\n\r\0\x0B")."',
+                            ".$product['quantity'].",
+                             0,
+                             0,
+                            ".$product['quantity'].",
+                            ".$product['invoiced'].",
+                            ".($product['total_value']/$product['quantity']).",
+                            ".($product['total_value']/$product['quantity']).",
+                            '".$product['creation_date']."',
+                            21
+                        )
+                    ";
 
-                $invoice_items[] = "
-                    UPDATE IGNORE
-                        referral_items
-                    SET
-                        amended=".$product['quantity'].",
-                        invoiced=".$product['invoiced'].",
-                        invoiced_price=".($product['total_value']/$product['quantity'])."
-                    WHERE
-                        referral_id=".$invoice['referral_id']."
-                        AND
-                        zone_id='".$invoice['zone_id']."'
-                        AND
-                        product_id='".$product['product_id']."'
-                        AND
-                        status<25
-                 ";
+                    $invoice_items[] = "
+                        UPDATE IGNORE
+                            referral_items
+                        SET
+                            amended=".$product['quantity'].",
+                            invoiced=".$product['invoiced'].",
+                            invoiced_price=".($product['total_value']/$product['invoiced'])."
+                        WHERE
+                            referral_id=".$invoice['referral_id']."
+                            AND
+                            zone_id='".$invoice['zone_id']."'
+                            AND
+                            product_id='".$product['product_id']."'
+                            AND
+                            details='".trim($product['details'], " .\t\n\r\0\x0B")."'
+                            AND
+                            status<25
+                     ";
+                }
             }
         }
 
@@ -359,6 +363,87 @@ class InvoicingModel {
                 ORDER BY $order
             "
         );
+    }
+
+    public static function pg_get_invoices($filter) {
+
+        $where = "mcncantid<>0 AND (mcnref1 LIKE '%RMV%' OR mcnref1 LIKE '%RV%') AND mcnclase='FV00'";
+
+        if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
+            $where .= " AND mcnfecha>='".$filter['date_ini']."'";
+        }
+        if (isset($filter['date_end']) && $filter['date_end']!=='') {
+            $where .= " AND mcnfecha<='".$filter['date_end']."'";
+        }
+        if (isset($filter['zones']) && count($filter['zones'])>0) {
+            $where .= " AND mcnvende IN ('".implode("', '", $filter['zones'])."')";
+        }
+
+        $products = PG::query(
+            "
+                SELECT
+                    mcnfecha, mcnnewfec,
+                    mcntipodoc, mcnnumedoc::INTEGER, mcnref1,
+                    procodigo, pronombre, mcndetalle, proubicaci,
+                    vincedula, vinnombre,
+                    mcnvende,
+                    mcncanti_o AS remisionado,
+                    mcnparci_o as valor_total,
+                    'ROSAL' AS server
+                FROM manager_ROSAL.mngmcn
+                LEFT JOIN manager_ROSAL.mngdoc ON (docempresa,docclase,docvinkey,doctipo,docnumero)=(mcnempresa,mcnclase,mcnvinkey,mcntipodoc,mcnnumedoc)
+                LEFT JOIN manager_ROSAL.producto ON procodigo=mngmcn.mcnproduct
+                LEFT JOIN manager_ROSAL.vinculado ON docvincula=vincedula
+                WHERE $where
+                ORDER BY mcnfecha, mcnnumedoc
+            ",
+            'ROSAL'
+        );
+
+        $invoice_id = -1;
+        $total_invoiced_items = 0;
+
+        $invoices = [];
+        foreach ($products as $product) {
+
+            $last_invoice_id = $invoice_id;
+            $invoice_id = $product['mcnnumedoc'];
+
+            $reference = explode(',', $product['mcnref1']);
+
+            if ($last_invoice_id!=$invoice_id) {
+
+                $invoices[$invoice_id]['referral_id'] = $reference[4];
+                $invoices[$invoice_id]['referral_type'] = $reference[3];
+                $invoices[$invoice_id]['invoice_id'] = $product['mcnnumedoc'];
+                $invoices[$invoice_id]['invoice_type'] = $product['mcntipodoc'];
+                $invoices[$invoice_id]['sale_date'] = $product['mcnfecha'];
+                $invoices[$invoice_id]['client_id'] = $product['vincedula'];
+                $invoices[$invoice_id]['client_name'] = $product['vinnombre'];
+                $invoices[$invoice_id]['zone_id'] = $product['mcnvende'];
+                $invoices[$invoice_id]['file'] = $product['server'];
+                $invoices[$invoice_id]['server'] = $product['server'];
+
+                $total_invoiced_items = 0;
+            }
+
+            $product_id = $product['procodigo'];
+            $details = $product['mcndetalle'];
+            $invoices[$invoice_id]['products'][$product_id][$details]['product_id'] = $product_id;
+            $invoices[$invoice_id]['products'][$product_id][$details]['details'] = $details;
+            $invoices[$invoice_id]['products'][$product_id][$details]['product_description'] = $product['pronombre'];
+            $invoices[$invoice_id]['products'][$product_id][$details]['quantity'] = $product['remisionado'];
+            $invoices[$invoice_id]['products'][$product_id][$details]['invoiced'] = $product['remisionado'];
+            $invoices[$invoice_id]['products'][$product_id][$details]['total_value'] = $product['valor_total'];
+            $invoices[$invoice_id]['products'][$product_id][$details]['creation_date'] = $product['mcnnewfec'];
+            $invoices[$invoice_id]['products'][$product_id][$details]['section'] = $product['proubicaci'];
+
+            $total_invoiced_items = $total_invoiced_items + $invoices[$invoice_id]['products'][$product_id][$details]['invoiced'];
+            $invoices[$invoice_id]['total_invoiced_items'] = $total_invoiced_items;
+
+        }
+
+        return $invoices;
     }
 
     public static function get_invoice_items($referral_id, $zone_id) {

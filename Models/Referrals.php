@@ -307,7 +307,7 @@ class ReferralsModel {
 
         return DB::select(
             "
-                SELECT DISTINCT(zones.zone_id) AS zone, color, class
+                SELECT DISTINCT(zones.zone_id) AS zone, abbr, color, class
                 FROM zones
                 WHERE $where
                 ORDER BY zone_dir

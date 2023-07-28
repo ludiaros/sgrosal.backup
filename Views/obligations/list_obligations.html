@@ -23,14 +23,22 @@
                     {{obligation.period != 'UNDEFINED' ? 'Cada '~obligation.quantity~' '~periods[obligation.period] : periods[obligation.period]}} [<em>{{obligation.alert_time}} d&iacute;as antes</em>]
                 </td>
                 <td>
-                    <strong>{{obligation.expiration_date}}</strong>
-                    <br/>
+                    <p class="fw-semibold m-0 p-0">{{obligation.expiration_date}}</p>
                     {{obligation.last_payment=='' or obligation.last_payment==0 ? 'N/A' : ('<span class="quantity income">$ '~obligation.last_payment|number_format(2, ',', '.')~'</span>')|raw}}
+                    {% if (obligation.status>34) %}
+                    <form method="POST" action="{{path}}/reference">
+                        <div class="input-group input-group-sm">
+                            <input type="hidden" name="obligation_id" value="{{obligation.obligation_id}}" />
+                            <input class="form-control w-auto m-0 p-0 ps-1" type="text" name="reference" size="4" />
+                            <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                    {% endif %}
                 </td>
                 <td>
                     <form method="POST" action="{{path}}/observation">
                         <div class="input-group input-group-sm">
-                            <input type="hidden" name="referral_id" value="{{obligation.obligation_id}}" />
+                            <input type="hidden" name="obligation_id" value="{{obligation.obligation_id}}" />
                             <textarea class="form-control m-0 p-0 ps-1" name="observations" rows="2" cols="15">{{obligation.observations|raw}}</textarea>
                             <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-save"></i></button>
                         </div>
