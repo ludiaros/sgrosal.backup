@@ -1,10 +1,7 @@
 <?php
-if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
-
-require __DIR__ . '/../vendor/autoload.php';
-
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
+if(!@include_once("Views/View.php")) {
+    include_once("../Views/View.php");
+}
 
 class InvoicingViews extends View {
 
@@ -447,17 +444,17 @@ class InvoicingViews extends View {
                                 <td>".$invoice['reviewed_by_username']."<br/>".$invoice['review_date']."</td>
                                 <!--<td class='quantity'>".$invoice['ready']."</td>-->
                 ";
-                if ($invoice['amended']!=$invoice['ready']) {
+                if ($invoice['ready']!=$invoice['quantity']) {
                     parent::$html .= "
-                                <td class='outcome'>".$invoice['amended']."</td>
+                                <td class='outcome'>".$invoice['ready']."</td>
                     ";
                 }
                 else {
                     parent::$html .= "
-                                <td class='income'>".$invoice['amended']."</td>
+                                <td class='income'>".$invoice['ready']."</td>
                     ";
                 }
-                if ($invoice['invoiced']<$invoice['amended']) {
+                if ($invoice['invoiced']!=$invoice['ready']) {
                     parent::$html .= "
                                 <td class='outcome'>".$invoice['invoiced']."</td>
                     ";

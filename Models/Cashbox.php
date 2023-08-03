@@ -519,9 +519,9 @@ class CashboxModel {
             if (isset($filter['keyword']) && $filter['keyword']!='') {
                 $where .= "
                     AND (
-                        LOWER(movement_types.type_description) LIKE'%".strtolower($filter['keyword'])."%'
-                        OR
                         LOWER(movement_categories.category_description) LIKE'%".strtolower($filter['keyword'])."%'
+                        OR
+                        LOWER(movements.details) LIKE'%".strtolower($filter['keyword'])."%'
                     )
                 ";
             }
@@ -534,6 +534,14 @@ class CashboxModel {
                         LOWER(user_data.name) LIKE'%".strtolower($filter['worker'])."%'
                     )
                 ";
+            }
+
+            if (isset($filter['department']) && $filter['department']!=null && count($filter['department'])>0) {
+                $where .= " AND departments.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['type']) && $filter['type']!=null && count($filter['type'])>0) {
+                $where .= " AND movement_types.type_id IN (".implode(',', $filter['type']).")";
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {

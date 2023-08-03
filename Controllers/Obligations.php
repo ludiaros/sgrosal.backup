@@ -116,9 +116,15 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'register':
-                    if ($_POST['internal_reference']!="") {
-                        ObligationsModel::add_internal_reference($_POST['obligation_id'], $_POST['internal_reference']);
+                case 'reference':
+                    if ($_POST['reference']!="") {
+                        ObligationsModel::add_reference(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['obligation_id'],
+                            $_POST['date_ini'],
+                            $_POST['date_end'],
+                            $_POST['reference']
+                        );
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;

@@ -19,7 +19,7 @@
                         {% if (plant.tags != "") %}
                         <span>
                             {% for tag in plant.tags|split(',') %}
-                            <span class="badge text-bg-secondary">{{tag}}</span>
+                            <span class="badge text-bg-secondary">{{tag|raw}}</span>
                             {% endfor %}
                         </span>
                         {% endif %}
@@ -40,7 +40,7 @@
             <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
                 {% for action in actions %}
                 {% if ((plant.status in action.if_status) and action.type=="card") %}
-                <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': plant.user_data_id})}}" title="{{action.action_title}}">
+                <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': plant.plant_id})}}" title="{{action.action_title}}">
                     <i class="fas {{action.action_icon}}"></i>
                 </a>
                 {% endif %}

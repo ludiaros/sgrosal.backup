@@ -1,0 +1,61 @@
+
+<div id="form_catalogue" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Catálogo de plantas
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/catalogue" enctype="multipart/form-data">
+            <div class="col-sm-6 printable">
+                {% set i = 0 %}
+                {% for plant in plants %}
+                {% set i = i + 1 %}
+                {% set r = plant.sunlight * 255 / 100 %}
+                {% set r = plant.sunlight * 239 / 100 %}
+                <div class="datasheet" id="datasheet-{{i}}">
+                <h1 class="datasheet-title"><i class="fas fa-seedling label"></i> {{plant.common_name}}</h1>
+                {% if (plant.photo != '') %}
+                <br /><img class='photo big' style='width:18em;' alt='FOTO' src="{{path}}/../../{{plant.photo}}" />
+                {% endif %}
+                <span class='record-data' style='width:calc(100% - 12em); font-size:1.75em;'>
+
+                    <span><i class='fas fa-microscope label'></i> <em>{{plant.scientific_name}}</em></span>
+                    <br/>
+                    <span>
+                        <i class='fas fa-table label'></i>
+                        <span>
+                            {% if (plant.tags != "") %}
+                            {% for tag in plant.tags|slice(',') %}
+                            <span class='item'>$tag</span>
+                            {% endfor %}
+                            {% endif %}
+                        </span>
+                    </span>
+                    <br/>
+                    <span>
+                        <i class='fas fa-umbrella label'></i>
+                        <div class='meter'>
+                        </div>
+                        <i class='fas fa-sun'></i>
+                    </span>
+                    <span><i class='fas fa-water label'></i> {{plant.irrigation}}</span>
+                    <span><i class='fas fa-bowl-rice label'></i> {{plant.substratum}}</span>
+                    <span><i class='fas fa-ruler-vertical label'></i> {{plant.height}} cm</span>
+                    <br/>
+                    <span><i class='fas fa-comment-dots label'></i> <span style='display:inline-block; width:30em; vertical-align:top;'>{{plant.comments}}</span></span>
+                    <br/>
+                    <span><i class='fas fa-exclamation-triangle label'></i> {{plant.warning}}</span>
+                    <br/>
+                    <br/>
+                </span>
+                <script>
+                    html2canvas(document.querySelector("#datasheet-{{i}}")).then(function(canvas) {
+                        document.querySelector("#datasheet-{{i}}").innerHTML = '';
+                        document.querySelector("#datasheet-{{i}}").appendChild(canvas);
+                    });
+                </script>
+            {% endfor %}
+        </div>
+    </form>
+</div>

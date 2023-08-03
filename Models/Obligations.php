@@ -71,18 +71,63 @@ class ObligationsModel {
         );
     }
 
-    public static function add_internal_reference($obligation_id, $internal_reference) {
+    public static function add_reference($created_by, $obligation_id, $date_ini, $date_end, $reference) {
 
-        DB::update(
+        require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
+
+        $payment = PG::query(
             "
-                UPDATE
-                    obligations
-                SET
-                    internal_reference='$internal_reference'
-                WHERE
-                    obligation_id=$obligation_id
+            SELECT
+                mcntipodoc, mcnnumedoc::INTEGER,
+                vincedula, vinnombre,
+                mcnvaldebi, mcnvalcred,
+                docdetalle
+            FROM manager_rosal.mngmcn
+            LEFT JOIN manager_rosal.vinculado ON vincedula=mcnvincula
+            LEFT JOIN manager_rosal.mngdoc ON (mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)=(docempresa, docclase, docvinkey, doctipo, docnumero)
+            WHERE mcntipodoc='CECN' AND mcnnumedoc=$reference AND mcnvalcred>0
             "
         );
+
+        if ($payment!=null) {
+            $status = DB::insert(
+                "
+                    INSERT INTO obligation_payments (
+                        obligation_id,
+                        date_ini,
+                        date_end,
+                        paid,
+                        provider,
+                        observations,
+                        internal_reference,
+                        created_by,
+                        creation_date,
+                        status
+                    )
+                    VALUES (
+                        $obligation_id,
+                        '$date_ini',
+                        '$date_end',
+                        ".$payment[0]['mcnvalcred'].",
+                        '".trim($payment[0]['vinnombre'])."',
+                        '".trim($payment[0]['docdetalle'])."',
+                        '".trim($payment[0]['mcntipodoc'])." ".trim($payment[0]['mcnnumedoc'])."',
+                        $created_by,
+                        NOW(),
+                        2
+                    )
+                "
+            );
+            if ($status==true) {
+                DB::update(
+                    "
+                        UPDATE obligations
+                        SET expiration_date='$date_end', last_payment=".$payment[0]['mcnvalcred']."
+                        WHERE obligation_id=$obligation_id
+                    "
+                );
+            }
+        }
     }
 
     public static function approve_obligation($obligation_id, $user_id) {
@@ -283,7 +328,7 @@ class ObligationsModel {
 
     public static function get_obligation_payments($obligation_id) {
 
-        $order_by = "obligation_payments.obligation_id";
+        $order_by = "obligation_payments.date_ini DESC";
 
         return DB::select(
             "

@@ -45,7 +45,8 @@ class Controller {
                 case 'upload':
                     if (isset($_POST['action']) && $_POST['action']=='UPLOAD') {
                         InvoicingModel::upload_invoices(
-                            $_POST['reviewed_by'],
+                            $_SESSION[$appname]['profile']['id'],
+                            //$_POST['reviewed_by'],
                             $_POST['invoices']
                         );
                         echo "<script>window.location.href = '$path';</script>";
@@ -56,8 +57,8 @@ class Controller {
 
                         $colors = ReferralsModel::get_zone_colors($filter);
 
-                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime("-3 MONTHS")));
-                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime("-2 DAYS")));
+                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime("-1 MONTHS")));
+                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
                         $filter['zones'] = (isset($_POST['zones']) ? $_POST['zones'] : array_column($colors, 'zone'));
 
                         $invoices = InvoicingModel::pg_get_invoices($filter);
@@ -145,7 +146,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime("-3 MONTHS"));;
+            $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime("-1 MONTHS"));
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';

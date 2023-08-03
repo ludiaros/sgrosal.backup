@@ -76,7 +76,11 @@ window.addEvent(
         }
 
         if ($('form_add_plant')!=null) {
-            if ($('tags')!=null) { add_select('tag', 'span', '', null, null, true); }
+            if ($('tags')!=null) { add_select('tag', 'li', '', null, null, true); }
+        }
+
+        if ($('form_edit_plant')!=null) {
+            if ($('tags')!=null) { add_select('tag', 'li', 'form_edit_plant', null, null, null); }
         }
 
         if ($('form_add_arrangement')!=null) {
@@ -368,6 +372,19 @@ window.addEvent(
                     $$('input[name="referrals[]"]').each(
                         function(cb) {
                             cb.checked = $('check_referrals').checked;
+                        }
+                    );
+                }
+            );
+        }
+
+        if ($('check_invoices')!=null) {
+            $('check_invoices').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[name="invoices[]"]').each(
+                        function(cb) {
+                            cb.checked = $('check_invoices').checked;
                         }
                     );
                 }
@@ -694,8 +711,9 @@ function add_tag(id, name, identifier) {
     if (!(id in plant_tags)) {
         plant_tags[id] = name;
         $(identifier + 'list').appendHTML("<input type='hidden' id='" + identifier + id + "' name='" + identifier + "s[]' value='" + id + "' />");
-        $(identifier + 'list').appendHTML("<span class='" + identifier + " small' id='span" + id + "'>" + name + "</span>");
-        $('span' + id).appendHTML("<i id='close" + id + "' data-value='" + id + "' class='fas fa-times-circle'></i>", 'top');
+        $(identifier + 'list').appendHTML("<span class='badge text-bg-info border border-secondary' id='span" + id + "'> " + name + "</span>");
+        //$('span' + id).appendHTML("<i id='close" + id + "' data-value='" + id + "' class='fas fa-times-circle'></i>", 'top');
+        $('span' + id).appendHTML("<button id='close" + id + "' class='btn-close align-top m-0 p-0' data-value='" + id + "'></button>", 'top');
         $(identifier + '_id_visible').value = '';
         $(identifier + '_id').value = '';
         $('close' + id).addEvent(

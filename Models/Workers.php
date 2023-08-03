@@ -14,7 +14,7 @@ class WorkersModel {
                     (
                         CASE
                             WHEN vintipoced='C' THEN 'C.C.'
-                            WHEN vintipoced='N' THEN 'C.C.'
+                            WHEN vintipoced='N' THEN 'NIT.'
                             ELSE vintipoced
                         END
                     ) AS document_type,
@@ -27,11 +27,10 @@ class WorkersModel {
                     vincliente AS is_client, vinprovee AS is_provider, vinemplea AS is_employee,
                     vinfechain AS hiring_date,
                     vinfnacio as birth_date
-                FROM mng_jazmin_1.vinculado
-                WHERE vinactivo=1 AND vinemplea=1 AND vincedula IN (SELECT nemcedula FROM mng_jazmin_1.nmempleado)
+                FROM manager_rosal.vinculado
+                WHERE vinactivo=1 AND vinemplea>0 AND vincedula IN (SELECT nemcedula FROM manager_rosal.nmempleado)
                 ORDER BY vinmodfec DESC
-            ",
-            'JAZMIN'
+            "
         );
 
         return $workers;

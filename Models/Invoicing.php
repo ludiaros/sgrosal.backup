@@ -83,7 +83,7 @@ class InvoicingModel {
     }
 
     public static function upload_invoices($user_id, $invoice_list) {
-
+DB::set_debug(true);
         $clients = array();
         $invoices = array();
         $new_products = array();
@@ -170,15 +170,13 @@ class InvoicingModel {
                         SET
                             amended=".$product['quantity'].",
                             invoiced=".$product['invoiced'].",
-                            invoiced_price=".($product['total_value']/$product['invoiced'])."
+                            invoiced_price=".($product['total_value']/$product['quantity'])."
                         WHERE
                             referral_id=".$invoice['referral_id']."
                             AND
                             zone_id='".$invoice['zone_id']."'
                             AND
                             product_id='".$product['product_id']."'
-                            AND
-                            details='".trim($product['details'], " .\t\n\r\0\x0B")."'
                             AND
                             status<25
                      ";
@@ -244,7 +242,7 @@ class InvoicingModel {
                     (referrals.referral_id, referrals.zone_id) IN (
                         SELECT referral_id, zone_id FROM referral_items
                         GROUP BY referral_id, zone_id
-                        HAVING SUM(ready)>0 AND SUM(ABS(amended-invoiced))=0
+                        HAVING SUM(ready)>0 AND SUM(ABS(ready-invoiced))=0
                     )
             "
         );
@@ -384,9 +382,9 @@ class InvoicingModel {
                 SELECT
                     mcnfecha, mcnnewfec,
                     mcntipodoc, mcnnumedoc::INTEGER, mcnref1,
-                    procodigo, pronombre, mcndetalle, proubicaci,
+                    TRIM(procodigo) AS procodigo, pronombre, mcndetalle, TRIM(proubicaci) AS proubicaci,
                     vincedula, vinnombre,
-                    mcnvende,
+                    TRIM(mcnvende) AS mcnvende,
                     mcncanti_o AS remisionado,
                     mcnparci_o as valor_total,
                     'ROSAL' AS server
@@ -399,6 +397,29 @@ class InvoicingModel {
             ",
             'ROSAL'
         );
+
+        /*$products2 = PG::query(
+            "
+                SELECT
+                    mcnfecha, mcnnewfec,
+                    mcntipodoc, mcnnumedoc::INTEGER, mcnref1,
+                    TRIM(procodigo) AS procodigo, pronombre, mcndetalle, TRIM(proubicaci) AS proubicaci,
+                    vincedula, vinnombre,
+                    TRIM(mcnvende) AS mcnvende,
+                    mcncanti_o AS remisionado,
+                    mcnparci_o as valor_total,
+                    'SISANT' AS server
+                FROM mng_jazmin_1.mngmcn
+                LEFT JOIN mng_jazmin_1.mngdoc ON (docempresa,docclase,docvinkey,doctipo,docnumero)=(mcnempresa,mcnclase,mcnvinkey,mcntipodoc,mcnnumedoc)
+                LEFT JOIN mng_jazmin_1.producto ON procodigo=mngmcn.mcnproduct
+                LEFT JOIN mng_jazmin_1.vinculado ON docvincula=vincedula
+                WHERE $where
+                ORDER BY mcnfecha, mcnnumedoc
+            ",
+            'SISANT'
+        );
+
+        $products = array_merge($products1, $products2);*/
 
         $invoice_id = -1;
         $total_invoiced_items = 0;

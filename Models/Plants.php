@@ -58,7 +58,27 @@ class PlantsModel {
         }
     }
 
-    public static function edit_plant($plant_id, $common_name, $scientific_name, $height, $substratum, $irrigation, $sunlight, $tags, $comments, $warning, $photo) {
+    public static function add_plant_tag($plant_id, $tag_id) {
+
+        DB::insert(
+            "
+                INSERT INTO plant_tags (plant_id, tag_id, status)
+                VALUES ($plant_id, $tag_id, 2)
+            "
+        );
+    }
+
+    public static function delete_plant_tag($plant_id, $tag_id) {
+
+        DB::delete(
+            "
+                DELETE FROM plant_tags
+                WHERE plant_id=$plant_id AND tag_id=$tag_id
+            "
+        );
+    }
+
+    public static function edit_plant($plant_id, $common_name, $scientific_name, $height, $substratum, $irrigation, $sunlight, $comments, $warning, $photo) {
 
         $status = DB::update(
             "
@@ -80,7 +100,7 @@ class PlantsModel {
             "
         );
 
-        if ($status===true) {
+        /*if ($status===true) {
             $inserts = [];
             foreach ($tags as $tag) {
                 $inserts[] = "(".$plant_id.", $tag, 2)";
@@ -100,7 +120,7 @@ class PlantsModel {
                     "
                 );
             }
-        }
+        }*/
     }
 
     public static function enable_plant($plant_id) {
@@ -169,7 +189,7 @@ class PlantsModel {
     public static function get_plants($filter=null, $mode=null) {
 
         $where = "1";
-        $order = isset($filter['order']) ? $filter['order'] : "plants.plant_id ASC";
+        $order = isset($filter['order']) ? $filter['order'] : "plants.common_name";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
