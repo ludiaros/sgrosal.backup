@@ -174,7 +174,7 @@ class PlantsModel {
             "
                 SELECT
                     plants.plant_id,
-                    plants.common_name, plants.scientific_name, plants.photo,
+                    plants.common_name, plants.scientific_name, plants.shortname, plants.photo,
                     GROUP_CONCAT(tags.tag_name SEPARATOR ',') AS tags,
                     plants.height, plants.substratum, plants.irrigation, plants.sunlight,
                     plants.comments, plants.warning
@@ -221,7 +221,7 @@ class PlantsModel {
             "
                 SELECT
                     plants.plant_id,
-                    plants.common_name, plants.common_name AS plant_name, plants.scientific_name, plants.photo,
+                    plants.common_name, plants.common_name AS plant_name, plants.scientific_name, plants.shortname, plants.photo,
                     plants.height, plants.substratum, plants.irrigation, plants.sunlight,
                     plants.comments, plants.warning,
                     GROUP_CONCAT(tags.tag_name SEPARATOR ',') AS tags,
@@ -301,7 +301,7 @@ class PlantsModel {
 
     public static function get_products($filter=null, $mode=null) {
 
-        $where = "plant_products.plant_id!=0";
+        $where = "1";
         $order = "plants.common_name ASC";
 
         if ($filter!=null) {
@@ -322,11 +322,14 @@ class PlantsModel {
                     )
                 ";
             }
-            if (isset($filter['status']) && $filter['status']!=null) {
-                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
-            }
             if (isset($filter['plant_id']) && $filter['plant_id']!=0) {
                 $where .= " AND plant_products.plant_id=".$filter['plant_id'];
+            }
+            if (isset($filter['shortname']) && $filter['shortname']!='') {
+                $where .= " AND products.shortname='".$filter['shortname']."'";
+            }
+            if (isset($filter['status']) && $filter['status']!=null) {
+                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
             }
         }
 

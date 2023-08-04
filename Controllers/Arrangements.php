@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Arrangements.php");
         include_once("./Models/Products.php");
@@ -15,8 +15,10 @@ class Controller {
         include_once("./Views/Arrangements.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -47,7 +49,7 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['product_id'],
                                 $_POST['arrangement_description'],
-                                $_POST['tags'],
+                                $_POST['tag_id'],
                                 $_POST['substratum'],
                                 $_POST['irrigation'],
                                 $_POST['sunlight'],
@@ -70,7 +72,7 @@ class Controller {
 
                         $tags = PlantsModel::get_tags(2);
 
-                        ArrangementsViews::open_container($title);
+                        ArrangementsViews::open_container($home, $path, $group, $title);
                         ArrangementsViews::form_add_arrangement($path, $products, $tags);
                         ArrangementsViews::close_container();
 
@@ -89,7 +91,7 @@ class Controller {
                                 ArrangementsModel::edit_arrangement(
                                     $_POST['product_id'],
                                     $_POST['arrangement_description'],
-                                    $_POST['tags'],
+                                    $_POST['tag_id'],
                                     $_POST['substratum'],
                                     $_POST['irrigation'],
                                     $_POST['sunlight'],
@@ -119,7 +121,7 @@ class Controller {
                         $variants = ArrangementsModel::get_variants($paths[3]);
                         $tags = PlantsModel::get_tags(2);
 
-                        ArrangementsViews::open_container($title);
+                        ArrangementsViews::open_container($home, $path, $group, $title);
                         ArrangementsViews::form_edit_arrangement($path, $arrangement[0], $tags, $variants);
                         ArrangementsViews::close_container();
                     }
@@ -131,7 +133,7 @@ class Controller {
                         $variants = ArrangementsModel::get_variants($_POST['product_id']);
 
                         if ($_POST['action']=="PRINT") {
-                            ArrangementsViews::open_container($title);
+                            ArrangementsViews::open_container($home, $path, $group, $title);
                             ArrangementsViews::form_printable_card($path, $arrangement[0], $variants);
                             ArrangementsViews::close_container();
                         }
@@ -144,7 +146,7 @@ class Controller {
                         $arrangement = ArrangementsModel::get_arrangement($paths[3]);
                         $variants = ArrangementsModel::get_variants($paths[3]);
 
-                        ArrangementsViews::open_container($title);
+                        ArrangementsViews::open_container($home, $path, $group, $title);
                         ArrangementsViews::form_view_arrangement($path, $arrangement[0], $variants);
                         ArrangementsViews::close_container();
                     }
@@ -154,7 +156,7 @@ class Controller {
                     $arrangement = ArrangementsModel::get_arrangement($paths[3]);
                     $variants = ArrangementsModel::get_variants($paths[3]);
 
-                    ArrangementsViews::open_container($title);
+                    ArrangementsViews::open_container($home, $path, $group, $title);
                     ArrangementsViews::form_printable_card($path, $arrangement[0], $variants);
                     ArrangementsViews::close_container();
                 break;
@@ -171,7 +173,7 @@ class Controller {
 
                     $arrangements = ArrangementsModel::get_arrangements($filter);
 
-                    ArrangementsViews::open_container($title);
+                    ArrangementsViews::open_container($home, $path, $group, $title);
                     ArrangementsViews::form_catalogue($path, $arrangements);
                     ArrangementsViews::close_container();
                 break;
@@ -208,7 +210,7 @@ class Controller {
 
             $arrangements = ArrangementsModel::get_arrangements($filter);
 
-            ArrangementsViews::open_container($title);
+            ArrangementsViews::open_container($home, $path, $group, $title);
             ArrangementsViews::form_actions($path, $actions);
             ArrangementsViews::form_filter($path, $filter);
             ArrangementsViews::list_arrangements($path, $arrangements, $actions);

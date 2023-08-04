@@ -84,8 +84,8 @@ window.addEvent(
         }
 
         if ($('form_add_arrangement')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', '', null, null, null); }
-            if ($('tags')!=null) { add_select('tag', 'span', '', null, null, true); }
+            if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
+            if ($('tags')!=null) { add_select('tag', 'li', '', null, null, true); }
             $('product_id_visible').focus();
         }
 
@@ -711,7 +711,7 @@ function add_tag(id, name, identifier) {
     if (!(id in plant_tags)) {
         plant_tags[id] = name;
         $(identifier + 'list').appendHTML("<input type='hidden' id='" + identifier + id + "' name='" + identifier + "s[]' value='" + id + "' />");
-        $(identifier + 'list').appendHTML("<span class='badge text-bg-info border border-secondary' id='span" + id + "'> " + name + "</span>");
+        $(identifier + 'list').appendHTML("<span class='badge text-bg-light border border-secondary' id='span" + id + "'> " + name + "</span>");
         //$('span' + id).appendHTML("<i id='close" + id + "' data-value='" + id + "' class='fas fa-times-circle'></i>", 'top');
         $('span' + id).appendHTML("<button id='close" + id + "' class='btn-close align-top m-0 p-0' data-value='" + id + "'></button>", 'top');
         $(identifier + '_id_visible').value = '';

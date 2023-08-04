@@ -1,0 +1,113 @@
+{% set r = plant.sunlight * 255 / 100 %}
+{% set g = plant.sunlight * 239 / 100 %}
+{% set style = 'style="width:calc('~plant.sunlight~'px * 92 / 100); background-color:rgb('~r~', '~g~', 0) !important;"' %}
+
+<div id="form_printable_card" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ficha de planta
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/print" enctype="multipart/form-data">
+
+            <input type="hidden" name="plant_id" value="{{plant.plant_id}}" />
+
+            <div id="datasheet-1" class="col-sm printable m-1 me-2 p-1">
+                <h2 class="fs-2 border-bottom fw-semibold"><i class='fas fa-seedling label'></i> <strong>{{plant.common_name}}</strong></h2>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <img class="img img-thumbnail" alt="FOTO" src="../../../{{(plant.photo != '' ? plant.photo : 'uploads/default.png')}}" />
+                    </div>
+
+                    <div class="col-sm-9">
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="col-auto input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-microscope"></i></label>
+                                <label class="input-group-text text-bg-light fst-italic p-0 px-2">{{plant.scientific_name}}</label>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="col-auto input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-table"></i></label>
+                                <div class="form-control p-0 px-1">
+                                    {% if (plant.tags != "") %}
+                                    <span>
+                                        {% for tag in plant.tags|split(',') %}
+                                        <span class="badge text-bg-light border border-secondary align-middle">{{tag|raw}}</span>
+                                        {% endfor %}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="col-auto input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-umbrella align-middle"></i></label>
+                                <div class="form-control p-0 px-2">
+                                    <span {{style|raw}} class="badge text-bg-secondary">{{plant.sunlight}} %</span>
+                                </div>
+                                <label class="input-group-text"><i class="fas fa-sun align-middle"></i></label>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-ruler-vertical"></i></label>
+                                <label class="input-group-text text-bg-light p-0 px-2">{{plant.height}}</label>
+                                <label class="input-group-text p-0 px-1">cm</label>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-bowl-rice"></i></label>
+                                <label class="input-group-text text-bg-light p-0 px-2">{{plant.substratum}}</label>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-water"></i></label>
+                                <label class="input-group-text text-bg-light p-0 px-2">{{plant.irrigation}}</label>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group my-2">
+                                <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
+                                <label class="input-group-text w-75 text-wrap text-start text-bg-light p-0 px-2">{{plant.comments|raw}}</label>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group my-2">
+                                <label class="input-group-text"><i class="fas fa-exclamation-triangle"></i></label>
+                                <label class="input-group-text w-auto text-wrap text-start text-bg-light p-0 px-2">{{plant.warning|raw}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                await html2canvas(document.querySelector('#datasheet-1')).then(function(canvas) {
+                    document.querySelector('#datasheet-1').innerHTML = '';
+                    document.querySelector('#datasheet-1').appendChild(canvas);
+                });
+            </script>
+        </form>
+    </div>
+</div>

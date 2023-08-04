@@ -1,0 +1,58 @@
+    <div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="d-flex flex-row flex-wrap justify-content-around bg-transparent gap-3 m-1 p-0">
+        {% for arrangement in arrangements %}
+        {% set r = arrangement.sunlight * 255 / 100 %}
+        {% set g = arrangement.sunlight * 239 / 100 %}
+        {% set style = 'style="width:calc('~arrangement.sunlight~'px * 92 / 100); background-color:rgb('~r~', '~g~', 0) !important;"' %}
+        {% set desc = arrangement.product_description %}
+        {% set name = desc|split('REF')[0] %}
+
+        <div style="min-width:calc(33% - 1em);" class="card col-md-3 shadow p-0">
+            <div class="card-header m-0 p-2">
+                <p class="fw-semibold fs-6 m-0 {{arrangement.class}}" title="{{arrangement.title}}"><i class="fas {{arrangement.icon}}"></i> {{name|raw}}</p>
+            </div>
+            <div class="card-body row g-0 m-0 p-1">
+                <div class="col-sm-4 g-0 m-0 p-0">
+                    <img style="width:auto;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(arrangement.photo != '' ? arrangement.photo : 'uploads/default.png')}}" />
+                </div>
+
+                <div class="col-sm-8 g-0 m-0 p-0">
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden"><i class="fas fa-barcode"></i> <strong>{{arrangement.product_id}}</strong></p>
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
+                        <i class="fas fa-seedling"></i>
+                        <span class="badge text-bg-light border border-secondary align-bottom">{{arrangement.common_name != '' ? arrangement.common_name : 'N/D'}}</span>
+                    </p>
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
+                        <i class="fas fa-table"></i>
+                        {% if (arrangement.tags != "") %}
+                        <span>
+                            {% for tag in arrangement.tags|split(',') %}
+                            <span class="badge text-bg-light border border-secondary align-bottom">{{tag|raw}}</span>
+                            {% endfor %}
+                        </span>
+                        {% endif %}
+                    </p>
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
+                        <i class="fas fa-umbrella"></i>
+                        <span {{style|raw}} class="badge text-bg-secondary align-bottom">{{arrangement.sunlight}} %</span>
+                        <i class="fas fa-sun"></i>
+                    </p>
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
+                        <i class='fas fa-bowl-rice'></i> {{arrangement.substratum}}
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <i class='fas fa-water'></i> {{arrangement.irrigation}}
+                    </p>
+                    <p class="card-text mx-1 mb-2 text-wrap overflow-hidden" title="{{arrangement.arrangement_description|raw}}"><i class="fas fa-comment-dots"></i> {{arrangement.arrangement_description|raw}}</p>
+                </div>
+            </div>
+            <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
+                {% for action in actions %}
+                {% if ((arrangement.status in action.if_status) and action.type=="card") %}
+                <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': arrangement.product_id})}}" title="{{action.action_title}}">
+                    <i class="fas {{action.action_icon}}"></i>
+                </a>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>

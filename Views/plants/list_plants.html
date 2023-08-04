@@ -8,33 +8,37 @@
                 <p class="fw-semibold fs-6 m-0 {{plant.class}}" title="{{plant.title}}"><i class="fas {{plant.icon}}"></i> {{plant.common_name|raw}}</p>
             </div>
             <div class="card-body row g-0 m-0 p-1">
-                <div class="col-auto g-0 m-0 p-0">
-                    <img style="width:9.25em;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(plant.photo != '' ? plant.photo : 'uploads/default.png')}}" />
+                <div class="col-sm-3 g-0 m-0 p-0">
+                    <img style="width:auto;" class="img img-thumbnail m-0" alt="FOTO" src="../{{(plant.photo != '' ? plant.photo : 'uploads/default.png')}}" />
                 </div>
 
-                <div class="col-sm-8 g-0 m-0 p-0">
-                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class="fas fa-signature"></i> {{plant.scientific_name}}</p>
-                    <p class="card-text m-1 text-nowrap overflow-hidden">
-                        <i class="fas fa-table"></i> {{plant.address}}
+                <div class="col-sm-9 g-0 m-0 p-0">
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden"><i class="fas fa-signature"></i> <em>{{plant.scientific_name}}</em></p>
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
+                        <i class="fas fa-table"></i>
                         {% if (plant.tags != "") %}
                         <span>
                             {% for tag in plant.tags|split(',') %}
-                            <span class="badge text-bg-secondary">{{tag|raw}}</span>
+                            <span class="badge text-bg-light border border-secondary align-bottom">{{tag|raw}}</span>
                             {% endfor %}
                         </span>
                         {% endif %}
                     </p>
-                    <p class="card-text m-1 text-nowrap overflow-hidden">
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
                         <i class="fas fa-umbrella"></i>
-                        <span {{style|raw}} class="badge text-bg-secondary">{{plant.sunlight}}</span>
+                        <span {{style|raw}} class="badge text-bg-secondary align-bottom">{{plant.sunlight}} %</span>
                         <i class="fas fa-sun"></i>
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <i class='fas fa-ruler-vertical'></i> {{plant.height}} cm
                     </p>
 
-                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class='fas fa-water'></i> {{plant.irrigation}}</p>
-                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class='fas fa-bowl-rice'></i> {{plant.substratum}}</p>
-                    <p class="card-text m-1 text-nowrap overflow-hidden"><i class='fas fa-ruler-vertical'></i> {{plant.height}} cm</p>
-                    <p class="card-text m-1 text-nowrap overflow-hidden" title="{{plant.warning|raw}}"><i class="fas fa-exclamation-triangle"></i> {{plant.warning|raw}}</p>
-                    <p class="card-text m-1 text-nowrap overflow-hidden" title="{{plant.comments|raw}}"><i class="fas fa-comment-dots"></i> {{plant.comments|raw}}</p>
+                    <p class="card-text mx-1 mb-2 text-nowrap overflow-hidden">
+                        <i class='fas fa-bowl-rice'></i> {{plant.substratum}}
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <i class='fas fa-water'></i> {{plant.irrigation}}
+                    </p>
+                    <p class="card-text mx-1 mb-2 text-wrap overflow-hidden" title="{{plant.warning|raw}}"><i class="fas fa-exclamation-triangle"></i> {{plant.warning|raw}}</p>
+                    <p class="card-text mx-1 mb-2 text-wrap overflow-hidden" title="{{plant.comments|raw}}"><i class="fas fa-comment-dots"></i> {{plant.comments|raw}}</p>
                 </div>
             </div>
             <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">

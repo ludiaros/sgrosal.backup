@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Plants.php");
@@ -15,6 +15,7 @@ class Controller {
         include_once("./Views/Products.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -71,7 +72,7 @@ class Controller {
                         $filter['status'] = array(2);
                         $products = ProductsModel::get_products($filter);
 
-                        ProductsViews::open_container($title);
+                        ProductsViews::open_container($home, $path, $group, $title);
                         ProductsViews::form_edit_product($path, $product[0]);//, $products);
                         ProductsViews::close_container();
                     }
@@ -108,7 +109,7 @@ class Controller {
                                 $filter['control_id'] = $paths[4];
                                 $control_items = ProductsModel::get_inventory_control_items($filter);
 
-                                ProductsViews::open_container($title);
+                                ProductsViews::open_container($home, $path, $group, $title);
                                 ProductsViews::form_view_inventory_control($path, $control_items);
                                 ProductsViews::close_container();
                             }
@@ -118,7 +119,7 @@ class Controller {
                             $filter['control_id'] = $paths[4];
                             $control_items = ProductsModel::get_inventory_control_items($filter);
 
-                            ProductsViews::open_container($title);
+                            ProductsViews::open_container($home, $path, $group, $title);
                             ProductsViews::form_print_inventory_control($path, $control_items);
                             ProductsViews::close_container();
 
@@ -225,7 +226,7 @@ class Controller {
                             $filter['order'] = "inventory_controls.control_date";
                             $controls = ProductsModel::get_inventory_controls($filter);
 
-                            ProductsViews::open_container($title);
+                            ProductsViews::open_container($home, $path, $group, $title);
                             ProductsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $filter['control_status'], $controls);
                             ProductsViews::close_container();
                         }
@@ -233,7 +234,7 @@ class Controller {
                             $filter['order'] = "inventory_control_items.status, inventory_controls.control_date";
                             $control_items = ProductsModel::get_inventory_control_items($filter);
 
-                            ProductsViews::open_container($title);
+                            ProductsViews::open_container($home, $path, $group, $title);
                             ProductsViews::form_update_inventory_control($path, $control_items);
                             ProductsViews::close_container();
                         }
@@ -251,7 +252,7 @@ class Controller {
                         $filter['status'] = array(2);
                         $products = ProductsModel::get_products($filter);
 
-                        ProductsViews::open_container($title);
+                        ProductsViews::open_container($home, $path, $group, $title);
                         ProductsViews::form_inventory_transfer($path, $products);
                         ProductsViews::close_container();
                     }
@@ -290,7 +291,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $products);
             $products = $paginator['slice'];
 
-            ProductsViews::open_container($title);
+            ProductsViews::open_container($home, $path, $group, $title);
             ProductsViews::form_actions($path, $actions);
             ProductsViews::form_filter($path, $filter);
             ProductsViews::list_products($path, $products, $categories=null, $plants, $actions);

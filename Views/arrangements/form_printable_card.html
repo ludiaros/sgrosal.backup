@@ -1,0 +1,110 @@
+{% set r = arrangement.sunlight * 255 / 100 %}
+{% set g = arrangement.sunlight * 239 / 100 %}
+{% set style = 'style="width:calc('~arrangement.sunlight~'px * 92 / 100); background-color:rgb('~r~', '~g~', 0) !important;"' %}
+
+<div id="form_printable_card" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ficha de arreglo
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/print" enctype="multipart/form-data">
+
+            <input type="hidden" name="product_id" value="{{arrangement.product_id}}" />
+
+            <div id="datasheet-1" class="col-sm printable m-1 me-2 p-1">
+                <h2 class="fs-2 border-bottom fw-semibold"><i class='fas fa-tree label'></i> <strong>{{arrangement.product_description}}</strong></h2>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <img class="img img-thumbnail" alt="FOTO" src="../../../{{(arrangement.photo != '' ? arrangement.photo : 'uploads/default.png')}}" />
+                    </div>
+
+                    <div class="col-sm-9">
+                        {% if (arrangement.plants != "") %}
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="col-auto input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-seedling"></i></label>
+                                <div class="form-control p-0 px-1">
+                                    <span>
+                                        {% for plant in arrangement.plants|split(',') %}
+                                        <span class="badge text-bg-light border border-secondary align-middle">{{plant|raw}}</span>
+                                        {% endfor %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <br/>
+                        {% endif %}
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="col-auto input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-table"></i></label>
+                                <div class="form-control p-0 px-1">
+                                    {% if (arrangement.tags != "") %}
+                                    <span>
+                                        {% for tag in arrangement.tags|split(',') %}
+                                        <span class="badge text-bg-light border border-secondary align-middle">{{tag|split('|')[1]|raw}}</span>
+                                        {% endfor %}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="col-auto input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-umbrella align-middle"></i></label>
+                                <div class="form-control p-0 px-2">
+                                    <span {{style|raw}} class="badge text-bg-secondary">{{arrangement.sunlight}} %</span>
+                                </div>
+                                <label class="input-group-text"><i class="fas fa-sun align-middle"></i></label>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-bowl-rice"></i></label>
+                                <label class="input-group-text text-bg-light p-0 px-2">{{arrangement.substratum}}</label>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-flex flex-row gap-1">
+                            <div class="input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-water"></i></label>
+                                <label class="input-group-text text-bg-light p-0 px-2">{{arrangement.irrigation}}</label>
+                            </div>
+                        </div>
+
+                        <hr/>
+
+                        <div class="d-flex flex-row flex-wrap justify-content-start gap-2">
+                            {% for variant in variants %}
+                            <div style="width:calc(50% - 1em) !important;" class="row border rounded m-0 p-0">
+                                <div class="col-sm-3">
+                                    <img class="img img-thumbnail" alt="FOTO" src="../../../{{(variant.variant_photo != '' ? variant.variant_photo : 'uploads/default.png')}}" />
+                                </div>
+
+                                <div class="col-sm-auto">
+                                    <p class="m-0 py-1"><i class="fas fa-barcode"></i> {{variant.variant_id}}</p>
+                                    <p class="m-0 py-1"><i class="fas fa-signature"></i> {{variant.variant_description}}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                html2canvas(document.querySelector('#datasheet-1')).then(function(canvas) {
+                    document.querySelector('#datasheet-1').innerHTML = '';
+                    document.querySelector('#datasheet-1').appendChild(canvas);
+                });
+            </script>
+        </form>
+    </div>
+</div>

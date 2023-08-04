@@ -1,6 +1,11 @@
 ﻿<?php
 if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
 class ProductsViews extends View {
 
     public static function form_edit_product($path, $product) {
@@ -438,79 +443,35 @@ class ProductsViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='text' size='30' name='keyword' placeholder='ID/Nombre...' value='".$filter['keyword']."' />
-                        <input type='text' size='5' name='section' placeholder='Secc...' value='".$filter['section']."' />
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> L&iacute;nea...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['line_options'] as $line) {
-            if (in_array($line['line_id'], $filter['lines'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='lines[]' value='".$line['line_id']."' checked='checked' />
-                                    ".$line['line_name']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='lines[]' value='".$line['line_id']."' />
-                                    ".$line['line_name']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $twig = new Environment($loader);
 
-                        <span class='select'>
-                            <div class='select-title'><i class='fas fa-caret-down'></i> Estado...</div>
-                            <div class='select-content'>
-        ";
-        foreach ($filter['status_options'] as $option) {
-            if (in_array($option['status'], $filter['status'])) {
-                parent::$html .= "
-                                <span>
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' checked='checked' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-            else {
-                parent::$html .= "
-                                <span >
-                                    <input type='checkbox' name='status[]' value='".$option['status']."' />
-                                    <i class='fas ".$option['icon']."'></i>
-                                    ".$option['description']."
-                                </span>
-                ";
-            }
-        }
-        parent::$html .= "
-                                <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search'></i></button>
-                            </div>
-                        </span>
-
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_products($path, $products, $categories, $plants, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_products.html',
+            [
+                'path' => $path,
+                'products' => $products,
+                'categories' => $categories,
+                'plants' => $plants,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='content'>
                     <table class='data' id='inventory'>
                         <thead>
@@ -581,7 +542,7 @@ class ProductsViews extends View {
                         </tbody>
                     </table>
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

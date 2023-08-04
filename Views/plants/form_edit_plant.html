@@ -100,7 +100,7 @@
                             </span>
                             <span id="taglist" class="d-flex flex-row flex-wrap mt-2 gap-1">
                                 {% for tag in plant_tags %}
-                                <span class="badge text-bg-info border border-secondary">
+                                <span class="badge text-bg-light border border-secondary">
                                     <button class="btn-close align-top m-0 p-0" name="delete" value="{{tag.tag_id}}"></button>
                                     {{tag.tag_name|raw}}
                                 </span>
@@ -115,7 +115,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
-                        <textarea class="form-control p-0 px-2" name="comments" cols="50" rows="4" placeholder="Comentarios...">{{plant.comments}}</textarea>
+                        <textarea class="form-control p-0 px-2" name="comments" cols="50" rows="4" placeholder="Comentarios...">{{plant.comments|raw}}</textarea>
                     </div>
                 </div>
 
@@ -124,7 +124,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-exclamation-triangle"></i></label>
-                        <textarea class="form-control p-0 px-2" name="warning" cols="50" rows="4" placeholder="Indicaciones...">{{plant.warning}}</textarea>
+                        <textarea class="form-control p-0 px-2" name="warning" cols="50" rows="4" placeholder="Indicaciones...">{{plant.warning|raw}}</textarea>
                     </div>
                 </div>
             </div>

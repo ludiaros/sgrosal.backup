@@ -83,7 +83,7 @@ class InvoicingModel {
     }
 
     public static function upload_invoices($user_id, $invoice_list) {
-DB::set_debug(true);
+
         $clients = array();
         $invoices = array();
         $new_products = array();
@@ -127,7 +127,7 @@ DB::set_debug(true);
                     $new_products[$product['product_id']] = "
                         (
                             '".$product['product_id']."',
-                            '".$product['product_description']."',
+                            '".trim($product['product_description'])."',
                             ".($product['total_value']/$product['quantity']).",
                             '".$product['section']."',
                             2
@@ -138,7 +138,7 @@ DB::set_debug(true);
                         UPDATE IGNORE
                             products
                         SET
-                            product_description='".$product['product_description']."',
+                            product_description='".trim($product['product_description'])."',
                             price=".($product['total_value']/$product['quantity']).",
                             section='".$product['section']."'
                         WHERE
@@ -211,19 +211,24 @@ DB::set_debug(true);
             $multi=true
         );
 
-        DB::insert(
-            "
-                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
-                VALUES ".implode(', ', $new_invoice_items)."
-            "
-        );
+        foreach (array_chunk($new_invoice_items, 1000, true) as $slice) {
+            DB::insert(
+                "
+                    INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                    VALUES ".implode(', ', $slice)."
+                "
+            );
+        }
 
-        DB::update(
-            "
-                ".implode(';', $invoice_items)."
-            ",
-            $multi=true
-        );
+        foreach (array_chunk($invoice_items, 1000, true) as $slice) {
+            DB::update(
+                "
+                    ".implode(';', $slice)."
+                ",
+                $multi=true
+            );
+            DB::log_query();
+        }
     }
 
     public static function update_referral_status($user_id) {
@@ -449,7 +454,7 @@ DB::set_debug(true);
             }
 
             $product_id = $product['procodigo'];
-            $details = $product['mcndetalle'];
+            $details = htmlentities($product['mcndetalle']);
             $invoices[$invoice_id]['products'][$product_id][$details]['product_id'] = $product_id;
             $invoices[$invoice_id]['products'][$product_id][$details]['details'] = $details;
             $invoices[$invoice_id]['products'][$product_id][$details]['product_description'] = $product['pronombre'];

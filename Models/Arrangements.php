@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class ArrangementsModel {
 
-    public static function add_arrangement($created_by, $product_id, $arrangement_description, $tags, $substratum, $irrigation, $sunlight, $photo) {
+    public static function add_arrangement($created_by, $product_id, $arrangement_description, $tag_id, $substratum, $irrigation, $sunlight, $photo) {
 
         $creation_date = date('Y-m-d H:i:s');
         $status = DB::insert(
@@ -34,24 +34,16 @@ class ArrangementsModel {
         );
 
         if ($status===true) {
-
-            $inserts = [];
-            foreach ($tags as $tag) {
-                $inserts[] = "('$product_id', $tag, 1, NOW(), 2)";
-            }
-
-            if (count($inserts)>0) {
-                DB::insert(
-                    "
-                        INSERT INTO product_categories (product_id, tag_id, created_by, creation_date, status)
-                        VALUES ".implode(',', $inserts)."
-                    "
-                );
-            }
+            DB::insert(
+                "
+                    INSERT INTO product_categories (product_id, tag_id, created_by, creation_date, status)
+                    VALUES ('$product_id', $tag_id, 1, NOW(), 2)
+                "
+            );
         }
     }
 
-    public static function edit_arrangement($product_id, $arrangement_description, $tags, $substratum, $irrigation, $sunlight, $photo) {
+    public static function edit_arrangement($product_id, $arrangement_description, $tag_id, $substratum, $irrigation, $sunlight, $photo) {
 
         $status = DB::update(
             "
@@ -71,11 +63,6 @@ class ArrangementsModel {
 
         if ($status===true) {
 
-            $inserts = [];
-            foreach ($tags as $tag) {
-                $inserts[] = "('$product_id', $tag, 1, NOW(), 2)";
-            }
-
             DB::delete(
                 "
                     DELETE FROM product_categories
@@ -83,14 +70,12 @@ class ArrangementsModel {
                 "
             );
 
-            if (count($inserts)>0) {
-                DB::insert(
-                    "
-                        INSERT INTO product_categories (product_id, tag_id, created_by, creation_date, status)
-                        VALUES ".implode(',', $inserts)."
-                    "
-                );
-            }
+            DB::insert(
+                "
+                    INSERT INTO product_categories (product_id, tag_id, created_by, creation_date, status)
+                    VALUES ('$product_id', $tag_id, 1, NOW(), 2)
+                "
+            );
         }
     }
 
@@ -157,7 +142,8 @@ class ArrangementsModel {
                     products.product_id, products.product_description,
                     plant_arrangements.photo, plant_arrangements.arrangement_description,
                     plant_arrangements.substratum, plant_arrangements.irrigation, plant_arrangements.sunlight,
-                    IFNULL(GROUP_CONCAT(CONCAT(plants.plant_id, '|', plants.common_name) SEPARATOR ','), '') AS plants,
+                    products.shortname AS plants,
+                    /*IFNULL(GROUP_CONCAT(CONCAT(plants.plant_id, '|', plants.common_name) SEPARATOR ','), '') AS plants,*/
                     IFNULL(GROUP_CONCAT(CONCAT(tags.tag_id, '|', tags.tag_name) SEPARATOR ','), '') AS tags
                 FROM plant_arrangements
                 LEFT JOIN products ON products.product_id=plant_arrangements.product_id
@@ -208,7 +194,8 @@ class ArrangementsModel {
                     products.product_id, products.product_description,
                     plant_arrangements.photo, plant_arrangements.arrangement_description,
                     plant_arrangements.substratum, plant_arrangements.irrigation, plant_arrangements.sunlight,
-                    GROUP_CONCAT(DISTINCT(CONCAT(plants.plant_id, '|', plants.common_name)) SEPARATOR ',') AS plants,
+                    plants.common_name,
+                    /*IFNULL(GROUP_CONCAT(CONCAT(plants.plant_id, '|', plants.common_name) SEPARATOR ','), '') AS plants,*/
                     GROUP_CONCAT(DISTINCT(tags.tag_name) SEPARATOR ',') AS tags,
                     GROUP_CONCAT(DISTINCT(CONCAT(variant_id, '|', variant_photo, '|', variant_description)) SEPARATOR ',') AS variants,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -216,7 +203,7 @@ class ArrangementsModel {
                 LEFT JOIN plant_arrangement_variants ON plant_arrangement_variants.product_id=plant_arrangements.product_id
                 LEFT JOIN products ON products.product_id=plant_arrangements.product_id
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
-                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
+                LEFT JOIN plants ON plants.shortname=products.shortname
                 LEFT JOIN product_categories ON product_categories.product_id=products.product_id
                 LEFT JOIN tags ON tags.tag_id=product_categories.tag_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=plant_arrangements.status
