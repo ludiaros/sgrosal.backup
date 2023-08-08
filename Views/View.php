@@ -20,6 +20,11 @@ class View {
         }
     }
 
+    public static function post() {
+
+        self::$html .= "<pre>".print_r($_POST, true)."</pre>";
+    }
+
     public static function output($return=false) {
 
         if ($return) {

@@ -73,43 +73,6 @@ class LoansViews extends View {
         );
     }
 
-    public static function form_add_revenue($path, $period, $total, $nettotal, $collected, $investments, $distributions) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/loans');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_add_revenue.html',
-            [
-                'path' => $path,
-                'period' => $period,
-                'total' => $total,
-                'nettotal' => $nettotal,
-                'collected' => $collected['total'],
-                'insurance' => $collected['insurance'],
-                'investments' => $investments,
-                'distributions' => $distributions
-            ]
-        );
-    }
-
-    public static function form_add_investment($path, $workers, $categories, $group, $investments) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/loans');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_add_investments.html',
-            [
-                'path' => $path,
-                'workers' => $workers,
-                'categories' => $categories,
-                'group' => $group,
-                'investments' => $investments
-            ]
-        );
-    }
-
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');

@@ -1,0 +1,76 @@
+<?php
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
+class SavingsViews extends View {
+
+    public static function form_add_investment($path, $workers, $categories) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_investments.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'categories' => $categories
+            ]
+        );
+    }
+
+    public static function form_add_revenue($path, $period, $total, $nettotal, $collected, $investments, $distributions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_revenue.html',
+            [
+                'path' => $path,
+                'period' => $period,
+                'total' => $total,
+                'nettotal' => $nettotal,
+                'collected' => $collected['total'],
+                'insurance' => $collected['insurance'],
+                'investments' => $investments,
+                'distributions' => $distributions
+            ]
+        );
+    }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+    }
+
+    public static function list_savings($path, $savings, $totals, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_savings.html',
+            [
+                'path' => $path,
+                'savings' => $savings,
+                'totals' => $totals,
+                'actions' => $actions
+            ]
+        );
+    }
+}
+?>

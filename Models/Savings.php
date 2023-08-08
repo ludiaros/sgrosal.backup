@@ -1,0 +1,394 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class SavingsModel {
+
+    public static function add_revenue($updated_by, $distribution_id, $date_ini, $date_end, $total, $collected, $insurance) {
+
+        DB::update(
+            "
+                UPDATE fund_distributions
+                SET
+                    date_end='$date_end',
+                    funds=$total,
+                    loans=(SELECT SUM(quantity) FROM loans WHERE loan_date>='$date_ini' AND loan_date<='$date_end'),
+                    utilities=$collected,
+                    insurance=$insurance,
+                    updated_by=$updated_by,
+                    update_date=NOW(),
+                    status=1
+                WHERE distribution_id=$distribution_id
+            "
+        );
+        DB::insert(
+            "
+                INSERT INTO fund_distributions (date_start, funds, utilities, insurance, updated_by, update_date, status)
+                VALUES (DATE_ADD('$date_end', INTERVAL 1 DAY), 0, 0, 0, $updated_by, NOW(), 2)
+            "
+        );
+    }
+
+    public static function add_savings($created_by, $investment_date, $worker_id, $category_id, $observations, $quantity) {
+
+        $status = DB::insert(
+            "
+                INSERT INTO fund_investments(
+                    investment_date,
+                    worker_id,
+                    category_id,
+                    observations,
+                    income,
+                    outcome,
+                    revenue,
+                    last_update,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$investment_date',
+                    $worker_id,
+                    $category_id,
+                    '".htmlentities($observations)."',
+                    (SELECT IF(modifier=1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    (SELECT IF(modifier=-1, $quantity, 0) FROM movement_categories WHERE category_id=$category_id),
+                    0,
+                    '$investment_date',
+                    $created_by,
+                    NOW(),
+                    170
+                )
+            "
+        );
+
+        if ($status) {
+            return true;
+        }
+        return null;
+    }
+
+    public static function update_revenue($created_by, $revenue, $insurance) {
+
+        $inserts = [];
+
+        foreach ($revenue as $data) {
+
+            $data = json_decode($data, true);
+            $inserts[] = "(DATE(NOW()), '".$data['document_number']."', 32, ".$data['revenue'].", 0, 0, $created_by, NOW(), 170)";
+        }
+
+        if (count($inserts)>0) {
+
+            DB::insert(
+                "
+                    INSERT INTO fund_investments (investment_date, worker_id, category_id, income, outcome, revenue, created_by, creation_date, status)
+                    VALUES ".implode(',', $inserts)."
+                "
+            );
+            DB::insert(
+                "
+                    INSERT INTO fund_investments (investment_date, worker_id, category_id, income, outcome, revenue, created_by, creation_date, status)
+                    VALUES (DATE(NOW()), '01', 32, $insurance, 0, 0, $created_by, NOW(), 170)
+                "
+            );
+            DB::update(
+                "
+                    UPDATE fund_investments
+                    SET status=171
+                    WHERE outcome>0 AND status=170
+                "
+            );
+        }
+    }
+
+    public static function get_active_funds($filter) {
+
+        $where = "fund_investments.worker_id!='01' AND fund_investments.status=170";
+
+        if ($filter!=null) {
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
+            }
+        }
+
+        $funds = DB::select(
+            "
+                SELECT
+                    SUM(
+                        (
+                            DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                            /
+                            DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                        )*IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)
+                    ) AS total,
+                    SUM(IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)) AS nettotal
+                FROM fund_investments
+                WHERE $where
+            "
+        );
+
+        if ($funds!=null && count($funds)>0) {
+            return $funds[0];
+        }
+        return ['total'=>0, 'nettotal'=>0];
+    }
+
+    public static function get_current_period() {
+
+        return DB::select(
+            "
+                SELECT
+                    distribution_id,
+                    date_start,
+                    IFNULL(
+                        date_end,
+                        /*LEAST(DATE_SUB(DATE(NOW()), INTERVAL 1 DAY), DATE_ADD(date_start, INTERVAL 1 MONTH))*/
+                        DATE_SUB(DATE(NOW()), INTERVAL 1 DAY)
+                    ) AS date_end,
+                    (SELECT SUM(insurance) FROM fund_distributions) AS insurance
+                FROM fund_distributions
+                WHERE status=2
+            "
+        )[0];
+    }
+
+    public static function get_collected_funds($filter) {
+
+        $where = 'loan_payments.status>165';
+
+        if ($filter!=null) {
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND loan_payments.payment_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND loan_payments.payment_date<='".$filter['date_end']."'";
+            }
+        }
+
+        $collected = DB::select(
+            "
+                SELECT
+                    IFNULL(0.8*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS total,
+                    IFNULL(0.2*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS insurance
+                FROM loan_payments
+                WHERE $where
+            "
+        );
+        if ($collected!=null && count($collected)>0) {
+            return $collected[0];
+        }
+        return ['total'=>0, 'insurance'=>0];
+    }
+
+    public static function get_distributions($filter) {
+
+        $where = "fund_distributions.status=1";
+        $order = "fund_distributions.distribution_id DESC";
+
+        return DB::select(
+            "
+                SELECT distribution_id,
+                fund_distributions.date_start, fund_distributions.date_end,
+                fund_distributions.funds, fund_distributions.loans, fund_distributions.utilities, fund_distributions.insurance,
+                updated.username, fund_distributions.update_date,
+                status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_distributions
+                LEFT JOIN user_accounts AS updated ON updated.user_id=fund_distributions.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_distributions.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_revenue($filter, $total, $collected) {
+
+        $where = "fund_investments.worker_id!='01' AND fund_investments.income>0";
+        $order = "user_data.name";
+
+        if ($filter!=null) {
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
+            }
+        }
+
+        /*return DB::select(
+            "
+                SELECT
+                    DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."') AS period,
+                    SUM(fund_investments.income) AS income,
+                    SUM(fund_investments.outcome) AS outcome,
+                    SUM(fund_investments.income/$total) AS netpc,
+                    SUM(fund_investments.income/$total) AS fullpc,
+                    SUM($collected*fund_investments.income/$total) AS revenue,
+                    user_data.document_type, user_data.document_number, user_data.name
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                WHERE $where
+                GROUP BY user_data.document_number
+                ORDER BY $order
+            "
+        );*/
+
+        return DB::select(
+            "
+                SELECT
+                    DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."') AS period,
+                    SUM(fund_investments.income) AS income,
+                    SUM(fund_investments.outcome) AS outcome,
+                    SUM(
+                        (
+                            DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                            /
+                            DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                        )*fund_investments.income/$total
+                    ) AS netpc,
+                    SUM(fund_investments.income/$total) AS fullpc,
+                    SUM(
+                        (
+                            DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
+                            /
+                            DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
+                        )*$collected*fund_investments.income/$total
+                    ) AS revenue,
+                    user_data.document_type, user_data.document_number, user_data.name
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                WHERE $where
+                GROUP BY user_data.document_number
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_investments($filter) {
+
+        $where = "1";
+        $order = "user_data.name ASC, fund_investments.investment_date";
+
+        if ($filter!=null) {
+
+            if (isset($filter['group']) && $filter['group']>0) {
+
+                return DB::select(
+                    "
+                        SELECT
+                            SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
+                            SUM(fund_investments.outcome) AS outcome,
+                            SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue,
+                            user_data.document_type, user_data.document_number, user_data.name
+                        FROM fund_investments
+                        INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                        WHERE $where
+                        GROUP BY fund_investments.worker_id
+                        ORDER BY $order
+                    "
+                );
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    fund_investments.investment_id,
+                    fund_investments.investment_date, fund_investments.last_update, fund_investments.observations,
+                    fund_investments.income, fund_investments.outcome, fund_investments.revenue,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    movement_categories.category_id, movement_categories.category_description,
+                    created.username AS created_by, fund_investments.creation_date,
+                    updated.username AS updated_by, fund_investments.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
+                LEFT JOIN user_accounts AS created ON created.user_id=fund_investments.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=fund_investments.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_investments.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+    public static function get_savings($filter) {
+
+        $where = self::get_filter_query($filter);
+        $order = "user_data.name ASC, fund_investments.investment_date";
+
+        return DB::select(
+            "
+                SELECT
+                    SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
+                    SUM(fund_investments.outcome) AS outcome,
+                    SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    170 AS status
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                WHERE $where
+                GROUP BY fund_investments.worker_id
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_totals($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        $totals = DB::select(
+            "
+                SELECT
+                    SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
+                    SUM(fund_investments.outcome) AS outcome,
+                    SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue
+                FROM fund_investments
+                WHERE $where
+            "
+        );
+
+        if ($totals!=null && count($totals)>0) {
+            return $totals[0];
+        }
+        else {
+            return ['income'=>0, 'outcome'=>0, 'revenue'=>0];
+        }
+    }
+
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                /*case 'worker':
+                    $where .= "
+                        AND loans.worker_id=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['worker']) && $filter['worker']!='') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.document_number) LIKE'%".strtolower($filter['worker'])."%'
+                        OR
+                        LOWER(user_data.name) LIKE'%".strtolower($filter['worker'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
+                $where .= " AND fund_investments.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
+    }
+}
+?>
