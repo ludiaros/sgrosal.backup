@@ -86,7 +86,7 @@ class Controller {
                     else {
                         if ($paths[4]=='') { $paths[4] = '.'; }
                         $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
-                        $products = ProductsModel::get_products();
+                        $products = ProductsModel::get_pg_products();//ProductsModel::get_products();
 
                         ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_add_item($path, $referral[0], $products);

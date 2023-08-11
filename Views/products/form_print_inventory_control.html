@@ -1,0 +1,29 @@
+<div class="printable m-0 p-0">
+    <table class="table table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>Item<br/>Observaciones</th>
+                <th>Cantidad</th>
+                <th>Anotaciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% set i = -1 %}
+            {% for item in control_items %}
+            {% set i = i + 1 %}
+            <tr>
+                <td>
+                    <p class="m-0 p-0"><em>{{item.product_id}}</em></p>
+                    <p class="m-0 p-0">{{item.product_description}} {{item.control_observations != '' ? item.control_observations : ''}}</p>
+                </td>
+                <td>
+                </td>
+                <td>
+                    <span style='display:inline-block; min-width:25em;'></span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

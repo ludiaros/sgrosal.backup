@@ -175,8 +175,13 @@ class Controller {
                             $_SESSION[$appname][$path]['control']['resume']['worker_id'] = $_POST['worker_id'];
                             $_SESSION[$appname][$path]['control']['resume']['worker_name'] = $_POST['worker_name'];
                             $_SESSION[$appname][$path]['control']['resume']['observations'] = $_POST['observations'];
-                            $_SESSION[$appname][$path]['control']['items'][trim($_POST['product_id'])] = "'".trim($_POST['product_id'])."'";
 
+                            if ($_POST['product_id']!='') {
+                                $_SESSION[$appname][$path]['control']['items'][trim($_POST['product_id'])] = "'".trim($_POST['product_id'])."'";
+                            }
+                            if ($_POST['line_id']!='') {
+                                $_SESSION[$appname][$path]['control']['items'] = ProductsModel::get_product_ids_by_line($_POST['line_id']);
+                            }
                         }
 
                         if (isset($_POST['action'])) {
@@ -217,6 +222,7 @@ class Controller {
                             $filter['status'] = array(2);
                             //$products = ProductsModel::get_products($filter);
                             $products = ProductsModel::get_pg_products();
+                            $lines = ProductsModel::get_pg_lines();
 
                             $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
                             $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : []);
@@ -227,7 +233,7 @@ class Controller {
                             $controls = ProductsModel::get_inventory_controls($filter);
 
                             ProductsViews::open_container($home, $path, $group, $title);
-                            ProductsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $resume, $items, $filter['control_status'], $controls);
+                            ProductsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $filter['control_status'], $controls);
                             ProductsViews::close_container();
                         }
                         else {
@@ -279,7 +285,7 @@ class Controller {
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : [];
+            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ['12', '16', '18', '20', '27', '29', '33', '40'];
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');

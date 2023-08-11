@@ -1,0 +1,167 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Control de inventarios
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/control">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group mb-1">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="control_date" value="{{resume.control_date != null ? resume.control_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group mb-1">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
+                            {% for warehouse in warehouses %}
+                            <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
+                                {{warehouse.warehouse_reference}} - {{warehouse.warehouse_name}}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group mb-1">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id}}" />
+                            <input class="border-0" type="text" id="worker_id_visible" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{resume.worker_name}}" autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group mb-1">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="observations" size="50" value="{{resume.observations}}" placeholder="Observaciones..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-0">
+                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <span class="form-control w-auto p-0 px-2 select search" id="products">
+                            <input type="hidden" id="product_id" name="product_id" value="" />
+                            <input class="border-0" id="product_id_visible" type="text" size="30" placeholder="Seleccione producto..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for product in products %}
+                                <li class="product_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                        <span class="form-control w-auto p-0 px-2 select search" id="lines">
+                            <input type="hidden" id="line_id" name="line_id" value="" />
+                            <input class="border-0" id="line_id_visible" type="text" size="20" placeholder="Seleccione línea..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for line in lines %}
+                                <li class="line_ids list-group-item" data-value="{{line.line_id}}">{{line.line_name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-0">
+                        <div style="height:19.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
+                            <table class="table table-hover w-100 m-0 p-0">
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr>
+                                        <td>{{item.product_id}}</td>
+                                        <td>{{item.product_description}}</td>
+                                        <td><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{item.product_id}}"><i class="fas fa-times"></i></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-danger" name="action" value="CLEAR"><i class="fas fa-eraser button delete"></i> BORRAR</button>
+                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Tareas asignadas</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-eye"></i></label>
+                        <a class="form-control w-auto py-1 px-2 link-{{status == 2 ? 'secondary' : 'success'}} link-underline-opacity-0" href="{{path}}/control/filter/3"><i class='fas fa-exclamation-triangle'></i> Pendientes</a>
+                        <a class="form-control w-auto  py-1 px-2 link-{{status == 3 ? 'secondary' : 'success'}} link-underline-opacity-0" href="{{path}}/control/filter/2"><i class='fas fa-check-circle'></i> Revisados</a>
+                    </div>
+                </div>
+
+                <div style="height:31em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Solicit&oacute;<br/>Report&oacute;</th>
+                                <th>Fecha<br/>Bodega</th>
+                                <th>Responsable<br/>Observaciones</th>
+                                <th class="quantity">Reportado</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for control in controls %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0" title="Ingresado: {{control.creation_date}}">{{control.created_by}}</p>
+                                    <p class="m-0 p-0" title="Aprobado: {{control.update_date}}">{{control.updated_by}}</p>
+                                </td>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0"><em>{{control.control_date}}</em></p>
+                                    <p class="m-0 p-0">{{control.warehouse_name|raw}}</p>
+                                <td>
+                                    <p class="description description-xs m-0 p-0" title="{{control.assigned_to|raw}}"><em>{{control.assigned_to|raw}}</em></p>
+                                    <p class="description description-xs m-0 p-0" title="{{control.control_observations|raw}}">{{control.control_observations|raw}}</p>
+                                </td>
+                                <td class="quantity">
+                                    {{control.reported}} / {{control.expected}}
+                                    <i class="fas fa-{{control.difference > 0 ? 'exclamation-circle text-danger' : 'check-circle text-success'}}" title="{{control.errors}} Errores"></i>
+                                </td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/view/{{control.control_id}}"><i class="fas fa-eye"></i></a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/control/print/{{control.control_id}}"><i class="fas fa-print"></i></a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/control/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

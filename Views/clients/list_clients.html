@@ -1,0 +1,52 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>NIT<br/>Nombre</th>
+                <th>Dirección<br/>Teléfono</th>
+                <th>Zona</th>
+                <th><i class="fas fa-route"></i> Sub-zona [Orden]</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for client in clients %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{client.class}}" title="{{client.title}}"><i class="fas {{client.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0">{{client.client_id}}</p>
+                    <p class="m-0 p-0">{{client.client_name|raw}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{client.address}}</p>
+                    <p class="m-0 p-0">{{client.phone}}</p>
+                </td>
+                <td>{{client.zone_name}} - {{client.zone_id}}</td>
+                <td>
+                    <form class="d-inline-flex flex-row" method="POST" action="{{path}}/order">
+                        <input type="hidden" name="client_id" value="{{client.client_id}}" />
+                        <div class="input-group">
+                            <label class="input-group-text"><i class="fas fa-route"></i></label>
+                            <input type="hidden" name="client_id" value="{{client.client_id}}" />
+                            <input type="hidden" name="zone_id" value="{{client.zone_id}}" />
+                            <input class="form-control w-auto m-0 p-0 px-1" type="text" name="subzone" size="15" value="{{client.subzone}}" />
+                            <input class="form-control w-auto m-0 p-0 px-1" type="text" name="route_order" size="4" value="{{client.route_order}}" />
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((client.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": client.client_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

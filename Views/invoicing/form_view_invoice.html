@@ -1,0 +1,95 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver detalles de factura
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_view_invoice" class="row m-0 p-0" method="POST" action="{{path}}/view">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" value="{{invoice.referral_date}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="4" value="{{invoice.referral_id}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="2" value="{{invoice.zone_id}}" readonly />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-file-invoice"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="4" value="{{invoice.invoice_type}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="6" value="{{invoice.invoice_id}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="50" value="[{{invoice.client_id}}] {{invoice.client_name}}" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Orden del d&iacute;a</h2>
+
+                <div style="height:35.75em; overflow-y:scroll;" class="d-flex flex-column gap-2">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>C&Oacute;DIGO<br/>DESCRIPCI&Oacute;N</th>
+                                <th>SECC.</th>
+                                <th class='quantity'>Inic.</th>
+                                <th class='quantity'>Desp.</th>
+                                <th class='quantity'>Corr.</th>
+                                <th class='quantity'>Fact.</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for invoice_item in invoice_items %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{invoice_item.product_id}}</p>
+                                    <p class="m-0 p-0">{{invoice_item.product_description}}{% if (invoice_item.details != '') %} <i class="fas fa-circle-info" title="{{invoice_item.details|raw}}"></i>{% endif %}</p>
+                                </td>
+                                <td class="quantity">{{invoice_item.section}}</td>
+                                <td class="quantity text-nowrap">
+                                    <p class="m-0 p-0"><strong>{{invoice_item.quantity}}</strong></p>
+                                    <p class="m-0 p-0">$ {{invoice_item.requested_value|number_format(2, ',' , '.')}}</p>
+                                </td>
+                                <td class="quantity {{invoice_item.ready != invoice_item.quantity ? 'outcome' : 'income'}} text-nowrap">
+                                    <p class="m-0 p-0"><strong>{{invoice_item.ready}}</strong></p>
+                                    <p class="m-0 p-0">$ {{invoice_item.dispatched_value|number_format(2, ',' , '.')}}</p>
+                                </td>
+                                <td class="quantity {{(invoice_item.amended == 0 or (invoice_item.amended != invoice_item.quantity or invoice_item.amended != invoice_item.ready)) ? 'outcome' : 'income'}} text-nowrap">
+                                    <p class="m-0 p-0"><strong>{{invoice_item.amended}}</strong></p>
+                                    <p class="m-0 p-0">$ {{invoice_item.amended_value|number_format(2, ',' , '.')}}</p>
+                                </td>
+                                <td class="quantity {{(invoice_item.invoiced == 0 or invoice_item.invoiced != invoice_item.amended) ? 'outcome' : 'income'}} text-nowrap">
+                                    <p class="m-0 p-0"><strong>{{invoice_item.invoiced}}</strong></p>
+                                    <p class="m-0 p-0">$ {{invoice_item.invoiced_value|number_format(2, ',' , '.')}}</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

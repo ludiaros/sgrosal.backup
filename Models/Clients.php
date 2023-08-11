@@ -88,12 +88,14 @@ class ClientsModel {
             "
                 SELECT
                     clients.client_id,
-                    clients.client_name, clients.address, clients.phone,
+                    IFNULL(user_data.name, clients.client_name) AS client_name,
+                    user_data.address, user_data.phone,
                     zones.zone_id, zones.zone_name,
                     clients.subzone, clients.route_order,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM clients
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN user_data ON user_data.document_number=clients.client_id
                 LEFT JOIN status_descriptions ON clients.status=status_descriptions.status
                 WHERE $where
                 ORDER BY $order_by

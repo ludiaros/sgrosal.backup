@@ -197,7 +197,7 @@ class ProductsModel {
 
         $warehouse = DB::select(
             "
-                SELECT warehouse_reference, m_schema, m_empresa
+                SELECT warehouse_reference, server, m_schema, m_empresa
                 FROM warehouses
                 WHERE warehouse_id=(SELECT warehouse_id FROM inventory_controls WHERE control_id=$control_id)
             "
@@ -205,13 +205,15 @@ class ProductsModel {
         $warehouse_reference = $warehouse[0]['warehouse_reference'];
         $m_schema = $warehouse[0]['m_schema'];
         $m_empresa = $warehouse[0]['m_empresa'];
+        $server = $warehouse[0]['server'];
 
         $item = PG::query(
             "
                 SELECT pbdproduct, pbdexiste
                 FROM $m_schema.probodega
                 WHERE pbdbodega='$warehouse_reference' AND pbdempresa='$m_empresa' AND pbdproduct='$product_id'
-            "
+            ",
+            $server
         );
         $expected = $item[0]['pbdexiste'];
 
@@ -408,6 +410,8 @@ class ProductsModel {
                             OR
                             inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
                         )
+                        AND inventory_controls.status=3
+
                     ";
                 break;
             }
@@ -491,6 +495,7 @@ class ProductsModel {
             "
                 SELECT
                     products.product_id, products.product_description, products.price, products.section, products.quantity, products.packing,
+                    product_lines.line_id, product_lines.line_name,
                     GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants,
 
                     SUM(IFNULL(inventory_movements.quantity, 0)) AS stock,
@@ -510,6 +515,7 @@ class ProductsModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
+                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
                 LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
 
                 LEFT JOIN inventory_movements ON inventory_movements.product_id=products.product_id
@@ -540,6 +546,46 @@ class ProductsModel {
         );
     }
 
+    public static function get_product_ids_by_line($line_id) {
+
+        $result = PG::query(
+            "
+                SELECT DISTINCT(TRIM(producto.procodigo)) AS product_id
+                FROM manager_rosal.producto
+                WHERE
+                    producto.proactivo>0 AND
+                    producto.pronombre!='.' AND
+                    producto.prolinea='$line_id' AND
+                    procodigo IN (SELECT DISTINCT(pbdproduct) FROM manager_rosal.probodega WHERE pbdexiste>0 AND pbdbodega NOT LIKE '%99' AND pbdbodega<>'RO03')
+                ORDER BY product_id
+            "
+        );
+
+        $products = [];
+        foreach ($result as $product) {
+            $products[$product['product_id']] = "'".$product['product_id']."'";
+        }
+
+        return $products;
+    }
+
+    public static function get_pg_lines() {
+
+        $lines = PG::query(
+            "
+                SELECT
+                    TRIM(lincodigo) AS line_id,
+                    TRIM(linnombre) AS line_name,
+                    (linactivo+1) AS status
+                FROM manager_rosal.linea
+                WHERE lincodigo NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
+                ORDER BY line_name
+            "
+        );
+
+        return $lines;
+    }
+
     public static function get_pg_products($filter=null) {
 
         //$where = self::get_filter_query($filter);
@@ -560,18 +606,18 @@ class ProductsModel {
 
         /*$inserts = [];
         foreach ($products as $product) {
-            $inserts[] = "('".trim($product['product_id'])."', '".$product['product_description']."', 0, 'INV', 0, '', 0, 0, 2)";
+            $inserts[] = "('".trim($product['product_id'])."', '".$product['product_description']."', 0, 'INV', 0, '', '".trim($product['prolinea'])."', 0, 2)";
         }
         if (count($inserts)>0) {
             DB::update(
-                "INSERT IGNORE INTO products (product_id, product_description, price, section, quantity, packing, category_id, plant_id, status)
+                "INSERT IGNORE INTO products (product_id, product_description, price, section, quantity, packing, line_id, plant_id, status)
                 VALUES ".implode(',', $inserts)
             );
-        }*/
+        }
 
-        /*$updates = [];
+        $updates = [];
         foreach ($products as $product) {
-            $updates[] = "UPDATE IGNORE products SET product_description='".$product['product_description']."' WHERE product_id='".$product['product_id']."'";
+            $updates[] = "UPDATE IGNORE products SET product_description='".$product['product_description']."', line_id='".trim($product['prolinea'])."' WHERE product_id='".$product['product_id']."'";
         }
         if (count($updates)>0) {
             DB::update(
@@ -621,12 +667,12 @@ class ProductsModel {
                 $where .= " AND products.packing IN (".implode(',', $filter['packing']).")";
             }
 
-            if (isset($filter['category']) && $filter['category']!=null) {
-                $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
-            }
-
             if (isset($filter['lines']) && count($filter['lines'])>0) {
                 $where .= " AND products.line_id IN (".implode(',', $filter['lines']).")";
+            }
+
+            if (isset($filter['category']) && $filter['category']!=null) {
+                $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {

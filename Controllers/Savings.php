@@ -46,7 +46,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="CREATE") {
-                            $investment = SavingsModel::add_investment(
+                            $investment = SavingsModel::add_savings(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['investment_date'],
                                 $_POST['worker_id'],
@@ -119,23 +119,8 @@ class Controller {
                     break;
 
                 case 'view':
-                    $movement = SavingsModel::get_movement($paths[3]);
-                    $reference = SavingsModel::get_reference($paths[3]);
-                    $invoices = SavingsModel::get_invoices($paths[3]);
-
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                    $filter['parent_id'] = $paths[3];
-                    $linked = SavingsModel::get_movements($filter);
-
-                    SavingsViews::open_container($home, $path, $group, $title);
-                    SavingsViews::form_view_movement($path, $movement[0], $reference, $linked, $invoices, $actions);
-                    SavingsViews::close_container();
-                    break;
-
-                case 'delete':
-                    SavingsModel::delete_movement($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:

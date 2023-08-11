@@ -23,23 +23,26 @@
             {% for report in medical_reports %}
             <tr>
                 <td class="text-center"><span class="badge rounded-circle status {{report.class}}" title="{{report.title}}"><i class="fas {{report.icon}}"></i></span></td>
-                <td>{{report.document_type}} {{report.document_number}}<br/>{{report.name}}</td>
                 <td>
-                    {{report.event_type}} [{{report.diagnosis_code}}]
+                    <p class="m-0 p-0">{{report.document_type}} {{report.document_number}}</p>
+                    <p class="description description-sm m-0 p-0" title="{{report.name|raw}}">{{report.name|raw}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{report.event_type}} [{{report.diagnosis_code}}]</p>
                     <p class="description description-md m-0 p-0" title="{{report.diagnosis_description|raw}}">{{report.diagnosis_description|raw}}</p>
                 </td>
                 <td class="text-nowrap">{{report.start_date}}<br/>{{report.end_date}}</td>
                 <td class="quantity">
                     {% if (report.payroll_days>0) %}
-                    <p>{{report.payroll_days}} D&iacute;as</p>
-                    {% if (role!='ssgt') %}<p class="outcome">$ {{report.payroll|number_format(2, ',', '.')}}</p>{% endif %}
+                    <p class="m-0 p-0">{{report.payroll_days}} D&iacute;as</p>
+                    {% if (role!='ssgt') %}<p class="outcome m-0 p-0">$ {{report.payroll|number_format(2, ',', '.')}}</p>{% endif %}
                     {% endif %}
                 </td>
                 <td class="quantity">
                     {% if (report.eps_days>0) %}
-                    <p>{{report.eps_days}} D&iacute;as</p>
+                    <p class="m-0 p-0">{{report.eps_days}} D&iacute;as</p>
                     {% if (role!='ssgt') %}
-                    <p class="quantity">
+                    <p class="quantity m-0 p-0">
                         $ {{report.value|number_format(2, ",", ".")}}
                         <i class="fas fa-circle-info info" title="Pagado: $ {{report.payment|number_format(2, ',', '.')}}"></i>
                     </p>

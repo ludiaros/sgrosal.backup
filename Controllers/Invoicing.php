@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Invoicing.php");
@@ -14,6 +14,7 @@ class Controller {
         include_once("./Views/Invoicing.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -63,23 +64,9 @@ class Controller {
 
                         $invoices = InvoicingModel::pg_get_invoices($filter);
 
-                        InvoicingViews::open_container($title);
+                        InvoicingViews::open_container($home, $path, $group, $title);
                         InvoicingViews::form_load_invoices($path, $filter, $colors, $invoices);
                         InvoicingViews::close_container();
-
-                        /*$filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                        $zone_dirs = ReferralsModel::get_zone_dirs($filter);
-
-                        $date_ini = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d', strtotime(' -1 month')));
-                        $date_end = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d', strtotime(' -1 day')));
-
-                        $root = "D:/Facturación";
-                        $invoices = InvoicingModel::get_exported_invoices($root, $zone_dirs, $date_ini, $date_end);
-
-                        InvoicingViews::open_container($title);
-                        InvoicingViews::form_load_invoices($path, $date_ini, $date_end, $root, $invoices, $_SESSION[$appname]['profile']['id']);
-                        InvoicingViews::close_container();*/
                     }
                     break;
 
@@ -94,7 +81,7 @@ class Controller {
                     if ($_POST['observations']!="") {
                         InvoicingModel::add_observation($_POST['referral_id'], $_POST['zone_id'], $_POST['observations']);
                     }
-                    echo "<script>window.location.href = '$path';</script>";
+                    //echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'approve':
@@ -116,7 +103,7 @@ class Controller {
                         $invoice = InvoicingModel::get_invoice($paths[3], $paths[4]);
                         $invoice_items = InvoicingModel::get_invoice_items($paths[3], $paths[4]);
 
-                        InvoicingViews::open_container($title);
+                        InvoicingViews::open_container($home, $path, $group, $title);
                         InvoicingViews::form_review_invoice($path, $invoice[0], $invoice_items);
                         InvoicingViews::close_container();
                     }
@@ -126,7 +113,7 @@ class Controller {
                     $invoice = InvoicingModel::get_invoice($paths[3], $paths[4]);
                     $invoice_items = InvoicingModel::get_invoice_items($paths[3], $paths[4]);
 
-                    InvoicingViews::open_container($title);
+                    InvoicingViews::open_container($home, $path, $group, $title);
                     InvoicingViews::form_view_invoice($path, $invoice[0], $invoice_items);
                     InvoicingViews::close_container();
                     break;
@@ -160,7 +147,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $invoices);
             $invoices = $paginator['slice'];
 
-            InvoicingViews::open_container($title);
+            InvoicingViews::open_container($home, $path, $group, $title);
             InvoicingViews::form_actions($path, $actions);
             InvoicingViews::form_filter($path, $filter);
             InvoicingViews::list_invoices($path, $invoices, $actions);

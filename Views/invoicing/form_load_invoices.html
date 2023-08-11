@@ -1,0 +1,73 @@
+
+<div id="form_liquidate" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Cargar facturas
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/upload">
+
+            <input type="hidden" name="dispatch_date" value="{{'now'|date('Y-m-d')}}" />
+
+            <div class="col-sm-12 border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_ini" value="{{filter.date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{filter.date_end}}" />
+                        <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
+                        <div class="btn-group" role="group">
+                            <input type="checkbox" class="btn-check" id="check_zones" checked />
+                            <label class="btn btn-sm btn-outline-secondary fw-bold" for="check_zones">TODO</label>
+                            {% set i = 0 %}
+                            {% for color in colors %}
+                            {% set i = i + 1 %}
+                            <input type="checkbox" class="btn-check" id="btncheck{{i}}" name="zones[]" value="{{color.zone}}" {{(color.zone in filter.zones or filter.zones|length==0) ? 'checked' : ''}} />
+                            <label class="btn btn-sm btn-outline-{{color.class}} fw-bold" for="btncheck{{i}}">{{color.zone}} {{color.abbr}}</label>
+                            {% endfor %}
+                        </div>
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                    </div>
+                </div>
+
+                <div style="height:30.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-center"><input id='check_invoices' type='checkbox' checked/></th>
+                                <th class="text-end">Remisi&oacute;n</th>
+                                <th class="text-end">Factura</th>
+                                <th class="text-end">C.V.</th>
+                                <th class="text-end">Fecha</th>
+                                <th class="text-end">Nit</th>
+                                <th>Cliente</th>
+                                <th class="text-end">Items</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% for invoice in invoices %}
+                            <tr>
+                                <td class="text-center"><input type="checkbox" name="invoices[]" value="{{invoice|json_encode()}}" checked/></td>
+                                <td class="text-end">{{invoice.referral_type}} - <strong>{{invoice.referral_id}}</strong></td>
+                                <td class="text-end">{{invoice.invoice_type}} - <strong>{{invoice.invoice_id}}</strong></td>
+                                <td class="text-end">{{invoice.zone_id}}</td>
+                                <td class="text-end">{{invoice.sale_date}}</td>
+                                <td class="text-end">{{invoice.client_id}}</td>
+                                <td>{{invoice.client_name}}</td>
+                                <td class="text-end">{{invoice.total_invoiced_items}}</td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="UPLOAD"><i class="fas fa-upload button save"></i> CARGAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -24,7 +24,7 @@
                             {% for color in colors %}
                             {% set i = i + 1 %}
                             <input type="checkbox" class="btn-check" id="btncheck{{i}}" name="zones[]" value="{{color.zone}}" {{(color.zone in filter.zones or filter.zones|length==0) ? 'checked' : ''}} />
-                            <label class="btn btn-sm btn-outline-{{color.class}} fw-bold" for="btncheck{{i}}">{{color.zone}}</label>
+                            <label class="btn btn-sm btn-outline-{{color.class}} fw-bold" for="btncheck{{i}}">{{color.zone}} {{color.abbr}}</label>
                             {% endfor %}
                         </div>
                         <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>

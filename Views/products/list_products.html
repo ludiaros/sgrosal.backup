@@ -5,6 +5,7 @@
                 <th></th>
                 <th>C&oacute;digo<br/>Descripci&oacute;n</th>
                 <!--<th>Precio</th>-->
+                <th>L&iacute;nea</th>
                 <th>Secci&oacute;n</th>
                 <th>Empaque</th>
                 <th>Unidades</th>
@@ -21,6 +22,7 @@
                     <p class="m-0 p-0">{{product.product_description}}</p>
                 </td>
                 <!--<td>$ {{product.price|number_format(0, ',', '.')}}</td>-->
+                <td>{{product.line_name|raw}}</td>
                 <td>
                     <form class="d-inline-flex flex-row" method="POST" action="{{path}}/section">
                         <input type="hidden" name="product_id" value="{{product.product_id}}" />

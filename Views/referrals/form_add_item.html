@@ -1,0 +1,86 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Control de inventarios
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_item" class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
+
+                <input type="hidden" name="referral_id" value="{{referral.referral_id}}" />
+                <input type="hidden" name="zone_id" value="{{referral.zone_id}}" />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <span class="form-control w-auto p-0 px-2 select search" id="products">
+                            <input type="hidden" id="product_id" name="product_id" value="" />
+                            <input class="border-0" id="product_id_visible" type="text" size="40" placeholder="Seleccione producto..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for product in products %}
+                                <li class="product_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-list-ol"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="quantity" required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comments"></i></label>
+                        <textarea class="form-control p-0 px-2" name="details" rows="2" cols="40"></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Items</h2>
+
+                <div style="height:35.75em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>C&oacute;digo</th>
+                                <th>Descripci&oacute;n</th>
+                                <th>Cantidad</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% if (referral.items != '') %}
+                            {% for items in referral.items|split('!') %}
+                            {% set item = items|split('|') %}
+                            <tr>
+                                <td><p class="m-0 p-0">{{item[0]}}</p></td>
+                                <td><p class="m-0 p-0">{{item[1]}}</p></td>
+                                <td><p class="m-0 p-0">{{item[2]}}</p></td>
+                            </tr>
+                            {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

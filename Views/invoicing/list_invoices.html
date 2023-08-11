@@ -1,0 +1,74 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
+    <table class="table table-sm table-hover shadow">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Report&oacute;<br/>Fecha</th>
+                <th>Remisi&oacute;n (Zona)<br/>Factura</th>
+                <th>NIT.<br/>Cliente</th>
+                <th>Revis&oacute;<br/>Fecha</th>
+                <!--<th class='quantity' style='width:3em;'>Desp.</th>-->
+                <th class="quantity">Remi.</th>
+                <th class="quantity">Fact.</th>
+                <th>ID Devol.</th>
+                <th>Observaciones</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for invoice in invoices %}
+            <tr class="table-{{invoice.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{invoice.class}}" title="{{invoice.class}}"><i class="fas {{invoice.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0">{{invoice.reported_by_username}}</p>
+                    <p class="m-0 p-0">{{invoice.referral_date}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0">{{invoice.referral_id}} ({{invoice.zone_id}} - {{invoice.zone_name|raw}})</p>
+                    <p class="m-0 p-0">{{invoice.invoice_type}} {{invoice.invoice_id}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">NIT. {{invoice.client_id}}</p>
+                    <p class="description description-sm m-0 p-0" title="{{invoice.client_name}}">{{invoice.client_name|raw}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0">{{invoice.reviewed_by_username}}</p>
+                    <p class="m-0 p-0">{{invoice.review_date}}</p>
+                </td>
+                <!--<td class='quantity'>{{invoice.ready}}</td>-->
+                <td class="quantity {{invoice.ready != invoice.quantity ? 'outcome' : 'income'}}">{{invoice.ready}}</td>
+                <td class="quantity {{invoice.invoiced != invoice.ready ? 'outcome' : 'income'}}">{{invoice.invoiced}}</td>
+                <td>
+                    <form class="d-inline-flex flex-row" method="POST" action="{{path}}/return">
+                        <input type="hidden" name="referral_id" value="{{invoice.referral_id}}" />
+                        <input type="hidden" name="zone_id" value="{{invoice.zone_id}}" />
+                        <div class="input-group">
+                            <input class="form-control w-auto m-0 p-0 px-1" type="text" name="return_code" size="5" placeholder="ID Devol." value="{{invoice.return_code}}" />
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                </td>
+                <td>
+                    <form class="d-inline-flex flex-row" method="POST" action="{{path}}/observation">
+                        <input type="hidden" name="referral_id" value="{{invoice.referral_id}}" />
+                        <input type="hidden" name="zone_id" value="{{invoice.zone_id}}" />
+                        <div class="input-group">
+                            <textarea class="form-control w-auto m-0 p-0 px-1" name="observations" rows="1" cols="25" placeholder="Observaciones...">{{invoice.salesman_observations}}</textarea>
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((invoice.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": invoice.referral_id, "%2%": invoice.zone_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -314,8 +314,10 @@ class InvoicingModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.zone_id, referrals.filename, referrals.salesman_observations, referrals.return_code,
-                    referrals.referral_date, referrals.review_date,
+                    referrals.referral_id, referrals.referral_date,
+                    referrals.invoice_type, referrals.invoice_id,
+                    referrals.zone_id, referrals.filename, referrals.salesman_observations, referrals.return_code,
+                    referrals.review_date,
                     clients.client_id, clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
                     reported.username AS reported_by_username,

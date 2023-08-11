@@ -46,16 +46,6 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'enable':
-                    ClientsModel::enable_account($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'disable':
-                    ClientsModel::disable_account($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -78,7 +68,7 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('clients');
 
             $clients = ClientsModel::get_clients($filter);
-            $zones = ClientsModel::get_zones($filter);
+            $zones = ClientsModel::get_zones();
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $clients);

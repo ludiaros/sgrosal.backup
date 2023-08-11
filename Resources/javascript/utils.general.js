@@ -215,7 +215,7 @@ window.addEvent(
         }
 
         if ($('form_add_item')!=null) {
-            if ($('products')!=null) { add_select('product', 'span', '', null, null, null); }
+            if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
             $('product_id_visible').focus();
         }
 
@@ -253,8 +253,9 @@ window.addEvent(
         }
 
         if ($('form_add_inventory_control')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
-            if ($('products')!=null) { add_select('product', 'span', 'form_add_inventory_control', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+            if ($('products')!=null) { add_select('product', 'li', 'form_add_inventory_control', null, null, null); }
+            if ($('lines')!=null) { add_select('line', 'li', 'form_add_inventory_control', null, null, null); }
         }
 
         if ($('form_update_inventory_control')!=null) {

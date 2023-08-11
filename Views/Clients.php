@@ -1,28 +1,42 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class ClientsViews extends View {
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='text' size='25' name='zone' placeholder='Zona...' value='".$filter['zone']."' />
-                        <input type='text' size='25' name='keyword' placeholder='ID/Nombre cliente...' value='".$filter['keyword']."' />
 
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+        $loader = new FilesystemLoader(__DIR__ . '/clients');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_clients($path, $clients, $zones, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/clients');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_clients.html',
+            [
+                'path' => $path,
+                'clients' => $clients,
+                'zones' => $zones,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='content'>
                     <table class='data'>
                         <thead>
@@ -81,7 +95,7 @@ class ClientsViews extends View {
                         </tbody>
                     </table>
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

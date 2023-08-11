@@ -87,10 +87,10 @@ class PG {
 
         if (self::$debug==true) {
 
-            file_put_contents(self::$settings[$server]['log_file'], "************************************************************\n", FILE_APPEND | LOCK_EX);
-            file_put_contents(self::$settings[$server]['log_file'], "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
-            file_put_contents(self::$settings[$server]['log_file'], " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
-            file_put_contents(self::$settings[$server]['log_file'], "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
         }
 
         return $result;
@@ -100,7 +100,7 @@ class PG {
 
         self::$command = $queries;
 
-        if (!isset(self::$connection)) {
+        if (self::$connection==null) {
             self::connect($server);
         }
 
@@ -127,14 +127,17 @@ class PG {
 
             if (self::$debug==true) {
 
-                file_put_contents(self::$settings[$server]['log_file'], "************************************************************\n", FILE_APPEND | LOCK_EX);
-                file_put_contents(self::$settings[$server]['log_file'], "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
-                file_put_contents(self::$settings[$server]['log_file'], " Query: ".print_r($queries, true)."\n", FILE_APPEND | LOCK_EX);
-                file_put_contents(self::$settings[$server]['log_file'], "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, " Query: ".print_r($queries, true)."\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
             }
 
             $results[] = $result;
         }
+
+        @pg_close(self::$connection);
+        self::$connection = null;
 
         return $results;
     }
