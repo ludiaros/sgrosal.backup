@@ -134,18 +134,13 @@ class SavingsModel {
         return ['total'=>0, 'nettotal'=>0];
     }
 
-    public static function get_current_period() {
+    public static function get_current_period($date_end) {
 
         return DB::select(
             "
                 SELECT
                     distribution_id,
-                    date_start,
-                    IFNULL(
-                        date_end,
-                        /*LEAST(DATE_SUB(DATE(NOW()), INTERVAL 1 DAY), DATE_ADD(date_start, INTERVAL 1 MONTH))*/
-                        DATE_SUB(DATE(NOW()), INTERVAL 1 DAY)
-                    ) AS date_end,
+                    date_start, IFNULL(date_end, '$date_end') AS date_end,
                     (SELECT SUM(insurance) FROM fund_distributions) AS insurance
                 FROM fund_distributions
                 WHERE status=2
@@ -371,6 +366,13 @@ class SavingsModel {
                         AND loans.worker_id=".$filter['user_id']."
                     ";
                 break;*/
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
+                $where .= " AND fund_investments.investment_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!=='') {
+                $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
             }
 
             if (isset($filter['worker']) && $filter['worker']!='') {

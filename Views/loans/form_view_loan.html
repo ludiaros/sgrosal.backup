@@ -11,6 +11,15 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="6" value="{{loan.loan_id}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 px-2" type="date" value="{{loan.loan_date}}" readonly />
                     </div>
@@ -78,8 +87,8 @@
                                 <th>Reportó</th>
                                 <th>Fecha pago<br/>Fecha límite</th>
                                 <th class="quantity">Recibido<br/>Cuota</th>
-                                <th class="quantity">Interés<br/>Capital</th>
-                                <th class="quantity">Saldo<br/>Mora</th>
+                                <th class="quantity">Interés<br/>Mora</th>
+                                <th class="quantity">Saldo<br/>Capital</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -104,12 +113,12 @@
                                 <td class="quantity">
                                     $ {{payment.interest|number_format(2, ",", ".")}}
                                     <br/>
-                                    $ {{payment.capital|number_format(2, ",", ".")}}
+                                    $ {{payment.penalty|number_format(2, ",", ".")}}
                                 </td>
                                 <td class="quantity">
                                     $ {{payment.balance|number_format(2, ",", ".")}}
                                     <br/>
-                                    $ {{payment.penalty|number_format(2, ",", ".")}}
+                                    $ {{payment.capital|number_format(2, ",", ".")}}
                                 </td>
                                 <td></td>
                             </tr>

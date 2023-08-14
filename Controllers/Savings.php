@@ -103,7 +103,8 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $period = SavingsModel::get_current_period();
+                    $date_end = (isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d'));
+                    $period = SavingsModel::get_current_period($date_end);//date('Y-m-d', strtotime("-1 MONTHS")));
                     $filter['date_ini'] = $period['date_start'];
                     $filter['date_end'] = $period['date_end'];
                     $filter['status'] = 170;
@@ -133,6 +134,8 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170];
 
@@ -143,7 +146,7 @@ class Controller {
 
             $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
             $paginator = Utilities::get_pagination($page, $pages, $savings);
-            $savings = $paginator['slice'];
+            //$savings = $paginator['slice'];
 
             SavingsViews::open_container($home, $path, $group, $title);
             SavingsViews::form_actions($path, $actions);

@@ -15,6 +15,15 @@
 
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                    <input class="form-control p-0 px-2" type="text" size="6" value="{{loan.loan_id}}" readonly />
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-user"></i></label>
                     <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name}}" readonly />
                 </div>
@@ -41,14 +50,14 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-calendar-check"></i></label>
-                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-15 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
+                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-5 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
                 </div>
             </div>
 
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
-                    <input class="form-control p-0 px-2" type="number" name="received" min="50" max="999999999" step="50" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
+                    <input class="form-control p-0 ps-2" type="number" name="received" min="50" max="999999999" step="50" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
                     <span class="input-group-text p-0 px-2"> de </span>
                     <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{payment.expected|number_format}}</span>
                     {% if (payment.penalty>0) %} <span class="input-group-text bg-white p-0 px-2 quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {% endif %}
