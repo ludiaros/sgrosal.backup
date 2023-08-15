@@ -1,28 +1,45 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class RoutesViews extends View {
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter shift'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+
+        $loader = new FilesystemLoader(__DIR__ . '/routes');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions) {
 
-        parent::$html .= "
+        $loader = new FilesystemLoader(__DIR__ . '/routes');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_referrals_and_routes.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+                'referrals' => $referrals,
+                'routes' => $routes,
+                'vehicles' => $vehicles,
+                'workers' => $workers,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete referrals'>
                         <form method='POST' action='$path/add'>
@@ -192,7 +209,7 @@ class RoutesViews extends View {
                         </span>
                     </div>
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

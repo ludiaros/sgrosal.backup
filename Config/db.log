@@ -51202,3 +51202,77 @@ Result: 1
                      
                 
 Result: 1
+************************************************************
+  Date: 2023-08-15 08:59:16
+ Query: 
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '2023-08-15',
+                    NULL,
+                    2,
+                    23,
+                    'Ajuste peso',
+                    1192,
+                    2,
+                    NULL,
+                    (SELECT IF((23!=23 AND modifier=1) OR (23=23 AND -1>0), ABS(-1), 0) FROM movement_categories WHERE category_id=23),
+                    (SELECT IF((23!=23 AND modifier=-1) OR (23=23 AND -1<0), ABS(-1), 0) FROM movement_categories WHERE category_id=23),
+                    (SELECT accountable FROM movement_categories WHERE category_id=23),
+                    1,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=23)
+                )
+            
+Result: 1
+************************************************************
+  Date: 2023-08-15 08:59:46
+ Query: 
+                INSERT INTO movements (
+                    movement_date,
+                    parent_id,
+                    type_id,
+                    category_id,
+                    details,
+                    requested_by,
+                    cashbox_id,
+                    cash_reg_id,
+                    income,
+                    outcome,
+                    paid,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '2023-08-14',
+                    NULL,
+                    2,
+                    23,
+                    'Traslado caja principal',
+                    1192,
+                    2,
+                    NULL,
+                    (SELECT IF((23!=23 AND modifier=1) OR (23=23 AND -20000000>0), ABS(-20000000), 0) FROM movement_categories WHERE category_id=23),
+                    (SELECT IF((23!=23 AND modifier=-1) OR (23=23 AND -20000000<0), ABS(-20000000), 0) FROM movement_categories WHERE category_id=23),
+                    (SELECT accountable FROM movement_categories WHERE category_id=23),
+                    1,
+                    NOW(),
+                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=23)
+                )
+            
+Result: 1

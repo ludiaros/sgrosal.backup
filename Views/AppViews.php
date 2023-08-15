@@ -36,53 +36,16 @@ class AppViews {
     }
 
     public static function form_messages_resume($path, $comment_resume) {
-        self::$html .= "
-                <div id='modal-box-notifications' class='modal'>
-                    <div class='modal-box-content'>
-                        <div class='modal-box-header'>
-                            <span id='modal-box-close'>&times;</span>
-                            <h1 id='modal-box-title'>Notificaciones</h1>
-                        </div>
 
-                        <div class='modal-box-body' style='height:32.5em;'>
-                            <form class='in-modal' method='POST' action='$path/filter'>
-                                <table class='data' id='comments-resume'>
-                                    <thead>
-                                        <th>Fecha</th>
-                                        <th>ID - Zona<br/>Cliente</th>
-                                        <th>Jefe de turno<br/>Veh&iacute;culo</th>
-                                        <th class='quantity'>Mensajes pendientes</th>
-                                        <th></th>
-                                    </thead>
+        $loader = new FilesystemLoader(__DIR__ . '/layout');
+        $twig = new Environment($loader);
 
-                                    <tbody>
-        ";
-        if ($comment_resume!=null) {
-            foreach ($comment_resume as $referral) {
-                self::$html .= "
-                                        <tr>
-                                            <td>".$referral['referral_date']."</td>
-                                            <td>".$referral['referral_id']." - ".$referral['zone_id']."<br/>".$referral['client_name']."</td>
-                                            <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
-                                            <td class='quantity'>".($referral['messages']-$referral['viewed'])." / ".$referral['messages']."</td>
-                                            <td class='actions'>
-                                                <a href='$path/sales/referrals/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
-                                                    <i class='fas fa-eye view'></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                ";
-            }
-        }
-        self::$html .= "
-                                    </tbody>
-                                </table>
-                            </form>
-                        </div>
-                        </div>
-                    </div>
-                </div>
-        ";
+        self::$html .= $twig->render(
+            'form_messages_resume.html', [
+                'path' => $path,
+                'comment_resume' => $comment_resume
+            ]
+        );
     }
 
     public static function make_header($home, $text, $name=null, $user=null, $role=null, $comment_resume=null) {
@@ -113,12 +76,18 @@ class AppViews {
             }
             if ($comment_resume!=null) {
                 self::$html .= "
-                <a id='notifications'><i class='fas fa-triangle-exclamation action notifications'></i><span id='notification-count'>".count($comment_resume)."</span></a>
+                <a id='notifications' data-bs-toggle='modal' data-bs-target='#modal-comments'>
+                    <i class='fas fa-triangle-exclamation action notifications'></i>
+                    <span id='notification-count' class='position-absolute bottom-0 mb-1 translate-middle badge rounded-pill bg-danger'>".count($comment_resume)."</span>
+                </a>
                 ";
             }
             else  {
                 self::$html .= "
-                <a id='notifications'><i class='fas fa-triangle-exclamation action notifications'></i><span id='notification-count'>0</span></a>
+                <a id='notifications'>
+                    <i class='fas fa-triangle-exclamation action notifications'></i>
+                    <span id='notification-count' class='position-absolute bottom-0 mb-1 translate-middle badge rounded-pill bg-danger'>0</span>
+                </a>
                 ";
             }
             self::$html .= "
@@ -308,9 +277,6 @@ class AppViews {
                 'error' => $error
             ]
         );
-
-        self::$html .= "
-        ";
     }
 
     public static function form_register($path, $countries, $states, $created_by) {

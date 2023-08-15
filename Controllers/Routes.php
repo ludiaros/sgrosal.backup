@@ -68,16 +68,6 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'enable':
-                    RoutesModel::enable_account($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'disable':
-                    RoutesModel::disable_account($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -102,8 +92,6 @@ class Controller {
             $filter['position'] = isset($session[$path]['filter']['position']) ? $session[$path]['filter']['position'] : array('CONDUCTOR', 'TRACTORISTA');
             $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order ASC";
 
-            //$filter['status_options'] = Utilities::get_status_descriptions('dispatch');
-
             $referrals = ReferralsModel::get_referrals($filter);
             $routes = RoutesModel::get_routes($filter);
             $vehicles = RoutesModel::get_vehicles();
@@ -113,7 +101,6 @@ class Controller {
             RoutesViews::form_actions($path, $actions);
             RoutesViews::form_filter($path, $filter);
             RoutesViews::list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions);
-            //RoutesViews::form_pagination($path);
             RoutesViews::close_container();
         }
 

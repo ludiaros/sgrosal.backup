@@ -1,0 +1,50 @@
+
+<div id="form_list_comments" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver historial de comentarios
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/comments">
+            <div class="col-sm-12 border">
+                <div style="height:37.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Fecha</th>
+                                <th>ID - Zona<br/>Cliente</th>
+                                <th>Jefe de turno<br/>Veh&iacute;culo</th>
+                                <th>Responsable</th>
+                                <th class="quantity">Mensajes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% set i = i+1 %}
+                            {% for referral in comments %}
+                            <tr>
+                                <tr class="table-{{referral.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                                    <td>{{i}}</td>
+                                    <td>{{referral.referral_date}}</td>
+                                    <td>
+                                        <p class="m-0 p-0">{{referral.referral_id}} - {{referral.zone_id}}</p>
+                                        <p class="m-0 p-0">{{referral.client_name|raw}}</p>
+                                    </td>
+                                    <td>
+                                        <p class="m-0 p-0">{{referral.worker_name|raw}}</p>
+                                        <p class="m-0 p-0">{{referral.plate}} - {{referral.driver|raw}}</p>
+                                    </td>
+                                    <td><p class="desription description-xl m-0 p-0" title="{{referral.responsible}}">{{referral.responsible|raw}}</p></td>
+                                    <td class="quantity"><a href='{{path}}/edit/{{referral.referral_id}}/{{referral.zone_id}}'>[ {{referral.messages}} ]</a></td>
+                                </tr>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -146,7 +146,7 @@ class Controller {
 
             $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
             $paginator = Utilities::get_pagination($page, $pages, $savings);
-            //$savings = $paginator['slice'];
+            $savings = $paginator['slice'];
 
             SavingsViews::open_container($home, $path, $group, $title);
             SavingsViews::form_actions($path, $actions);

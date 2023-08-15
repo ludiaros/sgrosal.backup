@@ -22,61 +22,21 @@ class ReferralsViews extends View {
                 'referrals' => $referrals
             ]
         );
-        /*parent::$html .= "
-                <div class='form-action'>
-                    <form style='height:100%;' id='form_view_referral' method='POST' action='$path/upload'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Sincronizar remisiones
-                        </span>
-                        <label>Fecha de despacho</label>
-                        <input type='date' name='dispatch_date' min='".date('Y-m-d')."' value='".date('Y-m-d')."' />
-
-                        <div style='height:calc(100% - 125px); overflow:auto;'>
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th class='centered'><input id='check_all' type='checkbox' checked/></th>
-                                        <th class='quantity'>Remisi&oacute;n</th>
-                                        <th class='quantity'>C.V.</th>
-                                        <th class='quantity'>Fecha</th>
-                                        <th class='quantity'>Nit</th>
-                                        <th>Cliente</th>
-                                        <th>Archivo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-        ";
-        if (count($referrals)>0) {
-            foreach ($referrals as $referral) {
-                parent::$html .= "
-                                    <tr>
-                                        <td class='centered'><input type='checkbox' name='referrals[]' value='".htmlentities(json_encode($referral))."' checked/></td>
-                                        <td class='quantity'>".$referral['referral_id']."</td>
-                                        <td class='quantity'>".$referral['zone_id']."</td>
-                                        <td class='quantity'>".$referral['sale_date']->format('Y-m-d')."</td>
-                                        <td class='quantity'>".$referral['client_id']."</td>
-                                        <td>".$referral['client_name']."</td>
-                                        <td>".$referral['file']."</td>
-                                    </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <span class='actions'>
-                            <button name='action' value='UPLOAD' title='Guardar cambios'><i class='fas fa-upload button upload'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";*/
     }
 
     public static function form_list_comments($path, $comments) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_list_comments.html',
+            [
+                'path' => $path,
+                'comments' => $comments
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_referral' method='POST' action='$path/edit'>
                         <span class='form-title'>
@@ -123,7 +83,7 @@ class ReferralsViews extends View {
                         </div>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function form_add_item($path, $referral, $products) {
@@ -139,57 +99,25 @@ class ReferralsViews extends View {
                 'products' => $products
             ]
         );
-        /*parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_add_item' method='POST' action='$path/add'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar item
-                        </span>
-
-                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-
-                        <input type='hidden' name='referral_id' value='".$referral['referral_id']."' />
-                        <input type='hidden' name='zone_id' value='".$referral['zone_id']."' />
-
-                        <br /><label class='small'>Producto</label>
-                        <span class='select search' id='products'>
-                            <div class='select-title'>
-                                <input type='hidden' id='product_id' name='product_id' />
-                                <input id='product_id_visible' type='text' size='50' placeholder='Seleccione producto...' autocomplete='off' required />
-                            </div>
-
-                            <div class='select-content'>
-        ";
-        foreach ($products as $product) {
-            parent::$html .= "
-                                <span class='product_ids' data-value='".$product['product_id']."' data-visible='".$product['product_description']."'>
-                                    <span>".$product['product_id']."</span>
-                                    <br/>
-                                    <span style='width:22.5em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>".$product['product_description']."</span>
-                                </span>
-            ";
-        }
-        parent::$html .= "
-                            </div>
-                        </span>
-
-                        <br /><label class='small'>Cantidad</label>
-                        <input type='number' name='quantity' step='0.1' value='1' />
-
-                        <br /><label class='small'>Detalles</label>
-                        <input type='text' name='details' size='50' placeholder='Detalles...' />
-
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";*/
     }
 
     public static function form_edit_referral($path, $user_id, $role, $referral, $workers, $comments) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_edit_referral.html',
+            [
+                'path' => $path,
+                'user_id' => $user_id,
+                'role' => $role,
+                'referral' => $referral,
+                'workers' => $workers,
+                'comments' => $comments
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-action'>
                     <form id='form_edit_referral' method='POST' action='$path/edit'>
                         <span class='form-title'>
@@ -344,7 +272,7 @@ class ReferralsViews extends View {
                         </fieldset>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function form_delete_referral($path, $referral) {

@@ -62,7 +62,8 @@
                             <tr class="sticky-top z-3">
                                 <th>C&oacute;digo</th>
                                 <th>Descripci&oacute;n</th>
-                                <th>Cantidad</th>
+                                <th>Secci&oacute;n</th>
+                                <th class="quantity">Cantidad</th>
                             </tr>
                         </thead>
 
@@ -72,8 +73,9 @@
                             {% set item = items|split('|') %}
                             <tr>
                                 <td><p class="m-0 p-0">{{item[0]}}</p></td>
-                                <td><p class="m-0 p-0">{{item[1]}}</p></td>
+                                <td><p class="m-0 p-0">{{item[1]}} <i class="fas fa-circle-info" title="{{item[3]}}"></i></p></td>
                                 <td><p class="m-0 p-0">{{item[2]}}</p></td>
+                                <td class="quantity income"><p class="m-0 p-0">{{item[4]|number_format(0, ',', '.')}}</p></td>
                             </tr>
                             {% endfor %}
                             {% endif %}

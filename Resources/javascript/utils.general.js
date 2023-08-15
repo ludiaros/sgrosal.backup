@@ -220,7 +220,7 @@ window.addEvent(
         }
 
         if ($('form_edit_referral')!=null) {
-            document.querySelector('i.end.inactive').addEvent(
+            document.querySelector('.end.inactive').addEvent(
                 'click',
                 function(e) {
                     e.target.classList.remove('inactive');
@@ -236,7 +236,7 @@ window.addEvent(
                     i.addEvent(
                         'click',
                         function(click) {
-                            document.querySelector('i.end.inactive').classList.remove('inactive');
+                            document.querySelector('.end.inactive').classList.remove('inactive');
                             document.querySelector('input[name=responsible]').type='text';
                             document.querySelector('input[name=responsible]').required = true;
                             document.querySelector('div#add-comment').destroy();
@@ -249,7 +249,7 @@ window.addEvent(
         }
 
         if ($('form_assign_worker')!=null) {
-            if ($('workers')!=null) { add_select('worker', 'span', 'form_assign_worker', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', 'form_assign_worker', null, null, null); }
         }
 
         if ($('form_add_inventory_control')!=null) {

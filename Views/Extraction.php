@@ -1,7 +1,10 @@
 ﻿<?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class ExtractionViews extends View {
 
@@ -197,22 +200,39 @@ class ExtractionViews extends View {
     }
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
-                        <input type='date' name='referral_date_end' value='".$filter['referral_date_end']."' />
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+
+        $loader = new FilesystemLoader(__DIR__ . '/extraction');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
 
     public static function list_extraction_products($path, $items, $filter, $workers, $workers_assigned, $sections, $extractions, $extraction_products, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/extraction');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_extraction_products.html',
+            [
+                'path' => $path,
+                'items' => $items,
+                'filter' => $filter,
+                'workers' => $workers,
+                'workers_assigned' => $workers_assigned,
+                'sections' => $sections,
+                'extractions' => $extractions,
+                'extraction_products' => $extraction_products,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='card-list complete'>
                     <div class='card complete sections'>
                         <span class='card-title'>
@@ -337,15 +357,6 @@ class ExtractionViews extends View {
                 parent::$html .= "
                                         <td class='actions'>
                 ";
-                /*foreach ($actions as $action) {
-                    if (in_array($item['status'], $action['if_status']) && $action['type']=='card') {
-                        parent::$html .= "
-                                <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                                    <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
-                                </a>
-                        ";
-                    }
-                }*/
                 parent::$html .= "
                                         </td>
                                     </tr>
@@ -361,7 +372,7 @@ class ExtractionViews extends View {
                         <span class='card-actions'>
         ";
         foreach ($actions as $action) {
-            if (/*in_array($item['status'], $action['if_status']) && */$action['type']=='card') {
+            if ($action['type']=='card') {
                 parent::$html .= "
                             <a href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                                 <i class='fas ".$action['action_icon']." ".$action['action_class']."'></i>
@@ -486,7 +497,7 @@ class ExtractionViews extends View {
                         </span>
                     </div>
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

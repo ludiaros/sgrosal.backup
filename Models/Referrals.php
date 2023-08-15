@@ -209,7 +209,7 @@ class ReferralsModel {
                     $referral_id,
                     '$zone_id',
                     '$product_id',
-                    (SELECT section FROM products WHERE product_id='$$product_id'),
+                    (SELECT section FROM products WHERE product_id='$product_id'),
                     '".htmlentities(trim($details, " .\t\n\r\0\x0B"))."',
                     $quantity,
                     0,
@@ -529,7 +529,7 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
+                    referrals.referral_id, referrals.zone_id, referrals.referral_date, referrals.creation_date, referrals.filename,
                     referrals.client_observations, referrals.salesman_observations,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
@@ -541,7 +541,7 @@ class ReferralsModel {
                             CONCAT(
                                 referral_items.product_id, '|',
                                 products.product_description, '|',
-                                referral_items.section, '|',
+                                IF(referral_items.section!='', referral_items.section, products.section), '|',
                                 referral_items.details, '|',
                                 referral_items.quantity, '|',
                                 referral_items.extracting, '|',

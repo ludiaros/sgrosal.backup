@@ -1,0 +1,155 @@
+<div id="form_edit_referral" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar remisi&oacute;n
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/edit">
+            <div class="col-sm-8 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="6" name="referral_id" value="{{referral.referral_id}}" readonly />
+                        <label class="input-group-text"><i class="fas fa-cash-register"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="2" name="zone_id" value="{{referral.zone_id}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="15" value="{{referral.zone_name|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" value="{{referral.referral_date}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-shop"></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="{{referral.client_name|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-route"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="4" value="{{referral.route_id}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="20" value="{{referral.route_name|raw}}" readonly />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-truck"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="7" value="{{referral.plate}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="40" value="{{referral.driver|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-user-gear"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="50" value="{{referral.worker_name|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div style="height:19.55em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>COD.</th>
+                                <th>DESCRIPCI&Oacute;N</th>
+                                <th>SECC.</th>
+                                <th class="quantity">Ext.</th>
+                                <th class="quantity">Prep.</th>
+                                <th class="quantity">Valor</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in referral.items|split('!') %}
+                            {% set referral_items = item|split('|') %}
+                            <tr>
+                                <td>{{referral_items[0]}}</td>
+                                <td class="product">
+                                    <p class="{{referral_items[9] == '21' ? 'available' : 'unavailable'}} m-0 p-0" title="{{referral_items[1]}}">
+                                        {{referral_items[1]}}
+                                        {% if (referral_items[3] != '') %} <i class="fas fa-comment" title="{{referral_items[3]}}"></i>{% endif %}
+                                    </p>
+                                </td>
+                                <td>{{referral_items[2]}}</td>
+                                <td class="quantity {{referral_items[5] < referral_items[4] ? 'outcome' : 'income'}}">
+                                    {{referral_items[5]}}
+                                    {% if (workers[referral_items[0]] != '') %} <i class="fas fa-circle-info copy" title="{{workers[referral_items[0]]|raw}}"></i>{% endif %}
+                                </td>
+                                <td class="quantity {{referral_items[6] < referral_items[4] ? 'outcome' : 'income'}}">
+                                    {{referral_items[6]}} / {{referral_items[6]}}
+                                </td>
+                                <td class="quantity">$ {{referral_items[8]|number_format(0, ',', '.')}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-sm-4 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Orden del d&iacute;a</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div id="add-comment" class="input-group input-group-sm my-1">
+                        <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="comment" size="50" placeholder="Observaciones..." />
+                        <button class="btn btn-primary" name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane"></i></button>
+                        <button class="btn btn-danger" name="action" value="UNDO" title="Eliminar &uacute;ltimo comentario"><i class="fas fa-rotate-left"></i></button>
+                    </div>
+                </div>
+
+                {% if (comments != null and comments[comments|length - 1].status > 2) %}
+                {% if (role in ['AD01', 'AX01', 'devel']) %}
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group input-group-sm my-1">
+                        <input class="form-control p-0 px-2" type="hidden" name="responsible" size="40" placeholder="Responsable..." />
+                        <button class="btn btn-danger end inactive" name="action" value="END" title="Enviar"><i class="fas fa-stop"></i> FINALIZAR INCIDENCIA</button>
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+
+                <div style="height:30.05em; overflow-y:scroll;" class="d-flex flex-column gap-2">
+                    {% for comment in comments %}
+                    {% set marks = '' %}
+                    {% set users = [] %}
+
+                    {% if (comment.views != '') %}
+                    {% set views = comment.views|split(';') %}
+                    {% for view in views %}
+                    {% set view = view|split('|') %}
+                    {% set marks = (marks~view[0]~': '~view[2]~'\n')|raw %}
+                    {% set users = users|merge([view[1]]) %}
+                    {% endfor %}
+                    {% endif %}
+
+                    <span {{user_id in users ? '' : 'id="new"'}} class="alert alert-{{user_id in users ? 'light' : 'info'}} d-flex flex-column text-wrap align-items-top m-0 me-2 p-1 gap-1">
+                        <p class="m-0 p-0"><em class="{{comment.status == 4 ? 'text-secondary text-decoration-line-through opacity-50' : ''}}"><i class="fas fa-circle-info" title="{{marks}}"></i> <b>{{comment.creation_date|slice(0, 16)}} {{comment.username}}</b></em></p>
+                        <p class="m-0 p-0">{{comment.status < 4 ? comment.comment|raw : ''}}</p>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

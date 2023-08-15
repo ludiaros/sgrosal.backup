@@ -117,7 +117,7 @@
                     </div>
                 </div>
 
-                <div style="height:30.25em; overflow-y:scroll;" class="d-flex flex-column gap-2">
+                <div style="height:30.05em; overflow-y:scroll;" class="d-flex flex-column gap-2">
                     {% for topic in topics %}
                     <span class="alert alert-{{topic.status==2 ? 'info' : 'light text-secondary text-decoration-line-through'}} d-inline-flex text-wrap align-items-top m-0 me-2 p-1 gap-1">
                         {% if (meeting.status<133 and topic.status==2)  %}
