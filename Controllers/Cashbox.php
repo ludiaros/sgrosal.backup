@@ -49,6 +49,8 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
                                 null,
+                                $_POST['reference_type'],
+                                $_POST['reference_id'],
                                 $_POST['quantity'],
                                 $_POST['worker_id'],
                                 $_POST['type_id'],
@@ -138,6 +140,30 @@ class Controller {
                     }
                     break;
 
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $movement = CashboxModel::get_movement($paths[3]);
+
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = [2];
+                        $workers = WorkersModel::get_workers($filter);
+
+                        $departments = WorkersModel::get_departments();
+                        $cash_regs = ['0'=>'GENERAL', '1'=>'1', '2'=>'2', '3'=>'3', 'PECES'=>'PECES', 'REDES'=>'REDES'];
+                        $types = CashboxModel::get_movement_types();
+                        $categories = CashboxModel::get_movement_categories('cashbox');
+
+                        CashboxViews::open_container($home, $path, $group, $title);
+                        CashboxViews::form_edit_movement($path, $movement[0], $workers, $departments, $cash_regs, $types, $categories);
+                        CashboxViews::close_container();
+                    }
+                    break;
+
                 case 'movement':
                     if (isset($_POST['action'])) {
                         if ($_POST['department_id']!=0) {
@@ -145,6 +171,8 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
                                 $_POST['parent_id'],
+                                $_POST['reference_type'],
+                                $_POST['reference_id'],
                                 $_POST['quantity'],
                                 $_POST['worker_id'],
                                 $_POST['type_id'],

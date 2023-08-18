@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Products.php");
@@ -15,8 +15,10 @@ class Controller {
         include_once("./Views/Dispatch.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -172,7 +174,7 @@ class Controller {
                 );
             }
 
-            DispatchViews::open_container($title);
+            DispatchViews::open_container($home, $path, $group, $title);
             DispatchViews::form_actions($path, $actions);
             DispatchViews::form_filter($path, $filter);
             DispatchViews::list_dispatch_resume($path, $dispatch_resumes, $sections, $actions);

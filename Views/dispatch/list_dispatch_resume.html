@@ -1,0 +1,121 @@
+<div style="font-size:0.95em !important;" class="row m-0 p-0">
+    {% set i = -1 %}
+    {% for dispatch_resume in dispatch_resumes %}
+    {% set i = i+1 %}
+    <div class="col-sm-6 shadow m-0 p-0">
+        <div class="card m-0 p-0">
+            <div class="card-header m-0 p-0">
+                <form method='POST' action="{{path}}/filter">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group m-0">
+                            <label class="input-group-text m-0 p-0 px-1"><i class="fas fa-table"></i></label>
+                            <div id="section-list" class="form-control d-inline-flex flex-row flex-wrap m-0 p-0 gap-1">
+                                <input type="hidden" name="index" value="{{i}}" />
+                                {% if (dispatch_resume.filter.checkall) %}
+                                <button class="btn enable m-0 p-0 px-1" name="uncheckall" value="{{sections == null ? '' : sections|join(',')}}"><i class="fas fa-check-square"></i> *</button>
+                                {% else %}
+                                <button class="btn disable m-0 p-0 px-1" name="checkall" value="{{sections == null ? '' : sections|join(',')}}"><i class="fas fa-square"></i> *</button>
+                                {% endif %}
+
+                                {% for section in sections %}
+                                {% if (section in dispatch_resume.filter.sections) %}
+                                <button class="btn enable m-0 p-0 px-1" name="uncheck" value="{{section}}"><i class="fas fa-check-square"></i> {{section}}</button>
+                                {% else %}
+                                <button class="btn disable m-0 p-0 px-1" name="check" value="{{section}}"><i class="fas fa-square"></i> {{section}}</button>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <form class="filter" method="POST" action="{{path}}/filter">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group m-0">
+                            <input type="hidden" name="index" value="{{i}}" />
+                            <label class="input-group-text m-0 p-0 px-1"><i class="fas fa-search"></i></label>
+                            <input class="form-control w-auto p-0 px-1" type="text" name="zone" size="10" placeholder="Ruta" value="{{dispatch_resume.filter.zone}}" />
+                            <input class="form-control w-auto p-0 px-1" type="text" name="product" size="20" placeholder="Producto" value="{{dispatch_resume.filter.product}}" />
+                            <input class="form-control w-auto p-0 px-1" type="text" name="client" size="20" placeholder="Cliente/Remisión" value="{{dispatch_resume.filter.client}}" />
+                            <button class="btn btn-sm btn-outline-secondary m-0 p-0 px-1" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                            <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="action" value="CLEAR"><i class="fas fa-eraser"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body row g-0 m-0 p-0">
+                <div style="height:29.15em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover" id="dispatch-resume">
+                        <thead class="text-uppercase">
+                            {% set order_by = dispatch_resume.filter.order_by %}
+                            {% set order_asc = dispatch_resume.filter.order_asc %}
+                            {% set sort_arrow = (dispatch_resume.filter.order_asc == 'ASC' ? 'up' : 'down') %}
+                            <tr class="sticky-top z-3">
+                                <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/section/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'section' ? '-'~sort_arrow : ''}}"></i> Sec</a></th>
+                                <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/product/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'product' ? '-'~sort_arrow : ''}}"></i> Producto</a></th>
+                                <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/route/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'route' ? '-'~sort_arrow : ''}}"></i> Cliente</a></th>
+                                <th class="quantity" title="Extrayendo">Ext.</th>
+                                <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/ready/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'ready' ? '-'~sort_arrow : ''}}"></i> Prep.</a></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in dispatch_resume.data %}
+                            <tr class="p-0">
+                                <td class="p-0">{{item.section}}</td>
+
+                                <td class="p-0" title="{{item.product_description}}">
+                                    <p class="description description-sm m-0 p-0">
+                                        {% if (item.status == '21') %}
+                                        <a class="nav-link link-success" href="{{path}}/delete/{{item.referral_id}}/{{item.product_id}}">{{item.product_description}}</a>
+                                        {% else %}
+                                        <a class="nav-link link-danger text-decoration-line-through" href="{{path}}/restore/{{item.referral_id}}/{{item.product_id}}">{{item.product_description}}</a>
+                                        {% endif %}
+                                    </p>
+                                    {% if (item.details != '') %}
+                                    <p class="description description-sm text-secondary fst-italic m-0 p-0" title="{{item.details}}">({{item.details}})</p>
+                                    {% endif %}
+                                </td>
+
+                                <td class="p-0">
+                                    {% set style = 'style=color:'~item.color~';' %}
+                                    <p {{style}} class="m-0 p-0">{{item.route_name}} [{{item.route_order}}]</p>
+                                    <p class="description description-xs m-0 p-0" title="{{item.referral_id}} - {{item.client_name}}">{{item.client_name}}</p>
+                                </td>
+
+                                <td class="{{item.extracting < item.quantity ? 'outcome' : 'income'}}">{{item.extracting|number_format(0, ',', '.')}}</td>
+
+                                <td style="width:10em !important;" class="text-nowrap">
+                                    <form method="POST" action="{{path}}/add">
+                                        <div class="input-group input-group-sm">
+                                            <input type="hidden" name="referral_id" value="{{item.referral_id}}" />
+                                            <input type="hidden" name="product_id" value="{{item.product_id}}" />
+                                            <input type="hidden" name="insert_date" value="{{item.insert_date}}" />
+                                            <input type="hidden" name="details" value="{{item.details}}" />
+                                            <input class="form-control m-0 p-0 ps-1" type="number" name="ready" min="-{{item.ready}}" value="{{item.quantity - item.ready}}" />
+
+                                            {% if (item.ready == 0) %}
+                                            <label style="width:2.5em !important;" class="outcome input-group-text m-0 p-0 px-1">{{item.ready|number_format(0, ',', '.')}}</label>
+                                            {% elseif (item.ready != item.quantity) %}
+                                            <label style="width:2.5em !important;" class="warning input-group-text m-0 p-0 px-1">{{item.ready|number_format(0, ',', '.')}}</label>
+                                            {% else %}
+                                            <label style="width:2.5em !important;" class="income input-group-text m-0 p-0 px-1">{{item.ready|number_format(0, ',', '.')}}</label>
+                                            {% endif %}
+
+                                            {% if ('add' in actions|keys) %}
+                                            <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-plus"></i></button>
+                                            {% endif %}
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>

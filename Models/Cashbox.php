@@ -3,15 +3,15 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class CashboxModel {
 
-    public static function add_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    public static function add_movement($created_by, $movement_date, $parent_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
         if ($category_id==1 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
             $category_id = 28;
         }
         else {
-            self::insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            self::insert_movement($created_by, $movement_date, $parent_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
         }
 
         if ($parent_id!=null) {
@@ -27,7 +27,7 @@ class CashboxModel {
                     movements.details,
                     user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
-                    movements.income, movements.outcome,
+                    movements.reference_type, movements.reference_id, movements.income, movements.outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date
                 FROM
@@ -51,7 +51,7 @@ class CashboxModel {
         return (isset($movement[0]) ? $movement[0] : null);
     }
 
-    private static function insert_movement($created_by, $movement_date, $parent_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    private static function insert_movement($created_by, $movement_date, $parent_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
         $return = DB::insert(
             "
@@ -64,6 +64,8 @@ class CashboxModel {
                     requested_by,
                     cashbox_id,
                     cash_reg_id,
+                    reference_type,
+                    reference_id,
                     income,
                     outcome,
                     paid,
@@ -80,6 +82,8 @@ class CashboxModel {
                     $worker_id,
                     $department_id,
                     ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
+                    '$reference_type',
+                    '$reference_id',
                     (SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
@@ -353,9 +357,10 @@ class CashboxModel {
                     movement_categories.category_id, movement_categories.category_description,
                     movements.cash_reg_id,
                     movements.details,
-                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
                     movements.income, movements.outcome,
+                    IF(movements.income=0, movements.outcome, movements.income) AS quantity,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date
                 FROM movements

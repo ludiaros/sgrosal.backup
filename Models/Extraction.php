@@ -62,9 +62,9 @@ class ExtractionModel {
         foreach($products as $product) {
             $inserts[] = "
                 (
-                    ".$extraction_task[0]['extraction_id'].", 
-                    '".$product['product_id']."', 
-                    '".$product['details']."', 
+                    ".$extraction_task[0]['extraction_id'].",
+                    '".$product['product_id']."',
+                    '".$product['details']."',
                     (SELECT products.packing FROM products WHERE products.product_id=extraction_products.product_id AND products.packing IS NOT NULL AND products.packing!=''),
                     ".($product['quantity']-$product['extracting'])."
                 )
@@ -172,10 +172,10 @@ class ExtractionModel {
         if ($date_end!='') {
             $where .= " AND DATE(extraction_tasks.end_time)<='$date_end'";
         }
-        
+
         return DB::select(
             "
-                SELECT user_data.name, SUM(extraction_products.quantity), extraction_products.packing
+                SELECT user_data.name, SUM(extraction_products.quantity) AS quantity, extraction_products.packing
                 FROM extraction_workers
                 LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
                 LEFT JOIN extraction_tasks ON extraction_tasks.extraction_id=extraction_workers.extraction_id

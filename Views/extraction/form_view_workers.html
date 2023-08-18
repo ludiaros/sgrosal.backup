@@ -1,0 +1,99 @@
+<div id="form_view_plant" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Rendimiento de empleados
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/workers">
+            <div class="col-sm-6 border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_ini" value="{{date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{date_end}}" />
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                    </div>
+                </div>
+
+                <div style="height:34.5em; overflow-y:scroll;">
+                    <table class="table table-sm table-borderless">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha</th>
+                                <th>Empleado</th>
+                                <th>Tareas</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set last_date = null %}
+                            {% for worker in workers %}
+                            {% if (worker.task_date != last_date) %}
+                            {% set last_date = worker.task_date %}
+                            <tr style="border-top:5px solid silver;" class="table-{{'JDT' in worker.tasks ? 'success' : ''}}">
+                                <td>{{worker.task_date}}</td>
+                            {% else %}
+                            <tr class="table-{{'JDT' in worker.tasks ? 'success' : ''}}">
+                                <td></td>
+                            {% endif %}
+                                <td>{{worker.name|raw}}</td>
+                                <td>
+                                    <div class="dropdown border ps-2">
+                                        <a class="nav-link dropdown-toggle m-0 p-0" data-bs-toggle="dropdown" aria-expanded="false">
+                                            {{worker.tasks|split('!')|length}} Tareas reportadas
+                                        </a>
+                                        <ul class="dropdown-menu m-0 p-0">
+                                            {% for tasks in worker.tasks|split('!') %}
+                                            {% set task = tasks|split('|') %}
+                                            {% if (task|length > 1 and task[3] != '0000-00-00 00:00:00' and task[1]!='JDT') %}
+                                            <li class="dropdown-item m-0 p-1">Seccion(es): {{task[1]}}<br/>Tiempo: {{task[4]}} Horas ({{task[2]|slice(11, 5)}} a {{task[3]|slice(11, 5)}})</li>
+                                            {% endif %}
+
+                                            {% if (task[1]=='JDT') %}
+                                            <li class="dropdown-item m-0 p-1">JEFE DE TURNO<br/>Tiempo: {{task[2]|slice(11, 5)}}  a {{task[3]|slice(11, 5)}}</li>
+                                            {% endif %}
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-sm-6 border">
+                <div style="height:38em; overflow-y:scroll;">
+                    <table class="table table-sm table-borderless">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Empleado</th>
+                                <th>Tipo bolsa</th>
+                                <th class="quantity">Cantidad</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set last_name = null %}
+                            {% for packing in packings %}
+                            {% if (packing.name != last_name) %}
+                            {% set last_name = packing.name %}
+                            <tr style='border-top:5px solid silver;'>
+                                <td>{{packing.name}}</td>
+                            {% else %}
+                            <tr>
+                                <td></td>
+                            {% endif %}
+                                <td>{{packing.packing}}</td>
+                                <td class="quantity">{{packing.quantity}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

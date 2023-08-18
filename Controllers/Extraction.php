@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Referrals.php");
@@ -16,8 +16,10 @@ class Controller {
         include_once("./Views/Extraction.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -87,7 +89,7 @@ class Controller {
                     $workers = ExtractionModel::get_workers_by_day($date_ini, $date_end);
                     $packing = ExtractionModel::get_workers_with_packing($date_ini, $date_end);
 
-                    ExtractionViews::open_container($title);
+                    ExtractionViews::open_container($home, $path, $group, $title);
                     ExtractionViews::form_view_workers($path, $date_ini, $date_end, $workers, $packing);
                     ExtractionViews::close_container();
                     break;
@@ -115,7 +117,7 @@ class Controller {
                             $products = ReferralsModel::get_referral_items($filter);
                             $workers = WorkersModel::get_workers($filter);
 
-                            ExtractionViews::open_container($title);
+                            ExtractionViews::open_container($home, $path, $group, $title);
                             ExtractionViews::form_view_ticket($path, $filter['sections'], $products, $workers);
                             ExtractionViews::close_container();
 
@@ -179,7 +181,7 @@ class Controller {
 
             $products = ($extractions===null ? null : ExtractionModel::get_extraction_products(array_column($extractions, 'extraction_id')));
 
-            ExtractionViews::open_container($title);
+            ExtractionViews::open_container($home, $path, $group, $title);
             ExtractionViews::form_actions($path, $actions);
             ExtractionViews::form_filter($path, $filter);
             ExtractionViews::list_extraction_products($path, $items, $filter, $workers, $workers_assigned, $sections, $extractions, $products, $actions);

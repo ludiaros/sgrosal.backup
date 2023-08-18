@@ -1,0 +1,45 @@
+<div class="printable">
+    <br/><label>Fecha: </label>
+    <span>{{'now'|date('Y-m-d')}}</span>
+
+    <br/><label>Hora inicio: </label>
+    <span>{{'now'|date('h:i:s A')}}</span>
+
+    <br/><label>Seccion(es): </label>
+    <span>{{sections|join(', ')}}</span>
+
+    <br/><label>Responsables: </label>
+    <span style='display:inline-block;'>
+        {% if (workers != null) %}
+        {% for worker in workers %}
+        <span class='item'>{{worker.name}}</span>
+        {% endfor %}
+        {% endif %}
+    </span>
+
+    <table class='data'>
+        <thead>
+            <tr>
+                <th>Secc.</th>
+                <th>Producto.</th>
+                <th class='quantity'>Cant.</th>
+            </tr>
+        </thead>
+        {% if (items != null) %}
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{item.section}}</td>
+                <td>
+                    {{item.product_description}}
+                    {% if (item.details != '') %}
+                    <br/>({{item.details}})
+                    {% endif %}
+                </td>
+                <td class='quantity'>{{(item.quantity - item.extracting)|number_format(0, ',', '.')}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        {% endif %}
+    </table>
+</div>

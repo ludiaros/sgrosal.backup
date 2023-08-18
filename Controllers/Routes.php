@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Clients.php");
         include_once("./Models/Referrals.php");
@@ -15,8 +15,10 @@ class Controller {
         include_once("./Views/Routes.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -97,7 +99,7 @@ class Controller {
             $vehicles = RoutesModel::get_vehicles();
             $workers = WorkersModel::get_workers($filter);
 
-            RoutesViews::open_container($title);
+            RoutesViews::open_container($home, $path, $group, $title);
             RoutesViews::form_actions($path, $actions);
             RoutesViews::form_filter($path, $filter);
             RoutesViews::list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions);

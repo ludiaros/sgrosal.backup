@@ -310,6 +310,22 @@ window.addEvent(
             );
         }
 
+        if ($('form_edit_movement')!=null) {
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+            $('department_id').addEvent(
+                'change',
+                function(e) {
+                    console.log(e.target.value);
+                    if (e.target.value=='11') {
+                        $('cash_reg_id').setStyle('display', 'inline');
+                    }
+                    else {
+                        $('cash_reg_id').setStyle('display', 'none');
+                    }
+                }
+            );
+        }
+
         if ($('form_add_invoice')!=null) {
             $$('input').each(
                 function(i) {

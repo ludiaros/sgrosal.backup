@@ -85,6 +85,7 @@ object { display:block; width:100%; }
 .local.money { color:#117744 !important; }
 .local.view { color:#33AAAA !important; }
 .local.lock { color:#AA0000 !important; }
+.local.stop { color:#AA0000 !important; }
 .local.unlock { color:#009900 !important; }
 .local.edit { color:#999933 !important; }
 .local.delete { color:#990000 !important; }
@@ -121,6 +122,8 @@ object { display:block; width:100%; }
 
 #info i { font-size:1.75em; }
 #form_edit_sections img { width:50%; height:auto; margin:0 auto; display:block; clear:both; }
+
+#section-list button { font-size:0.6em !important; border-bottom:1px solid; width:4.75em !important; }
 /*a { color:#006633; text-decoration:none; cursor:pointer; }
 a:hover { color:#006633; }
 

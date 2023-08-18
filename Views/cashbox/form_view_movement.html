@@ -1,4 +1,4 @@
-<div id="form_add_movement" class="card">
+<div id="form_view_movement" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Ver movimiento de caja
@@ -9,7 +9,7 @@
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
-                {% if (reference!=null) %}
+                {% if (reference != null) %}
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
@@ -108,21 +108,6 @@
                         </tr>
                         {% endfor %}
                     </tbody>
-                    <tfoot>
-                        <tr>
-                            <td></td>
-                            <td class="quantity">SUBTOTAL</td>
-                            <td class="quantity income">$ {{income|number_format(2, ',', '.')}}</td>
-                            <td class="quantity outcome">$ {{outcome|number_format(2, ',', '.')}}</td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td class="quantity">TOTAL REPORTADO</td>
-                            <td class="text-center quantity" colspan="2">$ {{total|number_format(2, ',', '.')}}</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
                 </table>
                 {% endif %}
 

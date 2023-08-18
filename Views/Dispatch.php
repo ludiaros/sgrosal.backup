@@ -1,12 +1,26 @@
 <?php
-if(!@include_once("Views/View.php")) {
-    include_once("../Views/View.php");
-}
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 class DispatchViews extends View {
 
     public static function form_filter($path, $filter) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/dispatch');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-filter'>
                     <form method='POST' action='$path/filter'>
                         <input type='date' name='referral_date_ini' value='".$filter['referral_date_ini']."' />
@@ -17,11 +31,24 @@ class DispatchViews extends View {
                         </span>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function list_dispatch_resume($path, $dispatch_resumes, $sections, $actions) {
-        parent::$html .= "
+
+        $loader = new FilesystemLoader(__DIR__ . '/dispatch');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_dispatch_resume.html',
+            [
+                'path' => $path,
+                'dispatch_resumes' => $dispatch_resumes,
+                'sections' => $sections,
+                'actions' => $actions
+            ]
+        );
+        /*parent::$html .= "
                 <div class='card-list complete screen-divide-".count($dispatch_resumes)."'>
         ";
         $i=-1;
@@ -232,7 +259,7 @@ class DispatchViews extends View {
         }
         parent::$html .= "
                 </div>
-        ";
+        ";*/
     }
 }
 ?>

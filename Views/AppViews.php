@@ -78,7 +78,7 @@ class AppViews {
                 self::$html .= "
                 <a id='notifications' data-bs-toggle='modal' data-bs-target='#modal-comments'>
                     <i class='fas fa-triangle-exclamation action notifications'></i>
-                    <span id='notification-count' class='position-absolute bottom-0 mb-1 translate-middle badge rounded-pill bg-danger'>".count($comment_resume)."</span>
+                    <span id='notification-count' class='position-absolute bottom-0 translate-middle badge rounded-pill bg-danger'>".count($comment_resume)."</span>
                 </a>
                 ";
             }
@@ -86,7 +86,7 @@ class AppViews {
                 self::$html .= "
                 <a id='notifications'>
                     <i class='fas fa-triangle-exclamation action notifications'></i>
-                    <span id='notification-count' class='position-absolute bottom-0 mb-1 translate-middle badge rounded-pill bg-danger'>0</span>
+                    <span id='notification-count' class='position-absolute bottom-0 translate-middle badge rounded-pill bg-danger'>0</span>
                 </a>
                 ";
             }

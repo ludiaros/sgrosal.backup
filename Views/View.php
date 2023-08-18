@@ -51,7 +51,7 @@ class View {
                     <ol class='breadcrumb m-0 p-0 ps-1'>
                         <li class='breadcrumb-item'><a class='link-default text-decoration-none' href='$home'><i class='fas fa-table'></i></a></li>
                         <li class='breadcrumb-item'>$group</li>
-                        <li class='breadcrumb-item active' aria-current='page'><a class='link-secondary text-decoration-none' href='$path'>$module</li>
+                        <li class='breadcrumb-item active' aria-current='page'><a class='link-secondary text-decoration-none' href='$path'>$module</a></li>
                     </ol>
                 </h1>
             ";
