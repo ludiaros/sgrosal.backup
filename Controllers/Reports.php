@@ -69,7 +69,7 @@ class Controller {
             }
         }
         else {
-            $session = $_SESSION[$appname][$path];
+            $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 

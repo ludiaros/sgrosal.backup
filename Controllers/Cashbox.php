@@ -142,6 +142,28 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
+                        $movement = CashboxModel::edit_movement(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['movement_id'],
+                            $_POST['movement_date'],
+                            $_POST['reference_type'],
+                            $_POST['reference_id'],
+                            $_POST['quantity'],
+                            $_POST['worker_id'],
+                            $_POST['type_id'],
+                            $_POST['category_id'],
+                            $_POST['department_id'],
+                            $_POST['cash_reg_id'],
+                            $_POST['details']
+                        );
+                        if ($_POST['action']=='PRINT') {
+
+                            CashboxViews::open_container($home, $path, $group, $title);
+                            CashboxViews::form_view_ticket($path, $movement);
+                            CashboxViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                        }
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {

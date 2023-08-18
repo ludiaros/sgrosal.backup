@@ -93,7 +93,6 @@ class CashboxModel {
                 )
             "
         );
-        DB::log_query();
 
         if ($return===true) {
             return DB::select(
@@ -111,6 +110,63 @@ class CashboxModel {
                 "
             );
         }
+    }
+
+    public static function edit_movement($updated_by, $movement_id, $movement_date, $reference_type, $reference_id, $quantity, $requested_by, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+
+        DB::update(
+            "
+                UPDATE movements
+                SET
+                    movement_date='$movement_date',
+                    type_id=$type_id,
+                    category_id=$category_id,
+                    details='".htmlentities($details)."',
+                    requested_by=$requested_by,
+                    cashbox_id=$department_id,
+                    cash_reg_id=".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
+                    reference_type='$reference_type',
+                    reference_id='$reference_id',
+                    income=(SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
+                    outcome=(SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
+                    paid=(SELECT accountable FROM movement_categories WHERE category_id=$category_id),
+                    updated_by=$updated_by,
+                    update_date=NOW()
+                WHERE movement_id=$movement_id
+            "
+        );
+
+        $movement = DB::select(
+            "
+                SELECT
+                    movements.movement_id, movements.movement_date,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description,
+                    movements.details,
+                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    departments.department_id, departments.department_name,
+                    movements.reference_type, movements.reference_id, movements.income, movements.outcome,
+                    created.username AS created_by, movements.creation_date,
+                    updated.username AS updated_by, movements.update_date
+                FROM
+                    movements
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE
+                    movements.movement_date='$movement_date' AND
+                    movements.requested_by=$requested_by AND
+                    movement_types.type_id=$type_id AND
+                    movement_categories.category_id=$category_id AND
+                    departments.department_id=$department_id AND
+                    movements.details='".htmlentities($details)."'
+            "
+        );
+
+        return (isset($movement[0]) ? $movement[0] : null);
     }
 
     public static function update_pending_movement($updated_by, $movement_id) {
@@ -160,7 +216,7 @@ class CashboxModel {
             "
         );
 
-        if ($movements!=null && count($movements)>0) {
+        if (is_array($movements) && count($movements)>0) {
 
             DB::update(
                 "
@@ -355,10 +411,11 @@ class CashboxModel {
                     movements.movement_id, movements.movement_date,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
-                    movements.cash_reg_id,
+                    movements.reference_type, movements.reference_id,
                     movements.details,
                     user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
+                    movements.cash_reg_id,
                     movements.income, movements.outcome,
                     IF(movements.income=0, movements.outcome, movements.income) AS quantity,
                     created.username AS created_by, movements.creation_date,

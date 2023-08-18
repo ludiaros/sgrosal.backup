@@ -73,12 +73,12 @@ class View {
     public static function form_actions($path, $actions) {
 
         self::$html .= "
-                <div class='global-actions'>
+                <div class='global-actions position-fixed bottom-0 end-0 mx-2 my-1'>
         ";
         foreach ($actions as $action) {
             if ($action['type']=='global') {
                 self::$html .= "
-                    <a class='btn btn-lg btn-primary rounded-circle border-0 p-2 global ".$action['action_class']."' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
+                    <a class='btn btn-lg btn-primary rounded-circle border-0 p-2 fs-5 global ".$action['action_class']."' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
                         <i class='fas ".$action['action_icon']."'></i>
                     </a>
                 ";

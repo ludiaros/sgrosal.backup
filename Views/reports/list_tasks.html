@@ -1,5 +1,5 @@
-<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent m-1 p-0">
-    <table class="table table-sm table-hover shadow">
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
@@ -23,13 +23,13 @@
             {% set earnings = earnings + task.total %}
             <tr>
                 <td class="text-center"><span class="badge rounded-circle status {{task.class}}" title="{{task.title}}"><i class="fas {{task.icon}}"></i></span></td>
-                <td>
+                <td class="text-nowrap">
                     <p class="m-0 p-0">{{task.day}}</p>
                     <p class="m-0 p-0">{{task.name|raw}}</p>
                 </td>
-                <td>
+                <td class="text-nowrap">
                     <p class="m-0 p-0" title="{{task.job_description}}">{{task.internal_code}}</p>
-                    <p class="m-0 p-0">{{task.job_description|raw}}</p>
+                    <p class="description description-sm m-0 p-0">{{task.job_description|raw}}</p>
                 </td>
                 <td>
                     <p class="m-0 p-0">{{task.common_name}}</p>
