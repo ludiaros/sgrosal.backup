@@ -28,7 +28,6 @@ class Controller {
 
             switch ($paths[2]) {
                 case 'filter':
-                    //ProductsModel::update_prices("./files/prices");
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
@@ -245,6 +244,10 @@ class Controller {
                             ProductsViews::close_container();
                         }
                     }
+                    break;
+
+                case 'prices':
+                    ProductsModel::update_prices();
                     break;
 
                 case 'transfer':

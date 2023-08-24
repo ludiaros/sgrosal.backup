@@ -82,8 +82,8 @@ class CashboxModel {
                     $worker_id,
                     $department_id,
                     ".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
-                    '$reference_type',
-                    '$reference_id',
+                    ".($reference_type!='' ? "'$reference_type'" : "NULL").",
+                    ".($reference_id!='' ? "'$reference_id'" : "NULL").",
                     (SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
@@ -125,13 +125,14 @@ class CashboxModel {
                     requested_by=$requested_by,
                     cashbox_id=$department_id,
                     cash_reg_id=".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
-                    reference_type='$reference_type',
-                    reference_id='$reference_id',
+                    reference_type=".($reference_type!='' ? "'$reference_type'" : "NULL").",
+                    reference_id=".($reference_id!='' ? "'$reference_id'" : "NULL").",
                     income=(SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     outcome=(SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     paid=(SELECT accountable FROM movement_categories WHERE category_id=$category_id),
                     updated_by=$updated_by,
-                    update_date=NOW()
+                    update_date=NOW(),
+                    status=(SELECT default_status FROM movement_categories WHERE category_id=$category_id)
                 WHERE movement_id=$movement_id
             "
         );
@@ -300,6 +301,37 @@ class CashboxModel {
         );
     }
 
+    public static function get_accounts($filter) {
+
+        $where = "status=2";
+        $order = "account_id";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                        AND access_to LIKE '%".$filter['user_id']."%'
+                    ";
+                    break;
+
+                default:
+                    $where .= " AND FALSE";
+                    break;
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT account_id, account_name
+                FROM finance_accounts
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_movement_categories($module) {
 
         $where = "status=2 AND module='$module'";
@@ -413,7 +445,7 @@ class CashboxModel {
                     movement_categories.category_id, movement_categories.category_description,
                     movements.reference_type, movements.reference_id,
                     movements.details,
-                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                    user_data.user_data_id, user_data.user_data_id AS requested_id, user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
                     movements.cash_reg_id,
                     movements.income, movements.outcome,
@@ -477,7 +509,7 @@ class CashboxModel {
                         IF(movement_categories.sum_as_income=-1, (movements.income+movements.outcome), 0) AS outcome
                     FROM movements
                     LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                    WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (121,123)
+                    WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (123)
                     GROUP BY movements.movement_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -604,6 +636,10 @@ class CashboxModel {
 
             if (isset($filter['type']) && $filter['type']!=null && count($filter['type'])>0) {
                 $where .= " AND movement_types.type_id IN (".implode(',', $filter['type']).")";
+            }
+
+            if (isset($filter['account']) && is_array($filter['account']) && count($filter['account'])>0) {
+                $where .= " AND movements.account_id IN (".implode(',', $filter['account']).")";
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {

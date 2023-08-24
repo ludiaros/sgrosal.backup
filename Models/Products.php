@@ -4,88 +4,70 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class ProductsModel {
 
-    public static function update_prices($root) {
+    public static function update_prices() {
 
-        require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
-        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
-
-        $referrals = array();
-
-        $files = scandir("$root");
-
-        foreach ($files as $file) {
-
-            if (!is_dir("$root/$file") && pathinfo($file, PATHINFO_EXTENSION)=='xls') {
-
-                $spreadsheet = $reader->load("$root/$file");
-                $worksheet = $spreadsheet->getActiveSheet();
-
-                $highestRow = $worksheet->getHighestRow();
-
-                for ($row=2; $row<=$highestRow; ++$row) {
-
-                    $referral_id = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
-                    $referrals[$referral_id]['referral_id'] = $referral_id;
-                    $referrals[$referral_id]['referral_date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(4, $row)->getValue());
-                    $referrals[$referral_id]['client_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
-                    $referrals[$referral_id]['client_name'] = $worksheet->getCellByColumnAndRow(6, $row)->getFormattedValue();
-                    $referrals[$referral_id]['zone_id'] = $worksheet->getCellByColumnAndRow(15, $row)->getFormattedValue();
-                    $referrals[$referral_id]['file'] = "$file";
-
-                    $product_id = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
-                    $referrals[$referral_id]['products'][$product_id]['product_id'] = $product_id;
-                    $referrals[$referral_id]['products'][$product_id]['product_description'] = $worksheet->getCellByColumnAndRow(10, $row)->getFormattedValue();
-                    $referrals[$referral_id]['products'][$product_id]['quantity'] = $worksheet->getCellByColumnAndRow(11, $row)->getFormattedValue();
-                    $referrals[$referral_id]['products'][$product_id]['total_value'] = $worksheet->getCellByColumnAndRow(14, $row)->getFormattedValue();
-                    $referrals[$referral_id]['products'][$product_id]['section'] = $worksheet->getCellByColumnAndRow(20, $row)->getFormattedValue();
-                    $referrals[$referral_id]['products'][$product_id]['details'] = $worksheet->getCellByColumnAndRow(21, $row)->getFormattedValue();
-                }
-            }
-        }
-
-        $new_products = array();
-        $products = array();
-
-        foreach ($referrals as $referral) {
-
-            foreach ($referral['products'] as $product) {
-
-                $new_products[$product['product_id']] = "
-                    (
-                        '".$product['product_id']."',
-                        '".$product['product_description']."',
-                        ".(intval($product['total_value'])/intval($product['quantity'])).",
-                        '".$product['section']."',
-                        2
-                    )
-                ";
-
-                $products[$product['product_id']] = "
-                    UPDATE
-                        products
-                    SET
-                        product_description='".$product['product_description']."',
-                        price=".($product['total_value']/$product['quantity']).",
-                        section='".$product['section']."'
-                    WHERE
-                        product_id='".$product['product_id']."'
-                ";
-            }
-        }
-
-        DB::insert(
+        /*$catalogs = PG::query(
             "
-                INSERT IGNORE INTO products (product_id, product_description, price, section, status)
-                VALUES ".implode(', ', $new_products)."
+                SELECT catcodigo, catnombre
+                FROM manager_rosal.cataventa
+                WHERE catactivo>0
+                ORDER BY catcodigo
             "
         );
 
-        DB::update(
+        $inserts = [];
+        foreach ($catalogs as $catalog) {
+            $inserts[] = "('".trim($catalog['catcodigo'])."', '".htmlentities($catalog['catnombre'])."', 2)";
+        }
+        if (count($inserts)>0) {
+            DB::insert(
+                "
+                    INSERT IGNORE INTO price_catalogs (catalog_id, catalog_name, status)
+                    VALUES ".implode(',', $inserts)."
+                "
+            );
+        }*/
+
+        $prices = PG::query(
             "
-                ".implode(';', $products)."
+                SELECT cvpcatalog, cvpproduct, cvpunidad, cvpvalor
+                FROM manager_rosal.catvtapro
+                LEFT JOIN manager_rosal.cataventa ON catcodigo=cvpcatalog
+                WHERE cvpvalor>0 AND catactivo>0 AND cvpactivo>0
+            "
+        );
+
+        //$inserts = [];
+        $updates = [];
+        foreach ($prices as $price) {
+            //$inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
+            $updates[] = "UPDATE product_prices SET price=".htmlentities($price['cvpvalor'])." WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
+        }
+        /*foreach (array_chunk($inserts, 1000) as $chunk) {
+            if (count($chunk)>0) {
+                DB::insert(
+                    "
+                        INSERT INTO product_prices (catalog_id, product_id, unit, price, status)
+                        VALUES ".implode(',', $chunk)."
+                    "
+                );
+            }
+        }*/
+        foreach (array_chunk($updates, 1000) as $chunk) {
+            if (count($chunk)>0) {
+                DB::update(
+                    implode(';', $chunk),
+                    $multi=true
+                );
+            }
+        }
+
+        /*DB::update(
+            "
+                ".implode(';', $prices)."
             ",
             $multi=true
-        );
+        );*/
     }
 
     public static function add_inventory_control($created_by, $control_date, $warehouse_id, $assigned_to, $observations, $items) {
@@ -512,6 +494,7 @@ class ProductsModel {
                         IFNULL(sold.invoiced,0)
                     ) AS total,
 
+                    price_list.average, price_list.prices,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM products
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
@@ -536,6 +519,20 @@ class ProductsModel {
                     FROM referral_items
                     GROUP BY product_id
                 ) AS sold ON sold.product_id=products.product_id
+
+                LEFT JOIN (
+                    SELECT
+                        product_id,
+                        AVG(product_prices.price) as average,
+                        GROUP_CONCAT(
+                            CONCAT(price_catalogs.catalog_name, ';', product_prices.unit, ';', product_prices.price)
+                            SEPARATOR '|'
+                        ) as prices
+                    FROM product_prices
+                    LEFT JOIN price_catalogs ON price_catalogs.catalog_id=product_prices.catalog_id
+                    WHERE product_prices.catalog_id NOT IN ('000', '0000')
+                    GROUP BY product_id
+                ) AS price_list ON price_list.product_id=products.product_id
 
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
@@ -599,30 +596,56 @@ class ProductsModel {
                     producto.proactivo,
                     producto.prolinea
                 FROM manager_rosal.producto
-                WHERE producto.proactivo>0 AND producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
+                WHERE producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
                 ORDER BY product_description
             "
         );
 
         /*$inserts = [];
         foreach ($products as $product) {
-            $inserts[] = "('".trim($product['product_id'])."', '".$product['product_description']."', 0, 'INV', 0, '', '".trim($product['prolinea'])."', 0, 2)";
+            $inserts[] = "
+                (
+                    '".trim($product['product_id'])."',
+                    '".trim($product['product_description'])."',
+                    '".trim($product['shortname'])."',
+                    0,
+                    '".trim($product['section'])."',
+                    0,
+                    '',
+                    '".trim($product['prolinea'])."',
+                    0,
+                    2
+                )
+            ";
         }
         if (count($inserts)>0) {
-            DB::update(
-                "INSERT IGNORE INTO products (product_id, product_description, price, section, quantity, packing, line_id, plant_id, status)
-                VALUES ".implode(',', $inserts)
-            );
+            foreach (array_chunk($inserts, 1000) as $chunk) {
+                DB::update(
+                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, status)
+                    VALUES ".implode(',', $chunk)
+                );
+            }
         }
 
         $updates = [];
         foreach ($products as $product) {
-            $updates[] = "UPDATE IGNORE products SET product_description='".$product['product_description']."', line_id='".trim($product['prolinea'])."' WHERE product_id='".$product['product_id']."'";
+            $updates[] = "
+                UPDATE IGNORE products
+                SET
+                    product_description='".$product['product_description']."',
+                    shortname='".trim($product['shortname'])."',
+                    section='".trim($product['section'])."',
+                    line_id='".trim($product['prolinea'])."'
+                WHERE product_id='".trim($product['product_id'])."'
+            ";
         }
         if (count($updates)>0) {
-            DB::update(
-                implode(';', $updates)
-            );
+            foreach (array_chunk($updates, 1000) as $chunk) {
+                DB::update(
+                    implode(';', $chunk),
+                    $multi=true
+                );
+            }
         }*/
 
         return $products;

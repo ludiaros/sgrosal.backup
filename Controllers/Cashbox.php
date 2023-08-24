@@ -341,6 +341,7 @@ class Controller {
             $filter['departments'] = WorkersModel::get_departments();
             //$filter['categories'] = CashboxModel::get_categories_used($filter);
             $filter['types'] = CashboxModel::get_types_used($filter);
+            $filter['accounts'] = CashboxModel::get_accounts($filter);
 
             $movements = CashboxModel::get_movements($filter);
             $totals = CashboxModel::get_totals($filter)[0];
