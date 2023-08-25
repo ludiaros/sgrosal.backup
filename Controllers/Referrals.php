@@ -56,17 +56,15 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['zones'] = (isset($_POST['zones']) ? $_POST['zones'] : []);
-                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d'));
-                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
-                        $zone_dirs = ReferralsModel::get_zone_dirs($filter);
                         $colors = ReferralsModel::get_zone_colors($filter);
 
-                        //$root = "D:/Despacho";
-                        //$referrals = ReferralsModel::get_exported_referrals($root, $zone_dirs);
+                        $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d'));
+                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
+                        $filter['zones'] = (isset($_POST['zones']) ? $_POST['zones'] : array_column($colors, 'zone'));
+
                         $referrals = ReferralsModel::pg_get_referrals($filter);
 
-                        ReferralsViews::open_container($home, $path, $group, $title);
+                        ReferralsViews::open_container($title);
                         ReferralsViews::form_load_referrals($path, $filter, $colors, $referrals);
                         ReferralsViews::close_container();
                     }

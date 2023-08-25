@@ -3,9 +3,13 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class RoutesModel {
 
-    public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $positions) {
+    public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $zones, $positions) {
 
         $start_time = date('Y-m-d H:i:s');
+
+        if ($created_by==9) {
+            DB::set_debug(true);
+        }
 
         $status = DB::insert(
             "
@@ -16,42 +20,29 @@ class RoutesModel {
 
         if ($status==true) {
 
-            DB::insert(
+            $route = DB::select(
                 "
-                    INSERT INTO route_referrals (route_id, referral_id, zone_id, route_order, original_order)
-                    SELECT routes.route_id, referrals.referral_id, referrals.zone_id, 0, clients.route_order
-                    FROM routes, referrals, clients
-                    WHERE
-                        routes.route_name='".htmlentities($route_name)."' AND routes.dispatch_date='$dispatch_date'
-                        AND
-                        referrals.client_id=clients.client_id
-                        AND
-                        referrals.zone_id=clients.zone_id
-                        AND
-                        referrals.referral_id IN (".implode(', ', $referrals).")
-                    ORDER BY clients.route_order;
+                    SELECT route_id
+                    FROM routes
+                    WHERE routes.route_name='".htmlentities($route_name)."' AND routes.dispatch_date='$dispatch_date'
                 "
-            );
+            )[0];
 
-            $updates = array();
-            foreach ($positions as $referral=>$position) {
-                $updates[] = "
-                    UPDATE routes, route_referrals
-                    SET route_referrals.route_order=$position
-                    WHERE
-                        routes.route_name='$route_name' AND routes.dispatch_date='$dispatch_date'
-                        AND
-                        routes.route_id=route_referrals.route_id
-                        AND
-                        route_referrals.referral_id=$referral
+            $inserts = [];
+            foreach ($referrals as $referral) {
+                $inserts[] = "
+                    (".$route['route_id'].", $referral, '".trim($zones[$referral])."', ".$positions[$referral].", 0)
                 ";
             }
-
-
-            DB::update(
-                implode(';', $updates),
-                $multi=true
-            );
+            if (count($inserts)>0) {
+                DB::insert(
+                    "
+                        INSERT INTO route_referrals (route_id, referral_id, zone_id, route_order, original_order)
+                        VALUES ".implode(',', $inserts)."
+                    ",
+                    $multi=true
+                );
+            }
         }
     }
 

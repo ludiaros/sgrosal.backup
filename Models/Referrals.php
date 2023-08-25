@@ -386,8 +386,8 @@ class ReferralsModel {
             $referrals[$referral_id]['client_id'] = $product['vincedula'];
             $referrals[$referral_id]['client_name'] = $product['vinnombre'];
             $referrals[$referral_id]['zone_id'] = $product['mcnvende'];
-            $referrals[$referral_id]['server'] = $product['server'];
             $referrals[$referral_id]['file'] = $product['server'];
+            $referrals[$referral_id]['server'] = $product['server'];
 
             $product_id = $product['procodigo'];
             $details = $product['mcndetalle'];

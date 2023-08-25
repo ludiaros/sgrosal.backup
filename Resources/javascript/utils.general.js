@@ -627,6 +627,11 @@ window.addEvent(
         if ($('notification-count')!=null) {
             add_notifications();
         }
+        if (document.querySelector('select[name=account]')!=null) {
+            document.querySelector('select[name=account]').addEventListener('change', (select)=>{
+                document.querySelector('button[value=SEARCH]').click();
+            });
+        }
     }
 );
 

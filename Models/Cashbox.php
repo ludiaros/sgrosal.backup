@@ -312,12 +312,13 @@ class CashboxModel {
 
                 case 'devel':
                     $where .= "
-                        AND access_to LIKE '%".$filter['user_id']."%'
                     ";
                     break;
 
                 default:
-                    $where .= " AND FALSE";
+                    $where .= "
+                        AND access_to LIKE '%".$filter['user_role']."%'
+                    ";
                     break;
             }
         }
@@ -638,8 +639,8 @@ class CashboxModel {
                 $where .= " AND movement_types.type_id IN (".implode(',', $filter['type']).")";
             }
 
-            if (isset($filter['account']) && is_array($filter['account']) && count($filter['account'])>0) {
-                $where .= " AND movements.account_id IN (".implode(',', $filter['account']).")";
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND movements.account_id='".trim($filter['account'])."'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {

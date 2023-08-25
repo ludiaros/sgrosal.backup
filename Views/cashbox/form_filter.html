@@ -1,16 +1,15 @@
-<form class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
+<form id="filter" class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
     <span>
-        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">CUenta</button>
-        <ul class="dropdown-menu p-0">
-            {% for account in filter.accounts %}
-            <li class="p-2 border-bottom">
-                <input type="checkbox" name="account[]" value="{{account.account_id}}" {{(account.account_id in filter.account ? 'checked' : '')}} />
-                {{account.account_id}} - {{account.account_name}}
-            </li>
-            {% endfor %}
-            <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
-        </ul>
+        <div class="input-group input-group-sm">
+            <select class="form-select" name="account">
+                <option value="">- CAJA -</option>
+                {% for account in filter.accounts %}
+                <option value="{{account.account_id}}" {{(account.account_id == filter.account ? 'selected' : '')}}>{{account.account_name}}</option>
+                {% endfor %}
+            </select>
+        </div>
     </span>
+
     <span>
         <div class="input-group input-group-sm">
             <input class="form-control w-auto" type='date' name='date_ini' value='{{filter.date_ini}}' />
