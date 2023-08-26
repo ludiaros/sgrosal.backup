@@ -64,7 +64,7 @@ class Controller {
 
                         $referrals = ReferralsModel::pg_get_referrals($filter);
 
-                        ReferralsViews::open_container($title);
+                        ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_load_referrals($path, $filter, $colors, $referrals);
                         ReferralsViews::close_container();
                     }

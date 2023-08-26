@@ -31,13 +31,13 @@ class DispatchModel {
             "
                 UPDATE referral_items
                 SET ready=ready+$ready
-                WHERE 
-                    product_id='$product_id' 
-                    AND 
-                    referral_id=$referral_id 
-                    AND 
+                WHERE
+                    product_id='$product_id'
+                    AND
+                    referral_id=$referral_id
+                    AND
                     REPLACE(details, '\n',  ' ')=REPLACE('".htmlentities($details)."', '\r\n',  ' ')
-                    AND 
+                    AND
                     insert_date='$insert_date'
             "
         );
@@ -141,7 +141,7 @@ class DispatchModel {
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
-                LEFT JOIN routes ON routes.route_id=route_referrals.route_id AND routes.dispatch_date=referrals.referral_date
+                LEFT JOIN routes ON routes.route_id=route_referrals.route_id/* AND routes.dispatch_date=referrals.referral_date*/
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 WHERE $where
                 GROUP BY referral_items.referral_id, referral_items.zone_id, referral_items.product_id, referral_items.details

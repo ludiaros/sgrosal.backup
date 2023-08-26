@@ -31,7 +31,7 @@ class RoutesModel {
             $inserts = [];
             foreach ($referrals as $referral) {
                 $inserts[] = "
-                    (".$route['route_id'].", $referral, '".trim($zones[$referral])."', ".$positions[$referral].", 0)
+                    (".$route['route_id'].", $referral, '".$zones[$referral]."', ".$positions[$referral].", 0)
                 ";
             }
             if (count($inserts)>0) {
