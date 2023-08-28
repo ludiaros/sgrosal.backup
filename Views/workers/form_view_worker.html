@@ -10,51 +10,51 @@
             <div class="col-sm-4 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos personales</h2>
 
-                <div class="row ps-2">
-                    <div class="col-4 m-0 p-1">
+                <div class="row ps-1">
+                    <div class="col-3 m-0 p-0">
                         <img class="img img-thumbnail" alt="FOTO" src="../../../{{(worker.photo != '' ? worker.photo : 'uploads/default.png')}}" />
                     </div>
 
-                    <div class="col-auto">
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                    <div id="worker-data" class="col-auto">
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-id-card"></i></label>
-                                <label class="form-control p-0 px-2">{{worker.document_type}} {{worker.document_number}}</label>
+                                <label class="form-control p-0 px-1">{{worker.document_type}} {{worker.document_number}}</label>
                             </div>
                         </div>
                         <br/>
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
-                                <label class="form-control p-0 px-2">{{worker.name}}</label>
+                                <label class="form-control p-0 px-1">{{worker.name}}</label>
                             </div>
                         </div>
                         <br/>
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-map-location"></i></label>
-                                <label class="form-control p-0 px-2">{{worker.address}}, {{worker.city}}</label>
+                                <label class="form-control p-0 px-1">{{worker.address}}, {{worker.city}}</label>
                             </div>
                         </div>
                         <br/>
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-phone"></i></label>
-                                <label class="form-control p-0 px-2">{{worker.phones}}</label>
+                                <label class="form-control p-0 px-1">{{worker.phones}}</label>
                             </div>
                         </div>
                         <br/>
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-at"></i></label>
-                                <label class="form-control p-0 px-2">{{worker.email}}</label>
+                                <label class="form-control p-0 px-1">{{worker.email}}</label>
                             </div>
                         </div>
                         <br/>
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-address-card"></i></label>
-                                <label class="form-control p-0 px-2">{{worker.driver_license}}</label>
+                                <label class="form-control p-0 px-1">{{worker.driver_license}}</label>
                             </div>
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                     <div class=" mt-0">
                         <h3 class="fs-6 border-bottom fw-semibold">PERFIL</h3>
                         <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
+                            <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-file-lines"></i></label>
                                 <label class="form-control p-0 px-2">{{worker.profile|replace({'-':'<br/>-'})|raw}}</label>
                             </div>

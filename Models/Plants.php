@@ -247,7 +247,8 @@ class PlantsModel {
                 SELECT
                     TRIM(procodigo) AS product_id, TRIM(pronombre) AS product_description, TRIM(tllnombre) AS packing,
                     TRIM(proubicaci) AS section, 0 AS price,
-                    TRIM(procodigo) AS plant_id, TRIM(procorto) AS common_name,
+                    TRIM(procodigo) AS plant_id,
+                    CONCAT(TRIM(procodigo), ' [', TRIM(prolinea), '] - ', TRIM(procorto)) AS common_name,
                     '' AS substratum, '' AS irrigation, '' AS sunlight,
                     proactivo AS status, '' AS icon, '' AS class, 'Activo' AS title
                 FROM manager_rosal.producto

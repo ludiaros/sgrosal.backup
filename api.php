@@ -94,7 +94,8 @@ if (isset($paths[1])) {
 
                 $filter['keyword'] = '';
                 $filter['status'] = array(1,2,3);
-                $data['plants'] = PlantsModel::get_products($filter, $mode='INDEXED');
+                //$data['plants'] = PlantsModel::get_products($filter, $mode='INDEXED');
+                $data['plants'] = PlantsModel::pg_get_plants();
 
                 $filter['status'] = array(2);
                 $data['jobs'] = TasksModel::get_jobs($filter, $mode='INDEXED');

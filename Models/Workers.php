@@ -601,7 +601,7 @@ class WorkersModel {
                     AND (
                         LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
                         OR
-                        document_number LIKE '%".strtolower($filter['keyword'])."%'
+                        user_data.document_number LIKE '%".strtolower($filter['keyword'])."%'
                     )
                 ";
             }

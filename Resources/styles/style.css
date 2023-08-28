@@ -128,6 +128,8 @@ object { display:block; width:100%; }
 #lines ul { font-size:0.75em; }
 #item-list { font-size:0.75em; }
 
+#worker-data .input-group * { font-size:0.85em; }
+
 /*a { color:#006633; text-decoration:none; cursor:pointer; }
 a:hover { color:#006633; }
 
