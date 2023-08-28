@@ -23,6 +23,21 @@ class LoansViews extends View {
         );
     }
 
+    public static function form_extend_loan($path, $loan, $periods) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/loans');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_extend_loan.html',
+            [
+                'path' => $path,
+                'loan' => $loan,
+                'periods' => $periods
+            ]
+        );
+    }
+
     public static function form_view_loan($path, $loan, $periods, $payments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');

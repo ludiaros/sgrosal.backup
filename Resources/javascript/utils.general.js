@@ -201,7 +201,55 @@ window.addEvent(
                     render_payments(payments, $('payments').getElement('tbody'));
                 }
             );
+        }
 
+        if ($('form_extend_loan')!=null) {
+
+            $('quantity').value = parseInt($('debt').value) + parseInt($('extension').value);
+
+            var fees = calculate_fees($('quantity').value, $('interest').value, $('fee').value);
+            $('fees').value = fees;
+
+            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+            render_payments(payments, $('payments').getElement('tbody'));
+
+            $$('input').each(
+                function(input) {
+                    input.addEvent(
+                        'click',
+                        function(click) {
+                            click.target.select();
+                        }
+                    );
+                    input.addEvent(
+                        'keyup',
+                        function(keyup) {
+
+                            $('quantity').value = parseInt($('debt').value) + parseInt($('extension').value);
+
+                            if (keyup.target.id=='fees') {
+                                var fee = calculate_fee($('quantity').value, $('interest').value, $('fees').value);
+                                $('fee').value = fee;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                            else {
+                                var fees = calculate_fees($('quantity').value, $('interest').value, $('fee').value);
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                        }
+                    );
+                }
+            );
+            $('period').addEvent(
+                'change',
+                function() {
+                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value, $('interest').value, $('fees').value);
+                    render_payments(payments, $('payments').getElement('tbody'));
+                }
+            );
         }
 
         if ($('form_add_medical_report')!=null) {

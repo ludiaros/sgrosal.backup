@@ -74,7 +74,7 @@ class SavingsModel {
         foreach ($revenue as $data) {
 
             $data = json_decode($data, true);
-            $inserts[] = "(DATE(NOW()), '".$data['document_number']."', 32, ".$data['revenue'].", 0, 0, $created_by, NOW(), 170)";
+            $inserts[] = "(DATE(NOW()), '".$data['document_number']."', 32, 0, 0, ".$data['revenue'].", $created_by, NOW(), 170)";
         }
 
         if (count($inserts)>0) {
@@ -88,7 +88,7 @@ class SavingsModel {
             DB::insert(
                 "
                     INSERT INTO fund_investments (investment_date, worker_id, category_id, income, outcome, revenue, created_by, creation_date, status)
-                    VALUES (DATE(NOW()), '01', 32, $insurance, 0, 0, $created_by, NOW(), 170)
+                    VALUES (DATE(NOW()), '01', 32, 0, 0, $insurance, $created_by, NOW(), 170)
                 "
             );
             DB::update(
@@ -99,6 +99,55 @@ class SavingsModel {
                 "
             );
         }
+    }
+
+    public static function withdraw_savings($document_number, $quantity) {
+
+        $investments = DB::select(
+            "
+                SELECT *
+                FROM fund_investments
+                WHERE worker_id='$document_number' AND (income-outcome)>0
+            "
+        );
+
+        $updates = [];
+        foreach ($investments as $investment) {
+            $outcome = min($investment['income']-$investment['outcome'], $quantity);
+            $quantity = $quantity - $outcome;
+            if ($outcome>0) {
+                $updates[] = "UPDATE fund_investments SET outcome=outcome+$outcome WHERE investment_id=".$investment['investment_id'];
+            }
+        }
+
+        if (count($updates)>0) {
+            DB::update(
+                implode(';', $updates),
+                $multi=true
+            );
+        }
+        /*DB::update(
+            "
+                SET @quantity = $quantity;
+                UPDATE fund_investments
+                SET outcome=outcome+GREATEST(0, LEAST((income-outcome), @quantity)), temp=(@quantity := @quantity - outcome)
+                WHERE worker_id='$document_number' AND (income-outcome)>0
+            "
+        );*/
+    }
+
+    public static function get_current_period($date_end) {
+
+        return DB::select(
+            "
+                SELECT
+                    distribution_id,
+                    date_start, IFNULL(date_end, '$date_end') AS date_end,
+                    (SELECT SUM(insurance) FROM fund_distributions) AS insurance
+                FROM fund_distributions
+                WHERE status=2
+            "
+        )[0];
     }
 
     public static function get_active_funds($filter) {
@@ -120,9 +169,9 @@ class SavingsModel {
                             DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
                             /
                             DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
-                        )*IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)
+                        )*IFNULL(fund_investments.income+fund_investments.revenue-fund_investments.outcome, 0)
                     ) AS total,
-                    SUM(IFNULL(fund_investments.income-fund_investments.outcome+fund_investments.revenue, 0)) AS nettotal
+                    SUM(IFNULL(fund_investments.income+fund_investments.revenue-fund_investments.outcome, 0)) AS nettotal
                 FROM fund_investments
                 WHERE $where
             "
@@ -132,20 +181,6 @@ class SavingsModel {
             return $funds[0];
         }
         return ['total'=>0, 'nettotal'=>0];
-    }
-
-    public static function get_current_period($date_end) {
-
-        return DB::select(
-            "
-                SELECT
-                    distribution_id,
-                    date_start, IFNULL(date_end, '$date_end') AS date_end,
-                    (SELECT SUM(insurance) FROM fund_distributions) AS insurance
-                FROM fund_distributions
-                WHERE status=2
-            "
-        )[0];
     }
 
     public static function get_collected_funds($filter) {
@@ -200,7 +235,7 @@ class SavingsModel {
 
     public static function get_revenue($filter, $total, $collected) {
 
-        $where = "fund_investments.worker_id!='01' AND fund_investments.income>0";
+        $where = "fund_investments.worker_id!='01' AND (fund_investments.income-fund_investments.outcome)>0";
         $order = "user_data.name";
 
         if ($filter!=null) {
@@ -239,15 +274,15 @@ class SavingsModel {
                             DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
                             /
                             DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
-                        )*fund_investments.income/$total
+                        )*(fund_investments.income+fund_investments.revenue-fund_investments.outcome)/$total
                     ) AS netpc,
-                    SUM(fund_investments.income/$total) AS fullpc,
+                    SUM((fund_investments.income+fund_investments.revenue-fund_investments.outcome)/$total) AS fullpc,
                     SUM(
                         (
                             DATEDIFF('".$filter['date_end']."', GREATEST(fund_investments.investment_date, '".$filter['date_ini']."'))
                             /
                             DATEDIFF('".$filter['date_end']."', '".$filter['date_ini']."')
-                        )*$collected*fund_investments.income/$total
+                        )*$collected*(fund_investments.income+fund_investments.revenue-fund_investments.outcome)/$total
                     ) AS revenue,
                     user_data.document_type, user_data.document_number, user_data.name
                 FROM fund_investments
@@ -262,26 +297,13 @@ class SavingsModel {
     public static function get_investments($filter) {
 
         $where = "1";
-        $order = "user_data.name ASC, fund_investments.investment_date";
+        $order = "fund_investments.investment_date";
 
         if ($filter!=null) {
 
-            if (isset($filter['group']) && $filter['group']>0) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!='') {
 
-                return DB::select(
-                    "
-                        SELECT
-                            SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
-                            SUM(fund_investments.outcome) AS outcome,
-                            SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue,
-                            user_data.document_type, user_data.document_number, user_data.name
-                        FROM fund_investments
-                        INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
-                        WHERE $where
-                        GROUP BY fund_investments.worker_id
-                        ORDER BY $order
-                    "
-                );
+                $where .= " AND fund_investments.worker_id='".$filter['worker_id']."'";
             }
         }
 
@@ -310,14 +332,14 @@ class SavingsModel {
     public static function get_savings($filter) {
 
         $where = self::get_filter_query($filter);
-        $order = "user_data.name ASC, fund_investments.investment_date";
+        $order = "user_data.name ASC";
 
         return DB::select(
             "
                 SELECT
-                    SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
+                    SUM(fund_investments.income) AS income,
                     SUM(fund_investments.outcome) AS outcome,
-                    SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue,
+                    SUM(fund_investments.revenue) AS revenue,
                     user_data.document_type, user_data.document_number, user_data.name,
                     170 AS status
                 FROM fund_investments
@@ -336,9 +358,9 @@ class SavingsModel {
         $totals = DB::select(
             "
                 SELECT
-                    SUM(IF(fund_investments.category_id=26, fund_investments.income, 0)) AS income,
+                    SUM(fund_investments.income) AS income,
                     SUM(fund_investments.outcome) AS outcome,
-                    SUM(IF(fund_investments.category_id=32, fund_investments.income, 0)) AS revenue
+                    SUM(fund_investments.revenue) AS revenue
                 FROM fund_investments
                 WHERE $where
             "

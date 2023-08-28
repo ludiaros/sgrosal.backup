@@ -226,10 +226,13 @@ class LoansModel {
                     loans.loan_id, loans.loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
+                    SUM(loan_payments.capital) AS paid,
                     loans.observations
                 FROM loans
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
                 WHERE loans.loan_id=$loan_id
+                GROUP BY loans.loan_id
             "
         );
     }

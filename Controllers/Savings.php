@@ -119,6 +119,32 @@ class Controller {
                     SavingsViews::close_container();
                     break;
 
+                case 'withdraw':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="WITHDRAW") {
+                            SavingsModel::withdraw_savings(
+                                $_POST['worker_id'],
+                                $_POST['quantity']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['worker_id'] = $paths[3];
+                        $investments = SavingsModel::get_investments($filter);
+                        $income = array_sum(array_column($investments, 'income'));
+                        $outcome = array_sum(array_column($investments, 'outcome'));
+                        $revenue = array_sum(array_column($investments, 'revenue'));
+
+                        SavingsViews::open_container($home, $path, $group, $title);
+                        SavingsViews::form_withdraw_savings($path, $paths[3], $income, $outcome, $revenue, $investments);
+                        SavingsViews::close_container();
+                    }
+                    break;
+
                 case 'view':
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];

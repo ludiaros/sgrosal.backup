@@ -126,6 +126,46 @@ class Controller {
                     }
                     break;
 
+                case 'extend':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['received']>0) {
+                            $payment = LoansModel::update_payment(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['payment_id'],
+                                $_POST['loan_id'],
+                                $_POST['payment_date'],
+                                $_POST['received'],
+                                $_POST['observations']
+                            );
+                            if ($payment!=null) {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $date_end = isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d');
+
+                        $loan = LoansModel::get_loan($paths[3]);
+                        $payments = LoansModel::get_payments($paths[3], $date_end);
+                        $periods = LoansModel::get_periods();
+
+                        LoansViews::open_container($home, $path, $group, $title);
+                        LoansViews::form_extend_loan($path, $loan[0], $periods);
+                        LoansViews::close_container();
+                    }
+                    break;
+
                 case 'print':
                     $loan = LoansModel::get_loan($paths[3]);
                     LoansViews::open_container($home, $path, $group, $title);

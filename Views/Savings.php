@@ -43,6 +43,24 @@ class SavingsViews extends View {
         );
     }
 
+    public static function form_withdraw_savings($path, $worker_id, $income, $outcome, $revenue, $investments) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_withdraw_savings.html',
+            [
+                'path' => $path,
+                'worker_id' => $worker_id,
+                'income' => $income,
+                'outcome' => $outcome,
+                'revenue' => $revenue,
+                'investments' => $investments
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');

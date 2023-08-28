@@ -1,0 +1,90 @@
+<div id="form_withdraw_savings" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Retirar fondos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/withdraw">
+
+        <input type="hidden" name="worker_id" value="{{worker_id}}" />
+
+        <div class="col-5 border">
+            <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-user"></i></label>
+                    <input class="form-control p-0 px-2" type="text" size="50" value="[{{investments[0].document_type}} {{investments[0].document_number}}] - {{investments[0].name}}" readonly />
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
+                    <input class="form-control p-0 ps-2" type="number" name="quantity" min="50" max="{{income + revenue - outcome}}" step="50" value="{{(income + revenue - outcome)|round(-2, 'floor')}}" required />
+                    <span class="input-group-text p-0 px-2"> de </span>
+                    <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{(income + revenue - outcome)|number_format(2, ',', '.')}}</span>
+
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group my-2">
+                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
+                </div>
+            </div>
+
+            <br/>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-danger" name="action" value="WITHDRAW"><i class="fas fa-money-bill-transfer"></i> RETIRAR</button>
+            </div>
+        </div>
+
+        <div class="col-7 border">
+            <h2 class="fs-6 border-bottom fw-semibold">Movimientos</h2>
+
+            <div style="height:34em; overflow-y:scroll;">
+                <table class="table table-hover">
+                    <thead class="text-uppercase">
+                        <tr class="sticky-top z-3">
+                            <th></th>
+                            <th>Fecha<br/>Actualización</th>
+                            <th>Categoría<br/>Observaciones</th>
+                            <th class="quantity">Ingresos</th>
+                            <th class="quantity">Egresos</th>
+                            <th class="quantity">Utlidades</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for investment in investments %}
+                        <tr>
+                            <td class='text-center'><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
+                            <td>
+                                <p class="m-0 p-0">{{investment.investment_date}}</p>
+                                <p class="m-0 p-0">{{investment.last_update}}</p>
+                            </td>
+                            <td>
+                                <p class="m-0 p-0">{{investment.category_description|raw}}</p>
+                                <p class="m-0 p-0">{{investment.observations|raw}}</p>
+                            </td>
+                            <td class="quantity income">$ {{investment.income|number_format(2, ",", ".")}}</td>
+                            <td class="quantity outcome">$ {{investment.outcome|number_format(2, ",", ".")}}</td>
+                            <td class="quantity income">$ {{investment.revenue|number_format(2, ",", ".")}}</td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</div>

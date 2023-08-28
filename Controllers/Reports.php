@@ -73,15 +73,15 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini']         = isset($session['filter']['date_ini'])         ? $session['filter']['date_ini']        : '';
-            $filter['date_end']         = isset($session['filter']['date_end'])         ? $session['filter']['date_end']        : date('Y-m-d');
-            $filter['worker']           = isset($session['filter']['worker'])           ? $session['filter']['worker']          : '';
-            $filter['job']              = isset($session['filter']['job'])              ? $session['filter']['job']             : '';
-            $filter['seccion_origen']   = isset($session['filter']['seccion_origen'])   ? $session['filter']['seccion_origen']  : '';
-            $filter['seccion']          = isset($session['filter']['seccion'])          ? $session['filter']['seccion']         : '';
-            $filter['mesa']             = isset($session['filter']['mesa'])             ? $session['filter']['mesa']            : '';
-            $filter['plant']            = isset($session['filter']['plant'])            ? $session['filter']['plant']           : '';
-            $filter['task_status']      = isset($session['filter']['task_status'])      ? $session['filter']['task_status']     : array(4,5);
+            $filter['date_ini']         = isset($session[$path]['filter']['date_ini'])          ? $session[$path]['filter']['date_ini']         : '';
+            $filter['date_end']         = isset($session[$path]['filter']['date_end'])          ? $session[$path]['filter']['date_end']         : date('Y-m-d');
+            $filter['worker']           = isset($session[$path]['filter']['worker'])            ? $session[$path]['filter']['worker']           : '';
+            $filter['job']              = isset($session[$path]['filter']['job'])               ? $session[$path]['filter']['job']              : '';
+            $filter['seccion_origen']   = isset($session[$path]['filter']['seccion_origen'])    ? $session[$path]['filter']['seccion_origen']   : '';
+            $filter['seccion']          = isset($session[$path]['filter']['seccion'])           ? $session[$path]['filter']['seccion']          : '';
+            $filter['mesa']             = isset($session[$path]['filter']['mesa'])              ? $session[$path]['filter']['mesa']             : '';
+            $filter['plant']            = isset($session[$path]['filter']['plant'])             ? $session[$path]['filter']['plant']            : '';
+            $filter['task_status']      = isset($session[$path]['filter']['task_status'])       ? $session[$path]['filter']['task_status']      : array(4,5);
 
             $filter['status_options'] = Utilities::get_status_descriptions('production');
             $filter['min_value'] = 1.1;
