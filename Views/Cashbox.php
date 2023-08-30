@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class CashboxViews extends View {
 
-    public static function form_add_initial_movement($path, $workers, $departments, $types, $categories) {
+    public static function form_add_initial_movement($path, $workers, $accounts, $departments, $types, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -18,6 +18,7 @@ class CashboxViews extends View {
             [
                 'path' => $path,
                 'workers' => $workers,
+                'accounts' => $accounts,
                 'departments' => $departments,
                 'types' => $types,
                 'categories' => $categories
@@ -25,7 +26,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_add_movement($path, $reference, $workers, $departments, $types, $categories) {
+    public static function form_add_movement($path, $reference, $workers, $accounts, $departments, $types, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -36,6 +37,7 @@ class CashboxViews extends View {
                 'path' => $path,
                 'reference' => $reference,
                 'workers' => $workers,
+                'accounts' => $accounts,
                 'departments' => $departments,
                 'types' => $types,
                 'categories' => $categories
@@ -43,7 +45,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_edit_movement($path, $movement, $workers, $departments, $cash_regs, $types, $categories) {
+    public static function form_edit_movement($path, $movement, $workers, $accounts, $departments, $cash_regs, $types, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -54,6 +56,7 @@ class CashboxViews extends View {
                 'path' => $path,
                 'movement' => $movement,
                 'workers' => $workers,
+                'accounts' => $accounts,
                 'departments' => $departments,
                 'cash_regs' => $cash_regs,
                 'types' => $types,
