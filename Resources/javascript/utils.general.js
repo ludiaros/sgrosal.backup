@@ -4,6 +4,22 @@ window.addEvent(
     'domready',
     function() {
 
+        document.querySelectorAll('input[name=quantity]').forEach((input) => {
+            input.addEventListener('keyup', (event) => {
+                //console.log(formatNumber(parseFloat(event.target.value.replace('.', ''))))
+                let value = (isNaN(event.target.value.replaceAll('.', '')) || event.target.value=='' ? '0' : event.target.value.replaceAll('.', ''))
+                event.target.value = formatNumber(parseFloat(value))
+            })
+        })
+
+        document.querySelectorAll('form').forEach((form) => {
+            form.addEventListener('submit', () => {
+                document.querySelectorAll('input[name=quantity]').forEach((input) => {
+                    input.value = input.value.replaceAll('.', '')
+                })
+            })
+        })
+
         if ($('icon-preview')!=null) {
             $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
             $('icon').addEvent(
@@ -860,4 +876,11 @@ function render_payments(payments, tbody) {
     });
 
     tbody.innerHTML = rows;
+}
+
+function formatNumber(num) {
+    return num
+        .toFixed(0) // always two decimal digits
+        .replace(".", ",") // replace decimal point character with ","
+        .replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1."); // use " " as a separator
 }

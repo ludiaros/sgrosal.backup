@@ -1,0 +1,137 @@
+<div id="form_add_user" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar terceros
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/users">
+            <div class="col-sm-6 border">
+
+                {% if (user != null) %}
+                <h2 class="fs-6 border-bottom fw-semibold">Actualizar tercero</h2>
+                {% else %}
+                <h2 class="fs-6 border-bottom fw-semibold">Nuevo tercero</h2>
+                {% endif %}
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2 border-danger">
+                        <label class="input-group-text text-secondary border-danger"><i class="fas fa-barcode"></i></label>
+                        <input type="hidden" name="user_type" value="external" />
+                        <input class="form-control p-0 px-2 border-danger" type="number" name="user_data_id" min="0" max="999999" value="{{user != null ? user.user_data_id : '0'}}" readonly />
+                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/users"><i class="fas fa-eraser"></i></a>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-image"></i></label>
+                        <input class="form-control p-0 px-2" type="file" name="photo" accept="image/*" capture="camera" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-id-card"></i></label>
+                        <select class="form-select w-auto p-0 px-2 pe-5" name="document_type">
+                            <option value="">- Tipo -</option>
+                            {% for key,type in document_types %}
+                            <option value="{{key}}" {{user.document_type == key ? 'selected' : ''}}>{{type}}</option>
+                            {% endfor %}
+                        </select>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="document_number" size="20" value="{{user.document_number}}" placeholder="Nro. Documento..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" id="names" name="names" size="20" value="{{user.name}}" placeholder="Nombres..." required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" id="surname" name="surnames" size="20" placeholder="Apellidos..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-location-dot"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" id="address" name="address" size="50" value="{{user.address}}" placeholder="Dirección..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-phone"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" id="phone" name="phone" size="15" value="{{user.phone}}" placeholder="Teléfono..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-at"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" id="email" name="email" size="40" value="{{user.email}}" placeholder="E-mail..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    {% if (user != null) %}
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo"></i> ACTUALIZAR</button>
+                    {% else %}
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Usuarios</h2>
+
+                <div style="height:36em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Documento<br/>Nombre</th>
+                                <th>Direcci&oacute;n<br/>Tel&eacute;fono</th>
+                                <th>E-mail</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{user.document_type}} {{user.document_number}}<br/>{{user.name}}</td>
+                                <td>{{user.address}}<br/>{{user.phone}}</td>
+                                <td>{{user.email}}</td>
+                                <td>
+                                    {% if (user.status == 2) %}
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/users/edit/{{user.user_data_id}}"><i class="fas fa-edit"></i></a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

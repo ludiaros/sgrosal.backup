@@ -214,132 +214,20 @@ class CashboxViews extends View {
         ";
     }
 
-    public static function form_add_user($path, $users, $user) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_settings' method='POST' action='$path/users'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Configurar usuarios
-                        </span>
+    public static function form_add_user($path, $user, $document_types, $users) {
 
-                        <fieldset id='job'>
-        ";
-        if ($user!=null) {
-            parent::$html .= "
-                            <legend>Actualizar usuario</legend>
-            ";
-        }
-        else {
-            parent::$html .= "
-                            <legend>Nuevo usuario</legend>
-            ";
-        }
-        parent::$html .= "
-                            <br /><label class='small'>ID</label>
-                            <input type='hidden' name='user_type' value='external' />
-                            <input type='number' name='user_data_id' min='0' max='999999' value='".($user!=null ? $user['user_data_id'] : '0')."' readonly />
-                            <a href='$path/users'><i class='fas fa-eraser action table clear'></i></a>
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
 
-                            <br /><label class='small'>Foto</label>
-                            <input type='file' name='photo' accept='image/*' capture='camera' />
-
-                            <br /><label class='small obligatory'>Identif.</label>
-                            <select name='document_type'>
-                                ".($user!=null ? "<option value='".$user['document_type']."'>".$user['document_type']."</option>" : '')."
-                                <option value='C.C.'>C.C.</option>
-                                <option value='C.E.'>C.E.</option>
-                                <option value='P.P.'>P.P.</option>
-                                <option value='NIT.'>NIT.</option>
-                            </select>
-                            <input type='text' name='document_number' size='20' placeholder='Número de documento...'  value='".($user!=null ? $user['document_number'] : '')."' required />
-
-                            <br /><label class='small obligatory'>Nombres</label>
-                            <input type='text' name='names' size='20' placeholder='Nombres completos...' value='".($user!=null ? $user['names'] : '')."' required />
-
-                            <br /><label class='small obligatory'>Apellidos</label>
-                            <input type='text' name='surnames' size='20' placeholder='Apellidos completos...' value='".($user!=null ? $user['surnames'] : '')."' required />
-
-                            <br /><label class='small'>Direcci&oacute;n</label>
-                            <input type='text' name='address' size='40' placeholder='Direcci&oacute;n...' value='".($user!=null ? $user['address'] : '')."' />
-
-                            <br /><label class='small'>Teléfono</label>
-                            <input type='number' name='phone' size='15' placeholder='Teléfono' value='".($user!=null ? $user['phone'] : '')."' />
-
-                            <br /><label class='small'>E-mail</label>
-                            <input type='text' name='email' size='40' placeholder='Correo electr&oacute;nico...' value='".($user!=null ? $user['email'] : '')."' />
-
-                            <span class='actions'>
-        ";
-        if ($user!=null) {
-            parent::$html .= "
-                                <button name='action' value='UPDATE' title='Actualizar'><i class='fas fa-redo button update'></i></button>
-            ";
-        }
-        else {
-            parent::$html .= "
-                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-            ";
-        }
-        parent::$html .= "
-                            </span>
-                        </fieldset>
-
-                        <fieldset id='jobs'>
-                            <legend>Usuarios</legend>
-                            <div>
-                                <table class='data'>
-                                    <thead>
-                                        <tr>
-                                            <th>ID</th>
-                                            <th>Nombres<br/>Apellidos</th>
-                                            <th>Direcci&oacute;n<br/>Te&eacute;fono</th>
-                                            <th>E-mail</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-        ";
-        if ($users!=null && count($users)>0) {
-            foreach ($users as $user) {
-                parent::$html .= "
-                                        <tr>
-                                            <td>".$user['user_data_id']."</td>
-                                            <td>".$user['names']."<br/>".$user['surnames']."</td>
-                                            <td>".$user['address']."<br/>".$user['phone']."</td>
-                                            <td>".$user['email']."</td>
-                                            <td>
-
-                ";
-                if ($user['status']=='2') {
-                    parent::$html .= "
-                                                <a href='$path/users/edit/".$user['user_data_id']."'><i class='fas fa-edit action table edit'></i></a>
-                    ";
-                }
-                parent::$html .= "
-                                            </td>
-                                        </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                                    </tbody>
-
-                                    <tfoot>
-                                    </tfoot>
-                                </table>
-                            </div>
-                        </fieldset>
-
-                        <!--
-                        <span class='actions'>
-                            <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                        </span>
-                        -->
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_add_user.html',
+            [
+                'path' => $path,
+                'user' => $user,
+                'document_types' => $document_types,
+                'users' => $users
+            ]
+        );
     }
 
     public static function form_view_ticket($path, $movement) {

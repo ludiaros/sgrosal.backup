@@ -71,22 +71,30 @@ class ObligationsModel {
         );
     }
 
-    public static function add_reference($created_by, $obligation_id, $date_ini, $date_end, $reference) {
+    public static function add_reference($created_by, $obligation_id, $server, $date_ini, $date_end, $reference) {
+
+        $schemas = [
+            'JAZMIN'=>'mng_jazmin_1',
+            'SISANT'=>'mng_jazmin_1',
+            'ROSAL'=>'manager_rosal'
+        ];
+        $schema = $schemas[$server];
 
         require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
         $payment = PG::query(
             "
-            SELECT
-                mcntipodoc, mcnnumedoc::INTEGER,
-                vincedula, vinnombre,
-                mcnvaldebi, mcnvalcred,
-                docdetalle
-            FROM manager_rosal.mngmcn
-            LEFT JOIN manager_rosal.vinculado ON vincedula=mcnvincula
-            LEFT JOIN manager_rosal.mngdoc ON (mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)=(docempresa, docclase, docvinkey, doctipo, docnumero)
-            WHERE mcntipodoc='CECN' AND mcnnumedoc=$reference AND mcnvalcred>0
-            "
+                SELECT
+                    mcntipodoc, mcnnumedoc::INTEGER,
+                    vincedula, vinnombre,
+                    mcnvaldebi, mcnvalcred,
+                    docdetalle
+                FROM $schema.mngmcn
+                LEFT JOIN $schema.vinculado ON vincedula=mcnvincula
+                LEFT JOIN $schema.mngdoc ON (mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)=(docempresa, docclase, docvinkey, doctipo, docnumero)
+                WHERE mcntipodoc IN ('CEN.', 'CECN', 'CNJC') AND mcnnumedoc=$reference AND mcnvalcred>0
+            ",
+            $server
         );
 
         if ($payment!=null) {
@@ -204,13 +212,13 @@ class ObligationsModel {
             }
         }
 
-        /*DB::update(
+        DB::update(
             "
                 UPDATE obligations
                 SET status=33
                 WHERE $where AND obligations.status>32 AND obligations.status!=33 AND CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
-        );*/
+        );
 
         DB::update(
             "
@@ -304,6 +312,7 @@ class ObligationsModel {
                 SELECT
                     obligations.obligation_id, obligations.obligation_description,
                     obligations.quantity, obligations.period, obligations.alert_time,
+                    obligations.server,
                     obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
                     obligations.review_date,
                     movement_types.type_id, movement_types.type_description,

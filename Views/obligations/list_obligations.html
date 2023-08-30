@@ -32,6 +32,7 @@
                         </button>
                         <form class="dropdown-menu" method="POST" action="{{path}}/reference">
                             <input type="hidden" name="obligation_id" value="{{obligation.obligation_id}}" />
+                            <input type="hidden" name="server" value="{{obligation.server}}" />
 
                             <div class="d-flex flex-column gap-1 p-1">
                                 <div class="input-group">

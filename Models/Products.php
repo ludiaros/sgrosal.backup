@@ -593,6 +593,8 @@ class ProductsModel {
                 SELECT
                     DISTINCT(producto.procodigo) AS product_id,
                     producto.pronombre AS product_description,
+                    producto.procorto AS shortname,
+                    producto.proubicaci AS section,
                     producto.proactivo,
                     producto.prolinea
                 FROM manager_rosal.producto

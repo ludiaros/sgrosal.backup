@@ -127,6 +127,8 @@ class Controller {
                         $filter['status'] = array(2);
                         $users = UsersModel::get_user_data($filter);
 
+                        $document_types = UsersModel::get_document_types();
+
                         $user = null;
 
                         if (isset($paths[3]) && $paths[3]=='edit') {
@@ -135,7 +137,7 @@ class Controller {
                         }
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_add_user($path, $users, $user);
+                        CashboxViews::form_add_user($path, $user, $document_types, $users);
                         CashboxViews::close_container();
                     }
                     break;

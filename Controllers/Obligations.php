@@ -121,6 +121,7 @@ class Controller {
                         ObligationsModel::add_reference(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['obligation_id'],
+                            $_POST['server'],
                             $_POST['date_ini'],
                             $_POST['date_end'],
                             $_POST['reference']

@@ -5,6 +5,8 @@ class UsersModel {
 
     public static function add_user($created_by, $document_type, $document_number, $names, $surnames, $photo, $address, $phone, $email, $user_type) {
 
+        $is_provider = ($user_type=='external' ? 1 : 0);
+        $is_employee = ($user_type=='worker' ? 1 : 0);
         DB::insert(
             "
                 INSERT INTO user_data (
@@ -18,6 +20,8 @@ class UsersModel {
                     phone,
                     email,
                     user_type,
+                    is_employee,
+                    is_provider,
                     created_by,
                     creation_date,
                     status
@@ -33,17 +37,27 @@ class UsersModel {
                     '$phone',
                     '$email',
                     '$user_type',
+                    $is_employee,
+                    $is_provider,
                     $created_by,
                     NOW(),
                     2
                 )
             "
         );
+
+        DB::update(
+            "
+                UPDATE IGNORE user_data
+                SET user_type='$user_type', is_employee=0, is_provider=1, status=2
+                WHERE document_number='$document_number' AND status=1
+            "
+        );
     }
 
     public static function add_account($username, $password, $user_data_id, $role_id) {
 
-        if ($cashbox_id==0) {
+        /*if ($cashbox_id==0) {
             DB::insert(
                 "
                     INSERT INTO cashbox (cashbox_name, cashbox_type_id, balance, created_by, status)
@@ -67,7 +81,7 @@ class UsersModel {
                 INSERT INTO user_accounts (username, password, user_data_id, role_id, referrer_id, organization_id, cashbox_id, status)
                 VALUES ('$username', '".sha1($password)."', $user_data_id, $role_id, '$referrer_id', '$organization_id', '$cashbox_id', 2)
             "
-        );
+        );*/
     }
 
     public static function edit_user($user_data_id, $names, $surnames, $photo, $address, $phone, $email) {
@@ -148,6 +162,16 @@ class UsersModel {
                 WHERE $where
             "
         );
+    }
+
+    public static function get_document_types() {
+
+        return [
+            'C.C.'=>'C.C.',
+            'C.E.'=>'C.E.',
+            'P.P.'=>'P.P.',
+            'NIT.'=>'NIT.'
+        ];
     }
 
     public static function get_roles() {
@@ -284,7 +308,7 @@ class UsersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
-                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames, user_data.photo,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
                     user_data.address, user_data.phone, user_data.email,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
