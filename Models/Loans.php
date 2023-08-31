@@ -166,8 +166,8 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    loan_payments.interest=(DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment)-1)*IFNULL(balance,0)*loans.interest_daily/100,
-                    loan_payments.penalty=IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date)-1)*IFNULL(balance,0)*loans.interest_daily/100, 0),
+                    loan_payments.interest=CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment)-1)*IFNULL(balance,0)*loans.interest_daily/100),
+                    loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date)-1)*IFNULL(balance,0)*loans.interest_daily/100, 0)),
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
                 WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
@@ -176,7 +176,7 @@ class LoansModel {
     }
 
     public static function update_loan($created_by, $loan_id, $extension_date, $debt, $quantity, $interest, $fees, $fee, $period) {
-DB::set_debug(true);
+
         DB::insert(
             "
                 INSERT INTO loan_extensions (loan_id, extension_date, quantity, balance, created_by, creation_date, status)
