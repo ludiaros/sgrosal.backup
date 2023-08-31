@@ -22,15 +22,106 @@ if (isset($paths[1])) {
 
     if ($_SERVER['REQUEST_METHOD']=="GET") {
 
+        if ($paths[1]=="empleados") {
+            include "./Models/MYModel.php";
+            echo json_encode(MYModel::get_workers());
+        }
         if ($paths[1]=="ventaspormes") {
             include "./Models/PGModel.php";
-            echo json_encode(PGModel::get_sales_by_month()[1]);
+            echo json_encode(PGModel::get_sistema_compras_Rosal()[1]);
+        }
+        if ($paths[1]=="ventaspormesSJ") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_sistema_compras_SJ()[1]);
+        }
+        if ($paths[1]=="ventaspormesAR") {
+             include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_sistema_compras_AR()[1]);
+        }
+        if ($paths[1]=="ventaspormesJA") {
+            include "./Models/PGModel.php";
+           echo json_encode(PGModel::get_sistema_compras_JA()[1]);
+       }
+        if ($paths[1]=="ventasagrupadas") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_ventas_agrupadas($paths[2]));
+        }
+        if ($paths[1]=="products") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_products($paths[2]));
+        }
+        if ($paths[1]=="entrega_dotacion") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_dotacion($paths[2]));
+        }
+        if ($paths[1]=="labores_destajo") {
+            include "./Models/MYModel.php";
+            echo json_encode(MYModel::get_tasks($paths[2]));
+        }
+        if ($paths[1]=="Remisiones_SA") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Remisiones_SA($paths[2]));
+        }
+        if ($paths[1]=="plants") {
+            include "./Models/Plants.php";
+            echo json_encode(PlantsModel::pg_get_plants());
+        }
+        if ($paths[1]=="Remisiones_Rosal") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Remisiones_Rosal(null));
+        }
+        if ($paths[1]=="pedidos") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_pedidos_automaticos(null));
         }
 
-        /*if ($paths[1]=="personal") {
-            include "./Models/PGModel.php";
-            echo json_encode(PGModel::get_personal($paths[2]));
-        }*/
+        if ($paths[1]=="pedidos_JA") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_pedidos_JAZMIN(null));
     }
-}
+    if ($paths[1]=="Informe_Ventas_JA") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_Informe_Ventas_JA(null));
+    }
+    if ($paths[1]=="Informe_Ventas_SA") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_Informe_Ventas_SA(null));
+    }
+    if ($paths[1]=="ventasagrupadas2023") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_ventas_agrupadas_2023(null));
+
+    }
+    if ($paths[1]=="personalnomina") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_personal_nomina(null));
+    }
+    if ($paths[1]=="personalnominaJA") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_personal_nominaJA(null));
+    }
+    if ($paths[1]=="ventas_linea") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_ventas_linea(null));
+    }
+    if ($paths[1]=="bonsais") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_stocks_bonsais(null));
+    }
+    if ($paths[1]=="precioszonas") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_products_precios(null));
+    }
+    if ($paths[1]=="informebigfertil") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_facturas_bigfertil(null));
+    }
+    if ($paths[1]=="hora_ventas") {
+        include "./Models/PGModel.php";
+        echo json_encode(PGModel::get_hora_ventas(null));
+    }
+    }
+    }
+
+
 ?>

@@ -696,10 +696,10 @@ class ReferralsModel {
                 $where .= " AND LOWER(products.product_description) LIKE '%".strtolower($filter['product'])."%'";
             }
             if (isset($filter['section']) && $filter['section']!=='') {
-                $where .= " AND products.section='".$filter['section']."'";
+                $where .= " AND TRIM(products.section)='".$filter['section']."'";
             }
             if (isset($filter['sections']) && $filter['sections']!==null) {
-                $where .= " AND products.section IN ('".implode("', '", $filter['sections'])."')";
+                $where .= " AND TRIM(products.section) IN ('".implode("', '", $filter['sections'])."')";
             }
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
@@ -713,10 +713,10 @@ class ReferralsModel {
             }
 
             if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
-                $having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
+                //$having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
             }
         }
-
+DB::set_debug(true);
         return DB::select(
             "
                 SELECT
@@ -725,7 +725,7 @@ class ReferralsModel {
                     SUM(referral_items.extracting) AS extracting,
                     SUM(referral_items.ready) AS ready,
                     SUM(referral_items.loaded) AS loaded,
-                    products.product_id, products.product_description, products.section
+                    products.product_id, products.product_description, TRIM(products.section) AS section
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
@@ -857,7 +857,6 @@ class ReferralsModel {
                 LEFT JOIN zones ON referral_comments.zone_id=zones.zone_id
                 WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
-                ORDER BY referral_comment_views.view_date DESC
             "
         );
     }
