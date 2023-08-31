@@ -160,7 +160,7 @@ class SavingsModel {
                 $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
             }
         }
-        DB::set_debug(true);
+
         $funds = DB::select(
             "
                 SELECT
