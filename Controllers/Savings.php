@@ -67,7 +67,7 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['employee'] = true;
+                        $filter['fund'] = 1;
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
                         $categories = CashboxModel::get_movement_categories('fund');

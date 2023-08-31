@@ -57,7 +57,7 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
-                    <input class="form-control p-0 ps-2" type="number" name="received" min="50" max="999999999" step="50" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
+                    <input class="form-control p-0 ps-2" type="currency" name="received" size="10" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
                     <span class="input-group-text p-0 px-2"> de </span>
                     <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{payment.expected|number_format}}</span>
                     {% if (payment.penalty>0) %} <span class="input-group-text bg-white p-0 px-2 quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {% endif %}

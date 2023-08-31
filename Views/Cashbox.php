@@ -242,11 +242,14 @@ class CashboxViews extends View {
                             Ver ticket
                         </span>
                         <div class='printable'>
-                            <br/>S.G. ROSAL
-                            <br/>NIT.
-                            <br/>Tel.
+                            <br/>ARTESANÍAS Y VIVERO EL ROSL S.A.S
+                            <br/>NIT. 900485012
                             <br/>
-                            <br/>".($movement['income']>0 ? 'INGRESO' : 'EGRESO')." DE CAJA Nro. ".$movement['movement_id']."
+                            <br/><label class='small'>DIRECCIÓN: </label>CL 27 3 OESTE 54 VIA RIOFRÍO (TULUÁ - VALLE)
+                            <br/><label class='small'>TELÉFONO: </label>2257151
+                            <br/><label class='small'>CIUDAD: </label>TULUÁ
+                            <br/>
+                            <br/>".($movement['income']>0 ? 'RECIBO DE CAJA' : 'COMPROBANTE DE EGRESO')." Nro. ".$movement['movement_id']."
                             <br/><label class='small'>Fecha: </label>".$movement['movement_date']."
                             <br/>
                             <br/>".($movement['income']>0 ? 'RECIBIMOS DE:' : 'ENTREGAMOS A:')."

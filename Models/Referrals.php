@@ -334,7 +334,7 @@ class ReferralsModel {
                 SELECT
                     mcnfecha, mcnnewfec,
                     mcntipodoc, mcnnumedoc::INTEGER,
-                    procodigo, pronombre, mcndetalle, proubicaci,
+                    procodigo, pronombre, mcndetalle, TRIM(proubicaci) AS proubicaci,
                     vincedula, vinnombre,
                     mcnvende,
                     mcncanti_o AS remisionado,
@@ -356,7 +356,7 @@ class ReferralsModel {
                 SELECT
                     mcnfecha, mcnnewfec,
                     mcntipodoc, mcnnumedoc::INTEGER,
-                    procodigo, pronombre, mcndetalle, proubicaci,
+                    procodigo, pronombre, mcndetalle, TRIM(proubicaci) AS proubicaci,
                     vincedula, vinnombre,
                     mcnvende,
                     mcncanti_o AS remisionado,
@@ -713,10 +713,10 @@ class ReferralsModel {
             }
 
             if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
-                //$having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
+                $having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
             }
         }
-DB::set_debug(true);
+
         return DB::select(
             "
                 SELECT

@@ -246,6 +246,73 @@ class ProductsModel {
         );
     }
 
+    public static function sync_pg_products() {
+
+        $products = PG::query(
+            "
+                SELECT
+                    DISTINCT(producto.procodigo) AS product_id,
+                    producto.pronombre AS product_description,
+                    producto.procorto AS shortname,
+                    producto.proubicaci AS section,
+                    producto.proactivo,
+                    producto.prolinea
+                FROM manager_rosal.producto
+                WHERE producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
+                ORDER BY product_description
+            "
+        );
+
+        $inserts = [];
+        foreach ($products as $product) {
+            $inserts[] = "
+                (
+                    '".trim($product['product_id'])."',
+                    '".trim($product['product_description'])."',
+                    '".trim($product['shortname'])."',
+                    0,
+                    '".trim($product['section'])."',
+                    0,
+                    '',
+                    '".trim($product['prolinea'])."',
+                    0,
+                    2
+                )
+            ";
+        }
+        if (count($inserts)>0) {
+            foreach (array_chunk($inserts, 1000) as $chunk) {
+                DB::update(
+                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, status)
+                    VALUES ".implode(',', $chunk)
+                );
+            }
+        }
+
+        $updates = [];
+        foreach ($products as $product) {
+            $updates[] = "
+                UPDATE IGNORE products
+                SET
+                    product_description='".$product['product_description']."',
+                    shortname='".trim($product['shortname'])."',
+                    section='".trim($product['section'])."',
+                    line_id='".trim($product['prolinea'])."'
+                WHERE product_id='".trim($product['product_id'])."'
+            ";
+        }
+        if (count($updates)>0) {
+            foreach (array_chunk($updates, 1000) as $chunk) {
+                DB::update(
+                    implode(';', $chunk),
+                    $multi=true
+                );
+            }
+        }
+
+        return $products;
+    }
+
     public static function get_full_sections($filter=null) {
 
         $where = "1";
@@ -602,53 +669,6 @@ class ProductsModel {
                 ORDER BY product_description
             "
         );
-
-        /*$inserts = [];
-        foreach ($products as $product) {
-            $inserts[] = "
-                (
-                    '".trim($product['product_id'])."',
-                    '".trim($product['product_description'])."',
-                    '".trim($product['shortname'])."',
-                    0,
-                    '".trim($product['section'])."',
-                    0,
-                    '',
-                    '".trim($product['prolinea'])."',
-                    0,
-                    2
-                )
-            ";
-        }
-        if (count($inserts)>0) {
-            foreach (array_chunk($inserts, 1000) as $chunk) {
-                DB::update(
-                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, status)
-                    VALUES ".implode(',', $chunk)
-                );
-            }
-        }
-
-        $updates = [];
-        foreach ($products as $product) {
-            $updates[] = "
-                UPDATE IGNORE products
-                SET
-                    product_description='".$product['product_description']."',
-                    shortname='".trim($product['shortname'])."',
-                    section='".trim($product['section'])."',
-                    line_id='".trim($product['prolinea'])."'
-                WHERE product_id='".trim($product['product_id'])."'
-            ";
-        }
-        if (count($updates)>0) {
-            foreach (array_chunk($updates, 1000) as $chunk) {
-                DB::update(
-                    implode(';', $chunk),
-                    $multi=true
-                );
-            }
-        }*/
 
         return $products;
     }

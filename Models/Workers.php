@@ -633,6 +633,10 @@ class WorkersModel {
             if (isset($filter['provider']) && $filter['provider']!==null) {
                 $where .= " AND user_data.is_provider=1";
             }
+
+            if (isset($filter['fund']) && $filter['fund']!==null) {
+                $where .= " AND user_data.fund=1";
+            }
         }
 
         return DB::select(

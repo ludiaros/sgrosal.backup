@@ -66,9 +66,9 @@ class Controller {
                                 CashboxViews::form_view_ticket($path, $movement);
                                 CashboxViews::close_container();
 
-                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            //echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             //ERROR MESSAGE
@@ -306,6 +306,7 @@ class Controller {
                 case 'view':
                     $movement = CashboxModel::get_movement($paths[3]);
                     $reference = CashboxModel::get_reference($paths[3]);
+                    $reference = ($reference!=null ? $reference[0] : null);
                     $invoices = CashboxModel::get_invoices($paths[3]);
 
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];

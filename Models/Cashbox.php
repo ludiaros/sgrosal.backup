@@ -8,7 +8,7 @@ class CashboxModel {
         if ($category_id==1 && $parent_id==null) {
             $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
             self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
-            $category_id = 28;
+            //$category_id = 28;
         }
         else {
             self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
@@ -479,7 +479,7 @@ class CashboxModel {
         return DB::select(
             "
                 SELECT
-                    reference.movement_date, movement_categories.category_description,
+                    reference.movement_id, reference.movement_date, movement_categories.category_description,
                     user_data.document_number, user_data.name AS requested_by,
                     reference.income, reference.outcome
                 FROM movements

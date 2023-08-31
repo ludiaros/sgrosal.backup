@@ -77,7 +77,7 @@
                                     <p class="description description-md m-0 p-0" title="{{investment.name|raw}}">{{investment.name|raw}}</p>
                                 </td>
                                 <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}} text-nowrap">
-                                    <p class="quantity m-0 p-0">$ {{investment.income|number_format(2, ',', '.')}}</p>
+                                    <p class="quantity m-0 p-0">$ {{(investment.income - investment.outcome)|number_format(2, ',', '.')}}</p>
                                     <p class="quantity m-0 p-0">{{(investment.netpc*100)|number_format(4, ',', '.')}} %</p>
                                 </td>
                                 <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>

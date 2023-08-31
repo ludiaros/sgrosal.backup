@@ -24,7 +24,7 @@
             <div class="d-inline-flex flex-row gap-2">
                 <div class="input-group my-2">
                     <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
-                    <input class="form-control p-0 ps-2" type="number" name="quantity" min="50" max="{{income + revenue - outcome}}" step="50" value="{{(income + revenue - outcome)|round(-2, 'floor')}}" required />
+                    <input class="form-control p-0 ps-2" type="currency" name="quantity" size="10" max="{{income + revenue - outcome}}" value="{{(income + revenue - outcome)|round(-2, 'floor')}}" required />
                     <span class="input-group-text p-0 px-2"> de </span>
                     <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{(income + revenue - outcome)|number_format(2, ',', '.')}}</span>
 

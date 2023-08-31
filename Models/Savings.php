@@ -160,7 +160,7 @@ class SavingsModel {
                 $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
             }
         }
-
+        DB::set_debug(true);
         $funds = DB::select(
             "
                 SELECT
@@ -177,7 +177,7 @@ class SavingsModel {
             "
         );
 
-        if ($funds!=null && count($funds)>0) {
+        if (is_array($funds) && count($funds)>0) {
             return $funds[0];
         }
         return ['total'=>0, 'nettotal'=>0];
@@ -206,7 +206,7 @@ class SavingsModel {
                 WHERE $where
             "
         );
-        if ($collected!=null && count($collected)>0) {
+        if (is_array($collected) && count($collected)>0) {
             return $collected[0];
         }
         return ['total'=>0, 'insurance'=>0];
@@ -366,7 +366,7 @@ class SavingsModel {
             "
         );
 
-        if ($totals!=null && count($totals)>0) {
+        if (is_array($totals) && count($totals)>0) {
             return $totals[0];
         }
         else {

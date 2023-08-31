@@ -44,6 +44,11 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'sync':
+                    ProductsModel::sync_pg_products();
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'section':
                     ProductsModel::update_section($_POST['product_id'], $_POST['section']);
                     echo "<script>window.location.href = '$path';</script>";
