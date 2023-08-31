@@ -5,6 +5,11 @@ window.addEvent(
     function() {
 
         document.querySelectorAll('input[type=currency]').forEach((input) => {
+
+            let value = input.value.replaceAll('.', '')
+            value = (isNaN(value) || input.value=='' ? '0' : value)
+            input.value = formatNumber(parseInt(value))
+
             input.addEventListener('input', (event) => {
                 let value = event.target.value.replaceAll('.', '')
                 console.log(value)
