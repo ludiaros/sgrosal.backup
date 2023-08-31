@@ -14,7 +14,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
                         <label class="input-group-text p-0 px-2" name="obligation_id">{{obligation.obligation_id}}</label>
-                        <input class="form-control w-auto p-0 px-2" type="text" size="50" value="{{obligation.obligation_description}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="50" value="{{obligation.obligation_description|raw}}" readonly />
                     </div>
                 </div>
 
@@ -24,7 +24,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
                         <label class="input-group-text p-0 px-2">{{obligation.type_description}}</label>
-                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{obligation.category_description}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{obligation.category_description|raw}}" readonly />
                     </div>
                 </div>
 

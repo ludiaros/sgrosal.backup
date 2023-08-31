@@ -76,6 +76,7 @@ class ObligationsModel {
         $schemas = [
             'JAZMIN'=>'mng_jazmin_1',
             'SISANT'=>'mng_jazmin_1',
+            'SJYBT'=>'manager_sanjoaquin',
             'ROSAL'=>'manager_rosal'
         ];
         $schema = $schemas[$server];
@@ -92,7 +93,7 @@ class ObligationsModel {
                 FROM $schema.mngmcn
                 LEFT JOIN $schema.vinculado ON vincedula=mcnvincula
                 LEFT JOIN $schema.mngdoc ON (mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)=(docempresa, docclase, docvinkey, doctipo, docnumero)
-                WHERE mcntipodoc IN ('CEN.', 'CECN', 'CNJC') AND mcnnumedoc=$reference AND mcnvalcred>0
+                WHERE mcntipodoc IN ('CEN.', 'CECN', 'CNJC', 'ESC') AND mcnnumedoc=$reference AND mcnvalcred>0
             ",
             $server
         );

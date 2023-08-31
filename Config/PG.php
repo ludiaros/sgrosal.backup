@@ -17,6 +17,12 @@ class PG {
             'pass' => "vistasrosal*",
             'db' => "postgres"
         ],
+        'SJYBT' => [
+            'host' => "192.168.2.180",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
+            'db' => "postgres"
+        ],
         'SISANT' => [
             'host' => "192.168.2.185",
             'user' => "mng_dataview",

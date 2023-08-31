@@ -290,7 +290,7 @@ class ProductsModel {
                 UNION
                 SELECT 'LDM' AS section
                 UNION
-                SELECT DISTINCT(products.section) AS section
+                SELECT DISTINCT(TRIM(products.section)) AS section
                 FROM referral_items
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
