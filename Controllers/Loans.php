@@ -54,6 +54,7 @@ class Controller {
                                 $_POST['quantity'],
                                 $_POST['interest'],
                                 $_POST['fees'],
+                                $_POST['fee'],
                                 $_POST['period']
                             );
                             if ($_POST['action']=='PRINT') {
@@ -128,22 +129,20 @@ class Controller {
 
                 case 'extend':
                     if (isset($_POST['action'])) {
-                        if ($_POST['received']>0) {
-                            $payment = LoansModel::update_payment(
+                        if ($_POST['quantity']>0) {
+                            LoansModel::update_loan(
                                 $_SESSION[$appname]['profile']['id'],
-                                $_POST['payment_id'],
                                 $_POST['loan_id'],
-                                $_POST['payment_date'],
-                                $_POST['received'],
+                                $_POST['extension_date'],
+                                $_POST['debt'],
+                                $_POST['quantity'],
+                                $_POST['interest'],
+                                $_POST['fees'],
+                                $_POST['fee'],
+                                $_POST['period'],
                                 $_POST['observations']
                             );
-                            if ($payment!=null) {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                            else {
-                                //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
-                            }
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             //ERROR MESSAGE

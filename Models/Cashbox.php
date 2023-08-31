@@ -198,7 +198,7 @@ class CashboxModel {
             "
                 UPDATE movements
                 SET status=123
-                WHERE movement_id=$movement_id
+                WHERE movement_id=$movement_id OR parent_id=$movement_id
             "
         );
     }

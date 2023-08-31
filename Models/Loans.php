@@ -9,13 +9,13 @@ class LoansModel {
         '15 DAY'=>15
     ];
 
-    public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $period) {
+    public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period) {
 
         $q = (float) $quantity;
         $i = (float) $interest / 100;
         $f = (float) $fees;
 
-        $fee = ceil(($q * (((1 + $i)**$f)*$i) / (((1 + $i)**$f)-1) / 50)) * 50;
+        //$fee = ceil(($q * (((1 + $i)**$f)*$i) / (((1 + $i)**$f)-1) / 50)) * 50;
 
         $status = DB::insert(
             "
@@ -166,11 +166,47 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    loan_payments.interest=DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment)*IFNULL(balance,0)*loans.interest_daily/100,
-                    loan_payments.penalty=IF(DATEDIFF('$date_end', due_date)>5, DATEDIFF('$date_end', due_date)*IFNULL(balance,0)*loans.interest_daily/100, 0),
+                    loan_payments.interest=(DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment)-1)*IFNULL(balance,0)*loans.interest_daily/100,
+                    loan_payments.penalty=IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date)-1)*IFNULL(balance,0)*loans.interest_daily/100, 0),
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
                 WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
+            "
+        );
+    }
+
+    public static function update_loan($created_by, $loan_id, $extension_date, $debt, $quantity, $interest, $fees, $fee, $period) {
+DB::set_debug(true);
+        DB::insert(
+            "
+                INSERT INTO loan_extensions (loan_id, extension_date, quantity, balance, created_by, creation_date, status)
+                VALUES ($loan_id, '$extension_date', $quantity, $debt+$quantity, $created_by, NOW(), 2)
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE loans
+                SET
+                    quantity=quantity+$quantity,
+                    interest=$interest,
+                    interest_daily=$interest/".self::$days[$period].",
+                    fee=$fee,
+                    period='$period',
+                    last_payment='$extension_date'
+                WHERE loan_id=$loan_id
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE loan_payments, loans
+                SET
+                    last_payment='$extension_date',
+                    due_date=DATE_ADD(DATE(NOW()), INTERVAL $period)
+                    debt=debt+$quantity,
+                    balance=balance+$quantity
+                WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.status=165
             "
         );
     }

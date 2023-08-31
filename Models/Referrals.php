@@ -857,6 +857,7 @@ class ReferralsModel {
                 LEFT JOIN zones ON referral_comments.zone_id=zones.zone_id
                 WHERE $where
                 GROUP BY referral_comments.referral_id, referral_comments.zone_id
+                ORDER BY referral_comment_views.view_date DESC
             "
         );
     }
