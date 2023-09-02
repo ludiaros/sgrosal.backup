@@ -109,7 +109,7 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['seccion']!=='' && $_POST['cantidad_ingresada']!=='') {
+                        if ($_POST['cantidad_ingresada']!=='') {
                             TasksModel::edit_task(
                                 $_POST['task_id'],
                                 $_POST['seccion'],
