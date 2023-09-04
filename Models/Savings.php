@@ -61,10 +61,19 @@ class SavingsModel {
             "
         );
 
-        if ($status) {
-            return true;
-        }
-        return null;
+        return DB::select(
+            "
+                SELECT
+                    fund_investments.investment_id,
+                    fund_investments.investment_date, fund_investments.observations,
+                    fund_investments.income,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                WHERE investment_date='$investment_date' AND worker_id=$worker_id AND category_id=$category_id AND observations='$observations'
+            "
+        )[0];
     }
 
     public static function update_revenue($created_by, $revenue, $insurance) {
@@ -101,13 +110,15 @@ class SavingsModel {
         }
     }
 
-    public static function withdraw_savings($document_number, $quantity) {
+    public static function withdraw_savings($created_by, $withdraw_date, $worker_id, $quantity, $observations) {
+
+        $q = $quantity;
 
         $investments = DB::select(
             "
                 SELECT *
                 FROM fund_investments
-                WHERE worker_id='$document_number' AND (income-outcome)>0
+                WHERE worker_id='$worker_id' AND (income-outcome)>0
             "
         );
 
@@ -116,7 +127,7 @@ class SavingsModel {
             $outcome = min($investment['income']-$investment['outcome'], $quantity);
             $quantity = $quantity - $outcome;
             if ($outcome>0) {
-                $updates[] = "UPDATE fund_investments SET outcome=outcome+$outcome WHERE investment_id=".$investment['investment_id'];
+                $updates[] = "UPDATE fund_investments SET outcome=outcome+$outcome, last_update=DATE(NOW()) WHERE investment_id=".$investment['investment_id'];
             }
         }
 
@@ -126,6 +137,7 @@ class SavingsModel {
                 $multi=true
             );
         }
+
         /*DB::update(
             "
                 SET @quantity = $quantity;
@@ -134,6 +146,43 @@ class SavingsModel {
                 WHERE worker_id='$document_number' AND (income-outcome)>0
             "
         );*/
+
+        $status = DB::insert(
+            "
+                INSERT INTO fund_withdraws (
+                    withdraw_date,
+                    worker_id,
+                    observations,
+                    quantity,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$withdraw_date',
+                    $worker_id,
+                    '".htmlentities($observations)."',
+                    $q,
+                    $created_by,
+                    NOW(),
+                    172
+                )
+            "
+        );
+
+        return DB::select(
+            "
+                SELECT
+                    fund_withdraws.withdraw_id,
+                    fund_withdraws.withdraw_date, fund_withdraws.observations,
+                    fund_withdraws.quantity,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM fund_withdraws
+                INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
+                WHERE withdraw_date='$withdraw_date' AND worker_id=$worker_id AND observations='$observations'
+            "
+        )[0];
     }
 
     public static function get_current_period($date_end) {

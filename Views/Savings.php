@@ -8,13 +8,13 @@ use Twig\Loader\FilesystemLoader;
 
 class SavingsViews extends View {
 
-    public static function form_add_investment($path, $workers, $categories) {
+    public static function form_add_savings($path, $workers, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_add_investments.html',
+            'form_add_savings.html',
             [
                 'path' => $path,
                 'workers' => $workers,
@@ -57,6 +57,32 @@ class SavingsViews extends View {
                 'outcome' => $outcome,
                 'revenue' => $revenue,
                 'investments' => $investments
+            ]
+        );
+    }
+
+    public static function form_view_ticket($path, $type_name, $type, $id, $date, $income, $outcome, $document_type, $document_number, $name, $phone, $center, $category_description, $details) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_ticket.html',
+            [
+                'path' => $path,
+                'type_name' => $type_name,
+                'type' => $type,
+                'id' => $id,
+                'date' => $date,
+                'income' => $income,
+                'outcome' => $outcome,
+                'document_type' => $document_type,
+                'document_number' => $document_number,
+                'name' => $name,
+                'phone' => $phone,
+                'center' => $center,
+                'category_description' => $category_description,
+                'details' => $details
             ]
         );
     }

@@ -90,7 +90,7 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['employee'] = true;
+                        $filter['fund'] = 1;
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
 
@@ -133,9 +133,9 @@ class Controller {
                                 );
                                 LoansViews::close_container();
 
-                                //echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            //echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             //ERROR MESSAGE

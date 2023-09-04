@@ -12,7 +12,6 @@ window.addEvent(
 
             input.addEventListener('input', (event) => {
                 let value = event.target.value.replaceAll('.', '')
-                console.log(value)
                 value = (isNaN(value) || event.target.value=='' ? '0' : value)
                 event.target.value = formatNumber(parseInt(value))
             })

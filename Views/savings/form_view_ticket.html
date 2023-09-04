@@ -1,0 +1,52 @@
+<div class='printable'>
+    <br/>ARTESANÍAS Y VIVERO EL ROSAL S.A.S
+    <br/>NIT. 900485012
+    <br/>
+    <br/><label class='small'>DIRECCIÓN: </label>CL 27 3 OESTE 54 VIA RIOFRÍO (TULUÁ - VALLE)
+    <br/><label class='small'>TELÉFONO: </label>2257151
+    <br/><label class='small'>CIUDAD: </label>TULUÁ
+    <br/>
+    <br/>{{type_name}} ({{type}}) Nro. {{id}}
+    <br/><label class='small'>Fecha: </label>{{date}}
+    <br/>
+    <br/>{{income > 0 ? 'RECIBIMOS DE:' : 'ENTREGAMOS A:'}}
+    <br/><label class='small'>Nro. Doc.: </label>{{document_type}} {{document_number}}
+    <br/><label class='small'>Nombre: </label>{{name}}
+    <br/><label class='small'>Tel&eacute;fono: </label>{{phone}}
+    <br/><label class='small'>C. Costos: </label> {{center}}
+    <br/>
+    <br/>
+    <table class='data'>
+        <thead>
+            <tr>
+                <th>Desc.</th>
+                <th class='quantity'>Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    {{category_description}}
+                    {{(details != '' ? '<br/>'~details : '')|raw}}
+                </td>
+                <td class='quantity'>$ {{(income > 0 ? income : outcome)|number_format(0, ',', '.')}}</td>
+            </tr>
+        </tbody>
+    </table>
+    <br/>
+    <br/>
+    <table class='data no-line'>
+        <thead>
+            <tr>
+                <th class='centered'>Elabor&oacute;</th>
+                <th class='centered'>{{income > 0 ? 'Entreg&oacute;' : 'Recibi&oacute;'}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><br/><br/><br/><br/></td>
+                <td><br/><br/><br/><br/></td>
+            </tr>
+        </tbody>
+    </table>
+</div>

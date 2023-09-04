@@ -45,23 +45,37 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=="CREATE") {
-                            $investment = SavingsModel::add_savings(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['investment_date'],
-                                $_POST['worker_id'],
-                                $_POST['category_id'],
-                                $_POST['observations'],
-                                $_POST['quantity']
+                        $investment = SavingsModel::add_savings(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['investment_date'],
+                            $_POST['worker_id'],
+                            $_POST['category_id'],
+                            $_POST['observations'],
+                            $_POST['quantity']
+                        );
+                        if ($_POST['action']=='PRINT') {
+                            SavingsViews::open_container($home, $path, $group, $title);
+                            SavingsViews::form_view_ticket(
+                                $path,
+                                $type_name = 'RECIBO DE CAJA',
+                                $type = 'RCAH',
+                                $id = $investment['investment_id'],
+                                $date = $investment['investment_date'],
+                                $income = $investment['income'],
+                                $outcome = 0,
+                                $document_type = $investment['document_type'],
+                                $document_number = $investment['document_number'],
+                                $name = $investment['name'],
+                                $phone = $investment['phone'],
+                                $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                $category_description = 'AHORRO',
+                                $details = $investment['observations']
                             );
-                            if ($investment!=null) {
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                            else {
-                                //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
-                            }
+                            SavingsViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -73,7 +87,7 @@ class Controller {
                         $categories = CashboxModel::get_movement_categories('fund');
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_add_investment($path, $workers, $categories);
+                        SavingsViews::form_add_savings($path, $workers, $categories);
                         SavingsViews::close_container();
                     }
                     break;
@@ -121,13 +135,36 @@ class Controller {
 
                 case 'withdraw':
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=="WITHDRAW") {
-                            SavingsModel::withdraw_savings(
-                                $_POST['worker_id'],
-                                $_POST['quantity']
+                        $witdraw = SavingsModel::withdraw_savings(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['withdraw_date'],
+                            $_POST['worker_id'],
+                            $_POST['quantity'],
+                            $_POST['observations']
+                        );
+                        if ($_POST['action']=='PRINT') {
+                            SavingsViews::open_container($home, $path, $group, $title);
+                            SavingsViews::form_view_ticket(
+                                $path,
+                                $type_name = 'COMPROBANTE DE EGRESO',
+                                $type = 'CEAH',
+                                $id = $witdraw['withdraw_id'],
+                                $date = $witdraw['withdraw_date'],
+                                $income = 0,
+                                $outcome = $witdraw['quantity'],
+                                $document_type = $witdraw['document_type'],
+                                $document_number = $witdraw['document_number'],
+                                $name = $witdraw['name'],
+                                $phone = $witdraw['phone'],
+                                $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                $category_description = 'REINTEGRO',
+                                $details = $witdraw['observations']
                             );
-                            echo "<script>window.history.go(-1);</script>";
+                            SavingsViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
+                        echo "<script>window.history.go(-1);</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];

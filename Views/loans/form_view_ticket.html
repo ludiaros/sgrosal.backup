@@ -27,7 +27,7 @@
             <tr>
                 <td>
                     {{category_description}}
-                    {{details != '' ? '<br/>'~details : ''}}
+                    {{(details != '' ? '<br/>'~details : '')|raw}}
                 </td>
                 <td class='quantity'>$ {{(income > 0 ? income : outcome)|number_format(0, ',', '.')}}</td>
             </tr>
