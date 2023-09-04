@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/view">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/print/loan/{{loan.loan_id}}">
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
 
@@ -73,6 +73,12 @@
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
                         <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones adicionales..." cols="50" readonly>{{loan.observations}}</textarea>
                     </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
                 </div>
             </div>
 

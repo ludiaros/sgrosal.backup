@@ -54,7 +54,7 @@ class LoansViews extends View {
         );
     }
 
-    public static function form_view_ticket($path, $loan, $periods, $payments) {
+    public static function form_view_ticket($path, $type_name, $type, $id, $date, $income, $outcome, $document_type, $document_number, $name, $phone, $center, $category_description, $details) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
@@ -63,9 +63,19 @@ class LoansViews extends View {
             'form_view_ticket.html',
             [
                 'path' => $path,
-                'loan' => $loan,
-                'periods' => $periods,
-                'payments' => $payments
+                'type_name' => $type_name,
+                'type' => $type,
+                'id' => $id,
+                'date' => $date,
+                'income' => $income,
+                'outcome' => $outcome,
+                'document_type' => $document_type,
+                'document_number' => $document_number,
+                'name' => $name,
+                'phone' => $phone,
+                'center' => $center,
+                'category_description' => $category_description,
+                'details' => $details
             ]
         );
     }

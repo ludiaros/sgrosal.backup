@@ -59,7 +59,22 @@ class Controller {
                             );
                             if ($_POST['action']=='PRINT') {
                                 LoansViews::open_container($home, $path, $group, $title);
-                                //LoansViews::form_view_ticket($path, $loan);
+                                LoansViews::form_view_ticket(
+                                    $path,
+                                    $type_name = 'COMPROBANTE DE EGRESO',
+                                    $type = 'CEPR',
+                                    $id = $loan['loan_id'],
+                                    $date = $loan['loan_date'],
+                                    $income = 0,
+                                    $outcome = $loan['quantity'],
+                                    $document_type = $loan['document_type'],
+                                    $document_number = $loan['document_number'],
+                                    $name = $loan['name'],
+                                    $phone = $loan['phone'],
+                                    $center = 'FONDO DE EMPLEADOS',
+                                    $category_description = 'PRÉSTAMO',
+                                    $details = $loan['observations']
+                                );
                                 LoansViews::close_container();
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
@@ -88,7 +103,7 @@ class Controller {
                     break;
 
                 case 'payment':
-                    if (isset($_POST['action'])) {
+                    if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
                         if ($_POST['received']>0) {
                             $payment = LoansModel::update_payment(
                                 $_SESSION[$appname]['profile']['id'],
@@ -98,13 +113,29 @@ class Controller {
                                 $_POST['received'],
                                 $_POST['observations']
                             );
-                            if ($payment!=null) {
-                                echo "<script>window.location.href = '$path';</script>";
+                            if ($_POST['action']=='PRINT') {
+                                LoansViews::open_container($home, $path, $group, $title);
+                                LoansViews::form_view_ticket(
+                                    $path,
+                                    $type_name = 'RECIBO DE CAJA',
+                                    $type = 'RCPR',
+                                    $id = $payment['payment_id'],
+                                    $date = $payment['payment_date'],
+                                    $income = $payment['received'],
+                                    $outcome = 0,
+                                    $document_type = $payment['document_type'],
+                                    $document_number = $payment['document_number'],
+                                    $name = $payment['name'],
+                                    $phone = $payment['phone'],
+                                    $center = 'FONDO DE EMPLEADOS',
+                                    $category_description = 'ABONO',
+                                    $details = $payment['observations']
+                                );
+                                LoansViews::close_container();
+
+                                //echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            else {
-                                //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
-                            }
+                            //echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
                             //ERROR MESSAGE
@@ -166,10 +197,28 @@ class Controller {
                     break;
 
                 case 'print':
-                    $loan = LoansModel::get_loan($paths[3]);
-                    LoansViews::open_container($home, $path, $group, $title);
-                    //LoansViews::form_view_ticket($path, $loan[0]);
-                    LoansViews::close_container();
+                    if ($paths[3]=='loan') {
+                        $loan = LoansModel::get_loan($paths[4]);
+
+                        LoansViews::open_container($home, $path, $group, $title);
+                        LoansViews::form_view_ticket(
+                            $path,
+                            $type_name = 'COMPROBANTE DE EGRESO',
+                            $type = 'CEPR',
+                            $id = $loan[0]['loan_id'],
+                            $date = $loan[0]['loan_date'],
+                            $income = 0,
+                            $outcome = $loan[0]['quantity'],
+                            $document_type = $loan[0]['document_type'],
+                            $document_number = $loan[0]['document_number'],
+                            $name = $loan[0]['name'],
+                            $phone = $loan[0]['phone'],
+                            $center = 'FONDO DE EMPLEADOS',
+                            $category_description = 'PRÉSTAMO',
+                            $details = $loan[0]['observations']
+                        );
+                        LoansViews::close_container();
+                    }
 
                     echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;

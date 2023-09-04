@@ -52,13 +52,20 @@ class LoansModel {
 
             $loan = DB::select(
                 "
-                    SELECT loan_id, loan_date, worker_id, quantity, interest, fee, period
+                    SELECT
+                        loans.loan_id, loans.loan_date,
+                        user_data.document_type, user_data.document_number, user_data.name,
+                        user_data.address, user_data.phone,
+                        loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
+                        loans.observations
                     FROM loans
-                    WHERE loan_date='$loan_date' AND worker_id=$worker_id AND status=160
+                    LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                    WHERE loans.loan_date='$loan_date' AND loans.worker_id=$worker_id AND loans.status=160
                 "
             )[0];
 
             self::add_payment($loan['loan_id'], $loan['loan_date'], $loan['period'], $loan['fee'], $loan['quantity'], 0, $i*$loan['quantity'], $i);
+
             return $loan;
         }
 
@@ -140,9 +147,17 @@ class LoansModel {
 
             $payment = DB::select(
                 "
-                    SELECT payment_id, loan_id, due_date, payment_date, debt, penalty, expected, received, capital, interest, balance, observations, updated_by, update_date, status
+                    SELECT
+                        loan_payments.payment_id,
+                        loan_payments.payment_date, loan_payments.due_date,
+                        loan_payments.received, loan_payments.penalty, loan_payments.interest, loan_payments.balance,
+                        loan_payments.observations,
+                        user_data.document_type, user_data.document_number, user_data.name,
+                        user_data.address, user_data.phone
                     FROM loan_payments
-                    WHERE payment_id=$payment_id
+                    LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
+                    LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                    WHERE loan_payments.payment_id=$payment_id
                 "
             )[0];
 
@@ -155,6 +170,8 @@ class LoansModel {
             )[0];
 
             self::add_payment($loan_id, $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
+
+            return $payment;
         }
 
         return null;
@@ -166,8 +183,8 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    loan_payments.interest=CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment)-1)*IFNULL(balance,0)*loans.interest_daily/100),
-                    loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date)-1)*IFNULL(balance,0)*loans.interest_daily/100, 0)),
+                    loan_payments.interest=CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment))*IFNULL(balance,0)*loans.interest_daily/100),
+                    loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date))*IFNULL(balance,0)*loans.interest_daily/100, 0)),
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
                 WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
@@ -261,6 +278,7 @@ class LoansModel {
                 SELECT
                     loans.loan_id, loans.loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     SUM(loan_payments.capital) AS paid,
                     loans.observations
