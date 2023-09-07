@@ -97,7 +97,7 @@ class ProductsViews extends View {
         );
     }
 
-    public static function form_print_inventory_control($path, $control_items) {
+    public static function form_print_inventory_control($path, $control_items, $full) {
 
         $loader = new FilesystemLoader(__DIR__ . '/products');
         $twig = new Environment($loader);
@@ -106,7 +106,8 @@ class ProductsViews extends View {
             'form_print_inventory_control.html',
             [
                 'path' => $path,
-                'control_items' => $control_items
+                'control_items' => $control_items,
+                'full' => $full
             ]
         );
     }

@@ -104,7 +104,7 @@ class TasksModel {
                     $calification,
                     $created_by,
                     NOW(),
-                    4
+                    ".($created_by==58 ? 7 : 4)."
                 );
             "
         );
@@ -161,6 +161,17 @@ class TasksModel {
                     calification=$calification
                     $precio_unidad
                     $status
+                WHERE task_id=$task_id;
+            "
+        );
+    }
+
+    public static function approve_task($updated_by, $task_id) {
+
+        DB::update(
+            "
+                UPDATE tasks
+                SET status=4, updated_by=$updated_by, update_date=NOW()
                 WHERE task_id=$task_id;
             "
         );
@@ -227,6 +238,12 @@ class TasksModel {
                 break;
 
                 case 'SP01':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
+                case 'AP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";
@@ -328,6 +345,12 @@ class TasksModel {
                 break;
 
                 case 'SP01':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
+                case 'AP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";

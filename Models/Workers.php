@@ -123,9 +123,9 @@ class WorkersModel {
                 VALUES (
                     '$document_type',
                     '$document_number',
-                    '".htmlentities($names)." ".htmlentities($surnames)."',
-                    '".htmlentities($names)."',
-                    '".htmlentities($surnames)."',
+                    '".htmlentities(trim($surnames))." ".htmlentities(trim($names))."',
+                    '".htmlentities(trim($names))."',
+                    '".htmlentities(trim($surnames))."',
                     '$photo',
                     '".htmlentities($address)."',
                     '".htmlentities($city)."',
@@ -190,22 +190,32 @@ class WorkersModel {
         );
     }
 
-    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $photo) {
+    public static function add_reference($worker_id, $reference_type, $reference_name, $reference_occupation, $reference_address, $reference_phone) {
 
-        DB::update(
+        DB::insert(
             "
-                UPDATE user_data
-                SET
-                    document_type='$document_type',
-                    document_number='$document_number',
-                    name='".htmlentities($name)."',
-                    ".($photo!='' ? "photo='$photo'," : "")."
-                    address='$address',
-                    city='$city',
-                    phone='$phones',
-                    email='$email',
-                    driver_license='$driver_license'
-                WHERE user_data_id=$user_data_id;
+                INSERT INTO worker_references (worker_id, reference_type, reference_name, reference_occupation, reference_address, reference_phone)
+                VALUES ($worker_id, '$reference_type', '$reference_name', '$reference_occupation', '$reference_address', '$reference_phone')
+            "
+        );
+    }
+
+    public static function add_vacation($worker_id, $date_ini, $period, $days, $status) {
+
+        DB::insert(
+            "
+                INSERT INTO vacations (worker_id, date_ini, period, days, status)
+                VALUES ($worker_id, '$date_ini', '$period', $days, $status)
+            "
+        );
+    }
+
+    public static function add_relative($worker_id, $rel_name, $relationship, $birthdate) {
+
+        DB::insert(
+            "
+                INSERT INTO relatives (worker_id, rel_name, relationship, birthdate)
+                VALUES ($worker_id, '$rel_name', '$relationship', '$birthdate')
             "
         );
     }
@@ -241,6 +251,27 @@ class WorkersModel {
                     ".($end_date!='' ? "'$end_date'" : 'NULL').",
                     ".($wage!='' ? $wage : '1160000')."
                 )
+            "
+        );
+    }
+
+    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $profile, $photo) {
+
+        DB::update(
+            "
+                UPDATE user_data
+                SET
+                    document_type='$document_type',
+                    document_number='$document_number',
+                    name='".htmlentities($name)."',
+                    ".($photo!='' ? "photo='$photo'," : "")."
+                    profile='".htmlentities(trim($profile))."',
+                    address='$address',
+                    city='$city',
+                    phone='$phones',
+                    email='$email',
+                    driver_license='$driver_license'
+                WHERE user_data_id=$user_data_id;
             "
         );
     }
@@ -290,6 +321,28 @@ class WorkersModel {
         );
     }
 
+    public static function get_contract_types() {
+
+        return DB::select(
+            "
+                SELECT type_id, contract_type
+                FROM contract_types
+                WHERE status=2
+            "
+        );
+    }
+
+    public static function get_vacations($worker_id) {
+
+        return DB::select(
+            "
+                SELECT date_ini, period, days, status
+                FROM vacations
+                WHERE worker_id=$worker_id
+            "
+        );
+    }
+
     public static function delete_study($study_id) {
 
         DB::delete(
@@ -310,65 +363,12 @@ class WorkersModel {
         );
     }
 
-    public static function get_contract_types() {
+    public static function delete_reference($reference_id) {
 
-        return DB::select(
+        DB::delete(
             "
-                SELECT type_id, contract_type
-                FROM contract_types
-                WHERE status=2
-            "
-        );
-    }
-
-    public static function add_vacation($worker_id, $date_ini, $period, $days, $status) {
-
-        DB::insert(
-            "
-                INSERT INTO vacations (worker_id, date_ini, period, days, status)
-                VALUES ($worker_id, '$date_ini', '$period', $days, $status)
-            "
-        );
-    }
-
-    public static function get_vacations($worker_id) {
-
-        return DB::select(
-            "
-                SELECT date_ini, period, days, status
-                FROM vacations
-                WHERE worker_id=$worker_id
-            "
-        );
-    }
-
-    public static function add_reference($worker_id, $ref_name, $ref_address, $ref_phone, $type, $details) {
-
-        DB::insert(
-            "
-                INSERT INTO personal_references (worker_id, ref_name, ref_address, ref_phone, type, details)
-                VALUES ($worker_id, '$ref_name', '$ref_address', '$ref_phone', '$type', '$details')
-            "
-        );
-    }
-
-    public static function get_references($worker_id) {
-
-        return DB::select(
-            "
-                SELECT ref_name, ref_address, ref_phone, type, details
-                FROM personal_references
-                WHERE worker_id=$worker_id
-            "
-        );
-    }
-
-    public static function add_relative($worker_id, $rel_name, $relationship, $birthdate) {
-
-        DB::insert(
-            "
-                INSERT INTO relatives (worker_id, rel_name, relationship, birthdate)
-                VALUES ($worker_id, '$rel_name', '$relationship', '$birthdate')
+                DELETE FROM worker_references
+                WHERE reference_id=$reference_id
             "
         );
     }
@@ -533,6 +533,27 @@ class WorkersModel {
             "
                 SELECT experience_id, worker_id, company_name, position_name, city, work_description, start_date, end_date
                 FROM worker_experience
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_worker_references($filter) {
+
+        $where = "1";
+        $order = "worker_references.reference_name DESC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_references.worker_id=".$filter['worker_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT reference_id, worker_id, reference_type, reference_name, reference_occupation, reference_address, reference_phone
+                FROM worker_references
                 WHERE $where
                 ORDER BY $order
             "

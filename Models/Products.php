@@ -474,7 +474,7 @@ class ProductsModel {
             "
                 SELECT
                     inventory_control_items.control_id, inventory_control_items.expected, inventory_control_items.reported,
-                    inventory_control_items.details, inventory_control_items.observations,
+                    inventory_control_items.details, inventory_control_items.observations, user_data.name,
                     inventory_controls.control_date, inventory_controls.control_observations, warehouses.warehouse_name,
                     products.product_id, products.product_description,
                     created.username AS created_by, inventory_controls.creation_date,
@@ -482,6 +482,7 @@ class ProductsModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM inventory_control_items
                 LEFT JOIN inventory_controls ON inventory_controls.control_id=inventory_control_items.control_id
+                LEFT JOIN user_data ON user_data.user_data_id=inventory_controls.assigned_to
                 LEFT JOIN warehouses ON warehouses.warehouse_id=inventory_controls.warehouse_id
                 LEFT JOIN products ON products.product_id=inventory_control_items.product_id
                 LEFT JOIN user_accounts AS created ON created.user_id=inventory_controls.created_by

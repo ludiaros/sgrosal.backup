@@ -35,7 +35,7 @@ class WorkersViews extends View {
         );
     }
 
-    public static function form_edit_worker($path, $worker, $observations, $studies, $experience) {
+    public static function form_edit_worker($path, $worker, $observations, $studies, $experience, $references) {
 
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
@@ -47,12 +47,13 @@ class WorkersViews extends View {
                 'worker' => $worker,
                 'observations' => $observations,
                 'studies' => $studies,
-                'experience' => $experience
+                'experience' => $experience,
+                'references' => $references
             ]
         );
     }
 
-    public static function form_view_worker($path, $worker, $contracts, $observations, $studies, $experience) {
+    public static function form_view_worker($path, $worker, $contracts, $observations, $studies, $experience, $references) {
 
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
@@ -65,7 +66,8 @@ class WorkersViews extends View {
                 'contracts' => $contracts,
                 'observations' => $observations,
                 'studies' => $studies,
-                'experience' => $experience
+                'experience' => $experience,
+                'references' => $references
             ]
         );
     }
