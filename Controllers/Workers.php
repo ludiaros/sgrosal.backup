@@ -121,8 +121,8 @@ class Controller {
                         WorkersModel::delete_experience($_POST['delete_ex']);
                         echo "<script>window.history.go(-1);</script>";
                     }
-                    if (isset($_POST['delete_re'])) {
-                        //WorkersModel::delete_reference($_POST['delete_re']);
+                    if (isset($_POST['delete_rf'])) {
+                        WorkersModel::delete_reference($_POST['delete_rf']);
                         echo "<script>window.history.go(-1);</script>";
                     }
                     if (isset($_POST['action'])) {
@@ -148,9 +148,10 @@ class Controller {
                                 $_POST['phones'],
                                 $_POST['email'],
                                 $_POST['driver_license'],
+                                $_POST['profile'],
                                 $photo_status
                             );
-                            //echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.history.go(-1);</script>";
                         }
 
                         if ($_POST['action']=="SAVE_ST") {
@@ -174,7 +175,19 @@ class Controller {
                                 $_POST['start_date'],
                                 $_POST['end_date']
                             );
-                            //echo "<script>window.history.go(-1);</script>";
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+
+                        if ($_POST['action']=="SAVE_RF") {
+                            WorkersModel::add_reference(
+                                $_POST['user_data_id'],
+                                $_POST['reference_type'],
+                                $_POST['reference_name'],
+                                $_POST['reference_occupation'],
+                                $_POST['reference_address'],
+                                $_POST['reference_phone']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -185,9 +198,10 @@ class Controller {
                         $observations = WorkersModel::get_observations($filter);
                         $studies = WorkersModel::get_worker_studies($filter);
                         $experience = WorkersModel::get_worker_experience($filter);
+                        $references = WorkersModel::get_worker_references($filter);
 
                         WorkersViews::open_container($home, $path, $group, $title);
-                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $studies, $experience);
+                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $studies, $experience, $references);
                         WorkersViews::close_container();
                     }
                     break;
@@ -333,10 +347,10 @@ class Controller {
                     $observations = WorkersModel::get_observations($filter);
                     $studies = WorkersModel::get_worker_studies($filter);
                     $experience = WorkersModel::get_worker_experience($filter);
-                    //$references = WorkersModel::get_worker_references($filter);
+                    $references = WorkersModel::get_worker_references($filter);
 
                     WorkersViews::open_container($home, $path, $group, $title);
-                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations, $studies, $experience);
+                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations, $studies, $experience, $references);
                     WorkersViews::close_container();
                     break;
 

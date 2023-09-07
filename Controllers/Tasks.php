@@ -199,6 +199,11 @@ class Controller {
                     }
                 break;
 
+                case 'approve':
+                    TasksModel::approve_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                 break;
@@ -217,9 +222,9 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = array(4);
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [4, 7];
 
-            $filter['status_options'] = Utilities::get_status_descriptions('tasks');
+            $filter['status_options'] = Utilities::get_status_descriptions('production');
 
             $tasks = TasksModel::get_tasks($filter);
 

@@ -43,12 +43,10 @@ if (isset($paths[1])) {
             if (isset($session['error']) && $session['error']=="ok") {
                 header("HTTP/1.1 200 OK");
                 echo json_encode($session['profile']);
-                exit(0);
             }
             else {
                 header("HTTP/1.1 403 Forbidden");
                 echo '{"error":"El dispositivo no existe"}';
-                exit(0);
             }
             break;
 
@@ -61,7 +59,6 @@ if (isset($paths[1])) {
 
             header("HTTP/1.1 200 OK");
             echo json_encode($data);
-            exit(0);
             break;
 
         case 'handbooks':
@@ -72,7 +69,6 @@ if (isset($paths[1])) {
 
             header("HTTP/1.1 200 OK");
             echo json_encode($data);
-            exit(0);
             break;
 
         case 'syncfromserver':
@@ -103,7 +99,7 @@ if (isset($paths[1])) {
                 $filter['date_ini'] = '';
                 $filter['date_end'] = date('Y-m-d');
                 $filter['worker']   = '';
-                $filter['status']   = array(4);
+                $filter['status']   = array(4, 7);
                 $data['tasks'] = TasksModel::get_tasks($filter);
 
                 $filter['date_ini'] = '';
@@ -114,12 +110,10 @@ if (isset($paths[1])) {
 
                 header("HTTP/1.1 200 OK");
                 echo json_encode($data);
-                exit(0);
             }
             else {
                 header("HTTP/1.1 403 Forbidden");
                 echo json_encode($session);
-                exit(0);
             }
             break;
 
@@ -135,14 +129,15 @@ if (isset($paths[1])) {
                         $data['worker']['names'],
                         $data['worker']['surnames'],
                         $data['worker']['address'],
+                        '',
                         $data['worker']['phone'],
                         $data['worker']['email'],
+                        '',
                         $data['worker']['photo']
                     );
 
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
-                    exit(0);
                 }
 
                 if ($paths[2]=='license') {
@@ -161,7 +156,6 @@ if (isset($paths[1])) {
 
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
-                    exit(0);
                 }
 
                 if ($paths[2]=='permit') {
@@ -180,13 +174,13 @@ if (isset($paths[1])) {
 
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
-                    exit(0);
                 }
 
                 if ($paths[2]=='task') {
                     include"./Models/Tasks.php";
 
-                    $result = TasksModel::add_task(
+                    //$result = TasksModel::add_task(
+                    TasksModel::add_task(
                         $session['profile']['id'],
                         substr($data['task']['day'], 0, 10),
                         $data['task']['worker_id'],
@@ -202,11 +196,10 @@ if (isset($paths[1])) {
                         $data['task']['observations'],
                         $data['task']['calification']
                     );
-                    $data['task']['result'] = $result;
+                    //$data['task']['result'] = $result;
 
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
-                    exit(0);
                 }
             }
             break;
@@ -216,15 +209,15 @@ if (isset($paths[1])) {
                 if ($paths[2]=='task') {
                     include"./Models/Tasks.php";
 
-                    $result = TasksModel::delete_task(
+                    //$result = TasksModel::delete_task(
+                    TasksModel::delete_task(
                         $session['profile']['id'],
                         $data['task']['task_id']
                     );
-                    $data['task']['result'] = $result;
+                    //$data['task']['result'] = $result;
 
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
-                    exit(0);
                 }
             }
             break;
@@ -242,7 +235,6 @@ if (isset($paths[1])) {
                     );
                     header("HTTP/1.1 200 OK");
                     echo json_encode($data);
-                    exit(0);
                 }
             }
             break;
@@ -250,14 +242,12 @@ if (isset($paths[1])) {
         default:
             header("HTTP/1.1 200 OK");
             echo '{"message":"Server online"}';
-            exit(0);
             break;
     }
-    exit(0);
 }
 else {
     header("HTTP/1.1 400 Bad request");
     echo '{"error":"Bad request"}';
-    exit(0);
 }
+exit(0);
 ?>

@@ -31,11 +31,15 @@
                     <p class="m-0 p-0">{{movement.department_name|raw}}{{movement.cash_reg_id!='' ? ' CAJA '~movement.cash_reg_id : ''}}</p>
                     <p class="description description-sm m-0 p-0" title="{{movement.requested_by}}">{{movement.requested_by}}</p>
                 </td>
-                <td class="quantity {{movement.paid==0 or movement.income==0 ? 'disabled' : 'bold'}} income">$ {{movement.income|number_format(0, ",", ".")}}</td>
-                <td class="quantity {{movement.paid==0 or movement.outcome==0 ? 'disabled' : 'bold'}} outcome">$ {{movement.outcome|number_format(0, ",", ".")}}</td>
+                <td class="quantity income">
+                    <span class="{{movement.paid==0 or movement.income==0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.income|number_format(0, ",", ".")}}</span>
+                </td>
+                <td class="quantity outcome">
+                    <span class="{{movement.paid==0 or movement.outcome==0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.outcome|number_format(0, ",", ".")}}</span>
+                </td>
                 {% if (movement.status != 120) %}
-                <td class="quantity {{movement.paid==0 ? 'disabled' : 'bold'}} {{(movement.income - movement.outcome) >= 0 ? 'income' : 'outcome'}}">
-                    $ {{(movement.income - movement.outcome)|number_format(0, ',', '.')}}
+                <td class="quantity {{(movement.income - movement.outcome) >= 0 ? 'income' : 'outcome'}}">
+                    <span class="{{movement.paid==0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{(movement.income - movement.outcome)|number_format(0, ',', '.')}}</span>
                 </td>
                 {% else %}
                 <td class="quantity bold {{(movement.income - movement.outcome) >= 0 ? 'exceed' : 'outcome'}}">

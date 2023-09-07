@@ -1,4 +1,4 @@
-﻿﻿<?php
+﻿﻿﻿﻿<?php
 error_reporting(-1);
 
 class Controller {
@@ -41,11 +41,6 @@ class Controller {
 
                 case 'page':
                     $_SESSION[$appname][$path]['page'] = $paths[3];
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'sync':
-                    ProductsModel::sync_pg_products();
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -120,20 +115,37 @@ class Controller {
                         }
 
                         if ($paths[3]=='print') {
-                            $filter['control_id'] = $paths[4];
-                            $control_items = ProductsModel::get_inventory_control_items($filter);
 
-                            ProductsViews::open_container($home, $path, $group, $title);
-                            ProductsViews::form_print_inventory_control($path, $control_items);
-                            ProductsViews::close_container();
+                            if (isset($_POST['index'])) {
+                                $item = $_POST['items'][$_POST['index']];
+
+                                ProductsModel::add_control_item_observation(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $item['control_id'],
+                                    $item['product_id'],
+                                    $item['observations']
+                                );
+
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                $full = (isset($paths[5]) ? $paths[5] : false);
+                                $filter['control_id'] = $paths[4];
+                                $control_items = ProductsModel::get_inventory_control_items($filter);
+
+                                ProductsViews::open_container($home, $path, $group, $title);
+                                ProductsViews::form_print_inventory_control($path, $control_items, $full);
+                                ProductsViews::close_container();
 
 
-                            echo "
-                                <script>
-                                    window.onafterprint = function(event) { window.history.go(-1); }
-                                    window.print();
-                                </script>
-                            ";
+
+                                echo "
+                                    <script>
+                                        window.onafterprint = function(event) { window.history.go(-1); }
+                                        window.print();
+                                    </script>
+                                ";
+                            }
                         }
 
                         if ($paths[3]=='copy') {
@@ -249,6 +261,11 @@ class Controller {
                             ProductsViews::close_container();
                         }
                     }
+                    break;
+
+                case 'sync':
+                    ProductsModel::sync_pg_products();
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'prices':

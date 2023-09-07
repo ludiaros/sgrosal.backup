@@ -31,7 +31,7 @@ if (isset($_POST['action'])) {
 
         if (session_status() === PHP_SESSION_NONE) session_start();
 
-        $territories = array();
+        /*$territories = array();
         $countries = $utilities->get_countries();
         foreach ($countries as $country) {
             $territories[$country['country_id']]['country_name'] = $country['country_name'];
@@ -42,7 +42,7 @@ if (isset($_POST['action'])) {
             }
         }
 
-        echo json_encode($territories);
+        echo json_encode($territories);*/
     }
 
     if ($_POST['action']=="STATES") {
@@ -54,9 +54,9 @@ if (isset($_POST['action'])) {
 
         if (session_status() === PHP_SESSION_NONE) session_start();
 
-        $states = $utilities->get_states($_POST['country_id']);
+        /*$states = $utilities->get_states($_POST['country_id']);
 
-        echo json_encode($states);
+        echo json_encode($states);*/
     }
 
     if ($_POST['action']=="CITIES") {
@@ -67,9 +67,9 @@ if (isset($_POST['action'])) {
 
         if (session_status() === PHP_SESSION_NONE) session_start();
 
-        $cities = $utilities->get_cities($_POST['state']);
+        /*$cities = $utilities->get_cities($_POST['state']);
 
-        echo json_encode($cities);
+        echo json_encode($cities);*/
     }
 }
 ?>

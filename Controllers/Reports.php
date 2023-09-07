@@ -92,7 +92,7 @@ class Controller {
             $workers = WorkersModel::get_workers($filter);
             $jobs = TasksModel::get_jobs($filter);
 
-            $page = isset($session['page']) ? $session['page']: 1;
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $tasks);
             $paged_tasks = $paginator['slice'];
 
