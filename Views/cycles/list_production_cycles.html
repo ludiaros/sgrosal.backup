@@ -1,0 +1,33 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Planta<br/>Detalles</th>
+                <th>Ciclo</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for cycle in cycles %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{cycle.class}}" title="{{cycle.title}}"><i class="fas {{cycle.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0">{{cycle.plant_name|raw}}</p>
+                    <p class="m-0 p-0">{{cycle.details|raw}}</p>
+                </td>
+                <td></td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((cycle.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": cycle.cycle_id})}}" title="{{action.action_title}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
