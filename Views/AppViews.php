@@ -54,11 +54,6 @@ class AppViews {
 
         self::$html .= "
         <header>
-            <span id='logo'>
-                <a href='$home' title='Go to start page'>
-                    <img alt='RNM' src='$home/Resources/img/logoh.png' />
-                </a>
-            </span>
         ";
 
         if ($user!=null) {
@@ -98,6 +93,10 @@ class AppViews {
                 <a href='$home/reload'><i class='fas fa-rotate action logout'></i></a>
 
                 <a href='$home/logout'><i class='fas fa-power-off action logout'></i></a>
+
+                <a class='btn btn-sm' role='button' data-bs-toggle='offcanvas' href='#navigation' aria-controls='navigation'>
+                    <i class='fas fa-bars'></i>
+                </a>
             </span>
             ";
         }

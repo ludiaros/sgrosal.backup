@@ -1,7 +1,7 @@
 body { width:8cm; height:auto; }
 body * { visibility:hidden; }
 
-div.printable { visibility:visible; position:absolute; left:0.25cm; top:0.25cm; width:calc(100% - 0.5cm); }
+div.printable { visibility:visible; position:absolute; left:0.25cm; top:0.25cm; width:calc(100% - 0.5cm); height:auto !important; }
 div.printable * { visibility:visible; font:normal 12pt Calibri, Arial, Verdana; color:black; }
 
 label { display:inline-block; width:80px; }
