@@ -1,36 +1,4 @@
-<!--
-<nav class="nav shadow">
-    <span class="menu-toggle"><i class="fas fa-bars" title="Toggle menu"></i></span>
-
-    <div class="menu-items">
-        <a href="{{home}}" title="Go to start page">
-            <img id="logo" alt="RNM" src="{{home}}/Resources/img/logo.png" />
-        </a>
-
-        {% for ig, group in groups %}
-        {% if (role in group.visible_to) %}
-        <div class="menu {{(paths[0] == ig ? 'selected' : '')}}">
-            <a class="text-decoration-none menu-group {{(paths[0] == ig ? 'selected' : '')}}" title="{{group.groupname|trim|raw}}">
-                <i class="fa-solid {{group.groupicon}}"></i>
-                <span>{{group.groupname|trim|raw}}</span>
-            </a>
-
-            <div class="submenu">
-        {% for im, module in group %}
-        {% if (role in module.access_to and role in module.visible_to) %}
-                <a class="text-decoration-none menu-item {{(paths[1] == im ? 'selected' : '')}}" href="{{module.path|trim|raw}}" title="{{module.description|trim|raw}}">
-                    <span>&middot; {{module.shortname|trim|raw}}</span>
-                </a>
-        {% endif %}
-        {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-        {% endfor %}
-    </div>
-</nav>
--->
-<nav class="offcanvas-lg offcanvas-end shadow" style="background-color: #002000 !important;" tabindex="-1" id="navigation">
+<nav class="offcanvas-sm offcanvas-end shadow" style="background-color: #002000 !important;" tabindex="-1" id="navigation">
     <a href="{{home}}" title="Go to start page">
         <img id="logo" alt="El Rosal" src="{{home}}/Resources/img/logo.png" />
     </a>
@@ -59,14 +27,3 @@
         {% endfor %}
     </ul>
 </nav>
-
-<!--<div class="offcanvas-lg offcanvas-start" tabindex="-1" id="offcanvasResponsive" aria-labelledby="offcanvasResponsiveLabel">
-    <div class="offcanvas-header">
-        <h5 class="offcanvas-title" id="offcanvasResponsiveLabel">Responsive offcanvas</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#offcanvasResponsive" aria-label="Close"></button>
-    </div>
-
-    <div class="offcanvas-body">
-        <p class="mb-0">This is content within an <code>.offcanvas-lg</code>.</p>
-    </div>
-</div>-->
