@@ -71,6 +71,7 @@ class Controller {
                                 $_POST['phone'],
                                 $_POST['email'],
                                 $_POST['driver_license'],
+                                "",
                                 $photo_status
                             );
 
@@ -125,6 +126,10 @@ class Controller {
                         WorkersModel::delete_reference($_POST['delete_rf']);
                         echo "<script>window.history.go(-1);</script>";
                     }
+                    if (isset($_POST['delete_rl'])) {
+                        WorkersModel::delete_relative($_POST['delete_rl']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SEND') {
                             WorkersModel::add_observation(
@@ -148,6 +153,7 @@ class Controller {
                                 $_POST['phones'],
                                 $_POST['email'],
                                 $_POST['driver_license'],
+                                $_POST['marital_status'],
                                 $_POST['profile'],
                                 $photo_status
                             );
@@ -189,6 +195,18 @@ class Controller {
                             );
                             echo "<script>window.history.go(-1);</script>";
                         }
+
+                        if ($_POST['action']=="SAVE_RL") {
+                            WorkersModel::add_relative(
+                                $_POST['user_data_id'],
+                                $_POST['rel_document'],
+                                $_POST['rel_name'],
+                                $_POST['rel_type'],
+                                $_POST['rel_occupation'],
+                                $_POST['birthdate']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                     }
                     else {
                         $worker = WorkersModel::get_worker($paths[3]);
@@ -199,9 +217,10 @@ class Controller {
                         $studies = WorkersModel::get_worker_studies($filter);
                         $experience = WorkersModel::get_worker_experience($filter);
                         $references = WorkersModel::get_worker_references($filter);
+                        $relatives = WorkersModel::get_worker_relatives($filter);
 
                         WorkersViews::open_container($home, $path, $group, $title);
-                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $studies, $experience, $references);
+                        WorkersViews::form_edit_worker($path, $worker[0], $observations, $studies, $experience, $references, $relatives);
                         WorkersViews::close_container();
                     }
                     break;
@@ -296,7 +315,7 @@ class Controller {
                     }
                     break;
 
-                case 'references':
+                /*case 'references':
                     if (isset($_POST['action'])) {
                         WorkersModel::add_reference(
                             $_POST['worker_id'],
@@ -316,27 +335,7 @@ class Controller {
                         WorkersViews::form_references($path, $worker[0], $references);
                         WorkersViews::close_container();
                     }
-                    break;
-
-                case 'relatives':
-                    if (isset($_POST['action'])) {
-                        WorkersModel::add_relative(
-                            $_POST['worker_id'],
-                            $_POST['rel_name'],
-                            $_POST['relationship'],
-                            $_POST['birthdate']
-                        );
-                        echo "<script>window.history.go(-1);</script>";
-                    }
-                    else {
-                        $worker = WorkersModel::get_worker($paths[3]);
-                        $relatives = WorkersModel::get_relatives($paths[3]);
-
-                        WorkersViews::open_container($home, $path, $group, $title);
-                        WorkersViews::form_relatives($path, $worker[0], $relatives);
-                        WorkersViews::close_container();
-                    }
-                    break;
+                    break;*/
 
                 case 'view':
                     $worker = WorkersModel::get_worker($paths[3]);
@@ -348,9 +347,10 @@ class Controller {
                     $studies = WorkersModel::get_worker_studies($filter);
                     $experience = WorkersModel::get_worker_experience($filter);
                     $references = WorkersModel::get_worker_references($filter);
+                    $relatives = WorkersModel::get_worker_relatives($filter);
 
                     WorkersViews::open_container($home, $path, $group, $title);
-                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations, $studies, $experience, $references);
+                    WorkersViews::form_view_worker($path, $worker[0], $contracts, $observations, $studies, $experience, $references, $relatives);
                     WorkersViews::close_container();
                     break;
 

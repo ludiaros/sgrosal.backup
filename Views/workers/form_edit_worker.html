@@ -68,13 +68,6 @@
                                 <input class="form-control p-0 px-2" type="text" name="email" size="30" value="{{worker.email}}" placeholder="Correo electrónico..." />
                             </div>
                         </div>
-                        <br/>
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group input-group-sm my-1">
-                                <label class="input-group-text"><i class="fas fa-address-card"></i></label>
-                                <input class="form-control p-0 px-2" type="text" name="driver_license" size="10" value="{{worker.driver_license}}" placeholder="A2, B1 etc..." />
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -89,7 +82,7 @@
                         </div>
                     </div>
 
-                    <div style="height:10em; overflow-y:scroll;">
+                    <div style="height:10.65em; overflow-y:scroll;">
                         <table class="table table-sm">
                             <thead>
                                 <tr>
@@ -116,13 +109,31 @@
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Hoja de vida</h2>
 
-                <div style="height:31.25em; overflow-y:scroll;" class="d-flex flex-column p-1">
-                    <div class=" mt-4">
-                        <h3 class="fs-6 border-bottom fw-semibold">PERFIL</h3>
+                <div style="height:32.6em; overflow-y:scroll;" class="d-flex flex-column p-1">
+                    <div class=" mt-2">
                         <div class="d-inline-flex flex-row gap-2">
                             <div class="input-group input-group-sm my-1">
                                 <label class="input-group-text"><i class="fas fa-file-lines"></i></label>
-                                <textarea class="form-control p-0 px-2" name="profile" rows="4" cols="55">{{worker.profile|replace({'-':'<br/>-'})|raw}}</textarea>
+                                <textarea class="form-control p-0 px-2" name="profile" rows="4" cols="55" placeholder="Perfil...">{{worker.profile|replace({'-':'<br/>-'})|raw}}</textarea>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-people-arrows"></i></label>
+                                <select class="form-select p-0 ps-2 pe-5" name="marital_status">
+                                    <option value="">- Estado civil -</option>
+                                    <option {{worker.marital_status == 'Soltero(a)' ? 'selected' : ''}}>Soltero(a)</option>
+                                    <option {{worker.marital_status == 'Casado(a)' ? 'selected' : ''}}>Casado(a)</option>
+                                    <option {{worker.marital_status == 'Unión libre' ? 'selected' : ''}}>Unión libre</option>
+                                </select>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group input-group-sm my-1">
+                                <label class="input-group-text"><i class="fas fa-address-card"></i></label>
+                                <input class="form-control p-0 px-2" type="text" name="driver_license" size="10" value="{{worker.driver_license}}" placeholder="A2, B1 etc..." />
                             </div>
                         </div>
                     </div>
@@ -330,6 +341,89 @@
                                     <p class="m-0 p-0">REFERENCIA {{reference.reference_type}}</p>
                                     <p class="m-0 p-0"><em>Ocupación:</em> {{reference.reference_occupation|raw}}</p>
                                     <p class="m-0 p-0"><em>Teléfono:</em> {{reference.reference_phone}} {% if (reference.reference_address!='') %} Dir: {{reference.reference_address}} {% endif %}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class=" mt-4">
+                        <h3 class="fs-6 border-bottom fw-semibold">
+                            FAMILIARES
+                            <a class="btn btn-sm btn-outline-success m-0 p-0" data-bs-toggle="modal" data-bs-target="#add-relative"><i class="fas fa-plus"></i></a>
+                        </h3>
+
+
+                        <div class="modal fade" id="add-relative" tabindex="-1" aria-labelledby="relative" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h1 class="modal-title fs-5" id="relative">AGREGAR FAMILIAR</h1>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <div class="d-inline-flex flex-row gap-2">
+                                            <div class="input-group input-group-sm my-1">
+                                                <label class="input-group-text text-success-emphasis"><i class="fas fa-folder-tree"></i></label>
+                                                <select class="form-select p-0 ps-2 pe-5" type="text" name="rel_type">
+                                                    <option value="PAREJA">Pareja</option>
+                                                    <option value="PADRES">Padres</option>
+                                                    <option value="HIJOS">Hijos</option>
+                                                    <option value="NIETOS">Nietos</option>
+                                                    <option value="HERMANOS">Hermanos</option>
+                                                    <option value="SOBRINOS">Sobrinos</option>
+                                                    <option value="OTROS">Otros</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <br/>
+                                        <div class="d-inline-flex flex-row gap-2">
+                                            <div class="input-group input-group-sm my-1">
+                                                <label class="input-group-text text-success-emphasis"><i class="fas fa-id-card"></i></label>
+                                                <input class="form-control p-0 px-2" type="text" name="rel_document" size="15" placeholder="Documento..." />
+                                            </div>
+                                        </div>
+                                        <div class="d-inline-flex flex-row gap-2">
+                                            <div class="input-group input-group-sm my-1">
+                                                <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
+                                                <input class="form-control p-0 px-2" type="text" name="rel_name" size="35" placeholder="Nombre..." />
+                                            </div>
+                                        </div>
+                                        <br/>
+                                        <div class="d-inline-flex flex-row gap-2">
+                                            <div class="input-group input-group-sm my-1">
+                                                <label class="input-group-text text-secondary"><i class="fas fa-helmet-safety"></i></label>
+                                                <input class="form-control p-0 px-2" type="text" name="rel_occupation" size="20" placeholder="Ocupación..." />
+                                            </div>
+                                        </div>
+                                        <br/>
+                                        <div class="d-inline-flex flex-row gap-2">
+                                            <div class="input-group input-group-sm my-1">
+                                                <label class="input-group-text text-secondary"><i class="fas fa-cake-candles"></i></label>
+                                                <input class="form-control p-0 px-2" type="date" name="birthdate" max="{{'now'|date('Y-m-d')}}" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button class="btn btn-success" name="action" value="SAVE_RL"><i class="fas fa-save"></i> GUARDAR</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column">
+                            {% for relative in relatives %}
+                            <div class="card my-2">
+                                <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                                    <em class="fw-semibold text-uppercase">{{relative.rel_name|raw}}</em>
+                                    <button class="btn btn-sm btn-close m-0 p-0" name="delete_rl" value="{{relative.rel_id}}" aria-label="Close"></button>
+                                </div>
+                                <div class="card-body p-1">
+                                    <p class="m-0 p-0">{{relative.rel_type}}</p>
+                                    <p class="m-0 p-0"><em>Ocupación:</em> {{relative.rel_occupation|raw}}</p>
+                                    <p class="m-0 p-0"><em>Fecha de nacimiento:</em> {{relative.birthdate}}</p>
                                 </div>
                             </div>
                             {% endfor %}

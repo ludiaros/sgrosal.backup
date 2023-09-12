@@ -101,7 +101,7 @@ class WorkersModel {
         );
     }
 
-    public static function add_worker($created_by, $document_type, $document_number, $names, $surnames, $address, $city, $phone, $email, $driver_license, $photo) {
+    public static function add_worker($created_by, $document_type, $document_number, $names, $surnames, $address, $city, $phone, $email, $driver_license, $marital_status, $photo) {
 
         DB::insert(
             "
@@ -117,6 +117,7 @@ class WorkersModel {
                     phone,
                     email,
                     driver_license,
+                    marital_status,
                     created_by,
                     creation_date,
                     status)
@@ -132,6 +133,7 @@ class WorkersModel {
                     '$phone',
                     '$email',
                     '$driver_license',
+                    '$marital_status',
                     $created_by,
                     NOW(),
                     2
@@ -200,22 +202,22 @@ class WorkersModel {
         );
     }
 
+    public static function add_relative($worker_id, $rel_document, $rel_name, $rel_type, $rel_occupation, $birthdate) {
+
+        DB::insert(
+            "
+                INSERT INTO worker_relatives (worker_id, rel_document, rel_name, rel_type, rel_occupation, birthdate)
+                VALUES ($worker_id, '$rel_document', '".htmlentities($rel_name)."', '$rel_type', '".htmlentities($rel_occupation)."', '$birthdate')
+            "
+        );
+    }
+
     public static function add_vacation($worker_id, $date_ini, $period, $days, $status) {
 
         DB::insert(
             "
                 INSERT INTO vacations (worker_id, date_ini, period, days, status)
                 VALUES ($worker_id, '$date_ini', '$period', $days, $status)
-            "
-        );
-    }
-
-    public static function add_relative($worker_id, $rel_name, $relationship, $birthdate) {
-
-        DB::insert(
-            "
-                INSERT INTO relatives (worker_id, rel_name, relationship, birthdate)
-                VALUES ($worker_id, '$rel_name', '$relationship', '$birthdate')
             "
         );
     }
@@ -255,7 +257,7 @@ class WorkersModel {
         );
     }
 
-    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $profile, $photo) {
+    public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $marital_status, $profile, $photo) {
 
         DB::update(
             "
@@ -270,7 +272,8 @@ class WorkersModel {
                     city='$city',
                     phone='$phones',
                     email='$email',
-                    driver_license='$driver_license'
+                    driver_license='$driver_license',
+                    marital_status='$marital_status'
                 WHERE user_data_id=$user_data_id;
             "
         );
@@ -373,13 +376,12 @@ class WorkersModel {
         );
     }
 
-    public static function get_relatives($worker_id) {
+    public static function delete_relative($rel_id) {
 
-        return DB::select(
+        DB::delete(
             "
-                SELECT rel_name, relationship, birthdate
-                FROM relatives
-                WHERE worker_id=$worker_id
+                DELETE FROM worker_relatives
+                WHERE rel_id=$rel_id
             "
         );
     }
@@ -560,6 +562,27 @@ class WorkersModel {
         );
     }
 
+    public static function get_worker_relatives($filter) {
+
+        $where = "1";
+        $order = "worker_relatives.rel_name DESC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_relatives.worker_id=".$filter['worker_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT rel_id, worker_id, rel_type, rel_document, rel_name, rel_occupation, birthdate
+                FROM worker_relatives
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_departments($filter=null) {
 
         $where = "status=2";
@@ -589,7 +612,7 @@ class WorkersModel {
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo, user_data.profile,
-                    user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license,
+                    user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license, user_data.marital_status,
                     departments.department_name, contracts.position_name,
                     contract_types.type_id, contract_types.contract_type,
                     contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level
