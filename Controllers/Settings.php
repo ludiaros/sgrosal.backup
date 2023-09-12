@@ -1,0 +1,66 @@
+<?php
+class Controller {
+
+    public function _construct() {
+
+    }
+
+    public function start($home, $module, $paths, $appname) {
+        
+        include_once("./Models/Users.php");
+        include_once("./Views/Settings.php");
+
+        $path = $module['path'];
+        $group = $module['group'];
+        $title = $module['name'];
+        $actions = $module['actions'];
+        $pages = $module['pages'];
+
+        if(isset($paths[2])) {
+            if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            switch($paths[2]) {
+                case 'accounts':
+                    if(isset($_POST['action'])) {
+                        if($_POST['user_id']> 0){
+                            UsersModel::edit_user(
+
+                            );
+                        } else {
+                        UsersModel::add_user(
+
+                        );
+                    }
+                } else {
+                    $accounts = UsersModel::get_user_accounts();
+                    $account = null;
+                    if(isset($paths[3]) && $paths[3] == 'edit') {
+                        $account = UsersModel::get_user($paths[4]);
+                    }
+                    SettingsViews::open_container($home, $path, $group, $title);
+                    SettingsViews::form_accounts($path, $accounts);
+                    SettingsViews:: close_container();
+                }
+            }
+        }
+        else {
+
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            SettingsViews::open_container($home, $path, $group, $title);
+            SettingsViews::form_actions($path, $actions);
+            SettingsViews::close_container();
+        }
+
+        return SettingsViews::output(true);
+    }
+}
+?>
