@@ -16,9 +16,9 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="number" name="user_id" min="0" max="999999" value="{{job != null ? job.job_id : '0'}}" readonly />
-                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/jobs"><i class="fas fa-eraser"></i></a>
+                        <label class="input-group-text"><i class="fas fa-key"></i></label>
+                        <input class="form-control p-0 px-2" type="number" name="user_id" min="0" max="999999" value="{{user_data != null ? user_data.user_id : '0'}}" readonly />
+                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/accounts"><i class="fas fa-eraser"></i></a>
                     </div>
                 </div>
 
@@ -26,8 +26,8 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="internal_code" size="4" value="{{job != null ? job.internal_code : ''}}" />
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="username" value="{{user_data != null ?  user_data.username: ''}}" />
                     </div>
                 </div>
 
@@ -35,24 +35,22 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="job_description" cols="50">{{job != null ? job.job_description : ''}}</textarea>
+                        <label class="input-group-text"><i class="fas fa-lock"></i></label>
+                        <input class="form-control p-0 px-2" type="password" name="password"></input>
                     </div>
                 </div>
 
-                <br/>
-
+                <br>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" name="price" min="0.01" max="9999999" step="0.01" value="{{job != null ? job.price : ''}}" />
+                        <label class="input-group-text"><i class="fas fa-text-width"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="role_description" value="{{user_data != null ? user_data.role_description: ''}}"></input>
                     </div>
                 </div>
-
-                <br/>
+                <br>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    {% if (job != null) %}
+                    {% if (user_data != null) %}
                     <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
                     {% else %}
                     <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
@@ -69,6 +67,7 @@
                             <tr class="sticky-top z-3">
                                 <th>ID</th>
                                 <th>Nombre usuario</th>
+                                <th>Nombre</th>
                                 <th class="rol">Rol</th>
                                 <th></th>
                             </tr>
@@ -79,9 +78,10 @@
                             <tr>
                                 <td>{{account.user_id}}</td>
                                 <td>{{account.username|raw}}</td>
+                                <td>{{account.name}}</td>
                                 <td class="rol"> {{account.role_description|raw}}</td>
                                 <td class="actions text-nowrap">
-                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/accounts/edit/{{account.user_id}}"><i class='fas fa-edit'></i></a>
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/accounts/edit/{{account.user_data_id != 0 ? account.user_data_id: account.user_id}}"><i class='fas fa-edit'></i></a>
 
                                 </td>
                             </tr>

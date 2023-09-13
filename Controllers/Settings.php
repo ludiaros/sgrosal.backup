@@ -15,7 +15,6 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
-
         if(isset($paths[2])) {
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
@@ -25,8 +24,10 @@ class Controller {
                 case 'accounts':
                     if(isset($_POST['action'])) {
                         if($_POST['user_id']> 0){
-                            UsersModel::edit_user(
-
+                            UsersModel::edit_user_account(
+                                $_POST['user_id'],
+                                $_POST['username'],
+                                $_POST['password'],
                             );
                         } else {
                         UsersModel::add_user(
@@ -37,10 +38,10 @@ class Controller {
                     $accounts = UsersModel::get_user_accounts();
                     $account = null;
                     if(isset($paths[3]) && $paths[3] == 'edit') {
-                        $account = UsersModel::get_user($paths[4]);
+                        $account = UsersModel::get_user($paths[4])[0];
                     }
                     SettingsViews::open_container($home, $path, $group, $title);
-                    SettingsViews::form_accounts($path, $accounts);
+                    SettingsViews::form_accounts($path, $accounts, $account);
                     SettingsViews:: close_container();
                 }
             }

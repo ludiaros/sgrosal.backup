@@ -104,6 +104,21 @@ class UsersModel {
         );
     }
 
+    public static function edit_user_account($user_id, $username, $password) {
+        DB::update(
+            "
+                UPDATE
+                    user_accounts
+                SET
+                   username= '".htmlentities(trim($username)) . "',
+                   password= '$password'
+                WHERE
+                    user_accounts.user_id=$user_id;
+            "
+        );
+
+    }
+
     public static function enable_account($user_id) {
 
         DB::update(
@@ -192,7 +207,7 @@ class UsersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.phones, user_data.email,
+                    user_data.phone, user_data.email,
                     user_accounts.user_id, user_accounts.username,
                     roles.role_description, roles.role_icon
                 FROM user_data
