@@ -1,10 +1,6 @@
-<div class='printable'>
+<div class='printable printable-sm'>
     <br/>ARTESANÍAS Y VIVERO EL ROSAL S.A.S
-    <br/>NIT. 900485012
-    <br/>
-    <br/><label class='small'>DIRECCIÓN: </label>CL 27 3 OESTE 54 VIA RIOFRÍO (TULUÁ - VALLE)
-    <br/><label class='small'>TELÉFONO: </label>2257151
-    <br/><label class='small'>CIUDAD: </label>TULUÁ
+    <br/>FONDO DE EMPLEADOS
     <br/>
     <br/>{{type_name}} ({{type}}) Nro. {{id}}
     <br/><label class='small'>Fecha: </label>{{date}}
@@ -33,6 +29,9 @@
             </tr>
         </tbody>
     </table>
+    {% if (balance != '') %}
+    <br/><label class='small'>Saldo: </label> {{balance}}
+    {% endif %}
     <br/>
     <br/>
     <table class='data no-line'>

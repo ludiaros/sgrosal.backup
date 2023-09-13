@@ -113,13 +113,19 @@
                             <tr>
                                 <td>{{movement.movement_date}}</td>
                                 <td>
-                                    <a href="{{path}}/view/{{movement.movement_id}}">[{{movement.movement_id}}] {{movement.category_description|raw}}</a>
-                                    <br/>
-                                    {{movement.details|raw}}
+                                    <p class="m-0 p-0">[{{movement.movement_id}}] {{movement.category_description|raw}}</p>
+                                    <p class="m-0 p-0">{{movement.details|raw}}</p>
                                 </td>
                                 <td class="quantity income">$ {{movement.income|number_format(2, ',', '.')}}</td>
                                 <td class="quantity outcome">$ {{movement.outcome|number_format(2, ',', '.')}}</td>
-                                <td></td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local edit" href="{{path}}/edit/{{movement.movement_id}}">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local view" href="{{path}}/view/{{movement.movement_id}}">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>

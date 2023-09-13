@@ -3,6 +3,8 @@ body * { visibility:hidden; }
 
 div.printable { visibility:visible; position:absolute; left:0.25cm; top:0.25cm; width:calc(100% - 0.5cm); height:auto !important; }
 div.printable * { visibility:visible; font:normal 12pt Calibri, Arial, Verdana; color:black; }
+div.printable.printable-sm { font:normal 9pt monospace !important; left:0; top:0; width:100%; }
+div.printable.printable-sm * { font:normal 9pt monospace !important; }
 
 label { display:inline-block; width:80px; }
 

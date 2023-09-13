@@ -11,9 +11,9 @@ class LoansModel {
 
     public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period) {
 
-        $q = (float) $quantity;
+        //$q = (float) $quantity;
         $i = (float) $interest / 100;
-        $f = (float) $fees;
+        //$f = (float) $fees;
 
         //$fee = ceil(($q * (((1 + $i)**$f)*$i) / (((1 + $i)**$f)-1) / 50)) * 50;
 
@@ -183,7 +183,7 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    loan_payments.interest=CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment))*IFNULL(balance,0)*loans.interest_daily/100),
+                    loan_payments.interest=GREATEST(CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment))*IFNULL(balance,0)*loans.interest_daily/100), 0),
                     loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date))*IFNULL(balance,0)*loans.interest_daily/100, 0)),
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)

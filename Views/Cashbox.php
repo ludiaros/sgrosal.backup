@@ -241,13 +241,12 @@ class CashboxViews extends View {
                             <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                             Ver ticket
                         </span>
-                        <div class='printable'>
-                            <br/>ARTESANÍAS Y VIVERO EL ROSL S.A.S
-                            <br/>NIT. 900485012
-                            <br/>
-                            <br/><label class='small'>DIRECCIÓN: </label>CL 27 3 OESTE 54 VIA RIOFRÍO (TULUÁ - VALLE)
-                            <br/><label class='small'>TELÉFONO: </label>2257151
-                            <br/><label class='small'>CIUDAD: </label>TULUÁ
+                        <div class='printable printable-sm'>
+                            <p class='text-center m-0 p-0'>ARTESANÍAS Y VIVERO EL ROSAL S.A.S</p>
+                            <p class='text-center m-0 p-0'>CL 27 3 OESTE 54 VIA RIOFRÍO</p>
+                            <p class='text-center m-0 p-0'>TÉL: 2257151</p>
+                            <p class='text-center m-0 p-0'>TULUÁ - VALLE</p>
+                            <p class='text-center m-0 p-0'>NIT. 900485012</p>
                             <br/>
                             <br/>".($movement['income']>0 ? 'RECIBO DE CAJA' : 'COMPROBANTE DE EGRESO')." Nro. ".$movement['movement_id']."
                             <br/><label class='small'>Fecha: </label>".$movement['movement_date']."
@@ -255,7 +254,7 @@ class CashboxViews extends View {
                             <br/>".($movement['income']>0 ? 'RECIBIMOS DE:' : 'ENTREGAMOS A:')."
                             <br/><label class='small'>Nro. Doc.: </label>".$movement['document_type']." ".$movement['document_number']."
                             <br/><label class='small'>Nombre: </label>".$movement['requested_by']."
-                            <br/><label class='small'>Te&eacute;fono: </label>".$movement['phone']."
+                            <br/><label class='small'>Tel&eacute;fono: </label>".$movement['phone']."
                             <br/><label class='small'>C. Costos: </label>".$movement['department_name']."
                             <br/>
                             <br/>

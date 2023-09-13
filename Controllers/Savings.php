@@ -75,7 +75,9 @@ class Controller {
 
                             echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
-                        echo "<script>window.location.href = '$path';</script>";
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -162,9 +164,11 @@ class Controller {
                             );
                             SavingsViews::close_container();
 
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ }</script>";
                         }
-                        echo "<script>window.history.go(-1);</script>";
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
