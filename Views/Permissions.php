@@ -429,6 +429,7 @@ class PermissionsViews extends View {
     public static function list_modules($path, $users, $roles, $modules, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
+                    <!--
                     <div class='card complete users'>
                         <span class='card-title'>
                             <h1 class='title'>Usuarios</h1>
@@ -477,6 +478,7 @@ class PermissionsViews extends View {
                             </table>
                         </span>
                     </div>
+                    -->
                     <div class='card complete permissions'>
                         <span class='card-title'>
                             <h1 class='title'>
