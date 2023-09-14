@@ -40,7 +40,7 @@ class Controller {
                     break;
 
                 case 'export':
-                    if (isset($paths[3])) {
+                    /*if (isset($paths[3])) {
                         $payroll = OrdersModel::get_payroll($paths[3]);
                         OrdersModel::export_liquidation($payroll[0]);
                         echo "<script>
@@ -48,18 +48,18 @@ class Controller {
                             setTimeout(function() { window.location.href = '$path'; }, 1000);
                         </script>";
                     }
-                    echo "<script>window.location.href = '$path';</script>";
+                    echo "<script>window.location.href = '$path';</script>";*/
                     break;
 
                 case 'view':
-                    if (isset($paths[3])) {
+                    /*if (isset($paths[3])) {
                         $payroll = OrdersModel::get_payroll($paths[3]);
                         $payroll_resume = OrdersModel::get_payroll_resume($paths[3]);
 
                         OrdersViews::open_container($home, $path, $group, $title);
                         OrdersViews::view_payroll($path, $payroll[0], $payroll_resume, $actions);
                         OrdersViews::close_container();
-                    }
+                    }*/
                     break;
 
                 default:

@@ -33,7 +33,7 @@ class OrdersModel {
 
     public static function export_liquidation($order) {
 
-        $order_resume = self::get_order_resume($order['order_id']);
+        /*$order_resume = self::get_order_resume($order['order_id']);
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -79,7 +79,7 @@ class OrdersModel {
                 SET export_file='$export_file'
                 WHERE order_id=".$order['order_id']."
             "
-        );
+        );*/
     }
 
     public static function get_order($order_id) {
