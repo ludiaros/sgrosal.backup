@@ -23,5 +23,30 @@ class SettingsViews extends View {
             );
     }
 
+    public static function list_permissions($path, $modules = null, $actions = null) {
+        $loader = new FilesystemLoader(__DIR__ . '/settings');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'list_permissions.html',
+            [
+                'path' => $path,
+                'modules' => $modules,
+                'actions' => $actions,
+            ]
+        );
+    }
+
+    public static function form_add_module($path, $groups, $roles) {
+        $loader = new FilesystemLoader(__DIR__ . '/settings');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_add_module.html',
+            [
+                'groups' => $groups,
+                'roles' => $roles,
+            ]
+        );
+    }
+
 }
 ?>

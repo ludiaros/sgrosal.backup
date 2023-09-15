@@ -17,6 +17,7 @@ class Controller {
         $pages = $module['pages'];
         $error = null;
         if(isset($paths[2])) {
+            View::pre($paths);
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
@@ -55,6 +56,18 @@ class Controller {
                         SettingsViews::form_accounts($path, $accounts, $account, $roles, $error);
                         SettingsViews:: close_container();
                     }
+                break;
+                case "permissions":
+                    SettingsViews::open_container($home, $path, $group, $title);
+                    SettingsViews::list_permissions($path);
+                    SettingsViews:: close_container();
+                break;
+                case "add": 
+                    if(isset($paths[3]) && $paths[3] == 'module') {
+                        SettingsViews::open_container($home, $path, $group, $title);
+                        SettingsViews:: close_container();
+                    }
+                break;
             }
         }
         else {

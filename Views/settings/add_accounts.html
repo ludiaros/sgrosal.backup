@@ -47,7 +47,7 @@
                         <label class="input-group-text"><i class="fas {{user_data !=null? user_data.role_icon: "fa-text-width"}}"></i></label>
                        <select class="form-select p-0 px-2" name="role_id">
                             {% for rol in roles %}
-                            <option value="{{rol.role_id}}" {{user_data.role_id == rol.role_id ? 'selected': ''}}>{{rol.role_description}}</option>
+                            <option value="{{rol.role_id}}" {{user_data.role_id == rol.role_id ? 'selected': ''}}>{{rol.role_description|raw}}</option>
                             {% endfor %}
                        </select>
                     </div>
