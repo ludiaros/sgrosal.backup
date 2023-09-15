@@ -55,33 +55,23 @@ class UsersModel {
         );
     }
 
-    public static function add_account($username, $password, $user_data_id, $role_id) {
+    public static function add_account($username, $password, $role_id) {
 
-        /*if ($cashbox_id==0) {
-            DB::insert(
-                "
-                    INSERT INTO cashbox (cashbox_name, cashbox_type_id, balance, created_by, status)
-                    VALUES ('".htmlentities($username)."', $cashbox_type_id, 0, $created_by, 2);
-                "
-            );
-
-            $data = DB::select(
-                "
-                    SELECT cashbox_id
-                    FROM cashbox
-                    WHERE cashbox_name='$username';
-                "
-            );
-
-            $cashbox_id = $data[0]['cashbox_id'];
-        }
-
+        $password = sha1($password);
+        $currentDate = date('Y-m-d');
         DB::insert(
             "
-                INSERT INTO user_accounts (username, password, user_data_id, role_id, referrer_id, organization_id, cashbox_id, status)
-                VALUES ('$username', '".sha1($password)."', $user_data_id, $role_id, '$referrer_id', '$organization_id', '$cashbox_id', 2)
+                INSERT INTO user_accounts (username, password, user_data_id, role_id,creation_date,status)
+                VALUES(
+                    '$username',
+                    '$password',
+                    0,
+                    '$role_id',
+                    '$currentDate',
+                    2
+                )
             "
-        );*/
+        );
     }
 
     public static function edit_user($user_data_id, $names, $surnames, $photo, $address, $phone, $email) {
@@ -102,6 +92,31 @@ class UsersModel {
                     user_data_id=$user_data_id;
             "
         );
+    }
+
+    public static function edit_user_account($user_id, $username, $role_id, $password) {
+
+        $sql = "
+        UPDATE
+                    user_accounts
+                SET
+                   username= '".htmlentities(trim($username)) . "',
+                   role_id = $role_id
+        ";
+
+        if(!empty($password)) {
+            $hashed_password = sha1($password);;
+            $sql .= ", password = '$hashed_password'";
+        }
+
+        $sql .= "
+            WHERE
+                user_accounts.user_id = $user_id;
+        ";
+        DB::update(
+            $sql
+        );
+
     }
 
     public static function enable_account($user_id) {
@@ -192,13 +207,12 @@ class UsersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.phones, user_data.email,
-                    user_accounts.user_id, user_accounts.username,
-                    roles.role_description, roles.role_icon
+                    user_data.phone, user_data.email,
+                    user_accounts.user_id, user_accounts.username, roles.role_id, roles.role_description, roles.role_icon
                 FROM user_data
                 LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
-                WHERE user_data.user_data_id=$id
+                WHERE user_accounts.user_id=$id
             "
         );
     }
