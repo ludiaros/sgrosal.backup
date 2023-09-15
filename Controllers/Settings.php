@@ -6,7 +6,7 @@ class Controller {
     }
 
     public function start($home, $module, $paths, $appname) {
-        
+
         include_once("./Models/Users.php");
         include_once("./Views/Settings.php");
 
@@ -62,7 +62,7 @@ class Controller {
                     SettingsViews::list_permissions($path);
                     SettingsViews:: close_container();
                 break;
-                case "add": 
+                case "add":
                     if(isset($paths[3]) && $paths[3] == 'module') {
                         SettingsViews::open_container($home, $path, $group, $title);
                         SettingsViews:: close_container();
