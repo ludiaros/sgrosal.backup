@@ -41,10 +41,11 @@
                 </div>
 
                 <br>
+                <p class="mb-0">Rol id: </p>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-text-width"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="role_description" value="{{user_data != null ? user_data.role_description: ''}}"></input>
+                        <label class="input-group-text"><i class="fas {{user_data !=null? user_data.role_icon: "fa-text-width"}}"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="role_id" value="{{user_data != null ? user_data.role_id: ''}}"></input>
                     </div>
                 </div>
                 <br>
@@ -81,7 +82,7 @@
                                 <td>{{account.name}}</td>
                                 <td class="rol"> {{account.role_description|raw}}</td>
                                 <td class="actions text-nowrap">
-                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/accounts/edit/{{account.user_data_id != 0 ? account.user_data_id: account.user_id}}"><i class='fas fa-edit'></i></a>
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/accounts/edit/{{ account.user_id}}"><i class='fas fa-edit'></i></a>
 
                                 </td>
                             </tr>

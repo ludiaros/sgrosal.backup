@@ -27,23 +27,29 @@ class Controller {
                             UsersModel::edit_user_account(
                                 $_POST['user_id'],
                                 $_POST['username'],
+                                $_POST["role_id"],
                                 $_POST['password'],
                             );
+                            echo "<script>window.history.go(-2);</script>";
                         } else {
-                        UsersModel::add_user(
 
-                        );
+                            UsersModel::add_account(
+                                $_POST['username'],
+                                $_POST['password'],
+                                $_POST["role_id"]
+                            );
+                        }
+                    } else {
+                        $accounts = UsersModel::get_user_accounts();
+                        $account = null;
+                        if(isset($paths[3]) && $paths[3] == 'edit') {
+                            $account = UsersModel::get_user($paths[4])[0];
+                        }
+                        View::pre($account);
+                        SettingsViews::open_container($home, $path, $group, $title);
+                        SettingsViews::form_accounts($path, $accounts, $account);
+                        SettingsViews:: close_container();
                     }
-                } else {
-                    $accounts = UsersModel::get_user_accounts();
-                    $account = null;
-                    if(isset($paths[3]) && $paths[3] == 'edit') {
-                        $account = UsersModel::get_user($paths[4])[0];
-                    }
-                    SettingsViews::open_container($home, $path, $group, $title);
-                    SettingsViews::form_accounts($path, $accounts, $account);
-                    SettingsViews:: close_container();
-                }
             }
         }
         else {
