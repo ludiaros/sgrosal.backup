@@ -25,7 +25,7 @@
                 <td>
                     <p class="fw-semibold m-0 p-0">{{obligation.expiration_date}}</p>
                     {{obligation.last_payment=='' or obligation.last_payment==0 ? 'N/A' : ('<span class="quantity income">$ '~obligation.last_payment|number_format(2, ',', '.')~'</span>')|raw}}
-                    {% if (obligation.status>34) %}
+                    {% if (obligation.status>34 and obligation.modifier!=0) %}
                     <div class="dropdown">
                         <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Agregar
