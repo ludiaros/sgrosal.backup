@@ -19,7 +19,6 @@ class Controller {
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
-
             switch($paths[2]) {
                 case 'accounts':
                     if(isset($_POST['action'])) {
@@ -38,16 +37,18 @@ class Controller {
                                 $_POST['password'],
                                 $_POST["role_id"]
                             );
+
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     } else {
                         $accounts = UsersModel::get_user_accounts();
+                        $roles = UsersModel::get_roles();
                         $account = null;
                         if(isset($paths[3]) && $paths[3] == 'edit') {
                             $account = UsersModel::get_user($paths[4])[0];
                         }
-                        View::pre($account);
                         SettingsViews::open_container($home, $path, $group, $title);
-                        SettingsViews::form_accounts($path, $accounts, $account);
+                        SettingsViews::form_accounts($path, $accounts, $account, $roles);
                         SettingsViews:: close_container();
                     }
             }

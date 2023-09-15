@@ -195,7 +195,7 @@ class UsersModel {
             "
                 SELECT role_id, role_name, role_description, role_icon
                 FROM roles
-                WHERE status=2 AND role_id>1
+                WHERE status=2 AND role_id>=1
             "
         );
     }

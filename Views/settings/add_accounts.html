@@ -41,11 +41,15 @@
                 </div>
 
                 <br>
-                <p class="mb-0">Rol id: </p>
+                <p class="mb-0">Rol: </p>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas {{user_data !=null? user_data.role_icon: "fa-text-width"}}"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="role_id" value="{{user_data != null ? user_data.role_id: ''}}"></input>
+                       <select class="form-select p-0 px-2" name="role_id">
+                            {% for rol in roles %}
+                            <option value="{{rol.role_id}}" {{user_data.role_id == rol.role_id ? 'selected': ''}}>{{rol.role_description}}</option>
+                            {% endfor %}
+                       </select>
                     </div>
                 </div>
                 <br>
