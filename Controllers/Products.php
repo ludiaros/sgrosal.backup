@@ -225,7 +225,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['control']['items'][$_POST['delete']]);
                         }
 
-                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel', 'IV01'])) {
+                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel', 'AD01', 'AX01', 'IV01', 'PR05'])) {
 
                             $filter['status'] = array(2);
                             $filter['has_storage'] = true;
