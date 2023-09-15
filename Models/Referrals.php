@@ -403,6 +403,70 @@ class ReferralsModel {
         return $referrals;
     }
 
+    public static function pg_get_orders($filter) {
+
+        $where = "pddcant_pd<>0 AND pedclase='PD00' AND pedtipo IN ('PR1')";
+
+        if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
+            $where .= " AND pedfecha>='".$filter['date_ini']."'";
+        }
+        if (isset($filter['date_end']) && $filter['date_end']!=='') {
+            $where .= " AND pedfecha<='".$filter['date_end']."'";
+        }
+        if (isset($filter['zones']) && count($filter['zones'])>0) {
+            $where .= " AND pedvende IN ('".implode("', '", $filter['zones'])."')";
+        }
+
+        $products = PG::query(
+            "
+                SELECT
+                    pedfecha, pddnewfec,
+                    pedtipo, pednumero::INTEGER,
+                    procodigo, pronombre, pdddetalle, TRIM(proubicaci) AS proubicaci,
+                    vincedula, vinnombre,
+                    pedvende,
+                    pddcant_pd AS remisionado,
+                    pddcant_pd*pddprecio as valor_total,
+                    'SIST. ANT.' AS server
+                FROM manager_rosal.pedidodt
+                LEFT JOIN manager_rosal.pedido ON (pedempresa,pedclase,pedtipo,pednumero)=(pddempresa,pddclase,pddtipo,pddnumero)
+                LEFT JOIN manager_rosal.producto ON procodigo=pddproduct
+                LEFT JOIN manager_rosal.vinculado ON vincedula=pddvincula
+                LEFT join manager_rosal.mngcco ON ccocodigo=pedccosto
+                WHERE $where
+                ORDER BY pedvende, pedtipo, pednumero
+            ",
+            'ROSAL'
+        );
+
+        $referrals = [];
+        foreach ($products as $product) {
+
+            $referral_id = $product['pednumero'];
+            $referrals[$referral_id]['referral_id'] = $referral_id;
+            $referrals[$referral_id]['referral_type'] = $product['pedtipo'];
+            $referrals[$referral_id]['referral_date'] = $product['pedfecha'];
+            $referrals[$referral_id]['sale_date'] = $product['pedfecha'];
+            $referrals[$referral_id]['client_id'] = $product['vincedula'];
+            $referrals[$referral_id]['client_name'] = $product['vinnombre'];
+            $referrals[$referral_id]['zone_id'] = $product['pedvende'];
+            $referrals[$referral_id]['file'] = $product['server'];
+            $referrals[$referral_id]['server'] = $product['server'];
+
+            $product_id = $product['procodigo'];
+            $details = $product['pdddetalle'];
+            $referrals[$referral_id]['products'][$product_id][$details]['product_id'] = $product_id;
+            $referrals[$referral_id]['products'][$product_id][$details]['details'] = $details;
+            $referrals[$referral_id]['products'][$product_id][$details]['product_description'] = $product['pronombre'];
+            $referrals[$referral_id]['products'][$product_id][$details]['quantity'] = $product['remisionado'];
+            $referrals[$referral_id]['products'][$product_id][$details]['total_value'] = $product['valor_total'];
+            $referrals[$referral_id]['products'][$product_id][$details]['creation_date'] = $product['pddnewfec'];
+            $referrals[$referral_id]['products'][$product_id][$details]['section'] = $product['proubicaci'];
+        }
+
+        return $referrals;
+    }
+
     public static function get_totals($filter) {
 
         $where = self::get_filter_query($filter);

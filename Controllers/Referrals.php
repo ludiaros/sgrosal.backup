@@ -63,6 +63,8 @@ class Controller {
                         $filter['zones'] = (isset($_POST['zones']) ? $_POST['zones'] : array_column($colors, 'zone'));
 
                         $referrals = ReferralsModel::pg_get_referrals($filter);
+                        $orders = ReferralsModel::pg_get_orders($filter);
+                        $referrals = array_merge($referrals, $orders);
 
                         ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_load_referrals($path, $filter, $colors, $referrals);
