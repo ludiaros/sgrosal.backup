@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class SettingsViews extends View {
 
-    public static function form_accounts($path, $accounts, $user_data = null, $roles) {
+    public static function form_accounts($path, $accounts, $user_data = null, $roles, $error) {
         $loader = new FilesystemLoader(__DIR__ . '/settings');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
@@ -18,6 +18,7 @@ class SettingsViews extends View {
                 'accounts' => $accounts,
                 'user_data' => $user_data,
                 'roles' => $roles,
+                'error' => $error,
             ]
             );
     }
