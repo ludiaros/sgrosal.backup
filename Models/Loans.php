@@ -192,12 +192,12 @@ class LoansModel {
         );
     }
 
-    public static function update_loan($created_by, $loan_id, $extension_date, $debt, $quantity, $interest, $fees, $fee, $period) {
+    public static function update_loan($created_by, $loan_id, $extension_date, $debt, $extension, $interest, $fees, $fee, $period) {
 
         DB::insert(
             "
-                INSERT INTO loan_extensions (loan_id, extension_date, quantity, balance, created_by, creation_date, status)
-                VALUES ($loan_id, '$extension_date', $quantity, $debt+$quantity, $created_by, NOW(), 2)
+                INSERT INTO loan_extensions (loan_id, extension_date, extra_quantity, balance, created_by, creation_date, status)
+                VALUES ($loan_id, '$extension_date', $extension, $debt+$extension, $created_by, NOW(), 2)
             "
         );
 
@@ -205,7 +205,7 @@ class LoansModel {
             "
                 UPDATE loans
                 SET
-                    quantity=quantity+$quantity,
+                    quantity=quantity+$extension,
                     interest=$interest,
                     interest_daily=$interest/".self::$days[$period].",
                     fee=$fee,
@@ -219,10 +219,10 @@ class LoansModel {
             "
                 UPDATE loan_payments, loans
                 SET
-                    last_payment='$extension_date',
-                    due_date=DATE_ADD(DATE(NOW()), INTERVAL $period)
-                    debt=debt+$quantity,
-                    balance=balance+$quantity
+                    loan_payments.last_payment='$extension_date',
+                    loan_payments.due_date=DATE_ADD(DATE(NOW()), INTERVAL $period),
+                    loan_payments.debt=debt+$extension,
+                    loan_payments.balance=balance+$extension
                 WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.status=165
             "
         );

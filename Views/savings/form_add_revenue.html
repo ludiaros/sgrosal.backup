@@ -16,7 +16,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
                         <input class="form-control p-0 px-2" type="date" name="date_ini" value="{{period.date_start}}" readonly />
-                        <input class="form-control p-0 px-2" type="date" name="date_end" min="{{period.date_start|date_modify('+1 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" required />
+                        <input class="form-control p-0 px-2" type="date" name="date_end" min="{{period.date_start|date_modify('+1 DAY')|date('Y-m-d')}}" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{period.date_end}}" required />
                     </div>
                 </div>
 
@@ -55,7 +55,7 @@
                             <tr class="sticky-top z-3">
                                 <th></th>
                                 <th>Empleado</th>
-                                <th class="quantity">Capital</th>
+                                <th class="quantity">Capital/días<br/>Capital total</th>
                                 <th class="quantity">Intereses</th>
                             </tr>
                         </thead>
@@ -76,11 +76,14 @@
                                     <p class="fw-semibold m-0 p-0">{{investment.document_type}} {{investment.document_number}}</p>
                                     <p class="description description-md m-0 p-0" title="{{investment.name|raw}}">{{investment.name|raw}}</p>
                                 </td>
-                                <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}} text-nowrap">
+                                <td class="quantity {{(investment.netpc < investment.fullpc ? 'outcome' : '')}}">
                                     <p class="quantity m-0 p-0">$ {{(investment.income - investment.outcome)|number_format(2, ',', '.')}}</p>
-                                    <p class="quantity m-0 p-0">{{(investment.netpc*100)|number_format(4, ',', '.')}} %</p>
                                 </td>
-                                <td class="quantity income">$ {{investment.revenue|number_format(2, ',', '.')}}</td>
+                                <td class="text-nowrap">
+                                    <p class="quantity m-0 p-0">{{(investment.netpc*100)|number_format(4, ',', '.')}} %</p>
+                                    <p class="quantity income m-0 p-0">$ {{investment.revenue|number_format(2, ',', '.')}}</p>
+
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -91,9 +94,11 @@
                                 <td class="text-end">TOTALES</td>
                                 <td class="text-nowrap">
                                     <p class="quantity m-0 p-0">$ {{income|number_format(2, ',', '.')}}</p>
-                                    <p class="quantity m-0 p-0">{{percent|number_format(2, ',', '.')}} %</p>
                                 </td>
-                                <td class="quantity income">$ {{revenue|number_format(2, ',', '.')}}</td>
+                                <td class="text-nowrap">
+                                    <p class="quantity m-0 p-0">{{percent|number_format(2, ',', '.')}} %</p>
+                                    <p class="quantity income m-0 p-0">$ {{revenue|number_format(2, ',', '.')}}</p>
+                                </td>
                             </tr>
                         </tfoot>
                     </table>
@@ -141,12 +146,12 @@
 
                         <tfoot>
                             <tr class="sticky-bottom z-3">
-                                <td></td>
-                                <td></td>
-                                <td class="quantity">TOTALES</td>
-                                <td class="quantity outcome">$ {{loans|number_format(2, ',', '.')}}</td>
-                                <td class="quantity income">$ {{utilities|number_format(2, ',', '.')}}</td>
-                                <td class="quantity warning">$ {{insurance|number_format(2, ',', '.')}}</td>
+                                <th></th>
+                                <th></th>
+                                <th class="quantity">TOTALES</th>
+                                <th class="quantity outcome">$ {{loans|number_format(2, ',', '.')}}</th>
+                                <th class="quantity income">$ {{utilities|number_format(2, ',', '.')}}</th>
+                                <th class="quantity warning">$ {{insurance|number_format(2, ',', '.')}}</th>
                             </tr>
                         </tfoot>
                     </table>
