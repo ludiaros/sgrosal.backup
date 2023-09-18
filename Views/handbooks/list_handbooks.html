@@ -3,6 +3,7 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
+                <th class="text-end">ID</th>
                 <th>Cre&oacute;<br/>Modific&oacute;</th>
                 <th>&Aacute;rea<br/>Cargo</th>
                 <th>T&iacute;tulo<br/>Descripci&oacute;n</th>
@@ -14,6 +15,7 @@
             {% for handbook in handbooks %}
             <tr>
                 <td class="text-center"><span class="badge rounded-circle status {{handbook.class}}" title="{{handbook.title}}"><i class="fas {{handbook.icon}}"></i></span></td>
+                <td class="text-end">{{handbook.handbook_id}}</td>
                 <td class="users">
                     <span title="Ingresado: {{handbook.creation_date}}">{{handbook.created_by}}</span>
                     <br/>

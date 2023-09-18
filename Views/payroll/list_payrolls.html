@@ -2,9 +2,8 @@
     <table class="table table-sm table-hover">
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
-                <th>ID</th>
-                <th>Desde</th>
-                <th>Hasta</th>
+                <th class="text-end">ID</th>
+                <th>Desde<br/>Hasta</th>
                 <th class="text-end">Pagos<br/>Total</th>
                 <th>Report&oacute;<br/>Fecha</th>
                 <th></th>
@@ -14,9 +13,11 @@
         <tbody>
             {% for payroll in payrolls %}
             <tr>
-                <td>{{payroll.payroll_id}}</td>
-                <td>{{payroll.date_ini}}</td>
-                <td>{{payroll.date_end}}</td>
+                <td class="text-end">{{payroll.payroll_id}}</td>
+                <td>
+                    <p class="m-0 p-0">{{payroll.date_ini}}</p>
+                    <p class="m-0 p-0">{{payroll.date_end}}</p>
+                </td>
                 <td>
                     <p class="quantity m-0 p-0">{{payroll.workers}}</p>
                     <p class="quantity income m-0 p-0">$ {{payroll.total|number_format(0, ',', '.')}}</p>

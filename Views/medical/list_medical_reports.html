@@ -3,6 +3,7 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
+                <th class="text-end">ID</th>
                 <th>Empleado</th>
                 <th>Diagn&oacute;stico</th>
                 <th>Desde<br/>Hasta</th>
@@ -23,6 +24,7 @@
             {% for report in medical_reports %}
             <tr>
                 <td class="text-center"><span class="badge rounded-circle status {{report.class}}" title="{{report.title}}"><i class="fas {{report.icon}}"></i></span></td>
+                <td class="text-end">{{report.report_id}}</td>
                 <td>
                     <p class="m-0 p-0">{{report.document_type}} {{report.document_number}}</p>
                     <p class="description description-sm m-0 p-0" title="{{report.name|raw}}">{{report.name|raw}}</p>

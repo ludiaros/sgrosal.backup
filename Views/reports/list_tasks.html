@@ -3,6 +3,7 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
+                <th class="text-end">ID</th>
                 <th>Fecha<br/>Trabajador</th>
                 <th>Labor</th>
                 <th>Planta</th>
@@ -23,6 +24,7 @@
             {% set earnings = earnings + task.total %}
             <tr>
                 <td class="text-center"><span class="badge rounded-circle status {{task.class}}" title="{{task.title}}"><i class="fas {{task.icon}}"></i></span></td>
+                <td class="text-end">{{task.task_id}}</td>
                 <td class="text-nowrap">
                     <p class="m-0 p-0">{{task.day}}</p>
                     <p class="m-0 p-0">{{task.name|raw}}</p>

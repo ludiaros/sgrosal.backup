@@ -3,8 +3,8 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
+                <th class="text-end">ID</th>
                 <th>Report&oacute;</th>
-                <th>ID R.</th>
                 <th class="text-nowrap">Fecha<br/>Tiempo est.</th>
                 <th>Responsable<br/>&Aacute;rea</th>
                 <th>Descripci&oacute;n<br/>Observaciones</th>
@@ -18,8 +18,13 @@
             {% for assigned_task in assigned_tasks %}
             <tr class="table-{{assigned_task.class|replace({'enabled':'success', 'disabled':'danger'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{assigned_task.class}}" title="{{assigned_task.title}}"><i class="fas {{assigned_task.icon}}"></i></span></td>
+                <td>
+                    {{assigned_task.task_id}}
+                    {% if (assigned_task.meeting_id != '') %}
+                    <br/>[<a href="{{path}}/../meetings/view/{{assigned_task.meeting_id}}">{{assigned_task.meeting_id}}</a>]
+                    {% endif %}
+                </td>
                 <td><span title="Ingresado: {{assigned_task.creation_date}}">{{assigned_task.created_by}}</span></td>
-                <td>{{assigned_task.meeting_id != '' ? ('<a href="'~path~'/../meetings/view/'~assigned_task.meeting_id~'">'~assigned_task.meeting_id~'</a>')|raw : ''}}</td>
                 <td class="text-nowrap">
                     {{assigned_task.start_date}}
                     <br />
