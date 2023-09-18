@@ -69,7 +69,16 @@ class Controller {
 
                         if(isset($_POST["action"])) {
                             View::pre($_POST);
-                            echo "<script>window.history.go(-1);</script>";
+                            Permissions::add_module(
+                                $_POST['group_id'],
+                                $_POST['path'],
+                                $_POST['file'],
+                                $_POST['pages'],
+                                $_POST['icon'],
+                                $_POST['name'],
+                                $_POST['description'],
+                            );
+                            ##echo "<script>window.history.go(-1);</script>";
                         } else {
                             SettingsViews::open_container($home, $path, $group, $title);
                             SettingsViews::form_add_module($path, $groups, $roles);
