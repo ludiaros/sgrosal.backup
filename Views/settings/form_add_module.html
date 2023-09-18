@@ -1,3 +1,92 @@
-<div>
-    
+<div class="card mt-1 full-height">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Crear módulo
+    </div>
+
+    <form method="POST" action="{{path}}/add/module" class="card-body grid column-gap-2 row">
+        <div class="col-sm border">
+            <h2 class="fs-6 border-bottom fw-semibold pt-2 text-center">Módulo</h2>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="group_id">Grupo (*)</label>
+                    <select class="form-select" id="group_id" name="group_id">
+                        {% for group in groups %}
+                            <option value="{{group.group_id}}" {{group.group_id == '1' ? 'selected':''}}>{{group.group_id}} - {{group.name|raw}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="path">Routing (*)</label>
+                    <input type="text" class="form-control" name="path" id="path" placeholder="Segmento URL...">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="file">Archivo (*)</label>
+                    <input type="text" class="form-control" name="file" id="file" placeholder="Controllers/?.php...">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="pages">Paginación</label>
+                    <input type="number" class="form-control" name="pages" id="pages" min="1" max="1000">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100 align-items-center">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="icon">Icono</label>
+                    <input type="text" class="form-control" name="icon" id="icon">
+                    <i id="icon-sample"></i>
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="name">Nombre (*)</label>
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Nombre...">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="description">Descripción</label>
+                    <input type="text" class="form-control" name="description" id="description" placeholder="Descripción...">
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-7 border d-flex flex-column">
+            <h2 class="fs-6 border-bottom fw-semibold pt-2 text-center">Permisos</h2>
+            <div class="grid row">
+                {% for rol in roles %}
+                <div class="d-inline-flex col-sm-4 gap-2">
+                    <input type="checkbox" id="{{rol.role_id}}" name="{{rol.role_id}}" value="{{rol.role_name}}">
+                    <label for="{{rol.role_id}}"> <i class="fas {{rol.role_icon}}"></i> {{rol.role_description|raw}} </label><br>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="w-100 mt-2 d-flex justify-content-end">
+            <button class="btn btn-sm btn-success w-15" name="action"><i class="fas fa-plus"></i>Crear módulo</button>
+        </div>
+    </form>
 </div>
+<script>
+    const iconSample = document.getElementById("icon-sample");
+    const inputNameIcon = document.getElementById("icon");
+
+    inputNameIcon.addEventListener("input", (e) => {
+        if(e.target.value !== "") {
+            iconSample.className = `fas ${e.target.value}`;
+        } else {
+            iconSample.className = "fas";
+        }
+    });
+</script>

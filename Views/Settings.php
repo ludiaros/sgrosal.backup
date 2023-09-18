@@ -42,6 +42,7 @@ class SettingsViews extends View {
         parent::$html .= $twig->render(
             'form_add_module.html',
             [
+                'path' => $path,
                 'groups' => $groups,
                 'roles' => $roles,
             ]
