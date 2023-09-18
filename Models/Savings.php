@@ -306,6 +306,27 @@ class SavingsModel {
         );
     }
 
+    public static function get_withdraws($worker_id) {
+
+        $where = "fund_withdraws.worker_id='$worker_id'";
+        $order = "fund_withdraws.withdraw_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    fund_withdraws.withdraw_id,
+                    fund_withdraws.withdraw_date, fund_withdraws.observations, fund_withdraws.quantity,
+                    user_accounts.username, fund_withdraws.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_withdraws
+                LEFT JOIN user_accounts ON user_accounts.user_id=fund_withdraws.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_withdraws.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_revenue($filter, $total, $collected) {
 
         $where = "fund_investments.worker_id!='01' AND (fund_investments.income+fund_investments.revenue-fund_investments.outcome)>0";
@@ -374,7 +395,7 @@ class SavingsModel {
     public static function get_investments($filter) {
 
         $where = "1";
-        $order = "fund_investments.investment_date";
+        $order = "fund_investments.investment_date DESC";
 
         if ($filter!=null) {
 
@@ -450,19 +471,20 @@ class SavingsModel {
                 SELECT
                     user_data.document_type, user_data.document_number, user_data.name,
                     investments.income, investments.revenue, investments.outcome,
-                    investments.income+investments.revenue-investments.outcome
+                    investments.income+investments.revenue-investments.outcome,
+                    170 AS status
                 FROM user_data
                 INNER JOIN (
                     SELECT
                         worker_id,
-                        SUM(income) AS income,
-                        SUM(outcome) AS outcome,
-                        SUM(revenue) AS revenue
+                        SUM(income) AS income, SUM(outcome) AS outcome, SUM(revenue) AS revenue
                     FROM fund_investments
                     WHERE $where_right
                     GROUP BY worker_id
                 ) AS investments ON investments.worker_id=user_data.document_number
+
                 WHERE $where_left
+
                 ORDER BY user_data.name
             "
         );

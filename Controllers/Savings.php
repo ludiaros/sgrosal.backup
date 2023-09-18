@@ -249,6 +249,24 @@ class Controller {
                 case 'view':
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['worker_id'] = $paths[3];
+                    $investments = SavingsModel::get_investments($filter);
+                    $withdraws = SavingsModel::get_withdraws($paths[3]);
+
+                    $income = 0;
+                    $outcome = 0;
+                    $revenue = 0;
+
+                    if (is_array($investments)) {
+                        $income = array_sum(array_column($investments, 'income'));
+                        $outcome = array_sum(array_column($investments, 'outcome'));
+                        $revenue = array_sum(array_column($investments, 'revenue'));
+                    }
+
+                    SavingsViews::open_container($home, $path, $group, $title);
+                    SavingsViews::form_view_savings($path, $income, $outcome, $revenue, $investments, $withdraws);
+                    SavingsViews::close_container();
                     break;
 
                 default:
@@ -269,7 +287,7 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170, 171];
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170, 171, 172];
 
             $filter['status_options'] = Utilities::get_status_descriptions('fund');
 

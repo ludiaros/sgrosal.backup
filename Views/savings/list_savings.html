@@ -4,6 +4,7 @@
             <tr class="sticky-top z-3">
                 <th></th>
                 <th>Documento<br/>Vinculado</th>
+                <!--<th>Último<br/>ingreso</th>-->
                 <th class="quantity">Ingreso</th>
                 <th class="quantity">Egreso</th>
                 <th class="quantity">Utilidad</th>
@@ -20,6 +21,12 @@
                     <p class="m-0 p-0"><strong>{{saving.document_type}} {{saving.document_number}}</strong></p>
                     <p class="m-0 p-0" title="{{saving.name|raw}}">{{saving.name|raw}}</p>
                 </td>
+                <!--
+                <td>
+                    <p class="m-0 p-0">{{saving.investment_date}}</p>
+                    <p class="income fw-bold m-0 p-0">$ {{(saving.last_income>0 ? saving.last_income : saving.last_revenue)|number_format(2, ',', '.')}}</p>
+                </td>
+                -->
                 <td class="quantity income">$ {{saving.income|number_format(2, ',', '.')}}</td>
                 <td class="quantity outcome">$ {{saving.outcome|number_format(2, ',', '.')}}</td>
                 <td class="quantity income">$ {{saving.revenue|number_format(2, ',', '.')}}</td>
@@ -42,6 +49,7 @@
         <tfoot>
             <tr class="sticky-bottom z-3">
                 <td></td>
+                <!--<td></td>-->
                 <td class='quantity'>TOTAL</td>
                 <td class='quantity income'>$ {{totals.income|number_format(2, ',', '.')}}</td>
                 <td class='quantity outcome'>$ {{totals.outcome|number_format(2, ',', '.')}}</td>

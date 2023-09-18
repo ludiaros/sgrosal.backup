@@ -76,6 +76,24 @@ class SavingsViews extends View {
         );
     }
 
+    public static function form_view_savings($path, $income, $outcome, $revenue, $investments, $withdraws) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_savings.html',
+            [
+                'path' => $path,
+                'income' => $income,
+                'outcome' => $outcome,
+                'revenue' => $revenue,
+                'investments' => $investments,
+                'withdraws' => $withdraws
+            ]
+        );
+    }
+
     public static function form_view_ticket($path, $type_name, $type, $id, $date, $income, $outcome, $document_type, $document_number, $name, $phone, $center, $category_description, $details) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
