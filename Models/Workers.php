@@ -710,7 +710,7 @@ class WorkersModel {
                 $where .= " AND user_data.status IN (".implode(',', $filter['status']).")";
             }
         }
-DB::set_debug(true);
+
         return DB::select(
             "
                 SELECT

@@ -161,33 +161,27 @@
                             {% for contract_information in contracts %}
                             <tr>
                                 <td>
-                                    {{contract_information.document_type}} {{contract_information.document_number}}
-                                    <br/>
-                                    {{contract_information.name}}
+                                    <p class="m-0 p-0">{{contract_information.document_type}} {{contract_information.document_number}}</p>
+                                    <p class="m-0 p-0">{{contract_information.name}}</p>
                                 </td>
 
                                 <td class="text-nowrap">
-                                    {{contract_information.start_date}}
-                                    <br/>
-                                    {{contract_information.end_date}}
+                                    <p class="m-0 p-0">{{contract_information.start_date}}</p>
+                                    <p class="m-0 p-0">{{contract_information.end_date}}</p>
                                 </td>
 
                                 <td>
-                                    {{contract_information.department_name}}
+                                    <p class="m-0 p-0">{{contract_information.department_name}}</p>
                                     <p class="description description-sm m-0 p-0" title="{{contract_information.position_name}}">{{contract_information.position_name}}</p>
-                                    {{contract_information.contract_type}}
-                                    <br/>
-                                    $ {{contract_information.wage|number_format(0, ",", ".")}}
+                                    <p class="m-0 p-0">{{contract_information.contract_type}}</p>
+                                    <p class="m-0 p-0">$ {{contract_information.wage|number_format(0, ",", ".")}}</p>
                                 </td>
 
                                 <td>
-                                    {{contract_information.eps}}
-                                    <br/>
-                                    {{contract_information.afp}}
-                                    <br/>
-                                    {{contract_information.ccf}}
-                                    <br/>
-                                    {{contract_information.arp}} {{contract_information.risk_level}}
+                                    <p class="m-0 p-0">{{contract_information.eps}}</p>
+                                    <p class="m-0 p-0">{{contract_information.afp}}</p>
+                                    <p class="m-0 p-0">{{contract_information.ccf}}</p>
+                                    <p class="m-0 p-0">{{contract_information.arp}} {{contract_information.risk_level}}</p>
                                 </td>
 
                                 <td>

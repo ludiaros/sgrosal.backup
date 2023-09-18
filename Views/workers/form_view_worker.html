@@ -26,14 +26,14 @@
                         <div class="d-inline-flex flex-row">
                             <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
-                                <label class="form-control p-0 px-1">{{worker.name}}</label>
+                                <label class="form-control p-0 px-1">{{worker.name|raw}}</label>
                             </div>
                         </div>
                         <br/>
                         <div class="d-inline-flex flex-row">
                             <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-map-location"></i></label>
-                                <label class="form-control p-0 px-1">{{worker.address}}, {{worker.city}}</label>
+                                <label class="form-control p-0 px-1">{{worker.address|raw}}, {{worker.city|raw}}</label>
                             </div>
                         </div>
                         <br/>
@@ -48,13 +48,6 @@
                             <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-at"></i></label>
                                 <label class="form-control p-0 px-1">{{worker.email}}</label>
-                            </div>
-                        </div>
-                        <br/>
-                        <div class="d-inline-flex flex-row">
-                            <div class="input-group input-group-sm mb-1">
-                                <label class="input-group-text"><i class="fas fa-address-card"></i></label>
-                                <label class="form-control p-0 px-1">{{worker.driver_license}}</label>
                             </div>
                         </div>
                     </div>
