@@ -16,7 +16,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
                         <label class="input-group-text p-0 px-2" name="obligation_id">{{obligation.obligation_id}}</label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="obligation_description" size="50" value="{{obligation.obligation_description}}" />
+                        <input class="form-control w-auto p-0 px-2" type="text" name="obligation_description" size="50" value="{{obligation.obligation_description|raw}}" />
                     </div>
                 </div>
 
@@ -80,7 +80,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2">{{obligation.observations}}</textarea>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2">{{obligation.observations|raw}}</textarea>
                     </div>
                 </div>
 
