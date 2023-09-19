@@ -49,5 +49,33 @@ class SettingsViews extends View {
         );
     }
 
+    public static function form_edit_module($path, $groups, $roles, $module, $access_to) {
+        $loader = new FilesystemLoader(__DIR__ . '/settings');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_edit_module.html',
+            [
+                'path' => $path,
+                'groups' => $groups,
+                'roles' => $roles,
+                'module' => $module,
+                'access_to' => $access_to,
+            ]
+        );
+    }
+
+    public static function form_add_action($path, $modules = null, $roles) {
+        $loader = new FilesystemLoader(__DIR__ . '/settings');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_add_actions.html',
+            [
+                'path' => $path,
+                'modules' => $modules,
+                'roles' => $roles,
+            ]
+        );
+    }
+
 }
 ?>

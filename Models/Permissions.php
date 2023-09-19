@@ -336,8 +336,8 @@ class PermissionsModel {
             $modules[$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
             $modules[$row['module']]['actions'][$row['action']]['action_title']     = $row['action_title'];
             $modules[$row['module']]['actions'][$row['action']]['type']             = $row['type'];
-            $modules[$row['module']]['actions'][$row['action']]['if_status']        = explode(',', $row['if_status']);
-            $modules[$row['module']]['actions'][$row['action']]['action_access_to'] = explode(',', $row['action_access_to']);
+            $modules[$row['module']]['actions'][$row['action']]['if_status']        = !empty($row['if_status']) ? explode(',', $row['if_status']) : [];
+            $modules[$row['module']]['actions'][$row['action']]['action_access_to'] = !empty($row['action_access_to']) ? explode(',', $row['action_access_to']) : [];
 
         }
 

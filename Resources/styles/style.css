@@ -89,6 +89,7 @@ object { display:block; width:100%; }
 .local.edit { color:#999933 !important; }
 .local.delete { color:#990000 !important; }
 
+a.redirect { color: #198754 !important;}
 .enabled { color:#009900 !important; }
 .enable { color:#009900 !important; }
 .disabled { color:#AA0000 !important; }
@@ -100,6 +101,7 @@ object { display:block; width:100%; }
 
 .available { color:#009900 !important; }
 .unavailable { color:#AA0000 !important; text-decoration:line-through; }
+
 
 .table caption { caption-side:top; }
 .table thead th { vertical-align:middle; }
