@@ -59,7 +59,8 @@ class PermissionsModel {
                 )
             "
         );
-
+        $mensaje = ($module) ? "Se añadió el módulo correctamente" : "No se pudo agregar el módulo";
+        $_SESSION['mensaje'] = $mensaje;
         return $module;
     }
 

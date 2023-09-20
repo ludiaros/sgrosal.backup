@@ -76,6 +76,11 @@
         <div class="w-100 mt-2 d-flex justify-content-end">
             <button class="btn btn-sm btn-success w-15" name="action"><i class="fas fa-plus"></i>Crear módulo</button>
         </div>
+        {% if app.session.has('mensaje') %}
+                <div id="infoMessage">
+                    {{ app.session.get('mensaje') }}
+                </div>
+        {% endif %}
     </form>
 </div>
 <script>
@@ -91,6 +96,6 @@
     });
 
     form.addEventListener('submit', () => {
-        console.log("hice submit");
+        form.reset();
     })
 </script>
