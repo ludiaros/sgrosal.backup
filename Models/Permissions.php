@@ -175,6 +175,24 @@ class PermissionsModel {
         return $module;
     }
 
+    public static function get_actions() {
+
+        $actions = DB::select(
+            "
+                SELECT
+                    module_actions.action_id, module_actions.module_id,
+                    module_actions.action, module_actions.action_path,
+                    module_actions.action_icon, module_actions.action_class, module_actions.action_title,
+                    module_actions.type, module_actions.if_status, module_actions.action_access_to
+                FROM module_actions
+                WHERE module_actions.module_id > 1
+                ORDER BY module_actions.module_id
+            "
+        );
+
+        return $actions;
+    }
+
     public static function edit_action($action_id, $module_id, $action_name, $action_path, $action_title, $action_icon, $action_class, $type, $if_status, $action_access_to) {
 
         DB::insert(

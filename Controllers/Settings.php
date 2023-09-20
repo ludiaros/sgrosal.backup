@@ -20,6 +20,7 @@ class Controller {
         $roles = UsersModel::get_roles();
         $groups = PermissionsModel::get_groups();
         $list_modules = PermissionsModel::get_modules();
+        $list_total_actions = PermissionsModel::get_actions();
         if(isset($paths[2])) {
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
@@ -61,7 +62,7 @@ class Controller {
                 break;
                 case "permissions":
                     SettingsViews::open_container($home, $path, $group, $title);
-                    SettingsViews::list_permissions($path, $list_modules);
+                    SettingsViews::list_permissions($path, $list_modules, $list_total_actions);
                     SettingsViews:: close_container();
                 break;
                 case "add": 
@@ -96,7 +97,7 @@ class Controller {
                             unset($access_to['action']);
                             if(!empty($_POST['action_name']) and !empty($_POST['action_path']) and !empty($_POST['action_title']) 
                             and !empty($_POST['action_icon']) and !empty($_POST['action_class'])
-                            and !empty($_POST['type']) and !empty($_POST['if_status'])) {
+                            and !empty($_POST['type'])) {
                                 PermissionsModel::add_action(
                                     $_POST["module_id"],
                                     $_POST['action_name'],
@@ -128,7 +129,7 @@ class Controller {
                             unset($access_to['action']);
                             if(!empty($_POST['path'])  and !empty($_POST['file']) and
                              !empty($_POST['pages'])  and !empty($_POST['icon']) and !empty($_POST['name'])) {
-                                PermissionsModel::add_module(
+                                PermissionsModel::edit_module(
                                     $paths[4],
                                     $_POST['group_id'],
                                     $_POST['path'],
@@ -145,6 +146,34 @@ class Controller {
                         } else {
                             SettingsViews::open_container($home, $path, $group, $title);
                             SettingsViews::form_edit_module($path, $groups, $roles, $module, $access_to);
+                            SettingsViews:: close_container();
+                        }
+                    } elseif ($paths[3] && $paths[3] == 'action'){
+                        $action = PermissionsModel::get_action($paths[4])[0];
+                        $access_to = explode(",", $action["action_access_to"]);
+                        if(isset($_POST["action"])){
+                            $access_to = array_slice($_POST, 8);
+                            unset($access_to['action']);
+                            if(!empty($_POST['action_name']) and !empty($_POST['action_path']) and !empty($_POST['action_title']) 
+                            and !empty($_POST['action_icon']) and !empty($_POST['action_class'])
+                            and !empty($_POST['type'])) {
+                                PermissionsModel::edit_action(
+                                    $paths[4],
+                                    $_POST["module_id"],
+                                    $_POST['action_name'],
+                                    $_POST['action_path'],
+                                    $_POST['action_title'],
+                                    $_POST['action_icon'],
+                                    $_POST['action_class'],
+                                    $_POST['type'],
+                                    $_POST['if_status'],
+                                    $access_to
+                                );
+                            }
+                            echo "<script>window.history.go(-1);</script>";
+                        } else {
+                            SettingsViews::open_container($home, $path, $group, $title);
+                            SettingsViews::form_edit_action($path, $list_modules, $roles, $action, $access_to);
                             SettingsViews:: close_container();
                         }
                     }

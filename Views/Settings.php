@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class SettingsViews extends View {
 
-    public static function form_accounts($path, $accounts, $user_data = null, $roles, $error) {
+    public static function form_accounts($path, $accounts, $user_data, $roles, $error) {
         $loader = new FilesystemLoader(__DIR__ . '/settings');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
@@ -23,7 +23,7 @@ class SettingsViews extends View {
             );
     }
 
-    public static function list_permissions($path, $modules = null, $actions = null) {
+    public static function list_permissions($path, $modules, $actions) {
         $loader = new FilesystemLoader(__DIR__ . '/settings');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
@@ -64,7 +64,7 @@ class SettingsViews extends View {
         );
     }
 
-    public static function form_add_action($path, $modules = null, $roles) {
+    public static function form_add_action($path, $modules, $roles) {
         $loader = new FilesystemLoader(__DIR__ . '/settings');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
@@ -73,6 +73,21 @@ class SettingsViews extends View {
                 'path' => $path,
                 'modules' => $modules,
                 'roles' => $roles,
+            ]
+        );
+    }
+
+    public static function form_edit_action($path,$modules,$roles, $action, $access_to) {
+        $loader = new FilesystemLoader(__DIR__ . '/settings');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_edit_action.html',
+            [
+                'path' => $path,
+                'modules' => $modules,
+                'roles' => $roles,
+                'action' => $action,
+                'access_to' => $access_to,
             ]
         );
     }

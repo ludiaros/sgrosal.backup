@@ -1,0 +1,102 @@
+<div class="card mt-1 full-height">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Crear acción
+    </div>
+
+    <form method="POST" action="{{path}}/edit/action/{{action.action_id}}" class="card-body grid column-gap-2 row" id="form-add-action">
+        <div class="col-sm border">
+            <h2 class="fs-6 border-bottom fw-semibold pt-2 text-center">Acción</h2>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="module_id">Módulo (*)</label>
+                    <select class="form-select" id="module_id" name="module_id">
+                        {% for module in modules %}
+                            <option value="{{module.module_id}}" {{action.module_id == module.module_id? "selected": ""}}>{{module.module_id}} - {{module.name|raw}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="action_name">Routing (*)</label>
+                    <input type="text" class="form-control" name="action_name" id="action_name" value="{{action.action}}">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="action_path">Comando (*)</label>
+                    <input type="text" class="form-control" name="action_path" id="action_path" value="{{action.action_path}}">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="action_title">Texto (*)</label>
+                    <input type="text" class="form-control" name="action_title" id="action_title" value="{{action.action_title}}">
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100 align-items-center">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="action_icon">Botón</label>
+                    <input type="text" class="form-control" name="action_icon" id="action_icon" value="{{action.action_icon}}">
+                    <input type="text" class="form-control" name="action_class" id="action_class" value="{{action.action_class}}">
+                </div>
+                <i id="icon-sample" class="fas {{action.action_icon}}"></i>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="type">Tipo</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="" {{action.type == "" ? 'selected': ''}}>- Sin definir -</option>
+                        <option value="global" {{action.type == "global" ? 'selected': ''}}>global</option>
+                        <option value="card" {{action.type == "card" ? 'selected': ''}}>card</option>
+                        <option value="table" {{action.type == "table" ? 'selected': ''}}>table</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-inline-flex gap-2 w-100">
+                <div class="input-group my-2">
+                    <label class="input-group-text" for="if_status">Estados</label>
+                    <input type="text" class="form-control" name="if_status" id="if_status" value="{{action.if_status}}">
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-7 border d-flex flex-column">
+            <h2 class="fs-6 border-bottom fw-semibold pt-2 text-center">Permisos</h2>
+            <div class="grid row">
+                {% for rol in roles %}
+                <div class="d-inline-flex col-sm-4 gap-2">
+                    <input type="checkbox" id="{{rol.role_id}}" name="{{rol.role_id}}" value="{{rol.role_name}}" {% if rol.role_name in access_to %}checked{% endif %}>
+                    <label for="{{rol.role_id}}"> <i class="fas {{rol.role_icon}}"></i> {{rol.role_description|raw}} </label><br>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="w-100 mt-2 d-flex justify-content-end">
+            <button class="btn btn-sm btn-success w-15" name="action"><i class="fas fa-circle-notch"></i>Actualizar acción</button>
+        </div>
+    </form>
+</div>
+<script>
+    const iconSample = document.getElementById("icon-sample");
+    const inputNameIcon = document.getElementById("action_icon");
+    const form = document.getElementById('form-add-action');
+    inputNameIcon.addEventListener("input", (e) => {
+        if(e.target.value !== "") {
+            iconSample.className = `fas ${e.target.value}`;
+        } else {
+            iconSample.className = "fas";
+        }
+    });
+
+    form.addEventListener('submit', () => {
+        console.log("hice submit");
+    })
+</script>

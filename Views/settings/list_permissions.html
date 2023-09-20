@@ -1,17 +1,17 @@
-<div class="card mt-1 full-height">
+<div class="card mt-1" style="height:90%;">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Gestión permisos
     </div>
     <br>
-    <div class="grid column-gap-2 row w-auto m-2">
-        <div class="card-header col-sm-6 border">
+    <div class="grid column-gap-2 row w-auto m-2" style="height:80%; ">
+        <div class="card-header col-sm-6 border h-100">
             <div class="d-flex gap-2 justify-content-center">
                 <h1 class="card-title fs-6 fw-bold">Módulos</h1>
                 <a href="{{path}}/add/module" class="text-decoration-none fs-6 redirect">Crear módulo</a>
             </div>
 
-            <div class="card-body">
+            <div class="card-body" style="height:90%; overflow-y:scroll;">
                 {% for module in modules %}
                 <div>
                     <a href="{{path}}/edit/module/{{module.module_id}}" class="text-decoration-none redirect"> <i class="fas {{module.icon}} me-2"></i>{{module.shortname|raw}}</a>
@@ -19,11 +19,18 @@
                 {% endfor %}
             </div>
         </div>
-        <div class="card-header col-sm border">
+        <div class="card-header col-sm border h-100">
             <div class="d-flex gap-2 justify-content-center">
                 <h1 class="card-title fs-6 fw-bold">Acciones</h1>
                 <a href="{{path}}/add/action" class="text-decoration-none fs-6 redirect">Crear acción</a>
     
+            </div>
+            <div class="card-body" style="height:90%; overflow-y:scroll;">
+                {% for action in actions %}
+                <div>
+                    <a href="{{path}}/edit/action/{{action.action_id}}" class="text-decoration-none redirect"> <i class="fas {{action.action_icon}} me-2"></i>{{action.action_title|raw}}</a>
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>
