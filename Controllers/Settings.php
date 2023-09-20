@@ -43,8 +43,6 @@ class Controller {
                                     $_POST['password'],
                                     $_POST["role_id"]
                                 );
-                            } else {
-                                $error= "Proporciona datos para la creación de una cuenta.";
                             }
 
                             echo "<script>window.history.go(-1);</script>";
@@ -56,7 +54,7 @@ class Controller {
                             $account = UsersModel::get_user($paths[4])[0];
                         }
                         SettingsViews::open_container($home, $path, $group, $title);
-                        SettingsViews::form_accounts($path, $accounts, $account, $roles, $error);
+                        SettingsViews::form_accounts($path, $accounts, $account, $roles);
                         SettingsViews:: close_container();
                     }
                 break;

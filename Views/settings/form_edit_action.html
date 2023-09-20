@@ -22,29 +22,29 @@
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="action_name">Routing (*)</label>
-                    <input type="text" class="form-control" name="action_name" id="action_name" value="{{action.action}}">
+                    <input type="text" class="form-control" name="action_name" id="action_name" value="{{action.action}}" required>
                 </div>
             </div>
 
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="action_path">Comando (*)</label>
-                    <input type="text" class="form-control" name="action_path" id="action_path" value="{{action.action_path}}">
+                    <input type="text" class="form-control" name="action_path" id="action_path" value="{{action.action_path}}" required>
                 </div>
             </div>
 
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="action_title">Texto (*)</label>
-                    <input type="text" class="form-control" name="action_title" id="action_title" value="{{action.action_title}}">
+                    <input type="text" class="form-control" name="action_title" id="action_title" value="{{action.action_title}}" required>
                 </div>
             </div>
 
             <div class="d-inline-flex gap-2 w-100 align-items-center">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="action_icon">Botón</label>
-                    <input type="text" class="form-control" name="action_icon" id="action_icon" value="{{action.action_icon}}">
-                    <input type="text" class="form-control" name="action_class" id="action_class" value="{{action.action_class}}">
+                    <input type="text" class="form-control" name="action_icon" id="action_icon" value="{{action.action_icon}}" required>
+                    <input type="text" class="form-control" name="action_class" id="action_class" value="{{action.action_class}}" required>
                 </div>
                 <i id="icon-sample" class="fas {{action.action_icon}}"></i>
             </div>
@@ -64,7 +64,7 @@
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="if_status">Estados</label>
-                    <input type="text" class="form-control" name="if_status" id="if_status" value="{{action.if_status}}">
+                    <input type="text" class="form-control" name="if_status" id="if_status" value="{{action.if_status}}" required>
                 </div>
             </div>
         </div>

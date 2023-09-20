@@ -22,28 +22,28 @@
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="path">Routing (*)</label>
-                    <input type="text" class="form-control" name="path" id="path" value="{{module.path}}">
+                    <input type="text" class="form-control" name="path" id="path" value="{{module.path}}" required>
                 </div>
             </div>
 
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="file">Archivo (*)</label>
-                    <input type="text" class="form-control" name="file" id="file" value="{{module.file}}">
+                    <input type="text" class="form-control" name="file" id="file" value="{{module.file}}" required>
                 </div>
             </div>
 
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="pages">Paginación</label>
-                    <input type="number" class="form-control" name="pages" id="pages" min="1" max="1000" value="{{module.pages}}">
+                    <input type="number" class="form-control" name="pages" id="pages" min="1" max="1000" value="{{module.pages}}" required>
                 </div>
             </div>
 
             <div class="d-inline-flex gap-2 w-100 align-items-center">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="icon">Icono</label>
-                    <input type="text" class="form-control" name="icon" id="icon" value="{{module.icon}}">
+                    <input type="text" class="form-control" name="icon" id="icon" value="{{module.icon}}" required>
                 </div>
                 <i id="icon-sample" class="fas {{module.icon}}"></i>
             </div>
@@ -51,7 +51,7 @@
             <div class="d-inline-flex gap-2 w-100">
                 <div class="input-group my-2">
                     <label class="input-group-text" for="name">Nombre (*)</label>
-                    <input type="text" class="form-control" name="name" id="name" value="{{module.name|raw}}">
+                    <input type="text" class="form-control" name="name" id="name" value="{{module.name|raw}}" required>
                 </div>
             </div>
 
