@@ -10,6 +10,11 @@ class CashboxModel {
             self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
             //$category_id = 28;
         }
+        elseif ($category_id==35 && $parent_id==null) {
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, 'PENDIENTES POR CAUSAR '.$details);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            //$category_id = 28;
+        }
         else {
             self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
         }
