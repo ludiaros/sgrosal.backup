@@ -81,11 +81,20 @@ class SavingsModel {
     public static function update_revenue($created_by, $date_end, $revenue, $insurance) {
 
         $inserts = [];
+        $guarantee = 0;
 
         foreach ($revenue as $data) {
 
             $data = json_decode($data, true);
-            $inserts[] = "('$date_end', '".$data['document_number']."', 32, 0, 0, ".$data['revenue'].", '$date_end', $created_by, NOW(), 170)";
+
+            if (in_array($data['document_number'], ['02', '16357976'])) {
+                $guarantee += $data['revenue'];
+            }
+            else {
+                $inserts[] = "
+                    ('$date_end', '".$data['document_number']."', 32, 0, 0, ".$data['revenue'].", '$date_end', $created_by, NOW(), 170)
+                ";
+            }
         }
 
         if (count($inserts)>0) {
@@ -100,7 +109,15 @@ class SavingsModel {
                 DB::insert(
                     "
                         INSERT INTO fund_investments (investment_date, worker_id, category_id, income, outcome, revenue, created_by, creation_date, status)
-                        VALUES (DATE(NOW()), '01', 32, 0, 0, $insurance, $created_by, NOW(), 170)
+                        VALUES (DATE(NOW()), '01', 32, 0, 0, ROUND($insurance), $created_by, NOW(), 170)
+                    "
+                );
+            }
+            if ($guarantee>0) {
+                DB::insert(
+                    "
+                        INSERT INTO fund_investments (investment_date, worker_id, category_id, income, outcome, revenue, created_by, creation_date, status)
+                        VALUES (DATE(NOW()), '01', 32, 0, 0, ROUND($guarantee), $created_by, NOW(), 170)
                     "
                 );
             }
@@ -256,7 +273,8 @@ class SavingsModel {
 
     public static function get_collected_funds($filter) {
 
-        $insurance = 0;
+        $utilities_factor = 1;
+        $guarantee_factor = 0.2;
 
         $where = 'loan_payments.status>165';
 
@@ -273,8 +291,8 @@ class SavingsModel {
         $collected = DB::select(
             "
                 SELECT
-                    IFNULL((1-$insurance)*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS total,
-                    IFNULL($insurance*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS insurance
+                    IFNULL($utilities_factor*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS total,
+                    IFNULL($guarantee_factor*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS insurance
                 FROM loan_payments
                 WHERE $where
             "
