@@ -36,7 +36,7 @@
 
                                     <ul class="select-content list-group">
                                         {% for worker in workers %}
-                                        <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">{{worker.name}}</li>
+                                        <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">{{worker.name|raw}}</li>
                                         {% endfor %}
                                     </ul>
                                 </span>
