@@ -88,22 +88,17 @@ class Controller {
 
             $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
-            $filter['dispatch_date'] = isset($session[$path]['filter']['dispatch_date']) ? $session[$path]['filter']['dispatch_date'] : date('Y-m-d');
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d');
-            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
-            $filter['not_routed'] = isset($session[$path]['filter']['not_routed']) ? $session[$path]['filter']['not_routed'] : true;
-            $filter['position'] = isset($session[$path]['filter']['position']) ? $session[$path]['filter']['position'] : array('CONDUCTOR', 'TRACTORISTA');
-            $filter['order_by'] = isset($session[$path]['filter']['order_by']) ? $session[$path]['filter']['order_by'] : "clients.zone_id ASC, clients.route_order ASC";
+            $filter['referral_type'] = isset($session[$path]['filter']['referral_type']) ? $session[$path]['filter']['referral_type'] : ['PR1'];
 
-            $referrals = ReferralsModel::get_referrals($filter);
-            $routes = PDVDispatchModel::get_routes($filter);
-            $vehicles = PDVDispatchModel::get_vehicles();
-            $workers = WorkersModel::get_workers($filter);
+            $products = PDVDispatchModel::get_items_for_pdv($filter);
+            $routes = null;//PDVDispatchModel::get_routes($filter);
+            $vehicles = null;//PDVDispatchModel::get_vehicles();
+            $workers = null;//WorkersModel::get_workers($filter);
 
             PDVDispatchViews::open_container($home, $path, $group, $title);
             PDVDispatchViews::form_actions($path, $actions);
             PDVDispatchViews::form_filter($path, $filter);
-            PDVDispatchViews::list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions);
+            PDVDispatchViews::list_products_and_referrals($path, $filter, $products, $routes, $vehicles, $workers, $actions);
             PDVDispatchViews::close_container();
         }
 

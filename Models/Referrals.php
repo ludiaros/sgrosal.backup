@@ -85,7 +85,8 @@ class ReferralsModel {
 
             $referrals[$referral['referral_id']] = "
                 (
-                    '".$referral['referral_id']."',
+                    '".trim($referral['referral_type'])."',
+                    '".trim($referral['referral_id'])."',
                     ".$referral['client_id'].",
                     '$dispatch_date',
                     '".$referral['zone_id']."',
@@ -122,7 +123,8 @@ class ReferralsModel {
 
                     $new_referral_items[] = "
                         (
-                            ".$referral['referral_id'].",
+                            '".trim($referral['referral_type'])."',
+                            '".trim($referral['referral_id'])."',
                             '".$referral['zone_id']."',
                             '".$product['product_id']."',
                             '".$product['section']."',
@@ -147,12 +149,10 @@ class ReferralsModel {
                             details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
                             current_price=".($product['total_value']/$product['quantity'])."
                         WHERE
-                            referral_id=".$referral['referral_id']."
-                            AND
-                            zone_id='".$referral['zone_id']."'
-                            AND
-                            product_id='".$product['product_id']."'
-                            AND
+                            referral_type='".$referral['referral_type']."' AND
+                            referral_id=".$referral['referral_id']." AND
+                            zone_id='".$referral['zone_id']."' AND
+                            product_id='".$product['product_id']."' AND
                             details='".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."'
                      ";
                 }
@@ -181,14 +181,14 @@ class ReferralsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO referrals (referral_id, client_id, referral_date, zone_id, filename, created_by, creation_date, status)
+                INSERT IGNORE INTO referrals (referral_type, referral_id, client_id, referral_date, zone_id, filename, created_by, creation_date, status)
                 VALUES ".implode(', ', $referrals)."
             "
         );
 
         DB::insert(
             "
-                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                INSERT IGNORE INTO referral_items (referral_type, referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
                 VALUES ".implode(', ', $new_referral_items)."
             "
         );
@@ -200,12 +200,13 @@ class ReferralsModel {
         );
     }
 
-    public static function add_item($referral_id, $zone_id, $product_id, $quantity, $details) {
+    public static function add_item($referral_type, $referral_id, $zone_id, $product_id, $quantity, $details) {
 
         DB::insert(
             "
-                INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                INSERT IGNORE INTO referral_items (referral_type, referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
                 VALUES (
+                    $referral_type,
                     $referral_id,
                     '$zone_id',
                     '$product_id',
@@ -593,7 +594,7 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.zone_id, referrals.referral_date, referrals.creation_date, referrals.filename,
+                    referrals.referral_type, referrals.referral_id, referrals.zone_id, referrals.referral_date, referrals.creation_date, referrals.filename,
                     referrals.client_observations, referrals.salesman_observations,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
@@ -665,7 +666,7 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
+                    referrals.referral_type, referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
                     SUM(referral_items.ready*referral_items.current_price) AS value_ready,
@@ -767,6 +768,10 @@ class ReferralsModel {
             }
             if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
                 $where .= " AND referrals.referral_date='".$filter['referral_date']."'";
+            }
+
+            if (isset($filter['referral_type']) && is_array($filter['referral_type'])) {
+                $where .= " AND referrals.referral_type IN ('".implode("', '", $filter['referral_type'])."')";
             }
 
             if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {

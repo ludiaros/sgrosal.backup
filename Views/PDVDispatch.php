@@ -10,7 +10,7 @@ class PDVDispatchViews extends View {
 
     public static function form_filter($path, $filter) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/routes');
+        $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -22,17 +22,17 @@ class PDVDispatchViews extends View {
         );
     }
 
-    public static function list_referrals_and_routes($path, $filter, $referrals, $routes, $vehicles, $workers, $actions) {
+    public static function list_products_and_referrals($path, $filter, $products, $routes, $vehicles, $workers, $actions) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/routes');
+        $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'list_referrals_and_routes.html',
+            'list_products_and_referrals.html',
             [
                 'path' => $path,
                 'filter' => $filter,
-                'referrals' => $referrals,
+                'products' => $products,
                 'routes' => $routes,
                 'vehicles' => $vehicles,
                 'workers' => $workers,

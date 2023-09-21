@@ -75,6 +75,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         ReferralsModel::add_item(
+                            $_POST['referral_type'],
                             $_POST['referral_id'],
                             $_POST['zone_id'],
                             $_POST['product_id'],
