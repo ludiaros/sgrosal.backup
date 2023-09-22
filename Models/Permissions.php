@@ -175,6 +175,24 @@ class PermissionsModel {
         return $module;
     }
 
+    public static function get_actions() {
+
+        $actions = DB::select(
+            "
+                SELECT
+                    module_actions.action_id, module_actions.module_id,
+                    module_actions.action, module_actions.action_path,
+                    module_actions.action_icon, module_actions.action_class, module_actions.action_title,
+                    module_actions.type, module_actions.if_status, module_actions.action_access_to
+                FROM module_actions
+                WHERE module_actions.module_id > 1
+                ORDER BY module_actions.module_id
+            "
+        );
+
+        return $actions;
+    }
+
     public static function edit_action($action_id, $module_id, $action_name, $action_path, $action_title, $action_icon, $action_class, $type, $if_status, $action_access_to) {
 
         DB::insert(
@@ -336,8 +354,8 @@ class PermissionsModel {
             $modules[$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
             $modules[$row['module']]['actions'][$row['action']]['action_title']     = $row['action_title'];
             $modules[$row['module']]['actions'][$row['action']]['type']             = $row['type'];
-            $modules[$row['module']]['actions'][$row['action']]['if_status']        = explode(',', $row['if_status']);
-            $modules[$row['module']]['actions'][$row['action']]['action_access_to'] = explode(',', $row['action_access_to']);
+            $modules[$row['module']]['actions'][$row['action']]['if_status']        = !empty($row['if_status']) ? explode(',', $row['if_status']) : [];
+            $modules[$row['module']]['actions'][$row['action']]['action_access_to'] = !empty($row['action_access_to']) ? explode(',', $row['action_access_to']) : [];
 
         }
 
