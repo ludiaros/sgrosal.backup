@@ -34,6 +34,8 @@ window.addEvent(
             })
         })
 
+        if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+
         if ($('icon-preview')!=null) {
             $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
             $('icon').addEvent(
@@ -133,7 +135,7 @@ window.addEvent(
 
         if ($('modalFilter')!=null) {
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
-            if ($('jobs')!=null) { add_select('job', 'li', '', null, ['precio_unidad'], null); }
+            if ($('jobs')!=null) { add_select('job', 'li', '', null, null, null); }
             if ($('plants')!=null) { add_select('plant', 'li', '', null, null, null); }
             if ($('plant_froms')!=null) { add_select('plant_from', 'li', '', null, null, null); }
             $('worker_id_visible').focus();

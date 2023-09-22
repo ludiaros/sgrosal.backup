@@ -22,7 +22,7 @@ class PDVDispatchViews extends View {
         );
     }
 
-    public static function list_products_and_referrals($path, $filter, $products, $routes, $vehicles, $workers, $actions) {
+    public static function list_products_and_referrals($path, $filter, $products, $partials, $workers, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');
         $twig = new Environment($loader);
@@ -33,8 +33,7 @@ class PDVDispatchViews extends View {
                 'path' => $path,
                 'filter' => $filter,
                 'products' => $products,
-                'routes' => $routes,
-                'vehicles' => $vehicles,
+                'partials' => $partials,
                 'workers' => $workers,
                 'actions' => $actions
             ]

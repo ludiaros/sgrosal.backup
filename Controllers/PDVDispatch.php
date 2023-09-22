@@ -45,7 +45,9 @@ class Controller {
                             PDVDispatchModel::add_referral_partial(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['dispatch_date'],
-                                $_POST['selected'],
+                                $_POST['worker_id'],
+                                $_POST['items'],
+                                $_POST['referrals'],
                                 $_POST['products'],
                                 $_POST['details'],
                                 $_POST['quantities']
@@ -61,13 +63,8 @@ class Controller {
                     }
                     break;
 
-                case 'driver':
-                    PDVDispatchModel::add_driver($_POST['route_id'], $_POST['plate'], $_POST['driver']);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
                 case 'delete':
-                    PDVDispatchModel::delete_route($paths[3]);
+                    PDVDispatchModel::delete_referral_partial($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -91,15 +88,17 @@ class Controller {
             $filter['referral_type']        = isset($session[$path]['filter']['referral_type'])     ?   $session[$path]['filter']['referral_type']      : ['PR1'];
             $filter['referral_id']          = isset($session[$path]['filter']['referral_id'])       ?   $session[$path]['filter']['referral_id']        : '';
 
+            $filter['department'] = [2, 3, 4, 5];
+            $filter['employee'] = true;
+
             $products = PDVDispatchModel::get_referral_items($filter);
-            $routes = null;//PDVDispatchModel::get_routes($filter);
-            $vehicles = null;//PDVDispatchModel::get_vehicles();
-            $workers = null;//WorkersModel::get_workers($filter);
+            $partials = PDVDispatchModel::get_referral_partials($filter);
+            $workers = WorkersModel::get_workers($filter);
 
             PDVDispatchViews::open_container($home, $path, $group, $title);
             PDVDispatchViews::form_actions($path, $actions);
             PDVDispatchViews::form_filter($path, $filter);
-            PDVDispatchViews::list_products_and_referrals($path, $filter, $products, $routes, $vehicles, $workers, $actions);
+            PDVDispatchViews::list_products_and_referrals($path, $filter, $products, $partials, $workers, $actions);
             PDVDispatchViews::close_container();
         }
 
