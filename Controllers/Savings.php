@@ -50,8 +50,9 @@ class Controller {
                             $_POST['investment_date'],
                             $_POST['worker_id'],
                             $_POST['category_id'],
+                            $_POST['quantity'],
                             $_POST['observations'],
-                            $_POST['quantity']
+                            $_POST['mng_reference']
                         );
                         if ($_POST['action']=='PRINT') {
                             SavingsViews::open_container($home, $path, $group, $title);
@@ -75,19 +76,20 @@ class Controller {
 
                             echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
-                        echo "<script>window.location.href = '$path';</script>";
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['fund'] = 1;
-                        $filter['status'] = [2];
+                        $filter['exemployee'] = 1;
                         $workers = WorkersModel::get_workers($filter);
                         $categories = CashboxModel::get_movement_categories('fund');
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_add_savings($path, $workers, $categories);
+                        SavingsViews::form_add_fund($path, $workers, $categories);
                         SavingsViews::close_container();
                     }
                     break;
@@ -99,6 +101,7 @@ class Controller {
                         if ($_POST['action']=="SAVE") {
                             SavingsModel::update_revenue(
                                 $_SESSION[$appname]['profile']['id'],
+                                $_POST['date_end'],
                                 $_POST['revenue'],
                                 $_POST['insurance']
                             );
@@ -117,7 +120,7 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $date_end = (isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d'));
+                    $date_end = (isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
                     $period = SavingsModel::get_current_period($date_end);//date('Y-m-d', strtotime("-1 MONTHS")));
                     $filter['date_ini'] = $period['date_start'];
                     $filter['date_end'] = $period['date_end'];
@@ -133,14 +136,66 @@ class Controller {
                     SavingsViews::close_container();
                     break;
 
+                case 'invest':
+                    if (isset($_POST['action'])) {
+                        $investment = SavingsModel::add_savings(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['investment_date'],
+                            $_POST['worker_id'],
+                            $_POST['category_id'],
+                            $_POST['quantity'],
+                            $_POST['observations'],
+                            $_POST['mng_reference']
+                        );
+                        if ($_POST['action']=='PRINT') {
+                            SavingsViews::open_container($home, $path, $group, $title);
+                            SavingsViews::form_view_ticket(
+                                $path,
+                                $type_name = 'RECIBO DE CAJA',
+                                $type = 'RCAH',
+                                $id = $investment['investment_id'],
+                                $date = $investment['investment_date'],
+                                $income = $investment['income'],
+                                $outcome = 0,
+                                $document_type = $investment['document_type'],
+                                $document_number = $investment['document_number'],
+                                $name = $investment['name'],
+                                $phone = $investment['phone'],
+                                $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                $category_description = 'AHORRO',
+                                $details = $investment['observations']
+                            );
+                            SavingsViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                        }
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['worker_id'] = $paths[3];
+                        $investments = SavingsModel::get_investments($filter);
+
+                        SavingsViews::open_container($home, $path, $group, $title);
+                        SavingsViews::form_invest_savings($path, $paths[3], $investments);
+                        SavingsViews::close_container();
+                    }
+                    break;
+
                 case 'withdraw':
                     if (isset($_POST['action'])) {
                         $witdraw = SavingsModel::withdraw_savings(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['withdraw_date'],
                             $_POST['worker_id'],
+                            $_POST['category_id'],
                             $_POST['quantity'],
-                            $_POST['observations']
+                            $_POST['observations'],
+                            $_POST['mng_reference']
                         );
                         if ($_POST['action']=='PRINT') {
                             SavingsViews::open_container($home, $path, $group, $title);
@@ -164,7 +219,9 @@ class Controller {
 
                             echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
-                        echo "<script>window.history.go(-1);</script>";
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -192,6 +249,24 @@ class Controller {
                 case 'view':
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['worker_id'] = $paths[3];
+                    $investments = SavingsModel::get_investments($filter);
+                    $withdraws = SavingsModel::get_withdraws($paths[3]);
+
+                    $income = 0;
+                    $outcome = 0;
+                    $revenue = 0;
+
+                    if (is_array($investments)) {
+                        $income = array_sum(array_column($investments, 'income'));
+                        $outcome = array_sum(array_column($investments, 'outcome'));
+                        $revenue = array_sum(array_column($investments, 'revenue'));
+                    }
+
+                    SavingsViews::open_container($home, $path, $group, $title);
+                    SavingsViews::form_view_savings($path, $income, $outcome, $revenue, $investments, $withdraws);
+                    SavingsViews::close_container();
                     break;
 
                 default:
@@ -200,6 +275,11 @@ class Controller {
             }
         }
         else {
+
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -207,22 +287,22 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170];
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170, 171, 172];
 
             $filter['status_options'] = Utilities::get_status_descriptions('fund');
 
             $savings = SavingsModel::get_savings($filter);
             $totals = SavingsModel::get_totals($filter);
 
-            $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
-            $paginator = Utilities::get_pagination($page, $pages, $savings);
-            $savings = $paginator['slice'];
+            //$page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
+            //$paginator = Utilities::get_pagination($page, $pages, $savings);
+            //$savings = $paginator['slice'];
 
             SavingsViews::open_container($home, $path, $group, $title);
             SavingsViews::form_actions($path, $actions);
             SavingsViews::form_filter($path, $filter);
             SavingsViews::list_savings($path, $savings, $totals, $actions);
-            SavingsViews::form_pagination($path, $paginator);
+            //SavingsViews::form_pagination($path, $paginator);
             SavingsViews::close_container();
         }
 

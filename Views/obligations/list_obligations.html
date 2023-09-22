@@ -3,6 +3,7 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
+                <th class="text-end">ID</th>
                 <th>Tipo - Motivo<br/>Descripción</th>
                 <th>Área<br/>Periodo [Alerta]</th>
                 <th>Vence<br/>&Uacute;ltimo reporte</th>
@@ -16,6 +17,7 @@
             {% for obligation in obligations %}
             <tr class="table-{{obligation.class|replace({'enabled':'success', 'disabled':'danger'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{obligation.class}}" title="{{obligation.title}}"><i class="fas {{obligation.icon}}"></i></span></td>
+                <td class="text-end">{{obligation.obligation_id}}</td>
                 <td>{{obligation.type_description}} - <em>{{obligation.category_description|raw}}</em><br/>{{obligation.obligation_description|raw}}</td>
                 <td>
                     {{obligation.department_name|raw}}
@@ -25,7 +27,7 @@
                 <td>
                     <p class="fw-semibold m-0 p-0">{{obligation.expiration_date}}</p>
                     {{obligation.last_payment=='' or obligation.last_payment==0 ? 'N/A' : ('<span class="quantity income">$ '~obligation.last_payment|number_format(2, ',', '.')~'</span>')|raw}}
-                    {% if (obligation.status>34) %}
+                    {% if (obligation.status>34 and obligation.modifier!=0) %}
                     <div class="dropdown">
                         <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Agregar

@@ -179,7 +179,8 @@ class Controller {
                                 $_POST['city'],
                                 $_POST['work_description'],
                                 $_POST['start_date'],
-                                $_POST['end_date']
+                                $_POST['end_date'],
+                                $_POST['time_desc']
                             );
                             echo "<script>window.history.go(-1);</script>";
                         }

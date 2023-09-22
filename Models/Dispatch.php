@@ -36,7 +36,7 @@ class DispatchModel {
                     AND
                     referral_id=$referral_id
                     AND
-                    REPLACE(details, '\n',  ' ')=REPLACE('".htmlentities($details)."', '\r\n',  ' ')
+                    REPLACE(details, '\n',  ' ')=REPLACE('".$details."', '\r\n',  ' ')
                     AND
                     insert_date='$insert_date'
             "

@@ -317,7 +317,7 @@ class ObligationsModel {
                     obligations.expiration_date, obligations.last_payment, obligations.observations, obligations.internal_reference,
                     obligations.review_date,
                     movement_types.type_id, movement_types.type_description,
-                    movement_categories.category_id, movement_categories.category_description,
+                    movement_categories.category_id, movement_categories.category_description, movement_categories.modifier,
                     departments.department_name,
                     user_data.name,
                     user_accounts.username,

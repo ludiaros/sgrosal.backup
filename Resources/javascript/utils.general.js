@@ -28,6 +28,12 @@ window.addEvent(
             })
         })
 
+        document.querySelectorAll('.back').forEach((back) => {
+            back.addEventListener('click', () => {
+                window.history.back();
+            })
+        })
+
         if ($('icon-preview')!=null) {
             $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
             $('icon').addEvent(
@@ -442,17 +448,6 @@ window.addEvent(
                 }
             );
         }
-
-        $$('a.back').each(
-            function(e) {
-                e.addEvent(
-                    'click',
-                    function() {
-                        window.history.back();
-                    }
-                );
-            }
-        );
 
         if ($('check_referrals')!=null) {
             $('check_referrals').addEvent(

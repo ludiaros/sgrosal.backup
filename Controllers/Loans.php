@@ -79,7 +79,9 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
@@ -135,7 +137,9 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
@@ -160,13 +164,13 @@ class Controller {
 
                 case 'extend':
                     if (isset($_POST['action'])) {
-                        if ($_POST['quantity']>0) {
+                        if ($_POST['extension']>0) {
                             LoansModel::update_loan(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['loan_id'],
-                                $_POST['extension_date'],
+                                $_POST['loan_date'],
                                 $_POST['debt'],
-                                $_POST['quantity'],
+                                $_POST['extension'],
                                 $_POST['interest'],
                                 $_POST['fees'],
                                 $_POST['fee'],
@@ -249,6 +253,11 @@ class Controller {
             }
         }
         else {
+
+            if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
+                echo "<script>window.history.go(-1);</script>";
+            }
+
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -265,15 +274,15 @@ class Controller {
             $periods = LoansModel::get_periods();
             $totals = LoansModel::get_totals($filter);
 
-            $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
-            $paginator = Utilities::get_pagination($page, $pages, $loans);
-            $loans = $paginator['slice'];
+            //$page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
+            //$paginator = Utilities::get_pagination($page, $pages, $loans);
+            //$loans = $paginator['slice'];
 
             LoansViews::open_container($home, $path, $group, $title);
             LoansViews::form_actions($path, $actions);
             LoansViews::form_filter($path, $filter);
             LoansViews::list_loans($path, $loans, $periods, $totals, $actions);
-            LoansViews::form_pagination($path, $paginator);
+            //LoansViews::form_pagination($path, $paginator);
             LoansViews::close_container();
         }
 

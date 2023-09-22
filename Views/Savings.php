@@ -8,13 +8,13 @@ use Twig\Loader\FilesystemLoader;
 
 class SavingsViews extends View {
 
-    public static function form_add_savings($path, $workers, $categories) {
+    public static function form_add_fund($path, $workers, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_add_savings.html',
+            'form_add_fund.html',
             [
                 'path' => $path,
                 'workers' => $workers,
@@ -43,6 +43,21 @@ class SavingsViews extends View {
         );
     }
 
+    public static function form_invest_savings($path, $worker_id, $investments) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_invest_savings.html',
+            [
+                'path' => $path,
+                'worker_id' => $worker_id,
+                'investments' => $investments
+            ]
+        );
+    }
+
     public static function form_withdraw_savings($path, $worker_id, $income, $outcome, $revenue, $investments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
@@ -57,6 +72,24 @@ class SavingsViews extends View {
                 'outcome' => $outcome,
                 'revenue' => $revenue,
                 'investments' => $investments
+            ]
+        );
+    }
+
+    public static function form_view_savings($path, $income, $outcome, $revenue, $investments, $withdraws) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/savings');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_savings.html',
+            [
+                'path' => $path,
+                'income' => $income,
+                'outcome' => $outcome,
+                'revenue' => $revenue,
+                'investments' => $investments,
+                'withdraws' => $withdraws
             ]
         );
     }

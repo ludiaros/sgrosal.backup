@@ -164,7 +164,7 @@ class WorkersModel {
         );
     }
 
-    public static function add_experience($worker_id, $company_name, $position_name, $city, $work_description, $start_date, $end_date) {
+    public static function add_experience($worker_id, $company_name, $position_name, $city, $work_description, $start_date, $end_date, $time_desc) {
 
         DB::insert(
             "
@@ -176,16 +176,18 @@ class WorkersModel {
                     work_description,
                     start_date,
                     end_date,
+                    time_desc,
                     status
                 )
                 VALUES (
                     $worker_id,
                     '".htmlentities($company_name)."',
                     '".htmlentities($position_name)."',
-                    '$city',
+                    '".htmlentities($city)."',
                     '".htmlentities($work_description)."',
-                    '$start_date',
-                    '$end_date',
+                    ".($start_date!='' ? "'$start_date'" : "NULL").",
+                    ".($end_date!='' ? "'$end_date'" : "NULL").",
+                    '".htmlentities(trim($time_desc))."',
                     2
                 )
             "
@@ -196,8 +198,22 @@ class WorkersModel {
 
         DB::insert(
             "
-                INSERT INTO worker_references (worker_id, reference_type, reference_name, reference_occupation, reference_address, reference_phone)
-                VALUES ($worker_id, '$reference_type', '$reference_name', '$reference_occupation', '$reference_address', '$reference_phone')
+                INSERT INTO worker_references (
+                    worker_id,
+                    reference_type,
+                    reference_name,
+                    reference_occupation,
+                    reference_address,
+                    reference_phone
+                )
+                VALUES (
+                    $worker_id,
+                    '$reference_type',
+                    '".htmlentities($reference_name)."',
+                    '".htmlentities($reference_occupation)."',
+                    '".htmlentities($reference_address)."',
+                    '$reference_phone'
+                )
             "
         );
     }
@@ -533,7 +549,7 @@ class WorkersModel {
         }
         return DB::select(
             "
-                SELECT experience_id, worker_id, company_name, position_name, city, work_description, start_date, end_date
+                SELECT experience_id, worker_id, company_name, position_name, city, work_description, start_date, end_date, time_desc
                 FROM worker_experience
                 WHERE $where
                 ORDER BY $order
@@ -649,21 +665,29 @@ class WorkersModel {
                     )
                 ";
             }
-            if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND user_data.status IN (".implode(',', $filter['status']).")";
+
+            if (isset($filter['document']) && $filter['document']!=='') {
+                $where .= " AND user_data.document_number='".$filter['document']."'";
             }
+
             if (isset($filter['workers']) && $filter['workers']!==null) {
                 $where .= " AND user_data.user_data_id IN (".implode(',', $filter['workers']).")";
             }
+
             if (isset($filter['department']) && $filter['department']!==null) {
                 $where .= " AND (departments.department_id IS NULL OR departments.department_id IN (".implode(',', $filter['department'])."))";
             }
+
             if (isset($filter['position']) && $filter['position']!==null) {
                 $where .= " AND contracts.position_name IN ('".implode("', '", $filter['position'])."')";
             }
 
             if (isset($filter['with_account']) && $filter['with_account']!==null) {
                 $where .= " AND user_accounts.username IS NOT NULL";
+            }
+
+            if (isset($filter['exemployee']) && $filter['exemployee']!==null) {
+                $where .= " AND (user_data.exemployee=1 OR user_data.is_employee=1)";
             }
 
             if (isset($filter['employee']) && $filter['employee']!==null) {
@@ -680,6 +704,10 @@ class WorkersModel {
 
             if (isset($filter['fund']) && $filter['fund']!==null) {
                 $where .= " AND user_data.fund=1";
+            }
+
+            if (isset($filter['status']) && $filter['status']!==null) {
+                $where .= " AND user_data.status IN (".implode(',', $filter['status']).")";
             }
         }
 

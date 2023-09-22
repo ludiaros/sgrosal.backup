@@ -74,7 +74,7 @@
                                         {% endif %}
                                     </p>
                                     {% if (item.details != '') %}
-                                    <p class="description description-sm text-secondary fst-italic m-0 p-0" title="{{item.details}}">({{item.details}})</p>
+                                    <p class="description description-sm text-secondary fst-italic m-0 p-0" title="{{item.details|raw}}">({{item.details|raw}})</p>
                                     {% endif %}
                                 </td>
 

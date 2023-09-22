@@ -37,21 +37,21 @@
                         <div class="d-inline-flex flex-row gap-2">
                             <div class="input-group input-group-sm my-1">
                                 <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
-                                <input class="form-control p-0 px-2" type="text" name="name" size="35" value="{{worker.name}}" />
+                                <input class="form-control p-0 px-2" type="text" name="name" size="40" value="{{worker.name|raw}}" />
                             </div>
                         </div>
                         <br/>
                         <div class="d-inline-flex flex-row gap-2">
                             <div class="input-group input-group-sm my-1">
                                 <label class="input-group-text"><i class="fas fa-map-location"></i></label>
-                                <input class="form-control p-0 px-2" type="text" name="address" size="20" value="{{worker.address}}" placeholder="Dirección..." />
+                                <input class="form-control p-0 px-2" type="text" name="address" size="40" value="{{worker.address|raw}}" placeholder="Dirección..." />
                             </div>
                         </div>
                         <br/>
                         <div class="d-inline-flex flex-row gap-2">
                             <div class="input-group input-group-sm my-1">
                                 <label class="input-group-text"><i class="fas fa-location-dot"></i></label>
-                                <input class="form-control p-0 px-2" type="text" name="city" size="10" value="{{worker.city}}" placeholder="Ciudad..." />
+                                <input class="form-control p-0 px-2" type="text" name="city" size="10" value="{{worker.city|raw}}" placeholder="Ciudad..." />
                             </div>
                         </div>
                         <br/>
@@ -96,7 +96,7 @@
                                 {% for observation in observations %}
                                 <tr>
                                     <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
-                                    <td>{{observation.observation}}</td>
+                                    <td>{{observation.observation|raw}}</td>
                                 </tr>
                                 {% endfor %}
                                 {% endif %}
@@ -228,6 +228,7 @@
                                                 <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
                                                 <input class="form-control p-0 px-2" type="date" name="start_date" placeholder="Inicio..." />
                                                 <input class="form-control p-0 px-2" type="date" name="end_date" placeholder="Fin..." />
+                                                <input class="form-control p-0 px-2" type="text" name="time_desc" size="20" placeholder="Tiempo ()..." />
                                             </div>
                                         </div>
                                         <div class="d-inline-flex flex-row gap-2">
@@ -257,10 +258,16 @@
                             <div class="card my-2">
                                 <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
                                     <em class="fw-semibold text-uppercase">{{work.company_name|raw}}</em>
-                                    <button class="btn btn-sm btn-close m-0 p-0" name="delete_st" value="{{study.study_id}}" aria-label="Close"></button>
+                                    <button class="btn btn-sm btn-close m-0 p-0" name="delete_ex" value="{{work.experience_id}}" aria-label="Close"></button>
                                 </div>
                                 <div class="card-body p-1">
-                                    <p class="m-0 p-0">{{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}</p>
+                                    <p class="m-0 p-0">
+                                        {% if (work.time_desc!='') %}
+                                        ({{work.time_desc}})
+                                        {% else %}
+                                        {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
+                                        {% endif %}
+                                    </p>
                                     <p class="m-0 p-0 text-uppercase">{{work.position_name|raw}}</p>
                                     <p class="m-0 p-0 pt-1"><em>Tareas: </em>{{work.work_description|replace({'-':'<br/>-'})|raw}}</p>
                                 </div>

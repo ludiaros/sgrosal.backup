@@ -10,6 +10,11 @@ class CashboxModel {
             self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
             //$category_id = 28;
         }
+        elseif ($category_id==35 && $parent_id==null) {
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, 'PENDIENTES POR CAUSAR '.$details);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            //$category_id = 28;
+        }
         else {
             self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
         }
@@ -443,6 +448,23 @@ class CashboxModel {
         );
     }
 
+    public static function get_reference($movement_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    reference.movement_id, reference.movement_date, movement_categories.category_description,
+                    user_data.document_number, user_data.name AS requested_by,
+                    reference.income, reference.outcome
+                FROM movements
+                INNER JOIN movements AS reference ON reference.movement_id=movements.parent_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=reference.category_id
+                LEFT JOIN user_data ON user_data.user_data_id=reference.requested_by
+                WHERE movements.movement_id=$movement_id
+            "
+        );
+    }
+
     public static function get_movement($movement_id) {
 
         return DB::select(
@@ -469,23 +491,6 @@ class CashboxModel {
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
-                WHERE movements.movement_id=$movement_id
-            "
-        );
-    }
-
-    public static function get_reference($movement_id) {
-
-        return DB::select(
-            "
-                SELECT
-                    reference.movement_id, reference.movement_date, movement_categories.category_description,
-                    user_data.document_number, user_data.name AS requested_by,
-                    reference.income, reference.outcome
-                FROM movements
-                INNER JOIN movements AS reference ON reference.movement_id=movements.parent_id
-                LEFT JOIN movement_categories ON movement_categories.category_id=reference.category_id
-                LEFT JOIN user_data ON user_data.user_data_id=reference.requested_by
                 WHERE movements.movement_id=$movement_id
             "
         );
@@ -598,13 +603,13 @@ class CashboxModel {
                 /*case 'AX01':
                     $where .= "
                     ";
-                break;*/
+                break;
 
                 default:
                     $where .= "
                         AND movements.paid!=0
                     ";
-                break;
+                break;*/
             }
 
             if (isset($filter['parent_id']) && $filter['parent_id']!='') {
@@ -653,6 +658,13 @@ class CashboxModel {
 
             if (isset($filter['account']) && $filter['account']!='') {
                 $where .= " AND movements.account_id='".trim($filter['account'])."'";
+            }
+
+            if (isset($filter['unpaid']) || $filter['user_role']=='devel') {
+                //$where .= " AND movements.paid IN (TRUE, FALSE)";
+            }
+            else {
+                $where .= "AND movements.paid!=0";
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {

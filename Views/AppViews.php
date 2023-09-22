@@ -206,23 +206,36 @@ class AppViews {
     }
 
     public static function error404($home) {
-        self::$html .= "
-        <main class='unlogged'>
-            <div id='logo'>
-                <img class='logo big' alt='RNM' src='$home/Resources/img/logo.png' />
-            </div>
 
-            <div class='form-action inline'>
-                <form id='404'>
-                    <span class='form-title'>
-                        <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                        Error 404
-                    </span>
-                    <span class='error'>El m&oacute;dulo no existe</span>
-                </form>
-            </div>
-        </main>
-        ";
+        $loader = new FilesystemLoader(__DIR__ . '/layout');
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            '404.html', [
+                'home' => $home
+            ]
+        );
+        /*self::$html .= "
+            <section class='m-0 p-0'>
+                <h1 class='title fs-5 m-0 p-0 pb-1' aria-label='breadcrumb'>
+                    <ol class='breadcrumb m-0 p-0 ps-1'>
+                        <li class='breadcrumb-item'><a class='link-default text-decoration-none' href='$home'><i class='fas fa-table'></i></a></li>
+                    </ol>
+                </h1>
+                <div class='d-flex flex-row flex-wrap justify-content-around bg-transparent gap-3 m-0 p-5'>
+                    <div class='card' style='width: 48em;'>
+                        <img src='$home/Resources/img/logoh.png' class='card-img-top p-5' alt='...' />
+                        <div class='card-body text-center'>
+                            <h5 class='card-title fw-bold'>
+                                <a class='btn btn-sm btn-dark back py-0' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
+                                ERROR 404
+                            </h5>
+                            <p class='card-text text-danger fw-bold'>El m&oacute;dulo no existe</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        ";*/
     }
 
     public static function error401($home) {
@@ -238,7 +251,7 @@ class AppViews {
                         <a class='back' href='$home' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
                         Error 401
                     </span>
-                <span style='padding:10px;'>El m�dulo no es accesible</span>
+                <span style='padding:10px;'>El módulo no es accesible</span>
                 </form>
             </div>
         </main>
@@ -251,7 +264,7 @@ class AppViews {
             <h1 class='title'>&nbsp;</h1>
             <div class='form-action inline'>
                 <form id='login' method='POST' action='$path/password'>
-                    <span class='form-title'>Recuperar contrase�a</span>
+                    <span class='form-title'>Recuperar contraseña</span>
 
                     <label>Nombre de usuario</label>
                     <input type='text' name='user' size='50' placeholder='User name...' />
@@ -299,9 +312,9 @@ class AppViews {
                         <br /><label class='obligatory'>Nombre de usuario</label>
                         <input type='text' name='username' size='25' placeholder='Nombre de usuario...' />
 
-                        <br /><label class='obligatory'>Contrase�a</label>
-                        <input type='password' name='password1' size='25' placeholder='Contrase�a...' />
-                        <input type='password' name='password2' size='25' placeholder='Repetir contrase�a...' />
+                        <br /><label class='obligatory'>Contraseña</label>
+                        <input type='password' name='password1' size='25' placeholder='Contraseña...' />
+                        <input type='password' name='password2' size='25' placeholder='Repetir contraseña...' />
                     </fieldset>
 
                     <fieldset>
@@ -312,17 +325,17 @@ class AppViews {
 
                         <br /><label class='obligatory'>Documento de identidad</label>
                         <select name='document_type'>
-                            <option value='C.C.'>C.C. Cedula de ciudadan�a</option>
-                            <option value='C.E.'>C.E. Cedula de Extranjer�a</option>
+                            <option value='C.C.'>C.C. Cedula de ciudadanía</option>
+                            <option value='C.E.'>C.E. Cedula de Extranjería</option>
                             <option value='P.P.'>P.P. Pasaporte</option>
-                            <option value='NIT.'>NIT. Identificaci�n Tributaria</option>
+                            <option value='NIT.'>NIT. Identificación Tributaria</option>
                         </select>
-                        <input type='text' name='document_number' size='25' placeholder='N�mero de documento...' />
+                        <input type='text' name='document_number' size='25' placeholder='Número de documento...' />
 
                         <br /><label class='obligatory'>Nombre</label>
                         <input type='text' name='name' size='50' placeholder='Nombre completo del usuario...' />
 
-                        <br /><label class='obligatory'>G�nero</label>
+                        <br /><label class='obligatory'>Género</label>
                         <input type='radio' name='gender' value='1' /> Femenino
                         <input type='radio' name='gender' value='2' /> Masculino
                         <input type='radio' name='gender' value='0' checked='checked' /> Otro
@@ -330,16 +343,16 @@ class AppViews {
                         <br /><label>Fecha de nacimiento</label>
                         <input type='date' name='birth_date' placeholder='Fecha de nacimiento...' />
 
-                        <br /><label>Tel�fono</label>
-                        <input type='number' name='phones' size='15' placeholder='Tel�fono' />
+                        <br /><label>Teléfono</label>
+                        <input type='number' name='phones' size='15' placeholder='Teléfono' />
 
-                        <br /><label>Correo electr�nico</label>
-                        <input type='text' name='email' size='50' placeholder='Correo electr�nico...' />
+                        <br /><label>Correo electrónico</label>
+                        <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
 
-                        <br /><label>Direcci�n</label>
-                        <input type='text' name='address' size='50' placeholder='Direcci�n...' />
+                        <br /><label>Dirección</label>
+                        <input type='text' name='address' size='50' placeholder='Dirección...' />
 
-                        <br /><label class='obligatory'>Localizaci�n</label>
+                        <br /><label class='obligatory'>Localización</label>
                         <select id='country' name='country'>
         ";
         foreach ($countries as $country) {
@@ -365,7 +378,7 @@ class AppViews {
                     </fieldset>
 
                     <span class='actions'>
-                        Al hacer click en Registrarse, aceptas los <a class='standard-link' href='$path/terms'>t�rminos y condiciones</a> y la <a class='standard-link' href='$path/privacy'>pol�tica de privacidad</a>.
+                        Al hacer click en Registrarse, aceptas los <a class='standard-link' href='$path/terms'>términos y condiciones</a> y la <a class='standard-link' href='$path/privacy'>política de privacidad</a>.
                         <br/>
                         <button name='action' value='REGISTER' title='Registrarse'><i class='fas fa-plus button register'></i></button>
                     </span>
@@ -378,7 +391,7 @@ class AppViews {
     public static function form_contact($path) {
         self::$html .= "
         <main class='unlogged'>
-            <h1 class='title'>Cont�ctenos</h1>
+            <h1 class='title'>Contáctenos</h1>
             <div class='form-action inline'>
                 <form id='form_contact' method='POST' action='$path/contact'>
                     <span class='form-title'>
@@ -394,8 +407,8 @@ class AppViews {
                     <br /><label class='obligatory'>Asunto</label>
                     <input type='text' name='subject' size='50' placeholder='Asunto...' />
 
-                    <br /><label>Correo electr�nico</label>
-                    <input type='text' name='email' size='50' placeholder='Correo electr�nico...' />
+                    <br /><label>Correo electrónico</label>
+                    <input type='text' name='email' size='50' placeholder='Correo electrónico...' />
 
                     <br /><label class='obligatory'>Mensaje</label>
                     <textarea name='message' cols='50' placeholder='Mensaje...'></textarea>

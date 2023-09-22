@@ -429,6 +429,7 @@ class PermissionsViews extends View {
     public static function list_modules($path, $users, $roles, $modules, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
+                    <!--
                     <div class='card complete users'>
                         <span class='card-title'>
                             <h1 class='title'>Usuarios</h1>
@@ -449,7 +450,7 @@ class PermissionsViews extends View {
                 parent::$html .= "
                                     <tr>
                                         <td>
-                                            <img class='photo sm' alt='FOTO' src='../".$user['photo']."' />
+                                            <img style='height:4em !important;' alt='FOTO' src='../".$user['photo']."' />
                                             <h1 class='status ".$user['class']."'>".$user['user_id']." - ".$user['username']."</h1>
                                             ".$user['role_description']."
                                             <br/>
@@ -477,6 +478,7 @@ class PermissionsViews extends View {
                             </table>
                         </span>
                     </div>
+                    -->
                     <div class='card complete permissions'>
                         <span class='card-title'>
                             <h1 class='title'>
@@ -495,11 +497,11 @@ class PermissionsViews extends View {
                                     </tr>
                                     <tr>
                 ";
-                foreach ($roles as $role) {
+                /*foreach ($roles as $role) {
                     parent::$html .= "
                                         <th><i class='fas ".$role['role_icon']."'></i><br/><span>".$role['role_description']."</span></th>
                     ";
-                }
+                }*/
                 parent::$html .= "
                                     <tr>
                                 </thead>
@@ -515,7 +517,7 @@ class PermissionsViews extends View {
                                             </a>
                                         </td>
                 ";
-                foreach ($roles as $role) {
+                /*foreach ($roles as $role) {
                     parent::$html .= "
                                         <td style='text-align:center;'>
                     ";
@@ -540,7 +542,7 @@ class PermissionsViews extends View {
                     parent::$html .= "
                                         </td>
                     ";
-                }
+                }*/
                 parent::$html .= "
                                     </tr>
                 ";
@@ -554,7 +556,7 @@ class PermissionsViews extends View {
                                             </a>
                                         </td>
                         ";
-                        foreach ($roles as $role) {
+                        /*foreach ($roles as $role) {
                             parent::$html .= "
                                         <td style='text-align:center;'>
                             ";
@@ -579,7 +581,7 @@ class PermissionsViews extends View {
                             parent::$html .= "
                                         </td>
                             ";
-                        }
+                        }*/
                         parent::$html .= "
                                     </tr>
                         ";

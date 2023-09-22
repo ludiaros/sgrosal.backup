@@ -29,7 +29,7 @@
                 </td>
                 <td class="text-nowrap">
                     <p class="m-0 p-0">{{movement.department_name|raw}}{{movement.cash_reg_id!='' ? ' CAJA '~movement.cash_reg_id : ''}}</p>
-                    <p class="description description-sm m-0 p-0" title="{{movement.requested_by}}">{{movement.requested_by}}</p>
+                    <p class="description description-sm m-0 p-0" title="{{movement.requested_by}}">{{movement.requested_by|raw}}</p>
                 </td>
                 <td class="quantity income">
                     <span class="{{movement.paid==0 or movement.income==0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.income|number_format(0, ",", ".")}}</span>

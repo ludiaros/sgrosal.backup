@@ -452,6 +452,11 @@ class ProductsModel {
                     ";
                 break;
 
+                case 'PR05':
+                    $where .= "
+                    ";
+                break;
+
                 default:
                     $where .= "
                         AND (

@@ -26,14 +26,14 @@
                         <div class="d-inline-flex flex-row">
                             <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-file-signature"></i></label>
-                                <label class="form-control p-0 px-1">{{worker.name}}</label>
+                                <label class="form-control p-0 px-1">{{worker.name|raw}}</label>
                             </div>
                         </div>
                         <br/>
                         <div class="d-inline-flex flex-row">
                             <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-map-location"></i></label>
-                                <label class="form-control p-0 px-1">{{worker.address}}, {{worker.city}}</label>
+                                <label class="form-control p-0 px-1">{{worker.address|raw}}, {{worker.city|raw}}</label>
                             </div>
                         </div>
                         <br/>
@@ -48,13 +48,6 @@
                             <div class="input-group input-group-sm mb-1">
                                 <label class="input-group-text"><i class="fas fa-at"></i></label>
                                 <label class="form-control p-0 px-1">{{worker.email}}</label>
-                            </div>
-                        </div>
-                        <br/>
-                        <div class="d-inline-flex flex-row">
-                            <div class="input-group input-group-sm mb-1">
-                                <label class="input-group-text"><i class="fas fa-address-card"></i></label>
-                                <label class="form-control p-0 px-1">{{worker.driver_license}}</label>
                             </div>
                         </div>
                     </div>
@@ -147,7 +140,13 @@
                                     <em class="fw-semibold text-uppercase">{{work.company_name|raw}}</em>
                                 </div>
                                 <div class="card-body p-1">
-                                    <p class="m-0 p-0">{{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}</p>
+                                    <p class="m-0 p-0">
+                                        {% if (work.time_desc!='') %}
+                                        ({{work.time_desc}})
+                                        {% else %}
+                                        {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
+                                        {% endif %}
+                                    </p>
                                     <p class="m-0 p-0">{{work.position_name}}</p>
                                     <p class="m-0 p-0 pt-1"><em>Tareas: </em>{{work.work_description|replace({'-':'<br/>-'})|raw}}</p>
                                 </div>

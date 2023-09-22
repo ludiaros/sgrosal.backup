@@ -82,7 +82,7 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-             $session = $_SESSION[$appname];
+            $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 

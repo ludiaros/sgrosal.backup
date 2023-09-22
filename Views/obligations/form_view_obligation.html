@@ -53,7 +53,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="col-auto input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{obligation.department_name}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{obligation.department_name|raw}}" readonly />
                     </div>
                 </div>
 
@@ -62,7 +62,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2" readonly>{{obligation.observations}}</textarea>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2" readonly>{{obligation.observations|raw}}</textarea>
                     </div>
                 </div>
             </div>
