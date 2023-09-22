@@ -7,8 +7,6 @@
                         <div class="input-group m-1">
                             <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
                             <input class="form-control w-auto p-0 px-2" type="text" name="dispatch_date" size="10" value="{{'now'|date('Y-m-d')}}" readonly />
-                            <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                            <input class="form-control w-auto p-0 px-2" type="text" name="route_name" size="25" placeholder="Nombre..."/>
                         </div>
                     </div>
                 </div>
@@ -25,20 +23,21 @@
                             </thead>
 
                             <tbody>
-                                {% set i = 0 %}
+                                {% set i = -1 %}
                                 {% for product in products %}
-                                {% set i = i+1 %}
+                                {% set i = i + 1 %}
                                 <tr>
-                                    <td class="text-center"><input type="checkbox" name="products[]" value="{{product.product_id}}" checked/></td>
-                                    <!--<td class='quantity'>$i</td>-->
+                                    <td class="text-center"><input type="checkbox" name="selected[{{i}}]" value="{{i}}" checked/></td>
                                     <td title="{{product.client_name}}">
-                                        <p class="description description-md border m-0 p-0">{{product.product_id}} - {{product.product_description}}</p>
+                                        <p class="description description-lg m-0 p-0">{{product.product_id}} - {{product.product_description}}</p>
+                                        <p class="description description-lg fst-italic text-secondary m-0 p-0">{{product.details|raw}}</p>
                                     </td>
                                     <td style="width:7em !important;" class="text-nowrap">
                                         <div class="input-group input-group-sm">
-                                            <input type="hidden" name="zones[{{product.product_id}}]" value="{{product.zone_id}}" />
-                                            <input class="form-control m-0 p-0 ps-1" type="number" name="quantities[{{product.product_id}}]" value="0" />
-                                            <label style="width:2.5em !important;" class="outcome input-group-text m-0 p-0 px-1">{{product.quantity}}</label>
+                                            <input type="hidden" name="products[{{i}}]" value="{{product.product_id}}" />
+                                            <input type="hidden" name="details[{{i}}]" value="{{product.details}}" />
+                                            <input class="form-control m-0 p-0 ps-1" type="number" name="quantities[{{i}}]" min="0" value="0" />
+                                            <label style="width:3em !important;" class="outcome input-group-text m-0 p-0 px-1">{{product.quantity}}</label>
                                         </div>
                                     </td>
                                 </tr>

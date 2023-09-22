@@ -3,17 +3,13 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PDVDispatchModel {
 
-    public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $zones, $positions) {
+    public static function add_referral_partial($created_by, $dispatch_date, $selected, $products, $details, $quantities) {
 
         $start_time = date('Y-m-d H:i:s');
 
-        if ($created_by==9) {
-            DB::set_debug(true);
-        }
-
         $status = DB::insert(
             "
-                INSERT INTO routes (route_name, dispatch_date, creation_date, created_by, status)
+                INSERT INTO referral_partials (dispatch_date, creation_date, created_by, status)
                 VALUES ('".htmlentities($route_name)."', '$dispatch_date', NOW(), $created_by, 2)
             "
         );
@@ -73,7 +69,7 @@ class PDVDispatchModel {
         );
     }
 
-    public static function get_items_for_pdv($filter=null) {
+    public static function get_referral_items($filter=null) {
 
         $where = "1";
         $order_by = 'referral_items.section ASC, products.product_description ASC';
@@ -90,6 +86,9 @@ class PDVDispatchModel {
 
             if (isset($filter['referral_type']) && is_array($filter['referral_type'])) {
                 $where .= " AND referrals.referral_type IN ('".implode("', '", $filter['referral_type'])."')";
+            }
+            if (isset($filter['referral_id']) && $filter['referral_id']!=='') {
+                $where .= " AND referrals.referral_id LIKE '%".$filter['referral_id']."%'";
             }
 
             if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
@@ -114,54 +113,6 @@ class PDVDispatchModel {
                 LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id AND referrals.zone_id=referral_items.zone_id
                 WHERE $where
                 GROUP BY referral_items.product_id, referral_items.details
-                ORDER BY $order_by
-            "
-        );
-    }
-
-    public static function get_routes($filter=null) {
-
-        $where="1";
-        $order_by='routes.route_id DESC';
-
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                case 'VD01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-
-                /*case 'PR01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;*/
-            }
-            if (isset($filter['date_ini']) && $filter['date_ini']!=='') {
-                $where .= " AND routes.dispatch_date>='".$filter['date_ini']."'";
-            }
-            if (isset($filter['date_end']) && $filter['date_end']!=='') {
-                $where .= " AND routes.dispatch_date<='".$filter['date_end']."'";
-            }
-        }
-
-        return DB::select(
-            "
-                SELECT
-                    routes.route_id,
-                    routes.dispatch_date, routes.route_name,
-                    routes.plate, routes.driver,
-                    GROUP_CONCAT(CONCAT(' [', route_referrals.route_order, '] ', referrals.referral_id, ' - ', clients.client_name) ORDER BY route_referrals.route_order SEPARATOR '!') AS clients,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM routes
-                LEFT JOIN route_referrals ON route_referrals.route_id=routes.route_id
-                LEFT JOIN referrals ON referrals.referral_id=route_referrals.referral_id AND referrals.zone_id=route_referrals.zone_id
-                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
-                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=routes.status
-                WHERE $where
-                GROUP BY route_referrals.route_id
                 ORDER BY $order_by
             "
         );
