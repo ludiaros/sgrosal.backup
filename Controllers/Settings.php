@@ -16,11 +16,6 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
-        $error = null;
-        $roles = UsersModel::get_roles();
-        $groups = PermissionsModel::get_groups();
-        $list_modules = PermissionsModel::get_modules();
-        $list_total_actions = PermissionsModel::get_actions();
         if(isset($paths[2])) {
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
@@ -59,6 +54,8 @@ class Controller {
                     }
                 break;
                 case "permissions":
+                    $list_modules = PermissionsModel::get_modules();
+                    $list_total_actions = PermissionsModel::get_actions();
                     SettingsViews::open_container($home, $path, $group, $title);
                     SettingsViews::list_permissions($path, $list_modules, $list_total_actions);
                     SettingsViews:: close_container();
@@ -84,6 +81,9 @@ class Controller {
                              }
                              echo "<script>window.history.go(-1);</script>"; 
                         } else {
+
+                            $roles = UsersModel::get_roles();
+                            $groups = PermissionsModel::get_groups();
                             SettingsViews::open_container($home, $path, $group, $title);
                             SettingsViews::form_add_module($path, $groups, $roles);
                             SettingsViews:: close_container();
@@ -110,6 +110,8 @@ class Controller {
                             }
                             echo "<script>window.history.go(-1);</script>";
                         } else {
+                            $list_modules = PermissionsModel::get_modules();
+                            $roles = UsersModel::get_roles();
                             SettingsViews::open_container($home, $path, $group, $title);
                             SettingsViews::form_add_action($path, $list_modules, $roles);
                             SettingsViews:: close_container();
@@ -142,6 +144,8 @@ class Controller {
                              echo "<script>window.history.go(-1);</script>"; 
 
                         } else {
+                            $roles = UsersModel::get_roles();
+                            $groups = PermissionsModel::get_groups();
                             SettingsViews::open_container($home, $path, $group, $title);
                             SettingsViews::form_edit_module($path, $groups, $roles, $module, $access_to);
                             SettingsViews:: close_container();
@@ -170,6 +174,8 @@ class Controller {
                             }
                             echo "<script>window.history.go(-1);</script>";
                         } else {
+                            $list_modules = PermissionsModel::get_modules();
+                            $roles = UsersModel::get_roles();
                             SettingsViews::open_container($home, $path, $group, $title);
                             SettingsViews::form_edit_action($path, $list_modules, $roles, $action, $access_to);
                             SettingsViews:: close_container();
