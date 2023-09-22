@@ -16,6 +16,7 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
+        View::pre($paths);
         if(isset($paths[2])) {
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
