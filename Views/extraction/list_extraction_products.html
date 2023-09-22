@@ -77,7 +77,7 @@
                                 <td>
                                     <p class="description description-lg m-0 p-0" title="{{item.product_description}}">{{item.product_description}}</p>
                                     {% if (item.details != '') %}
-                                    <p class="description description-lg text-secondary fst-italic m-0 p-0" title="{{item.details}}">{{item.details}}</p>
+                                    <p class="description description-lg text-secondary fst-italic m-0 p-0" title="{{item.details|raw}}">{{item.details|raw}}</p>
                                     {% endif %}
                                 </td>
                                 <td class="quantity {{item.extracting < item.quantity ? 'outcome' : 'income'}}">{{(item.quantity - item.extracting)|number_format(0, ',', '.')}}</td>
@@ -148,7 +148,7 @@
                                     {% else %}
                                     <div class="dropdown border">
                                         <a class="nav-link dropdown-toggle m-0 p-0" data-bs-toggle="dropdown" aria-expanded="false">
-                                            {{workers[0]}} [+{{workers|length - 1}}]
+                                            {{workers[0]|raw}} [+{{workers|length - 1}}]
                                         </a>
                                         <ul class="dropdown-menu m-0 p-0">
                                             {% for i in 1..workers|length %}
