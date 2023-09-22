@@ -66,6 +66,7 @@ class Controller {
                         if(isset($_POST["action"])) {
                             $access_to = array_slice($_POST, 7);
                             unset($access_to['action']);
+                            View::pre($_POST);
                             if(!empty($_POST['path'])  and !empty($_POST['file']) and
                              !empty($_POST['pages'])  and !empty($_POST['icon']) and !empty($_POST['name'])) {
                                 PermissionsModel::add_module(
@@ -79,7 +80,7 @@ class Controller {
                                     $access_to
                                 ); 
                              }
-                             echo "<script>window.history.go(-1);</script>"; 
+                             echo "<script>window.location.href = '$path/add/module';</script>";
                         } else {
 
                             $roles = UsersModel::get_roles();
@@ -108,7 +109,7 @@ class Controller {
                                     $access_to
                                 );
                             }
-                            echo "<script>window.history.go(-1);</script>";
+                            echo "<script>window.location.href = '$path/add/action';</script>";
                         } else {
                             $list_modules = PermissionsModel::get_modules();
                             $roles = UsersModel::get_roles();
