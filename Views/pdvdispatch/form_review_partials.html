@@ -1,0 +1,84 @@
+<div id="form_add_partials" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar remisiones parciales
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0" >
+            <div class="col-sm-12 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Remisiones</h2>
+                <div style="height:36.15em; overflow-y:scroll;">
+                    <table class="table table-sm table-borderless table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>ID - Fecha<br/>Entregó</th>
+                                <th>Remisi&oacute;n</th>
+                                <th>Producto</th>
+                                <th>Recibido</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set id = -1 %}
+                            {% for partial in partials %}
+                            {% if (partial.received < partial.quantity) %}
+                            {% if (id != partial.partial_id) %}
+                            {% set id = partial.partial_id %}
+                            <tr style="border-top:5px solid silver;">
+                                <td class="text-nowrap">{{partial.partial_id}} - {{partial.creation_date|slice(0, 16)}}<br/>{{partial.delivered_by}}</td>
+                                <td>{{partial.referral_type}} {{partial.referral_id}}</td>
+
+                            {% else %}
+                            <tr>
+                                <td></td>
+                                <td></td>
+                            {% endif %}
+                                <td>
+                                    <p class="description description-md m-0 p-0">{{partial.product_id}} - {{partial.product_description}}</p>
+                                    <p class="description description-md fst-italic text-secondary m-0 p-0" title="{{partial.details|raw}}">{{partial.details|raw}}</p>
+                                </td>
+
+                                <td style="width:10em !important;" class="text-nowrap">
+                                    <form method="POST" action="{{path}}/review">
+                                        <div class="input-group input-group-sm">
+                                            <input type="hidden" name="partial_id" value="{{partial.partial_id}}" />
+                                            <input type="hidden" name="product_id" value="{{partial.product_id}}" />
+                                            <input type="hidden" name="details" value="{{partial.details}}" />
+                                            <input class="form-control m-0 p-0 ps-1" type="number" name="received" min="0" value="{{partial.received}}" />
+                                            <label style="width:2.5em !important;" class="income input-group-text m-0 p-0 px-1">{{partial.quantity|number_format(0, ',', '.')}}</label>
+                                            <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td class="actions text-nowrap">
+                                    {% for action in actions %}
+                                    {% if ((partial.status in action.if_status) and action.type=='table') %}
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": partial.partial_id})}}" title="{{action.action_title}}">
+                                        <i class="fas {{action.action_icon}}"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--
+    <div class="col-7 shadow m-0 p-0">
+        <div class="card m-0 p-0">
+            <div class="card-header m-0 p-0">
+            </div>
+
+            <div class="card-body row g-0 m-0 p-0">
+            </div>
+        </div>
+    </div>
+    -->
+</div>

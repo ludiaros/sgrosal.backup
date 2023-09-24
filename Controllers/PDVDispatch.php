@@ -52,14 +52,61 @@ class Controller {
                                 $_POST['details'],
                                 $_POST['quantities']
                             );
-                            echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.history.go(-1);</script>";
                         }
                         else {
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
-                        echo "<script>window.location.href = '$path';</script>";
+                        $filter = $_SESSION[$appname][$path];
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['referral_date_ini'] = isset($session['filter']['referral_date_ini']) ? $session['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
+                        $filter['referral_date_end'] = isset($session['filter']['referral_date_end']) ? $session['filter']['referral_date_end'] : date('Y-m-d');
+                        $filter['referral_type']     = isset($session['filter']['referral_type'])     ? $session['filter']['referral_type']     : ['PR1'];
+                        $filter['referral_id']       = isset($session['filter']['referral_id'])       ? $session['filter']['referral_id']       : '';
+
+                        $filter['department'] = [2, 3, 4, 5];
+                        $filter['employee'] = true;
+
+                        $products = PDVDispatchModel::get_referral_items($filter);
+                        $partials = PDVDispatchModel::get_referral_partials($filter);
+                        $workers = WorkersModel::get_workers($filter);
+
+                        PDVDispatchViews::open_container($home, $path, $group, $title);
+                        PDVDispatchViews::form_add_partials($path, $filter, $products, $partials, $workers, $actions);
+                        PDVDispatchViews::close_container();
+                    }
+                    break;
+
+                case 'review':
+                    if (isset($_POST['received']) && $_POST['received']!=='' && $_POST['received']>=0) {
+                        PDVDispatchModel::review_referral_partial_items(
+                            $_SESSION[$appname]['profile']['id'],
+                            $_POST['partial_id'],
+                            $_POST['product_id'],
+                            $_POST['details'],
+                            $_POST['received']
+                        );
+                        echo "<script>window.location.href = '$path/review';</script>";
+                    }
+                    else {
+                        $filter = $_SESSION[$appname][$path];
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['referral_date_ini'] = isset($session['filter']['referral_date_ini']) ? $session['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
+                        $filter['referral_date_end'] = isset($session['filter']['referral_date_end']) ? $session['filter']['referral_date_end'] : date('Y-m-d');
+                        $filter['referral_type']     = isset($session['filter']['referral_type'])     ? $session['filter']['referral_type']     : ['PR1'];
+                        $filter['referral_id']       = isset($session['filter']['referral_id'])       ? $session['filter']['referral_id']       : '';
+
+                        $partials = PDVDispatchModel::get_referral_partials($filter);
+
+                        PDVDispatchViews::open_container($home, $path, $group, $title);
+                        PDVDispatchViews::form_review_partials($path, $partials, $actions);
+                        PDVDispatchViews::close_container();
                     }
                     break;
 
@@ -98,7 +145,7 @@ class Controller {
             PDVDispatchViews::open_container($home, $path, $group, $title);
             PDVDispatchViews::form_actions($path, $actions);
             PDVDispatchViews::form_filter($path, $filter);
-            PDVDispatchViews::list_products_and_referrals($path, $filter, $products, $partials, $workers, $actions);
+            //PDVDispatchViews::list_products_and_referrals($path, $filter, $products, $partials, $workers, $actions);
             PDVDispatchViews::close_container();
         }
 

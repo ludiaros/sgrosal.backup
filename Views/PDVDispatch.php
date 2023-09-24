@@ -22,19 +22,34 @@ class PDVDispatchViews extends View {
         );
     }
 
-    public static function list_products_and_referrals($path, $filter, $products, $partials, $workers, $actions) {
+    public static function form_add_partials($path, $filter, $products, $partials, $workers, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'list_products_and_referrals.html',
+            'form_add_partials.html',
             [
                 'path' => $path,
                 'filter' => $filter,
                 'products' => $products,
                 'partials' => $partials,
                 'workers' => $workers,
+                'actions' => $actions
+            ]
+        );
+    }
+
+    public static function form_review_partials($path, $partials, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_review_partials.html',
+            [
+                'path' => $path,
+                'partials' => $partials,
                 'actions' => $actions
             ]
         );

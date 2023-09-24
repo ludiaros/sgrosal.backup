@@ -75,6 +75,7 @@ object { display:block; width:100%; }
 .global.add { background-color:#33AAAA !important; }
 .global.xls { background-color:#117744 !important; }
 .global.pdf { background-color:#AA0000 !important; }
+.global.edit { background-color:#999933 !important; }
 .global.money { background-color:#117744 !important; }
 .global.settings { background-color:#999933 !important; }
 .global.export { background-color:#117744 !important; }

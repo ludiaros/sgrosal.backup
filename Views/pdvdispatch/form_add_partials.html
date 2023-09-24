@@ -1,0 +1,144 @@
+<div id="form_add_partials" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar remisiones parciales
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0" >
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Items</h2>
+
+                <form method="POST" action="{{path}}/add">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
+                            <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                            <input class="form-control w-auto p-0 ps-2" type="date" name="dispatch_date" value="{{'now'|date('Y-m-d')}}" readonly />
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
+                                <label class="input-group-text"><i class="fas fa-trailer"></i></label>
+                                <div class="form-control m-0 p-0">
+                                    <span class="form-control p-0 select search" id="workers">
+                                        <input type="hidden" id="worker_id" name="worker_id" />
+                                        <input class="border-0" id="worker_id_visible"name="worker_name" type="text" size="50" placeholder="Seleccione trabajador..." autocomplete="off" />
+
+                                        <ul class="select-content list-group">
+                                            {% for worker in workers %}
+                                            <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">{{worker.name|raw}}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </span>
+                                </div>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-flex flex-column">
+                        <div style="height:25.85em; overflow-y:scroll;">
+                            <table class="table table-sm table-hover">
+                                <thead class="text-uppercase">
+                                    <tr class="sticky-top z-3">
+                                        <th class="text-center"><input id='check_all' type='checkbox' checked/></th>
+                                        <th>Remisi&oacute;n</th>
+                                        <th>Producto</th>
+                                        <th class="text-center">Cant.</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% set i = -1 %}
+                                    {% for product in products %}
+                                    {% set i = i + 1 %}
+                                    <tr>
+                                        <td class="text-center"><input type="checkbox" name="items[{{i}}]" value="{{i}}" checked/></td>
+                                        <td>{{product.referral_type}} {{product.referral_id}}</td>
+                                        <td>
+                                            <p class="description description-md m-0 p-0">{{product.product_id}} - {{product.product_description}}</p>
+                                            <p class="description description-md fst-italic text-secondary m-0 p-0" title="{{product.details|raw}}">{{product.details|raw}}</p>
+                                        </td>
+                                        <td style="width:7em !important;" class="text-nowrap">
+                                            <div class="input-group input-group-sm">
+                                                <input type="hidden" name="referrals[{{i}}][type]" value="{{product.referral_type}}" />
+                                                <input type="hidden" name="referrals[{{i}}][id]" value="{{product.referral_id}}" />
+                                                <input type="hidden" name="products[{{i}}]" value="{{product.product_id}}" />
+                                                <input type="hidden" name="details[{{i}}]" value="{{product.details}}" />
+                                                <input class="form-control m-0 p-0 ps-1" type="number" name="quantities[{{i}}]" value="{{product.total}}" />
+                                                <label style="width:3em !important;" class="outcome input-group-text m-0 p-0 px-1">{{product.quantity}}</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                        <button class="btn btn-sm btn-success" name='action' value='ADD'><i class="fas fa-plus"></i> AGREGAR</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Remisiones</h2>
+                <div style="height:36.15em; overflow-y:scroll;">
+                    <table class="table table-sm table-borderless table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>ID - Fecha<br/>Entregó</th>
+                                <th>Remisi&oacute;n</th>
+                                <th>Producto</th>
+                                <th class=>Recibido</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set id = -1 %}
+                            {% for partial in partials %}
+                            {% if (id != partial.partial_id) %}
+                            {% set id = partial.partial_id %}
+                            <tr style="border-top:5px solid silver;">
+                                <td class="text-nowrap">{{partial.partial_id}} - {{partial.creation_date|slice(0, 16)}}<br/>{{partial.delivered_by}}</td>
+                                <td>{{partial.referral_type}} {{partial.referral_id}}</td>
+
+                            {% else %}
+                            <tr>
+                                <td></td>
+                                <td></td>
+                            {% endif %}
+                                <td>
+                                    <p class="description description-md m-0 p-0">{{partial.product_id}} - {{partial.product_description}}</p>
+                                    <p class="description description-md fst-italic text-secondary m-0 p-0" title="{{partial.details|raw}}">{{partial.details|raw}}</p>
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    <span class="quantity {{partial.received < partial.quantity ? 'outcome' : 'income'}} m-0 p-0">{{partial.received|number_format(0, ',', '.')}}</span>
+                                    <span class="m-0 p-0"> / </span>
+                                    <span class="quantity m-0 p-0">{{partial.quantity|number_format(0, ',', '.')}}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--
+    <div class="col-7 shadow m-0 p-0">
+        <div class="card m-0 p-0">
+            <div class="card-header m-0 p-0">
+            </div>
+
+            <div class="card-body row g-0 m-0 p-0">
+            </div>
+        </div>
+    </div>
+    -->
+</div>
