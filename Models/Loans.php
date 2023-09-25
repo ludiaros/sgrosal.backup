@@ -148,7 +148,7 @@ class LoansModel {
             $payment = DB::select(
                 "
                     SELECT
-                        loan_payments.payment_id,
+                        loan_payments.payment_id, loan_payments.loan_id,
                         loan_payments.payment_date, loan_payments.due_date,
                         loan_payments.received, loan_payments.penalty, loan_payments.interest, loan_payments.balance,
                         loan_payments.observations,
@@ -192,7 +192,7 @@ class LoansModel {
         );
     }
 
-    public static function update_loan($created_by, $loan_id, $extension_date, $debt, $extension, $interest, $fees, $fee, $period) {
+    public static function update_loan($created_by, $loan_id, $extension_date, $debt, $extension, $interest, $fees, $fee, $period, $observations) {
 
         DB::insert(
             "
@@ -226,6 +226,24 @@ class LoansModel {
                 WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.status=165
             "
         );
+
+        $loan = DB::select(
+            "
+                SELECT
+                    loans.loan_id, loans.loan_date,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone,
+                    loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
+                    loans.quantity-SUM(loan_payments.capital) AS balance,
+                    loans.observations
+                FROM loans
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                WHERE loans.loan_id=$loan_id
+            "
+        )[0];
+
+        return $loan;
     }
 
     public static function update_loan_status($loan_id) {

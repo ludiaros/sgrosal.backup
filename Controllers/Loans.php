@@ -64,9 +64,11 @@ class Controller {
                                     $type_name = 'COMPROBANTE DE EGRESO',
                                     $type = 'CEPR',
                                     $id = $loan['loan_id'],
+                                    $ref = null,
                                     $date = $loan['loan_date'],
                                     $income = 0,
                                     $outcome = $loan['quantity'],
+                                    $balance = $loan['quantity'],
                                     $document_type = $loan['document_type'],
                                     $document_number = $loan['document_number'],
                                     $name = $loan['name'],
@@ -122,9 +124,11 @@ class Controller {
                                     $type_name = 'RECIBO DE CAJA',
                                     $type = 'RCPR',
                                     $id = $payment['payment_id'],
+                                    $reff = $payment['loan_id'],
                                     $date = $payment['payment_date'],
                                     $income = $payment['received'],
                                     $outcome = 0,
+                                    $balance = $payment['balance'],
                                     $document_type = $payment['document_type'],
                                     $document_number = $payment['document_number'],
                                     $name = $payment['name'],
@@ -163,9 +167,9 @@ class Controller {
                     break;
 
                 case 'extend':
-                    if (isset($_POST['action'])) {
+                    if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
                         if ($_POST['extension']>0) {
-                            LoansModel::update_loan(
+                            $loan = LoansModel::update_loan(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['loan_id'],
                                 $_POST['loan_date'],
@@ -177,7 +181,33 @@ class Controller {
                                 $_POST['period'],
                                 $_POST['observations']
                             );
-                            echo "<script>window.location.href = '$path';</script>";
+                            if ($_POST['action']=='PRINT') {
+                                LoansViews::open_container($home, $path, $group, $title);
+                                LoansViews::form_view_ticket(
+                                    $path,
+                                    $type_name = 'COMPROBANTE DE EGRESO',
+                                    $type = 'CEPR',
+                                    $id = $_POST['loan_id'],
+                                    $ref = $_POST['loan_id'],
+                                    $date = $_POST['loan_date'],
+                                    $income = 0,
+                                    $outcome = $_POST['extension'],
+                                    $balance = $loan['balance'],
+                                    $document_type = $loan['document_type'],
+                                    $document_number = $loan['document_number'],
+                                    $name = $loan['name'],
+                                    $phone = $loan['phone'],
+                                    $center = 'FONDO DE EMPLEADOS',
+                                    $category_description = 'PRÉSTAMO',
+                                    $details = $_POST['observations']
+                                );
+                                LoansViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
@@ -210,9 +240,11 @@ class Controller {
                             $type_name = 'COMPROBANTE DE EGRESO',
                             $type = 'CEPR',
                             $id = $loan[0]['loan_id'],
+                            $ref = $loan[0]['loan_id'],
                             $date = $loan[0]['loan_date'],
                             $income = 0,
                             $outcome = $loan[0]['quantity'],
+                            $balance = $loan[0]['quantity'],
                             $document_type = $loan[0]['document_type'],
                             $document_number = $loan[0]['document_number'],
                             $name = $loan[0]['name'],
