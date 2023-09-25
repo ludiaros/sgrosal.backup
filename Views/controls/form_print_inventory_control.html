@@ -1,0 +1,43 @@
+<div class="printable m-0 p-0">
+    <label class="small">Fecha: </label> {{control_items[0].control_date}}
+    <br />
+    <label class="small">Bodega: </label> {{control_items[0].warehouse_name}}
+    <br />
+    <label class="small">Asignado: </label> {{control_items[0].name}}
+    <br />
+    <br />
+    <table>
+        <thead class="text-uppercase">
+            <tr>
+                <th>Item<br />Detalles</th>
+                <th class="text-end">Cantidad</th>
+                <th>Anotaciones{% if (full) %}<br />Observaciones{% endif %}</th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+            {% set i = -1 %}
+            {% for item in control_items %}
+            {% set i = i + 1 %}
+            <tr>
+                <td>
+                    <em>{{item.product_id}}</em>
+                    <br />
+                    {{item.product_description}} {{item.control_observations != '' ? item.control_observations|raw :
+                    ''}}
+                </td>
+                <td class="quantity">
+                    {% if (full) %} {{item.reported}} / {{item.expected}} {% endif %}
+                </td>
+                <td>
+                    <span style='display:inline-block; min-width:25em;'>
+                        {% if (full and item.details!='') %} {{item.details|raw}}<br /> {% endif %}
+                        {% if (full) %} {{item.observations|raw}} {% endif %}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
