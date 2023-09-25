@@ -1,0 +1,72 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="d-flex flex-row flex-wrap justify-content-around bg-transparent gap-3 m-0 p-0">
+    {% for referral in referrals %}
+    <div style="min-width:calc(50% - 1em);" class="card col-md-4 shadow p-0">
+        <div class="card-header m-0 p-2">
+            <p class="fw-semibold m-0" title="{{referral.title}}"><i class="fas {{referral.icon}}"></i> {{referral.referral_type}} {{referral.referral_id}} - {{referral.client_name|raw}}</p>
+            <p class="m-0 p-0"><i class="fas fa-server"></i> {{referral.filename}} {{referral.creation_date}}</p>
+            <p class="m-0 p-0"><i class="fas fa-dollar-sign"></i> $ {{referral.value_ready|number_format(0, ',', '.')}} de $ {{referral.value_total|number_format(0, ',', '.')}}</p>
+        </div>
+
+        <div class="card-body row g-0 m-0 p-0">
+            <div style="height:29.75em; overflow-y:scroll;">
+                <table style="font-size:0.95em;" class="table table-sm table-hover">
+                    <thead class="text-uppercase">
+                        <tr class="sticky-top z-3">
+                            <th>Cod.</th>
+                            <th>Descripci&oacute;n</th>
+                            <th class='quantity'>Solic.</th>
+                            <th class='quantity'>Envia.</th>
+                            <th class='quantity'>Recib.</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% if (referral.items != '') %}
+                        {% for item in referral.items|split('!') %}
+                        {% set referral_items = item|split('|') %}
+                        <tr>
+                            <td><span>{{referral_items[0]}}</span></td>
+                            <td class="p-0" title="{{referral_items[1]~'\n'~(referral_items[2] != '' ? ('<'~referral_items[2]~'>')|raw : '')}}">
+                                {% if (referral_items[7]=='21') %}
+
+                                {% if (referral_items[5]==0) %}
+                                <span class="description description-lg text-danger-emphasis m-0 p-0">
+                                {% elseif (referral_items[3] != referral_items[5]) %}
+                                <span class="description description-lg text-warning-emphasis m-0 p-0">
+                                {% else %}
+                                <span class="description description-lg text-success-emphasis m-0 p-0">
+                                {% endif %}
+
+                                {% elseif (referral_items[7]=='20') %}
+                                <span class="description description-lg text-danger-emphasis text-decoration-line-through m-0 p-0">
+                                {% else %}
+                                <span class="description description-lg m-0 p-0">
+                                {% endif %}
+                                    {{referral_items[1]}} {% if (referral_items[2]!='') %} <i class="fas fa-comment-dots" title="{{referral_items[2]}}"></i> {% endif %}
+                                </span>
+                            </td>
+                            <td class="quantity">{{referral_items[3]|number_format(0, ',', '.')}}</td>
+                            <td class="quantity {{(referral_items[4] != referral_items[3] or referral_items[4] == 0) ? 'outcome' : 'income'}}">{{referral_items[4]|number_format(0, ',', '.')}}</td>
+                            <td class="quantity {{(referral_items[5] != referral_items[4] or referral_items[5] == 0) ? 'outcome' : 'income'}}">{{referral_items[5]|number_format(0, ',', '.')}}</td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!--
+        <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
+            {% for action in actions %}
+            {% if ((referral.status in action.if_status) and action.type=="card") %}
+            <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': referral.referral_id, '%2%': referral.zone_id|trim})}}" title="{{action.action_title|raw}}">
+                <i class="fas {{action.action_icon}}"></i>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
+        -->
+    </div>
+    {% endfor %}
+</div>

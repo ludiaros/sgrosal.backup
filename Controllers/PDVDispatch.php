@@ -76,7 +76,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
 
                         PDVDispatchViews::open_container($home, $path, $group, $title);
-                        PDVDispatchViews::form_add_partials($path, $filter, $products, $partials, $workers, $actions);
+                        PDVDispatchViews::form_add_partials($path, $filter, $products, $partials, $workers);
                         PDVDispatchViews::close_container();
                     }
                     break;
@@ -105,7 +105,7 @@ class Controller {
                         $partials = PDVDispatchModel::get_referral_partials($filter);
 
                         PDVDispatchViews::open_container($home, $path, $group, $title);
-                        PDVDispatchViews::form_review_partials($path, $partials, $actions);
+                        PDVDispatchViews::form_review_partials($path, $partials);
                         PDVDispatchViews::close_container();
                     }
                     break;
@@ -135,17 +135,12 @@ class Controller {
             $filter['referral_type']        = isset($session[$path]['filter']['referral_type'])     ?   $session[$path]['filter']['referral_type']      : ['PR1'];
             $filter['referral_id']          = isset($session[$path]['filter']['referral_id'])       ?   $session[$path]['filter']['referral_id']        : '';
 
-            $filter['department'] = [2, 3, 4, 5];
-            $filter['employee'] = true;
-
-            $products = PDVDispatchModel::get_referral_items($filter);
-            $partials = PDVDispatchModel::get_referral_partials($filter);
-            $workers = WorkersModel::get_workers($filter);
+            $referrals = ReferralsModel::get_pdvreferrals($filter);
 
             PDVDispatchViews::open_container($home, $path, $group, $title);
             PDVDispatchViews::form_actions($path, $actions);
             PDVDispatchViews::form_filter($path, $filter);
-            //PDVDispatchViews::list_products_and_referrals($path, $filter, $products, $partials, $workers, $actions);
+            PDVDispatchViews::list_pdvreferrals($path, $referrals, $actions);
             PDVDispatchViews::close_container();
         }
 

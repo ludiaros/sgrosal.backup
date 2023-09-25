@@ -30,7 +30,7 @@ class PDVDispatchModel {
                 foreach ($items as $i) {
                     if ($quantities[$i]>0) {
                         $inserts[] = "
-                            (".$partial['partial_id'].", '".$referrals[$i]['type']."', ".$referrals[$i]['id'].", ".trim($products[$i]).", '".$details[$i]."', ".$quantities[$i].", 2)
+                            (".$partial['partial_id'].", '".$referrals[$i]['type']."', ".$referrals[$i]['id'].", '".trim($products[$i])."', '".$details[$i]."', ".$quantities[$i].", 2)
                         ";
                     }
                 }
@@ -76,7 +76,7 @@ class PDVDispatchModel {
 
     public static function get_referral_items($filter=null) {
 
-        $where = "1";
+        $where = "referral_items.status=21";
         $order_by = 'products.product_description ASC';
 
         if ($filter!=null) {
@@ -132,33 +132,8 @@ class PDVDispatchModel {
 
     public static function get_referral_partials($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = 'referral_partial_items.partial_id DESC, products.product_description';
-
-        if ($filter!=null) {
-
-            switch ($filter['user_role']) {
-                /*case 'user':
-                    $where .= "
-                        AND user_accounts.referrals_id=".$filter['user_id']."
-                    ";
-                break;*/
-            }
-
-            if (isset($filter['referral_type']) && is_array($filter['referral_type'])) {
-                $where .= " AND referral_partial_items.referral_type IN ('".implode("', '", $filter['referral_type'])."')";
-            }
-            if (isset($filter['referral_id']) && $filter['referral_id']!=='') {
-                $where .= " AND referral_partial_items.referral_id LIKE '%".$filter['referral_id']."%'";
-            }
-
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= " AND referral_partials.dispatch_date>='".$filter['referral_date_ini']."'";
-            }
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
-                $where .= " AND referral_partials.dispatch_date<='".$filter['referral_date_end']."'";
-            }
-        }
 
         return DB::select(
             "
@@ -184,8 +159,34 @@ class PDVDispatchModel {
 
     public static function get_referral_partial_items($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = 'referral_partial_items.partial_id DESC, products.product_description';
+
+        return DB::select(
+            "
+                SELECT
+                    referral_partials.partial_id,
+                    referral_partials.dispatch_date,
+                    TRIM(referral_partial_items.referral_type) AS referral_type, referral_partial_items.referral_id,
+                    products.product_id, products.product_description, referral_partial_items.details,
+                    referral_partial_items.quantity, referral_partial_items.received,
+                    created.username AS created_by, referral_partials.creation_date,
+                    delivered.name AS delivered_by, referral_partials.delivery_date,
+                    referral_partials.status
+                FROM referral_partial_items
+                LEFT JOIN referral_partials ON referral_partials.partial_id=referral_partial_items.partial_id
+                LEFT JOIN products ON products.product_id=referral_partial_items.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=referral_partials.created_by
+                LEFT JOIN user_data AS delivered ON delivered.user_data_id=referral_partials.delivered_by
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
 
         if ($filter!=null) {
 
@@ -212,26 +213,7 @@ class PDVDispatchModel {
             }
         }
 
-        return DB::select(
-            "
-                SELECT
-                    referral_partials.partial_id,
-                    referral_partials.dispatch_date,
-                    TRIM(referral_partial_items.referral_type) AS referral_type, referral_partial_items.referral_id,
-                    products.product_id, products.product_description, referral_partial_items.details,
-                    referral_partial_items.quantity, referral_partial_items.received,
-                    created.username AS created_by, referral_partials.creation_date,
-                    delivered.name AS delivered_by, referral_partials.delivery_date,
-                    referral_partials.status
-                FROM referral_partial_items
-                LEFT JOIN referral_partials ON referral_partials.partial_id=referral_partial_items.partial_id
-                LEFT JOIN products ON products.product_id=referral_partial_items.product_id
-                LEFT JOIN user_accounts AS created ON created.user_id=referral_partials.created_by
-                LEFT JOIN user_data AS delivered ON delivered.user_data_id=referral_partials.delivered_by
-                WHERE $where
-                ORDER BY $order
-            "
-        );
+        return $where;
     }
 }
 ?>
