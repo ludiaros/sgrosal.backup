@@ -241,7 +241,8 @@ class Controller {
                             $lines = ProductsModel::get_pg_lines();
 
                             $resume = (isset($_SESSION[$appname][$path]['control']['resume']) ? $_SESSION[$appname][$path]['control']['resume'] : null);
-                            $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : []);
+                            $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : ["''"]);
+                            $filter['id'] = (count($filter['id'])>0 ? $filter['id'] : ["''"]);
                             $filter['order'] = "products.product_description";
                             $items = ProductsModel::get_products($filter);
 

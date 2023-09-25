@@ -8,19 +8,18 @@ use Twig\Loader\FilesystemLoader;
 
 class OrdersViews extends View {
 
-    public static function form_liquidate($path, $date_ini, $date_end, $liquidation_resume, $actions) {
+    public static function form_add_order($path, $order, $departments, $products) {
 
         $loader = new FilesystemLoader(__DIR__ . '/orders');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_liquidate_orders.html',
+            'form_add_order.html',
             [
                 'path' => $path,
-                'date_ini' => $date_ini,
-                'date_end' => $date_end,
-                'liquidation_resume' => $liquidation_resume,
-                'actions' => $actions
+                'order' => $order,
+                'departments' => $departments,
+                'products' => $products
             ]
         );
     }
