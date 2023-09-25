@@ -21,7 +21,7 @@
             <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
                 {% for action in actions %}
                 {% if ((worker.status in action.if_status) and action.type=="card") %}
-                <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': worker.user_data_id})}}" title="{{action.action_title}}">
+                <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': worker.user_data_id})}}" title="{{action.action_title|raw}}">
                     <i class="fas {{action.action_icon}}"></i>
                 </a>
                 {% endif %}
