@@ -59,14 +59,14 @@ class Controller {
                         }
                     }
                     else {
-                        $filter = $_SESSION[$appname][$path];
+                        $filter = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['referral_date_ini'] = isset($session['filter']['referral_date_ini']) ? $session['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
-                        $filter['referral_date_end'] = isset($session['filter']['referral_date_end']) ? $session['filter']['referral_date_end'] : date('Y-m-d');
-                        $filter['referral_type']     = isset($session['filter']['referral_type'])     ? $session['filter']['referral_type']     : ['PR1'];
-                        $filter['referral_id']       = isset($session['filter']['referral_id'])       ? $session['filter']['referral_id']       : '';
+                        $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
+                        $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
+                        $filter['referral_type']     = isset($session[$path]['filter']['referral_type'])     ? $session[$path]['filter']['referral_type']     : ['PR1'];
+                        $filter['referral_id']       = isset($session[$path]['filter']['referral_id'])       ? $session[$path]['filter']['referral_id']       : '';
 
                         $filter['department'] = [2, 3, 4, 5];
                         $filter['employee'] = true;
@@ -93,14 +93,14 @@ class Controller {
                         echo "<script>window.location.href = '$path/review';</script>";
                     }
                     else {
-                        $filter = $_SESSION[$appname][$path];
+                        $filter = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['referral_date_ini'] = isset($session['filter']['referral_date_ini']) ? $session['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
-                        $filter['referral_date_end'] = isset($session['filter']['referral_date_end']) ? $session['filter']['referral_date_end'] : date('Y-m-d');
-                        $filter['referral_type']     = isset($session['filter']['referral_type'])     ? $session['filter']['referral_type']     : ['PR1'];
-                        $filter['referral_id']       = isset($session['filter']['referral_id'])       ? $session['filter']['referral_id']       : '';
+                        $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
+                        $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
+                        $filter['referral_type']     = isset($session[$path]['filter']['referral_type'])     ? $session[$path]['filter']['referral_type']     : ['PR1'];
+                        $filter['referral_id']       = isset($session[$path]['filter']['referral_id'])       ? $session[$path]['filter']['referral_id']       : '';
 
                         $partials = PDVDispatchModel::get_referral_partials($filter);
 
