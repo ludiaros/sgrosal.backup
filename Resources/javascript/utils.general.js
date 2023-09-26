@@ -388,6 +388,18 @@ window.addEvent(
                     }
                 }
             );
+            $('category_id').addEvent(
+                'change',
+                function(e) {
+                    console.log(e.target.value);
+                    if (e.target.value=='37') {
+                        $('bank_id').setStyle('display', 'inline');
+                    }
+                    else {
+                        $('bank_id').setStyle('display', 'none');
+                    }
+                }
+            );
         }
 
         if ($('form_edit_movement')!=null) {
