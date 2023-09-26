@@ -7,7 +7,7 @@
     <div class="card-body grid m-0 p-0">
         <form id="form_add_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/control">
             <div class="col-sm-5 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group mb-1">
@@ -21,7 +21,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group mb-1">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
+                        <select class="form-select p-0 ps-2 pe-5" name="department_id">
                             {% for department in departments %}
                             <option value="{{department.department_id}}" {{order.department_id == department.department_id ? 'selected' : ''}}>
                                 {{department.department_name|raw}}
@@ -42,7 +42,7 @@
             </div>
 
             <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Tareas asignadas</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">&Iacute;tems solicitados</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -52,14 +52,13 @@
                     </div>
                 </div>
 
-                <div style="height:31em; overflow-y:scroll;">
+                <div style="height:29.05em; overflow-y:scroll;">
                     <table class="table table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>Solicit&oacute;<br/>Report&oacute;</th>
                                 <th>Fecha<br/>Bodega</th>
                                 <th>Responsable<br/>Observaciones</th>
-                                <th class="quantity">Reportado</th>
                                 <th class="actions"></th>
                             </tr>
                         </thead>
@@ -77,10 +76,6 @@
                                 <td>
                                     <p class="description description-xs m-0 p-0" title="{{control.assigned_to|raw}}"><em>{{control.assigned_to|raw}}</em></p>
                                     <p class="description description-xs m-0 p-0" title="{{control.control_observations|raw}}">{{control.control_observations|raw}}</p>
-                                </td>
-                                <td class="quantity">
-                                    {{control.reported}} / {{control.expected}}
-                                    <i class="fas fa-{{control.difference > 0 ? 'exclamation-circle text-danger' : 'check-circle text-success'}}" title="{{control.errors}} Errores"></i>
                                 </td>
                                 <td class="actions text-nowrap">
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/view/{{control.control_id}}"><i class="fas fa-eye"></i></a>
