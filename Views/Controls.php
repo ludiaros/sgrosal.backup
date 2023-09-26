@@ -45,5 +45,53 @@ class ControlsViews extends View {
             ]   
         );
     }
+
+    public static function form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $status) {
+        $loader = new FilesystemLoader(__DIR__ . '/controls');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_add_inventory_control.html',
+            [
+                "path" => $path,
+                "warehouses" => $warehouses,
+                "workers" => $workers,
+                "products" => $products,
+                "lines" => $lines,
+                "resume" => $resume,
+                "items" => $items,
+                "status" => $status,
+            ]   
+        );
+    }
+
+    public static function form_update_inventory_control($path, $control_items) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/controls');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_update_inventory_control.html',
+            [
+                'path' => $path,
+                'control_items' => $control_items
+            ]
+        );
+    }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/controls');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+    }
+
+    
 }
 ?>

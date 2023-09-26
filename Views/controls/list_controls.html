@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card" style="height:calc(100% - 8.5em); overflow-y:scroll;">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Control de inventarios
@@ -7,7 +7,7 @@
     <div class="col-sm-12 border p-2">
         <h2 class="fs-6 border-bottom fw-semibold">Tareas asignadas</h2>
 
-        <div style="height:31em; overflow-y:scroll;">
+        <div style="height:31em;">
             <table class="table table-hover">
                 <thead class="text-uppercase">
                     <tr class="sticky-top z-3">
@@ -31,7 +31,8 @@
                             <p class="m-0 p-0">{{control.warehouse_name|raw}}</p>
                         <td>
                             <p class="description description-xs m-0 p-0" title="{{control.assigned_to|raw}}">
-                                <em>{{control.assigned_to|raw}}</em></p>
+                                <em>{{control.assigned_to|raw}}</em>
+                            </p>
                             <p class="description description-xs m-0 p-0" title="{{control.control_observations|raw}}">
                                 {{control.control_observations|raw}}</p>
                         </td>
@@ -46,10 +47,9 @@
                             <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print"
                                 href="{{path}}/print/{{control.control_id}}"><i class="fas fa-print"></i></a>
                             <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view"
-                                href="{{path}}/control/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
+                                href="{{path}}/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
                             <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit"
-                                href="{{path}}/control/review/{{control.control_id}}"><i
-                                    class="fas fa-folder-open"></i></a>
+                                href="{{path}}/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -57,6 +57,4 @@
             </table>
         </div>
     </div>
-    </form>
-</div>
 </div>
