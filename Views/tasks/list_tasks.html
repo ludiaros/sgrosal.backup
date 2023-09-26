@@ -52,7 +52,7 @@
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((task.status in action.if_status) and action.type=="table") %}
-                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": task.task_id})}}" title="{{action.action_title}}">
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": task.task_id})}}" title="{{action.action_title|raw}}">
                         <i class="fas {{action.action_icon}}"></i>
                     </a>
                     {% endif %}

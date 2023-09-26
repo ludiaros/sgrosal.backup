@@ -9,7 +9,7 @@
     <br/><label class='small'>Nro. Doc.: </label>{{document_type}} {{document_number}}
     <br/><label class='small'>Nombre: </label>{{name}}
     <br/><label class='small'>Tel&eacute;fono: </label>{{phone}}
-    <br/><label class='small'>C. Costos: </label> {{center}}
+    <br/><label class='small'>C. Costos: </label>{{center}}
     <br/>
     <br/>
     <table class='data'>
@@ -30,7 +30,7 @@
         </tbody>
     </table>
     {% if (balance != '') %}
-    <br/><label class='small'>Saldo: </label> {{balance}}
+    <br/><label class='small'>Saldo: </label>$ {{balance|number_format(0, ',', '.')}}
     {% endif %}
     <br/>
     <br/>

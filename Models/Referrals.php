@@ -700,6 +700,56 @@ class ReferralsModel {
         );
     }
 
+    public static function get_pdvreferrals($filter=null) {
+
+        $where = self::get_filter_query($filter);
+        $order = "referrals.status DESC, referrals.referral_id";
+
+        return DB::select(
+            "
+                SELECT
+                    referrals.referral_type, referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
+                    clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
+                    zones.zone_name,
+                    SUM(referral_items.ready*referral_items.current_price) AS value_ready,
+                    SUM(referral_items.quantity*referral_items.current_price) AS value_total,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            referral_items.product_id, '|',
+                            products.product_description, '|',
+                            referral_items.details, '|',
+                            referral_items.quantity, '|',
+                            IFNULL(partials.dispatched, 0), '|',
+                            IFNULL(partials.received, 0), '|',
+                            (referral_items.current_price*referral_items.quantity), '|',
+                            referral_items.status
+                        )
+                        SEPARATOR '!'
+                    ) AS items,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM referrals
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
+
+                LEFT JOIN (
+                    SELECT referral_type, referral_id, product_id, details, SUM(quantity) AS dispatched, SUM(received) AS received
+                    FROM referral_partial_items
+                    GROUP BY referral_type, referral_id, product_id, details
+                ) AS partials ON    partials.referral_type=referral_items.referral_type AND
+                                    partials.referral_id=referral_items.referral_id AND
+                                    partials.product_id=referral_items.product_id AND
+                                    partials.details=referral_items.details
+
+                LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
+                WHERE $where
+                GROUP BY referrals.referral_type, referrals.referral_id
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_referral_items($filter=null) {
 
         $where = "1";
@@ -1056,6 +1106,9 @@ class ReferralsModel {
             }
             if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
                 $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+            if (isset($filter['referral_type']) && is_array($filter['referral_type'])) {
+                $where .= " AND referrals.referral_type IN ('".implode("', '", $filter['referral_type'])."')";
             }
             if (isset($filter['zone']) && $filter['zone']!=='') {
                 $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";

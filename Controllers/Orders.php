@@ -7,6 +7,7 @@ class Controller {
     public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Orders.php");
+        include_once("./Models/Workers.php");
         include_once("./Models/Utilities.php");
         include_once("./Views/Orders.php");
 
@@ -39,16 +40,52 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'export':
-                    /*if (isset($paths[3])) {
-                        $payroll = OrdersModel::get_payroll($paths[3]);
-                        OrdersModel::export_liquidation($payroll[0]);
-                        echo "<script>
-                            window.location.href = '$path/../../".$payroll[0]['export_file']."';
-                            setTimeout(function() { window.location.href = '$path'; }, 1000);
-                        </script>";
+                case 'add':
+                    if (isset($_POST['delete']) && $_POST['delete']!='') {
+                        unset($_SESSION[$appname][$path]['order']['products'][$_POST['delete']]);
                     }
-                    echo "<script>window.location.href = '$path';</script>";*/
+                    if (isset($_POST['assistant_id']) && $_POST['assistant_id']!='') {
+                        $_SESSION[$appname][$path]['order']['order_date'] = $_POST['order_date'];
+                        $_SESSION[$appname][$path]['order']['department_id'] = $_POST['department_id'];
+                        $_SESSION[$appname][$path]['order']['observations'] = $_POST['observations'];
+                        $_SESSION[$appname][$path]['order']['products'][$_POST['product_id']]['product_id'] = $_POST['product_id'];
+                        $_SESSION[$appname][$path]['order']['products'][$_POST['product_id']]['product_description'] = $_POST['product_description'];
+                    }
+                    if (isset($_POST['action'])) {
+                        /*if ($_POST['caller_id']!='') {
+                            $status = OrdersModel::add_order(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['order_date'],
+                                $_POST['department_id'],
+                                $_POST['observations'],
+                                $_SESSION[$appname][$path]['order']['products']
+                            );
+                            if ($status===true) {
+                                unset($_SESSION[$appname][$path]['order']);
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }*/
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $departments = WorkersModel::get_departments();
+                        $products = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order']['products'] : []);
+                        $order = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order'] : null);
+
+                        OrdersViews::open_container($home, $path, $group, $title);
+                        OrdersViews::form_add_order($path, $order, $departments, $products);
+                        OrdersViews::close_container();
+                    }
                     break;
 
                 case 'view':
@@ -74,7 +111,7 @@ class Controller {
 
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
 
-            $orders = OrdersModel::get_orders($filter);
+            //$orders = OrdersModel::get_orders($filter);
 
             //$page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             //$paginator = Utilities::get_pagination($page, $pages, $orders);
@@ -83,7 +120,7 @@ class Controller {
             OrdersViews::open_container($home, $path, $group, $title);
             OrdersViews::form_actions($path, $actions);
             OrdersViews::form_filter($path, $filter);
-            OrdersViews::list_orders($path, $orders, $actions);
+            //OrdersViews::list_orders($path, $orders, $actions);
             //OrdersViews::form_pagination($path, $paginator);
             OrdersViews::close_container();
         }

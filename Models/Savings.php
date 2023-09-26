@@ -63,19 +63,32 @@ class SavingsModel {
             "
         );
 
-        return DB::select(
+        $investment = DB::select(
             "
                 SELECT
                     fund_investments.investment_id,
                     fund_investments.investment_date, fund_investments.observations,
                     fund_investments.income,
+                    total.balance,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_investments
                 INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
-                WHERE investment_date='$investment_date' AND worker_id='$worker_id' AND category_id=$category_id AND observations='$observations'
+                LEFT JOIN (
+                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                    FROM fund_investments
+                    WHERE investment_date<='$investment_date'
+                    GROUP BY worker_id
+                ) AS total ON total.worker_id=user_data.document_number
+                WHERE
+                    fund_investments.investment_date='$investment_date' AND
+                    fund_investments.worker_id='$worker_id' AND
+                    fund_investments.category_id=$category_id AND
+                    fund_investments.observations='$observations'
             "
         )[0];
+
+        return $investment;
     }
 
     public static function update_revenue($created_by, $date_end, $revenue, $insurance) {
@@ -195,19 +208,31 @@ class SavingsModel {
             "
         );
 
-        return DB::select(
+        $withdraw = DB::select(
             "
                 SELECT
                     fund_withdraws.withdraw_id,
                     fund_withdraws.withdraw_date, fund_withdraws.observations,
                     fund_withdraws.quantity,
+                    total.balance,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_withdraws
                 INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
-                WHERE withdraw_date='$withdraw_date' AND worker_id=$worker_id AND observations='$observations'
+                LEFT JOIN (
+                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                    FROM fund_investments
+                    WHERE investment_date<='$withdraw_date'
+                    GROUP BY worker_id
+                ) AS total ON total.worker_id=user_data.document_number
+                WHERE
+                    fund_withdraws.withdraw_date='$withdraw_date' AND
+                    fund_withdraws.worker_id=$worker_id AND
+                    fund_withdraws.observations='$observations'
             "
         )[0];
+
+        return $withdraw;
     }
 
     public static function get_current_period($date_end) {

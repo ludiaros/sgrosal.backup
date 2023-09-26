@@ -2,14 +2,14 @@
     <br/>ARTESANÍAS Y VIVERO EL ROSAL S.A.S
     <br/>FONDO DE EMPLEADOS
     <br/>
-    <br/>{{type_name}} ({{type}}) Nro. {{id}}
+    <br/>{{type_name}} {{type}}. {{id}}
     <br/><label class='small'>Fecha: </label>{{date}}
     <br/>
     <br/>{{income > 0 ? 'RECIBIMOS DE:' : 'ENTREGAMOS A:'}}
     <br/><label class='small'>Nro. Doc.: </label>{{document_type}} {{document_number}}
     <br/><label class='small'>Nombre: </label>{{name}}
     <br/><label class='small'>Tel&eacute;fono: </label>{{phone}}
-    <br/><label class='small'>C. Costos: </label> {{center}}
+    <br/><label class='small'>C. Costos: </label>{{center}}
     <br/>
     <br/>
     <table class='data'>
@@ -29,8 +29,11 @@
             </tr>
         </tbody>
     </table>
+    {% if (ref != '') %}
+    <br/><label class='small'>Ref. : </label>{{ref}}
+    {% endif %}
     {% if (balance != '') %}
-    <br/><label class='small'>Saldo: </label> {{balance}}
+    <br/><label class='small'>Saldo: </label>$ {{balance|number_format(0, ',', '.')}}
     {% endif %}
     <br/>
     <br/>
