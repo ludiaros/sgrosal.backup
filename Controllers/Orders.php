@@ -7,6 +7,7 @@ class Controller {
     public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Orders.php");
+        include_once("./Models/Products.php");
         include_once("./Models/Workers.php");
         include_once("./Models/Utilities.php");
         include_once("./Views/Orders.php");
@@ -42,16 +43,28 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
-                        unset($_SESSION[$appname][$path]['order']['products'][$_POST['delete']]);
-                    }
-                    if (isset($_POST['assistant_id']) && $_POST['assistant_id']!='') {
-                        $_SESSION[$appname][$path]['order']['order_date'] = $_POST['order_date'];
-                        $_SESSION[$appname][$path]['order']['department_id'] = $_POST['department_id'];
-                        $_SESSION[$appname][$path]['order']['observations'] = $_POST['observations'];
-                        $_SESSION[$appname][$path]['order']['products'][$_POST['product_id']]['product_id'] = $_POST['product_id'];
-                        $_SESSION[$appname][$path]['order']['products'][$_POST['product_id']]['product_description'] = $_POST['product_description'];
+                        unset($_SESSION[$appname][$path]['order']['items'][$_POST['delete']]);
                     }
                     if (isset($_POST['action'])) {
+                        if ($_POST['action']=='ADD') {
+                            if (isset($_POST['item_id']) && $_POST['item_id']!='') {
+                                $_SESSION[$appname][$path]['order']['order_date'] = $_POST['order_date'];
+                                $_SESSION[$appname][$path]['order']['department_id'] = $_POST['department_id'];
+                                $_SESSION[$appname][$path]['order']['observations'] = $_POST['observations'];
+                                $_SESSION[$appname][$path]['order']['items'][$_POST['item_id']]['item_id'] = $_POST['item_id'];
+                                $_SESSION[$appname][$path]['order']['items'][$_POST['item_id']]['details'] = $_POST['details'];
+                                $_SESSION[$appname][$path]['order']['items'][$_POST['item_id']]['quantity'] = $_POST['quantity'];
+                            }
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['order']);
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        if ($_POST['action']=='SAVE') {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+
                         /*if ($_POST['caller_id']!='') {
                             $status = OrdersModel::add_order(
                                 $_SESSION[$appname]['profile']['id'],
@@ -78,12 +91,15 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $filter['lines'] = ['22'];
+
                         $departments = WorkersModel::get_departments();
-                        $products = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order']['products'] : []);
+                        $products = ProductsModel::get_products($filter, $mode='FIRSTCOLUMNASKEY');
                         $order = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order'] : null);
+                        $items = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order']['items'] : []);
 
                         OrdersViews::open_container($home, $path, $group, $title);
-                        OrdersViews::form_add_order($path, $order, $departments, $products);
+                        OrdersViews::form_add_order($path, $order, $departments, $products, $items);
                         OrdersViews::close_container();
                     }
                     break;

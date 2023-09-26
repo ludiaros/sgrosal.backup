@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class OrdersViews extends View {
 
-    public static function form_add_order($path, $order, $departments, $products) {
+    public static function form_add_order($path, $order, $departments, $products, $items) {
 
         $loader = new FilesystemLoader(__DIR__ . '/orders');
         $twig = new Environment($loader);
@@ -19,7 +19,8 @@ class OrdersViews extends View {
                 'path' => $path,
                 'order' => $order,
                 'departments' => $departments,
-                'products' => $products
+                'products' => $products,
+                'items' => $items
             ]
         );
     }

@@ -102,6 +102,11 @@ window.addEvent(
             );
         }
 
+        if ($('form_add_order')!=null) {
+            if ($('items')!=null) { add_select('item', 'li', '', null, null, null); }
+            $('item_id_visible').focus();
+        }
+
         if ($('form_contracts')!=null) {
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             $('worker_id_visible').focus();
