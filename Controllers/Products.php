@@ -225,7 +225,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['control']['items'][$_POST['delete']]);
                         }
 
-                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel', 'AD01', 'AX01', 'IV01', 'PR05'])) {
+                        if (in_array($_SESSION[$appname]['profile']['role'], ['devel','AD01', 'AX01', 'IV01', 'PR05'])) {
 
                             $filter['status'] = array(2);
                             $filter['has_storage'] = true;
@@ -316,7 +316,6 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
             $filter['line_options'] = ProductsModel::get_lines();
-
             $products = ProductsModel::get_products($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;

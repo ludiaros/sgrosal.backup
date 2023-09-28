@@ -1,0 +1,79 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Control de inventarios
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_view_inventory_control" class="row m-0 p-0" method="POST">
+            <div class="col-sm-12 border">
+                <div class="printable" style="height:34.5em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Solicit&oacute;<br/>Report&oacute;</th>
+                                <th>Fecha<br/>Bodega</th>
+                                <th>Observaciones</th>
+                                <th>Item</th>
+                                <th class="quantity">Reportado<br/>Detalles</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set i = -1 %}
+                            {% for item in control_items %}
+                            {% set i = i + 1 %}
+                            <tr class="table-{{item.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                                <td class="text-center"><span class="badge rounded-circle status {{item.class}}" title="{{item.title}}"><i class="fas {{item.icon}}"></i></span></td>
+                                <td class="users">
+                                    <p class="m-0 p-0" title="Ingresado: {{item.creation_date}}">{{item.created_by}}</p>
+                                    <p class="m-0 p-0" title="Reportado: {{item.review_date}}">{{item.reviewed_by}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0"><em>{{item.control_date}}</em></p>
+                                    <p class="m-0 p-0">{{item.warehouse_name}} {% if (item.control_observations != '') %}<i class="fas fa-circle-info" title="{{item.control_observations}}"></i>{% endif %}</p>
+                                </td>
+                                <td>
+                                    <div class="d-inline-flex flex-row">
+                                        <div class="input-group m-0">
+                                            <input type="hidden" name="items[{{i}}][control_id]" value="{{item.control_id}}" />
+                                            <input type="hidden" name="items[{{i}}][product_id]" value="{{item.product_id}}" />
+                                            <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                                            <input class="form-control w-auto p-0 px-1" type="text" name="items[{{i}}][observations]" size="25" placeholder="Observaciones..." value="{{item.observations|raw}}" />
+                                            <button class="btn btn-sm btn-outline-success" name="index" value="{{i}}" data-action="{{path}}/view/{{item.control_id}}"><i class="fas fa-save"></i></button>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <em>{{item.product_id}}</em><br/>{{item.product_description}}
+                                </td>
+                                <td>
+                                    <p class="quantity {{item.reported != item.expected ? 'outcome' : 'income'}} m-0 p-0">{{item.reported}} / {{item.expected}}</p>
+                                    <p class="text-end m-0 p-0">{{item.details|raw}}</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="PRINT" data-action="{{path}}/print/{{control_items[0].control_id}}/all"><i class="fas fa-print"></i> IMPRIMIR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const form_view = document.getElementById('form_view_inventory_control');
+        const buttons = document.querySelectorAll("button[data-action]");
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                console.log(button.getAttribute('data-action'));
+                form_view.setAttribute('action', button.getAttribute('data-action'));
+            })
+        })
+
+    </script>
+</div>
