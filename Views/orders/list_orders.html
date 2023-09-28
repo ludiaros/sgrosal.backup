@@ -2,9 +2,10 @@
     {% for order in orders %}
     <div style="min-width:calc(50% - 1em);" class="card col-md-4 shadow p-0">
         <div class="card-header m-0 p-2">
-            <p class="fw-semibold m-0 {{order.class}}" title="{{order.title}}"><i class="fas {{order.icon}}"></i> {{order.order_id}} - {{order.client_name|raw}}</p>
-            <p class="m-0 p-0"><i class="fas fa-file-excel"></i> {{order.filename}} {{order.creation_date}}</p>
-            <p class="m-0 p-0"><i class="fas fa-dollar-sign"></i> $ {{order.value_ready|number_format(0, ',', '.')}} de $ {{order.value_total|number_format(0, ',', '.')}}</p>
+            <p class="fw-semibold m-0 {{order.class}}" title="{{order.title}}"><i class="fas {{order.icon}}"></i> [ {{order.order_id}} ] {{order.requested_by}} ({{order.order_date}})</p>
+            <p class="m-0 p-0"><i class="fas fa-warehouse"></i> {{order.department_name|raw}}</p>
+            <p class="m-0 p-0"><i class="fas fa-shop"></i> {{order.provider_name}}</p>
+            <p class="m-0 p-0"><i class="fas fa-percent"></i> {{order.ready|number_format(0, ',', '.')}} de {{order.total|number_format(0, ',', '.')}}</p>
         </div>
 
         <div class="card-body row g-0 m-0 p-0">
@@ -13,10 +14,10 @@
                     <thead>
                         <th>Cod.</th>
                         <th>Descripci&oacute;n</th>
-                        <th>SECC.</th>
                         <th class='quantity'>Valor</th>
-                        <th class='quantity'>Ext.</th>
-                        <th class='quantity'>Prep.</th>
+                        <th class='quantity'>Aprob.</th>
+                        <th class='quantity'>Recib.</th>
+                        <th class='quantity'>Factu.</th>
                     </thead>
 
                     <tbody>
@@ -25,29 +26,19 @@
                         {% set order_items = item|split('|') %}
                         <tr>
                             <td><span>{{order_items[0]}}</span></td>
-                            <td class="p-0" title="{{order_items[1]~'\n'~(order_items[3] != '' ? ('<'~order_items[3]~'>')|raw : '')}}">
-                                {% if (order_items[9]=='21') %}
-
-                                {% if (order_items[6]==0) %}
-                                <span class="description description-sm text-danger-emphasis m-0 p-0">
-                                {% elseif (order_items[4] != order_items[6]) %}
-                                <span class="description description-sm text-warning m-0 p-0">
-                                {% else %}
-                                <span class="description description-sm text-success m-0 p-0">
-                                {% endif %}
-
-                                {% elseif (order_items[9]=='20') %}
-                                <span class="description description-sm text-danger m-0 p-0">
-                                {% else %}
-                                <span class="description description-sm m-0 p-0">
-                                {% endif %}
-                                    {{order_items[1]}} {% if (order_items[3]!='') %} <i class="fas fa-comment-dots" title="{{order_items[3]}}"></i> {% endif %}
+                            <td class="p-0" title="{{order_items[1]~'\n'~(order_items[2] != '' ? ('<'~order_items[2]~'>')|raw : '')}}">
+                                <span class="description description-md m-0 p-0">
+                                    {{order_items[1]}} {% if (order_items[2]!='') %} <i class="fas fa-comment-dots" title="{{order_items[2]}}"></i> {% endif %}
                                 </span>
                             </td>
-                            <td>{{order_items[2]}}</td>
-                            <td class="text-end">$ {{order_items[8]|number_format(0, ',', '.')}}</td>
-                            <td class="text-end {{order_items[5] < order_items[4] ? 'outcome' : 'income'}}">{{order_items[5]}}</td>
-                            <td class="text-end {{order_items[6] < order_items[4] ? 'outcome' : 'income'}}">{{order_items[6]}} / {{order_items[4]}}</td>
+                            <td class="quantity income">$ {{order_items[7]|number_format(0, ',', '.')}}</td>
+                            <td class="quantity">
+                                <span class="quantity {{order_items[4] < order_items[3] ? 'outcome' : 'income'}}">{{order_items[4]}}</span>
+                                /
+                                <span class="quantity">{{order_items[3]}}</span>
+                            </td>
+                            <td class="quantity {{order_items[5] != order_items[4] ? 'outcome' : 'income'}}">{{order_items[5]}}</td>
+                            <td class="quantity {{order_items[6] != order_items[5] ? 'outcome' : 'income'}}">{{order_items[6]}}</td>
                         </tr>
                         {% endfor %}
                         {% endif %}

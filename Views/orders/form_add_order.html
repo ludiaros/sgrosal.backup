@@ -10,7 +10,7 @@
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 ps-2 pe-1" type="date" name="order_date" value="{{order.order_date != null ? order.order_date : 'now'|date('Y-m-d')}}" required />
                     </div>
@@ -19,9 +19,9 @@
                 <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select form-select-sm p-0 ps-2 pe-5" name="department_id">
+                        <select class="form-select form-select-sm p-0 ps-2 pe-5" name="department_id" required>
                             {% for department in departments %}
                             <option value="{{department.department_id}}" {{order.department_id == department.department_id ? 'selected' : ''}}>
                                 {{department.department_name|raw}}
@@ -31,26 +31,50 @@
                     </div>
                 </div>
 
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="input-group-text bg-white p-0 px-2">{{requested.name|raw}}</span>
+                    </div>
+                </div>
+
                 <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-barcode"></i></label>
+                        <span class="form-control w-auto p-0 select search" id="providers">
+                            <input type="hidden" id="provider_id" name="provider_id" value="{{order.provider_id != null ? order.provider_id : ''}}" />
+                            <input class="border-0 rounded-end px-2" id="provider_id_visible" name="provider_name" type="text" size="45" placeholder="Seleccione proveedor..." value="{{order.provider_name != null ? order.provider_name : ''}}" autocomplete="off" required />
+
+                            <ul class="select-content list-group list-group-flush">
+                                {% for provider in providers %}
+                                <li class="provider_ids list-group-item m-0 p-1" data-value="{{provider.document_number}}">[{{provider.document_number}}]<br/>{{provider.name|raw}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="50" placeholder="Observaciones...">{{order.observations}}</textarea>
+                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="50" placeholder="Observaciones...">{{order.observations|raw}}</textarea>
                     </div>
                 </div>
 
                 <br/>
                 <br/>
-                <br/>
                 <h2 class="fs-6 border-bottom fw-semibold">Ítem</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-barcode"></i></label>
-                        <span class="form-control w-auto p-0 px-2 select search" id="items">
+                        <span class="form-control w-auto p-0 select search" id="items">
                             <input type="hidden" id="item_id" name="item_id" value="" />
-                            <input class="border-0" id="item_id_visible" type="text" size="45" placeholder="Seleccione producto..." autocomplete="off" />
+                            <input class="border-0 rounded-end px-2" id="item_id_visible" type="text" size="45" placeholder="Seleccione producto..." autocomplete="off" />
 
                             <ul class="select-content list-group list-group-flush">
                                 {% for product in products %}
@@ -62,14 +86,14 @@
                 </div>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-hashtag"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="99999" value="1"/>
                     </div>
                 </div>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="details" rows="1" cols="50" placeholder="Detalles..."></textarea>
                     </div>
@@ -83,7 +107,7 @@
             <div class="col-sm-7 border">
                 <h2 class="fs-6 border-bottom fw-semibold">&Iacute;tems solicitados</h2>
 
-                <div style="height:33.05em; overflow-y:scroll;">
+                <div style="height:32.55em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
@@ -108,9 +132,6 @@
                                     <p class="quantity income m-0 p-0">{{item.quantity}}</p>
                                 </td>
                                 <td class="actions text-nowrap">
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/view/{{control.control_id}}"><i class="fas fa-eye"></i></a>
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/control/print/{{control.control_id}}"><i class="fas fa-print"></i></a>
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/control/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
                                 </td>
                             </tr>

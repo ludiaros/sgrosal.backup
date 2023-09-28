@@ -29,7 +29,8 @@ window.addEvent(
         })
 
         document.querySelectorAll('.back').forEach((back) => {
-            back.addEventListener('click', () => {
+            back.addEventListener('click', (click) => {
+                click.stopPropagation();
                 window.history.back();
             })
         })
@@ -104,6 +105,7 @@ window.addEvent(
 
         if ($('form_add_order')!=null) {
             if ($('items')!=null) { add_select('item', 'li', '', null, null, null); }
+            if ($('providers')!=null) { add_select('provider', 'li', '', null, null, null); }
             $('item_id_visible').focus();
         }
 
