@@ -37,10 +37,16 @@
     {% endif %}
     <br/>
     <br/>
-    <br/>
-    <br/>
-    <br/>
-    <br/>
-    <hr/>
-    {{income > 0 ? 'Recibi&oacute;' : 'Entreg&oacute;'}}
+    <table class='data no-line'>
+        <thead>
+            <tr>
+                <th class='centered'>{{income > 0 ? 'Recibi&oacute;' : 'Entreg&oacute;'}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><br/><br/><br/><br/></td>
+            </tr>
+        </tbody>
+    </table>
 </div>
