@@ -24,26 +24,41 @@ class Controller {
       }
 
       switch($paths[2]) {
-        case "add":
+        case 'add':
+
           if (isset($_POST['product_id']) && !isset($_POST['action'])) {
             if ($_POST['product_id']!='') {
-              $_SESSION[$appname][$path]['control']['items'][trim($_POST['product_id'])] = "'".trim($_POST['product_id'])."'";
+              $_SESSION[$appname][$path]['request']['items'][trim($_POST['product_id'])] = "'".trim($_POST['product_id'])."'";
             }
           }
-          if(isset($_POST["action"])) {
+
+          if(isset($_POST['action'])) {
+
+            if($_POST['action'] == 'CREATE'){
+
+            }
+
+            if($_POST['action'] == 'CLEAR') {
+              unset($_SESSION[$appname][$path]['request']);
+            }
 
           }
 
           if (isset($_POST['delete'])) {
-            unset($_SESSION[$appname][$path]['control']['items'][$_POST['delete']]);
+            unset($_SESSION[$appname][$path]['request']['items'][$_POST['delete']]);
           }
-          $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : ["''"]);
+
+          $filter['id'] = (isset($_SESSION[$appname][$path]['request']['items']) ? $_SESSION[$appname][$path]['request']['items'] : ["''"]);
           $filter['id'] = (count($filter['id'])>0 ? $filter['id'] : ["''"]);
           $filter['order'] = "products.product_description";
+          ClientsRequestsViews::pre($filter);
           $products = ProductsModel::get_pg_products();
+          $items = ProductsModel::get_products($filter);
+
           ClientsRequestsViews::open_container($home, $path, $group, $title);
-          ClientsRequestsViews::form_add_request($path, $products);
+          ClientsRequestsViews::form_add_request($path, $products, $items);
           ClientsRequestsViews::close_container();
+
         break;
       }
     } else {

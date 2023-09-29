@@ -21,7 +21,7 @@ class ClientsRequestsViews extends View {
     );
   }
 
-  public static function form_add_request($path, $products) {
+  public static function form_add_request($path, $products, $items) {
     $loader = new FilesystemLoader(__DIR__ . '/clients_requests');
     $twig = new Environment($loader);
     parent::$html .= $twig->render(
@@ -29,6 +29,7 @@ class ClientsRequestsViews extends View {
         [
             'path' => $path,
             'products' => $products,
+            'items' => $items,
         ]
     );
   }
