@@ -17,6 +17,8 @@ class Controller {
     if(isset($paths[2])) {
       $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
       $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+      $session = (isset($_SESSION[$appname][$path]) ? $_SESSION[$appname][$path] : null);
+      $filter['control_status'] = (isset($session['filter']['control_status']) && is_numeric($session['filter']['control_status']) ? $session['filter']['control_status'] : 3);
       if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
         echo "<script>window.history.go(-1);</script>";
       }
@@ -38,7 +40,7 @@ class Controller {
           $filter['id'] = (isset($_SESSION[$appname][$path]['control']['items']) ? $_SESSION[$appname][$path]['control']['items'] : ["''"]);
           $filter['id'] = (count($filter['id'])>0 ? $filter['id'] : ["''"]);
           $filter['order'] = "products.product_description";
-          $products = ProductsModel::get_products();
+          $products = ProductsModel::get_pg_products();
           ClientsRequestsViews::open_container($home, $path, $group, $title);
           ClientsRequestsViews::form_add_request($path, $products);
           ClientsRequestsViews::close_container();
@@ -51,8 +53,8 @@ class Controller {
 
       ClientsRequestsViews::open_container($home, $path, $group, $title);
       ClientsRequestsViews::list_requests($path, null);
-      ClientsRequestsViews::form_actions($path, $actions);
       ClientsRequestsViews::close_container();
+      ClientsRequestsViews::form_actions($path, $actions);
 
     }
 

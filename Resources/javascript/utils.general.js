@@ -338,6 +338,10 @@ window.addEvent(
             if ($('lines')!=null) { add_select('line', 'li', 'form_add_inventory_control', null, null, null); }
         }
 
+        if($('form_add_request') != null) {
+            if ($('products')!=null) { add_select('product', 'li', 'form_add_request', null, null, null); }
+        }
+
         if ($('form_update_inventory_control')!=null) {
             $$('input').each(
                 function(input) {
