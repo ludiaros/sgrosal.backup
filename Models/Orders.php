@@ -248,11 +248,11 @@ class OrdersModel {
             }
 
             if (isset($filter['department']) && $filter['department']!==null) {
-                $where .= " AND orders.department_id IN (".implode(',', $filter['department']).")";
+                $where .= " AND purchase_orders.department_id IN (".implode(',', $filter['department']).")";
             }
 
             if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND orders.status IN (".implode(',', $filter['status']).")";
+                $where .= " AND purchase_orders.status IN (".implode(',', $filter['status']).")";
             }
         }
 

@@ -28,11 +28,7 @@ class Controller {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            $_SESSION[$appname][$path]['filter']['date_ini'] = $_POST['date_ini'];
-                            $_SESSION[$appname][$path]['filter']['date_end'] = $_POST['date_end'];
-
-                            if ($_POST['keyword']!='') { $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword']; }
-                            if ($_POST['status']!='-') { $_SESSION[$appname][$path]['filter']['status'] = $_POST['status']; }
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
@@ -152,6 +148,8 @@ class Controller {
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -15 DAYS'));
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+            $filter['department'] = isset($session[$path]['filter']['department'])  ? $session[$path]['filter']['department'] : null;
+            $filter['status'] = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status'] : [190];
 
             $filter['status_options'] = Utilities::get_status_descriptions('orders');
             $filter['departments'] = WorkersModel::get_departments();
