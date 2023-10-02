@@ -29,7 +29,8 @@ window.addEvent(
         })
 
         document.querySelectorAll('.back').forEach((back) => {
-            back.addEventListener('click', () => {
+            back.addEventListener('click', (click) => {
+                click.stopPropagation();
                 window.history.back();
             })
         })
@@ -100,6 +101,12 @@ window.addEvent(
                     return false;
                 }
             );
+        }
+
+        if ($('form_add_order')!=null) {
+            if ($('items')!=null) { add_select('item', 'li', '', null, null, null); }
+            if ($('providers')!=null) { add_select('provider', 'li', '', null, null, null); }
+            $('item_id_visible').focus();
         }
 
         if ($('form_contracts')!=null) {
@@ -388,6 +395,18 @@ window.addEvent(
                     }
                 }
             );
+            $('category_id').addEvent(
+                'change',
+                function(e) {
+                    console.log(e.target.value);
+                    if (e.target.value=='37') {
+                        $('bank_id').setStyle('display', 'inline');
+                    }
+                    else {
+                        $('bank_id').setStyle('display', 'none');
+                    }
+                }
+            );
         }
 
         if ($('form_edit_movement')!=null) {
@@ -401,6 +420,18 @@ window.addEvent(
                     }
                     else {
                         $('cash_reg_id').setStyle('display', 'none');
+                    }
+                }
+            );
+            $('category_id').addEvent(
+                'change',
+                function(e) {
+                    console.log(e.target.value);
+                    if (e.target.value=='37') {
+                        $('bank_id').setStyle('display', 'inline');
+                    }
+                    else {
+                        $('bank_id').setStyle('display', 'none');
                     }
                 }
             );

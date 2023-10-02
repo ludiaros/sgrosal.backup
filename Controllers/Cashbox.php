@@ -50,6 +50,7 @@ class Controller {
                                 $_POST['movement_date'],
                                 null,
                                 $_POST['account_id'],
+                                $_POST['bank_id'],
                                 $_POST['reference_type'],
                                 $_POST['reference_id'],
                                 $_POST['quantity'],
@@ -86,9 +87,10 @@ class Controller {
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('cashbox');
                         $accounts = CashboxModel::get_accounts($filter);
+                        $banks = CashboxModel::get_banks($filter);
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_add_initial_movement($path, $workers, $accounts, $departments, $types, $categories);
+                        CashboxViews::form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $types, $categories);
                         CashboxViews::close_container();
                     }
                     break;
@@ -151,6 +153,7 @@ class Controller {
                             $_POST['movement_id'],
                             $_POST['movement_date'],
                             $_POST['account_id'],
+                            $_POST['bank_id'],
                             $_POST['reference_type'],
                             $_POST['reference_id'],
                             $_POST['quantity'],
@@ -185,9 +188,10 @@ class Controller {
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('cashbox');
                         $accounts = CashboxModel::get_accounts($filter);
+                        $banks = CashboxModel::get_banks($filter);
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_edit_movement($path, $movement[0], $workers, $accounts, $departments, $cash_regs, $types, $categories);
+                        CashboxViews::form_edit_movement($path, $movement[0], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories);
                         CashboxViews::close_container();
                     }
                     break;
@@ -200,6 +204,7 @@ class Controller {
                                 $_POST['movement_date'],
                                 $_POST['parent_id'],
                                 $_POST['account_id'],
+                                $_POST['bank_id'],
                                 $_POST['reference_type'],
                                 $_POST['reference_id'],
                                 $_POST['quantity'],
@@ -251,9 +256,10 @@ class Controller {
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories('cashbox');
                         $accounts = CashboxModel::get_accounts($filter);
+                        $banks = CashboxModel::get_banks($filter);
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_add_movement($path, $reference[0], $workers, $accounts, $departments, $types, $categories);
+                        CashboxViews::form_add_movement($path, $reference[0], $workers, $accounts, $banks, $departments, $types, $categories);
                         CashboxViews::close_container();
                     }
                     break;

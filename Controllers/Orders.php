@@ -7,6 +7,7 @@ class Controller {
     public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Orders.php");
+        include_once("./Models/Products.php");
         include_once("./Models/Workers.php");
         include_once("./Models/Utilities.php");
         include_once("./Views/Orders.php");
@@ -27,11 +28,7 @@ class Controller {
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
-                            $_SESSION[$appname][$path]['filter']['date_ini'] = $_POST['date_ini'];
-                            $_SESSION[$appname][$path]['filter']['date_end'] = $_POST['date_end'];
-
-                            if ($_POST['keyword']!='') { $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword']; }
-                            if ($_POST['status']!='-') { $_SESSION[$appname][$path]['filter']['status'] = $_POST['status']; }
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
                         if ($_POST['action']=="CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
@@ -42,48 +39,88 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
-                        unset($_SESSION[$appname][$path]['order']['products'][$_POST['delete']]);
-                    }
-                    if (isset($_POST['assistant_id']) && $_POST['assistant_id']!='') {
-                        $_SESSION[$appname][$path]['order']['order_date'] = $_POST['order_date'];
-                        $_SESSION[$appname][$path]['order']['department_id'] = $_POST['department_id'];
-                        $_SESSION[$appname][$path]['order']['observations'] = $_POST['observations'];
-                        $_SESSION[$appname][$path]['order']['products'][$_POST['product_id']]['product_id'] = $_POST['product_id'];
-                        $_SESSION[$appname][$path]['order']['products'][$_POST['product_id']]['product_description'] = $_POST['product_description'];
+                        unset($_SESSION[$appname][$path]['order']['items'][$_POST['delete']]);
                     }
                     if (isset($_POST['action'])) {
-                        /*if ($_POST['caller_id']!='') {
-                            $status = OrdersModel::add_order(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['order_date'],
-                                $_POST['department_id'],
-                                $_POST['observations'],
-                                $_SESSION[$appname][$path]['order']['products']
-                            );
-                            if ($status===true) {
-                                unset($_SESSION[$appname][$path]['order']);
-                                echo "<script>window.location.href = '$path';</script>";
+                        if ($_POST['action']=='ADD') {
+                            if (isset($_POST['item_id']) && $_POST['item_id']!='') {
+                                $_SESSION[$appname][$path]['order']['order_date'] = $_POST['order_date'];
+                                $_SESSION[$appname][$path]['order']['department_id'] = $_POST['department_id'];
+                                $_SESSION[$appname][$path]['order']['provider_id'] = $_POST['provider_id'];
+                                $_SESSION[$appname][$path]['order']['provider_name'] = $_POST['provider_name'];
+                                $_SESSION[$appname][$path]['order']['observations'] = $_POST['observations'];
+                                $_SESSION[$appname][$path]['order']['items'][$_POST['item_id']]['item_id'] = $_POST['item_id'];
+                                $_SESSION[$appname][$path]['order']['items'][$_POST['item_id']]['details'] = $_POST['details'];
+                                $_SESSION[$appname][$path]['order']['items'][$_POST['item_id']]['quantity'] = $_POST['quantity'];
+                            }
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['order']);
+                            echo "<script>window.location.href = '$path/add';</script>";
+                        }
+                        if ($_POST['action']=='SAVE') {
+                            if (count($_SESSION[$appname][$path]['order']['items'])>0) {
+                                $status = OrdersModel::add_order(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['order_date'],
+                                    $_POST['department_id'],
+                                    $_POST['provider_id'],
+                                    $_POST['observations'],
+                                    $_SESSION[$appname][$path]['order']['items']
+                                );
+                                if ($status===true) {
+                                    unset($_SESSION[$appname][$path]['order']);
+                                    echo "<script>window.location.href = '$path';</script>";
+                                }
+                                else {
+                                    //ERROR MESSAGE
+                                    echo "<script>window.history.go(-1);</script>";
+                                }
                             }
                             else {
                                 //ERROR MESSAGE
                                 echo "<script>window.history.go(-1);</script>";
                             }
+                            echo "<script>window.location.href = '$path';</script>";
                         }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }*/
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $requested = WorkersModel::get_worker($filter['user_id'])[0];
+
                         $departments = WorkersModel::get_departments();
-                        $products = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order']['products'] : []);
+
+                        //$filter['lines'] = ['25'];
+                        $filter['status'] = ['2'];
+                        $products = ProductsModel::get_products($filter, $mode='FIRSTCOLUMNASKEY');
+
+                        $filter['provider'] = true;
+                        $providers = WorkersModel::get_workers($filter);
+
                         $order = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order'] : null);
+                        $items = (isset($_SESSION[$appname][$path]['order']) ? $_SESSION[$appname][$path]['order']['items'] : []);
 
                         OrdersViews::open_container($home, $path, $group, $title);
-                        OrdersViews::form_add_order($path, $order, $departments, $products);
+                        OrdersViews::form_add_order($path, $order, $requested, $departments, $providers, $products, $items);
+                        OrdersViews::close_container();
+                    }
+                    break;
+
+                case 'review':
+                    if (isset($_POST['action'])) {
+                        if (isset($_POST['approved']) && $_POST['approved']!=='' && $_POST['approved']>=0) {
+                        }
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    else {
+                        $order = OrdersModel::get_order($paths[3])[0];
+                        $items = OrdersModel::get_order_items($paths[3]);
+
+                        OrdersViews::open_container($home, $path, $group, $title);
+                        OrdersViews::form_review_order($path, $order, $items);
                         OrdersViews::close_container();
                     }
                     break;
@@ -109,19 +146,20 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -15 DAYS'));
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+            $filter['department'] = isset($session[$path]['filter']['department'])  ? $session[$path]['filter']['department'] : null;
+            $filter['status'] = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status'] : [190];
 
-            //$orders = OrdersModel::get_orders($filter);
+            $filter['status_options'] = Utilities::get_status_descriptions('orders');
+            $filter['departments'] = WorkersModel::get_departments();
 
-            //$page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            //$paginator = Utilities::get_pagination($page, $pages, $orders);
-            //$orders = $paginator['slice'];
+            $orders = OrdersModel::get_orders($filter);
 
             OrdersViews::open_container($home, $path, $group, $title);
             OrdersViews::form_actions($path, $actions);
             OrdersViews::form_filter($path, $filter);
-            //OrdersViews::list_orders($path, $orders, $actions);
-            //OrdersViews::form_pagination($path, $paginator);
+            OrdersViews::list_orders($path, $orders, $actions);
             OrdersViews::close_container();
         }
 

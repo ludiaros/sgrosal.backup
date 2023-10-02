@@ -644,8 +644,37 @@ class WorkersModel {
 
     public static function get_workers($filter=null, $mode=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = "user_data.name";
+
+        return DB::select(
+            "
+                SELECT
+                    user_data.user_data_id,
+                    user_data.user_data_id AS worker_id,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
+                    user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license,
+                    departments.department_name, contracts.position_name,
+                    contract_types.type_id, contract_types.contract_type,
+                    contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM user_data
+                LEFT JOIN contracts ON contracts.document_number=user_data.document_number
+                LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
+                LEFT JOIN departments ON departments.department_id=contracts.department_id
+                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
+                LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
+                WHERE $where
+                GROUP BY user_data.user_data_id
+                ORDER BY $order
+            ",
+            $mode
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -711,29 +740,7 @@ class WorkersModel {
             }
         }
 
-        return DB::select(
-            "
-                SELECT
-                    user_data.user_data_id,
-                    user_data.user_data_id AS worker_id,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
-                    user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license,
-                    departments.department_name, contracts.position_name,
-                    contract_types.type_id, contract_types.contract_type,
-                    contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM user_data
-                LEFT JOIN contracts ON contracts.document_number=user_data.document_number
-                LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
-                LEFT JOIN departments ON departments.department_id=contracts.department_id
-                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
-                LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
-                WHERE $where
-                GROUP BY user_data.user_data_id
-                ORDER BY $order
-            ",
-            $mode
-        );
+        return $where;
     }
 }
 ?>

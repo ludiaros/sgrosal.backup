@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class OrdersViews extends View {
 
-    public static function form_add_order($path, $order, $departments, $products) {
+    public static function form_add_order($path, $order, $requested, $departments, $providers, $products, $items) {
 
         $loader = new FilesystemLoader(__DIR__ . '/orders');
         $twig = new Environment($loader);
@@ -18,8 +18,26 @@ class OrdersViews extends View {
             [
                 'path' => $path,
                 'order' => $order,
+                'requested' => $requested,
                 'departments' => $departments,
-                'products' => $products
+                'providers' => $providers,
+                'products' => $products,
+                'items' => $items
+            ]
+        );
+    }
+
+    public static function form_review_order($path, $order, $items) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/orders');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_review_order.html',
+            [
+                'path' => $path,
+                'order' => $order,
+                'items' => $items
             ]
         );
     }
@@ -68,7 +86,7 @@ class OrdersViews extends View {
         );
     }
 
-    public static function list_orders($path, $orderss, $actions) {
+    public static function list_orders($path, $orders, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/orders');
         $twig = new Environment($loader);
@@ -77,7 +95,7 @@ class OrdersViews extends View {
             'list_orders.html',
             [
                 'path' => $path,
-                'orderss' => $orderss,
+                'orders' => $orders,
                 'actions' => $actions
             ]
         );

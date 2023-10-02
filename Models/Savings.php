@@ -435,6 +435,54 @@ class SavingsModel {
         );*/
     }
 
+    public static function get_investment($investment_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    fund_investments.investment_id,
+                    fund_investments.investment_date, fund_investments.observations,
+                    fund_investments.income,
+                    total.balance,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM fund_investments
+                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                LEFT JOIN (
+                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                    FROM fund_investments
+                    WHERE investment_date<=(SELECT investment_date FROM fund_investments WHERE investment_id=$investment_id)
+                    GROUP BY worker_id
+                ) AS total ON total.worker_id=user_data.document_number
+                WHERE fund_investments.investment_id=$investment_id
+            "
+        );
+    }
+
+    public static function get_withdraw($withdraw_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    fund_withdraws.withdraw_id,
+                    fund_withdraws.withdraw_date, fund_withdraws.observations,
+                    fund_withdraws.quantity,
+                    total.balance,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM fund_withdraws
+                INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
+                LEFT JOIN (
+                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                    FROM fund_investments
+                    WHERE investment_date<=(SELECT withdraw_date FROM fund_withdraws WHERE withdraw_id=$withdraw_id)
+                    GROUP BY worker_id
+                ) AS total ON total.worker_id=user_data.document_number
+                WHERE fund_withdraws.withdraw_id=$withdraw_id
+            "
+        );
+    }
+
     public static function get_investments($filter) {
 
         $where = "1";

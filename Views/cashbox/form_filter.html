@@ -12,6 +12,11 @@
 
     <span>
         <div class="input-group input-group-sm">
+            <div class="form-control w-auto m-0 p-0 pt-1">
+                <input type="checkbox" class="btn-check" id="unpaid" name="unpaid" />
+                <label class="btn btn-sm m-0 p-0 px-2" for="unpaid">Mostrar todo</label>
+            </div>
+
             <input class="form-control w-auto" type='date' name='date_ini' value='{{filter.date_ini}}' />
             <input class="form-control w-auto" type='date' name='date_end' value='{{filter.date_end}}' />
             <input class="form-control w-auto" type='text' name='keyword' size='20' placeholder='Motivo/Detalles...' value='{{filter.keyword}}' />

@@ -3,32 +3,64 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class OrdersModel {
 
-    public static function add_order($filter, $created_by, $date_ini, $date_end, $worker_ids) {
+    public static function add_order($created_by, $order_date, $department_id, $provider_id, $observations, $items) {
 
-        /*DB::insert(
+        $creation_date = date('Y-m-d H:i:s');
+
+        $status = DB::insert(
             "
-                INSERT INTO order_others(
-                    worker_id,
-                    day,
-                    parameter_description,
-                    value,
-                    modifier,
+                INSERT INTO purchase_orders (
+                    order_date,
+                    department_id,
+                    provider_id,
+                    observations,
                     created_by,
                     creation_date,
                     status
                 )
                 VALUES (
-                    $worker_id,
-                    $day,
-                    $parameter_description,
-                    $value,
-                    $modifier,
+                    '$order_date',
+                    $department_id,
+                    '$provider_id',
+                    '".htmlentities($observations)."',
                     $created_by,
-                    $creation_date,
-                    $status
+                    '$creation_date',
+                    190
                 )
             "
-        );*/
+        );
+
+        if ($status===true) {
+
+            $order = DB::select(
+                "
+                    SELECT order_id
+                    FROM purchase_orders
+                    WHERE order_date='$order_date' AND provider_id='$provider_id' AND created_by=$created_by AND creation_date='$creation_date'
+                    ORDER BY creation_date DESC
+                "
+            );
+
+            if (is_array($order) && count($order)>0) {
+
+                $order_id = $order[0]['order_id'];
+
+                $inserts = [];
+                foreach ($items as $item) {
+                    $inserts[] = "($order_id, '".$item['item_id']."', '".$item['details']."', '".$item['quantity']."', 195)";
+                }
+                if (count($inserts)>0) {
+                    return DB::insert(
+                        "
+                            INSERT INTO purchase_order_items (order_id, product_id, details, requested, status)
+                            VALUES ".implode(',', $inserts)."
+                        "
+                    );
+                }
+            }
+        }
+
+        return false;
     }
 
     public static function export_liquidation($order) {
@@ -89,9 +121,38 @@ class OrdersModel {
         return DB::select(
             "
                 SELECT
-                    order.order_id,
-                    order.date_ini, order.date_end, order.creation_date, order.export_file
-                FROM order
+                    purchase_orders.order_id,
+                    purchase_orders.order_date, purchase_orders.observations,
+                    departments.department_id, departments.department_name,
+                    user_data.document_number, user_data.name AS provider_name,
+                    created.username AS created_by, purchase_orders.creation_date,
+                    updated.username AS updated_by, purchase_orders.update_date,
+                    requested.name AS requested_by
+                FROM purchase_orders
+                LEFT JOIN departments ON departments.department_id=purchase_orders.department_id
+                LEFT JOIN user_data ON user_data.document_number=purchase_orders.provider_id
+                LEFT JOIN user_accounts AS created ON created.user_id=purchase_orders.created_by
+                LEFT JOIN user_data AS requested ON requested.user_data_id=created.user_data_id
+                LEFT JOIN user_accounts AS updated ON updated.user_id=purchase_orders.updated_by
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_order_items($order_id) {
+
+        $where = "order_id=$order_id";
+
+        return DB::select(
+            "
+                SELECT
+                    purchase_order_items.order_id,
+                    products.product_id, products.product_description, purchase_order_items.details,
+                    purchase_order_items.requested, purchase_order_items.approved, purchase_order_items.received, purchase_order_items.invoiced,
+                    purchase_order_items.invoiced*purchase_order_items.final_price AS value,
+                    purchase_order_items.status
+                FROM purchase_order_items
+                LEFT JOIN products ON products.product_id=purchase_order_items.product_id
                 WHERE $where
             "
         );
@@ -100,23 +161,46 @@ class OrdersModel {
     public static function get_orders($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "obligations.status DESC";
+        $order = "purchase_orders.status DESC, purchase_orders.order_id";
 
         return DB::select(
             "
                 SELECT
-                    order.order_id,
-                    order.date_ini, order.date_end, order.creation_date,
-                    COUNT(order_resume.worker_id) AS workers, SUM(order_resume.earnings) AS total,
-                    user_data.name,
+                    purchase_orders.order_id,
+                    purchase_orders.order_date, purchase_orders.observations,
+                    departments.department_id, departments.department_name,
+                    user_data.document_number, user_data.name AS provider_name,
+                    created.username AS created_by, purchase_orders.creation_date,
+                    updated.username AS updated_by, purchase_orders.update_date,
+                    requested.name AS requested_by,
+                    SUM(IFNULL(purchase_order_items.invoiced, 0)) AS ready,
+                    SUM(IFNULL(purchase_order_items.approved, 0)) AS total,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            purchase_order_items.product_id, '|',
+                            products.product_description, '|',
+                            purchase_order_items.details, '|',
+                            purchase_order_items.requested, '|',
+                            IFNULL(purchase_order_items.approved, 0), '|',
+                            IFNULL(purchase_order_items.received, 0), '|',
+                            IFNULL(purchase_order_items.invoiced, 0), '|',
+                            IFNULL(purchase_order_items.invoiced*purchase_order_items.final_price, 0), '|',
+                            purchase_order_items.status
+                        )
+                        SEPARATOR '!'
+                    ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM order
-                LEFT JOIN order_resume ON order_resume.order_id=order.order_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=order.created_by
-                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=order.status
+                FROM purchase_orders
+                LEFT JOIN departments ON departments.department_id=purchase_orders.department_id
+                LEFT JOIN user_data ON user_data.document_number=purchase_orders.provider_id
+                LEFT JOIN user_accounts AS created ON created.user_id=purchase_orders.created_by
+                LEFT JOIN user_data AS requested ON requested.user_data_id=created.user_data_id
+                LEFT JOIN user_accounts AS updated ON updated.user_id=purchase_orders.updated_by
+                LEFT JOIN purchase_order_items ON purchase_order_items.order_id=purchase_orders.order_id
+                LEFT JOIN products ON products.product_id=purchase_order_items.product_id
+                LEFT JOIN status_descriptions ON purchase_orders.status=status_descriptions.status
                 WHERE $where
-                GROUP BY order.order_id
+                GROUP BY purchase_orders.order_id
                 ORDER BY $order
             "
         );
@@ -143,6 +227,11 @@ class OrdersModel {
                     ";
                     break;
 
+                case 'TR02':
+                    $where .= "
+                    ";
+                    break;
+
                 default:
                     $where .= "
                         AND orders.created_by=".$filter['user_id']."
@@ -150,8 +239,20 @@ class OrdersModel {
 
             }
 
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND purchase_orders.order_date>='".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND purchase_orders.order_date<='".$filter['date_end']."'";
+            }
+
+            if (isset($filter['department']) && $filter['department']!==null) {
+                $where .= " AND purchase_orders.department_id IN (".implode(',', $filter['department']).")";
+            }
+
             if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND orders.status IN (".implode(',', $filter['status']).")";
+                $where .= " AND purchase_orders.status IN (".implode(',', $filter['status']).")";
             }
         }
 

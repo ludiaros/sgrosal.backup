@@ -190,7 +190,7 @@ class Controller {
 
                 case 'withdraw':
                     if (isset($_POST['action'])) {
-                        $witdraw = SavingsModel::withdraw_savings(
+                        $withdraw = SavingsModel::withdraw_savings(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['withdraw_date'],
                             $_POST['worker_id'],
@@ -205,18 +205,18 @@ class Controller {
                                 $path,
                                 $type_name = 'COMPROBANTE DE EGRESO',
                                 $type = 'CEAH',
-                                $id = $witdraw['withdraw_id'],
-                                $date = $witdraw['withdraw_date'],
+                                $id = $withdraw['withdraw_id'],
+                                $date = $withdraw['withdraw_date'],
                                 $income = 0,
-                                $outcome = $witdraw['quantity'],
-                                $balance = $witdraw['balance'],
-                                $document_type = $witdraw['document_type'],
-                                $document_number = $witdraw['document_number'],
-                                $name = $witdraw['name'],
-                                $phone = $witdraw['phone'],
+                                $outcome = $withdraw['quantity'],
+                                $balance = $withdraw['balance'],
+                                $document_type = $withdraw['document_type'],
+                                $document_number = $withdraw['document_number'],
+                                $name = $withdraw['name'],
+                                $phone = $withdraw['phone'],
                                 $center = 'FONDO DE EMPLEADOS - AHORRADORES',
                                 $category_description = 'REINTEGRO',
-                                $details = $witdraw['observations']
+                                $details = $withdraw['observations']
                             );
                             SavingsViews::close_container();
 
@@ -247,6 +247,57 @@ class Controller {
                         SavingsViews::form_withdraw_savings($path, $paths[3], $income, $outcome, $revenue, $investments);
                         SavingsViews::close_container();
                     }
+                    break;
+
+                case 'print':
+                    if ($paths[3]=='investment') {
+                        $investment = SavingsModel::get_investment($paths[4])[0];
+
+                        SavingsViews::open_container($home, $path, $group, $title);
+                        SavingsViews::form_view_ticket(
+                            $path,
+                            $type_name = 'RECIBO DE CAJA',
+                            $type = 'RCAH',
+                            $id = $investment['investment_id'],
+                            $date = $investment['investment_date'],
+                            $income = $investment['income'],
+                            $outcome = 0,
+                            $balance = $investment['balance'],
+                            $document_type = $investment['document_type'],
+                            $document_number = $investment['document_number'],
+                            $name = $investment['name'],
+                            $phone = $investment['phone'],
+                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $category_description = 'AHORRO',
+                            $details = $investment['observations']
+                        );
+                        SavingsViews::close_container();
+                    }
+                    if ($paths[3]=='withdraw') {
+                        $withdraw = SavingsModel::get_withdraw($paths[4])[0];
+
+                        SavingsViews::open_container($home, $path, $group, $title);
+                        SavingsViews::form_view_ticket(
+                            $path,
+                            $type_name = 'COMPROBANTE DE EGRESO',
+                            $type = 'CEAH',
+                            $id = $withdraw['withdraw_id'],
+                            $date = $withdraw['withdraw_date'],
+                            $income = 0,
+                            $outcome = $withdraw['quantity'],
+                            $balance = $withdraw['balance'],
+                            $document_type = $withdraw['document_type'],
+                            $document_number = $withdraw['document_number'],
+                            $name = $withdraw['name'],
+                            $phone = $withdraw['phone'],
+                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $category_description = 'REINTEGRO',
+                            $details = $withdraw['observations']
+                        );
+                        SavingsViews::close_container();
+                    }
+
+                    echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ } </script>";
                     break;
 
                 case 'view':

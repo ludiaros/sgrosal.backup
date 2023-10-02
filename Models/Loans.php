@@ -309,6 +309,25 @@ class LoansModel {
         );
     }
 
+    public static function get_payment($payment_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    loan_payments.payment_id, loan_payments.loan_id,
+                    loan_payments.payment_date, loan_payments.due_date,
+                    loan_payments.received, loan_payments.penalty, loan_payments.interest, loan_payments.balance,
+                    loan_payments.observations,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM loan_payments
+                LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                WHERE loan_payments.payment_id=$payment_id
+            "
+        );
+    }
+
     public static function get_loans($filter=null) {
 
         self::update_payment_status($filter['date_end']);
