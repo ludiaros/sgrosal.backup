@@ -4,7 +4,7 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class ClientsRequestsModel {
 
-    public static function add_client_request($created_by, $name, $phone, $observations, $end_date, $products) {
+    public static function add_client_request($created_by, $name, $phone, $end_date, $products) {
 
         $status = DB::insert(
             "
@@ -13,16 +13,14 @@ class ClientsRequestsModel {
                 creation_date,
                 end_date,
                 name, 
-                phone,
-                observations
+                phone
             )
             VALUES (
                 $created_by,
                 NOW(),
                 '$end_date',
                 '".htmlentities(trim($name))."',
-                '$phone',
-                '$observations'
+                '$phone'
             )
 
             "
@@ -59,7 +57,7 @@ class ClientsRequestsModel {
         return DB::select(
             "
                 SELECT
-                clients_requests.name as client_name, clients_requests.phone as client_phone, clients_requests.observations, clients_requests.status, clients_requests.end_date, 
+                clients_requests.name as client_name, clients_requests.phone as client_phone, clients_requests.status, clients_requests.end_date, 
                 clients_requests.created_by, clients_requests.creation_date, clients_requests.request_id, requests_products.product_id, products.product_description,
                 created.username AS created_by 
                 FROM requests_products

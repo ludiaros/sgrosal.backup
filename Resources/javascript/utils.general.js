@@ -355,7 +355,7 @@ window.addEvent(
         }
 
         if($('form_add_request') != null) {
-            if ($('products')!=null) { add_select('product', 'li', 'form_add_request', null, null, null); }
+            if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
         }
 
         if ($('form_update_inventory_control')!=null) {
