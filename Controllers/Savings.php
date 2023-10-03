@@ -369,7 +369,7 @@ class Controller {
                         SavingsViews::close_container();
                     }
 
-                    echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ } </script>";
+                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;
 
                 case 'view':
