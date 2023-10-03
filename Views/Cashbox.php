@@ -280,20 +280,11 @@ class CashboxViews extends View {
                             </table>
                             <br/>
                             <br/>
-                            <table class='data no-line'>
-                                <thead>
-                                    <tr>
-                                        <th class='centered'>Elabor&oacute;</th>
-                                        <th class='centered'>".($movement['income']>0 ? 'Entreg&oacute;' : 'Recibi&oacute;')."</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><br/><br/><br/><br/></td>
-                                        <td><br/><br/><br/><br/></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <br/>
+                            <br/>
+                            <hr/>
+                            Recibi&oacute;
+
                         </div>
                     </form>
                 </div>
