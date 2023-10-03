@@ -27,7 +27,7 @@
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name|raw}}</li>
                                 {% endfor %}
                             </ul>
                         </span>
@@ -87,7 +87,7 @@
             </div>
 
             <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Amortización</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Proyecci&oacute;n de pagos</h2>
 
                 <div style="height:34em; overflow-y:scroll;">
                     <table class="table table-striped table-hover" id="payments">
