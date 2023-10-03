@@ -1,12 +1,53 @@
-<div class="card mt-1" style="height: 90%">
-  <div
-    class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2"
-  >
-    <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"
-      ><i class="fas fa-chevron-left action back"></i
-    ></a>
+<div class="card" style="height:calc(100% - 8.5em); overflow-y:scroll;">
+  <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+    <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
     Gestión solicitudes
   </div>
-  <br />
-  <div class="grid column-gap-2 row w-auto m-2" style="height: 80%"></div>
+  <div class="col-sm-12 border p-2">
+
+    <div style="height:31em;">
+        <table class="table table-hover">
+            <thead class="text-uppercase">
+                <tr class="sticky-top z-3">
+                    <th>Report&oacute; <br>Fecha</th>
+                    <th>Nombre <br>Cliente</th>
+                    <th>Teléfono <br>Cliente</th>
+                    <th>Fecha límite</th>
+                    <th>Producto</th>
+                    <th>Observaciones</th>
+                    <th class="actions"></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for client_request in clients_requests %}
+                <tr>
+                    <td>
+                        <p class="m-0 p-0" title="Vendedor: {{client_request.created_by}}">{{client_request.created_by}}</p>
+                        <p class="m-0 p-0" title="Creado el: {{client_request.creation_date}}">{{client_request.creation_date}}</p>
+                    </td>
+                    <td class="text-nowrap">
+                        <p class="m-0 p-0">{{client_request.client_name|raw}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">
+                            {{client_request.client_phone}}
+                        </p>
+                    </td>
+                    <td>
+                      <p class="m-0 p-0"><em>{{client_request.end_date}}</em></p>
+                    </td>
+                    <td>
+                      <p class="m-0 p-0">{{client_request.product_description}}</p>
+                    </td>
+                    <td>
+                      <p class="m-0 p-0">{{client_request.observations}}</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
 </div>

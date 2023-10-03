@@ -52,7 +52,25 @@ class ClientsRequestsModel {
 
 
     public static function get_clients_requests($filter = null) {
-        
+
+        $where = "1";
+        $order = (isset($filter['order'])? $filter['order'] : "clients_requests.end_date ASC");
+
+        return DB::select(
+            "
+                SELECT
+                clients_requests.name as client_name, clients_requests.phone as client_phone, clients_requests.observations, clients_requests.status, clients_requests.end_date, 
+                clients_requests.created_by, clients_requests.creation_date, clients_requests.request_id, requests_products.product_id, products.product_description,
+                created.username AS created_by 
+                FROM requests_products
+                INNER JOIN clients_requests ON requests_products.request_id = clients_requests.request_id
+                LEFT JOIN products ON requests_products.product_id = products.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=clients_requests.created_by
+                WHERE $where
+                ORDER BY $order
+
+            "
+        );
     }
 }
 

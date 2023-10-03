@@ -78,7 +78,6 @@ class Controller {
           $filter['id'] = (count($filter['id'])>0 ? $filter['id'] : ["''"]);
           $filter['order'] = "products.product_description";
 
-          ClientsRequestsViews::pre($filter);
           $products = ProductsModel::get_pg_products();
           $items = ProductsModel::get_products($filter);
           $resume = (isset($_SESSION[$appname][$path]['request']['resume'])) ? $_SESSION[$appname][$path]['request']['resume']: null;
@@ -93,9 +92,10 @@ class Controller {
       if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
         echo "<script>window.history.go(-1);</script>";
       }
-
+      $clients_requests = ClientsRequestsModel::get_clients_requests();
+      #ClientsRequestsViews::pre($clients_requests);
       ClientsRequestsViews::open_container($home, $path, $group, $title);
-      ClientsRequestsViews::list_requests($path, null);
+      ClientsRequestsViews::list_requests($path, $clients_requests);
       ClientsRequestsViews::close_container();
       ClientsRequestsViews::form_actions($path, $actions);
 
