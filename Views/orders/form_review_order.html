@@ -1,0 +1,138 @@
+<div id="form_add_order" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar &oacute;rden de compra
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/review">
+
+            <input type="hidden" name="order_id" value="{{order.order_id}}" />
+
+            <div class="col-sm-4 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="order_date" value="{{order.order_date}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <span class="input-group-text bg-white p-0 px-2">{{order.department_name|raw}}</span>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="input-group-text bg-white p-0 px-2">{{order.requested_by|raw}}</span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-shop"></i></label>
+                        <span class="input-group-text bg-white p-0 px-2">[<em>{{order.document_number|raw}}</em>] {{order.provider_name|raw}}</span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="35" placeholder="Observaciones..." readonly>{{order.observations|raw}}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-8 border">
+                <h2 class="fs-6 border-bottom fw-semibold">&Iacute;tems solicitados</h2>
+
+                <div style="height:36.05em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th class="text-end">Aprob.</th>
+                                <th class="text-end">Factu.</th>
+                                <th class="text-end">Recib.</th>
+                                <th class="text-nowrap">Cotizaciones</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{item.product_id}}</td>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{item.product_description|raw}}</p>
+                                    {% if (item.details != '') %}
+                                    <p class="description description-md fst-italic text-secondary m-0 p-0">{{item.details|raw}}</p>
+                                    {% endif %}
+                                </td>
+
+                                <td style="width:10em !important;" class="text-nowrap">
+                                    <form method="POST" action="{{path}}/review">
+                                        <div class="input-group input-group-sm">
+                                            <input type="hidden" name="order_id" value="{{item.order_id}}" />
+                                            <input type="hidden" name="product_id" value="{{item.product_id}}" />
+                                            <input type="hidden" name="details" value="{{item.details}}" />
+                                            <input class="form-control m-0 p-0 ps-1" type="number" name="approved" min="0" value="{{item.approved}}" />
+                                            <label style="width:2.5em !important;" class="income input-group-text m-0 p-0 px-1">{{item.requested|number_format(0, ',', '.')}}</label>
+                                            <button class="btn btn-outline-success m-0 p-0 px-1"><i class="fas fa-plus"></i></button>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-nowrap">
+                                    <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <form class="dropdown-menu" method="POST" action="{{path}}/reference">
+                                        <input type="hidden" name="obligation_id" value="{{obligation.obligation_id}}" />
+                                        <input type="hidden" name="server" value="{{obligation.server}}" />
+
+                                        <div class="d-flex flex-column gap-1 p-1">
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-shop"></i></label>
+                                                <input class="form-control w-auto p-0 px-1" type="text" size="40" name="reference" required />
+                                            </div>
+
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-dollar-sign"></i></label>
+                                                <input class="form-control w-auto p-0 ps-1" type="currency" name="reference" required />
+                                            </div>
+
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                                                <textarea class="form-control w-auto p-0 px-1" name="reference"></textarea>
+                                            </div>
+
+                                            <button class="btn btn-success m-0 p-0 px-1"><i class="fas fa-save"></i> GUARDAR</button>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/control/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

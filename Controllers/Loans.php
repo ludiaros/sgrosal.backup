@@ -255,6 +255,30 @@ class Controller {
                         );
                         LoansViews::close_container();
                     }
+                    if ($paths[3]=='payment') {
+                        $payment = LoansModel::get_payment($paths[4])[0];
+
+                        LoansViews::open_container($home, $path, $group, $title);
+                        LoansViews::form_view_ticket(
+                            $path,
+                            $type_name = 'RECIBO DE CAJA',
+                            $type = 'RCPR',
+                            $id = $payment['payment_id'],
+                            $reff = $payment['loan_id'],
+                            $date = $payment['payment_date'],
+                            $income = $payment['received'],
+                            $outcome = 0,
+                            $balance = $payment['balance'],
+                            $document_type = $payment['document_type'],
+                            $document_number = $payment['document_number'],
+                            $name = $payment['name'],
+                            $phone = $payment['phone'],
+                            $center = 'FONDO DE EMPLEADOS',
+                            $category_description = 'ABONO',
+                            $details = $payment['observations']
+                        );
+                        LoansViews::close_container();
+                    }
 
                     echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;

@@ -29,8 +29,7 @@
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th></th>
-                                <th>Fecha<br/>Actualización</th>
-                                <th>Categoría<br/>Observaciones</th>
+                                <th>Fecha<br/>Categoría</th>
                                 <th class="quantity">Ingresos</th>
                                 <th class="quantity">Egresos</th>
                                 <th class="quantity">Utlidades</th>
@@ -44,16 +43,23 @@
                                 <td class='text-center'><span class="badge rounded-circle status {{investment.class}}" title="{{investment.title}}"><i class="fas {{investment.icon}}"></i></span></td>
                                 <td>
                                     <p class="m-0 p-0">{{investment.investment_date}}</p>
-                                    <p class="m-0 p-0">{{investment.last_update}}</p>
-                                </td>
-                                <td>
-                                    <p class="m-0 p-0">{{investment.category_description|raw}}</p>
-                                    <p class="m-0 p-0">{{investment.observations|raw}}</p>
+                                    <p class="m-0 p-0">
+                                        {{investment.category_description|raw}}
+                                        {% if (investment.observations != '') %}
+                                        <i class="fas fa-circle-info" title="{{investment.observations|raw}}"></i>
+                                        {% endif %}
+                                    </p>
                                 </td>
                                 <td class="quantity income">$ {{investment.income|number_format(2, ",", ".")}}</td>
                                 <td class="quantity outcome">$ {{investment.outcome|number_format(2, ",", ".")}}</td>
                                 <td class="quantity income">$ {{investment.revenue|number_format(2, ",", ".")}}</td>
-                                <td></td>
+                                <td class="actions text-nowrap">
+                                    {% if (investment.income > 0) %}
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local print" href="{{path}}/print/investment/{{investment.investment_id}}">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -86,7 +92,13 @@
                                     <p class="m-0 p-0">{{withdraw.observations|raw}}</p>
                                 </td>
                                 <td class="quantity outcome">$ {{withdraw.quantity|number_format(2, ",", ".")}}</td>
-                                <td></td>
+                                <td class="actions text-nowrap">
+                                    {% if (withdraw.quantity > 0) %}
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local print" href="{{path}}/print/withdraw/{{withdraw.withdraw_id}}">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>

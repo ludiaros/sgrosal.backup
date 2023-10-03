@@ -126,7 +126,13 @@
                                     <br/>
                                     $ {{payment.capital|number_format(2, ",", ".")}}
                                 </td>
-                                <td></td>
+                                <td class="actions text-nowrap">
+                                    {% if (payment.received > 0) %}
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local print" href="{{path}}/print/payment/{{payment.payment_id}}">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>

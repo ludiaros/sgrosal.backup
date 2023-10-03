@@ -47,6 +47,7 @@ class Controller {
                     if (isset($_POST['action'])) {
                         $investment = SavingsModel::add_savings(
                             $_SESSION[$appname]['profile']['id'],
+                            $_POST['account_id'],
                             $_POST['investment_date'],
                             $_POST['worker_id'],
                             $_POST['category_id'],
@@ -54,31 +55,52 @@ class Controller {
                             $_POST['observations'],
                             $_POST['mng_reference']
                         );
-                        if ($_POST['action']=='PRINT') {
-                            SavingsViews::open_container($home, $path, $group, $title);
-                            SavingsViews::form_view_ticket(
-                                $path,
-                                $type_name = 'RECIBO DE CAJA',
-                                $type = 'RCAH',
-                                $id = $investment['investment_id'],
-                                $date = $investment['investment_date'],
+                        if ($investment!=null) {
+                            CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],
+                                $investment['investment_date'],
+                                null,
+                                $investment['account_id'],
+                                null,
+                                'RCAH',
+                                $investment['investment_id'],
                                 $income = $investment['income'],
-                                $outcome = 0,
-                                $balance = $investment['balance'],
-                                $document_type = $investment['document_type'],
-                                $document_number = $investment['document_number'],
-                                $name = $investment['name'],
-                                $phone = $investment['phone'],
-                                $center = 'FONDO DE EMPLEADOS - AHORRADORES',
-                                $category_description = 'AHORRO',
-                                $details = $investment['observations']
+                                $document_number = $investment['user_data_id'],
+                                3,
+                                26,
+                                1,
+                                null,
+                                $investment['observations']
                             );
-                            SavingsViews::close_container();
 
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            if ($_POST['action']=='PRINT') {
+                                SavingsViews::open_container($home, $path, $group, $title);
+                                SavingsViews::form_view_ticket(
+                                    $path,
+                                    $type_name = 'RECIBO DE CAJA',
+                                    $type = 'RCAH',
+                                    $id = $investment['investment_id'],
+                                    $date = $investment['investment_date'],
+                                    $income = $investment['income'],
+                                    $outcome = 0,
+                                    $balance = $investment['balance'],
+                                    $document_type = $investment['document_type'],
+                                    $document_number = $investment['document_number'],
+                                    $name = $investment['name'],
+                                    $phone = $investment['phone'],
+                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $category_description = 'AHORRO',
+                                    $details = $investment['observations']
+                                );
+                                SavingsViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            echo "<script>window.location.href = '$path';</script>";
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -88,9 +110,10 @@ class Controller {
                         $filter['exemployee'] = 1;
                         $workers = WorkersModel::get_workers($filter);
                         $categories = CashboxModel::get_movement_categories('fund');
+                        $accounts = CashboxModel::get_accounts($filter);
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_add_fund($path, $workers, $categories);
+                        SavingsViews::form_add_fund($path, $workers, $categories, $accounts);
                         SavingsViews::close_container();
                     }
                     break;
@@ -141,6 +164,7 @@ class Controller {
                     if (isset($_POST['action'])) {
                         $investment = SavingsModel::add_savings(
                             $_SESSION[$appname]['profile']['id'],
+                            $_POST['account_id'],
                             $_POST['investment_date'],
                             $_POST['worker_id'],
                             $_POST['category_id'],
@@ -148,31 +172,53 @@ class Controller {
                             $_POST['observations'],
                             $_POST['mng_reference']
                         );
-                        if ($_POST['action']=='PRINT') {
-                            SavingsViews::open_container($home, $path, $group, $title);
-                            SavingsViews::form_view_ticket(
-                                $path,
-                                $type_name = 'RECIBO DE CAJA',
-                                $type = 'RCAH',
-                                $id = $investment['investment_id'],
-                                $date = $investment['investment_date'],
-                                $income = $investment['income'],
-                                $outcome = 0,
-                                $balance = $investment['balance'],
-                                $document_type = $investment['document_type'],
-                                $document_number = $investment['document_number'],
-                                $name = $investment['name'],
-                                $phone = $investment['phone'],
-                                $center = 'FONDO DE EMPLEADOS - AHORRADORES',
-                                $category_description = 'AHORRO',
-                                $details = $investment['observations']
-                            );
-                            SavingsViews::close_container();
+                        if ($investment!=null) {
 
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],
+                                $investment['investment_date'],
+                                null,
+                                $investment['account_id'],
+                                null,
+                                'RCAH',
+                                $investment['investment_id'],
+                                $income = $investment['income'],
+                                $document_number = $investment['user_data_id'],
+                                3,
+                                26,
+                                1,
+                                null,
+                                $investment['observations']
+                            );
+
+                            if ($_POST['action']=='PRINT') {
+                                SavingsViews::open_container($home, $path, $group, $title);
+                                SavingsViews::form_view_ticket(
+                                    $path,
+                                    $type_name = 'RECIBO DE CAJA',
+                                    $type = 'RCAH',
+                                    $id = $investment['investment_id'],
+                                    $date = $investment['investment_date'],
+                                    $income = $investment['income'],
+                                    $outcome = 0,
+                                    $balance = $investment['balance'],
+                                    $document_type = $investment['document_type'],
+                                    $document_number = $investment['document_number'],
+                                    $name = $investment['name'],
+                                    $phone = $investment['phone'],
+                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $category_description = 'AHORRO',
+                                    $details = $investment['observations']
+                                );
+                                SavingsViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            echo "<script>window.location.href = '$path';</script>";
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -181,17 +227,19 @@ class Controller {
 
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
+                        $accounts = CashboxModel::get_accounts($filter);
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_invest_savings($path, $paths[3], $investments);
+                        SavingsViews::form_invest_savings($path, $paths[3], $investments, $accounts);
                         SavingsViews::close_container();
                     }
                     break;
 
                 case 'withdraw':
                     if (isset($_POST['action'])) {
-                        $witdraw = SavingsModel::withdraw_savings(
+                        $withdraw = SavingsModel::withdraw_savings(
                             $_SESSION[$appname]['profile']['id'],
+                            $_POST['account_id'],
                             $_POST['withdraw_date'],
                             $_POST['worker_id'],
                             $_POST['category_id'],
@@ -199,31 +247,54 @@ class Controller {
                             $_POST['observations'],
                             $_POST['mng_reference']
                         );
-                        if ($_POST['action']=='PRINT') {
-                            SavingsViews::open_container($home, $path, $group, $title);
-                            SavingsViews::form_view_ticket(
-                                $path,
-                                $type_name = 'COMPROBANTE DE EGRESO',
-                                $type = 'CEAH',
-                                $id = $witdraw['withdraw_id'],
-                                $date = $witdraw['withdraw_date'],
-                                $income = 0,
-                                $outcome = $witdraw['quantity'],
-                                $balance = $witdraw['balance'],
-                                $document_type = $witdraw['document_type'],
-                                $document_number = $witdraw['document_number'],
-                                $name = $witdraw['name'],
-                                $phone = $witdraw['phone'],
-                                $center = 'FONDO DE EMPLEADOS - AHORRADORES',
-                                $category_description = 'REINTEGRO',
-                                $details = $witdraw['observations']
-                            );
-                            SavingsViews::close_container();
 
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                        if ($withdraw!=null) {
+
+                            CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],
+                                $withdraw['withdraw_date'],
+                                null,
+                                $withdraw['account_id'],
+                                null,
+                                'CEAH',
+                                $withdraw['withdraw_idd'],
+                                $withdraw['quantity'],
+                                $withdraw['user_data_id'],
+                                3,
+                                27,
+                                1,
+                                null,
+                                $withdraw['observations']
+                            );
+
+                            if ($_POST['action']=='PRINT') {
+                                SavingsViews::open_container($home, $path, $group, $title);
+                                SavingsViews::form_view_ticket(
+                                    $path,
+                                    $type_name = 'COMPROBANTE DE EGRESO',
+                                    $type = 'CEAH',
+                                    $id = $withdraw['withdraw_id'],
+                                    $date = $withdraw['withdraw_date'],
+                                    $income = 0,
+                                    $outcome = $withdraw['quantity'],
+                                    $balance = $withdraw['balance'],
+                                    $document_type = $withdraw['document_type'],
+                                    $document_number = $withdraw['document_number'],
+                                    $name = $withdraw['name'],
+                                    $phone = $withdraw['phone'],
+                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $category_description = 'REINTEGRO',
+                                    $details = $withdraw['observations']
+                                );
+                                SavingsViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            echo "<script>window.location.href = '$path';</script>";
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -232,6 +303,7 @@ class Controller {
 
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
+                        $accounts = CashboxModel::get_accounts($filter);
 
                         $income = 0;
                         $outcome = 0;
@@ -244,9 +316,60 @@ class Controller {
                         }
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_withdraw_savings($path, $paths[3], $income, $outcome, $revenue, $investments);
+                        SavingsViews::form_withdraw_savings($path, $paths[3], $income, $outcome, $revenue, $investments, $accounts);
                         SavingsViews::close_container();
                     }
+                    break;
+
+                case 'print':
+                    if ($paths[3]=='investment') {
+                        $investment = SavingsModel::get_investment($paths[4])[0];
+
+                        SavingsViews::open_container($home, $path, $group, $title);
+                        SavingsViews::form_view_ticket(
+                            $path,
+                            $type_name = 'RECIBO DE CAJA',
+                            $type = 'RCAH',
+                            $id = $investment['investment_id'],
+                            $date = $investment['investment_date'],
+                            $income = $investment['income'],
+                            $outcome = 0,
+                            $balance = $investment['balance'],
+                            $document_type = $investment['document_type'],
+                            $document_number = $investment['document_number'],
+                            $name = $investment['name'],
+                            $phone = $investment['phone'],
+                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $category_description = 'AHORRO',
+                            $details = $investment['observations']
+                        );
+                        SavingsViews::close_container();
+                    }
+                    if ($paths[3]=='withdraw') {
+                        $withdraw = SavingsModel::get_withdraw($paths[4])[0];
+
+                        SavingsViews::open_container($home, $path, $group, $title);
+                        SavingsViews::form_view_ticket(
+                            $path,
+                            $type_name = 'COMPROBANTE DE EGRESO',
+                            $type = 'CEAH',
+                            $id = $withdraw['withdraw_id'],
+                            $date = $withdraw['withdraw_date'],
+                            $income = 0,
+                            $outcome = $withdraw['quantity'],
+                            $balance = $withdraw['balance'],
+                            $document_type = $withdraw['document_type'],
+                            $document_number = $withdraw['document_number'],
+                            $name = $withdraw['name'],
+                            $phone = $withdraw['phone'],
+                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $category_description = 'REINTEGRO',
+                            $details = $withdraw['observations']
+                        );
+                        SavingsViews::close_container();
+                    }
+
+                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;
 
                 case 'view':
@@ -255,7 +378,7 @@ class Controller {
 
                     $filter['worker_id'] = $paths[3];
                     $investments = SavingsModel::get_investments($filter);
-                    $withdraws = SavingsModel::get_withdraws($paths[3]);
+                    $withdraws = SavingsModel::get_withdraws($filter);
 
                     $income = 0;
                     $outcome = 0;

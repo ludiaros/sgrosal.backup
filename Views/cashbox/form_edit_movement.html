@@ -54,6 +54,14 @@
                             <option value="{{account.account_id}}" {{account.account_id == movement.account_id ? 'selected' : ''}}>{{account.account_name|raw}}</option>
                             {% endfor %}
                         </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-list"></i></label>
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="category_id" name="category_id">
                             <option value="">- Categoría -</option>
                             {% if (movement.category_id==28) %}
@@ -64,6 +72,11 @@
                             {% endfor %}
                             {% endif %}
                         </select>
+                        <select class="form-select form-select-sm w-auto p-0 px-2 pe-5" id='bank_id' name='bank_id' {{movement.category_id != 37 ? 'style="display:none;"' : ''}}>
+                            {% for bank in banks %}
+                            <option value="{{bank.bank_id}}" {{bank.bank_id == movement.bank_id ? 'selected': ''}}>{{bank.bank_name}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
 
@@ -72,12 +85,12 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select w-auto p-0 px-2 pe-5" id="department_id" name="department_id">
+                        <select class="form-select form-select-sm w-auto p-0 px-2 pe-5" id="department_id" name="department_id">
                             {% for department in departments %}
                             <option value="{{department.department_id}}" {{department.department_id == movement.department_id ? 'selected': ''}}>{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
-                        <select class="form-select w-auto p-0 px-2 pe-5" id='cash_reg_id' name='cash_reg_id' {{movement.department_id != 11 ? 'style="display:none;"' : ''}}>
+                        <select class="form-select form-select-sm w-auto p-0 px-2 pe-5" id='cash_reg_id' name='cash_reg_id' {{movement.department_id != 11 ? 'style="display:none;"' : ''}}>
                             {% for key,option in cash_regs %}
                             <option value="{{key}}" {{key == movement.cash_reg_id ? 'selected': ''}}>{{option}}</option>
                             {% endfor %}
