@@ -94,7 +94,7 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['fund'] = 1;
+                        //$filter['fund'] = 1;
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
 
