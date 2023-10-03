@@ -28,12 +28,13 @@ class SavingsModel {
         );
     }
 
-    public static function add_savings($created_by, $investment_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
+    public static function add_savings($created_by, $account_id, $investment_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
 
         $status = DB::insert(
             "
                 INSERT INTO fund_investments(
                     mng_reference,
+                    account_id,
                     investment_date,
                     worker_id,
                     category_id,
@@ -48,6 +49,7 @@ class SavingsModel {
                 )
                 VALUES (
                     ".($mng_reference!='' ? $mng_reference : "NULL").",
+                    $account_id,
                     '$investment_date',
                     '$worker_id',
                     $category_id,
@@ -67,10 +69,10 @@ class SavingsModel {
             "
                 SELECT
                     fund_investments.investment_id,
-                    fund_investments.investment_date, fund_investments.observations,
+                    fund_investments.account_id, fund_investments.investment_date, fund_investments.observations,
                     fund_investments.income,
                     total.balance,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_investments
                 INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
@@ -144,7 +146,7 @@ class SavingsModel {
         }
     }
 
-    public static function withdraw_savings($created_by, $withdraw_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
+    public static function withdraw_savings($created_by, $account_id, $withdraw_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
 
         $q = $quantity;
 
@@ -152,7 +154,7 @@ class SavingsModel {
             "
                 SELECT *
                 FROM fund_investments
-                WHERE worker_id='$worker_id' AND (income+revenue-outcome)>0
+                WHERE account_id=$account_id AND worker_id='$worker_id' AND (income+revenue-outcome)>0
             "
         );
 
@@ -180,6 +182,7 @@ class SavingsModel {
             "
                 INSERT INTO fund_withdraws (
                     mng_reference,
+                    account_id,
                     withdraw_date,
                     worker_id,
                     observations,
@@ -190,6 +193,7 @@ class SavingsModel {
                 )
                 VALUES (
                     ".($mng_reference!='' ? $mng_reference : "NULL").",
+                    $account_id,
                     '$withdraw_date',
                     '$worker_id',
                     '".htmlentities($observations)."',
@@ -212,10 +216,10 @@ class SavingsModel {
             "
                 SELECT
                     fund_withdraws.withdraw_id,
-                    fund_withdraws.withdraw_date, fund_withdraws.observations,
+                    fund_withdraws.account_id, fund_withdraws.withdraw_date, fund_withdraws.observations,
                     fund_withdraws.quantity,
                     total.balance,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_withdraws
                 INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
@@ -349,10 +353,18 @@ class SavingsModel {
         );
     }
 
-    public static function get_withdraws($worker_id) {
+    public static function get_withdraws($filter) {
 
-        $where = "fund_withdraws.worker_id='$worker_id'";
+        $where = "1";
         $order = "fund_withdraws.withdraw_date DESC";
+
+        if ($filter!=null) {
+
+            if (isset($filter['worker_id']) && $filter['worker_id']!='') {
+
+                $where .= " AND fund_withdraws.worker_id='".$filter['worker_id']."'";
+            }
+        }
 
         return DB::select(
             "

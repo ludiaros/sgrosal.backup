@@ -65,6 +65,15 @@ window.addEvent(
             );
         }
 
+        if (document.querySelector('input[name=showall]')!=null) {
+            document.querySelector('input[name=showall]').addEvent(
+                'change',
+                function(click){
+                    document.querySelector('button[value=SEARCH]').click();
+                }
+            );
+        }
+
         if (document.querySelector('input[name=photo]')!=null) {
             document.querySelector('input[name=photo]').addEvent(
                 'change',
