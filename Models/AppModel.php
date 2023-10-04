@@ -169,10 +169,10 @@ class AppModel {
             $modules[$row['grouppath']][$row['module']]['file']            = $row['file'];
             $modules[$row['grouppath']][$row['module']]['pages']           = $row['pages'];
             $modules[$row['grouppath']][$row['module']]['icon']            = $row['icon'];
-            $modules[$row['grouppath']][$row['module']]['group']           = utf8_encode($row['groupname']);
-            $modules[$row['grouppath']][$row['module']]['name']            = utf8_encode($row['name']);
-            $modules[$row['grouppath']][$row['module']]['shortname']       = utf8_encode($row['shortname']);
-            $modules[$row['grouppath']][$row['module']]['description']     = utf8_encode($row['description']);
+            $modules[$row['grouppath']][$row['module']]['group']           = $row['groupname'];
+            $modules[$row['grouppath']][$row['module']]['name']            = $row['name'];
+            $modules[$row['grouppath']][$row['module']]['shortname']       = $row['shortname'];
+            $modules[$row['grouppath']][$row['module']]['description']     = $row['description'];
             $modules[$row['grouppath']][$row['module']]['access_to']       = explode(',', $row['access_to']);
             $modules[$row['grouppath']][$row['module']]['visible_to']      = explode(',', $row['visible_to']);
 
@@ -180,10 +180,10 @@ class AppModel {
             $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_path']      = $row['action_path'];
             $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_icon']      = $row['action_icon'];
             $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_class']     = $row['action_class'];
-            $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_title']     = utf8_encode($row['action_title']);
+            $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_title']     = $row['action_title'];
             $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['type']             = $row['type'];
-            $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['if_status']        = explode(',', $row['if_status']);
-            $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_access_to'] = explode(',', $row['action_access_to']);
+            $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['if_status']        = ($row['if_status']!=null ? explode(',', $row['if_status']) : []);
+            $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_access_to'] = ($row['action_access_to']!=null ? explode(',', $row['action_access_to']) : []);
 
             if (!in_array($role, $modules[$row['grouppath']][$row['module']]['actions'][$row['action']]['action_access_to'])) {
 
@@ -234,7 +234,7 @@ class AppModel {
         );
     }
 
-    public static function send_mail($name, $subject, $email, $message) {
+    /*public static function send_mail($name, $subject, $email, $message) {
 
         $server = "{smtp.gmail.com:465/ssl}";
 
@@ -263,6 +263,6 @@ class AppModel {
         $mail->msgHTML(utf8_decode($message));
 
         echo "Resultado: ".$mail->send();
-    }
+    }*/
 }
 ?>
