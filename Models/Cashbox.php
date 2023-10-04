@@ -336,7 +336,11 @@ class CashboxModel {
 
                 default:
                     $where .= "
-                        AND access_to LIKE '%".$filter['user_role']."%'
+                        AND (
+                            access_to LIKE '%".$filter['user_role']."%'
+                            OR
+                            access_to LIKE '%".$filter['user_name']."%'
+                        )
                     ";
                     break;
             }

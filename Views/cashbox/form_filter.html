@@ -2,7 +2,6 @@
     <span>
         <div class="input-group input-group-sm">
             <select class="form-select" name="account">
-                <option value="">- CAJA -</option>
                 {% for account in filter.accounts %}
                 <option value="{{account.account_id}}" {{(account.account_id == filter.account ? 'selected' : '')}}>{{account.account_name}}</option>
                 {% endfor %}
