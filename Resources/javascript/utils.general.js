@@ -65,6 +65,15 @@ window.addEvent(
             );
         }
 
+        if (document.querySelectorAll('input[name=action]')!=null) {
+            document.querySelectorAll('input[name=action]').forEach((input) => {
+                input.addEventListener('click', (click) => {
+                    click.target.disable = true;
+                    //click.stopPropagation();
+                })
+            })
+        }
+
         if (document.querySelector('input[name=showall]')!=null) {
             document.querySelector('input[name=showall]').addEvent(
                 'change',
