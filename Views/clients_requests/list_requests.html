@@ -1,53 +1,55 @@
 <div class="card" style="height:calc(100% - 8.5em); overflow-y:scroll;">
-  <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
-    <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-    Gestión solicitudes
-  </div>
-  <div class="col-sm-12 border p-2">
+    <table class="table table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Report&oacute; <br>Fecha</th>
+                <th>Nombre <br>Cliente</th>
+                <th>Teléfono <br>Cliente</th>
+                <th>Fecha límite</th>
+                <th>Producto <br> Cantidad</th>
+                <th>Observaciones</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
 
-    <div style="height:31em;">
-        <table class="table table-hover">
-            <thead class="text-uppercase">
-                <tr class="sticky-top z-3">
-                    <th>Report&oacute; <br>Fecha</th>
-                    <th>Nombre <br>Cliente</th>
-                    <th>Teléfono <br>Cliente</th>
-                    <th>Fecha límite</th>
-                    <th>Producto</th>
-                    <th>Observaciones</th>
-                    <th class="actions"></th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for client_request in clients_requests %}
-                <tr>
-                    <td>
-                        <p class="m-0 p-0" title="Vendedor: {{client_request.created_by}}">{{client_request.created_by}}</p>
-                        <p class="m-0 p-0" title="Creado el: {{client_request.creation_date}}">{{client_request.creation_date}}</p>
-                    </td>
-                    <td class="text-nowrap">
-                        <p class="m-0 p-0">{{client_request.client_name|raw}}</p>
-                    </td>
-                    <td>
-                        <p class="m-0 p-0">
-                            {{client_request.client_phone}}
-                        </p>
-                    </td>
-                    <td>
-                      <p class="m-0 p-0"><em>{{client_request.end_date}}</em></p>
-                    </td>
-                    <td>
-                      <p class="m-0 p-0">{{client_request.product_description}}</p>
-                    </td>
-                    <td>
-                      <p class="m-0 p-0">{{client_request.observations}}</p>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-</div>
+        <tbody>
+            {% for client_request in clients_requests %}
+            <tr class="table-{{client_request.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{client_request.class}}" title="{{client_request.title}}"><i class="fas {{client_request.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0" title="Vendedor: {{client_request.created_by}}">{{client_request.created_by}}</p>
+                    <p class="m-0 p-0" title="Creado el: {{client_request.creation_date}}">
+                        {{client_request.creation_date}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0">{{client_request.client_name|raw}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">
+                        {{client_request.client_phone}}
+                    </p>
+                </td>
+                <td>
+                    <p class="m-0 p-0"><em>{{client_request.end_date}}</em></p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{client_request.product_description}}</p>
+                    <p class="income m-0 p-0">{{client_request.quantity}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{client_request.details}}</p>
+                </td>
+                <td class="actions text-nowrap">
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view"
+                        href="{{path}}/complete/{{client_request.request_id}}" title="Completar solicitud"><i class="fas fa-check"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print"
+                        href="{{path}}/edit/{{client_request.request_id}}" title="Editar solicitud"><i class="fas fa-edit"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view"
+                        href="{{path}}/delete/{{client_request.request_id}}" title="Eliminar solicitud"><i class="fas fa-trash"></i></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>

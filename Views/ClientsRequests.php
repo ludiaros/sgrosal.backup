@@ -9,7 +9,7 @@ use Twig\Loader\FilesystemLoader;
 
 class ClientsRequestsViews extends View {
 
-  public static function list_requests($path, $clients_requests) {
+  public static function list_requests($path, $clients_requests, $actions) {
     $loader = new FilesystemLoader(__DIR__ . '/clients_requests');
     $twig = new Environment($loader);
     parent::$html .= $twig->render(
@@ -17,6 +17,7 @@ class ClientsRequestsViews extends View {
         [
             'path' => $path,
             'clients_requests' => $clients_requests,
+            'actions' => $actions
         ]
     );
   }
@@ -34,6 +35,20 @@ class ClientsRequestsViews extends View {
         ]
     );
   }
+
+  public static function form_filter($path, $filter) {
+
+    $loader = new FilesystemLoader(__DIR__ . '/clients_requests');
+    $twig = new Environment($loader);
+
+    parent::$html .= $twig->render(
+        'form_filter.html',
+        [
+            'path' => $path,
+            'filter' => $filter
+        ]
+    );
+}
 
 }
 

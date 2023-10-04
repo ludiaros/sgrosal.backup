@@ -9,6 +9,7 @@ class Controller {
     include_once("./Views/ClientsRequests.php");
     include_once("./Models/Products.php");
     include_once("./Models/ClientsRequests.php");
+    include_once("./Models/Utilities.php");
 
     $path = $module['path'];
     $group = $module['group'];
@@ -23,6 +24,19 @@ class Controller {
       }
 
       switch($paths[2]) {
+
+        case 'filter':
+          if (isset($_POST['action'])) {
+              if ($_POST['action']=="SEARCH") {
+                  $_SESSION[$appname][$path]['filter'] = $_POST;
+              }
+              if ($_POST['action']=="CLEAR") {
+                  unset($_SESSION[$appname][$path]['filter']);
+              }
+          }
+          echo "<script>window.location.href = '$path';</script>";
+          break;
+
         case 'add':
           if (isset($_POST['delete'])) {
             unset($_SESSION[$appname][$path]['request']['items'][$_POST['delete']]);
@@ -72,9 +86,6 @@ class Controller {
           }
           else {
 
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
             $products = ProductsModel::get_products($filter, $mode='FIRSTCOLUMNASKEY');
             $items = (isset($_SESSION[$appname][$path]['request']['items']) ? $_SESSION[$appname][$path]['request']['items']: []);
             $resume = (isset($_SESSION[$appname][$path]['request']['resume']) ? $_SESSION[$appname][$path]['request']['resume']: null);
@@ -86,15 +97,27 @@ class Controller {
         break;
       }
     } else {
+
       if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
         echo "<script>window.history.go(-1);</script>";
       }
-      $clients_requests = ClientsRequestsModel::get_clients_requests();
-      #ClientsRequestsViews::pre($clients_requests);
+
+      $session = $_SESSION[$appname];
+
+      $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? isset($session[$path]['filter']['date_ini']) : '';
+      $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? isset($session[$path]['filter']['date_end']) : '';
+      $filter['status'] = isset($session[$path]['filter']['status'])   ? $session[$path]['filter']['status'] : array(200);
+
+      $filter['status_options'] = Utilities::get_status_descriptions('clients_requests');
+
+      $clients_requests = ClientsRequestsModel::get_clients_requests($filter);
+
+      ClientsRequestsViews::pre($filter);
       ClientsRequestsViews::open_container($home, $path, $group, $title);
-      ClientsRequestsViews::list_requests($path, $clients_requests);
-      ClientsRequestsViews::close_container();
       ClientsRequestsViews::form_actions($path, $actions);
+      ClientsRequestsViews::form_filter($path, $filter);
+      ClientsRequestsViews::list_requests($path, $clients_requests, $actions);
+      ClientsRequestsViews::close_container();
 
     }
 
