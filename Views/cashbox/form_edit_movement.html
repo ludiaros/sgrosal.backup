@@ -26,7 +26,7 @@
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="{{movement.user_data_id}}" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" value="{{movement.document_type}} {{movement.document_number}} - {{movement.requested_by}}" autocomplete="off" required />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" value="{{movement.document_type}} {{movement.document_number}} - {{movement.requested_by|raw}}" autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -49,7 +49,6 @@
                             {% endfor %}
                         </select>
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="account_id" name="account_id">
-                            <option value="11050522">- Caja -</option>
                             {% for account in accounts %}
                             <option value="{{account.account_id}}" {{account.account_id == movement.account_id ? 'selected' : ''}}>{{account.account_name|raw}}</option>
                             {% endfor %}
