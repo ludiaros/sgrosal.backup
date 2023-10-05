@@ -99,6 +99,23 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'reprint':
+                    $extraction = ExtractionModel::get_extraction_task($paths[3]);
+
+                    if ($extraction!=null) {
+                        $products = ExtractionModel::get_products_by_extraction_id($paths[3]);
+                        $workers = ExtractionModel::get_workers_by_extraction_id($paths[3]);
+
+                        $sections = explode(',', $extraction[0]['section_id']);
+
+                        ExtractionViews::open_container($home, $path, $group, $title);
+                        ExtractionViews::form_view_ticket($path, $sections, $products, $workers);
+                        ExtractionViews::close_container();
+                        echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                    }
+                    //echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'print':
                     if (isset($_SESSION[$appname][$path]['filter'])) {
 
