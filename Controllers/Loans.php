@@ -56,7 +56,8 @@ class Controller {
                                 $_POST['interest'],
                                 $_POST['fees'],
                                 $_POST['fee'],
-                                $_POST['period']
+                                $_POST['period'],
+                                $_POST['observations']
                             );
                             if ($loan!=null) {
                                 CashboxModel::add_movement(
@@ -100,15 +101,15 @@ class Controller {
                                     );
                                     LoansViews::close_container();
 
-                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ }</script>";
                                 }
                                 else {
-                                    echo "<script>window.location.href = '$path';</script>";
+                                    //echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                             else {
                                 //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
+                                //echo "<script>window.history.go(-1);</script>";
                             }
                         }
                         else {

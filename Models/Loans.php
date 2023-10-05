@@ -9,7 +9,7 @@ class LoansModel {
         '15 DAY'=>15
     ];
 
-    public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period) {
+    public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period, $observations) {
 
         //$q = (float) $quantity;
         $i = (float) $interest / 100;
@@ -29,6 +29,7 @@ class LoansModel {
                     fees,
                     fee,
                     period,
+                    observations,
                     created_by,
                     creation_date,
                     status
@@ -43,6 +44,7 @@ class LoansModel {
                     $fees,
                     $fee,
                     '$period',
+                    '".htmlentities($observations)."',
                     $created_by,
                     NOW(),
                     160
@@ -60,7 +62,7 @@ class LoansModel {
                         user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                         user_data.address, user_data.phone,
                         loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
-                        loans.observations
+                        IFNULL(loans.observations, '') AS observations
                     FROM loans
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                     WHERE loans.loan_date='$loan_date' AND loans.worker_id=$worker_id AND loans.status=160
