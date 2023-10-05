@@ -6,6 +6,8 @@
 
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <input type="hidden" name="account_id" value="11050510" />
+
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
@@ -75,6 +77,18 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
                         <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones adicionales..." cols="50"></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-list-check"></i></label>
+                        <div class="form-control">
+                            <input class="form-check-input" type="checkbox" id="projection" name="projection" checked />
+                            <label class="form-check-label" for="projection">Imprimir proyecci&oacute;n de pagos</label>
+                        </div>
                     </div>
                 </div>
 

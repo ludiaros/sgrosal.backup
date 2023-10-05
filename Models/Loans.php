@@ -9,7 +9,7 @@ class LoansModel {
         '15 DAY'=>15
     ];
 
-    public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period) {
+    public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period) {
 
         //$q = (float) $quantity;
         $i = (float) $interest / 100;
@@ -20,6 +20,7 @@ class LoansModel {
         $status = DB::insert(
             "
                 INSERT INTO loans(
+                    account_id,
                     loan_date,
                     worker_id,
                     quantity,
@@ -33,6 +34,7 @@ class LoansModel {
                     status
                 )
                 VALUES (
+                    '$account_id',
                     '$loan_date',
                     $worker_id,
                     $quantity,
@@ -53,8 +55,9 @@ class LoansModel {
             $loan = DB::select(
                 "
                     SELECT
-                        loans.loan_id, loans.loan_date,
-                        user_data.document_type, user_data.document_number, user_data.name,
+                        loans.loan_id,
+                        loans.account_id, loans.loan_date,
+                        user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                         user_data.address, user_data.phone,
                         loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                         loans.observations
@@ -287,6 +290,49 @@ class LoansModel {
             '1 MONTH' => ['period_id'=>'1 MONTH', 'period_description'=>'Mensual'],
             '15 DAY' => ['period_id'=>'15 DAY', 'period_description'=>'Quincenal']
         ];
+    }
+
+    public static function get_projection($loan) {
+
+        $due_date = $loan['loan_date'];
+        $period = explode(' ', $loan['period']);
+        $balance = $loan['quantity'];
+        $interest = $loan['interest'];
+        $fee = $loan['fee'];
+
+        $projection = [
+            'loan_date' => $loan['loan_date'],
+            'document_type' => $loan['document_type'],
+            'document_number' => $loan['document_number'],
+            'name' => $loan['name'],
+            'balance' => $loan['quantity'],
+            'interest' => $loan['interest'],
+            'fees' => ceil($loan['fees']),
+            'fee' => $loan['fee']
+        ];
+
+        while ($balance>0) {
+
+            $fee = min($fee, ceil($balance*(1+($interest/100))/50)*50);
+
+            $due_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string($period[0]." ".$period[1]."S")), 'Y-m-d');
+            $max_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string("5 DAYS")), 'Y-m-d');
+
+            $interests = $balance * $interest/100;
+            $capital = $fee - $interests;
+            $balance = $balance - $capital;
+
+            $projection['payments'][] = [
+                'due_date'=>$due_date,
+                'max_date'=>$max_date,
+                'interests'=>$interests,
+                'capital'=>$capital,
+                'balance'=>$balance,
+                'fee'=>$fee
+            ];
+        }
+
+        return $projection;
     }
 
     public static function get_loan($loan_id) {
