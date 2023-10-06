@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/times">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/time">
             <div class="col-sm-5 border">
 
                 {% if (time != null) %}
@@ -18,7 +18,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 px-2" type="number" name="time_id" min="0" max="999999" value="{{time != null ? time.time_id : '0'}}" readonly />
-                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/times"><i class="fas fa-eraser"></i></a>
+                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/time"><i class="fas fa-eraser"></i></a>
                     </div>
                 </div>
 
