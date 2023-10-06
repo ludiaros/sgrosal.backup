@@ -98,17 +98,38 @@ class Controller {
 
         case 'edit':
           if(isset($_POST['action'])) {
+            ClientsRequestsModel::edit_client_request(
+              $paths[3],
+              $paths[4],
+              $_POST["name"],
+              $_POST["phone"],
+              $_POST["quantity"],
+              $_POST['details'],
+              $_POST['end_date']
+            );
             echo "<script>window.location.href = '$path';</script>";
           } else {
 
             $request = ClientsRequestsModel::get_client_request($paths[3], $paths[4])[0];
 
-            ClientsRequestsViews::pre($request);
-
             ClientsRequestsViews::open_container($home, $path, $group, $title);
             ClientsRequestsViews::form_edit_request($path, $request);
             ClientsRequestsViews::close_container();
           }
+        break;
+
+        case 'complete':
+          ClientsRequestsModel::complete_request($paths[3], $paths[4]);
+          echo "<script>window.location.href = '$path';</script>";
+        break;
+
+        case 'delete':
+          ClientsRequestsModel::delete_request($paths[3], $paths[4]);
+          echo "<script>window.location.href = '$path';</script>";
+        break;
+
+        default:
+          echo "<script>window.location.href = '$path';</script>";
         break;
       }
     } else {
