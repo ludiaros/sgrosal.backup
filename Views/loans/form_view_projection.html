@@ -1,44 +1,58 @@
-<div class='printable'>
-    FONDO DE EMPLEADOS
+<div class="printable">
+    <h1 style="font-size:1.5em !important;">FONDO DE EMPLEADOS</h1>
+    <br/><label class="small">Nro. Doc.: </label>{{projection.document_type}} {{projection.document_number}}
+    <br/><label class="small">Nombre: </label>{{projection.name|raw}}
+    <br/><label class="small">Capital: </label><span class="quantity warning">$ {{projection.balance|number_format(0, ',', '.')}}</span>
+    <br/><label class="small">Inter&eacute;s: </label>{{projection.interest|number_format(2, ',', '.')}} %
+    <br/><label class="small">Cuotas: </label>{{projection.fees|number_format(0, ',', '.')}} de <span class="quantity warning">$ {{projection.fee|number_format(0, ',', '.')}}</span>
     <br/>
     <br/>
-    <br/><label class='small'>Nro. Doc.: </label>{{projection.document_type}} {{projection.document_number}}
-    <br/><label class='small'>Nombre: </label>{{projection.name|raw}}
-    <br/><label class='small'>Capital: </label><span class="quantity warning">$ {{projection.balance|number_format(0, ',', '.')}}</span>
-    <br/><label class='small'>Inter&eacute;s: </label>{{projection.interest|number_format(2, ',', '.')}} %
-    <br/><label class='small'>Cuotas: </label>{{projection.fees|number_format(0, ',', '.')}} de <span class="quantity warning">$ {{projection.fee|number_format(0, ',', '.')}}</span>
-    <br/>
-    <br/>
-    <table class='data'>
+    <table class="data">
         <thead>
             <tr>
-                <th class='text-end'>Cuota</th>
-                <th class='text-center'>Fecha</th>
-                <th class='text-end'>Abono</th>
-                <th class='text-end'>Inter&eacute;s</th>
-                <th class='text-end'>Capital</th>
-                <th class='text-end'>Saldo</th>
+                <th class="text-end">Cuota</th>
+                <th class="text-center">Fecha</th>
+                <th class="text-end">Abono</th>
+                <th class="text-end">Inter&eacute;s</th>
+                <th class="text-end">Capital</th>
+                <th class="text-end">Saldo</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td></td>
-                <td class='text-center'>{{projection.loan_date|date('d/M/Y')}}</td>
+                <td class="text-center">{{projection.loan_date|date('d/M/Y')}}</td>
                 <td></td>
                 <td></td>
                 <td></td>
-                <td class='text-end'>$ {{projection.balance|number_format(0, ',', '.')}}</td>
+                <td class="text-end">$ {{projection.balance|number_format(0, ',', '.')}}</td>
             </tr>
+            {% set received = 0 %}
+            {% set interest = 0 %}
+            {% set capital = 0 %}
             {% for i,payment in projection.payments %}
+            {% set received = received + payment.fee %}
+            {% set interest = interest + payment.interests %}
+            {% set capital = capital + payment.capital %}
             <tr>
-                <td class='text-end'>{{i + 1}}</td>
-                <td class='text-center'>{{payment.due_date|date('d/M/Y')}}</td>
-                <td class='text-end'>$ {{payment.fee|number_format(0, ',', '.')}}</td>
-                <td class='text-end'>$ {{payment.interests|number_format(0, ',', '.')}}</td>
-                <td class='text-end'>$ {{payment.capital|number_format(0, ',', '.')}}</td>
-                <td class='text-end'>$ {{payment.balance|number_format(0, ',', '.')}}</td>
+                <td class="text-end">{{i + 1}}</td>
+                <td class="text-center">{{payment.due_date|date('d/M/Y')}}</td>
+                <td class="text-end">$ {{payment.fee|number_format(0, ',', '.')}}</td>
+                <td class="text-end">$ {{payment.interests|number_format(0, ',', '.')}}</td>
+                <td class="text-end">$ {{payment.capital|number_format(0, ',', '.')}}</td>
+                <td class="text-end">$ {{payment.balance|number_format(0, ',', '.')}}</td>
             </tr>
             {% endfor %}
         </tbody>
+        <tfoot>
+            <tr>
+                <th></th>
+                <th class="text-end fw-bold">TOTAL</th>
+                <th class="text-end fw-bold">$ {{received|number_format(0, ',', '.')}}</th>
+                <th class="text-end fw-bold">$ {{interest|number_format(0, ',', '.')}}</th>
+                <th class="text-end fw-bold">$ {{capital|number_format(0, ',', '.')}}</th>
+                <th class="text-end fw-bold">$ {{(interest + capital)|number_format(0, ',', '.')}}</th>
+            </tr>
+        </tfoot>
     </table>
 </div>
