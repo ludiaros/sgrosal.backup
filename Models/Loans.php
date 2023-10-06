@@ -11,11 +11,9 @@ class LoansModel {
 
     public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period, $observations) {
 
-        //$q = (float) $quantity;
-        $i = (float) $interest / 100;
-        //$f = (float) $fees;
+        $creation_date = date('Y-m-d H:i:s');
 
-        //$fee = ceil(($q * (((1 + $i)**$f)*$i) / (((1 + $i)**$f)-1) / 50)) * 50;
+        $i = (float) $interest / 100;
 
         $status = DB::insert(
             "
@@ -46,7 +44,7 @@ class LoansModel {
                     '$period',
                     '".htmlentities($observations)."',
                     $created_by,
-                    NOW(),
+                    '$creation_date',
                     160
                 )
             "
@@ -65,7 +63,7 @@ class LoansModel {
                         IFNULL(loans.observations, '') AS observations
                     FROM loans
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
-                    WHERE loans.loan_date='$loan_date' AND loans.worker_id=$worker_id AND loans.status=160
+                    WHERE loans.loan_date='$loan_date' AND loans.creation_date='$creation_date' AND loans.worker_id=$worker_id AND loans.status=160
                 "
             )[0];
 
@@ -153,12 +151,13 @@ class LoansModel {
             $payment = DB::select(
                 "
                     SELECT
-                        loan_payments.payment_id, loan_payments.loan_id,
+                        loan_payments.payment_id,
+                        loans.account_id, loans.loan_id,
                         loan_payments.payment_date, loan_payments.due_date,
-                        loan_payments.received, loan_payments.penalty, loan_payments.interest, loan_payments.balance,
-                        loan_payments.observations,
-                        user_data.document_type, user_data.document_number, user_data.name,
-                        user_data.address, user_data.phone
+                        user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                        user_data.address, user_data.phone,
+                        loan_payments.received, IFNULL(loan_payments.penalty, 0) AS penalty, loan_payments.interest, loan_payments.balance,
+                        IFNULL(loan_payments.observations, '') AS observations
                     FROM loan_payments
                     LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id

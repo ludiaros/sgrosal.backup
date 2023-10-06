@@ -101,15 +101,15 @@ class Controller {
                                     );
                                     LoansViews::close_container();
 
-                                echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ }</script>";
+                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                                 }
                                 else {
-                                    //echo "<script>window.location.href = '$path';</script>";
+                                    echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                             else {
                                 //ERROR MESSAGE
-                                //echo "<script>window.history.go(-1);</script>";
+                                echo "<script>window.history.go(-1);</script>";
                             }
                         }
                         else {
@@ -145,32 +145,54 @@ class Controller {
                                 $_POST['received'],
                                 $_POST['observations']
                             );
-                            if ($_POST['action']=='PRINT') {
-                                LoansViews::open_container($home, $path, $group, $title);
-                                LoansViews::form_view_ticket(
-                                    $path,
-                                    $type_name = 'RECIBO DE CAJA',
-                                    $type = 'RCPR',
-                                    $id = $payment['payment_id'],
-                                    $reff = $payment['loan_id'],
-                                    $date = $payment['payment_date'],
-                                    $income = $payment['received'],
-                                    $outcome = 0,
-                                    $balance = $payment['balance'],
-                                    $document_type = $payment['document_type'],
-                                    $document_number = $payment['document_number'],
-                                    $name = $payment['name'],
-                                    $phone = $payment['phone'],
-                                    $center = 'FONDO DE EMPLEADOS',
-                                    $category_description = 'ABONO',
-                                    $details = $payment['observations']
+                            if ($payment!=null) {
+                                CashboxModel::add_movement(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $payment['payment_date'],
+                                    null,
+                                    $payment['account_id'],
+                                    null,
+                                    'RCPR',
+                                    $payment['payment_id'],
+                                    $payment['received'],
+                                    $payment['user_data_id'],
+                                    3,
+                                    38,
+                                    1,
+                                    null,
+                                    $payment['observations']
                                 );
-                                LoansViews::close_container();
+                                if ($_POST['action']=='PRINT') {
+                                    LoansViews::open_container($home, $path, $group, $title);
+                                    LoansViews::form_view_ticket(
+                                        $path,
+                                        $type_name = 'RECIBO DE CAJA',
+                                        $type = 'RCPR',
+                                        $id = $payment['payment_id'],
+                                        $reff = $payment['loan_id'],
+                                        $date = $payment['payment_date'],
+                                        $income = $payment['received'],
+                                        $outcome = 0,
+                                        $balance = $payment['balance'],
+                                        $document_type = $payment['document_type'],
+                                        $document_number = $payment['document_number'],
+                                        $name = $payment['name'],
+                                        $phone = $payment['phone'],
+                                        $center = 'FONDO DE EMPLEADOS',
+                                        $category_description = 'ABONO',
+                                        $details = $payment['observations']
+                                    );
+                                    LoansViews::close_container();
 
-                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                }
+                                else {
+                                    echo "<script>window.location.href = '$path';</script>";
+                                }
                             }
                             else {
-                                echo "<script>window.location.href = '$path';</script>";
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
                             }
                         }
                         else {
@@ -211,6 +233,7 @@ class Controller {
                                 $_POST['observations']
                             );
                             if ($loan!=null) {
+
                                 CashboxModel::add_movement(
                                     $_SESSION[$appname]['profile']['id'],
                                     $_POST['loan_date'],
@@ -219,13 +242,13 @@ class Controller {
                                     null,
                                     'CEPR',
                                     $_POST['loan_id'],
-                                    $outcome = $_POST['extension'],
-                                    $requested_by = $loan['user_data_id'],
+                                    $_POST['extension'],
+                                    $loan['user_data_id'],
                                     3,
                                     39,
                                     1,
                                     null,
-                                    $_POST['observations']
+                                    $loan['observations']
                                 );
                                 if (isset($_POST['projection'])) {
                                     $path = $path.'/projection/'.$loan['loan_id'];
