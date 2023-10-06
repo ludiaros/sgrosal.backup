@@ -260,7 +260,7 @@ class Controller {
                                 $withdraw['account_id'],
                                 null,
                                 'CEAH',
-                                $withdraw['withdraw_idd'],
+                                $withdraw['withdraw_id'],
                                 $withdraw['quantity'],
                                 $withdraw['user_data_id'],
                                 3,
