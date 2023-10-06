@@ -73,6 +73,21 @@ class ClientsRequestsModel {
         );
     }
 
+    public static function get_client_request ($request_id, $product_id) {
+        return DB::select(
+            "
+                SELECT
+                clients_requests.name as client_name, clients_requests.phone as client_phone, clients_requests.status, clients_requests.end_date, clients_requests.request_id, requests_products.product_id, 
+                requests_products.details, requests_products.quantity, products.product_description
+                FROM requests_products
+                INNER JOIN clients_requests ON requests_products.request_id = clients_requests.request_id
+                LEFT JOIN products ON requests_products.product_id = products.product_id
+                WHERE requests_products.product_id = $product_id AND requests_products.request_id = $request_id
+
+            "
+        );
+    }
+
     public static function get_filter_query($filter) {
         $where = "1";
         if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
@@ -85,6 +100,14 @@ class ClientsRequestsModel {
 
         if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
             $where .= " AND clients_requests.status IN (".implode(',', $filter['status']).")";
+        }
+
+        if(isset($filter['client']) && $filter['client'] != '') {
+            $where .= " AND LOWER(clients_requests.name) LIKE '%" . strtolower(trim(htmlentities($filter['client']))) . "%' ";
+        }
+
+        if(isset($filter['product']) && $filter['product'] != '') {
+            $where .= " AND LOWER(products.product_description) LIKE '%" . strtolower(trim(htmlentities($filter['product']))) . "%' ";
         }
         return $where;
     }

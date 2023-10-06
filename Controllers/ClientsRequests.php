@@ -86,12 +86,27 @@ class Controller {
           }
           else {
 
-            $products = ProductsModel::get_products($filter, $mode='FIRSTCOLUMNASKEY');
+            $products = ProductsModel::get_products(null, $mode='FIRSTCOLUMNASKEY');
             $items = (isset($_SESSION[$appname][$path]['request']['items']) ? $_SESSION[$appname][$path]['request']['items']: []);
             $resume = (isset($_SESSION[$appname][$path]['request']['resume']) ? $_SESSION[$appname][$path]['request']['resume']: null);
 
             ClientsRequestsViews::open_container($home, $path, $group, $title);
             ClientsRequestsViews::form_add_request($path, $products, $items, $resume);
+            ClientsRequestsViews::close_container();
+          }
+        break;
+
+        case 'edit':
+          if(isset($_POST['action'])) {
+            echo "<script>window.location.href = '$path';</script>";
+          } else {
+
+            $request = ClientsRequestsModel::get_client_request($paths[3], $paths[4])[0];
+
+            ClientsRequestsViews::pre($request);
+
+            ClientsRequestsViews::open_container($home, $path, $group, $title);
+            ClientsRequestsViews::form_edit_request($path, $request);
             ClientsRequestsViews::close_container();
           }
         break;
@@ -104,15 +119,16 @@ class Controller {
 
       $session = $_SESSION[$appname];
 
-      $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? isset($session[$path]['filter']['date_ini']) : '';
-      $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? isset($session[$path]['filter']['date_end']) : '';
+      $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
+      $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : '';
+      $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
+      $filter['product'] = isset($session[$path]['filter']['product']) ? $session[$path]['filter']['product'] : '';
       $filter['status'] = isset($session[$path]['filter']['status'])   ? $session[$path]['filter']['status'] : array(200);
 
       $filter['status_options'] = Utilities::get_status_descriptions('clients_requests');
 
       $clients_requests = ClientsRequestsModel::get_clients_requests($filter);
 
-      ClientsRequestsViews::pre($filter);
       ClientsRequestsViews::open_container($home, $path, $group, $title);
       ClientsRequestsViews::form_actions($path, $actions);
       ClientsRequestsViews::form_filter($path, $filter);
