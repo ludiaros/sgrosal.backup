@@ -125,8 +125,12 @@
                                     <p class="m-0 p-0">[{{movement.movement_id}}] {{movement.category_description|raw}}</p>
                                     <p class="m-0 p-0">{{movement.details|raw}}</p>
                                 </td>
-                                <td class="quantity income">$ {{movement.income|number_format(2, ',', '.')}}</td>
-                                <td class="quantity outcome">$ {{movement.outcome|number_format(2, ',', '.')}}</td>
+                                <td class="quantity income">
+                                    <span class="{{movement.paid == 0 or movement.income == 0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.income|number_format(2, ',', '.')}}</span>
+                                </td>
+                                <td class="quantity outcome">
+                                    <span class="{{movement.paid == 0 or movement.outcome == 0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.outcome|number_format(2, ',', '.')}}</span>
+                                </td>
                                 <td class="actions text-nowrap">
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local edit" href="{{path}}/edit/{{movement.movement_id}}">
                                         <i class="fas fa-edit"></i>

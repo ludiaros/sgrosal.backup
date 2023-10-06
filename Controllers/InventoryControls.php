@@ -30,7 +30,7 @@ class Controller {
             }
 
             switch($paths[2]) {
-                case "view":
+                case 'view':
                     if(isset($_POST['index'])) {
                         $item = $_POST['items'][$_POST['index']];
                         ControlsModel::add_control_item_observation(
@@ -49,7 +49,7 @@ class Controller {
                     }
                 break;
 
-                case "print":
+                case 'print':
                     $full = (isset($paths[4]) ? $paths[4]: null);
                     $filter['control_id'] = $paths[3];
                     $control_items = ControlsModel::get_inventory_control_items($filter);
@@ -65,7 +65,7 @@ class Controller {
                     ";
                 break;
 
-                case "copy":
+                case 'copy':
                     unset($_SESSION[$appname][$path]['control']['items']);
 
                     $filter['control_id'] = $paths[3];
@@ -78,7 +78,7 @@ class Controller {
                   
                 break;
 
-                case "review":
+                case 'review':
                     ControlsViews::pre($paths[3]);
                     ControlsModel::update_inventory_control(
                         $_SESSION[$appname]['profile']['id'],
@@ -87,7 +87,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
-                case "filter":
+                case 'filter':
                     ControlsViews::pre($_POST);
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -100,7 +100,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                 break;
                 
-                case "update":
+                case 'update':
                     if(isset($_POST['items'])) {
                         $item = $_POST['items'][$_POST['index']];
 
@@ -125,7 +125,7 @@ class Controller {
                     }
                 break;
 
-                case "add":
+                case 'add':
                     if (isset($_POST['product_id']) && !isset($_POST['action'])) {
                         $_SESSION[$appname][$path]['control']['resume']['control_date'] = $_POST['control_date'];
                         $_SESSION[$appname][$path]['control']['resume']['warehouse_id'] = $_POST['warehouse_id'];
@@ -202,7 +202,7 @@ class Controller {
 
             $session = $_SESSION[$appname];
 
-            $filter['order'] = "inventory_controls.control_date";
+            $filter['order'] = 'inventory_controls.control_date';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1];
             
@@ -211,9 +211,9 @@ class Controller {
             
             ControlsViews::open_container($home, $path, $group, $title);
             ControlsViews::form_filter($path, $filter);
+            ControlsViews::form_actions($path, $actions);
             ControlsViews::list_controls($path,$controls);
             ControlsViews::close_container();
-            ControlsViews::form_actions($path, $actions);
         }
 
         return ControlsViews::output(true);

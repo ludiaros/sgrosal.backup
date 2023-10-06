@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class SavingsViews extends View {
 
-    public static function form_add_fund($path, $workers, $categories) {
+    public static function form_add_fund($path, $workers, $categories, $accounts) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -18,7 +18,8 @@ class SavingsViews extends View {
             [
                 'path' => $path,
                 'workers' => $workers,
-                'categories' => $categories
+                'categories' => $categories,
+                'accounts' => $accounts
             ]
         );
     }
@@ -43,7 +44,7 @@ class SavingsViews extends View {
         );
     }
 
-    public static function form_invest_savings($path, $worker_id, $investments) {
+    public static function form_invest_savings($path, $worker_id, $investments, $accounts) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -53,12 +54,13 @@ class SavingsViews extends View {
             [
                 'path' => $path,
                 'worker_id' => $worker_id,
-                'investments' => $investments
+                'investments' => $investments,
+                'accounts' => $accounts
             ]
         );
     }
 
-    public static function form_withdraw_savings($path, $worker_id, $income, $outcome, $revenue, $investments) {
+    public static function form_withdraw_savings($path, $worker_id, $income, $outcome, $revenue, $investments, $accounts) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -71,7 +73,8 @@ class SavingsViews extends View {
                 'income' => $income,
                 'outcome' => $outcome,
                 'revenue' => $revenue,
-                'investments' => $investments
+                'investments' => $investments,
+                'accounts' => $accounts
             ]
         );
     }

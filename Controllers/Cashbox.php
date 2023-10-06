@@ -318,7 +318,6 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                     $filter['parent_id'] = $paths[3];
-                    $filter['unpaid'] = true;
                     $filter['status'] = [120,121,122];
                     $linked = CashboxModel::get_movements($filter);
 
@@ -342,7 +341,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['account']      = isset($session[$path]['filter']['account'])       ? $session[$path]['filter']['account']      : '';
+
             $filter['linked_id']    = isset($session[$path]['filter']['linked_id'])     ? $session[$path]['filter']['linked_id']    : '';
             $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [120, 121, 122];
             $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
@@ -351,6 +350,7 @@ class Controller {
             $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
             $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
             $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
+            $filter['showall']      = isset($session[$path]['filter']['showall'])       ? $session[$path]['filter']['showall']      : false;
 
             $filter['status_options'] = Utilities::get_status_descriptions('cashbox');
             $filter['workers'] = CashboxModel::get_workers_used($filter);
@@ -358,6 +358,7 @@ class Controller {
             //$filter['categories'] = CashboxModel::get_categories_used($filter);
             $filter['types'] = CashboxModel::get_types_used($filter);
             $filter['accounts'] = CashboxModel::get_accounts($filter);
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['account_id'];
 
             $movements = CashboxModel::get_movements($filter);
             $totals = CashboxModel::get_totals($filter)[0];

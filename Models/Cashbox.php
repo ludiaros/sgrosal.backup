@@ -44,7 +44,7 @@ class CashboxModel {
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                 LEFT JOIN departments ON departments.department_id=movements.cashbox_id
-                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_data ON user_data.document_number=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
                 WHERE
@@ -323,7 +323,7 @@ class CashboxModel {
     public static function get_accounts($filter) {
 
         $where = "status=2";
-        $order = "account_id";
+        $order = "priority ASC";
 
         if ($filter!=null) {
 
@@ -703,11 +703,8 @@ class CashboxModel {
                 $where .= " AND movements.account_id='".trim($filter['account'])."'";
             }
 
-            if (isset($filter['unpaid']) || $filter['user_role']=='devel') {
-                //$where .= " AND movements.paid IN (TRUE, FALSE)";
-            }
-            else {
-                $where .= "AND movements.paid!=0";
+            if (isset($filter['showall']) && $filter['showall']==false) {
+                $where .= " AND movements.paid=TRUE";
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {

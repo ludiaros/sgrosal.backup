@@ -65,6 +65,15 @@ window.addEvent(
             );
         }
 
+        if (document.querySelector('input[name=showall]')!=null) {
+            document.querySelector('input[name=showall]').addEvent(
+                'change',
+                function(click){
+                    document.querySelector('button[value=SEARCH]').click();
+                }
+            );
+        }
+
         if (document.querySelector('input[name=photo]')!=null) {
             document.querySelector('input[name=photo]').addEvent(
                 'change',
@@ -346,7 +355,7 @@ window.addEvent(
         }
 
         if($('form_add_request') != null) {
-            if ($('products')!=null) { add_select('product', 'li', 'form_add_request', null, null, null); }
+            if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
         }
 
         if ($('form_update_inventory_control')!=null) {
