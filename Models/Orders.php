@@ -63,7 +63,33 @@ class OrdersModel {
         return false;
     }
 
-    public static function export_liquidation($order) {
+    public static function add_product_quote($order_id, $product_id, $details, $provider, $price, $observations) {
+
+        return DB::insert(
+            "
+                INSERT INTO purchase_order_quotes (
+                    order_id,
+                    product_id,
+                    details,
+                    provider,
+                    price,
+                    observations,
+                    status
+                    )
+                VALUES (
+                    $order_id,
+                    '$product_id',
+                    '".htmlentities($details)."',
+                    '".htmlentities($provider)."',
+                    $price,
+                    '".htmlentities($observations)."',
+                    2
+                )
+            "
+        );
+    }
+
+    public static function export_order($order) {
 
         /*$order_resume = self::get_order_resume($order['order_id']);
 
@@ -141,7 +167,7 @@ class OrdersModel {
 
     public static function get_order_items($order_id) {
 
-        $where = "order_id=$order_id";
+        $where = "purchase_order_items.order_id=$order_id";
 
         return DB::select(
             "
@@ -150,10 +176,23 @@ class OrdersModel {
                     products.product_id, products.product_description, purchase_order_items.details,
                     purchase_order_items.requested, purchase_order_items.approved, purchase_order_items.received, purchase_order_items.invoiced,
                     purchase_order_items.invoiced*purchase_order_items.final_price AS value,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            purchase_order_quotes.provider, '|',
+                            purchase_order_quotes.price, '|',
+                            purchase_order_quotes.observations, '|',
+                            purchase_order_quotes.status
+                        )
+                        ORDER BY purchase_order_quotes.provider
+                        SEPARATOR '!'
+                    ) AS quotes,
+                    MIN(purchase_order_quotes.price) AS min_price,
                     purchase_order_items.status
                 FROM purchase_order_items
                 LEFT JOIN products ON products.product_id=purchase_order_items.product_id
+                LEFT JOIN purchase_order_quotes ON (purchase_order_quotes.order_id, purchase_order_quotes.product_id, purchase_order_quotes.details)=(purchase_order_items.order_id, purchase_order_items.product_id, purchase_order_items.details)
                 WHERE $where
+                GROUP BY purchase_order_items.order_id, purchase_order_items.product_id, purchase_order_items.details
             "
         );
     }

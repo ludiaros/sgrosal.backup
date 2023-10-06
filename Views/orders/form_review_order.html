@@ -9,55 +9,27 @@
 
             <input type="hidden" name="order_id" value="{{order.order_id}}" />
 
-            <div class="col-sm-4 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
-
+            <div class="col-sm border">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 ps-2 pe-1" type="date" name="order_date" value="{{order.order_date}}" readonly />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <span class="input-group-text bg-white p-0 px-2">{{order.department_name|raw}}</span>
-                    </div>
-                </div>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="input-group-text bg-white p-0 px-2">{{order.requested_by|raw}}</span>
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-shop"></i></label>
                         <span class="input-group-text bg-white p-0 px-2">[<em>{{order.document_number|raw}}</em>] {{order.provider_name|raw}}</span>
+                        {% if (order.observations != '') %}
+                        <button class="btn btn-outline-secondary dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-comment"></i>
+                        </button>
+                        <div class="dropdown-menu">{{order.observations|raw}}</div>
+                        {% endif %}
                     </div>
                 </div>
 
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="35" placeholder="Observaciones..." readonly>{{order.observations|raw}}</textarea>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-sm-8 border">
-                <h2 class="fs-6 border-bottom fw-semibold">&Iacute;tems solicitados</h2>
-
-                <div style="height:36.05em; overflow-y:scroll;">
+                <div style="height:34.95em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
@@ -96,31 +68,72 @@
                                 </td>
                                 <td></td>
                                 <td></td>
-                                <td class="text-nowrap">
-                                    <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fas fa-plus"></i>
+                                <td class="text-nowrap align-middle">
+                                    {% if (item.quotes!='') %}
+                                    {% for quote in item.quotes|split('!') %}
+                                    {% set quote = quote|split('|') %}
+                                    <button class="btn btn-outline-{{quote[1] == item.min_price ? 'success' : 'secondary'}} m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        $ {{quote[1]|number_format(0, ',', '.')}}
                                     </button>
-                                    <form class="dropdown-menu" method="POST" action="{{path}}/reference">
-                                        <input type="hidden" name="obligation_id" value="{{obligation.obligation_id}}" />
-                                        <input type="hidden" name="server" value="{{obligation.server}}" />
+                                    <form class="dropdown-menu" method="POST" action="{{path}}/quote">
+                                        <input type="hidden" name="order_id" value="{{item.order_id}}" />
+                                        <input type="hidden" name="product_id" value="{{item.product_id}}" />
+                                        <input type="hidden" name="details" value="{{item.details}}" />
 
                                         <div class="d-flex flex-column gap-1 p-1">
                                             <div class="input-group">
                                                 <label class="input-group-text"><i class="fas fa-shop"></i></label>
-                                                <input class="form-control w-auto p-0 px-1" type="text" size="40" name="reference" required />
+                                                <input class="form-control w-auto p-0 px-1" type="text" size="35" name="provider" value="{{quote[0]|raw}}" required />
                                             </div>
 
                                             <div class="input-group">
                                                 <label class="input-group-text"><i class="fas fa-dollar-sign"></i></label>
-                                                <input class="form-control w-auto p-0 ps-1" type="currency" name="reference" required />
+                                                <span class="form-control w-auto p-0 px-1">$ {{quote[1]|number_format(0, ',', '.')}}</span>
                                             </div>
 
                                             <div class="input-group">
                                                 <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                                                <textarea class="form-control w-auto p-0 px-1" name="reference"></textarea>
+                                                <span class="form-control w-auto p-0 px-1">{{quote[2]|raw}}</span>
+                                            </div>
+                                        </div>
+
+                                        <h2 class="fs-6 border-bottom fw-semibold m-2">Agregar a la &oacute;rden</h2>
+
+                                        <div class="d-flex flex-column gap-1 p-1">
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-shop"></i></label>
+                                                <input class="form-control w-auto p-0 px-1" type="number" name="quantity" min="1" max="9999" required />
+                                                <button class="btn btn-success m-0 p-0 px-1" name="action" value="ADD"><i class="fas fa-check"></i></button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    {% endfor %}
+                                    {% endif %}
+                                    <button class="btn btn-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <form class="dropdown-menu" method="POST" action="{{path}}/quote">
+                                        <input type="hidden" name="order_id" value="{{item.order_id}}" />
+                                        <input type="hidden" name="product_id" value="{{item.product_id}}" />
+                                        <input type="hidden" name="details" value="{{item.details}}" />
+
+                                        <div class="d-flex flex-column gap-1 p-1">
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-shop"></i></label>
+                                                <input class="form-control w-auto p-0 px-1" type="text" size="35" name="provider" required />
                                             </div>
 
-                                            <button class="btn btn-success m-0 p-0 px-1"><i class="fas fa-save"></i> GUARDAR</button>
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-dollar-sign"></i></label>
+                                                <input class="form-control w-auto p-0 ps-1" type="currency" name="price" required />
+                                            </div>
+
+                                            <div class="input-group">
+                                                <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                                                <textarea class="form-control w-auto p-0 px-1" name="observations"></textarea>
+                                            </div>
+
+                                            <button class="btn btn-success m-0 p-0 px-1" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
                                         </div>
                                     </form>
                                 </td>

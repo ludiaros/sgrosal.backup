@@ -125,6 +125,29 @@ class Controller {
                     }
                     break;
 
+                case 'quote':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            if ($_POST['price']) {
+                                OrdersModel::add_product_quote(
+                                    $_POST['order_id'],
+                                    $_POST['product_id'],
+                                    $_POST['details'],
+                                    $_POST['provider'],
+                                    $_POST['price'],
+                                    $_POST['observations']
+                                );
+                            }
+                        }
+                        if ($_POST['action']=='ADD') {
+                            OrdersViews::open_container($home, $path, $group, $title);
+                            OrdersViews::post();
+                            OrdersViews::close_container();
+                        }
+                    }
+                    //echo "<script>window.history.go(-1);</script>";
+                    break;
+
                 case 'view':
                     /*if (isset($paths[3])) {
                         $payroll = OrdersModel::get_payroll($paths[3]);
