@@ -78,6 +78,7 @@ class Controller {
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['status'] = [2];
@@ -175,10 +176,11 @@ class Controller {
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $movement = CashboxModel::get_movement($paths[3]);
-
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $movement = CashboxModel::get_movement($paths[3]);
 
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
@@ -249,6 +251,7 @@ class Controller {
                         $reference = CashboxModel::get_movement($paths[3]);
 
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $workers = WorkersModel::get_workers($filter);
@@ -316,6 +319,7 @@ class Controller {
                     $invoices = CashboxModel::get_invoices($paths[3]);
 
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                     $filter['parent_id'] = $paths[3];
                     $filter['status'] = [120,121,122];
@@ -339,6 +343,7 @@ class Controller {
         else {
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
 

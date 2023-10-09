@@ -105,6 +105,7 @@ class Controller {
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['exemployee'] = 1;
@@ -142,6 +143,7 @@ class Controller {
                         }
                     }
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     $date_end = (isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
@@ -223,6 +225,7 @@ class Controller {
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['worker_id'] = $paths[3];
@@ -257,7 +260,7 @@ class Controller {
                                 $withdraw['account_id'],
                                 null,
                                 'CEAH',
-                                $withdraw['withdraw_idd'],
+                                $withdraw['withdraw_id'],
                                 $withdraw['quantity'],
                                 $withdraw['user_data_id'],
                                 3,
@@ -299,6 +302,7 @@ class Controller {
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['worker_id'] = $paths[3];
@@ -374,6 +378,7 @@ class Controller {
 
                 case 'view':
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     $filter['worker_id'] = $paths[3];
@@ -408,6 +413,7 @@ class Controller {
 
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';

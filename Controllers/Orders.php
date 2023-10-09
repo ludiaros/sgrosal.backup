@@ -111,9 +111,6 @@ class Controller {
 
                 case 'review':
                     if (isset($_POST['action'])) {
-                        if (isset($_POST['approved']) && $_POST['approved']!=='' && $_POST['approved']>=0) {
-                        }
-                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $order = OrdersModel::get_order($paths[3])[0];
@@ -122,6 +119,75 @@ class Controller {
                         OrdersViews::open_container($home, $path, $group, $title);
                         OrdersViews::form_review_order($path, $order, $items);
                         OrdersViews::close_container();
+                    }
+                    break;
+
+                case 'approve':
+                    if (isset($_POST['approved']) && $_POST['approved']!=='' && $_POST['approved']>=0) {
+                        $status = OrdersModel::approve_item(
+                            $_POST['order_id'],
+                            $_POST['product_id'],
+                            $_POST['details'],
+                            $_POST['approved']
+                        );
+                        if ($status===true) {
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    //ERROR MESSAGE
+                    echo "<script>window.history.go(-1);</script>";
+                    break;
+
+                case 'quote':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            if ($_POST['price']) {
+                                OrdersModel::add_product_quote(
+                                    $_POST['order_id'],
+                                    $_POST['product_id'],
+                                    $_POST['details'],
+                                    $_POST['provider'],
+                                    $_POST['price'],
+                                    $_POST['observations']
+                                );
+                            }
+                        }
+                        if ($_POST['action']=='ADD') {
+                            OrdersViews::open_container($home, $path, $group, $title);
+                            OrdersViews::post();
+                            OrdersViews::close_container();
+                        }
+                    }
+                    echo "<script>window.history.go(-1);</script>";
+                    break;
+
+                case 'export':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='EXPORT') {
+                            $order = OrdersModel::get_order($_POST['order_id'])[0];
+                            $items = OrdersModel::get_order_items($_POST['order_id']);
+
+                            /*OrdersViews::open_container($home, $path, $group, $title);
+                            OrdersViews::pre($order);
+                            OrdersViews::pre($items);
+                            OrdersViews::close_container();*/
+                            $filepath = OrdersModel::export_quote_format($order, $items);
+                            echo "
+                                <script>
+                                    window.location.href = '$path/../../$filepath';
+                                    setTimeout(function() { window.history.go(-1); }, 1000);
+                                </script>
+                            ";
+                        }
+                        if ($_POST['action']=='IMPORT') {
+                            OrdersViews::open_container($home, $path, $group, $title);
+                            OrdersViews::pre($_POST);
+                            OrdersViews::pre($_FILES);
+                            OrdersViews::close_container();
+                        }
+                    }
+                    else {
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     break;
 

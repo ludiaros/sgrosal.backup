@@ -336,7 +336,11 @@ class CashboxModel {
 
                 default:
                     $where .= "
-                        AND access_to LIKE '%".$filter['user_role']."%'
+                        AND (
+                            access_to LIKE '%".$filter['user_role']."%'
+                            OR
+                            access_to LIKE '%".$filter['user_name']."%'
+                        )
                     ";
                     break;
             }
@@ -598,7 +602,7 @@ class CashboxModel {
                         IF(movements.paid>0, movements.income, 0)
                         -
                         IF(movements.paid>0, movements.outcome, 0)
-                    ) + SUM(linked.total) AS total
+                    ) + IFNULL(SUM(linked.total), 0) AS total
                 FROM movements
                 LEFT JOIN (
                     SELECT

@@ -186,10 +186,105 @@ class ExtractionModel {
         );
     }
 
+    public static function get_extraction_task($extraction_id) {
+
+        $where = "extraction_tasks.extraction_id=$extraction_id";
+
+        return DB::select(
+            "
+                SELECT
+                    extraction_tasks.extraction_id,
+                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
+                    GROUP_CONCAT(user_data.name SEPARATOR '!') AS workers,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM extraction_tasks
+                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
+                WHERE $where
+                GROUP BY extraction_tasks.extraction_id
+            "
+        );
+    }
+
     public static function get_extraction_tasks($filter=null) {
 
+        $where = self::get_filter_query($filter);
+        $order = "extraction_tasks.status ASC , extraction_tasks.extraction_id ASC";
+
+        return DB::select(
+            "
+                SELECT
+                    extraction_tasks.extraction_id,
+                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
+                    GROUP_CONCAT(user_data.name SEPARATOR '!') AS workers,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM extraction_tasks
+                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
+                WHERE $where
+                GROUP BY extraction_tasks.extraction_id
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_products_by_extraction_id($extraction_id) {
+
+        $where = "extraction_id=$extraction_id";
+
+        return DB::select(
+            "
+                SELECT
+                    products.product_id,
+                    products.product_description, products.section, extraction_products.details,
+                    extraction_products.quantity, 0 AS extracting
+                FROM extraction_products
+                LEFT JOIN products ON products.product_id=extraction_products.product_id
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_workers_by_extraction_id($extraction_id) {
+
+        $where = "extraction_id=$extraction_id";
+
+        return DB::select(
+            "
+                SELECT
+                    user_data.user_data_id,
+                    user_data.name
+                FROM extraction_workers
+                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_extraction_products($extraction_ids) {
+
+        $where = "extraction_id IN (".implode(', ', $extraction_ids).")";
+
+        return DB::select(
+            "
+                SELECT
+                    extraction_products.extraction_id,
+                    SUM(extraction_products.quantity) AS total,
+                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR '!') AS products
+                FROM extraction_products
+                LEFT JOIN products ON products.product_id=extraction_products.product_id
+                WHERE $where
+                GROUP BY extraction_products.extraction_id
+            ",
+            'FIRSTCOLUMNASKEY'
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
         $where = "1";
-        $order_by = "extraction_tasks.status ASC , extraction_tasks.extraction_id ASC";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -240,43 +335,7 @@ class ExtractionModel {
             }
         }
 
-        return DB::select(
-            "
-                SELECT
-                    extraction_tasks.extraction_id,
-                    extraction_tasks.section_id, extraction_tasks.start_time, extraction_tasks.end_time,
-                    GROUP_CONCAT(user_data.name SEPARATOR '!') AS workers,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM extraction_tasks
-                LEFT JOIN extraction_workers ON extraction_workers.extraction_id=extraction_tasks.extraction_id
-                LEFT JOIN user_data ON user_data.user_data_id=extraction_workers.worker_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=extraction_tasks.status
-                WHERE $where
-                GROUP BY extraction_tasks.extraction_id
-                ORDER BY $order_by
-            "
-        );
-    }
-
-    public static function get_extraction_products($extraction_ids) {
-
-        $where = "extraction_id IN (".implode(', ', $extraction_ids).")";
-
-        $result = DB::select(
-            "
-                SELECT
-                    extraction_products.extraction_id,
-                    SUM(extraction_products.quantity) AS total,
-                    GROUP_CONCAT(CONCAT(extraction_products.quantity, '  ', products.product_description, ' (', extraction_products.details, ')') SEPARATOR '!') AS products
-                FROM extraction_products
-                LEFT JOIN products ON products.product_id=extraction_products.product_id
-                WHERE $where
-                GROUP BY extraction_products.extraction_id
-            ",
-            'FIRSTCOLUMNASKEY'
-        );
-        //DB::log_query();
-        return $result;
+        return $where;
     }
 }
 ?>

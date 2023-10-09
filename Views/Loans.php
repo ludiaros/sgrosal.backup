@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class LoansViews extends View {
 
-    public static function form_add_loan($path, $workers, $periods) {
+    public static function form_add_loan($path, $workers, $periods, $accounts) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
@@ -18,7 +18,8 @@ class LoansViews extends View {
             [
                 'path' => $path,
                 'workers' => $workers,
-                'periods' => $periods
+                'periods' => $periods,
+                'accounts' => $accounts
             ]
         );
     }
@@ -78,6 +79,20 @@ class LoansViews extends View {
                 'center' => $center,
                 'category_description' => $category_description,
                 'details' => $details
+            ]
+        );
+    }
+
+    public static function form_view_projection($path, $projection) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/loans');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_projection.html',
+            [
+                'path' => $path,
+                'projection' => $projection
             ]
         );
     }

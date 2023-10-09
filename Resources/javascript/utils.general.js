@@ -65,6 +65,15 @@ window.addEvent(
             );
         }
 
+        if (document.querySelectorAll('input[name=action]')!=null) {
+            document.querySelectorAll('input[name=action]').forEach((input) => {
+                input.addEventListener('click', (click) => {
+                    click.target.disable = true;
+                    //click.stopPropagation();
+                })
+            })
+        }
+
         if (document.querySelector('input[name=showall]')!=null) {
             document.querySelector('input[name=showall]').addEvent(
                 'change',
@@ -915,11 +924,8 @@ function render_payments(payments, tbody) {
         rows += "<tr>";
         rows += "<td>" + payment.due_date + "<br/>" + payment.max_date + "</td>";
         rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.fee.toFixed(2)) + "</td>";
-        rows += "<td class='quantity'>";
-        rows += "$ " + Intl.NumberFormat('es-CO').format(payment.interests.toFixed(2));
-        rows += "<br/>";
-        rows += "$ " + Intl.NumberFormat('es-CO').format(payment.capital.toFixed(2));
-        rows += "</td>";
+        rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.interests.toFixed(2)) + "</td>";
+        rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.capital.toFixed(2)) + "</td>";
         rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.balance.toFixed(2)) + "</td>";
         rows += "</tr>";
     });

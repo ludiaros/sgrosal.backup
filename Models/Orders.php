@@ -1,6 +1,11 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
+require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xls;
+
 class OrdersModel {
 
     public static function add_order($created_by, $order_date, $department_id, $provider_id, $observations, $items) {
@@ -63,55 +68,121 @@ class OrdersModel {
         return false;
     }
 
-    public static function export_liquidation($order) {
+    public static function add_product_quote($order_id, $product_id, $details, $provider_name, $price, $observations) {
 
-        /*$order_resume = self::get_order_resume($order['order_id']);
+        return DB::insert(
+            "
+                INSERT INTO purchase_order_quotes (
+                    order_id,
+                    product_id,
+                    details,
+                    provider_name,
+                    price,
+                    observations,
+                    status
+                    )
+                VALUES (
+                    $order_id,
+                    '$product_id',
+                    '".htmlentities($details)."',
+                    '".htmlentities($provider_name)."',
+                    $price,
+                    '".htmlentities($observations)."',
+                    2
+                )
+            "
+        );
+    }
+
+    public static function approve_item($order_id, $product_id, $details, $approved) {
+
+        return DB::update(
+            "
+                UPDATE purchase_order_items
+                SET approved=$approved, status=196
+                WHERE order_id=$order_id AND product_id='$product_id' AND details='".htmlentities($details)."'
+            "
+        );
+    }
+
+    public static function export_quote_format($order, $items) {
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 
-        $sheet->setCellValue('A1', 'DESDE');
-        $sheet->setCellValue('B1', 'HASTA');
-        $sheet->setCellValue('C1', '# DOC');
-        $sheet->setCellValue('D1', 'NOMBRE');
-        $sheet->setCellValue('E1', 'DESTAJO');
-        $sheet->setCellValue('F1', 'PRESTACIONES');
-        $sheet->setCellValue('G1', 'OTROS');
-        $sheet->setCellValue('H1', 'BALANCE');
+        $sheet->getProtection()->setSheet(true);
 
-        $sheet->getStyle('A1:H1')->getAlignment()->setHorizontal('center');
-        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
-        $sheet->getStyle('C')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
-        $sheet->getStyle('E:H')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
+        $sheet->setCellValue('A1', "VIVERO EL ROSAL S.A.S");
+        $sheet->mergeCells('A1:G1');
+        $sheet->setCellValue('A2', "FORMATO DE COTIZACIÓN [".$order['order_id']."]");
+        $sheet->mergeCells('A2:G2');
 
-        for ($i=0; $i<count($order_resume); $i++) {
+        $sheet->setCellValue('A4', "NIT: ");
+        $sheet->getStyle('B4')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('B4:G4')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->mergeCells('B4:G4');
 
-            $sheet->setCellValue('A'.($i+2), $order_resume[$i]['date_from']);
-            $sheet->setCellValue('B'.($i+2), $order_resume[$i]['date_to']);
-            $sheet->setCellValue('C'.($i+2), $order_resume[$i]['document_number']);
-            $sheet->setCellValue('D'.($i+2), $order_resume[$i]['name']);
-            $sheet->setCellValue('E'.($i+2), $order_resume[$i]['earnings']);
-            $sheet->setCellValue('F'.($i+2), $order_resume[$i]['deductions']);
-            $sheet->setCellValue('G'.($i+2), $order_resume[$i]['other_earnings']);
-            $sheet->setCellValue('H'.($i+2), $order_resume[$i]['net_total']);
+        $sheet->setCellValue('A5', "NOMBRE PROVEEDOR: ");
+        $sheet->getStyle('B5')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('B5:G5')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->mergeCells('B5:G5');
+
+        $sheet->setCellValue('A6', "FECHA: ");
+        $sheet->getStyle('B6')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('B6')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->setCellValue('B6', $order['order_date']);
+
+        $sheet->setCellValue('A8', "CÓDIGO");
+        $sheet->setCellValue('B8', "DESCRIPCIÓN");
+        $sheet->setCellValue('C8', "DETALLES");
+        $sheet->setCellValue('D8', "REQUERIDO");
+        $sheet->setCellValue('E8', "DISPONIBLE");
+        $sheet->setCellValue('F8', "PRECIO/U");
+        $sheet->setCellValue('G8', "TOTAL");
+        $sheet->setCellValue('H8', "OBSERVACIONES POR EL PROVEEDOR");
+
+        for ($i=0; $i<count($items); $i++) {
+            $sheet->setCellValue('A'.($i+9), $items[$i]['product_id']);
+            $sheet->setCellValue('B'.($i+9), $items[$i]['product_description']);
+            $sheet->setCellValue('C'.($i+9), $items[$i]['details']);
+            $sheet->setCellValue('D'.($i+9), $items[$i]['approved']);
         }
+
+        $sheet->getStyle('A1:G2')->getAlignment()->setHorizontal('center');
+        $sheet->getStyle('A1:G2')->getFont()->setBold(true);
+        $sheet->getStyle('B6')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
+        $sheet->getStyle('A4:A6')->getFont()->setBold(true);
+        $sheet->getStyle('A8:G8')->getAlignment()->setHorizontal('center');
+        $sheet->getStyle('A8:G8')->getFont()->setBold(true);
+
+        $sheet->getStyle('A9:D'.count($items)+8)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+        $sheet->getStyle('A9:D'.count($items)+8)->getFill()->getStartColor()->setARGB('F0F0F0');
+
+        $sheet->getStyle('E9:H'.count($items)+8)->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('D:E')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
+        $sheet->getStyle('F:G')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
+
+        $borders = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ]
+            ]
+        ];
+
+        $sheet->getStyle('A8:H'.count($items)+8)->applyFromArray($borders);
 
         foreach(range('A','H') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
-        $export_file = "files/REPORTE-".$order['order_id']."_".$order['date_ini']."_".$order['date_end'].".xls";
+        $filepath = "files/COTIZACION_".$order['order_id']."_".$order['order_date'].".xls";
 
         $writer = new Xls($spreadsheet);
-        $writer->save($export_file);
+        $writer->save($filepath);
 
-        DB::update(
-            "
-                UPDATE order
-                SET export_file='$export_file'
-                WHERE order_id=".$order['order_id']."
-            "
-        );*/
+        return $filepath;
     }
 
     public static function get_order($order_id) {
@@ -141,7 +212,7 @@ class OrdersModel {
 
     public static function get_order_items($order_id) {
 
-        $where = "order_id=$order_id";
+        $where = "purchase_order_items.order_id=$order_id";
 
         return DB::select(
             "
@@ -150,10 +221,23 @@ class OrdersModel {
                     products.product_id, products.product_description, purchase_order_items.details,
                     purchase_order_items.requested, purchase_order_items.approved, purchase_order_items.received, purchase_order_items.invoiced,
                     purchase_order_items.invoiced*purchase_order_items.final_price AS value,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            purchase_order_quotes.provider_name, '|',
+                            purchase_order_quotes.price, '|',
+                            purchase_order_quotes.observations, '|',
+                            purchase_order_quotes.status
+                        )
+                        ORDER BY purchase_order_quotes.provider_name
+                        SEPARATOR '!'
+                    ) AS quotes,
+                    MIN(purchase_order_quotes.price) AS min_price,
                     purchase_order_items.status
                 FROM purchase_order_items
                 LEFT JOIN products ON products.product_id=purchase_order_items.product_id
+                LEFT JOIN purchase_order_quotes ON (purchase_order_quotes.order_id, purchase_order_quotes.product_id, purchase_order_quotes.details)=(purchase_order_items.order_id, purchase_order_items.product_id, purchase_order_items.details)
                 WHERE $where
+                GROUP BY purchase_order_items.order_id, purchase_order_items.product_id, purchase_order_items.details
             "
         );
     }

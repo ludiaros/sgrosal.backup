@@ -43,6 +43,32 @@ class AssignedTaskModel {
         );
     }
 
+    public static function add_task_time($created_by, $day, $start_hour, $end_hour, $details) {
+
+        DB::insert(
+            "
+                INSERT INTO assigned_task_times (
+                    day,
+                    start_hour,
+                    end_hour,
+                    details,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$day',
+                    '$start_hour',
+                    '$end_hour',
+                    '".htmlentities($details)."',
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            "
+        );
+    }
+
     public static function edit_assigned_task($task_id, $start_date, $estimated_time, $units, $task_description, $type_id, $worker_id, $department_id, $observations, $score, $priority) {
 
         DB::update(
@@ -61,6 +87,22 @@ class AssignedTaskModel {
                     priority=$priority,
                     status=".($worker_id!='' ? 141 : 140)."
                 WHERE task_id=$task_id
+            "
+        );
+    }
+
+    public static function edit_task_time($time_id, $day, $start_hour, $end_hour, $details) {
+
+        DB::update(
+            "
+                UPDATE assigned_tasks
+                SET
+                    day='$day',
+                    start_hour='$start_hour',
+                    end_hour='$end_hour',
+                    details='".htmlentities($details)."',
+                    status=2
+                WHERE time_id=$time_id
             "
         );
     }
@@ -120,8 +162,23 @@ class AssignedTaskModel {
         );
     }
 
-    public static function get_assigned_task($task_id) {
+    public static function get_task_time($time_id) {
 
+        return DB::select(
+            "
+                SELECT
+                    time_id,
+                    task_id, day, start_hour, end_hour, details,
+                    created_by, creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM assigned_task_times
+                LEFT JOIN status_descriptions ON status_descriptions.status=assigned_tasks.status
+                WHERE time_id=$time_id
+            "
+        );
+    }
+
+    public static function get_assigned_task($task_id) {
 
         return DB::select(
             "

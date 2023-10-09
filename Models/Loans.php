@@ -9,17 +9,16 @@ class LoansModel {
         '15 DAY'=>15
     ];
 
-    public static function add_loan($created_by, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period) {
+    public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period, $observations) {
 
-        //$q = (float) $quantity;
+        $creation_date = date('Y-m-d H:i:s');
+
         $i = (float) $interest / 100;
-        //$f = (float) $fees;
-
-        //$fee = ceil(($q * (((1 + $i)**$f)*$i) / (((1 + $i)**$f)-1) / 50)) * 50;
 
         $status = DB::insert(
             "
                 INSERT INTO loans(
+                    account_id,
                     loan_date,
                     worker_id,
                     quantity,
@@ -28,11 +27,13 @@ class LoansModel {
                     fees,
                     fee,
                     period,
+                    observations,
                     created_by,
                     creation_date,
                     status
                 )
                 VALUES (
+                    '$account_id',
                     '$loan_date',
                     $worker_id,
                     $quantity,
@@ -41,8 +42,9 @@ class LoansModel {
                     $fees,
                     $fee,
                     '$period',
+                    '".htmlentities($observations)."',
                     $created_by,
-                    NOW(),
+                    '$creation_date',
                     160
                 )
             "
@@ -53,14 +55,15 @@ class LoansModel {
             $loan = DB::select(
                 "
                     SELECT
-                        loans.loan_id, loans.loan_date,
-                        user_data.document_type, user_data.document_number, user_data.name,
+                        loans.loan_id,
+                        loans.account_id, loans.loan_date,
+                        user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                         user_data.address, user_data.phone,
                         loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
-                        loans.observations
+                        IFNULL(loans.observations, '') AS observations
                     FROM loans
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
-                    WHERE loans.loan_date='$loan_date' AND loans.worker_id=$worker_id AND loans.status=160
+                    WHERE loans.loan_date='$loan_date' AND loans.creation_date='$creation_date' AND loans.worker_id=$worker_id AND loans.status=160
                 "
             )[0];
 
@@ -148,12 +151,13 @@ class LoansModel {
             $payment = DB::select(
                 "
                     SELECT
-                        loan_payments.payment_id, loan_payments.loan_id,
+                        loan_payments.payment_id,
+                        loans.account_id, loans.loan_id,
                         loan_payments.payment_date, loan_payments.due_date,
-                        loan_payments.received, loan_payments.penalty, loan_payments.interest, loan_payments.balance,
-                        loan_payments.observations,
-                        user_data.document_type, user_data.document_number, user_data.name,
-                        user_data.address, user_data.phone
+                        user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                        user_data.address, user_data.phone,
+                        loan_payments.received, IFNULL(loan_payments.penalty, 0) AS penalty, loan_payments.interest, loan_payments.balance,
+                        IFNULL(loan_payments.observations, '') AS observations
                     FROM loan_payments
                     LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
@@ -287,6 +291,49 @@ class LoansModel {
             '1 MONTH' => ['period_id'=>'1 MONTH', 'period_description'=>'Mensual'],
             '15 DAY' => ['period_id'=>'15 DAY', 'period_description'=>'Quincenal']
         ];
+    }
+
+    public static function get_projection($loan) {
+
+        $due_date = $loan['loan_date'];
+        $period = explode(' ', $loan['period']);
+        $balance = $loan['quantity'];
+        $interest = $loan['interest'];
+        $fee = $loan['fee'];
+
+        $projection = [
+            'loan_date' => $loan['loan_date'],
+            'document_type' => $loan['document_type'],
+            'document_number' => $loan['document_number'],
+            'name' => $loan['name'],
+            'balance' => $loan['quantity'],
+            'interest' => $loan['interest'],
+            'fees' => ceil($loan['fees']),
+            'fee' => $loan['fee']
+        ];
+
+        while ($balance>0) {
+
+            $fee = min($fee, ceil($balance*(1+($interest/100))/50)*50);
+
+            $due_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string($period[0]." ".$period[1]."S")), 'Y-m-d');
+            $max_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string("5 DAYS")), 'Y-m-d');
+
+            $interests = $balance * $interest/100;
+            $capital = $fee - $interests;
+            $balance = $balance - $capital;
+
+            $projection['payments'][] = [
+                'due_date'=>$due_date,
+                'max_date'=>$max_date,
+                'interests'=>$interests,
+                'capital'=>$capital,
+                'balance'=>$balance,
+                'fee'=>$fee
+            ];
+        }
+
+        return $projection;
     }
 
     public static function get_loan($loan_id) {

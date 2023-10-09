@@ -1,0 +1,99 @@
+<div id="form_add_times" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar tiempo empleado
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/time">
+            <div class="col-sm-5 border">
+
+                {% if (time != null) %}
+                <h2 class="fs-6 border-bottom fw-semibold">Actualizar tiempo</h2>
+                {% else %}
+                <h2 class="fs-6 border-bottom fw-semibold">Agregar tiempo</h2>
+                {% endif %}
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="number" name="time_id" min="0" max="999999" value="{{time != null ? time.time_id : '0'}}" readonly />
+                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/time"><i class="fas fa-eraser"></i></a>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="internal_code" size="4" value="{{time != null ? time.internal_code : ''}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="time_description" cols="50">{{time != null ? time.time_description : ''}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" name="price" min="0.01" max="9999999" step="0.01" value="{{time != null ? time.price : ''}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    {% if (time != null) %}
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
+                    {% else %}
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Labores</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="table table-striped table-hover" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>ID</th>
+                                <th>Descripción</th>
+                                <th class="quantity">V.U.</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for time in times %}
+                            <tr>
+                                <td>{{time.internal_code}}</td>
+                                <td>{{time.time_description|raw}}</td>
+                                <td class="quantity income">$ {{time.price|number_format(2, ',', '.')}}</td>
+                                <td class="actions text-nowrap">
+                                    {% if (time.status == 2) %}
+                                    <a class="btn btn-sm btn-outline-success p-1 py-0" href="{{path}}/disable/{{time.time_id}}"><i class='fas fa-toggle-on'></i></a>
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/times/edit/{{time.time_id}}"><i class='fas fa-edit'></i></a>
+                                    {% else %}
+                                    <a class="btn btn-sm btn-outline-secondary p-1 py-0" href="{{path}}/enable/{{time.time_id}}"><i class='fas fa-toggle-off'></i></a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

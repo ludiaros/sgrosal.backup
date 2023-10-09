@@ -11,7 +11,6 @@ class SavingsModel {
                 SET
                     date_end='$date_end',
                     funds=$total,
-                    loans=(SELECT SUM(quantity) FROM loans WHERE loan_date>='$date_ini' AND loan_date<='$date_end'),
                     utilities=$collected,
                     insurance=$insurance,
                     updated_by=$updated_by,
@@ -341,7 +340,7 @@ class SavingsModel {
             "
                 SELECT distribution_id,
                 fund_distributions.date_start, fund_distributions.date_end,
-                fund_distributions.funds, fund_distributions.loans, fund_distributions.utilities, fund_distributions.insurance,
+                fund_distributions.funds, fund_distributions.utilities, fund_distributions.insurance,
                 updated.username, fund_distributions.update_date,
                 status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM fund_distributions
