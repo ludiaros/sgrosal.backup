@@ -162,12 +162,27 @@ class Controller {
                     break;
 
                 case 'export':
-                    OrdersViews::open_container($home, $path, $group, $title);
-                    OrdersViews::post();
-                    OrdersViews::close_container();
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='EXPORT') {
+                            $order = OrdersModel::get_order($_POST['order_id'])[0];
+                            $items = OrdersModel::get_order_items($_POST['order_id']);
 
-                    OrdersModel::export_quote_format();
-                    echo "<script>window.location.href = '$path/files/TestLockCell.xls';</script>";
+                            /*OrdersViews::open_container($home, $path, $group, $title);
+                            OrdersViews::pre($order);
+                            OrdersViews::pre($items);
+                            OrdersViews::close_container();*/
+                            $filepath = OrdersModel::export_quote_format($order, $items);
+                            echo "
+                                <script>
+                                    window.location.href = '$path/../../$filepath';
+                                    setTimeout(function() { window.history.go(-1); }, 1000);
+                                </script>
+                            ";
+                        }
+                    }
+                    else {
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
                     break;
 
                 case 'view':

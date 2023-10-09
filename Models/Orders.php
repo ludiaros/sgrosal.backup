@@ -105,70 +105,84 @@ class OrdersModel {
         );
     }
 
-    public static function export_quote_format() {
+    public static function export_quote_format($order, $items) {
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-
-        for ($i=1; $i<=5; $i++) {
-            $sheet->setCellValue('A' . $i, 'Hello A' . $i . ' !');
-        }
 
         $sheet->getProtection()->setSheet(true);
-        $sheet->getStyle('A1:A5')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
 
-        $export_file = "files/TestLockCell.xls";
+        $sheet->setCellValue('A1', "VIVERO EL ROSAL S.A.S");
+        $sheet->mergeCells('A1:G1');
+        $sheet->setCellValue('A2', "FORMATO DE COTIZACIÓN [".$order['order_id']."]");
+        $sheet->mergeCells('A2:G2');
 
-        $writer = new Xls($spreadsheet);
-        $writer->save($export_file);
+        $sheet->setCellValue('A4', "NIT: ");
+        $sheet->getStyle('B4')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('B4:G4')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->mergeCells('B4:G4');
 
-        /*$order_resume = self::get_order_resume($order['order_id']);
+        $sheet->setCellValue('A5', "NOMBRE PROVEEDOR: ");
+        $sheet->getStyle('B5')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('B5:G5')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->mergeCells('B5:G5');
 
-        $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setCellValue('A6', "FECHA: ");
+        $sheet->getStyle('B6')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('B6')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->setCellValue('B6', $order['order_date']);
 
-        $sheet->setCellValue('A1', 'DESDE');
-        $sheet->setCellValue('B1', 'HASTA');
-        $sheet->setCellValue('C1', '# DOC');
-        $sheet->setCellValue('D1', 'NOMBRE');
-        $sheet->setCellValue('E1', 'DESTAJO');
-        $sheet->setCellValue('F1', 'PRESTACIONES');
-        $sheet->setCellValue('G1', 'OTROS');
-        $sheet->setCellValue('H1', 'BALANCE');
+        $sheet->setCellValue('A8', "CÓDIGO");
+        $sheet->setCellValue('B8', "DESCRIPCIÓN");
+        $sheet->setCellValue('C8', "DETALLES");
+        $sheet->setCellValue('D8', "REQUERIDO");
+        $sheet->setCellValue('E8', "DISPONIBLE");
+        $sheet->setCellValue('F8', "PRECIO/U");
+        $sheet->setCellValue('G8', "TOTAL");
+        $sheet->setCellValue('H8', "OBSERVACIONES POR EL PROVEEDOR");
 
-        $sheet->getStyle('A1:H1')->getAlignment()->setHorizontal('center');
-        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
-        $sheet->getStyle('C')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
-        $sheet->getStyle('E:H')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
-
-        for ($i=0; $i<count($order_resume); $i++) {
-
-            $sheet->setCellValue('A'.($i+2), $order_resume[$i]['date_from']);
-            $sheet->setCellValue('B'.($i+2), $order_resume[$i]['date_to']);
-            $sheet->setCellValue('C'.($i+2), $order_resume[$i]['document_number']);
-            $sheet->setCellValue('D'.($i+2), $order_resume[$i]['name']);
-            $sheet->setCellValue('E'.($i+2), $order_resume[$i]['earnings']);
-            $sheet->setCellValue('F'.($i+2), $order_resume[$i]['deductions']);
-            $sheet->setCellValue('G'.($i+2), $order_resume[$i]['other_earnings']);
-            $sheet->setCellValue('H'.($i+2), $order_resume[$i]['net_total']);
+        for ($i=0; $i<count($items); $i++) {
+            $sheet->setCellValue('A'.($i+9), $items[$i]['product_id']);
+            $sheet->setCellValue('B'.($i+9), $items[$i]['product_description']);
+            $sheet->setCellValue('C'.($i+9), $items[$i]['details']);
+            $sheet->setCellValue('D'.($i+9), $items[$i]['approved']);
         }
+
+        $sheet->getStyle('A1:G2')->getAlignment()->setHorizontal('center');
+        $sheet->getStyle('A1:G2')->getFont()->setBold(true);
+        $sheet->getStyle('B6')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
+        $sheet->getStyle('A4:A6')->getFont()->setBold(true);
+        $sheet->getStyle('A8:G8')->getAlignment()->setHorizontal('center');
+        $sheet->getStyle('A8:G8')->getFont()->setBold(true);
+
+        $sheet->getStyle('A9:D'.count($items)+8)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+        $sheet->getStyle('A9:D'.count($items)+8)->getFill()->getStartColor()->setARGB('F0F0F0');
+
+        $sheet->getStyle('E9:H'.count($items)+8)->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+        $sheet->getStyle('D:E')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
+        $sheet->getStyle('F:G')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
+
+        $borders = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ]
+            ]
+        ];
+
+        $sheet->getStyle('A8:H'.count($items)+8)->applyFromArray($borders);
 
         foreach(range('A','H') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
-        $export_file = "files/REPORTE-".$order['order_id']."_".$order['date_ini']."_".$order['date_end'].".xls";
+        $filepath = "files/COTIZACION_".$order['order_id']."_".$order['order_date'].".xls";
 
         $writer = new Xls($spreadsheet);
-        $writer->save($export_file);
+        $writer->save($filepath);
 
-        DB::update(
-            "
-                UPDATE order
-                SET export_file='$export_file'
-                WHERE order_id=".$order['order_id']."
-            "
-        );*/
+        return $filepath;
     }
 
     public static function get_order($order_id) {
