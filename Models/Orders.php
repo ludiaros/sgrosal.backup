@@ -1,6 +1,11 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
+require_once(file_exists("vendor/autoload.php") ? "vendor/autoload.php" : "../vendor/autoload.php");
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xls;
+
 class OrdersModel {
 
     public static function add_order($created_by, $order_date, $department_id, $provider_id, $observations, $items) {
@@ -89,7 +94,33 @@ class OrdersModel {
         );
     }
 
-    public static function export_order($order) {
+    public static function approve_item($order_id, $product_id, $details, $approved) {
+
+        return DB::update(
+            "
+                UPDATE purchase_order_items
+                SET approved=$approved, status=196
+                WHERE order_id=$order_id AND product_id='$product_id' AND details='".htmlentities($details)."'
+            "
+        );
+    }
+
+    public static function export_quote_format() {
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        for ($i=1; $i<=5; $i++) {
+            $sheet->setCellValue('A' . $i, 'Hello A' . $i . ' !');
+        }
+
+        $sheet->getProtection()->setSheet(true);
+        $sheet->getStyle('A1:A5')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
+        $export_file = "files/TestLockCell.xls";
+
+        $writer = new Xls($spreadsheet);
+        $writer->save($export_file);
 
         /*$order_resume = self::get_order_resume($order['order_id']);
 

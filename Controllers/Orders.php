@@ -111,9 +111,6 @@ class Controller {
 
                 case 'review':
                     if (isset($_POST['action'])) {
-                        if (isset($_POST['approved']) && $_POST['approved']!=='' && $_POST['approved']>=0) {
-                        }
-                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $order = OrdersModel::get_order($paths[3])[0];
@@ -123,6 +120,22 @@ class Controller {
                         OrdersViews::form_review_order($path, $order, $items);
                         OrdersViews::close_container();
                     }
+                    break;
+
+                case 'approve':
+                    if (isset($_POST['approved']) && $_POST['approved']!=='' && $_POST['approved']>=0) {
+                        $status = OrdersModel::approve_item(
+                            $_POST['order_id'],
+                            $_POST['product_id'],
+                            $_POST['details'],
+                            $_POST['approved']
+                        );
+                        if ($status===true) {
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    //ERROR MESSAGE
+                    echo "<script>window.history.go(-1);</script>";
                     break;
 
                 case 'quote':
@@ -145,7 +158,16 @@ class Controller {
                             OrdersViews::close_container();
                         }
                     }
-                    //echo "<script>window.history.go(-1);</script>";
+                    echo "<script>window.history.go(-1);</script>";
+                    break;
+
+                case 'export':
+                    OrdersViews::open_container($home, $path, $group, $title);
+                    OrdersViews::post();
+                    OrdersViews::close_container();
+
+                    OrdersModel::export_quote_format();
+                    echo "<script>window.location.href = '$path/files/TestLockCell.xls';</script>";
                     break;
 
                 case 'view':

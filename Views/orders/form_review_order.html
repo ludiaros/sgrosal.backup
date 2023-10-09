@@ -5,10 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/review">
-
-            <input type="hidden" name="order_id" value="{{order.order_id}}" />
-
+        <div class="row m-0 p-0">
             <div class="col-sm border">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -29,7 +26,7 @@
                     </div>
                 </div>
 
-                <div style="height:34.95em; overflow-y:scroll;">
+                <div style="height:31.45em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
@@ -55,8 +52,9 @@
                                 </td>
 
                                 <td style="width:10em !important;" class="text-nowrap">
-                                    <form method="POST" action="{{path}}/review">
+                                    <form method="POST" action="{{path}}/approve">
                                         <div class="input-group input-group-sm">
+                                            <input type="hidden" name="order_id" value="{{order.order_id}}" />
                                             <input type="hidden" name="order_id" value="{{item.order_id}}" />
                                             <input type="hidden" name="product_id" value="{{item.product_id}}" />
                                             <input type="hidden" name="details" value="{{item.details}}" />
@@ -76,6 +74,7 @@
                                         $ {{quote[1]|number_format(0, ',', '.')}}
                                     </button>
                                     <form class="dropdown-menu" method="POST" action="{{path}}/quote">
+                                        <input type="hidden" name="order_id" value="{{order.order_id}}" />
                                         <input type="hidden" name="order_id" value="{{item.order_id}}" />
                                         <input type="hidden" name="product_id" value="{{item.product_id}}" />
                                         <input type="hidden" name="details" value="{{item.details}}" />
@@ -113,6 +112,7 @@
                                         <i class="fas fa-plus"></i>
                                     </button>
                                     <form class="dropdown-menu" method="POST" action="{{path}}/quote">
+                                        <input type="hidden" name="order_id" value="{{order.order_id}}" />
                                         <input type="hidden" name="order_id" value="{{item.order_id}}" />
                                         <input type="hidden" name="product_id" value="{{item.product_id}}" />
                                         <input type="hidden" name="details" value="{{item.details}}" />
@@ -145,7 +145,13 @@
                         </tbody>
                     </table>
                 </div>
+                <form method="POST" action="{{path}}/export">
+                    <input type="hidden" name="order_id" value="{{order.order_id}}" />
+                    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                        <button class="btn btn-sm btn-info" name="action" value="EXPORT"><i class="fas fa-download"></i> EXPORTAR</button>
+                    </div>
+                </form>
             </div>
-        </form>
+        </div>
     </div>
 </div>
