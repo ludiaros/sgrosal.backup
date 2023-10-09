@@ -149,7 +149,31 @@
                     <input type="hidden" name="order_id" value="{{order.order_id}}" />
                     <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                         <button class="btn btn-sm btn-secondary" name="action" value="EXPORT"><i class="fas fa-download"></i> EXPORTAR FORMATO</button>
-                        <button class="btn btn-sm btn-success" name="action" value="IMPORT"><i class="fas fa-upload"></i> IMPORTAR COTIZACI&Oacute;N</button>
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#upload"><i class="fas fa-upload"></i> IMPORTAR COTIZACI&Oacute;N</button>
+                    </div>
+
+                    <div class="modal fade" id="upload" tabindex="-1" aria-labelledby="uploadTitle" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h1 class="modal-title fs-5" id="uploadTitle">Importar cotizaci&oacute;n</h1>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fas fa-file-excel"></i></label>
+                                            <input class="form-control p-0 px-2" type="file" name="file" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button class="btn btn-success" name="action" value="IMPORT"><i class="fas fa-upload"></i> IMPORTAR</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>

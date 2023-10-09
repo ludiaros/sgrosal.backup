@@ -179,6 +179,12 @@ class Controller {
                                 </script>
                             ";
                         }
+                        if ($_POST['action']=='IMPORT') {
+                            OrdersViews::open_container($home, $path, $group, $title);
+                            OrdersViews::pre($_POST);
+                            OrdersViews::pre($_FILES);
+                            OrdersViews::close_container();
+                        }
                     }
                     else {
                         echo "<script>window.location.href = '$path';</script>";

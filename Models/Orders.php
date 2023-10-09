@@ -68,7 +68,7 @@ class OrdersModel {
         return false;
     }
 
-    public static function add_product_quote($order_id, $product_id, $details, $provider, $price, $observations) {
+    public static function add_product_quote($order_id, $product_id, $details, $provider_name, $price, $observations) {
 
         return DB::insert(
             "
@@ -76,7 +76,7 @@ class OrdersModel {
                     order_id,
                     product_id,
                     details,
-                    provider,
+                    provider_name,
                     price,
                     observations,
                     status
@@ -85,7 +85,7 @@ class OrdersModel {
                     $order_id,
                     '$product_id',
                     '".htmlentities($details)."',
-                    '".htmlentities($provider)."',
+                    '".htmlentities($provider_name)."',
                     $price,
                     '".htmlentities($observations)."',
                     2
@@ -223,12 +223,12 @@ class OrdersModel {
                     purchase_order_items.invoiced*purchase_order_items.final_price AS value,
                     GROUP_CONCAT(
                         CONCAT(
-                            purchase_order_quotes.provider, '|',
+                            purchase_order_quotes.provider_name, '|',
                             purchase_order_quotes.price, '|',
                             purchase_order_quotes.observations, '|',
                             purchase_order_quotes.status
                         )
-                        ORDER BY purchase_order_quotes.provider
+                        ORDER BY purchase_order_quotes.provider_name
                         SEPARATOR '!'
                     ) AS quotes,
                     MIN(purchase_order_quotes.price) AS min_price,
