@@ -43,6 +43,25 @@ class Utilities {
         }
     }
 
+    public static function save_file($file) {
+
+        if ($file['error'] == 4) {
+            //return "Debe incluir un archivo";
+        }
+        else {
+            $target_project = "";
+            $target_file = "files/".rand(1000, 9999).basename($file['name']);
+            //$file_type = strtolower(pathinfo($target_project.$target_file, PATHINFO_EXTENSION));
+
+            if (move_uploaded_file($file['tmp_name'], $target_project.$target_file)) {
+                return $target_file;
+            }
+            else {
+                return "Ha ocurrido un error, intente nuevamente";
+            }
+        }
+    }
+
     public static function get_pagination($page, $pages, $array) {
 
         if ($array!=null) {

@@ -145,7 +145,7 @@
                         </tbody>
                     </table>
                 </div>
-                <form method="POST" action="{{path}}/export">
+                <form method="POST" action="{{path}}/export" enctype="multipart/form-data">
                     <input type="hidden" name="order_id" value="{{order.order_id}}" />
                     <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                         <button class="btn btn-sm btn-secondary" name="action" value="EXPORT"><i class="fas fa-download"></i> EXPORTAR FORMATO</button>
