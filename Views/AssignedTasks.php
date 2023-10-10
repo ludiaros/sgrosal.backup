@@ -55,6 +55,21 @@ class AssignedTaskViews extends View {
         );
     }
 
+    public static function form_add_times($path, $times, $time) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/assigned_tasks');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_times.html',
+            [
+                'path' => $path,
+                'times' => $times,
+                'time' => $time
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/assigned_tasks');

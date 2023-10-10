@@ -178,6 +178,35 @@ class AssignedTaskModel {
         );
     }
 
+    public static function get_task_times($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            if (isset($filter['task_id']) && $filter['task_id']!='') {
+                $where .= " AND assigned_task_times.task_id=".$filter['task_id'];
+            }
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND assigned_task_times.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    assigned_task_times.time_id, assigned_task_times.task_id,
+                    assigned_task_times.day, assigned_task_times.start_hour, assigned_task_times.end_hour,
+                    assigned_task_times.details,
+                    user_accounts.username AS created_by, assigned_task_times.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM assigned_task_times
+                LEFT JOIN user_accounts ON user_accounts.user_id=assigned_task_times.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=assigned_task_times.status
+                WHERE $where
+            "
+        );
+    }
+
     public static function get_assigned_task($task_id) {
 
         return DB::select(
