@@ -1,5 +1,6 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
 class PDVDispatchModel {
 
@@ -56,6 +57,28 @@ class PDVDispatchModel {
                 WHERE partial_id=$partial_id AND product_id=$product_id AND details='$details'
             "
         );
+    }
+
+    public static function sync_referral_partial_items($referral_type, $referral_id) {
+
+        $items = PG::query(
+            "
+                SELECT TRIM(mcnproduct) AS mcnproduct, SUM(mcncantid)
+                FROM manager_rosal.mngmcn
+                WHERE mcnref1 LIKE '%$referral_type,$referral_id%'
+            "
+        );
+
+        $updates = [];
+        foreach ($items as $item) {
+            $updates[] = "
+                UPDATE referral_partial_items
+                SET amended=".$item['mcncantid']."
+                WHERE referral_type='".$referral_type."' AND referral_id='$referral_id' AND product_id='".$item['mcnproduct']."'
+            ";
+        }
+        DB::set_debug(true);
+        DB::update(implode(';', $updates));
     }
 
     public static function delete_referral_partial($partial_id) {
@@ -130,6 +153,27 @@ class PDVDispatchModel {
         );
     }
 
+    public static function get_referral_partial($partial_type, $partial_id) {
+
+        $where = "referral_partials.partial_type=$partial_type AND referral_partial_items.partial_id=$partial_id";
+
+        return DB::select(
+            "
+                SELECT
+                    referral_partials.partial_id,
+                    referral_partials.dispatch_date,
+                    referral_partials.referral_type, referral_partials.referral_id,
+                    created.username AS created_by, referral_partials.creation_date,
+                    delivered.name AS delivered_by, referral_partials.delivery_date,
+                    referral_partials.status
+                FROM referral_partials
+                LEFT JOIN user_accounts AS created ON created.user_id=referral_partials.created_by
+                LEFT JOIN user_data AS delivered ON delivered.user_data_id=referral_partials.delivered_by
+                WHERE $where
+            "
+        );
+    }
+
     public static function get_referral_partials($filter=null) {
 
         $where = self::get_filter_query($filter);
@@ -196,6 +240,10 @@ class PDVDispatchModel {
                         AND user_accounts.referrals_id=".$filter['user_id']."
                     ";
                 break;*/
+            }
+
+            if (isset($filter['partial_id']) && $filter['partial_id']!=='') {
+                $where .= " AND referral_partial_items.partial_id=".$filter['partial_id'];
             }
 
             if (isset($filter['referral_type']) && is_array($filter['referral_type'])) {

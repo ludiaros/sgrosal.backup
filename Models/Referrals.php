@@ -724,9 +724,11 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             IFNULL(partials.dispatched, 0), '|',
                             IFNULL(partials.received, 0), '|',
+                            IFNULL(partials.amended, 0), '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
+                        ORDER BY products.product_description
                         SEPARATOR '!'
                     ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -739,7 +741,10 @@ class ReferralsModel {
                     referral_items.zone_id=referrals.zone_id
 
                 LEFT JOIN (
-                    SELECT referral_type, referral_id, product_id, details, SUM(quantity) AS dispatched, SUM(received) AS received
+                    SELECT
+                        referral_type, referral_id,
+                        product_id, details,
+                        SUM(quantity) AS dispatched, SUM(received) AS received, SUM(amended) AS amended
                     FROM referral_partial_items
                     GROUP BY referral_type, referral_id, product_id, details
                 ) AS partials ON    partials.referral_type=referral_items.referral_type AND

@@ -110,6 +110,11 @@ class Controller {
                     }
                     break;
 
+                case 'update':
+                    PDVDispatchModel::sync_referral_partial_items($paths[3], $paths[4]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'delete':
                     PDVDispatchModel::delete_referral_partial($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
