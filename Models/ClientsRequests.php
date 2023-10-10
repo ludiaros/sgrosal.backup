@@ -71,11 +71,12 @@ class ClientsRequestsModel {
 
     }
 
-    public static function complete_request($request_id, $product_id) {
+    public static function complete_request($request_id, $product_id, $details) {
         DB::update(
             "
                 UPDATE requests_products
                 SET
+                    details = '".htmlentities($details)."',
                     status = 201
                 WHERE request_id =$request_id AND product_id =$product_id
             "
@@ -111,7 +112,7 @@ class ClientsRequestsModel {
                 LEFT JOIN user_accounts AS created ON created.user_id=clients_requests.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status = requests_products.status
                 WHERE $where
-                ORDER BY $order
+                ORDER BY status_descriptions.status, $order
 
             "
         );

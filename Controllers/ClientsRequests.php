@@ -37,6 +37,11 @@ class Controller {
           echo "<script>window.location.href = '$path';</script>";
           break;
 
+        case 'page':
+          $_SESSION[$appname][$path]['page'] = $paths[3];
+          echo "<script>window.location.href = '$path';</script>";
+          break;
+
         case 'add':
           if (isset($_POST['delete'])) {
             unset($_SESSION[$appname][$path]['request']['items'][$_POST['delete']]);
@@ -119,8 +124,16 @@ class Controller {
         break;
 
         case 'complete':
-          ClientsRequestsModel::complete_request($paths[3], $paths[4]);
-          echo "<script>window.location.href = '$path';</script>";
+          if(isset($_POST['action'])) {
+            ClientsRequestsModel::complete_request($paths[3], $paths[4], $_POST['details']);
+            echo "<script>window.location.href = '$path';</script>";
+          } else {
+            $request = ClientsRequestsModel::get_client_request($paths[3], $paths[4])[0];
+
+            ClientsRequestsViews::open_container($home, $path, $group, $title);
+            ClientsRequestsViews::form_complete_request($path, $request);
+            ClientsRequestsViews::close_container();
+          }
         break;
 
         case 'delete':
@@ -144,16 +157,21 @@ class Controller {
       $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : '';
       $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
       $filter['product'] = isset($session[$path]['filter']['product']) ? $session[$path]['filter']['product'] : '';
-      $filter['status'] = isset($session[$path]['filter']['status'])   ? $session[$path]['filter']['status'] : array(200);
+      $filter['status'] = isset($session[$path]['filter']['status'])   ? $session[$path]['filter']['status'] : array(200, 201);
 
       $filter['status_options'] = Utilities::get_status_descriptions('clients_requests');
 
       $clients_requests = ClientsRequestsModel::get_clients_requests($filter);
 
+      $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+      $paginator = Utilities::get_pagination($page, $pages, $clients_requests);
+      $clients_requests = $paginator['slice'];
+
       ClientsRequestsViews::open_container($home, $path, $group, $title);
       ClientsRequestsViews::form_actions($path, $actions);
       ClientsRequestsViews::form_filter($path, $filter);
       ClientsRequestsViews::list_requests($path, $clients_requests, $actions);
+      ClientsRequestsViews::form_pagination($path, $paginator);
       ClientsRequestsViews::close_container();
 
     }

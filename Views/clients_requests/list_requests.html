@@ -59,15 +59,6 @@
             href="{{path}}/delete/{{client_request.request_id}}/{{client_request.product_id}}"
             title="Eliminar solicitud"><i class="fas fa-trash"></i></a>
           {% endif %}
-
-          {% if client_request.status == 201 %}
-          <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print"
-            href="{{path}}/edit/{{client_request.request_id}}/{{client_request.product_id}}" title="Editar solicitud"><i
-              class="fas fa-edit"></i></a>
-          <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete"
-            href="{{path}}/delete/{{client_request.request_id}}/{{client_request.product_id}}"
-            title="Eliminar solicitud"><i class="fas fa-trash"></i></a>
-          {% endif %}
         </td>
       </tr>
       {% endfor %}
