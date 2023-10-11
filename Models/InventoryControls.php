@@ -24,7 +24,7 @@ class ControlsModel {
                     '".htmlentities($observations)."',
                     $created_by,
                     NOW(),
-                    3
+                    150
                 )
             "
         );
@@ -71,7 +71,7 @@ class ControlsModel {
                 SET
                     reviewed_by=$reviewed_by,
                     review_date=NOW(),
-                    status=2
+                    status=154
                 WHERE control_id=$control_id
             "
         );
@@ -132,8 +132,12 @@ class ControlsModel {
         $order = (isset($filter['order']) ? $filter['order'] : "inventory_controls.status ASC");
 
         if ($filter!=null) {
-            if (isset($filter['control_status']) && is_numeric($filter['control_status'])) {
-                $where .= " AND inventory_controls.status=".$filter['control_status']."";
+
+            if (isset($filter['keyword']) && $filter['keyword']!='') {
+                $where .= " AND assigned_to LIKE '%".$filter['keyword']."%'";
+            }
+            if (isset($filter['status']) && is_array($filter['status'])) {
+                $where .= " AND inventory_controls.status IN (".implode(',', $filter['status']).")";
             }
         }
 
@@ -162,6 +166,7 @@ class ControlsModel {
             "
         );
     }
+
     public static function get_inventory_control_items($filter=null) {
 
         $where = "1";
@@ -231,7 +236,5 @@ class ControlsModel {
             "
         );
     }
-
 }
-
 ?>
