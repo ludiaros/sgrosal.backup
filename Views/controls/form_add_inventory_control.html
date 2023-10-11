@@ -10,14 +10,14 @@
                 <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group mb-1">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 ps-2 pe-1" type="date" name="control_date" value="{{resume.control_date != null ? resume.control_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}" required />
                     </div>
                 </div>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group mb-1">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
                             {% for warehouse in warehouses %}
@@ -32,7 +32,7 @@
                 <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group mb-1">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id}}" />
@@ -50,7 +50,7 @@
                 <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group mb-1">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="observations" size="50" value="{{resume.observations}}" placeholder="Observaciones..." />
                     </div>
@@ -58,8 +58,10 @@
 
                 <br/>
 
+            </div>
+            <div class="col-sm-7 d-flex flex-column gap-2">
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-0">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
                         <span class="form-control w-auto p-0 px-2 select search" id="products">
                             <input type="hidden" id="product_id" name="product_id" value="" />
@@ -83,15 +85,7 @@
                         </span>
                     </div>
                 </div>
-                <br/>
-
-                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-danger" name="action" value="CLEAR"><i class="fas fa-eraser button delete"></i> BORRAR</button>
-                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
-                </div>
-            </div>
-            <div class="col-sm-7 d-inline-flex flex-row gap-2">
-                <div class="input-group my-0">
+                <div class="input-group my-2">
                     <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
                         <table class="table table-hover w-100 m-0 p-0" id="item-list">
                             <tbody>
@@ -106,6 +100,10 @@
                         </table>
                     </div>
                 </div>
+            </div>
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-danger" name="action" value="CLEAR"><i class="fas fa-eraser button delete"></i> BORRAR</button>
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
             </div>
         </form>
     </div>
