@@ -110,7 +110,7 @@ class HandbooksModel {
 
     public static function update_handbook_section($home, $user_id, $hb_section_id, $content) {
 
-        $file = "/../handbooks/".$hb_section_id.".html";
+        $file = "handbooks/".$hb_section_id.".html";
 
         if ($content!="") {
             $document = new DOMDocument();
@@ -123,13 +123,13 @@ class HandbooksModel {
                 $old_src = $image->getAttribute("src");
                 $new_src = $hb_section_id."_".rand(1000, 9999).".png";
 
-                if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../handbooks/")) {
+                if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../Views/handbooks/handbooks")) {
 
-                    $content = str_replace($old_src, $home."/handbooks/".$new_src, $content);
+                    $content = str_replace($old_src, __DIR__."/../Views/handbooks/handbooks/".$new_src, $content);
                 }
             }
         }
-        file_put_contents(__DIR__.$file, $content);
+        file_put_contents(__DIR__."/../Views/handbooks/".$file, $content);
 
         return DB::update(
             "
