@@ -5,7 +5,7 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 class ControlsModel {
 
     public static function add_inventory_control($created_by, $control_date, $warehouse_id, $assigned_to, $observations, $items) {
-DB::set_debug(true);
+
         $status = DB::insert(
             "
                 INSERT IGNORE INTO inventory_controls (
