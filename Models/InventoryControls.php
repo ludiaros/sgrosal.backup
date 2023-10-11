@@ -266,7 +266,7 @@ DB::set_debug(true);
             }
 
             if (isset($filter['keyword']) && $filter['keyword']!='') {
-                $where .= " AND assigned_to LIKE '%".$filter['keyword']."%'";
+                $where .= " AND LOWER(IFNULL(user_data.name, wh_manager.username)) LIKE '%".strtolower($filter['keyword'])."%'";
             }
             if (isset($filter['status']) && is_array($filter['status'])) {
                 $where .= " AND inventory_controls.status IN (".implode(',', $filter['status']).")";
