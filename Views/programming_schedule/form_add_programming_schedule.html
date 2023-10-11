@@ -5,32 +5,52 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_request" class="row m-0 p-4" method="POST" action="{{path}}/add">
+        <form id="form_add_programming_schedule" class="row m-0 p-4" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Nueva programación</h2>
 
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 ps-2 pe-1" type="date" name="end_date"
-                            value="{{resume.end_date != null ? resume.end_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}"
-                            required />
-                    </div>
-                </div>
-                <br />
-                <div class="d-inline-flex flex-row gap-2 my-2">
-                    <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="name" value="{{resume.name}}"
-                            placeholder="Nombres completos..." />
+                        <input class="form-control p-0 px-2" type="text" name="title" value="{{resume.title}}"
+                            placeholder="Título programación..." />
                     </div>
                 </div>
-                <br />
+
+                <br>
+
+                <div class="d-inline-flex flex-row gap-2 my-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br>
+
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
-                        <label class="input-group-text"><i class="fas fa-phone"></i></label>
-                        <input class="form-control p-0 px-2" type="number" name="phone" value="{{resume.phone}}"
-                            placeholder="Télefono" />
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="start_date"
+                            value="{{resume.start_date != null ? resume.start_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}"
+                            required />
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="end_date"
+                        value="{{resume.end_date != null ? resume.end_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}"
+                        required />
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2 my-2">
+                    <div class="input-group">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="start_hour" value="{{resume.start_hour != null ? resume.start_hour: ''}}" required/>
+                        <input class="form-control p-0 px-2" type="time" name="end_hour" value="{{resume.end_hour != null ? resume.end_hour: ''}}" required/>
                     </div>
                 </div>
 
@@ -40,16 +60,16 @@
             <div class="col-sm-7">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
-                        <span class="form-control w-auto p-0 px-2 select search" id="products">
-                            <input type="hidden" id="product_id" name="product_id" value="" />
-                            <input class="border-0" id="product_id_visible" type="text" size="25"
-                                placeholder="Seleccione producto..." autocomplete="off" />
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control w-auto p-0 px-2 select search" id="employees">
+                            <input type="hidden" id="employee_id" name="employee_id" value="" />
+                            <input class="border-0" id="employee_id_visible" type="text" size="25"
+                                placeholder="Seleccione trabajador..." autocomplete="off" />
 
                             <ul class="select-content list-group list-group-flush">
-                                {% for product in products %}
-                                <li class="product_ids list-group-item m-0 p-1" data-value="{{product[0]}}">
-                                    [{{product[0]}}]<br />{{product[1]|raw}}
+                                {% for employee in employees %}
+                                <li class="employee_ids list-group-item m-0 p-1" data-value="{{employee[3]}}">
+                                    [C.C {{employee[3]}}]<br />{{employee[4]|raw}}
                                 </li>
                                 {% endfor %}
                             </ul>
@@ -59,17 +79,24 @@
                 <br />
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-1">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-hashtag"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="99999"
-                            value="1" />
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-days"></i></label>
+                        <select name="work_day">
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                            <option value="Viernes">Viernes</option>
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo">Domingo</option>
+                        </select>
                     </div>
                 </div>
                 <br />
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-1">
-                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control w-auto p-0 px-2" name="details" rows="1" cols="50"
-                            placeholder="Detalles..."></textarea>
+                <div class="d-inline-flex flex-row gap-2 my-2">
+                    <div class="input-group">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="work_start_hour" value="{{resume.work_start_hour != null ? resume.work_start_hour: ''}}" required/>
+                        <input class="form-control p-0 px-2" type="time" name="work_end_hour" value="{{resume.work_end_hour != null ? resume.work_end_hour: ''}}" required/>
                     </div>
                 </div>
                 <br />
@@ -84,26 +111,31 @@
                                 <tr class="sticky-top z-3">
                                     <th>ID</th>
                                     <th>Nombre</th>
-                                    <th class="text-end">Cant.</th>
+                                    <th>Día</th>
+                                    <th>H. ent.</th>
+                                    <th>H. sal.</th>
                                     <th class="actions"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for item in items %}
+                                {% for employee in selected_employees %}
                                 <tr>
-                                    <td class="py-1">{{item.product_id}}</td>
-                                    <td class="text-nowrap">
-                                        <p class="m-0 p-0">{{products[item.product_id][1]|raw}}</p>
-                                        {% if (item.details != '') %}
+                                    <td class="py-1">{{employee.employee_id}}</td>
+                                    <td><p class="m-0 p-0">{{employees[employee.employee_id][4]|raw}}</p></td>
+                                    <td class="py-1">
+                                        {% if (employee.work_day != '') %}
                                         <p class="description description-md fst-italic text-secondary m-0 p-0">
-                                            {{item.details|raw}}</p>
+                                            {{employee.work_day|raw}}</p>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <p class="quantity income m-0 p-0">{{item.quantity}}</p>
+                                        <p class="quantity income m-0 p-0">{{employee.work_start_hour}}</p>
+                                    </td>
+                                    <td>
+                                        <p class="quantity income m-0 p-0">{{employee.work_end_hour}}</p>
                                     </td>
                                     <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1"
-                                            name="delete" value="{{item.product_id}}"><i class="fas fa-times"></i></td>
+                                            name="delete" value="{{employee.employee_id}}"><i class="fas fa-times"></i></td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

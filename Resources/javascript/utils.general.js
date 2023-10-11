@@ -367,6 +367,10 @@ window.addEvent(
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
         }
 
+        if($('form_add_programming_schedule') != null) {
+            if($('employees') != null) { add_select('employee', 'li', '', null, null, null)}
+        }
+
         if ($('form_update_inventory_control')!=null) {
             $$('input').each(
                 function(input) {

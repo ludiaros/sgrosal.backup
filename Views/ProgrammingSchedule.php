@@ -13,7 +13,7 @@ class ProgrammingScheduleViews extends View {
         $loader = new FilesystemLoader(__DIR__ . '/programming_schedule');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
-            'list_programming_tasks.html',
+            'list_programming_schedule.html',
             [
                 'path' => $path,
                 'programming_tasks' => $programming_tasks,
@@ -23,7 +23,7 @@ class ProgrammingScheduleViews extends View {
 
     }
 
-    public static function form_add_programming_schedule($path, $employees, $items, $resume) {
+    public static function form_add_programming_schedule($path, $employees, $departments, $selected_employees, $resume) {
 
         $loader = new FilesystemLoader(__DIR__ . '/programming_schedule');
         $twig = new Environment($loader);
@@ -32,8 +32,9 @@ class ProgrammingScheduleViews extends View {
             [
                 'path' => $path,
                 'employees' => $employees,
-                'items' => $items,
-                'resume' => $resume
+                'departments' => $departments,
+                'resume' => $resume,
+                'selected_employees' => $selected_employees
             ]
         );
 
