@@ -130,9 +130,9 @@ a.redirect { color: #198754 !important;}
 
 #section-list button { font-size:0.6em !important; border-bottom:1px solid; width:4.75em !important; }
 
-#products ul li { font-size:0.75em; }
-#lines ul { font-size:0.75em; }
-#item-list { font-size:0.75em; }
+#products ul li { font-size:0.8em; }
+#lines ul { font-size:0.8em; }
+#item-list { font-size:0.8em; }
 
 #worker-data .input-group * { font-size:0.85em; }
 

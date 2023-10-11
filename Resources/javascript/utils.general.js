@@ -668,8 +668,8 @@ window.addEvent(
                             $('job_id_visible').value = e.innerHTML.replaceAll('<br>', ' ');
 
                             $('precio_unidad').readOnly = true;
-                            console.log(parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.')));
-                            $('precio_unidad').value = parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.'));
+                            //console.log(parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.')));
+                            $('precio_unidad').value = parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace('.', '').replace(',', '.'));
 
                             if ($('precio_unidad').value=='0') {
                                 $('precio_unidad').readOnly = false;

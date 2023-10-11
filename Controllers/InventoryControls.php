@@ -36,7 +36,7 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'page':
                     $_SESSION[$appname][$path]['page'] = $paths[3];
@@ -72,7 +72,7 @@ class Controller {
                                 );
                                 if ($status) {
                                     unset($_SESSION[$appname][$path]['control']['resume']);
-                                    echo "<script>window.location.href = '$path/control';</script>";
+                                    echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                         }
@@ -83,6 +83,8 @@ class Controller {
                     if (isset($_POST['delete'])) {
                         unset($_SESSION[$appname][$path]['control']['items'][$_POST['delete']]);
                     }
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     $filter['status'] = array(2);
                     $filter['has_storage'] = true;
@@ -107,7 +109,7 @@ class Controller {
                     $controls = ControlsModel::get_inventory_controls($filter);
 
                     ControlsViews::open_container($home, $path, $group, $title);
-                    ControlsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $filter['control_status']);
+                    ControlsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $filter['status']);
                     ControlsViews::close_container();
                     break;
 
@@ -152,18 +154,22 @@ class Controller {
                     break;
 
                 case 'copy':
-                    unset($_SESSION[$appname][$path]['control']['items']);
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     $filter['control_id'] = $paths[3];
-                    $control_items = ControlsModel::get_inventory_control_items($filter);
+                    $items = ControlsModel::get_inventory_control_items($filter);
 
-                    foreach ($control_items as $item) {
+                    foreach ($items as $item) {
                         $_SESSION[$appname][$path]['control']['items'][$item['product_id']] = "'".$item['product_id']."'";
                     }
-                    echo "<script>window.location.href = '$path';</script>";
+                    echo "<script>window.location.href = '$path/add';</script>";
                     break;
 
                 case 'print':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $full = (isset($paths[4]) ? $paths[4]: null);
                     $filter['control_id'] = $paths[3];
                     $control_items = ControlsModel::get_inventory_control_items($filter);
@@ -182,17 +188,23 @@ class Controller {
                 case 'view':
                     if (isset($_POST['index'])) {
                         $item = $_POST['items'][$_POST['index']];
+
                         ControlsModel::add_control_item_observation(
                             $_SESSION[$appname]['profile']['id'],
                             $item['control_id'],
                             $item['product_id'],
                             $item['observations']
                         );
+
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         $filter['control_id'] = $paths[3];
                         $control_items = ControlsModel::get_inventory_control_items($filter);
+
                         ControlsViews::open_container($home, $path, $group, $title);
                         ControlsViews::form_view_inventory_control($path,$control_items);
                         ControlsViews::close_container();
@@ -207,6 +219,10 @@ class Controller {
         else {
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
+            }
+
+            if (in_array($_SESSION[$appname]['profile']['role'], ['VD03'])) {
+                echo "<script>window.location.href = '$path/update';</script>";
             }
 
             $session = $_SESSION[$appname];
