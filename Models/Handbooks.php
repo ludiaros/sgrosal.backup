@@ -8,8 +8,24 @@ class HandbooksModel {
 
         DB::insert(
             "
-                INSERT INTO handbooks (department_id, position_name, handbook_title, handbook_description, created_by, creation_date, status)
-                VALUES ($department_id, '$position_name', '$handbook_title', '$handbook_description', $created_by, NOW(), 110)
+                INSERT INTO handbooks (
+                    department_id,
+                    position_name,
+                    handbook_title,
+                    handbook_description,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    $department_id,
+                    '".htmlentities($position_name)."',
+                    '".htmlentities($handbook_title)."',
+                    '".htmlentities($handbook_description)."',
+                    $created_by,
+                    NOW(),
+                    110
+                )
             "
         );
     }
