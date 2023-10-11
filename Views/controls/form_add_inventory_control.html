@@ -1,13 +1,13 @@
-<div id="form_add_inventory_control" class="card">
+<div class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Agregar control de inventario
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/add">
+        <form id="form_add_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -52,7 +52,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="observations" size="50" value="{{resume.observations}}" placeholder="Observaciones..." />
+                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="50" value="{{resume.observations}}" placeholder="Observaciones..."></textarea>
                     </div>
                 </div>
             </div>
