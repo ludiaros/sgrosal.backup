@@ -107,6 +107,9 @@ class DispatchModel {
 
             if (isset($filter['order_by']) && $filter['order_by']!=='') {
                 switch ($filter['order_by']) {
+                    case 'id':
+                        $order_by = "referral_items.status DESC, referral_items.product_id ".$filter['order_asc'];
+                    break;
                     case 'section':
                         $order_by = "referral_items.status DESC, referral_items.section ".$filter['order_asc'];
                     break;

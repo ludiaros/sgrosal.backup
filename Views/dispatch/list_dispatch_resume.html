@@ -52,7 +52,7 @@
                             {% set order_asc = dispatch_resume.filter.order_asc %}
                             {% set sort_arrow = (dispatch_resume.filter.order_asc == 'ASC' ? 'up' : 'down') %}
                             <tr class="sticky-top z-3">
-                                <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/section/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'section' ? '-'~sort_arrow : ''}}"></i> Sec</a></th>
+                                <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/id/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'id' ? '-'~sort_arrow : ''}}"></i> ID</a></th>
                                 <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/product/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'product' ? '-'~sort_arrow : ''}}"></i> Producto</a></th>
                                 <th class="text-nowrap"><a class="nav-link" href="{{path}}/sort/route/{{order_asc}}/{{i}}"><i class="fas fa-sort{{order_by == 'route' ? '-'~sort_arrow : ''}}"></i> Cliente</a></th>
                                 <th class="quantity" title="Extrayendo">Ext.</th>
@@ -63,8 +63,7 @@
                         <tbody>
                             {% for item in dispatch_resume.data %}
                             <tr class="p-0">
-                                <td class="p-0">{{item.section}}</td>
-
+                                <td class="p-0">{{item.product_id}}</td>
                                 <td class="p-0" title="{{item.product_description}}">
                                     <p class="description description-sm m-0 p-0">
                                         {% if (item.status == '21') %}

@@ -165,7 +165,7 @@ class Controller {
                 $filter['client'] = isset($session[$path]['filter'][$i]['client']) ? $session[$path]['filter'][$i]['client'] : '';
                 $filter['sections'] = isset($session[$path]['filter'][$i]['sections']) ? $session[$path]['filter'][$i]['sections'] : $subsections[$i];
                 $filter['checkall'] = isset($session[$path]['filter'][$i]['checkall']) ? $session[$path]['filter'][$i]['checkall'] : false;
-                $filter['order_by'] = isset($session[$path]['filter'][$i]['order_by']) ? $session[$path]['filter'][$i]['order_by'] : "section";
+                $filter['order_by'] = isset($session[$path]['filter'][$i]['order_by']) ? $session[$path]['filter'][$i]['order_by'] : "product";
                 $filter['order_asc'] = isset($session[$path]['filter'][$i]['order_asc']) ? $session[$path]['filter'][$i]['order_asc'] : "ASC";
                 $_SESSION[$appname][$path]['filter'][$i]['sections'] = $filter['sections'];
                 $dispatch_resumes[] = array(
