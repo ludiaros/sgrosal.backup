@@ -517,6 +517,19 @@ window.addEvent(
             );
         }
 
+        if ($('check_items')!=null) {
+            $('check_items').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[name^="items"]').each(
+                        function(cb) {
+                            cb.checked = $('check_items').checked;
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('check_invoices')!=null) {
             $('check_invoices').addEvent(
                 'change',

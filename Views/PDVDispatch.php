@@ -39,6 +39,21 @@ class PDVDispatchViews extends View {
         );
     }
 
+    public static function form_view_ticket($path, $partial, $items) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_ticket.html',
+            [
+                'path' => $path,
+                'partial' => $partial,
+                'items' => $items
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/pdvdispatch');

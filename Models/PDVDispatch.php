@@ -44,8 +44,11 @@ class PDVDispatchModel {
                         $multi=true
                     );
                 }
+
+                return $partial;
             }
         }
+        return null;
     }
 
     public static function review_referral_partial_items($reviewed_by, $partial_id, $product_id, $details, $received) {
@@ -153,16 +156,15 @@ class PDVDispatchModel {
         );
     }
 
-    public static function get_referral_partial($partial_type, $partial_id) {
+    public static function get_referral_partial($partial_id) {
 
-        $where = "referral_partials.partial_type=$partial_type AND referral_partial_items.partial_id=$partial_id";
+        $where = "referral_partials.partial_id=$partial_id";
 
         return DB::select(
             "
                 SELECT
                     referral_partials.partial_id,
                     referral_partials.dispatch_date,
-                    referral_partials.referral_type, referral_partials.referral_id,
                     created.username AS created_by, referral_partials.creation_date,
                     delivered.name AS delivered_by, referral_partials.delivery_date,
                     referral_partials.status
@@ -184,7 +186,6 @@ class PDVDispatchModel {
                 SELECT
                     referral_partials.partial_id,
                     referral_partials.dispatch_date,
-                    TRIM(referral_partial_items.referral_type) AS referral_type, referral_partial_items.referral_id,
                     products.product_id, products.product_description, referral_partial_items.details,
                     referral_partial_items.quantity, referral_partial_items.received,
                     created.username AS created_by, referral_partials.creation_date,

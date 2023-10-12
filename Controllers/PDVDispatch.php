@@ -42,7 +42,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if (count($_POST['products'])>0) {
-                            PDVDispatchModel::add_referral_partial(
+                            $partial = PDVDispatchModel::add_referral_partial(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['dispatch_date'],
                                 $_POST['worker_id'],
@@ -52,7 +52,24 @@ class Controller {
                                 $_POST['details'],
                                 $_POST['quantities']
                             );
-                            echo "<script>window.history.go(-1);</script>";
+
+                            if (isset($_POST['ticket']) && $partial!=null) {
+                                $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                                $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                                $filter['partial_id'] = $partial['partial_id'];
+                                $partial = PDVDispatchModel::get_referral_partial($filter['partial_id']);
+                                $items = PDVDispatchModel::get_referral_partial_items($filter);
+
+                                PDVDispatchViews::open_container($home, $path, $group, $title);
+                                PDVDispatchViews::form_view_ticket($path, $partial[0], $items);
+                                PDVDispatchViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.history.go(-1); }</script>";
+                            }
+                            else {
+                                echo "<script>window.history.go(-1);</script>";
+                            }
                         }
                         else {
                             echo "<script>window.history.go(-1);</script>";
