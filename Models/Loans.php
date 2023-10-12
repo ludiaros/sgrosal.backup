@@ -381,7 +381,7 @@ class LoansModel {
         self::update_payment_status($filter['date_end']);
 
         $where = self::get_filter_query($filter);
-        $order = "loans.status ASC, loans.loan_date DESC, loans.loan_id DESC";
+        $order = "loans.loan_date DESC, loans.loan_id DESC";
 
         return DB::select(
             "

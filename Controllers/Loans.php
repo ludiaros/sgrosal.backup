@@ -418,7 +418,7 @@ class Controller {
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [160];
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [160, 161];
 
             $filter['status_options'] = Utilities::get_status_descriptions('loans');
 
