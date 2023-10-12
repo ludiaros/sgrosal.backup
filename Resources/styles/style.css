@@ -136,6 +136,11 @@ a.redirect { color: #198754 !important;}
 
 #worker-data .input-group * { font-size:0.85em; }
 
+#handbook-content * { margin:0 !important; padding:0 !important; }
+#handbook-content section { margin-bottom:2em !important; }
+#handbook-content h1 { margin:1em 0 !important; }
+#handbook-content h2 { margin:1em 0 !important; }
+#handbook-content h3 { margin:1em 0 !important; }
 /*a { color:#006633; text-decoration:none; cursor:pointer; }
 a:hover { color:#006633; }
 

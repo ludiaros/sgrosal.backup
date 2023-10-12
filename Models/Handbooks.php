@@ -123,9 +123,9 @@ class HandbooksModel {
                 $old_src = $image->getAttribute("src");
                 $new_src = $hb_section_id."_".rand(1000, 9999).".png";
 
-                if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../Views/handbooks/handbooks")) {
+                if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../uploads")) {
 
-                    $content = str_replace($old_src, __DIR__."/../Views/handbooks/handbooks/".$new_src, $content);
+                    $content = str_replace($old_src, "$home/uploads/".$new_src, $content);
                 }
             }
         }
