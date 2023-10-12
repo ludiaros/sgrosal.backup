@@ -190,7 +190,8 @@ class LoansModel {
                     loan_payments.interest=GREATEST(CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment))*IFNULL(balance,0)*loans.interest_daily/100), 0),
                     loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date))*IFNULL(balance,0)*loans.interest_daily/100, 0)),
                     loan_payments.balance=debt-capital,
-                    loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
+                    loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status),
+                    loans.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 161, IF(loans.status=161, 160, loans.status))
                 WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
             "
         );
