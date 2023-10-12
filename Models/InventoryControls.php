@@ -265,6 +265,12 @@ class ControlsModel {
                 break;
             }
 
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND inventory_controls.control_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND inventory_controls.control_date<='".$filter['date_end']."'";
+            }
             if (isset($filter['keyword']) && $filter['keyword']!='') {
                 $where .= " AND LOWER(IFNULL(user_data.name, wh_manager.username)) LIKE '%".strtolower($filter['keyword'])."%'";
             }

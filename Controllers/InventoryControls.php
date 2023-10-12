@@ -231,7 +231,8 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['order'] = 'inventory_controls.control_date';
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : '';
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [150];
 
             $filter['status_options'] = Utilities::get_status_descriptions('controls');
