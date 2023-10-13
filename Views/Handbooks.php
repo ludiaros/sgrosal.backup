@@ -21,43 +21,9 @@ class HandbooksViews extends View {
                 'departments' => $departments
             ]
         );
-        /*parent::$html .= "
-                <div id='form_add_handbook' class='form-action'>
-                    <form method='POST' action='$path/add'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atrás'><i class='fas fa-chevron-left action back'></i></a>
-                            Reportar incapacidad
-                        </span>
-
-                        <br /><label class='small'>&Aacute;rea</label>
-                        <select name='department_id'>
-        ";
-        foreach ($departments as $department) {
-            parent::$html .= "
-                            <option value='".$department['department_id']."'>".$department['department_name']."</option>
-            ";
-        }
-        parent::$html .= "
-                        </select>
-
-                        <br /><label class='small'>Cargo</label>
-                        <input type='text' name='position_name' size='30' placeholder='Cargo...' required />
-
-                        <br /><label class='small'>T&iacute;tulo</label>
-                        <input type='text' name='handbook_title' size='40' placeholder='T&iacute;tulo...' required />
-
-                        <br /><label class='small'>Descripci&oacute;n</label>
-                        <textarea name='handbook_description' placeholder='Descripci&oacute;n...' cols='50'></textarea>
-
-                        <span class='actions'>
-                            <button name='action' value='CREATE' title='Abrir'><i class='fas fa-plus button create'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";*/
     }
 
-    public static function form_edit_handbook($path, $handbook_id, $chapters, $actions) {
+    public static function form_edit_handbook($path, $handbook, $chapters, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/handbooks');
         $twig = new Environment($loader);
@@ -66,15 +32,13 @@ class HandbooksViews extends View {
             'form_edit_sections.html',
             [
                 'path' => $path,
-                'handbook_id' => $handbook_id,
+                'handbook' => $handbook,
                 'chapters' => $chapters
             ]
         );
-        /*parent::$html .= "
-        ";*/
     }
 
-    public static function form_view_handbook($path, $chapters) {
+    public static function form_view_handbook($path, $handbook, $chapters) {
 
         $loader = new FilesystemLoader(__DIR__ . '/handbooks');
         $twig = new Environment($loader);
@@ -83,6 +47,7 @@ class HandbooksViews extends View {
             'form_view_handbook.html',
             [
                 'path' => $path,
+                'handbook' => $handbook,
                 'chapters' => $chapters
             ]
         );

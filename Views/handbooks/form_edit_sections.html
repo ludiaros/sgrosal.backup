@@ -1,10 +1,10 @@
 <div id="form_edit_sections" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Secciones
+        {{handbook.handbook_title|raw}}
     </div>
 
-    <input type="hidden" name="handbook_id" id="handbook_id" value="{{handbook_id}}" />
+    <input type="hidden" name="handbook_id" id="handbook_id" value="{{handbook.handbook_id}}" />
 
     <div class="card-body grid m-0 p-0">
         <div class="row m-0 p-0">
@@ -164,7 +164,6 @@
                                     </div>
                                 </div>
                             </form>
-                            <i class="fas fa-plus button small add chapter"></i>
                         </span>
                     </div>
                 </div>
@@ -194,9 +193,9 @@
                                     </article>
                                 </span>
                                 {% for subsect in section.subsections %}
-                                <section class="subsection border" id="{{subsect.section_type}}{{subsect.hb_section_id}}">
+                                <section class="subsection" id="{{subsect.section_type}}{{subsect.hb_section_id}}">
                                     <span class="editable">
-                                        <h3 class="fs-5 text-capitalize">
+                                        <h3 class="fs-5 text-capitalize fw-bold">
                                             {{chapter.section_index}}.{{section.section_index}}.{{subsect.section_index}}. {{subsect.section_title|raw}}
                                         </h3>
                                         <article data-id="{{subsect.hb_section_id}}" id="{{subsect.section_type}}{{subsect.hb_section_id}}-content">
