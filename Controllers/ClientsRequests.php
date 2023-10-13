@@ -69,7 +69,10 @@ class Controller {
             }
 
             if($_POST['action'] == 'CLEAR') {
+
               unset($_SESSION[$appname][$path]['request']);
+              echo "<script>window.location.href = '$path/add';</script>";
+              
             }
 
             if($_POST['action'] == 'ADD') {

@@ -13,7 +13,7 @@
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="title" value="{{resume.title}}"
-                            placeholder="Título programación..." />
+                            placeholder="Título programación..." required/>
                     </div>
                 </div>
 
@@ -68,7 +68,7 @@
 
                             <ul class="select-content list-group list-group-flush">
                                 {% for employee in employees %}
-                                <li class="employee_ids list-group-item m-0 p-1" data-value="{{employee[3]}}">
+                                <li class="employee_ids list-group-item m-0 p-1" data-value="{{employee[0]}}">
                                     [C.C {{employee[3]}}]<br />{{employee[4]|raw}}
                                 </li>
                                 {% endfor %}
@@ -79,7 +79,7 @@
                 <br />
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-1">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-days"></i></label>
+                        <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
                         <select name="work_day">
                             <option value="Lunes">Lunes</option>
                             <option value="Martes">Martes</option>
@@ -95,8 +95,8 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="work_start_hour" value="{{resume.work_start_hour != null ? resume.work_start_hour: ''}}" required/>
-                        <input class="form-control p-0 px-2" type="time" name="work_end_hour" value="{{resume.work_end_hour != null ? resume.work_end_hour: ''}}" required/>
+                        <input class="form-control p-0 px-2" type="time" name="work_start_hour" value="{{resume.work_start_hour != null ? resume.work_start_hour: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="work_end_hour" value="{{resume.work_end_hour != null ? resume.work_end_hour: ''}}" />
                     </div>
                 </div>
                 <br />
@@ -109,7 +109,7 @@
                         <table class="table table-hover w-100 m-0 p-0" id="item-list">
                             <thead class="text-uppercase">
                                 <tr class="sticky-top z-3">
-                                    <th>ID</th>
+                                    <th>CC</th>
                                     <th>Nombre</th>
                                     <th>Día</th>
                                     <th>H. ent.</th>
@@ -120,19 +120,19 @@
                             <tbody>
                                 {% for employee in selected_employees %}
                                 <tr>
-                                    <td class="py-1">{{employee.employee_id}}</td>
+                                    <td class="py-1">{{employees[employee.employee_id][3]}}</td>
                                     <td><p class="m-0 p-0">{{employees[employee.employee_id][4]|raw}}</p></td>
                                     <td class="py-1">
                                         {% if (employee.work_day != '') %}
-                                        <p class="description description-md fst-italic text-secondary m-0 p-0">
+                                        <p class="m-0 p-0">
                                             {{employee.work_day|raw}}</p>
                                         {% endif %}
                                     </td>
-                                    <td>
-                                        <p class="quantity income m-0 p-0">{{employee.work_start_hour}}</p>
+                                    <td class="py-1">
+                                        {{employee.work_start_hour}}
                                     </td>
-                                    <td>
-                                        <p class="quantity income m-0 p-0">{{employee.work_end_hour}}</p>
+                                    <td class="py-1">
+                                        {{employee.work_end_hour}}
                                     </td>
                                     <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1"
                                             name="delete" value="{{employee.employee_id}}"><i class="fas fa-times"></i></td>
