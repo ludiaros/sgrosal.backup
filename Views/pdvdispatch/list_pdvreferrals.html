@@ -25,7 +25,11 @@
                         {% if (referral.items != '') %}
                         {% for item in referral.items|split('!') %}
                         {% set referral_items = item|split('|') %}
-                        <tr class="table-{{referral_items[6]>0 and referral_items[6] == referral_items[5] ? 'success' : ''}}">
+                        {% if (referral_items[6]>0) %}
+                        <tr class="table-{{referral_items[6] == referral_items[5] ? 'success' : 'warning'}}">
+                        {% else %}
+                        <tr>
+                        {% endif %}
                             <td><span>{{referral_items[0]}}</span></td>
                             <td class="p-0" title="{{referral_items[1]~'\n'~(referral_items[2] != '' ? ('<'~referral_items[2]~'>')|raw : '')}}">
                                 {% if (referral_items[7]=='21') %}
