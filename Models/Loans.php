@@ -235,8 +235,8 @@ class LoansModel {
         $loan = DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    loans.loan_id, loans.account_id, loans.loan_date,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     loans.quantity-SUM(loan_payments.capital) AS balance,
@@ -342,7 +342,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date,
+                    loans.loan_id, IFNULL(extension.extension_date, loans.loan_date) AS loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
@@ -351,6 +351,11 @@ class LoansModel {
                 FROM loans
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                LEFT JOIN (
+                    SELECT loan_id, MAX(extension_date) AS extension_date
+                    FROM loan_extensions
+                    GROUP BY loan_id
+                ) AS extension ON extension.loan_id=loans.loan_id
                 WHERE loans.loan_id=$loan_id
                 GROUP BY loans.loan_id
             "
