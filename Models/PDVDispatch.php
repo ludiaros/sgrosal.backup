@@ -66,9 +66,10 @@ class PDVDispatchModel {
 
         $items = PG::query(
             "
-                SELECT TRIM(mcnproduct) AS mcnproduct, SUM(mcncantid)
+                SELECT TRIM(mcnproduct) AS mcnproduct, SUM(mcncantid) AS mcncantid
                 FROM manager_rosal.mngmcn
                 WHERE mcnref1 LIKE '%$referral_type,$referral_id%'
+                GROUP BY TRIM(mcnproduct)
             "
         );
 
@@ -80,7 +81,6 @@ class PDVDispatchModel {
                 WHERE referral_type='".$referral_type."' AND referral_id='$referral_id' AND product_id='".$item['mcnproduct']."'
             ";
         }
-        DB::set_debug(true);
         DB::update(implode(';', $updates));
     }
 
