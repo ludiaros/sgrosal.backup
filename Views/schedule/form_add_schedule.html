@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_programming_schedule" class="row m-0 p-4" method="POST" action="{{path}}/add">
+        <form id="form_add_schedule" class="row m-0 p-4" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Nueva programación</h2>
 
@@ -49,8 +49,8 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="start_hour" value="{{resume.start_hour != null ? resume.start_hour: ''}}" required/>
-                        <input class="form-control p-0 px-2" type="time" name="end_hour" value="{{resume.end_hour != null ? resume.end_hour: ''}}" required/>
+                        <input class="form-control p-0 px-2" type="time" name="time_frame_start" value="{{resume.time_frame_start != null ? resume.time_frame_start: ''}}" required/>
+                        <input class="form-control p-0 px-2" type="time" name="time_frame_end" value="{{resume.time_frame_end != null ? resume.time_frame_end: ''}}" required/>
                     </div>
                 </div>
 
@@ -95,8 +95,8 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="work_start_hour" value="{{resume.work_start_hour != null ? resume.work_start_hour: ''}}" />
-                        <input class="form-control p-0 px-2" type="time" name="work_end_hour" value="{{resume.work_end_hour != null ? resume.work_end_hour: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_entrance" value="{{resume.hour_entrance != null ? resume.hour_entrance: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_departure" value="{{resume.hour_departure != null ? resume.hour_departure: ''}}" />
                     </div>
                 </div>
                 <br />
@@ -129,10 +129,10 @@
                                         {% endif %}
                                     </td>
                                     <td class="py-1">
-                                        {{employee.work_start_hour}}
+                                        {{employee.hour_entrance}}
                                     </td>
                                     <td class="py-1">
-                                        {{employee.work_end_hour}}
+                                        {{employee.hour_departure}}
                                     </td>
                                     <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1"
                                             name="delete" value="{{employee.employee_id}}"><i class="fas fa-times"></i></td>

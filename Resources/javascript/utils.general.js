@@ -4,6 +4,7 @@ window.addEvent(
     'domready',
     function() {
 
+
         document.querySelectorAll('input[type=currency]').forEach((input) => {
 
             let value = input.value.replaceAll('.', '')
@@ -367,7 +368,7 @@ window.addEvent(
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
         }
 
-        if($('form_add_programming_schedule') != null) {
+        if($('form_add_schedule') != null) {
             if($('employees') != null) { add_select('employee', 'li', '', null, null, null)}
         }
 

@@ -6,14 +6,15 @@ class Controller {
 
     public function start($home, $module, $paths, $appname) {
 
-        include_once('./Views/ProgrammingSchedule.php');
         include_once('./Models/Utilities.php');
         include_once('./Models/Workers.php');
+        include_once('./Models/Schedule.php');
+        include_once('./Views/Schedule.php');
+
         $path = $module['path'];
         $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
-        $pages = $module['pages'];
 
 
         if(isset($paths[2])) {
@@ -38,7 +39,24 @@ class Controller {
 
                         if($_POST['action'] == 'CREATE') {
 
-                            if (isset($_SESSION[$appname][$path]['request']['items']) && count($_SESSION[$appname][$path]['request']['items'])>0) {
+                            if (isset($_SESSION[$appname][$path]['schedule']['selected_employees']) && count($_SESSION[$appname][$path]['schedule']['selected_employees'])>0) {
+                                
+                                $status = ScheduleModel::add_schedule(
+                                    $_POST['title'], 
+                                    $_POST['department_id'], 
+                                    $_POST['start_date'],
+                                    $_POST['end_date'],
+                                    $_POST['time_frame_start'],
+                                    $_POST['time_frame_end'],
+                                    $_SESSION[$appname][$path]['schedule']['selected_employees']
+                                     );
+                                
+                                if ($status) {
+                                    unset($_SESSION[$appname][$path]['request']['resume']);
+                                    unset($_SESSION[$appname][$path]['request']['items']);
+                                    echo "<script>window.location.href = '$path';</script>";
+                                }
+                                
                                 
                             }
                         }
@@ -56,14 +74,16 @@ class Controller {
                             $_SESSION[$appname][$path]['schedule']['resume']['deparment_id'] = $_POST['department_id'];
                             $_SESSION[$appname][$path]['schedule']['resume']['start_date'] = $_POST['start_date'];
                             $_SESSION[$appname][$path]['schedule']['resume']['end_date'] = $_POST['end_date'];
-                            $_SESSION[$appname][$path]['schedule']['resume']['start_hour'] = $_POST['start_hour'];
-                            $_SESSION[$appname][$path]['schedule']['resume']['end_hour'] = $_POST['end_hour'];
+                            $_SESSION[$appname][$path]['schedule']['resume']['time_frame_start'] = $_POST['time_frame_start'];
+                            $_SESSION[$appname][$path]['schedule']['resume']['time_frame_end'] = $_POST['time_frame_end'];
+                            $_SESSION[$appname][$path]['schedule']['resume']['hour_entrance'] = $_POST['hour_entrance'];
+                            $_SESSION[$appname][$path]['schedule']['resume']['hour_departure'] = $_POST['hour_departure'];
 
                             if(isset($_POST['employee_id']) && $_POST['employee_id'] != '') {
                                 $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['employee_id'] = trim($_POST['employee_id']);
                                 $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['work_day'] = $_POST['work_day'];
-                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['work_start_hour'] = $_POST['work_start_hour'];
-                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['work_end_hour'] = $_POST['work_end_hour'];
+                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['hour_entrance'] = $_POST['hour_entrance'];
+                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['hour_departure'] = $_POST['hour_departure'];
                             }
 
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -81,9 +101,9 @@ class Controller {
                         $resume = isset($session[$path]['schedule']['resume']) ? $session[$path]['schedule']['resume'] : null;
 
                         
-                        ProgrammingScheduleViews::open_container($home, $path, $group, $title);
-                        ProgrammingScheduleViews::form_add_programming_schedule($path, $employees, $departments, $selected_employees, $resume);
-                        ProgrammingScheduleViews::close_container();
+                        ScheduleViews::open_container($home, $path, $group, $title);
+                        ScheduleViews::form_add_schedule($path, $employees, $departments, $selected_employees, $resume);
+                        ScheduleViews::close_container();
                     }
                   
                 break;
@@ -95,13 +115,19 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            ProgrammingScheduleViews::open_container($home, $path, $group, $title);
-            ProgrammingScheduleViews::form_actions($path, $actions);
-            ProgrammingScheduleViews::close_container();
+
+            $schedules = ScheduleModel::get_schedules();
+            ScheduleViews::pre($schedules);
+
+
+            ScheduleViews::open_container($home, $path, $group, $title);
+            ScheduleViews::form_actions($path, $actions);
+            ScheduleViews::list_schedule($path, $schedules, $actions);
+            ScheduleViews::close_container();
             
         }
 
-        return ProgrammingScheduleViews::output(true);
+        return ScheduleViews::output(true);
     }
 }
 ?>
