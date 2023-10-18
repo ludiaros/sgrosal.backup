@@ -195,7 +195,7 @@ class Controller {
                     $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
                     $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
                     $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
-                    $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : ['A.T.', 'E.G.'];
+                    $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : [];
                     $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [40,41,42,43];
 
                     $_SESSION['export']['data'] = MedicalModel::get_medical_reports($filter);
@@ -232,7 +232,7 @@ class Controller {
             $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
             $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
-            $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : ['A.T.', 'E.G.'];
+            $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : [];
             $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [40,41,42,43];
 
             $filter['status_options'] = Utilities::get_status_descriptions('medical');

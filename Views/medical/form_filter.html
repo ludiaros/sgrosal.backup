@@ -9,7 +9,7 @@
             <ul class="dropdown-menu p-0 z-3">
                 {% for key, event in filter.event_types %}
                 <li class="p-2 border-bottom">
-                    <input type="checkbox" name="event_type[]" value="{{key}}" {{(event in filter.event_type ? 'checked' : '')}} /> {{event}}
+                    <input type="checkbox" name="event_type[]" value="{{key}}" {{(key in filter.event_type ? 'checked' : '')}} /> {{key}} {{event}}
                 </li>
                 {% endfor %}
                 <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>

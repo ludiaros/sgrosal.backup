@@ -368,7 +368,7 @@ class MedicalModel {
                 ";
             }
 
-            if (isset($filter['event_type']) && $filter['event_type']!=null) {
+            if (isset($filter['event_type']) && count($filter['event_type'])>0) {
                 $where .= "
                     AND (
                         medical_reports.event_type IN ('".implode("', '", $filter['event_type'])."')
