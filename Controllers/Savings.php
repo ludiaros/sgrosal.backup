@@ -65,6 +65,7 @@ class Controller {
                                 'RCAH',
                                 $investment['investment_id'],
                                 $income = $investment['income'],
+                                null,
                                 $document_number = $investment['user_data_id'],
                                 3,
                                 26,
@@ -96,7 +97,9 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
@@ -185,6 +188,7 @@ class Controller {
                                 'RCAH',
                                 $investment['investment_id'],
                                 $income = $investment['income'],
+                                null,
                                 $document_number = $investment['user_data_id'],
                                 3,
                                 26,
@@ -216,7 +220,9 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
@@ -262,6 +268,7 @@ class Controller {
                                 'CEAH',
                                 $withdraw['withdraw_id'],
                                 $withdraw['quantity'],
+                                null,
                                 $withdraw['user_data_id'],
                                 3,
                                 27,
@@ -293,7 +300,9 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
