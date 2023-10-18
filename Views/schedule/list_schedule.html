@@ -4,9 +4,52 @@
         <div class="card-header m-0 p-2">
             <p class="fw-semibold m-0 p-0">{{schedule.title}}</p>
             <p class="m-0 p-0"><i class="fas fa-warehouse"></i> {{schedule.department_name|raw}}</p>
-            <p class="m-0 p-0"><i class="fas fa-calendar_day"></i> {{schedule.start_date|raw}}</p>
+            <p class="m-0 p-0"><i class="fas fa-calendar-day"></i> {{schedule.start_date}} - {{schedule.end_date}}</p>
+            <p class="m-0 p-0"><i class="fas fa-clock"></i> {{schedule.time_frame_start}} - {{schedule.time_frame_end}}</p>
+        </div>
+
+        <div class="card-body row g-0 m-0 p-0">
+            <div style="height:12.15em; overflow-y:scroll;"> 
+                <table style="font-size:0.95em;" class="table table-sm">
+                    <thead>
+                        <th>CC</th>
+                        <th>Empleado</th>
+                        <th>Día</th>
+                        <th>H. ent.</th>
+                        <th>H. sal.</th>
+                    </thead>
+
+
+                    <tbody>
+                        {% if (schedule.selected_workers != '') %}
+                        {% for worker in schedule.selected_workers|split('!') %}
+                        {% set worker_data = worker|split('|') %}
+                        <tr>
+                            <td>{{worker_data[1]}}</td>
+                            <td>{{worker_data[2]}}</td>
+                            <td>{{worker_data[3]}}</td>
+                            <td style="color: #006600;">{{worker_data[4]}}</td>
+                            <td style="color: #006600;">{{worker_data[5]}}</td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
+            {% for action in actions %}
+            {% if action.type == "card" %}
+            <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': schedule.schedule_id})}}" title="{{action.action_title|raw}}">
+                <i class="fas {{action.action_icon}}"></i>
+            </a>
+
+            {% endif %}
+            {% endfor %}
         </div>
     </div>
+
     {% endfor %}
     
 </div>

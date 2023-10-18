@@ -25,8 +25,16 @@ class Controller {
 
             switch($paths[2]) {
                 case 'filter':
+                    if(isset($_POST['action'])) {
+                        if($_POST['action'] == 'SEARCH') {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if($_POST['action'] == 'CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                echo "<script>window.location.href = '$path';</script>";
                 break;
-
 
 
                 case 'add':
@@ -108,6 +116,27 @@ class Controller {
                   
                 break;
 
+                case 'edit':
+                    if(isset($_POST['action'])) {
+
+                    } else {
+
+                        $session = $_SESSION[$appname];
+
+                        $filter['employee'] = true;
+                        $departments = WorkersModel::get_departments();
+                        $employees = WorkersModel::get_workers($filter, $mode='FIRSTCOLUMNASKEY');
+
+                        $schedule = ScheduleModel::get_schedule($paths[3])[0];
+                        $selected_employees = [];
+
+                        ScheduleViews::open_container($home, $path, $group, $title);
+                        ScheduleViews::form_edit_schedule($path, $schedule, $employees, $departments, []);
+                        ScheduleViews::close_container();
+
+                    }
+                break;
+
             }
         } else {
 
@@ -115,13 +144,19 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
+            $session = $_SESSION[$appname][$path];
 
-            $schedules = ScheduleModel::get_schedules();
-            ScheduleViews::pre($schedules);
+            $filter['start_date'] = isset($session['filter']['start_date']) ? $session['filter']['start_date'] : "";
+            $filter['end_date'] = isset($session['filter']['end_date']) ? $session['filter']['end_date'] : "";
+            $filter['worker_document_number'] = isset($session['filter']['worker_document_number']) ? $session['filter']['worker_document_number'] : "";
+            $filter['worker_name'] = isset($session['filter']['worker_name']) ? $session['filter']['worker_name'] : "";
+
+            $schedules = ScheduleModel::get_schedules($filter);
 
 
             ScheduleViews::open_container($home, $path, $group, $title);
             ScheduleViews::form_actions($path, $actions);
+            ScheduleViews::form_filter($path, $filter);
             ScheduleViews::list_schedule($path, $schedules, $actions);
             ScheduleViews::close_container();
             

@@ -40,6 +40,34 @@ class ScheduleViews extends View {
 
 
     }
+
+    public static function form_edit_schedule($path,$schedule, $employees, $departments, $selected_employees) {
+        $loader = new FilesystemLoader(__DIR__ . '/schedule');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_edit_schedule.html',
+            [
+                'path' => $path,
+                'schedule' => $schedule,
+                'employees' => $employees,
+                'departments' => $departments,
+                'selected_employees' => $selected_employees
+            ]
+        );
+    }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/schedule');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+    }
 }
 
 ?>

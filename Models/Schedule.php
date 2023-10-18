@@ -55,7 +55,7 @@ class ScheduleModel {
 
     public static function get_schedules($filter = null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         return DB::select(
             "
             SELECT
@@ -63,8 +63,8 @@ class ScheduleModel {
             GROUP_CONCAT(
                 CONCAT(
                     scheduled_workers.scheduled_workers_id, '|',
+                    user_data.document_number, '|',
                     user_data.name, '|',
-                    scheduled_workers.worker_id, '|',
                     scheduled_workers.day, '|',
                     scheduled_workers.hour_entrance, '|',
                     scheduled_workers.hour_departure
@@ -82,6 +82,42 @@ class ScheduleModel {
 
             "
         );
+    }
+
+    public static function get_schedule($schedule_id) {
+        return DB::select(
+            "
+                SELECT
+                schedule.schedule_id, schedule.title, schedule.department_id, schedule.start_date, schedule.end_date,
+                schedule.time_frame_start, schedule.time_frame_end
+                FROM
+                schedule
+                WHERE schedule.schedule_id = $schedule_id
+            "
+        );
+    }
+
+
+    public static function get_filter_query($filter) {
+        $where = 1;
+
+        if(isset($filter['start_date']) && $filter['start_date'] != '') {
+            $where .= " AND schedule.end_date >= '".$filter["start_date"] . "' AND schedule.start_date <= '" . $filter["start_date"] . "'";
+        }
+
+        if(isset($filter['end_date']) && $filter['end_date'] != '') {
+            $where .= " AND schedule.start_date <= '".$filter["end_date"] . "' AND schedule.end_date >= '" . $filter["end_date"] . "'";
+        }
+
+        if(isset($filter['worker_document_number']) && $filter['worker_document_number'] != '') {
+            $where .= " AND LOWER(user_data.document_number) LIKE '%" . strtolower(trim(htmlentities($filter['worker_document_number']))) . "%' ";
+        }
+
+        if(isset($filter['worker_name']) && $filter['worker_name'] != '') {
+            $where .= " AND LOWER(user_data.name) LIKE '%" . strtolower(trim(htmlentities($filter['worker_name']))) . "%' ";
+        }
+
+        return $where;
     }
 }
 ?>
