@@ -54,6 +54,7 @@ class Controller {
                                 $_POST['reference_type'],
                                 $_POST['reference_id'],
                                 $_POST['quantity'],
+                                (isset($_POST['as_note']) ? $_POST['as_note'] : null),
                                 $_POST['worker_id'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
@@ -67,7 +68,7 @@ class Controller {
                                 CashboxViews::form_view_ticket($path, $movement);
                                 CashboxViews::close_container();
 
-                                echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ }</script>";
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -147,6 +148,18 @@ class Controller {
                     }
                     break;
 
+                case 'transfer':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $cashboxes = CashboxModel::get_accounts($filter);
+
+                    CashboxViews::open_container($home, $path, $group, $title);
+                    CashboxViews::form_transfer($path, $cashboxes);
+                    CashboxViews::close_container();
+                    break;
+
                 case 'edit':
                     if (isset($_POST['action'])) {
                         $movement = CashboxModel::edit_movement(
@@ -158,6 +171,7 @@ class Controller {
                             $_POST['reference_type'],
                             $_POST['reference_id'],
                             $_POST['quantity'],
+                            (isset($_POST['as_note']) ? $_POST['as_note'] : null),
                             $_POST['worker_id'],
                             $_POST['type_id'],
                             $_POST['category_id'],
@@ -210,6 +224,7 @@ class Controller {
                                 $_POST['reference_type'],
                                 $_POST['reference_id'],
                                 $_POST['quantity'],
+                                (isset($_POST['as_note']) ? $_POST['as_note'] : null),
                                 $_POST['worker_id'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
