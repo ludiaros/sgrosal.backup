@@ -4,8 +4,6 @@
         {{handbook.handbook_title|raw}}
     </div>
 
-    <input type="hidden" name="handbook_id" id="handbook_id" value="{{handbook.handbook_id}}" />
-
     <div class="card-body grid m-0 p-0">
         <div class="row m-0 p-0">
             <div class="col-sm-3 border m-0 p-0 ps-1">
@@ -97,7 +95,7 @@
                                     </button>
                                     <form class="dropdown-menu" method="POST" action="{{path}}/section">
                                         <input type="hidden" name="section_type" value="subsection" />
-                                        <input type="hidden" name="handbook_id" value="{{handbook_id}}" />
+                                        <input type="hidden" name="handbook_id" value="{{handbook.handbook_id}}" />
                                         <input type="hidden" name="chapter_id" value="{{section.chapter_id}}" />
                                         <input type="hidden" name="section_id" value="{{section.hb_section_id}}" />
                                         <div class="d-flex flex-column gap-1 p-1">
@@ -123,7 +121,7 @@
                                 </button>
                                 <form class="dropdown-menu" method="POST" action="{{path}}/section">
                                     <input type="hidden" name="section_type" value="section" />
-                                    <input type="hidden" name="handbook_id" value="{{handbook_id}}" />
+                                    <input type="hidden" name="handbook_id" value="{{handbook.handbook_id}}" />
                                     <input type="hidden" name="chapter_id" value="{{chapter.hb_section_id}}" />
                                     <input type="hidden" name="section_id" value="0" />
                                     <div class="d-flex flex-column gap-1 p-1">
@@ -149,7 +147,7 @@
                             </button>
                             <form class="dropdown-menu" method="POST" action="{{path}}/section">
                                 <input type="hidden" name="section_type" value="chapter" />
-                                <input type="hidden" name="handbook_id" value="{{handbook_id}}" />
+                                <input type="hidden" name="handbook_id" value="{{handbook.handbook_id}}" />
                                 <input type="hidden" name="chapter_id" value="0" />
                                 <input type="hidden" name="section_id" value="0" />
                                 <div class="d-flex flex-column gap-1 p-1">
