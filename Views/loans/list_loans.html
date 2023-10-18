@@ -6,7 +6,6 @@
                 <th>Reportó</th>
                 <th>Fecha<br/>Empleado</th>
                 <th>Interés - Periodo<br/>Cuota</th>
-                <th>Ref.</th>
                 <th>Último pago</th>
                 <th class="quantity">Intereses<br/>Mora</th>
                 <th class="quantity">Cantidad</th>
@@ -31,7 +30,6 @@
                     <br/>
                     <span class="quantity">$ {{loan.fee|number_format(0, ",", ".")}}</span>
                 </td>
-                <td>{{loan.mng_reference}}</td>
                 <td>
                     {% if (loan.received > 0) %}
                     {{loan.payment_date}}
