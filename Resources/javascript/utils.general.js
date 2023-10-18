@@ -65,11 +65,10 @@ window.addEvent(
             );
         }
 
-        if (document.querySelectorAll('input[name=action]')!=null) {
-            document.querySelectorAll('input[name=action]').forEach((input) => {
+        if (document.querySelectorAll('button[name=action]')!=null) {
+            document.querySelectorAll('button[name=action]').forEach((input) => {
                 input.addEventListener('click', (click) => {
-                    click.target.disable = true;
-                    //click.stopPropagation();
+                    setTimeout(function() { click.target.disabled = true; }, 50);
                 })
             })
         }
