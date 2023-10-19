@@ -86,24 +86,31 @@
             </div>
 
             <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Labores</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Traslados</h2>
 
                 <div style="height:34em; overflow-y:scroll;">
                     <table class="table table-striped table-hover" id="payments">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>ID</th>
-                                <th>Descripción</th>
+                                <th>Fecha<br/>Detalles</th>
+                                <th>Desde caja</th>
+                                <th>Hacia caja</th>
                                 <th class="quantity">V.U.</th>
                                 <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            {% for job in jobs %}
+                            {% for transfer in transfers %}
                             <tr>
-                                <td>{{job.internal_code}}</td>
-                                <td>{{job.job_description|raw}}</td>
+                                <td>{{transfer.transfer_id}}</td>
+                                <td>
+                                    <p class="m-0 p-0">{{transfer.transfer_date}}</p>
+                                    <p class="m-0 p-0">{{transfer.details|raw}}</p>
+                                </td>
+                                <td>{{transfer.cashbox_from|raw}}</td>
+                                <td>{{transfer.cashbox_to|raw}}</td>
                                 <td class="quantity income">$ {{job.price|number_format(2, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
                                     {% if (job.status == 2) %}

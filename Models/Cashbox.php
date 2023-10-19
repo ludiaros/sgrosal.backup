@@ -636,6 +636,29 @@ class CashboxModel {
         );
     }
 
+    public static function get_transfers($filter=null) {
+
+        $where = "1";
+        $order = "transfer_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    cashbox_transfers.transfer_id,
+                    cashbox_transfers.transfer_date,
+                    cashbox_f.cashbox_id AS from_id, cashbox_f.account_id AS acc_from_id, cashbox_f.account_name AS from_name,
+                    cashbox_t.cashbox_id AS to_id, cashbox_t.account_id AS acc_to_id, cashbox_t.account_name AS to_name,
+                    cashbox_transfers.quantity, cashbox_transfers.details,
+                    cashbox_transfers.created_by, cashbox_transfers.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM cashbox_transfers
+                LEFT JOIN status_descriptions ON status_descriptions.status=cashbox_transfers.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_totals($filter=null) {
 
         $where = self::get_filter_query($filter);

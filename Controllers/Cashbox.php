@@ -167,9 +167,10 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $cashboxes = CashboxModel::get_accounts($filter);
+                        $transfers = CashboxModel::get_transfers($filter);
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_transfer($path, $cashboxes);
+                        CashboxViews::form_transfer($path, $cashboxes, $transfers);
                         CashboxViews::close_container();
                     }
                     break;

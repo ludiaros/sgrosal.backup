@@ -27,7 +27,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_transfer($path, $cashboxes) {
+    public static function form_transfer($path, $cashboxes, $transfers) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -36,7 +36,8 @@ class CashboxViews extends View {
             'form_transfer.html',
             [
                 'path' => $path,
-                'cashboxes' => $cashboxes
+                'cashboxes' => $cashboxes,
+                'transfers' => $transfers
             ]
         );
     }
