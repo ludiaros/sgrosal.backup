@@ -5,18 +5,20 @@ class CashboxModel {
 
     public static function add_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
+        $creation_date = date("Y-m-d H:i:s");
+
         if ($category_id==1 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details, $creation_date);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
             //$category_id = 28;
         }
         elseif ($category_id==35 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, 'PENDIENTES POR CAUSAR '.$details);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, 'PENDIENTES POR CAUSAR '.$details, $creation_date);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
             //$category_id = 28;
         }
         else {
-            self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
         }
 
         if ($parent_id!=null) {
@@ -53,14 +55,15 @@ class CashboxModel {
                     movement_types.type_id=$type_id AND
                     movement_categories.category_id=$category_id AND
                     departments.department_id=$department_id AND
-                    movements.details='".htmlentities($details)."'
+                    movements.details='".htmlentities($details)."' AND
+                    movements.creation_date='$creation_date'
             "
         );
 
         return (isset($movement[0]) ? $movement[0] : null);
     }
 
-    private static function insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    private static function insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date) {
 
         $return = DB::insert(
             "
@@ -103,7 +106,7 @@ class CashboxModel {
                     ".($as_note!=null ? "0" : "(SELECT accountable FROM movement_categories WHERE category_id=$category_id)").",
                     ".($as_note!=null ? 'TRUE' : 'FALSE').",
                     $created_by,
-                    NOW(),
+                    '$creation_date',
                     (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
                 )
             "
