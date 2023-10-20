@@ -168,10 +168,26 @@ class Controller {
                     }
                 break;
             
-            case 'delete':
-                ScheduleModel::delete_scheduled_worker($paths[4]);
-                echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
-            break;
+                case 'delete':
+                    ScheduleModel::delete_scheduled_worker($paths[4]);
+                    echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                break;
+
+                case 'review':
+                    if(isset($_POST['action'])) {
+                        ScheduleModel::add_review_schedule(
+                            $paths[3],
+                            $_POST['hour-entrance'],
+                            $_POST['hour_departure'],
+                            $_POST['review_date'],
+                            $_POST['worked_complete_hours']
+                        );
+                    } else {
+                        $scheduled_workers = ScheduleModel::get_scheduled_workers($paths[3]);
+                        ScheduleViews::open_container($home, $path, $group, $title);
+                        ScheduleViews::form_review_schedule($path, $scheduled_workers);
+                        ScheduleViews::close_container();
+                    }
 
             }
         } else {

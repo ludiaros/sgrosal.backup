@@ -75,6 +75,29 @@ class ScheduleModel {
         );
     }
 
+    public static function add_review_schedule($scheduled_worker_id, $hours_entrances, $hours_departures, $review_date, $worked_complete_hours) {
+        $inserts = [];
+        foreach($hours_entrances as $hour_entrance) {
+
+            $status = '';
+            if(isset($worked_complete_hours[$hour_entrance])) {
+                $status = $worked_complete_hours[$hour_entrance];
+            }
+
+            $inserts[] = "
+                (". $scheduled_worker_id . ", '" . $hours_entrances[$hour_entrance] . "', '" . $hours_departures[$hour_entrance] . "', '" . $review_date . "', " . $status . ")";
+        }
+
+        if(count($inserts)>0) {
+            DB::insert(
+                "
+                    INSERT INTO review_schedule (scheduled_worker_id, hour_entrance, hour_departure, review-date, status)
+                    VALUES ". implode(',', $inserts) . "
+                "
+            );
+        }
+    }
+
     public static function edit_scheduled_worker($scheduled_worker_id, $day, $hour_entrance, $hour_departure) {
         DB::update(
             "
