@@ -5,84 +5,130 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/transfer">
+        <div class="row m-0 p-0">
             <div class="col-sm-5 border">
+                <form method="POST" action="{{path}}/transfer">
+                    <h2 class="fs-6 border-bottom fw-semibold">Consultar cuadre de caja</h2>
 
-                {% if (job != null) %}
-                <h2 class="fs-6 border-bottom fw-semibold">Actualizar traslado</h2>
-                {% else %}
-                <h2 class="fs-6 border-bottom fw-semibold">Nuevo traslado</h2>
-                {% endif %}
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-secondary"><i class="fas fa-barcode"></i></label>
-                        <input class="form-control p-0 px-2" type="number" name="transfer_id" min="0" max="999999" value="{{transfer != null ? transfer.transfer_id : '0'}}" readonly />
-                        <a class="btn btn-sm btn-outline-danger" href="{{path}}/transfer"><i class="fas fa-eraser"></i></a>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
+                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-4" id="cashbox_id" name="cashbox_id">
+                                {% for cashbox in cashboxes %}
+                                <option value="{{cashbox.cashbox_id}}" {{balance[0].cashbox_id == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
+                                {% endfor %}
+                            </select>
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
+                            <input class="form-control p-0 px-2" type="currency" name="quantity" value="{{balance[0].quantity}}" />
+                            <button class="btn btn-sm btn-outline-success" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                        </div>
                     </div>
-                </div>
 
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="date" name="transfer_date" value="{{transfer != null ? transfer.transfer_date : 'now'|date('Y-m-d')}}" />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
-                        <select class="form-select w-auto p-0 ps-1 pe-5" id="account_from" name="account_from">
-                            {% for cashbox in cashboxes %}
-                            <option value="{{cashbox.cashbox_id}}" {{transfer.cashbox_from == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-arrow-right-to-bracket"></i></label>
-                        <select class="form-select w-auto p-0 ps-1 pe-5" id="account_to" name="account_to">
-                            <option value="3">CAJA ROSAL TESORERIA</option>
-                            {% for cashbox in cashboxes %}
-                            <option value="{{cashbox.cashbox_id}}">{{cashbox.account_name|raw}}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{transfer != null ? transfer.quantity : ''}}" required />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="details" cols="50">{{transfer != null ? transfer.details : ''}}</textarea>
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    {% if (job != null) %}
-                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
+                    <br/>
+                    {% if (balance != null) %}
+                        {% if (balance is iterable) %}{{balance[0].balance}}
+                            {% if (balance[0].diff != 0) %}
+                            <span class="form-control fw-bold warning p-0 px-2">
+                                {% if (balance[0].diff < 0) %}
+                                Tiene un excedente de {{balance[0].diff|abs|number_format(2, ',', '.')}}
+                                {% else %}
+                                Tiene un faltante de {{balance[0].diff|abs|number_format(2, ',', '.')}}
+                                {% endif %}
+                            </span>
+                            {% else %}
+                            <span class="form-control fw-bold text-success p-0 px-2">
+                                El saldo {{balance[0].balance|number_format(2, ',', '.')}} es correcto
+                            </span>
+                            {% endif %}
+                        {% else %}
+                        <span class="form-control p-0 px-2">
+                            {{balance}}
+                        </span>
+                        {% endif %}
                     {% else %}
-                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                    <span class="form-control p-0 px-2">
+                        ...
+                    </span>
                     {% endif %}
-                </div>
+                </form>
+
+                <br/>
+
+                <form method="POST" action="{{path}}/transfer">
+                    {% if (job != null) %}
+                    <h2 class="fs-6 border-bottom fw-semibold">Actualizar traslado</h2>
+                    {% else %}
+                    <h2 class="fs-6 border-bottom fw-semibold">Nuevo traslado</h2>
+                    {% endif %}
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-secondary"><i class="fas fa-barcode"></i></label>
+                            <input class="form-control p-0 px-2" type="number" name="transfer_id" min="0" max="999999" value="{{transfer != null ? transfer.transfer_id : '0'}}" readonly />
+                            <a class="btn btn-sm btn-outline-danger" href="{{path}}/transfer"><i class="fas fa-eraser"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
+                            <input class="form-control p-0 px-2" type="date" name="transfer_date" value="{{transfer != null ? transfer.transfer_date : 'now'|date('Y-m-d')}}" />
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
+                            <select class="form-select w-auto p-0 ps-1 pe-5" id="account_from" name="account_from">
+                                {% for cashbox in cashboxes %}
+                                <option value="{{cashbox.cashbox_id}}" {{transfer.cashbox_from == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-arrow-right-to-bracket"></i></label>
+                            <select class="form-select w-auto p-0 ps-1 pe-5" id="account_to" name="account_to">
+                                <option value="3">CAJA ROSAL TESORERIA</option>
+                                {% for cashbox in cashboxes %}
+                                <option value="{{cashbox.cashbox_id}}">{{cashbox.account_name|raw}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
+                            <input class="form-control p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{transfer != null ? transfer.quantity : ''}}" required />
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                            <textarea class="form-control p-0 px-2" name="details" cols="50">{{transfer != null ? transfer.details : ''}}</textarea>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                        {% if (job != null) %}
+                        <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
+                        {% else %}
+                        <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                        {% endif %}
+                    </div>
+                </form>
             </div>
 
             <div class="col-sm-7 border">
@@ -95,6 +141,7 @@
                                 <th>ID</th>
                                 <th>Fecha<br/>Detalles</th>
                                 <th>Desde caja</th>
+                                <th></th>
                                 <th>Hacia caja</th>
                                 <th class="quantity">V.U.</th>
                                 <th></th>
@@ -109,9 +156,10 @@
                                     <p class="m-0 p-0">{{transfer.transfer_date}}</p>
                                     <p class="m-0 p-0">{{transfer.details|raw}}</p>
                                 </td>
-                                <td>{{transfer.cashbox_from|raw}}</td>
-                                <td>{{transfer.cashbox_to|raw}}</td>
-                                <td class="quantity income">$ {{job.price|number_format(2, ',', '.')}}</td>
+                                <td>{{transfer.cf_name|raw}}</td>
+                                <td><i class="fas fa-arrow-right"></i></td>
+                                <td>{{transfer.ct_name|raw}}</td>
+                                <td class="quantity income">$ {{transfer.quantity|number_format(0, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
                                     {% if (job.status == 2) %}
                                     <a class="btn btn-sm btn-outline-success p-1 py-0" href="{{path}}/disable/{{job.job_id}}"><i class='fas fa-toggle-on'></i></a>
@@ -126,6 +174,6 @@
                     </table>
                 </div>
             </div>
-        </form>
+        </div>
     </div>
 </div>

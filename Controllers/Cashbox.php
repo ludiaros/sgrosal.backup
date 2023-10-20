@@ -149,6 +149,10 @@ class Controller {
                     break;
 
                 case 'transfer':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
                             CashboxModel::add_transfer(
@@ -160,17 +164,26 @@ class Controller {
                                 $_POST['details']
                             );
                         }
+                        if ($_POST['action']=='SEARCH') {
+                            $balance = CashboxModel::get_cashbox_balance(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['cashbox_id'],
+                                $_POST['quantity']
+                            );
+
+                            $cashboxes = CashboxModel::get_accounts($filter);
+
+                            CashboxViews::open_container($home, $path, $group, $title);
+                            CashboxViews::form_transfer($path, $cashboxes, $transfers=null, $balance);
+                            CashboxViews::close_container();
+                        }
                     }
                     else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
                         $cashboxes = CashboxModel::get_accounts($filter);
                         $transfers = CashboxModel::get_transfers($filter);
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_transfer($path, $cashboxes, $transfers);
+                        CashboxViews::form_transfer($path, $cashboxes, $transfers, $query=null);
                         CashboxViews::close_container();
                     }
                     break;

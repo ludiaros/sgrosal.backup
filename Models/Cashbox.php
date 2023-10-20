@@ -553,6 +553,42 @@ class CashboxModel {
         );
     }
 
+    public static function get_cashbox_balance($queried_by, $cashbox_id, $quantity) {
+
+        $account = DB::select(
+            "
+                SELECT server, m_schema, account_id
+                FROM finance_accounts
+                WHERE cashbox_id=$cashbox_id
+            "
+        );
+
+        $server = $account[0]['server'];
+        $m_schema = $account[0]['m_schema'];
+        $account_id = $account[0]['account_id'];
+
+        if (is_array($account) && count($account)>0) {
+
+            $balance = PG::query(
+                "
+                    SELECT
+                        $cashbox_id AS cashbox_id,
+                        $quantity AS quantity,
+                        SUM(mcnvaldebi)-SUM(mcnvalcred) AS balance,
+                        (SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity AS diff
+                    FROM $m_schema.mngmcn
+                    WHERE mcncuenta='$account_id'
+                ",
+                $server
+            );
+
+            return $balance;
+        }
+        else {
+            return "No se puede consultar el estado";
+        }
+    }
+
     public static function get_movement($movement_id) {
 
         return DB::select(
@@ -646,12 +682,14 @@ class CashboxModel {
                 SELECT
                     cashbox_transfers.transfer_id,
                     cashbox_transfers.transfer_date,
-                    cashbox_f.cashbox_id AS from_id, cashbox_f.account_id AS acc_from_id, cashbox_f.account_name AS from_name,
-                    cashbox_t.cashbox_id AS to_id, cashbox_t.account_id AS acc_to_id, cashbox_t.account_name AS to_name,
+                    cashbox_f.cashbox_id AS cf_id, cashbox_f.account_id AS cf_account, cashbox_f.account_name AS cf_name,
+                    cashbox_t.cashbox_id AS ct_id, cashbox_t.account_id AS ct_account, cashbox_t.account_name AS ct_name,
                     cashbox_transfers.quantity, cashbox_transfers.details,
                     cashbox_transfers.created_by, cashbox_transfers.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM cashbox_transfers
+                LEFT JOIN finance_accounts AS cashbox_f ON cashbox_f.cashbox_id=cashbox_transfers.cashbox_from
+                LEFT JOIN finance_accounts AS cashbox_t ON cashbox_t.cashbox_id=cashbox_transfers.cashbox_to
                 LEFT JOIN status_descriptions ON status_descriptions.status=cashbox_transfers.status
                 WHERE $where
                 ORDER BY $order
