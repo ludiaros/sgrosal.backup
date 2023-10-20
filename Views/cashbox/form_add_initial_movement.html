@@ -78,12 +78,12 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select form-select-sm w-auto p-0 px-2 pe-5" id="department_id" name="department_id">
+                        <select class="form-select form-select-sm w-auto p-0 ps-2 pe-5" id="department_id" name="department_id">
                             {% for department in departments %}
                             <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
-                        <select class="form-select form-select-sm w-auto p-0 px-2 pe-5" id='cash_reg_id' name='cash_reg_id' style='display:none;'>
+                        <select class="form-select form-select-sm w-auto p-0 ps-2 pe-5" id='cash_reg_id' name='cash_reg_id' style='display:none;'>
                             <option value='0'>GENERAL</option>
                             <option>1</option>
                             <option>2</option>
