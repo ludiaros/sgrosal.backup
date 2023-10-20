@@ -104,7 +104,7 @@ class Controller {
                         $filter['employee'] = true;
                         $departments = WorkersModel::get_departments();
                         $employees = WorkersModel::get_workers($filter, $mode='FIRSTCOLUMNASKEY');
-                        
+                      
                         $selected_employees = isset($session[$path]['schedule']['selected_employees']) ? $session[$path]['schedule']['selected_employees']: [];
                         $resume = isset($session[$path]['schedule']['resume']) ? $session[$path]['schedule']['resume'] : null;
 
@@ -119,23 +119,59 @@ class Controller {
                 case 'edit':
                     if(isset($_POST['action'])) {
 
-                    } else {
+                        if($_POST['action'] == 'ADD') {
+                            
+                            if(!empty($_POST['hour_entrance']) && !empty($_POST['hour_departure']) && !empty($_POST['employee_id'])) {
 
+                                ScheduleModel::add_scheduled_worker(
+                                    $paths[3],
+                                    $_POST['employee_id'],
+                                    $_POST['work_day'],
+                                    $_POST['hour_entrance'],
+                                    $_POST['hour_departure']
+                                );
+                            }
+
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+
+                        }
+
+                        if($_POST['action'] == 'UPDATE') {
+                            ScheduleModel::edit_scheduled_worker($_POST['scheduled_employee_id'], 
+                             $_POST['work_day'],
+                             $_POST['hour_entrance'],
+                             $_POST['hour_departure']
+                            );
+
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                        }
+
+                    } else {
                         $session = $_SESSION[$appname];
 
                         $filter['employee'] = true;
                         $departments = WorkersModel::get_departments();
                         $employees = WorkersModel::get_workers($filter, $mode='FIRSTCOLUMNASKEY');
 
+                        $employee = null;
+                        if(isset($paths[2]) && $paths[2] == 'edit' && isset($paths[4])) {
+                            $employee = ScheduleModel::get_scheduled_worker($paths[3], $paths[4])[0];
+                        }
+
                         $schedule = ScheduleModel::get_schedule($paths[3])[0];
-                        $selected_employees = [];
+                        $selected_employees = ScheduleModel::get_scheduled_workers($paths[3]);
 
                         ScheduleViews::open_container($home, $path, $group, $title);
-                        ScheduleViews::form_edit_schedule($path, $schedule, $employees, $departments, []);
+                        ScheduleViews::form_edit_schedule($path, $schedule, $employees, $employee, $departments, $selected_employees);
                         ScheduleViews::close_container();
 
                     }
                 break;
+            
+            case 'delete':
+                ScheduleModel::delete_scheduled_worker($paths[4]);
+                echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+            break;
 
             }
         } else {

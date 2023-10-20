@@ -53,6 +53,52 @@ class ScheduleModel {
 
     }
 
+    public static function add_scheduled_worker($schedule_id, $worker_id, $day, $hour_entrance, $hour_departure) {
+        DB::insert(
+            "
+            INSERT INTO scheduled_workers (
+                schedule_id,
+                worker_id,
+                day,
+                hour_entrance,
+                hour_departure
+            )
+
+            VALUES(
+                $schedule_id,
+                $worker_id,
+                '$day',
+                '$hour_entrance',
+                '$hour_departure'
+            )
+            "
+        );
+    }
+
+    public static function edit_scheduled_worker($scheduled_worker_id, $day, $hour_entrance, $hour_departure) {
+        DB::update(
+            "
+              UPDATE scheduled_workers
+              SET
+                day = '$day',
+                hour_entrance = '$hour_entrance',
+                hour_departure = '$hour_departure'
+              WHERE scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+            "
+        );
+    }
+
+
+    public static function delete_scheduled_worker($scheduled_worker_id) {
+        DB::delete(
+            "
+            DELETE FROM scheduled_workers
+            WHERE scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+            "
+        );
+    }
+
+
     public static function get_schedules($filter = null) {
 
         $where = self::get_filter_query($filter);
@@ -93,6 +139,38 @@ class ScheduleModel {
                 FROM
                 schedule
                 WHERE schedule.schedule_id = $schedule_id
+            "
+        );
+    }
+
+    public static function get_scheduled_workers($schedule_id) {
+        return DB::select(
+            "
+            SELECT
+            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure,
+            user_data.document_number, user_data.name
+            FROM
+            schedule
+            LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
+            LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
+            WHERE schedule.schedule_id = $schedule_id
+
+            "
+        );
+    }
+
+    public static function get_scheduled_worker($schedule_id, $scheduled_worker_id) {
+        return DB::select(
+            "
+            SELECT
+            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure,
+            user_data.document_number, user_data.name
+            FROM
+            schedule
+            LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
+            LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
+            WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+
             "
         );
     }

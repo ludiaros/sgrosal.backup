@@ -41,7 +41,9 @@ class ScheduleViews extends View {
 
     }
 
-    public static function form_edit_schedule($path,$schedule, $employees, $departments, $selected_employees) {
+    public static function form_edit_schedule($path,$schedule, $employees, $employee, $departments, $selected_employees) {
+
+        $days_week = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
@@ -50,8 +52,10 @@ class ScheduleViews extends View {
                 'path' => $path,
                 'schedule' => $schedule,
                 'employees' => $employees,
+                'employee' => $employee,
                 'departments' => $departments,
-                'selected_employees' => $selected_employees
+                'selected_employees' => $selected_employees,
+                'days_week' => $days_week
             ]
         );
     }

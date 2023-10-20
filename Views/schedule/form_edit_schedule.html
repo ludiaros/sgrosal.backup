@@ -62,9 +62,14 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control w-auto p-0 px-2 select search" id="employees">
+                            {% if employee == null %}
                             <input type="hidden" id="employee_id" name="employee_id" value="" />
                             <input class="border-0" id="employee_id_visible" type="text" size="25"
-                                placeholder="Seleccione trabajador..." autocomplete="off" />
+                                placeholder="Seleccione trabajador..." autocomplete="off"/>
+                            {% else %}
+                            <input type="hidden" id="scheduled_worker_id" name="scheduled_employee_id" value="{{employee.scheduled_workers_id}}" />
+                            <input class="border-0" id="employee_id_visible" type="text" size="25" value="[C.C {{employee.document_number}}] {{employee.name|raw}}" readonly/>
+                            {% endif %}
 
                             <ul class="select-content list-group list-group-flush">
                                 {% for employee in employees %}
@@ -81,13 +86,9 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
                         <select name="work_day">
-                            <option value="Lunes">Lunes</option>
-                            <option value="Martes">Martes</option>
-                            <option value="Miércoles">Miércoles</option>
-                            <option value="Jueves">Jueves</option>
-                            <option value="Viernes">Viernes</option>
-                            <option value="Sábado">Sábado</option>
-                            <option value="Domingo">Domingo</option>
+                            {% for day in days_week %}
+                            <option value="{{day}}" {{day == employee.day ? 'selected': ''}}>{{day}}</option>
+                            {% endfor %}
                         </select>
                     </div>
                 </div>
@@ -95,14 +96,17 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="hour_entrance" value="{{resume.hour_entrance != null ? resume.hour_entrance: ''}}" />
-                        <input class="form-control p-0 px-2" type="time" name="hour_departure" value="{{resume.hour_departure != null ? resume.hour_departure: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_entrance" value="{{employee.hour_entrance != null ? employee.hour_entrance: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_departure" value="{{employee.hour_departure != null ? employee.hour_departure: ''}}" />
                     </div>
                 </div>
                 <br />
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i
-                            class="fas fa-plus button create"></i> AGREGAR</button>
+                    {% if employee == null %}
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                    {% else %}
+                    <button class="btn btn-sm btn-outline-success" name="action" value="UPDATE"><i class="fas fa-refresh button"></i> ACTUALIZAR</button>
+                    {% endif %}
                 </div>
                 <div class="input-group my-2">
                     <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
@@ -115,17 +119,18 @@
                                     <th>H. ent.</th>
                                     <th>H. sal.</th>
                                     <th class="actions"></th>
+                                    <th class="actions"></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for employee in selected_employees %}
                                 <tr>
-                                    <td class="py-1">{{employees[employee.employee_id][3]}}</td>
-                                    <td><p class="m-0 p-0">{{employees[employee.employee_id][4]|raw}}</p></td>
+                                    <td class="py-1">{{employee.document_number}}</td>
+                                    <td><p class="m-0 p-0">{{employee.name}}</p></td>
                                     <td class="py-1">
-                                        {% if (employee.work_day != '') %}
+                                        {% if (employee.day != '') %}
                                         <p class="m-0 p-0">
-                                            {{employee.work_day|raw}}</p>
+                                            {{employee.day|raw}}</p>
                                         {% endif %}
                                     </td>
                                     <td class="py-1">
@@ -134,8 +139,14 @@
                                     <td class="py-1">
                                         {{employee.hour_departure}}
                                     </td>
-                                    <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1"
-                                            name="delete" value="{{employee.employee_id}}"><i class="fas fa-times"></i></td>
+                                    <td class="py-1">
+                                        <a class="btn btn-sm btn-outline-dark m-0 p-0 px-1 local action edit" title="Editar programación del empleado" href="{{path}}/edit/{{schedule.schedule_id}}/{{employee.scheduled_workers_id}}"><i class="fas fa-edit"></i> 
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-danger m-0 p-0 px-1" title="Eliminar empleado" href="{{path}}/delete/{{schedule.schedule_id}}/{{employee.scheduled_workers_id}}"><i class="fas fa-times"></i> 
+                                        </a>
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -144,8 +155,7 @@
                 </div>
             </div>
             <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i
-                        class="fas fa-save button create"></i> GUARDAR</button>
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save button create"></i> GUARDAR</button>
             </div>
         </form>
     </div>
