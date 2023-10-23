@@ -1,6 +1,7 @@
 var plant_tags = [];
 
 window.addEvent('domready', function () {
+  
   document.querySelectorAll('input[type=currency]').forEach((input) => {
     let value = input.value.replaceAll('.', '');
     value = isNaN(value) || input.value == '' ? '0' : value;
@@ -57,6 +58,14 @@ window.addEvent('domready', function () {
   if (document.querySelector('a.cancel') != null) {
     document.querySelector('a.cancel').addEvent('click', function (click) {
       return confirm('Está seguro que desea eliminar este registro?');
+    });
+  }
+
+  if (document.querySelector('#schedule_day_select_visible') != null) {
+    document.querySelector('#schedule_day_select_visible').addEventListener('change', function (e) {
+        const day = e.target.value;
+        const selectedWorkers = JSON.parse(document.querySelector('#schedule_day_select').getAttribute('data-selected-workers'));
+        list_workers_based_day(selectedWorkers);
     });
   }
 
@@ -871,6 +880,11 @@ window.addEvent('domready', function () {
       });
   }
 });
+
+function list_workers_based_day(list_workers) {
+    let schedule_tbody = document.querySelector('#schedule_tbody')
+    schedule_tbody.innerHTML = ''
+}
 
 function add_select(identifier, container, form_id, chains, fields, istaglist) {
   if ($(identifier + '_id_visible') != null) {

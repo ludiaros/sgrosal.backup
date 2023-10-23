@@ -75,23 +75,26 @@ class ScheduleModel {
         );
     }
 
-    public static function add_review_schedule($scheduled_worker_id, $hours_entrances, $hours_departures, $review_date, $worked_complete_hours) {
+    public static function add_review_schedule($scheduled_workers_id, $hours_entrances, $hours_departures, $review_date, $worked_complete_hours) {
         $inserts = [];
-        foreach($hours_entrances as $hour_entrance) {
+        $stopAt = count($hours_entrances);
+        for($i = 1; $i <= $stopAt; $i++){
 
             $status = '';
-            if(isset($worked_complete_hours[$hour_entrance])) {
-                $status = $worked_complete_hours[$hour_entrance];
+            if(isset($worked_complete_hours[$i])) {
+                $status = $worked_complete_hours[$i];
+            } else {
+                $status = 211;
             }
 
-            $inserts[] = "
-                (". $scheduled_worker_id . ", '" . $hours_entrances[$hour_entrance] . "', '" . $hours_departures[$hour_entrance] . "', '" . $review_date . "', " . $status . ")";
+            $inserts[] = 
+                "(". $scheduled_workers_id[$i] . ", '" . $hours_entrances[$i] . "', '" . $hours_departures[$i] . "', '" . $review_date . "', " . $status . ")";
         }
 
         if(count($inserts)>0) {
             DB::insert(
                 "
-                    INSERT INTO review_schedule (scheduled_worker_id, hour_entrance, hour_departure, review-date, status)
+                    INSERT INTO review_schedule (scheduled_worker_id, hour_entrance, hour_departure, review_date, status)
                     VALUES ". implode(',', $inserts) . "
                 "
             );
@@ -194,6 +197,19 @@ class ScheduleModel {
             LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
             WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
 
+            "
+        );
+    }
+
+    public static function get_schedule_days($schedule_id) {
+        return DB::select(
+            "
+            SELECT
+            scheduled_workers.day
+            FROM
+            scheduled_workers
+            WHERE scheduled_workers.schedule_id = $schedule_id
+            GROUP BY scheduled_workers.day
             "
         );
     }

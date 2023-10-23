@@ -73,14 +73,16 @@ class ScheduleViews extends View {
         );
     }
 
-    public static function form_review_schedule($path, $scheduled_workers) {
+    public static function form_review_schedule($path, $scheduled_workers, $schedule_days) {
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
             'form_review_schedule.html',
             [
                 'path' => $path,
-                'scheduled_workers' => $scheduled_workers
+                'scheduled_workers' => $scheduled_workers,
+                'schedule_days' => $schedule_days,
+                'current_date' => date('Y-m-d')
             ]
         );
     }
