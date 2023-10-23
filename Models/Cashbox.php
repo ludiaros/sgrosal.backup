@@ -13,7 +13,7 @@ class CashboxModel {
             //$category_id = 28;
         }
         elseif ($category_id==35 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, 'PENDIENTES POR CAUSAR '.$details, $creation_date);
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 42, $department_id, $cash_reg_id, $details, $creation_date);
             self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
             //$category_id = 28;
         }
@@ -390,11 +390,15 @@ class CashboxModel {
                     ";
                     break;
             }
+
+            if (isset($filter['validate']) && $filter['validate']===true) {
+                $where .= " AND finance_accounts.validate=TRUE";
+            }
         }
 
         return DB::select(
             "
-                SELECT cashbox_id, account_id, account_name
+                SELECT cashbox_id, account_id, account_name, validate
                 FROM finance_accounts
                 WHERE $where
                 ORDER BY $order
@@ -575,7 +579,9 @@ class CashboxModel {
                         $cashbox_id AS cashbox_id,
                         $quantity AS quantity,
                         SUM(mcnvaldebi)-SUM(mcnvalcred) AS balance,
-                        (SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity AS diff
+                        (SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity AS diff,
+                        FLOOR(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS mindiff,
+                        CEIL(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS maxdiff
                     FROM $m_schema.mngmcn
                     WHERE mcncuenta='$account_id'
                 ",
@@ -640,8 +646,8 @@ class CashboxModel {
                     movements.details,
                     user_data.name AS requested_by,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
-                    IF(movements.category_id=28, SUM(linked.income), movements.income) AS income,
-                    IF(movements.category_id=28, SUM(linked.outcome), movements.outcome) AS outcome,
+                    IF(movements.category_id IN (28, 42), SUM(linked.income), movements.income) AS income,
+                    IF(movements.category_id IN (28, 42), SUM(linked.outcome), movements.outcome) AS outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
