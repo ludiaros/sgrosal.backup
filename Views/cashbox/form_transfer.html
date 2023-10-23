@@ -15,7 +15,9 @@
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
                             <select class="form-select form-select-sm w-auto p-0 ps-1 pe-4" id="cashbox_id" name="cashbox_id">
                                 {% for cashbox in cashboxes %}
+                                {% if (cashbox.validate == 1) %}
                                 <option value="{{cashbox.cashbox_id}}" {{balance[0].cashbox_id == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
+                                {% endif %}
                                 {% endfor %}
                             </select>
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
@@ -26,13 +28,14 @@
 
                     <br/>
                     {% if (balance != null) %}
-                        {% if (balance is iterable) %}{{balance[0].balance}}
+                        {% if (balance is iterable) %}
+                        <!--{{balance[0].balance}}-->
                             {% if (balance[0].diff != 0) %}
                             <span class="form-control fw-bold warning p-0 px-2">
                                 {% if (balance[0].diff < 0) %}
-                                Tiene un excedente de {{balance[0].diff|abs|number_format(2, ',', '.')}}
+                                Tiene un excedente entre $ {{balance[0].mindiff|number_format(0, ',', '.')}} y $ {{balance[0].maxdiff|number_format(0, ',', '.')}}
                                 {% else %}
-                                Tiene un faltante de {{balance[0].diff|abs|number_format(2, ',', '.')}}
+                                Tiene un faltante entre $ {{balance[0].mindiff|number_format(0, ',', '.')}} y $ {{balance[0].maxdiff|number_format(0, ',', '.')}}
                                 {% endif %}
                             </span>
                             {% else %}
@@ -55,19 +58,23 @@
                 <br/>
 
                 <form method="POST" action="{{path}}/transfer">
+                    <input type="hidden" name="transfer_id" value="{{transfer != null ? transfer.transfer_id : '0'}}" />
+
                     {% if (job != null) %}
                     <h2 class="fs-6 border-bottom fw-semibold">Actualizar traslado</h2>
                     {% else %}
                     <h2 class="fs-6 border-bottom fw-semibold">Nuevo traslado</h2>
                     {% endif %}
 
+                    <!--
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text text-secondary"><i class="fas fa-barcode"></i></label>
-                            <input class="form-control p-0 px-2" type="number" name="transfer_id" min="0" max="999999" value="{{transfer != null ? transfer.transfer_id : '0'}}" readonly />
+                            <input class="form-control p-0 px-2" type="hidden" name="transfer_id" min="0" max="999999" value="{{transfer != null ? transfer.transfer_id : '0'}}" readonly />
                             <a class="btn btn-sm btn-outline-danger" href="{{path}}/transfer"><i class="fas fa-eraser"></i></a>
                         </div>
                     </div>
+                    -->
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
@@ -161,12 +168,14 @@
                                 <td>{{transfer.ct_name|raw}}</td>
                                 <td class="quantity income">$ {{transfer.quantity|number_format(0, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
+                                    <!--
                                     {% if (job.status == 2) %}
                                     <a class="btn btn-sm btn-outline-success p-1 py-0" href="{{path}}/disable/{{job.job_id}}"><i class='fas fa-toggle-on'></i></a>
                                     <a class="btn btn-sm btn-outline-secondary p-1 py-0 local action edit" href="{{path}}/jobs/edit/{{job.job_id}}"><i class='fas fa-edit'></i></a>
                                     {% else %}
                                     <a class="btn btn-sm btn-outline-secondary p-1 py-0" href="{{path}}/enable/{{job.job_id}}"><i class='fas fa-toggle-off'></i></a>
                                     {% endif %}
+                                    -->
                                 </td>
                             </tr>
                             {% endfor %}
