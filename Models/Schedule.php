@@ -187,6 +187,7 @@ class ScheduleModel {
 
     public static function get_review_schedule($filter = null) {
         $where = self::get_filter_query($filter);
+
         return DB::select(
             "
             SELECT
@@ -207,7 +208,7 @@ class ScheduleModel {
 
     public static function get_scheduled_worker($schedule_id, $scheduled_worker_id, $filter = null) {
 
-        $where = "1";
+        $where = '1';
         if (isset($filter['day']) && $filter['day'] != '') {
             $where .= "AND scheduled_workers.day = '" . $filter['day'] . "' ";
         }
@@ -249,11 +250,15 @@ class ScheduleModel {
         $where = 1;
 
         if(isset($filter['start_date']) && $filter['start_date'] != '') {
-            $where .= " AND schedule.end_date >= '".$filter["start_date"] . "' AND schedule.start_date <= '" . $filter["start_date"] . "'";
+            $where .= " AND schedule.end_date >= '".$filter['start_date'] . "' AND schedule.start_date <= '" . $filter['start_date'] . "'";
         }
 
         if(isset($filter['end_date']) && $filter['end_date'] != '') {
-            $where .= " AND schedule.start_date <= '".$filter["end_date"] . "' AND schedule.end_date >= '" . $filter["end_date"] . "'";
+            $where .= " AND schedule.start_date <= '".$filter['end_date'] . "' AND schedule.end_date >= '" . $filter['end_date'] . "'";
+        }
+
+        if(isset($filter['start_date_historial']) && isset($filter['end_date_historial']) && $filter['start_date_historial'] != '' && $filter['end_date_historial'] != '') {
+            $where .= " AND review_schedule.review_date  BETWEEN '".$filter['start_date_historial'] . "' AND '" . $filter['end_date_historial'] . "'";
         }
 
         if(isset($filter['worker_document_number']) && $filter['worker_document_number'] != '') {
@@ -262,6 +267,10 @@ class ScheduleModel {
 
         if(isset($filter['worker_name']) && $filter['worker_name'] != '') {
             $where .= " AND LOWER(user_data.name) LIKE '%" . strtolower(trim(htmlentities($filter['worker_name']))) . "%' ";
+        }
+
+        if (isset($filter['review_status']) && $filter['review_status'] != null && count($filter['review_status'])>0) {
+            $where .= " AND review_schedule.status IN (".implode(',', $filter['review_status']).")";
         }
 
         return $where;

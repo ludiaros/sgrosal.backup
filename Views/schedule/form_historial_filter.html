@@ -1,13 +1,31 @@
 <form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/historial/filter">
-    <span>
-      <div class="input-group input-group-sm">
-        <input class="form-control w-auto" type="date" name="start_date" value="{{filter.start_date}}"/>
-        <input class="form-control w-auto"  type="date" name="end_date" value="{{filter.end_date}}"/>
-        <input class="form-control w-auto" type="text" name="worker_document_number" size="25" placeholder="CC empleado..." value="{{filter.worker_document_number}}"/>
-        <input class="form-control w-auto" type="text" name="worker_name" size="25" placeholder="Nombre empleado..." value="{{filter.worker_name}}"/>
-  
-        <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
-        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
-      </div>
-    </span>
-  </form>
+  <span>
+    <div class="input-group input-group-sm">
+      <input class="form-control w-auto" type="date" name="start_date" value="{{filter.start_date_historial}}" />
+      <input class="form-control w-auto" type="date" name="end_date" value="{{filter.end_date_historial}}" />
+      <input class="form-control w-auto" type="text" name="worker_document_number" size="25"
+        placeholder="CC empleado..." value="{{filter.worker_document_number}}" />
+      <input class="form-control w-auto" type="text" name="worker_name" size="25" placeholder="Nombre empleado..."
+        value="{{filter.worker_name}}" />
+
+      <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
+      <ul class="dropdown-menu p-0">
+        {% for option in filter.status_options %}
+        <li class="p-2 border-bottom">
+          <input type="checkbox" name="review_status[]" value="{{option.status}}" {{(option.status in filter.review_status ? 'checked' : '' )}} />
+          <i class="fas {{option.icon}}"></i>
+          {{option.description}}
+        </li>
+        {% endfor %}
+        <li class="p-2 border-bottom text-center">
+          <button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+        </li>
+      </ul>
+
+      <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i
+          class="fas fa-search"></i></button>
+      <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i
+          class="fas fa-delete-left text-danger"></i></button>
+    </div>
+  </span>
+</form>

@@ -75,7 +75,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['schedule']);
                             echo "<script>window.location.href = '$path/add';</script>";
 
-                          }
+                        }
 
                         if($_POST['action'] == 'ADD') {
 
@@ -98,7 +98,8 @@ class Controller {
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
 
-                    } else {
+                    } 
+                    else {
 
                         $session = $_SESSION[$appname];
 
@@ -194,7 +195,8 @@ class Controller {
                             $worked_complete_hours
                         );
                         
-                    } else {
+                    } 
+                    else {
                         $scheduled_workers = ScheduleModel::get_scheduled_workers($paths[3]);
                         $schedule_days = ScheduleModel::get_schedule_days($paths[3]);
                         ScheduleViews::open_container($home, $path, $group, $title);
@@ -208,6 +210,7 @@ class Controller {
                     if(isset($paths[3]) && $paths[3] == 'filter') {
 
                         if(isset($_POST['action'])) {
+                            
                             if($_POST['action'] == 'SEARCH') {
                                 $_SESSION[$appname][$path]['filter_historial'] = $_POST;
                             }
@@ -222,19 +225,26 @@ class Controller {
 
                     $session = $_SESSION[$appname];
 
-                    $filter_historial['start_date'] = isset($session[$path]['filter_historial']['start_date']) ? $session[$path]['filter_historial']['start_date'] : "";
-                    $filter_historial['end_date'] = isset($session[$path]['filter_historial']['end_date']) ? $session[$path]['filter_historial']['end_date'] : "";
+                    $filter_historial['start_date_historial'] = isset($session[$path]['filter_historial']['start_date']) ? $session[$path]['filter_historial']['start_date'] : "";
+                    $filter_historial['end_date_historial'] = isset($session[$path]['filter_historial']['end_date']) ? $session[$path]['filter_historial']['end_date'] : "";
+                    $filter_historial['worker_document_number'] = isset($session[$path]['filter_historial']['worker_document_number']) ? $session[$path]['filter_historial']['worker_document_number'] : "";
+                    $filter_historial['worker_name'] = isset($session[$path]['filter_historial']['worker_name']) ? $session[$path]['filter_historial']['worker_name'] : "";
+                    $filter_historial['review_status'] = (isset($session[$path]['filter_historial']['review_status']) ? $session[$path]['filter_historial']['review_status'] : null);
 
-                    $lst_review_schedules = ScheduleModel::get_review_schedule();
+                    $filter_historial['status_options'] = Utilities::get_status_descriptions('schedule');
+         
+                    $lst_review_schedules = ScheduleModel::get_review_schedule($filter_historial);
 
                     ScheduleViews::open_container($home, $path, $group, $title);
                     ScheduleViews::form_historial_filter($path, $filter_historial);
                     ScheduleViews::list_review_schedule($path, $lst_review_schedules);
                     ScheduleViews::close_container();
+
                 break;
 
             }
-        } else {
+        } 
+        else {
 
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
