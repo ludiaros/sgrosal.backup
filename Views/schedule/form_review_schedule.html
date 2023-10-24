@@ -1,62 +1,95 @@
-<form class="card flex-column m-0 p-0" method="POST" action="{{path}}/review"
-    style="height: calc(100% - 8.5em); overflow-y: scroll">
-    {% set list_workers = scheduled_workers %}
-    <div class="d-inline-flex flex-row gap-2 m-2 w-50">
-        <div class="input-group">
-            <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-            <input class="form-control p-0 ps-2 pe-1" type="date" name="review_date" value="{{current_date}}"
-                required />
-        </div>
-        <div class="input-group my-2">
-            <input type="hidden" id="schedule_day_select" data-selected-workers="{{list_workers|json_encode()}}">
-            <select name="schedule_day" id="schedule_day_select_visible">
-                {% for day in schedule_days %}
-                <option value="{{day}}">{{day.day|raw}}</option>
-                {% endfor %} 
-            </select>
-        </div>
+<form
+  class="card flex-column m-0 p-0"
+  method="POST"
+  action="{{path}}/review"
+  style="height: calc(100% - 8.5em); overflow-y: scroll"
+>
+  {% set list_workers = scheduled_workers %}
+  <div class="d-inline-flex flex-row gap-2 m-2 w-50">
+    <div class="input-group">
+      <label class="input-group-text"
+        ><i class="fas fa-calendar-day"></i
+      ></label>
+      <input
+        class="form-control p-0 ps-2 pe-1"
+        type="date"
+        name="review_date"
+        value="{{current_date}}"
+        required
+      />
     </div>
-    <table class="table table-hover border">
-        <thead class="text-uppercase">
-            <tr class="sticky-top z-3">
-                <th>CC</th>
-                <th>Nombre</th>
-                <th>Día</th>
-                <th>H. ent.</th>
-                <th>H. sal.</th>
-                <th></th>
-            </tr>
-        </thead>
+    <div class="input-group my-2">
+      <input
+        type="hidden"
+        id="schedule_day_select"
+        data-selected-workers="{{list_workers|json_encode()}}"
+      />
+      <select name="schedule_day" id="schedule_day_select_visible">
+        <option value="Select day">Elegir día</option>
+        {% for day in schedule_days %}
+        <option value="{{day.day}}">{{day.day|raw}}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <table class="table table-hover border">
+    <thead class="text-uppercase">
+      <tr class="sticky-top z-3">
+        <th>CC</th>
+        <th>Nombre</th>
+        <th>Día</th>
+        <th>H. ent.</th>
+        <th>H. sal.</th>
+        <th></th>
+      </tr>
+    </thead>
 
-        <tbody id="schedule_tbody">
-            {% set i = 0 %}
-            {% for worker in list_workers %}
-            {% set i = i+1 %}
-            <tr>
-                <td>
-                    <p class="m-0 p-0">{{worker.document_number}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{worker.name}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{worker.day}}</p>
-                </td>
-                <td>
-                    <input type="hidden" name="scheduled-workers-id[{{i}}]" value="{{worker.scheduled_workers_id}}" />
-                    <input type="time" name="hour-entrance[{{i}}]" value="{{worker.hour_entrance}}" />
-                </td>
-                <td>
-                    <input type="time" name="hour-departure[{{i}}]" value="{{worker.hour_departure}}" />
-                </td>
-                <td>
-                    <input class="form-check-input" type="checkbox" name="worked_complete_hours[{{i}}]" value="210">
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    <div class="d-flex flex-row gap-2 actions justify-content-end mt-auto p-2">
-        <button class="btn btn-sm btn-success" name="action"><i class="fas fa-save button create"></i> GUARDAR</button>
-    </div>
+    <tbody id="schedule_tbody">
+      {% set i = 0 %} {% for worker in list_workers %} {% set i = i+1 %}
+      <tr>
+        <td>
+          <p class="m-0 p-0">{{worker.document_number}}</p>
+        </td>
+        <td>
+          <p class="m-0 p-0">{{worker.name}}</p>
+        </td>
+        <td>
+          <p class="m-0 p-0">{{worker.day}}</p>
+        </td>
+        <td>
+          <input
+            type="hidden"
+            name="scheduled-workers-id[{{i}}]"
+            value="{{worker.scheduled_workers_id}}"
+          />
+          <input
+            type="time"
+            name="hour-entrance[{{i}}]"
+            value="{{worker.hour_entrance}}"
+          />
+        </td>
+        <td>
+          <input
+            type="time"
+            name="hour-departure[{{i}}]"
+            value="{{worker.hour_departure}}"
+          />
+        </td>
+        <td>
+          <input
+            class="form-check-input"
+            type="checkbox"
+            name="worked_complete_hours[{{i}}]"
+            value="210"
+          />
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="d-flex flex-row gap-2 actions justify-content-end mt-auto p-2">
+    <button class="btn btn-sm btn-success" name="action">
+      <i class="fas fa-save button create"></i> GUARDAR
+    </button>
+  </div>
 </form>

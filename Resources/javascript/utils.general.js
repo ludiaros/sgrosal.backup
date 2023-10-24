@@ -1,7 +1,6 @@
 var plant_tags = [];
 
 window.addEvent('domready', function () {
-  
   document.querySelectorAll('input[type=currency]').forEach((input) => {
     let value = input.value.replaceAll('.', '');
     value = isNaN(value) || input.value == '' ? '0' : value;
@@ -62,11 +61,20 @@ window.addEvent('domready', function () {
   }
 
   if (document.querySelector('#schedule_day_select_visible') != null) {
-    document.querySelector('#schedule_day_select_visible').addEventListener('change', function (e) {
+    document
+      .querySelector('#schedule_day_select_visible')
+      .addEventListener('change', function (e) {
         const day = e.target.value;
-        const selectedWorkers = JSON.parse(document.querySelector('#schedule_day_select').getAttribute('data-selected-workers'));
-        list_workers_based_day(selectedWorkers);
-    });
+        const selectedWorkers = JSON.parse(
+          document
+            .querySelector('#schedule_day_select')
+            .getAttribute('data-selected-workers')
+        );
+        const filteredWorkers = selectedWorkers.filter(
+          (worker) => worker.day === day
+        );
+        list_workers_based_day(filteredWorkers);
+      });
   }
 
   if (document.querySelectorAll('input[name=action]') != null) {
@@ -882,8 +890,36 @@ window.addEvent('domready', function () {
 });
 
 function list_workers_based_day(list_workers) {
-    let schedule_tbody = document.querySelector('#schedule_tbody')
-    schedule_tbody.innerHTML = ''
+  let schedule_tbody = document.querySelector('#schedule_tbody');
+  schedule_tbody.innerHTML = '';
+
+  let i = 0;
+  list_workers.forEach((worker) => {
+    i++;
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+    <td>
+        <p class="m-0 p-0">${worker.document_number}</p>
+    </td>
+    <td>
+        <p class="m-0 p-0">${worker.name}</p>
+    </td>
+    <td>
+        <p class="m-0 p-0">${worker.day}</p>
+    </td>
+    <td>
+        <input type="hidden" name="scheduled-workers-id[${i}]" value="${worker.scheduled_workers_id}" />
+        <input type="time" name="hour-entrance[${i}]" value="${worker.hour_entrance}" />
+    </td>
+    <td>
+        <input type="time" name="hour-departure[${i}]" value="${worker.hour_departure}" />
+    </td>
+    <td>
+        <input class="form-check-input" type="checkbox" name="worked_complete_hours[${i}]" value="210">
+    </td>
+  `;
+    schedule_tbody.appendChild(newRow);
+  });
 }
 
 function add_select(identifier, container, form_id, chains, fields, istaglist) {

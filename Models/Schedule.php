@@ -185,7 +185,17 @@ class ScheduleModel {
         );
     }
 
-    public static function get_scheduled_worker($schedule_id, $scheduled_worker_id) {
+    public static function get_scheduled_worker($schedule_id, $scheduled_worker_id, $filter = null) {
+
+        $where = "1";
+        if (isset($filter['day']) && $filter['day'] != '') {
+            $where .= "AND scheduled_workers.day = '" . $filter['day'] . "' ";
+        }
+
+        if(isset($filter['hour_entrance']) && $filter['hour_entrance'] != '') {
+            $where .= "AND " . $filter['hour_entrance'] . " BETWEEN scheduled_workers.hour_entrance AND scheduled_workers.hour_departure";
+        }
+
         return DB::select(
             "
             SELECT
@@ -195,7 +205,7 @@ class ScheduleModel {
             schedule
             LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
             LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
-            WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+            WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id AND $where
 
             "
         );
