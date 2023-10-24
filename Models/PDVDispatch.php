@@ -57,7 +57,7 @@ class PDVDispatchModel {
             "
                 UPDATE referral_partial_items
                 SET received=$received, reviewed_by=$reviewed_by,review_date=NOW()
-                WHERE partial_id=$partial_id AND product_id=$product_id AND details='$details'
+                WHERE partial_id=$partial_id AND product_id='$product_id' AND details='$details'
             "
         );
     }
