@@ -1,0 +1,48 @@
+<div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Historial programación
+    </div>
+    <table class="table table-hover">
+      <thead class="text-uppercase">
+        <tr class="sticky-top z-3">
+          <th></th>
+          <th>Fecha revisión</th>
+          <th>Programación</th>
+          <th>Día</th>
+          <th>C.C.<br>Trabajador</th>
+          <th>Hora entrada</th>
+          <th>Hora salida</th>
+        </tr>
+      </thead>
+  
+      <tbody>
+        {% for review in review_schedule %}
+        <tr>
+          <td class="text-center">
+            <span class="badge rounded-circle status {{review.class}}" title="{{review.status_title}}"><i class="fas {{review.icon}}"></i></span>
+          </td>
+          <td class="text-nowrap">
+            <p class="m-0 p-0">{{review.review_date}}</p>
+          </td>
+          <td>
+            <p class="m-0 p-0">{{review.title}}</p>
+          </td>
+          <td>
+            <p class="m-0 p-0">{{review.day}}</p>
+          </td>
+          <td>
+            <p class="m-0 p-0">{{review.document_number}}</p>
+            <p class="m-0 p-0">{{review.name}}</p>
+          </td>
+          <td>
+            <p class="m-0 p-0">{{review.hour_entrance}}</p>
+          </td>
+          <td>
+            <p class="m-0 p-0">{{review.hour_departure}}</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>

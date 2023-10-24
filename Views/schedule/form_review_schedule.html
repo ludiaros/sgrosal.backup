@@ -7,23 +7,11 @@
   {% set list_workers = scheduled_workers %}
   <div class="d-inline-flex flex-row gap-2 m-2 w-50">
     <div class="input-group">
-      <label class="input-group-text"
-        ><i class="fas fa-calendar-day"></i
-      ></label>
-      <input
-        class="form-control p-0 ps-2 pe-1"
-        type="date"
-        name="review_date"
-        value="{{current_date}}"
-        required
-      />
+      <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+      <input class="form-control p-0 ps-2 pe-1" type="date" name="review_date" value="{{current_date}}" required/>
     </div>
     <div class="input-group my-2">
-      <input
-        type="hidden"
-        id="schedule_day_select"
-        data-selected-workers="{{list_workers|json_encode()}}"
-      />
+      <input type="hidden" id="schedule_day_select" data-selected-workers="{{list_workers|json_encode()}}"/>
       <select name="schedule_day" id="schedule_day_select_visible">
         <option value="Select day">Elegir día</option>
         {% for day in schedule_days %}
@@ -57,31 +45,14 @@
           <p class="m-0 p-0">{{worker.day}}</p>
         </td>
         <td>
-          <input
-            type="hidden"
-            name="scheduled-workers-id[{{i}}]"
-            value="{{worker.scheduled_workers_id}}"
-          />
-          <input
-            type="time"
-            name="hour-entrance[{{i}}]"
-            value="{{worker.hour_entrance}}"
-          />
+          <input type="hidden" name="scheduled-workers-id[{{i}}]" value="{{worker.scheduled_workers_id}}"/>
+          <input type="time" name="hour-entrance[{{i}}]" value="{{worker.hour_entrance}}"/>
         </td>
         <td>
-          <input
-            type="time"
-            name="hour-departure[{{i}}]"
-            value="{{worker.hour_departure}}"
-          />
+          <input type="time" name="hour-departure[{{i}}]" value="{{worker.hour_departure}}"/>
         </td>
         <td>
-          <input
-            class="form-check-input"
-            type="checkbox"
-            name="worked_complete_hours[{{i}}]"
-            value="210"
-          />
+          <input class="form-check-input" type="checkbox" name="worked_complete_hours[{{i}}]" value="210"/>
         </td>
       </tr>
       {% endfor %}

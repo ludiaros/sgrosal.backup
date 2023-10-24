@@ -185,6 +185,26 @@ class ScheduleModel {
         );
     }
 
+    public static function get_review_schedule($filter = null) {
+        $where = self::get_filter_query($filter);
+        return DB::select(
+            "
+            SELECT
+            review_schedule.hour_entrance, review_schedule.hour_departure, review_schedule.review_date,
+            scheduled_workers.day, schedule.title, user_data.document_number, user_data.name, status_descriptions.status,
+            status_descriptions.icon, status_descriptions.class, status_descriptions.title as status_title
+            FROM
+            review_schedule
+            LEFT JOIN scheduled_workers ON scheduled_workers.scheduled_workers_id = review_schedule.scheduled_worker_id
+            LEFT JOIN schedule ON scheduled_workers.schedule_id = schedule.schedule_id
+            LEFT JOIN user_data ON user_data.user_data_id = scheduled_workers.worker_id
+            LEFT JOIN status_descriptions ON status_descriptions.status = review_schedule.status
+            WHERE $where
+            "
+        );
+
+    }
+
     public static function get_scheduled_worker($schedule_id, $scheduled_worker_id, $filter = null) {
 
         $where = "1";

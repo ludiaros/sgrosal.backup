@@ -29,6 +29,7 @@ class Controller {
                         if($_POST['action'] == 'SEARCH') {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
+                        
                         if($_POST['action'] == 'CLEAR') {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
@@ -200,6 +201,37 @@ class Controller {
                         ScheduleViews::form_review_schedule($path, $scheduled_workers, $schedule_days);
                         ScheduleViews::close_container();
                     }
+                break;
+
+                case 'historial':
+
+                    if(isset($paths[3]) && $paths[3] == 'filter') {
+
+                        if(isset($_POST['action'])) {
+                            if($_POST['action'] == 'SEARCH') {
+                                $_SESSION[$appname][$path]['filter_historial'] = $_POST;
+                            }
+                            
+                            if($_POST['action'] == 'CLEAR') {
+                                unset($_SESSION[$appname][$path]['filter_historial']);
+                            }
+
+                            echo "<script>window.location.href = '$path/historial';</script>";
+                        }
+                    }
+
+                    $session = $_SESSION[$appname];
+
+                    $filter_historial['start_date'] = isset($session[$path]['filter_historial']['start_date']) ? $session[$path]['filter_historial']['start_date'] : "";
+                    $filter_historial['end_date'] = isset($session[$path]['filter_historial']['end_date']) ? $session[$path]['filter_historial']['end_date'] : "";
+
+                    $lst_review_schedules = ScheduleModel::get_review_schedule();
+
+                    ScheduleViews::open_container($home, $path, $group, $title);
+                    ScheduleViews::form_historial_filter($path, $filter_historial);
+                    ScheduleViews::list_review_schedule($path, $lst_review_schedules);
+                    ScheduleViews::close_container();
+                break;
 
             }
         } else {

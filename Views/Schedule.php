@@ -23,6 +23,18 @@ class ScheduleViews extends View {
 
     }
 
+    public static function list_review_schedule($path, $review_schedule) {
+        $loader = new FilesystemLoader(__DIR__ . '/schedule');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'historial_schedule.html',
+            [
+                'path' => $path,
+                'review_schedule' => $review_schedule
+            ]
+        );
+    }
+
     public static function form_add_schedule($path, $employees, $departments, $selected_employees, $resume) {
 
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
@@ -73,6 +85,19 @@ class ScheduleViews extends View {
         );
     }
 
+    public static function form_historial_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/schedule');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_historial_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+    }
+
     public static function form_review_schedule($path, $scheduled_workers, $schedule_days) {
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
@@ -86,6 +111,7 @@ class ScheduleViews extends View {
             ]
         );
     }
+
 }
 
 ?>
