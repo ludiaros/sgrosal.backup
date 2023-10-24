@@ -114,6 +114,22 @@ class ScheduleModel {
         );
     }
 
+    public static function edit_schedule($schedule_id, $title, $department_id, $start_date, $end_date, $time_frame_start, $time_frame_end) {
+        DB::update(
+            "
+              UPDATE schedule
+              SET
+                title = '$title',
+                start_date = '$start_date',
+                end_date = '$end_date',
+                department_id = $department_id,
+                time_frame_start = '$time_frame_start',
+                time_frame_end = '$time_frame_end'
+              WHERE schedule.schedule_id = $schedule_id
+            "
+        );
+    }
+
 
     public static function delete_scheduled_worker($scheduled_worker_id) {
         DB::delete(
@@ -208,15 +224,6 @@ class ScheduleModel {
 
     public static function get_scheduled_worker($schedule_id, $scheduled_worker_id, $filter = null) {
 
-        $where = '1';
-        if (isset($filter['day']) && $filter['day'] != '') {
-            $where .= "AND scheduled_workers.day = '" . $filter['day'] . "' ";
-        }
-
-        if(isset($filter['hour_entrance']) && $filter['hour_entrance'] != '') {
-            $where .= "AND " . $filter['hour_entrance'] . " BETWEEN scheduled_workers.hour_entrance AND scheduled_workers.hour_departure";
-        }
-
         return DB::select(
             "
             SELECT
@@ -226,9 +233,21 @@ class ScheduleModel {
             schedule
             LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
             LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
-            WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id AND $where
+            WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
 
             "
+        );
+    }
+
+    public static function get_scheduled_worker_schedule($worker_id, $day, $hour_entrance) {
+
+        return DB::select(
+            "
+            SELECT
+            scheduled_workers.day,scheduled_workers.hour_entrance,scheduled_workers.hour_departure
+            FROM
+            scheduled_workers 
+            WHERE scheduled_workers.worker_id = $worker_id AND scheduled_workers.day = '" . $day . "' AND '" . $hour_entrance . "' BETWEEN scheduled_workers.hour_entrance AND scheduled_workers.hour_departure"
         );
     }
 

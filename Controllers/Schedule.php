@@ -148,6 +148,23 @@ class Controller {
                             echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
+                        if($_POST['action'] == 'CREATE') {
+                            ScheduleViews::pre($_POST);
+                            ScheduleModel::edit_schedule(
+                                $_POST['schedule_id'],
+                                $_POST['title'],
+                                $_POST['department_id'],
+                                $_POST['start_date'],
+                                $_POST['end_date'],
+                                $_POST['time_frame_start'],
+                                $_POST['time_frame_end']
+                            );
+
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+
+
+
                     } else {
                         $session = $_SESSION[$appname];
 
@@ -210,7 +227,6 @@ class Controller {
                     if(isset($paths[3]) && $paths[3] == 'filter') {
 
                         if(isset($_POST['action'])) {
-                            
                             if($_POST['action'] == 'SEARCH') {
                                 $_SESSION[$appname][$path]['filter_historial'] = $_POST;
                             }
