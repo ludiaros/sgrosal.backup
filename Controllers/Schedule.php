@@ -150,7 +150,6 @@ class Controller {
                         }
 
                         if($_POST['action'] == 'CREATE') {
-                            ScheduleViews::pre($_POST);
                             ScheduleModel::edit_schedule(
                                 $_POST['schedule_id'],
                                 $_POST['title'],
@@ -202,9 +201,6 @@ class Controller {
                             $worked_complete_hours= $_POST['worked_complete_hours'];
                         }
 
-                        ScheduleViews::pre($_POST['hour-entrance']);
-                        ScheduleViews::pre($_POST['hour-departure']);
-                        ScheduleViews::pre($_POST['scheduled-workers-id']);
                         ScheduleModel::add_review_schedule(
                             $_POST['scheduled-workers-id'],
                             $_POST['hour-entrance'],
@@ -212,6 +208,7 @@ class Controller {
                             $_POST['review_date'],
                             $worked_complete_hours
                         );
+                        echo "<script>window.location.href = '$path';</script>";
                         
                     } 
                     else {
