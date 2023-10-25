@@ -49,11 +49,12 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
                                 null,
-                                $_POST['account_id'],
+                                $_POST['cashbox_id'],
                                 $_POST['bank_id'],
                                 $_POST['reference_type'],
                                 $_POST['reference_id'],
                                 $_POST['quantity'],
+                                (isset($_POST['as_note']) ? $_POST['as_note'] : null),
                                 $_POST['worker_id'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
@@ -67,7 +68,7 @@ class Controller {
                                 CashboxViews::form_view_ticket($path, $movement);
                                 CashboxViews::close_container();
 
-                                echo "<script>window.print(); window.onafterprint = function(event) { /*window.location.href = '$path';*/ }</script>";
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -147,17 +148,59 @@ class Controller {
                     }
                     break;
 
+                case 'transfer':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            CashboxModel::add_transfer(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['transfer_date'],
+                                $_POST['account_from'],
+                                $_POST['account_to'],
+                                $_POST['quantity'],
+                                $_POST['details']
+                            );
+                        }
+                        if ($_POST['action']=='SEARCH') {
+                            $balance = CashboxModel::get_cashbox_balance(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['cashbox_id'],
+                                $_POST['quantity']
+                            );
+
+                            $cashboxes = CashboxModel::get_accounts($filter);
+                            $transfers = CashboxModel::get_transfers($filter);
+
+                            CashboxViews::open_container($home, $path, $group, $title);
+                            CashboxViews::form_transfer($path, $cashboxes, $transfers, $balance);
+                            CashboxViews::close_container();
+                        }
+                    }
+                    else {
+                        $cashboxes = CashboxModel::get_accounts($filter);
+                        $transfers = CashboxModel::get_transfers($filter);
+
+                        CashboxViews::open_container($home, $path, $group, $title);
+                        CashboxViews::form_transfer($path, $cashboxes, $transfers, $query=null);
+                        CashboxViews::close_container();
+                    }
+                    break;
+
                 case 'edit':
                     if (isset($_POST['action'])) {
                         $movement = CashboxModel::edit_movement(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['movement_id'],
                             $_POST['movement_date'],
-                            $_POST['account_id'],
+                            $_POST['cashbox_id'],
                             $_POST['bank_id'],
                             $_POST['reference_type'],
                             $_POST['reference_id'],
                             $_POST['quantity'],
+                            (isset($_POST['as_note']) ? $_POST['as_note'] : null),
                             $_POST['worker_id'],
                             $_POST['type_id'],
                             $_POST['category_id'],
@@ -205,11 +248,12 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
                                 $_POST['parent_id'],
-                                $_POST['account_id'],
+                                $_POST['cashbox_id'],
                                 $_POST['bank_id'],
                                 $_POST['reference_type'],
                                 $_POST['reference_id'],
                                 $_POST['quantity'],
+                                (isset($_POST['as_note']) ? $_POST['as_note'] : null),
                                 $_POST['worker_id'],
                                 $_POST['type_id'],
                                 $_POST['category_id'],
@@ -363,7 +407,7 @@ class Controller {
             //$filter['categories'] = CashboxModel::get_categories_used($filter);
             $filter['types'] = CashboxModel::get_types_used($filter);
             $filter['accounts'] = CashboxModel::get_accounts($filter);
-            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['account_id'];
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
             $movements = CashboxModel::get_movements($filter);
             $totals = CashboxModel::get_totals($filter)[0];

@@ -24,13 +24,13 @@ class ControlsModel {
                     '".htmlentities($observations)."',
                     $created_by,
                     NOW(),
-                    3
+                    150
                 )
             "
         );
 
         if ($status===true) {
-            $control = DB::select("SELECT MAX(control_id) as control_id FROM inventory_controls WHERE control_date='$control_date' AND warehouse_id=$warehouse_id AND status=3");
+            $control = DB::select("SELECT MAX(control_id) as control_id FROM inventory_controls WHERE control_date='$control_date' AND warehouse_id=$warehouse_id AND status=150");
 
             $inserts = [];
             foreach ($items as $item) {
@@ -71,7 +71,7 @@ class ControlsModel {
                 SET
                     reviewed_by=$reviewed_by,
                     review_date=NOW(),
-                    status=2
+                    status=154
                 WHERE control_id=$control_id
             "
         );
@@ -128,14 +128,8 @@ class ControlsModel {
 
     public static function get_inventory_controls($filter=null) {
 
-        $where = "1";
+        $where = self::get_filter_query($filter);
         $order = (isset($filter['order']) ? $filter['order'] : "inventory_controls.status ASC");
-
-        if ($filter!=null) {
-            if (isset($filter['control_status']) && is_numeric($filter['control_status'])) {
-                $where .= " AND inventory_controls.status=".$filter['control_status']."";
-            }
-        }
 
         return DB::select(
             "
@@ -159,9 +153,11 @@ class ControlsModel {
                 LEFT JOIN status_descriptions ON status_descriptions.status=inventory_controls.status
                 WHERE $where
                 GROUP BY inventory_controls.control_id
+                ORDER BY $order
             "
         );
     }
+
     public static function get_inventory_control_items($filter=null) {
 
         $where = "1";
@@ -197,14 +193,14 @@ class ControlsModel {
                             OR
                             inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
                         )
-                        AND inventory_controls.status=3
+                        AND inventory_controls.status=150
 
                     ";
                 break;
             }
 
             if (isset($filter['control_id'])) {
-                $where .= " AND inventory_control_items.control_id=".$filter['control_id']."";
+                $where .= " AND inventory_control_items.control_id=".$filter['control_id'];
             }
         }
 
@@ -232,6 +228,58 @@ class ControlsModel {
         );
     }
 
-}
+    public static function get_filter_query($filter) {
 
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'IV01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'PR05':
+                    $where .= "
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND (
+                            warehouses.manager=IF(inventory_controls.assigned_to IS NULL, ".$filter['user_id'].", FALSE)
+                            OR
+                            inventory_controls.assigned_to=(SELECT user_data_id FROM user_accounts WHERE user_id=".$filter['user_id'].")
+                        )
+                    ";
+                break;
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND inventory_controls.control_date>='".$filter['date_ini']."'";
+            }
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND inventory_controls.control_date<='".$filter['date_end']."'";
+            }
+            if (isset($filter['keyword']) && $filter['keyword']!='') {
+                $where .= " AND LOWER(IFNULL(user_data.name, wh_manager.username)) LIKE '%".strtolower($filter['keyword'])."%'";
+            }
+            if (isset($filter['status']) && is_array($filter['status'])) {
+                $where .= " AND inventory_controls.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
+    }
+}
 ?>

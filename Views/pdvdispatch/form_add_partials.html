@@ -19,11 +19,23 @@
 
                     <div class="d-inline-flex flex-row gap-1">
                         <div class="input-group my-1">
+                            <label class="input-group-text"><i class="fas fa-receipt"></i></label>
+                            <div class="form-control p-0 px-2">
+                                <input class="form-check-input align-middle" type="checkbox" id="ticket" name="ticket" checked />
+                                <label class="form-check-label align-middle" for="ticket">Imprimir ticket</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                                 <label class="input-group-text"><i class="fas fa-trailer"></i></label>
                                 <div class="form-control m-0 p-0">
                                     <span class="form-control p-0 select search" id="workers">
                                         <input type="hidden" id="worker_id" name="worker_id" />
-                                        <input class="border-0" id="worker_id_visible"name="worker_name" type="text" size="50" placeholder="Seleccione trabajador..." autocomplete="off" />
+                                        <input class="border-0" id="worker_id_visible"name="worker_name" type="text" size="40" placeholder="Seleccione trabajador..." autocomplete="off" />
 
                                         <ul class="select-content list-group">
                                             {% for worker in workers %}
@@ -42,7 +54,7 @@
                             <table class="table table-sm table-hover">
                                 <thead class="text-uppercase">
                                     <tr class="sticky-top z-3">
-                                        <th class="text-center"><input id='check_all' type='checkbox' checked/></th>
+                                        <th class="text-center"><input id='check_items' type='checkbox' checked/></th>
                                         <th>Remisi&oacute;n</th>
                                         <th>Producto</th>
                                         <th class="text-center">Cant.</th>

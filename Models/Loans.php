@@ -190,7 +190,8 @@ class LoansModel {
                     loan_payments.interest=GREATEST(CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment))*IFNULL(balance,0)*loans.interest_daily/100), 0),
                     loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date))*IFNULL(balance,0)*loans.interest_daily/100, 0)),
                     loan_payments.balance=debt-capital,
-                    loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status)
+                    loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status),
+                    loans.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 161, IF(loans.status=161, 160, loans.status))
                 WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
             "
         );
@@ -234,8 +235,8 @@ class LoansModel {
         $loan = DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    loans.loan_id, loans.account_id, loans.loan_date,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     loans.quantity-SUM(loan_payments.capital) AS balance,
@@ -341,7 +342,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date,
+                    loans.loan_id, IFNULL(extension.extension_date, loans.loan_date) AS loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
@@ -350,6 +351,11 @@ class LoansModel {
                 FROM loans
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                LEFT JOIN (
+                    SELECT loan_id, MAX(extension_date) AS extension_date
+                    FROM loan_extensions
+                    GROUP BY loan_id
+                ) AS extension ON extension.loan_id=loans.loan_id
                 WHERE loans.loan_id=$loan_id
                 GROUP BY loans.loan_id
             "
@@ -380,7 +386,7 @@ class LoansModel {
         self::update_payment_status($filter['date_end']);
 
         $where = self::get_filter_query($filter);
-        $order = "loans.status ASC, loans.loan_date DESC, loans.loan_id DESC";
+        $order = "loans.loan_date DESC, loans.loan_id DESC";
 
         return DB::select(
             "

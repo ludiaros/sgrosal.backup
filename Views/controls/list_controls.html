@@ -1,55 +1,49 @@
-<div class="card" style="height:calc(100% - 8.5em); overflow-y:scroll;">
-    <div class="col-sm-12 border p-2">
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Solicit&oacute;<br />Report&oacute;</th>
+                <th>Fecha<br />Bodega</th>
+                <th>Responsable<br />Observaciones</th>
+                <th class="quantity">Reportado</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
 
-        <div style="height:31em;">
-            <table class="table table-hover">
-                <thead class="text-uppercase">
-                    <tr class="sticky-top z-3">
-                        <th>Solicit&oacute;<br />Report&oacute;</th>
-                        <th>Fecha<br />Bodega</th>
-                        <th>Responsable<br />Observaciones</th>
-                        <th class="quantity">Reportado</th>
-                        <th class="actions"></th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for control in controls %}
-                    <tr>
-                        <td>
-                            <p class="m-0 p-0" title="Ingresado: {{control.creation_date}}">{{control.created_by}}</p>
-                            <p class="m-0 p-0" title="Aprobado: {{control.update_date}}">{{control.updated_by}}</p>
-                        </td>
-                        <td class="text-nowrap">
-                            <p class="m-0 p-0"><em>{{control.control_date}}</em></p>
-                            <p class="m-0 p-0">{{control.warehouse_name|raw}}</p>
-                        </td>
-                        <td>
-                            <p class="description description-xs m-0 p-0" title="{{control.assigned_to|raw}}">
-                                <em>{{control.assigned_to|raw}}</em>
-                            </p>
-                            <p class="description description-xs m-0 p-0" title="{{control.control_observations|raw}}">
-                                {{control.control_observations|raw}}</p>
-                        </td>
-                        <td class="quantity">
-                            {{control.reported}} / {{control.expected}}
-                            <i class="fas fa-{{control.difference > 0 ? 'exclamation-circle text-danger' : 'check-circle text-success'}}"
-                                title="{{control.errors}} Errores"></i>
-                        </td>
-                        <td class="actions text-nowrap">
-                            <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view"
-                                href="{{path}}/view/{{control.control_id}}"><i class="fas fa-eye"></i></a>
-                            <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print"
-                                href="{{path}}/print/{{control.control_id}}"><i class="fas fa-print"></i></a>
-                            <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view"
-                                href="{{path}}/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
-                            <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit"
-                                href="{{path}}/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <tbody>
+            {% for control in controls %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{control.class}}" title="{{control.title}}"><i class="fas {{control.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0" title="Ingresado: {{control.creation_date}}">{{control.created_by}}</p>
+                    <p class="m-0 p-0" title="Aprobado: {{control.update_date}}">{{control.updated_by}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0"><em>{{control.control_date}}</em></p>
+                    <p class="m-0 p-0">{{control.warehouse_name|raw}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="{{control.assigned_to|raw}}">
+                        <em>{{control.assigned_to|raw}}</em>
+                    </p>
+                    <p class="description description-md m-0 p-0" title="{{control.control_observations|raw}}">
+                        {{control.control_observations|raw}}
+                    </p>
+                </td>
+                <td class="quantity">
+                    {{control.reported}} / {{control.expected}}
+                    <i class="fas fa-{{control.difference > 0 ? 'exclamation-circle text-danger' : 'check-circle text-success'}}"
+                        title="{{control.errors}} Errores"></i>
+                </td>
+                <td class="actions text-nowrap">
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/view/{{control.control_id}}"><i class="fas fa-eye"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/print/{{control.control_id}}"><i class="fas fa-print"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>

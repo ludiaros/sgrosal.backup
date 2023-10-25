@@ -690,7 +690,10 @@ class ReferralsModel {
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
+                LEFT JOIN referral_items ON
+                    referral_items.referral_type=referrals.referral_type AND
+                    referral_items.referral_id=referrals.referral_id AND
+                    referral_items.zone_id=referrals.zone_id
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE $where
@@ -721,19 +724,27 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             IFNULL(partials.dispatched, 0), '|',
                             IFNULL(partials.received, 0), '|',
+                            IFNULL(partials.amended, 0), '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
+                        ORDER BY products.product_description
                         SEPARATOR '!'
                     ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
+                LEFT JOIN referral_items ON
+                    referral_items.referral_type=referrals.referral_type AND
+                    referral_items.referral_id=referrals.referral_id AND
+                    referral_items.zone_id=referrals.zone_id
 
                 LEFT JOIN (
-                    SELECT referral_type, referral_id, product_id, details, SUM(quantity) AS dispatched, SUM(received) AS received
+                    SELECT
+                        referral_type, referral_id,
+                        product_id, details,
+                        SUM(quantity) AS dispatched, SUM(received) AS received, SUM(amended) AS amended
                     FROM referral_partial_items
                     GROUP BY referral_type, referral_id, product_id, details
                 ) AS partials ON    partials.referral_type=referral_items.referral_type AND

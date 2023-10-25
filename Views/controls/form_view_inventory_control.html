@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_view_inventory_control" class="row m-0 p-0" method="POST">
+        <form id="form_view_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/view">
             <div class="col-sm-12 border">
                 <div class="printable" style="height:34.5em; overflow-y:scroll;">
                     <table class="table table-hover">
@@ -59,21 +59,9 @@
                 </div>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-primary" name="action" value="PRINT" data-action="{{path}}/print/{{control_items[0].control_id}}/all"><i class="fas fa-print"></i> IMPRIMIR</button>
+                    <a class="btn btn-sm btn-primary" href="{{path}}/print/{{control_items[0].control_id}}/all"><i class="fas fa-print"></i> IMPRIMIR</a>
                 </div>
             </div>
         </form>
     </div>
-
-    <script>
-        const form_view = document.getElementById('form_view_inventory_control');
-        const buttons = document.querySelectorAll("button[data-action]");
-        buttons.forEach((button) => {
-            button.addEventListener('click', () => {
-                console.log(button.getAttribute('data-action'));
-                form_view.setAttribute('action', button.getAttribute('data-action'));
-            })
-        })
-
-    </script>
 </div>

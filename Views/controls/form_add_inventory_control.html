@@ -1,17 +1,17 @@
 <div class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Control de inventarios
+        Agregar control de inventario
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_inventory_control" class="row m-0 p-4" method="POST" action="{{path}}/add">
+        <form id="form_add_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 ps-2 pe-1" type="date" name="control_date" value="{{resume.control_date != null ? resume.control_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}" required />
                     </div>
                 </div>
@@ -52,20 +52,20 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="observations" size="50" value="{{resume.observations}}" placeholder="Observaciones..." />
+                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="50" value="{{resume.observations}}" placeholder="Observaciones..."></textarea>
                     </div>
                 </div>
-
-                <br/>
-
             </div>
-            <div class="col-sm-7 d-flex flex-column gap-2">
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">&Iacute;tems</h2>
+
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
-                        <span class="form-control w-auto p-0 px-2 select search" id="products">
+                        <span class="form-control w-auto p-0 px-1 select search" id="products">
                             <input type="hidden" id="product_id" name="product_id" value="" />
-                            <input class="border-0" id="product_id_visible" type="text" size="25" placeholder="Seleccione producto..." autocomplete="off" />
+                            <input class="border-0" id="product_id_visible" type="text" size="35" placeholder="Seleccione producto..." autocomplete="off" />
 
                             <ul class="select-content list-group list-group-flush">
                                 {% for product in products %}
@@ -73,9 +73,9 @@
                                 {% endfor %}
                             </ul>
                         </span>
-                        <span class="form-control w-auto p-0 px-2 select search" id="lines">
+                        <span class="form-control w-auto p-0 px-1 select search" id="lines">
                             <input type="hidden" id="line_id" name="line_id" value="" />
-                            <input class="border-0" id="line_id_visible" type="text" size="20" placeholder="Seleccione línea..." autocomplete="off" />
+                            <input class="border-0" id="line_id_visible" type="text" size="25" placeholder="Seleccione línea..." autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for line in lines %}
@@ -85,9 +85,11 @@
                         </span>
                     </div>
                 </div>
-                <div class="input-group my-2">
-                    <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
-                        <table class="table table-hover w-100 m-0 p-0" id="item-list">
+
+                <div style="height:29.25em; overflow-y:scroll;">
+                    <table class="printable table table-striped table-hover m-0 p-2" id="item-list">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
                             <tbody>
                                 {% for item in items %}
                                 <tr>

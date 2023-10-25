@@ -114,23 +114,27 @@ class OrdersModel {
 
         $sheet->setCellValue('A1', "VIVERO EL ROSAL S.A.S");
         $sheet->mergeCells('A1:G1');
-        $sheet->setCellValue('A2', "FORMATO DE COTIZACIÓN [".$order['order_id']."]");
+        $sheet->setCellValue('A2', "FORMATO DE COTIZACIÓN");
         $sheet->mergeCells('A2:G2');
 
-        $sheet->setCellValue('A4', "NIT: ");
+        $sheet->setCellValue('A4', "FECHA: ");
         $sheet->getStyle('B4')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
-        $sheet->getStyle('B4:G4')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-        $sheet->mergeCells('B4:G4');
+        $sheet->getStyle('B4')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->setCellValue('B4', $order['order_date']);
 
-        $sheet->setCellValue('A5', "NOMBRE PROVEEDOR: ");
+        $sheet->setCellValue('C4', "ID PEDIDO");
+        $sheet->setCellValue('D4', $order['order_id']);
+        $sheet->getStyle('C4:D4')->getFont()->getColor()->setARGB('FFFFFFFF');
+
+        $sheet->setCellValue('A5', "NIT: ");
         $sheet->getStyle('B5')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
-        $sheet->getStyle('B5:G5')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-        $sheet->mergeCells('B5:G5');
+        $sheet->getStyle('B5')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
 
-        $sheet->setCellValue('A6', "FECHA: ");
+        $sheet->setCellValue('A6', "NOMBRE PROVEEDOR: ");
         $sheet->getStyle('B6')->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
-        $sheet->getStyle('B6')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-        $sheet->setCellValue('B6', $order['order_date']);
+        $sheet->getStyle('B6:G6')->getBorders()->getBottom()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->mergeCells('B6:G6');
+
 
         $sheet->setCellValue('A8', "CÓDIGO");
         $sheet->setCellValue('B8', "DESCRIPCIÓN");
@@ -150,8 +154,10 @@ class OrdersModel {
 
         $sheet->getStyle('A1:G2')->getAlignment()->setHorizontal('center');
         $sheet->getStyle('A1:G2')->getFont()->setBold(true);
+
         $sheet->getStyle('B6')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
         $sheet->getStyle('A4:A6')->getFont()->setBold(true);
+
         $sheet->getStyle('A8:G8')->getAlignment()->setHorizontal('center');
         $sheet->getStyle('A8:G8')->getFont()->setBold(true);
 
@@ -159,6 +165,7 @@ class OrdersModel {
         $sheet->getStyle('A9:D'.count($items)+8)->getFill()->getStartColor()->setARGB('F0F0F0');
 
         $sheet->getStyle('E9:H'.count($items)+8)->getProtection()->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
         $sheet->getStyle('D:E')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
         $sheet->getStyle('F:G')->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_CURRENCY_USD_SIMPLE);
 
@@ -183,6 +190,46 @@ class OrdersModel {
         $writer->save($filepath);
 
         return $filepath;
+    }
+
+    public static function import_quote_format($file) {
+
+        $inserts = [];
+
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
+        $spreadsheet = $reader->load("$file");
+        $worksheet = $spreadsheet->getActiveSheet();
+        $highestRow = $worksheet->getHighestRow();
+
+        $order_id = $worksheet->getCellByColumnAndRow(4, 4)->getValue();
+        $provider_id = $worksheet->getCellByColumnAndRow(2, 5)->getValue();
+        $provider_name = $worksheet->getCellByColumnAndRow(2, 6)->getValue();
+
+        for ($row=9; $row<=$highestRow; ++$row) {
+            $product_id = $worksheet->getCellByColumnAndRow(1, $row)->getValue();
+            $details = $worksheet->getCellByColumnAndRow(3, $row)->getValue();
+            $available = $worksheet->getCellByColumnAndRow(5, $row)->getValue();
+            $price = $worksheet->getCellByColumnAndRow(6, $row)->getValue();
+            $total = $worksheet->getCellByColumnAndRow(7, $row)->getValue();
+            $observations = $worksheet->getCellByColumnAndRow(8, $row)->getValue();
+
+            $inserts[] = "
+                (
+                    $order_id,
+                    '$product_id',
+                    '".htmlentities($details)."',
+                    '$provider_id',
+                    '$provider_name',
+                    $available,
+                    $price,
+                    $total,
+                    '".htmlentities($observations)."',
+                    2
+                )
+            ";
+        }
+
+        return $inserts;
     }
 
     public static function get_order($order_id) {

@@ -180,9 +180,11 @@ class Controller {
                             ";
                         }
                         if ($_POST['action']=='IMPORT') {
+                            header('Access-Control-Allow-Origin: *');
+                            $file = Utilities::save_file($_FILES['file']);
+                            $items = OrdersModel::import_quote_format($file);
                             OrdersViews::open_container($home, $path, $group, $title);
-                            OrdersViews::pre($_POST);
-                            OrdersViews::pre($_FILES);
+                            OrdersViews::pre($items);
                             OrdersViews::close_container();
                         }
                     }

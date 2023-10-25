@@ -69,6 +69,7 @@ class Controller {
                                     'CEPR',
                                     $loan['loan_id'],
                                     $loan['quantity'],
+                                    null,
                                     $loan['user_data_id'],
                                     3,
                                     39,
@@ -155,6 +156,7 @@ class Controller {
                                     'RCPR',
                                     $payment['payment_id'],
                                     $payment['received'],
+                                    null,
                                     $payment['user_data_id'],
                                     3,
                                     38,
@@ -243,6 +245,7 @@ class Controller {
                                     'CEPR',
                                     $_POST['loan_id'],
                                     $_POST['extension'],
+                                    null,
                                     $loan['user_data_id'],
                                     3,
                                     39,
@@ -418,7 +421,7 @@ class Controller {
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [160];
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [160, 161];
 
             $filter['status_options'] = Utilities::get_status_descriptions('loans');
 

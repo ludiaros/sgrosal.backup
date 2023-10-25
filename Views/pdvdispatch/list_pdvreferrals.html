@@ -8,7 +8,7 @@
         </div>
 
         <div class="card-body row g-0 m-0 p-0">
-            <div style="height:29.45em; overflow-y:scroll;">
+            <div style="height:26.05em; overflow-y:scroll;">
                 <table style="font-size:0.95em;" class="table table-sm table-hover">
                     <thead class="text-uppercase">
                         <tr class="sticky-top z-3">
@@ -17,6 +17,7 @@
                             <th class='quantity'>Solic.</th>
                             <th class='quantity'>Envia.</th>
                             <th class='quantity'>Recib.</th>
+                            <th class='quantity'>Final</th>
                         </tr>
                     </thead>
 
@@ -24,7 +25,11 @@
                         {% if (referral.items != '') %}
                         {% for item in referral.items|split('!') %}
                         {% set referral_items = item|split('|') %}
+                        {% if (referral_items[6]>0) %}
+                        <tr class="table-{{referral_items[6] == referral_items[5] ? 'success' : 'warning'}}">
+                        {% else %}
                         <tr>
+                        {% endif %}
                             <td><span>{{referral_items[0]}}</span></td>
                             <td class="p-0" title="{{referral_items[1]~'\n'~(referral_items[2] != '' ? ('<'~referral_items[2]~'>')|raw : '')}}">
                                 {% if (referral_items[7]=='21') %}
@@ -48,6 +53,7 @@
                             <td class="quantity">{{referral_items[3]|number_format(0, ',', '.')}}</td>
                             <td class="quantity {{(referral_items[4] != referral_items[3] or referral_items[4] == 0) ? 'outcome' : 'income'}}">{{referral_items[4]|number_format(0, ',', '.')}}</td>
                             <td class="quantity {{(referral_items[5] != referral_items[4] or referral_items[5] == 0) ? 'outcome' : 'income'}}">{{referral_items[5]|number_format(0, ',', '.')}}</td>
+                            <td class="quantity {{(referral_items[6] != referral_items[5] or referral_items[6] == 0) ? 'outcome' : 'income'}}">{{referral_items[6]|number_format(0, ',', '.')}}</td>
                         </tr>
                         {% endfor %}
                         {% endif %}
@@ -56,17 +62,15 @@
             </div>
         </div>
 
-        <!--
         <div class="card-footer d-inline-flex flex-row justify-content-end gap-1 m-0 p-2">
             {% for action in actions %}
             {% if ((referral.status in action.if_status) and action.type=="card") %}
-            <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': referral.referral_id, '%2%': referral.zone_id|trim})}}" title="{{action.action_title|raw|raw}}">
+            <a class="btn btn-sm btn-outline-secondary p-1 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': referral.referral_type, '%2%': referral.referral_id})}}" title="{{action.action_title|raw|raw}}">
                 <i class="fas {{action.action_icon}}"></i>
             </a>
             {% endif %}
             {% endfor %}
         </div>
-        -->
     </div>
     {% endfor %}
 </div>

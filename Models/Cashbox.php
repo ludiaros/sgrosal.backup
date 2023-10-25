@@ -3,20 +3,22 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class CashboxModel {
 
-    public static function add_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    public static function add_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+
+        $creation_date = date("Y-m-d H:i:s");
 
         if ($category_id==1 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details, $creation_date);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
             //$category_id = 28;
         }
         elseif ($category_id==35 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, 28, $department_id, $cash_reg_id, 'PENDIENTES POR CAUSAR '.$details);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 42, $department_id, $cash_reg_id, $details, $creation_date);
+            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
             //$category_id = 28;
         }
         else {
-            self::insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details);
+            self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
         }
 
         if ($parent_id!=null) {
@@ -27,7 +29,7 @@ class CashboxModel {
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
-                    finance_accounts.account_id, finance_accounts.account_name,
+                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
@@ -39,11 +41,11 @@ class CashboxModel {
                     updated.username AS updated_by, movements.update_date
                 FROM
                     movements
-                LEFT JOIN finance_accounts ON finance_accounts.account_id=movements.account_id
+                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.document_number=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -53,33 +55,35 @@ class CashboxModel {
                     movement_types.type_id=$type_id AND
                     movement_categories.category_id=$category_id AND
                     departments.department_id=$department_id AND
-                    movements.details='".htmlentities($details)."'
+                    movements.details='".htmlentities($details)."' AND
+                    movements.creation_date='$creation_date'
             "
         );
 
         return (isset($movement[0]) ? $movement[0] : null);
     }
 
-    private static function insert_movement($created_by, $movement_date, $parent_id, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    private static function insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date) {
 
         $return = DB::insert(
             "
                 INSERT INTO movements (
                     movement_date,
                     parent_id,
-                    account_id,
+                    cashbox_id,
                     bank_id,
                     type_id,
                     category_id,
                     details,
                     requested_by,
-                    cashbox_id,
+                    department_id,
                     cash_reg_id,
                     reference_type,
                     reference_id,
                     income,
                     outcome,
                     paid,
+                    as_note,
                     created_by,
                     creation_date,
                     status
@@ -87,7 +91,7 @@ class CashboxModel {
                 VALUES (
                     '$movement_date',
                     ".($parent_id==null ? 'NULL' : $parent_id).",
-                    $account_id,
+                    $cashbox_id,
                     ".($category_id==37 && $bank_id!='' ? "'$bank_id'" : "NULL").",
                     $type_id,
                     ".$category_id.",
@@ -99,9 +103,10 @@ class CashboxModel {
                     ".($reference_id!='' ? "'$reference_id'" : "NULL").",
                     (SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     (SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
-                    (SELECT accountable FROM movement_categories WHERE category_id=$category_id),
+                    ".($as_note!=null ? "0" : "(SELECT accountable FROM movement_categories WHERE category_id=$category_id)").",
+                    ".($as_note!=null ? 'TRUE' : 'FALSE').",
                     $created_by,
-                    NOW(),
+                    '$creation_date',
                     (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
                 )
             "
@@ -117,7 +122,7 @@ class CashboxModel {
                         requested_by=$worker_id AND
                         type_id=$type_id AND
                         category_id=$category_id AND
-                        cashbox_id=$department_id AND
+                        department_id=$department_id AND
                         details='".htmlentities($details)."' AND
                         status=120
                 "
@@ -125,26 +130,67 @@ class CashboxModel {
         }
     }
 
-    public static function edit_movement($updated_by, $movement_id, $movement_date, $account_id, $bank_id, $reference_type, $reference_id, $quantity, $requested_by, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    public static function add_transfer($created_by, $transfer_date, $cashbox_from, $cashbox_to, $quantity, $details) {
+
+        $creation_date = date("Y-m-d H:i:s");
+
+        $transfer = DB::insert(
+            "
+                INSERT INTO cashbox_transfers (
+                    transfer_date,
+                    cashbox_from,
+                    cashbox_to,
+                    quantity,
+                    details,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$transfer_date',
+                    $cashbox_from,
+                    $cashbox_to,
+                    $quantity,
+                    '".htmlentities($details)."',
+                    $created_by,
+                    '$creation_date',
+                    2
+                )
+
+            "
+        );
+
+        if ($transfer===true) {
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', '', '', $quantity, null, 0, 2, 40, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', '', '', $quantity, null, 0, 2, 41, 2, 0, $details, $creation_date);
+        }
+
+        return $transfer;
+    }
+
+    public static function edit_movement($updated_by, $movement_id, $movement_date, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $requested_by, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
 
         DB::update(
             "
                 UPDATE movements
                 SET
                     movement_date='$movement_date',
-                    account_id='$account_id',
+                    cashbox_id='$cashbox_id',
                     bank_id=".($category_id==37 && $bank_id!='' ? "'$bank_id'" : "NULL").",
                     type_id=$type_id,
                     category_id=$category_id,
                     details='".htmlentities($details)."',
                     requested_by=$requested_by,
-                    cashbox_id=$department_id,
+                    department_id=$department_id,
                     cash_reg_id=".($department_id==11 && $cash_reg_id!=0 ? "'$cash_reg_id'" : "NULL").",
                     reference_type=".($reference_type!='' ? "'$reference_type'" : "NULL").",
                     reference_id=".($reference_id!='' ? "'$reference_id'" : "NULL").",
                     income=(SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     outcome=(SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
-                    paid=(SELECT accountable FROM movement_categories WHERE category_id=$category_id),
+                    paid=".($as_note!=null ? "0" : "(SELECT accountable FROM movement_categories WHERE category_id=$category_id)").",
+                    as_note=".($as_note!=null ? 'TRUE' : 'FALSE').",
+
+
                     updated_by=$updated_by,
                     update_date=NOW(),
                     status=(SELECT default_status FROM movement_categories WHERE category_id=$category_id)
@@ -157,7 +203,7 @@ class CashboxModel {
                 SELECT
                     movements.movement_id, movements.movement_date,
                     movement_types.type_id, movement_types.type_description,
-                    finance_accounts.account_id, finance_accounts.account_name,
+                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_categories.category_id, movement_categories.category_description,
                     movements.details,
@@ -168,11 +214,11 @@ class CashboxModel {
                     updated.username AS updated_by, movements.update_date
                 FROM
                     movements
-                LEFT JOIN finance_accounts ON finance_accounts.account_id=movements.account_id
+                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -289,7 +335,7 @@ class CashboxModel {
                 FROM movements
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -310,7 +356,7 @@ class CashboxModel {
                 FROM movements
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -344,11 +390,15 @@ class CashboxModel {
                     ";
                     break;
             }
+
+            if (isset($filter['validate']) && $filter['validate']===true) {
+                $where .= " AND finance_accounts.validate=TRUE";
+            }
         }
 
         return DB::select(
             "
-                SELECT account_id, account_name
+                SELECT cashbox_id, account_id, account_name, validate
                 FROM finance_accounts
                 WHERE $where
                 ORDER BY $order
@@ -414,7 +464,7 @@ class CashboxModel {
                 FROM movements
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -479,7 +529,7 @@ class CashboxModel {
                 FROM movements
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -507,13 +557,51 @@ class CashboxModel {
         );
     }
 
+    public static function get_cashbox_balance($queried_by, $cashbox_id, $quantity) {
+
+        $account = DB::select(
+            "
+                SELECT server, m_schema, account_id
+                FROM finance_accounts
+                WHERE cashbox_id=$cashbox_id
+            "
+        );
+
+        $server = $account[0]['server'];
+        $m_schema = $account[0]['m_schema'];
+        $account_id = $account[0]['account_id'];
+
+        if (is_array($account) && count($account)>0) {
+
+            $balance = PG::query(
+                "
+                    SELECT
+                        $cashbox_id AS cashbox_id,
+                        $quantity AS quantity,
+                        SUM(mcnvaldebi)-SUM(mcnvalcred) AS balance,
+                        (SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity AS diff,
+                        FLOOR(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS mindiff,
+                        CEIL(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS maxdiff
+                    FROM $m_schema.mngmcn
+                    WHERE mcncuenta='$account_id'
+                ",
+                $server
+            );
+
+            return $balance;
+        }
+        else {
+            return "No se puede consultar el estado";
+        }
+    }
+
     public static function get_movement($movement_id) {
 
         return DB::select(
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
-                    finance_accounts.account_id, finance_accounts.account_name,
+                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
@@ -524,14 +612,15 @@ class CashboxModel {
                     movements.cash_reg_id,
                     movements.income, movements.outcome,
                     IF(movements.income=0, movements.outcome, movements.income) AS quantity,
+                    movements.as_note,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date
                 FROM movements
-                LEFT JOIN finance_accounts ON finance_accounts.account_id=movements.account_id
+                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -550,20 +639,20 @@ class CashboxModel {
                 SELECT
                     movements.movement_id, movements.movement_date, movements.paid,
                     movements.parent_id,
-                    finance_accounts.account_id, finance_accounts.account_name,
+                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
                     movements.details,
                     user_data.name AS requested_by,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
-                    IF(movements.category_id=28, SUM(linked.income), movements.income) AS income,
-                    IF(movements.category_id=28, SUM(linked.outcome), movements.outcome) AS outcome,
+                    IF(movements.category_id IN (28, 42), SUM(linked.income), movements.income) AS income,
+                    IF(movements.category_id IN (28, 42), SUM(linked.outcome), movements.outcome) AS outcome,
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM movements
-                LEFT JOIN finance_accounts ON finance_accounts.account_id=movements.account_id
+                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN (
                     SELECT
@@ -577,13 +666,38 @@ class CashboxModel {
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
                 WHERE $where
                 GROUP BY movements.movement_id
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_transfers($filter=null) {
+
+        $where = "1";
+        $order = "transfer_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    cashbox_transfers.transfer_id,
+                    cashbox_transfers.transfer_date,
+                    cashbox_f.cashbox_id AS cf_id, cashbox_f.account_id AS cf_account, cashbox_f.account_name AS cf_name,
+                    cashbox_t.cashbox_id AS ct_id, cashbox_t.account_id AS ct_account, cashbox_t.account_name AS ct_name,
+                    cashbox_transfers.quantity, cashbox_transfers.details,
+                    cashbox_transfers.created_by, cashbox_transfers.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM cashbox_transfers
+                LEFT JOIN finance_accounts AS cashbox_f ON cashbox_f.cashbox_id=cashbox_transfers.cashbox_from
+                LEFT JOIN finance_accounts AS cashbox_t ON cashbox_t.cashbox_id=cashbox_transfers.cashbox_to
+                LEFT JOIN status_descriptions ON status_descriptions.status=cashbox_transfers.status
+                WHERE $where
                 ORDER BY $order
             "
         );
@@ -621,11 +735,11 @@ class CashboxModel {
                         movements.status NOT IN (121,123)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
-                LEFT JOIN finance_accounts ON finance_accounts.account_id=movements.account_id
+                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.cashbox_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
                 LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                 LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
@@ -704,7 +818,7 @@ class CashboxModel {
             }
 
             if (isset($filter['account']) && $filter['account']!='') {
-                $where .= " AND movements.account_id='".trim($filter['account'])."'";
+                $where .= " AND movements.cashbox_id='".trim($filter['account'])."'";
             }
 
             if (isset($filter['showall']) && $filter['showall']==false) {

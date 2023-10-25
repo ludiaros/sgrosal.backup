@@ -101,18 +101,20 @@ class Controller {
                     break;
 
                 case 'edit':
+                    $handbook = HandbooksModel::get_handbook($paths[3])[0];
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
                     HandbooksViews::open_container($home, $path, $group, $title);
-                    HandbooksViews::form_edit_handbook($path, $paths[3], $chapters, $actions);
+                    HandbooksViews::form_edit_handbook($path, $handbook, $chapters, $actions);
                     HandbooksViews::close_container();
                     break;
 
                 case 'view':
+                    $handbook = HandbooksModel::get_handbook($paths[3])[0];
                     $chapters = HandbooksModel::get_handbook_sections($paths[3]);
 
                     HandbooksViews::open_container($home, $path, $group, $title);
-                    HandbooksViews::form_view_handbook($path, $chapters);
+                    HandbooksViews::form_view_handbook($path, $handbook, $chapters);
                     HandbooksViews::close_container();
                     break;
 

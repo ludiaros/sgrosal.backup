@@ -48,14 +48,8 @@ window.addEvent('domready', function () {
     });
   }
 
-  if (document.querySelector('a.delete') != null) {
-    document.querySelector('a.delete').addEvent('click', function (click) {
-      return confirm('Está seguro que desea eliminar este registro?');
-    });
-  }
-
-  if (document.querySelector('a.cancel') != null) {
-    document.querySelector('a.cancel').addEvent('click', function (click) {
+  if (document.querySelector('.delete') != null) {
+    document.querySelector('.delete').addEvent('click', function (click) {
       return confirm('Está seguro que desea eliminar este registro?');
     });
   }
@@ -77,13 +71,21 @@ window.addEvent('domready', function () {
       });
   }
 
-  if (document.querySelectorAll('input[name=action]') != null) {
-    document.querySelectorAll('input[name=action]').forEach((input) => {
+  if (document.querySelector('.cancel') != null) {
+    document.querySelector('.cancel').addEvent(
+      'click',
+      function (click) {
+        return confirm('Está seguro que desea eliminar este registro?');
+      }
+    );
+  }
+
+  if (document.querySelectorAll('button[name=action]') != null) {
+    document.querySelectorAll('button[name=action]').forEach((input) => {
       input.addEventListener('click', (click) => {
-        click.target.disable = true;
-        //click.stopPropagation();
-      });
-    });
+        setTimeout(function () { click.target.disabled = true; }, 50);
+      })
+    })
   }
 
   if (document.querySelector('input[name=showall]') != null) {
@@ -110,19 +112,19 @@ window.addEvent('domready', function () {
     $('button-preview').set(
       'html',
       "<a><i class='fas " +
-        $('action_icon').value +
-        ' ' +
-        $('action_class').value +
-        "'></i></a>"
+      $('action_icon').value +
+      ' ' +
+      $('action_class').value +
+      "'></i></a>"
     );
     $('action_icon').addEvent('keyup', function (e) {
       $('button-preview').set(
         'html',
         "<a><i class='fas " +
-          $('action_icon').value +
-          ' ' +
-          $('action_class').value +
-          "'></i></a>"
+        $('action_icon').value +
+        ' ' +
+        $('action_class').value +
+        "'></i></a>"
       );
       return false;
     });
@@ -130,10 +132,10 @@ window.addEvent('domready', function () {
       $('button-preview').set(
         'html',
         "<a><i class='fas " +
-          $('action_icon').value +
-          ' ' +
-          $('action_class').value +
-          "'></i></a>"
+        $('action_icon').value +
+        ' ' +
+        $('action_class').value +
+        "'></i></a>"
       );
       return false;
     });
@@ -648,11 +650,29 @@ window.addEvent('domready', function () {
   }
 
   if ($('check_referrals') != null) {
-    $('check_referrals').addEvent('change', function (ce) {
-      $$('input[name="referrals[]"]').each(function (cb) {
-        cb.checked = $('check_referrals').checked;
-      });
-    });
+    $('check_referrals').addEvent(
+      'change',
+      function (ce) {
+        $$('input[name="referrals[]"]').each(
+          function (cb) {
+            cb.checked = $('check_referrals').checked;
+          }
+        );
+      }
+    );
+  }
+
+  if ($('check_items') != null) {
+    $('check_items').addEvent(
+      'change',
+      function (ce) {
+        $$('input[name^="items"]').each(
+          function (cb) {
+            cb.checked = $('check_items').checked;
+          }
+        );
+      }
+    );
   }
 
   if ($('check_invoices') != null) {
@@ -781,24 +801,16 @@ window.addEvent('domready', function () {
         $('job_id_visible').value = e.innerHTML.replaceAll('<br>', ' ');
 
         $('precio_unidad').readOnly = true;
-        console.log(
-          parseFloat(
-            e.innerHTML
-              .substring(e.innerHTML.indexOf('$ ') + 2, e.innerHTML.length - 1)
-              .replace(',', '.')
-          )
-        );
-        $('precio_unidad').value = parseFloat(
-          e.innerHTML
-            .substring(e.innerHTML.indexOf('$ ') + 2, e.innerHTML.length - 1)
-            .replace(',', '.')
-        );
+        //console.log(parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ')+2, e.innerHTML.length-1).replace(',', '.')));
+        $('precio_unidad').value = parseFloat(e.innerHTML.substring(e.innerHTML.indexOf('$ ') + 2, e.innerHTML.length - 1).replace('.', '').replace(',', '.'));
 
         if ($('precio_unidad').value == '0') {
           $('precio_unidad').readOnly = false;
         }
-      });
-    });
+      }
+      );
+    }
+    );
   }
 
   if ($('form_edit_task') != null) {
@@ -990,15 +1002,15 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
                   .getElement('.select-content')
                   .appendHTML(
                     "<span class='item-description " +
-                      chain +
-                      "_ids' data-value='" +
-                      item[0] +
-                      "'>" +
-                      item[1] +
-                      (item[3] != null
-                        ? ' (' + (item[3] - item[4] - item[5]) + ')'
-                        : '') +
-                      '</span>'
+                    chain +
+                    "_ids' data-value='" +
+                    item[0] +
+                    "'>" +
+                    item[1] +
+                    (item[3] != null
+                      ? ' (' + (item[3] - item[4] - item[5]) + ')'
+                      : '') +
+                    '</span>'
                   );
               });
             }
@@ -1031,28 +1043,28 @@ function add_tag(id, name, identifier) {
     plant_tags[id] = name;
     $(identifier + 'list').appendHTML(
       "<input type='hidden' id='" +
-        identifier +
-        id +
-        "' name='" +
-        identifier +
-        "s[]' value='" +
-        id +
-        "' />"
+      identifier +
+      id +
+      "' name='" +
+      identifier +
+      "s[]' value='" +
+      id +
+      "' />"
     );
     $(identifier + 'list').appendHTML(
       "<span class='badge text-bg-light border border-secondary' id='span" +
-        id +
-        "'> " +
-        name +
-        '</span>'
+      id +
+      "'> " +
+      name +
+      '</span>'
     );
     //$('span' + id).appendHTML("<i id='close" + id + "' data-value='" + id + "' class='fas fa-times-circle'></i>", 'top');
     $('span' + id).appendHTML(
       "<button id='close" +
-        id +
-        "' class='btn-close align-top m-0 p-0' data-value='" +
-        id +
-        "'></button>",
+      id +
+      "' class='btn-close align-top m-0 p-0' data-value='" +
+      id +
+      "'></button>",
       'top'
     );
     $(identifier + '_id_visible').value = '';
