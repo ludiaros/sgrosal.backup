@@ -16,7 +16,6 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
 
-
         if(isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -76,7 +75,6 @@ class Controller {
                             echo "<script>window.location.href = '$path/add';</script>";
 
                         }
-
                         if($_POST['action'] == 'ADD') {
 
                             $_SESSION[$appname][$path]['schedule']['resume']['title'] = $_POST['title'];
@@ -89,10 +87,13 @@ class Controller {
                             $_SESSION[$appname][$path]['schedule']['resume']['hour_departure'] = $_POST['hour_departure'];
 
                             if(isset($_POST['employee_id']) && $_POST['employee_id'] != '') {
-                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['employee_id'] = trim($_POST['employee_id']);
-                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['work_day'] = $_POST['work_day'];
-                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['hour_entrance'] = $_POST['hour_entrance'];
-                                $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['hour_departure'] = $_POST['hour_departure'];
+                                $worker_exist = ScheduleModel::get_scheduled_worker_schedule($_POST['employee_id'], $_POST['work_day'], $_POST['hour_entrance'], $_POST['hour_departure']);
+                                if($worker_exist == null) {
+                                    $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['employee_id'] = trim($_POST['employee_id']);
+                                    $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['work_day'] = $_POST['work_day'];
+                                    $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['hour_entrance'] = $_POST['hour_entrance'];
+                                    $_SESSION[$appname][$path]['schedule']['selected_employees'][trim($_POST["employee_id"])]['hour_departure'] = $_POST['hour_departure'];
+                                }
                             }
 
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -122,8 +123,8 @@ class Controller {
                     if(isset($_POST['action'])) {
 
                         if($_POST['action'] == 'ADD') {
-                            
-                            if(!empty($_POST['hour_entrance']) && !empty($_POST['hour_departure']) && !empty($_POST['employee_id'])) {
+                            $worker_exist = ScheduleModel::get_scheduled_worker_schedule($_POST['employee_id'], $_POST['work_day'], $_POST['hour_entrance'], $_POST['hour_departure']);
+                            if(!empty($_POST['hour_entrance']) && !empty($_POST['hour_departure']) && !empty($_POST['employee_id']) && $worker_exist == null) {
 
                                 ScheduleModel::add_scheduled_worker(
                                     $paths[3],

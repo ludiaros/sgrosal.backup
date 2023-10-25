@@ -239,16 +239,24 @@ class ScheduleModel {
         );
     }
 
-    public static function get_scheduled_worker_schedule($worker_id, $day, $hour_entrance) {
+    public static function get_scheduled_worker_schedule($worker_id, $day, $hour_entrance, $hour_departure) {
 
         return DB::select(
             "
             SELECT
-            scheduled_workers.day,scheduled_workers.hour_entrance,scheduled_workers.hour_departure
+            scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure
             FROM
             scheduled_workers 
-            WHERE scheduled_workers.worker_id = $worker_id AND scheduled_workers.day = '" . $day . "' AND '" . $hour_entrance . "' BETWEEN scheduled_workers.hour_entrance AND scheduled_workers.hour_departure"
+            WHERE scheduled_workers.worker_id = $worker_id
+            AND scheduled_workers.day = '" . $day . "'
+            AND (
+                ('$hour_entrance' >= scheduled_workers.hour_entrance AND '$hour_entrance' <= scheduled_workers.hour_departure)
+                OR ('$hour_departure' >= scheduled_workers.hour_entrance AND '$hour_departure' <= scheduled_workers.hour_departure)
+                OR ('$hour_entrance' <= scheduled_workers.hour_entrance AND '$hour_departure' >= scheduled_workers.hour_departure)
+            );
+            "
         );
+        
     }
 
     public static function get_schedule_days($schedule_id) {
