@@ -13,7 +13,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
-                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{investments[0].document_type}} {{investments[0].document_number}}] - {{investments[0].name}}" readonly />
+                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{investments[0].document_type}} {{investments[0].document_number}}] - {{investments[0].name|raw}}" readonly />
                         <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
                         <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{(income + revenue - outcome)|number_format(2, ',', '.')}}</span>
 
