@@ -437,10 +437,39 @@ class CashboxModel {
         );
     }
 
-    public static function get_movement_categories($module) {
+    public static function get_movement_categories($filter) {
 
-        $where = "status=2 AND module='$module'";
+        $where = "1";
         $order = "category_description";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND (
+                            movement_categories.access_to LIKE '%".$filter['user_role']."%'
+                            OR
+                            movement_categories.access_to LIKE '%".$filter['user_name']."%'
+                        )
+                    ";
+                    break;
+            }
+
+            if (isset($filter['module']) && $filter['module']!='') {
+                $where .= " AND movement_categories.module='".$filter['module']."'";
+            }
+
+            if (isset($filter['status']) && count($filter['status'])>0) {
+                $where .= " AND movement_categories.status IN (".implode(',', $filter['status']).")";
+            }
+        }
 
         return DB::select(
             "
