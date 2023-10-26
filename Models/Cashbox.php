@@ -683,6 +683,35 @@ class CashboxModel {
         $where = "1";
         $order = "transfer_date DESC";
 
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND (
+                            cashbox_f.access_to LIKE '%".$filter['user_role']."%'
+                            OR
+                            cashbox_f.access_to LIKE '%".$filter['user_name']."%'
+                            OR
+                            cashbox_t.access_to LIKE '%".$filter['user_role']."%'
+                            OR
+                            cashbox_t.access_to LIKE '%".$filter['user_name']."%'
+                        )
+                    ";
+                    break;
+            }
+
+            if (isset($filter['validate']) && $filter['validate']===true) {
+                $where .= " AND finance_accounts.validate=TRUE";
+            }
+        }
+
         return DB::select(
             "
                 SELECT
