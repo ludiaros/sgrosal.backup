@@ -130,6 +130,7 @@ class Controller {
                         else {
                             AssignedTaskModel::add_task_time(
                                 $_SESSION[$appname]['profile']['id'],
+                                $_POST['task_id'],
                                 $_POST['day'],
                                 $_POST['start_hour'],
                                 $_POST['end_hour'],
@@ -143,16 +144,16 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['task_id'] = $paths[3];
-                        $filter['status'] = [2];
+                        $filter['status'] = [2, 3];
                         $times = AssignedTaskModel::get_task_times($filter);
                         $time = null;
 
                         if (isset($paths[4]) && $paths[4]=='edit') {
-                            $time = AssignedTaskModel::get_task_time($paths[4])[0];
+                            $time = AssignedTaskModel::get_task_time($paths[5])[0];
                         }
 
                         AssignedTaskViews::open_container($home, $path, $group, $title);
-                        AssignedTaskViews::form_add_times($path, $times, $time);
+                        AssignedTaskViews::form_add_times($path, $filter['task_id'], $times, $time);
                         AssignedTaskViews::close_container();
                     }
                 break;
@@ -160,8 +161,12 @@ class Controller {
                 case 'view':
                     $task = AssignedTaskModel::get_assigned_task($paths[3]);
 
+                    $filter['task_id'] = $paths[3];
+                    $filter['status'] = [2];
+                    $times = AssignedTaskModel::get_task_times($filter);
+
                     AssignedTaskViews::open_container($home, $path, $group, $title);
-                    AssignedTaskViews::form_view_assigned_task($path, $task[0]);
+                    AssignedTaskViews::form_view_assigned_task($path, $task[0], $times);
                     AssignedTaskViews::close_container();
                     break;
 
