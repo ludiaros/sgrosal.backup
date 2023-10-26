@@ -139,7 +139,8 @@ class ProductsModel {
                 FROM manager_rosal.producto
                 WHERE producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
                 ORDER BY product_description
-            "
+            ",
+            'ROSAL'
         );
 
         $inserts = [];
