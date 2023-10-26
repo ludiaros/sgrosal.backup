@@ -226,13 +226,14 @@ class Controller {
 
                         $movement = CashboxModel::get_movement($paths[3]);
 
+                        $filter['module'] = 'cashbox';
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
 
                         $departments = WorkersModel::get_departments();
                         $cash_regs = ['0'=>'GENERAL', '1'=>'1', '2'=>'2', '3'=>'3', 'PECES'=>'PECES', 'REDES'=>'REDES'];
                         $types = CashboxModel::get_movement_types();
-                        $categories = CashboxModel::get_movement_categories('cashbox');
+                        $categories = CashboxModel::get_movement_categories($filter);
                         $accounts = CashboxModel::get_accounts($filter);
                         $banks = CashboxModel::get_banks($filter);
 
@@ -299,10 +300,12 @@ class Controller {
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $filter['module'] = 'cashbox';
+
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
                         $types = CashboxModel::get_movement_types();
-                        $categories = CashboxModel::get_movement_categories('cashbox');
+                        $categories = CashboxModel::get_movement_categories($filter);
                         $accounts = CashboxModel::get_accounts($filter);
                         $banks = CashboxModel::get_banks($filter);
 
