@@ -250,8 +250,7 @@ class Controller {
                     $lst_review_schedules = ScheduleModel::get_review_schedule($filter_historial);
 
                     ScheduleViews::open_container($home, $path, $group, $title);
-                    ScheduleViews::form_historial_filter($path, $filter_historial);
-                    ScheduleViews::list_review_schedule($path, $lst_review_schedules);
+                    ScheduleViews::list_review_schedule($path, $lst_review_schedules, $filter_historial);
                     ScheduleViews::close_container();
 
                 break;

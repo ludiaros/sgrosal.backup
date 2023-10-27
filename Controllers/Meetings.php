@@ -317,6 +317,15 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'record':
+                    $meeting = MeetingModel::get_meeting($paths[3]);
+                    $assistants = MeetingModel::get_assistants($paths[3]);
+                    $topics = MeetingModel::get_topics($paths[3]);
+                    MeetingViews::open_container($home, $path, $group, $title);
+                    MeetingViews::record_meeting($path, $home, $meeting, $assistants, $topics);
+                    MeetingViews::close_container();
+                    break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -350,6 +359,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $meetings);
             $meetings = $paginator['slice'];
 
+            
             MeetingViews::open_container($home, $path, $group, $title);
             MeetingViews::form_actions($path, $actions);
             MeetingViews::form_filter($path, $filter);

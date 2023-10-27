@@ -23,14 +23,15 @@ class ScheduleViews extends View {
 
     }
 
-    public static function list_review_schedule($path, $review_schedule) {
+    public static function list_review_schedule($path, $review_schedule, $filter_historial) {
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
             'historial_schedule.html',
             [
                 'path' => $path,
-                'review_schedule' => $review_schedule
+                'review_schedule' => $review_schedule,
+                'filter' => $filter_historial
             ]
         );
     }
