@@ -146,8 +146,11 @@ class DispatchModel {
                     referrals.referral_id=referral_items.referral_id AND
                     referrals.zone_id=referral_items.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
-                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
-                LEFT JOIN routes ON routes.route_id=route_referrals.route_id/* AND routes.dispatch_date=referrals.referral_date*/
+                LEFT JOIN route_referrals ON
+                    route_referrals.referral_type=referrals.referral_type AND
+                    route_referrals.referral_id=referrals.referral_id AND
+                    route_referrals.zone_id=referrals.zone_id
+                LEFT JOIN routes ON routes.route_id=route_referrals.route_id
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 WHERE $where
                 GROUP BY referral_items.referral_id, referral_items.zone_id, referral_items.product_id, referral_items.details
