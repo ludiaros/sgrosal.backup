@@ -200,7 +200,7 @@ class Controller {
                         if(isset($_POST['worked_complete_hours'])) {
                             $worked_complete_hours= $_POST['worked_complete_hours'];
                         }
-
+                        
                         ScheduleModel::add_review_schedule(
                             $_POST['scheduled-workers-id'],
                             $_POST['hour-entrance'],
@@ -210,7 +210,7 @@ class Controller {
                         );
                         echo "<script>window.location.href = '$path';</script>";
                         
-                    } 
+                    }
                     else {
                         $scheduled_workers = ScheduleModel::get_scheduled_workers($paths[3]);
                         $schedule_days = ScheduleModel::get_schedule_days($paths[3]);
@@ -241,9 +241,7 @@ class Controller {
 
                     $filter_historial['start_date_historial'] = isset($session[$path]['filter_historial']['start_date']) ? $session[$path]['filter_historial']['start_date'] : "";
                     $filter_historial['end_date_historial'] = isset($session[$path]['filter_historial']['end_date']) ? $session[$path]['filter_historial']['end_date'] : "";
-                    $filter_historial['worker_document_number'] = isset($session[$path]['filter_historial']['worker_document_number']) ? $session[$path]['filter_historial']['worker_document_number'] : "";
-                    $filter_historial['worker_name'] = isset($session[$path]['filter_historial']['worker_name']) ? $session[$path]['filter_historial']['worker_name'] : "";
-                    $filter_historial['review_status'] = (isset($session[$path]['filter_historial']['review_status']) ? $session[$path]['filter_historial']['review_status'] : null);
+                    $filter_historial['keyword'] = isset($session[$path]['filter_historial']['keyword']) ? $session[$path]['filter_historial']['keyword'] : "";
 
                     $filter_historial['status_options'] = Utilities::get_status_descriptions('schedule');
          
@@ -267,8 +265,7 @@ class Controller {
             $filter['user_role'] = $session['profile']['role'];
             $filter['start_date'] = isset($session[$path]['filter']['start_date']) ? $session[$path]['filter']['start_date'] : "";
             $filter['end_date'] = isset($session[$path]['filter']['end_date']) ? $session[$path]['filter']['end_date'] : "";
-            $filter['worker_document_number'] = isset($session[$path]['filter']['worker_document_number']) ? $session[$path]['filter']['worker_document_number'] : "";
-            $filter['worker_name'] = isset($session[$path]['filter']['worker_name']) ? $session[$path]['filter']['worker_name'] : "";
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : "";
 
             $schedules = ScheduleModel::get_schedules($filter);
 

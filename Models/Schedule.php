@@ -81,8 +81,8 @@ class ScheduleModel {
         for($i = 1; $i <= $stopAt; $i++){
 
             $status = '';
-            if(isset($worked_complete_hours[$i])) {
-                $status = $worked_complete_hours[$i];
+            if(isset($worked_complete_hours[$i-1])) {
+                $status = $worked_complete_hours[$i-1];
             } else {
                 $status = 211;
             }
@@ -288,12 +288,14 @@ class ScheduleModel {
             $where .= " AND review_schedule.review_date  BETWEEN '".$filter['start_date_historial'] . "' AND '" . $filter['end_date_historial'] . "'";
         }
 
-        if(isset($filter['worker_document_number']) && $filter['worker_document_number'] != '') {
-            $where .= " AND LOWER(user_data.document_number) LIKE '%" . strtolower(trim(htmlentities($filter['worker_document_number']))) . "%' ";
-        }
-
-        if(isset($filter['worker_name']) && $filter['worker_name'] != '') {
-            $where .= " AND LOWER(user_data.name) LIKE '%" . strtolower(trim(htmlentities($filter['worker_name']))) . "%' ";
+        if (isset($filter['keyword']) && $filter['keyword'] != '') {
+            $where .= "
+                AND (
+                    LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                    OR
+                    user_data.document_number LIKE '%".strtolower($filter['keyword'])."%'
+                )
+            ";
         }
 
         if (isset($filter['review_status']) && $filter['review_status'] != null && count($filter['review_status'])>0) {

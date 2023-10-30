@@ -66,10 +66,12 @@ window.addEvent(
                         .querySelector('#schedule_day_select')
                         .getAttribute('data-selected-workers')
                     );
-                    const filteredWorkers = selectedWorkers.filter(
-                    (worker) => worker.day === day
-                    );
-                    list_workers_based_day(filteredWorkers);
+                    if (day === "Select day") {
+                        list_workers_based_day(selectedWorkers);
+                    } else {
+                        const filteredWorkers = selectedWorkers.filter((worker) => worker.day === day);
+                        list_workers_based_day(filteredWorkers);
+                    }
                 }
             );
         }
@@ -564,6 +566,20 @@ window.addEvent(
             );
         }
 
+        if ($('check_worked_complete_hours')!=null) {
+            $('check_worked_complete_hours').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[name="worked_complete_hours[]"]').each(
+                        function(cb) {
+                            console.log(cb)
+                            cb.checked = $('check_worked_complete_hours').checked;
+                        }
+                    );
+                }
+            );
+        }
+
         if ($('check_zones')!=null) {
             $('check_zones').addEvent(
                 'change',
@@ -799,6 +815,9 @@ function list_workers_based_day(list_workers) {
         i++;
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
+            <td class="text-center">
+                <input type="checkbox" name="worked_complete_hours[]" value="210" checked>
+            </td>
             <td>
                 <p class="m-0 p-0">${worker.document_number}</p>
             </td>
@@ -814,9 +833,6 @@ function list_workers_based_day(list_workers) {
             </td>
             <td>
                 <input type="time" name="hour-departure[${i}]" value="${worker.hour_departure}" />
-            </td>
-            <td>
-                <input class="form-check-input" type="checkbox" name="worked_complete_hours[${i}]" value="210">
             </td>
         `;
         schedule_tbody.appendChild(newRow);
