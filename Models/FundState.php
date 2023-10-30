@@ -308,20 +308,12 @@ class FundStateModel {
             "
                 SELECT
                     user_data.document_type, user_data.document_number, user_data.name,
+                    (loans.requested - loans.payed + interests.interest) AS total_loans,
+                    loans.requested, loans.payed, interests.interest,
                     investments.income, investments.revenue, investments.outcome,
                     (investments.income + investments.revenue - investments.outcome) AS total_investments,
-                    loans.requested, loans.payed, interests.interest,
-                    (loans.requested - loans.payed + interests.interest) AS total_loans,
                     170 AS status
                 FROM user_data
-
-                INNER JOIN (
-                    SELECT
-                        worker_id,
-                        SUM(income) AS income, SUM(outcome) AS outcome, SUM(revenue) AS revenue
-                    FROM fund_investments
-                    GROUP BY worker_id
-                ) AS investments ON investments.worker_id=user_data.document_number
 
                 INNER JOIN (
                     SELECT
@@ -341,8 +333,17 @@ class FundStateModel {
                     GROUP BY loans.loan_id, loans.worker_id
                 ) AS interests ON interests.worker_id=user_data.document_number
 
-                WHERE $where_left
+                INNER JOIN (
+                    SELECT
+                        worker_id,
+                        SUM(income) AS income, SUM(outcome) AS outcome, SUM(revenue) AS revenue
+                    FROM fund_investments
+                    GROUP BY worker_id
+                ) AS investments ON investments.worker_id=user_data.document_number
 
+                WHERE $where_left
+                GROUP BY user_data.document_number
+                HAVING (loans.requested - loans.payed + interests.interest)>0
                 ORDER BY user_data.name
             "
         );

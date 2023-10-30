@@ -4,13 +4,13 @@
             <tr class="sticky-top z-3">
                 <th></th>
                 <th>Documento<br/>Vinculado</th>
-                <th class="quantity">Ahorros</th>
-                <th class="quantity">Reintegros</th>
-                <th class="quantity">Subtotal<br/>Ahorro</th>
                 <th class="quantity">Pr&eacute;stamos</th>
                 <th class="quantity">Abonos</th>
                 <th class="quantity">Intereses</th>
                 <th class="quantity">Subtotal<br/>Préstamo</th>
+                <th class="quantity">Ahorros</th>
+                <th class="quantity">Reintegros</th>
+                <th class="quantity">Subtotal<br/>Ahorro</th>
                 <th class="quantity">Cruce</th>
                 <th></th>
             </tr>
@@ -22,12 +22,7 @@
                 <td class="text-center"><span class="badge rounded-circle status {{state.class}}" title="{{state.title}}"><i class="fas {{state.icon}}"></i></span></td>
                 <td class="text-nowrap">
                     <p class="m-0 p-0 fw-semibold">{{state.document_type}} {{state.document_number}}</p>
-                    <p class="m-0 p-0">{{state.name}}</p>
-                </td>
-                <td class="quantity income">$ {{(state.income + state.revenue)|number_format(0, ',', '.')}}</td>
-                <td class="quantity outcome">$ {{(state.outcome)|number_format(0, ',', '.')}}</td>
-                <td class="table-secondary quantity {{state.total_investments > 0 ? 'income' : 'outcome'}}">
-                    $ {{state.total_investments|number_format(0, ',', '.')}}
+                    <p class="m-0 p-0">{{state.name|raw}}</p>
                 </td>
                 <td class="quantity outcome">$ {{(state.requested)|number_format(0, ',', '.')}}</td>
                 <td class="quantity income">$ {{(state.payed)|number_format(0, ',', '.')}}</td>
@@ -35,10 +30,14 @@
                 <td class="table-secondary quantity {{state.total_loans > 0 ? 'outcome' : 'income'}}">
                     $ {{state.total_loans|number_format(0, ',', '.')}}
                 </td>
-                <td class="table-secondary quantity {{(state.total_investments - state.total_loans) > 0 ? 'income' : 'outcome'}}">
+                <td class="quantity income">$ {{(state.income + state.revenue)|number_format(0, ',', '.')}}</td>
+                <td class="quantity outcome">$ {{(state.outcome)|number_format(0, ',', '.')}}</td>
+                <td class="table-secondary quantity {{state.total_investments > 0 ? 'income' : 'outcome'}}">
+                    $ {{state.total_investments|number_format(0, ',', '.')}}
+                </td>
+                <td class="quantity {{(state.total_investments - state.total_loans) > 0 ? 'income' : 'outcome'}}">
                     $ {{(state.total_investments - state.total_loans)|number_format(0, ',', '.')}}
                 </td>
-                <td></td>
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((state.status in action.if_status) and action.type=="table") %}
