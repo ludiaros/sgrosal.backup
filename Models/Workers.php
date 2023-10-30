@@ -677,8 +677,8 @@ class WorkersModel {
         $where = "1";
 
         if ($filter!=null) {
-            $userRole = isset($filter['user_role']) ? $filter['user_role'] : "";
-            switch ($userRole) {
+            
+            switch ($filter['user_role']) {
                 case 'user':
                     $where .= "
                         AND user_data.user_data_id=".$filter['user_id']."
