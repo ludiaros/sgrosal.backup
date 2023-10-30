@@ -200,12 +200,12 @@ class MeetingModel {
         );
     }
 
-    public static function add_topic($created_by, $meeting_id, $topic) {
+    public static function add_topic($created_by, $meeting_id, $topic, $type) {
 
         return DB::insert(
             "
-                INSERT INTO meeting_topics (meeting_id, topic, created_by, creation_date, status)
-                VALUES ($meeting_id, '".htmlentities($topic)."', $created_by, NOW(), 2)
+                INSERT INTO meeting_topics (meeting_id, topic, created_by, creation_date, status, type)
+                VALUES ($meeting_id, '".htmlentities($topic)."', $created_by, NOW(), 2, $type)
             "
         );
     }
@@ -215,7 +215,7 @@ class MeetingModel {
         return DB::select(
             "
                 SELECT
-                    meeting_topics.topic_id, meeting_topics.topic, meeting_topics.creation_date, meeting_topics.status,
+                    meeting_topics.topic_id, meeting_topics.topic, meeting_topics.creation_date, meeting_topics.status, meeting_topics.type,
                     user_accounts.username
                 FROM meeting_topics
                 LEFT JOIN user_accounts ON user_accounts.user_id=meeting_topics.created_by
@@ -279,6 +279,15 @@ class MeetingModel {
                 WHERE $where
                 GROUP BY meetings.meeting_id
                 ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_meeting_types() {
+        return DB::select(
+            "SELECT 
+                meeting_types.type_description
+             FROM meeting_types
             "
         );
     }

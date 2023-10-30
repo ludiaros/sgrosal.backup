@@ -121,7 +121,8 @@ class Controller {
                                 MeetingModel::add_topic(
                                     $_SESSION[$appname]['profile']['id'],
                                     $_POST['meeting_id'],
-                                    $_POST['comment']
+                                    $_POST['comment'],
+                                    $_POST['topic_type']
                                 );
                             }
                             else {
@@ -321,8 +322,9 @@ class Controller {
                     $meeting = MeetingModel::get_meeting($paths[3]);
                     $assistants = MeetingModel::get_assistants($paths[3]);
                     $topics = MeetingModel::get_topics($paths[3]);
+                    $types = MeetingModel::get_meeting_types();
                     MeetingViews::open_container($home, $path, $group, $title);
-                    MeetingViews::record_meeting($path, $home, $meeting, $assistants, $topics);
+                    MeetingViews::record_meeting($path, $home, $meeting, $assistants, $topics, $types);
                     MeetingViews::close_container();
                     break;
 

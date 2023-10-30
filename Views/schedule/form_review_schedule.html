@@ -11,7 +11,7 @@
 
             <input type="hidden" id="schedule_day_select" data-selected-workers="{{list_workers|json_encode()}}"/>
             <select class="form-select p-0 ps-2 pe-5" name="schedule_day" id="schedule_day_select_visible">
-                <option value="Select day">Elegir día</option>
+                <option value="Select day">Elegir d&iacute;a</option>
                 {% for day in schedule_days %}
                 <option value="{{day.day}}">{{day.day|raw}}</option>
                 {% endfor %}

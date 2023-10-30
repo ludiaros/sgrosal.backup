@@ -106,7 +106,7 @@ class MeetingViews extends View {
         );
     }
 
-    public static function record_meeting($path, $home, $meeting, $meeting_asistants, $topics) {
+    public static function record_meeting($path, $home, $meeting, $meeting_asistants, $topics, $types) {
         $loader = new FilesystemLoader(__DIR__ . '/meetings');
         $twig = new Environment($loader);
 
@@ -122,6 +122,7 @@ class MeetingViews extends View {
                 'meeting' => $meeting,
                 'meeting_asistants' => $meeting_asistants,
                 'topics' => $topics,
+                'types' => $types,
                 'year' => $year,
                 'month' => $month,
                 'day' => $day
