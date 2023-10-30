@@ -167,7 +167,7 @@ class Controller {
 
                     } else {
                         $session = $_SESSION[$appname];
-
+                        $filter['user_role'] = $session['profile']['role'];
                         $filter['employee'] = true;
                         $departments = WorkersModel::get_departments();
                         $employees = WorkersModel::get_workers($filter, $mode='FIRSTCOLUMNASKEY');
@@ -264,7 +264,7 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
-
+            $filter['user_role'] = $session['profile']['role'];
             $filter['start_date'] = isset($session[$path]['filter']['start_date']) ? $session[$path]['filter']['start_date'] : "";
             $filter['end_date'] = isset($session[$path]['filter']['end_date']) ? $session[$path]['filter']['end_date'] : "";
             $filter['worker_document_number'] = isset($session[$path]['filter']['worker_document_number']) ? $session[$path]['filter']['worker_document_number'] : "";
