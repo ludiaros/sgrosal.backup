@@ -22,7 +22,7 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select name="department_id">
+                        <select class="form-select p-0 ps-2 pe-5" name="department_id">
                             {% for department in departments %}
                             <option value="{{department.department_id}}" {{department.department_id == schedule.department_id ? 'selected': ''}}>{{department.department_name|raw}}</option>
                             {% endfor %}
@@ -60,7 +60,7 @@
                         <span class="form-control w-auto p-0 px-2 select search" id="employees">
                             {% if employee == null %}
                             <input type="hidden" id="employee_id" name="employee_id" value="" />
-                            <input class="border-0" id="employee_id_visible" type="text" size="25"
+                            <input class="border-0" id="employee_id_visible" type="text" size="45"
                                 placeholder="Seleccione trabajador..." autocomplete="off"/>
                             {% else %}
                             <input type="hidden" id="scheduled_worker_id" name="scheduled_employee_id" value="{{employee.scheduled_workers_id}}" />
@@ -81,19 +81,18 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
-                        <select name="work_day">
+                        <select class="form-select p-0 ps-2 pe-5" name="work_day">
                             {% for day in days_week %}
                             <option value="{{day}}" {{day == employee.day ? 'selected': ''}}>{{day}}</option>
                             {% endfor %}
                         </select>
                     </div>
                 </div>
-                <br />
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="hour_entrance" value="{{employee.hour_entrance != null ? employee.hour_entrance: ''}} />
-                        <input class="form-control p-0 px-2" type="time" name="hour_departure" value="{{employee.hour_departure != null ? employee.hour_departure: ''}} />
+                        <input class="form-control p-0 px-2" type="time" name="hour_entrance" value="{{employee.hour_entrance != null ? employee.hour_entrance: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_departure" value="{{employee.hour_departure != null ? employee.hour_departure: ''}}" />
                     </div>
                 </div>
                 <br />

@@ -21,7 +21,7 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select name="department_id">
+                        <select class="form-select p-0 ps-2 pe-5" name="department_id">
                             {% for department in departments %}
                             <option value="{{department.department_id}}">{{department.department_name|raw}}</option>
                             {% endfor %}
@@ -58,7 +58,7 @@
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control w-auto p-0 px-2 select search" id="employees">
                             <input type="hidden" id="employee_id" name="employee_id" value="" />
-                            <input class="border-0" id="employee_id_visible" type="text" size="25" placeholder="Seleccione trabajador..." autocomplete="off" />
+                            <input class="border-0" id="employee_id_visible" type="text" size="45" placeholder="Seleccione trabajador..." autocomplete="off" />
 
                             <ul class="select-content list-group list-group-flush">
                                 {% for employee in employees %}
@@ -74,7 +74,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
-                        <select name="work_day">
+                        <select class="form-select p-0 ps-2 pe-5" name="work_day">
                             <option value="Lunes">Lunes</option>
                             <option value="Martes">Martes</option>
                             <option value="Miércoles">Miércoles</option>
@@ -85,7 +85,6 @@
                         </select>
                     </div>
                 </div>
-                <br />
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
