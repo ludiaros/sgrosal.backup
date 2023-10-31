@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_schedule" class="row m-0 p-4" method="POST" action="{{path}}/edit/{{schedule.schedule_id}}">
+        <form id="form_add_schedule" class="row m-0" method="POST" action="{{path}}/edit/{{schedule.schedule_id}}">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Programación {{schedule.schedule_id}}</h2>
                 <input type="hidden" id="schedule_id" name="schedule_id" value="{{schedule.schedule_id}}" />
@@ -53,7 +53,7 @@
                 <br />
 
             </div>
-            <div class="col-sm-7">
+            <div class="col-sm-7 border">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>

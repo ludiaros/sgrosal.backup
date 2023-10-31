@@ -309,7 +309,8 @@ class Controller {
                     else {
                         $worker = WorkersModel::get_worker($paths[3]);
                         $vacations = WorkersModel::get_vacations($paths[3]);
-
+                        WorkersViews::pre($worker);
+                        WorkersViews::pre($vacations);
                         WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_vacations($path, $worker[0], $vacations);
                         WorkersViews::close_container();

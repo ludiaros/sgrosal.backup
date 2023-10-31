@@ -93,100 +93,23 @@ class WorkersViews extends View {
     }
 
     public static function form_vacations($path, $worker, $vacations) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_add_worker' method='POST' action='$path/vacations' enctype='multipart/form-data'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Agregar nuevo trabajador
-                        </span>
+        $loader = new FilesystemLoader(__DIR__ . '/workers');
+        $twig = new Environment($loader);
 
-                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+        $period_init = (date('Y')+0)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+1)."-".explode('-', $worker['hiring_date'])[1];
 
-                        <input type='hidden' name='worker_id' value='".$worker['user_data_id']."' />
+        $period_end = (date('Y')+1)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+2)."-".explode('-', $worker['hiring_date'])[1];
 
-                        <fieldset>
-                            <legend>Datos personales</legend>
-        ";
-
-        if ($worker['photo']!="") {
-            parent::$html .= "
-                            <br /><img class='photo' alt='FOTO' src='../../../".$worker['photo']."' />
-            ";
-        }
-
-        parent::$html .= "
-                            <span class='data'>
-                                <i class='fas fa-id-card label'></i> ".$worker['document_type']." ".$worker['document_number']." - ".$worker['name']."
-                                <br/>
-                                <i class='fas fa-warehouse label'></i> ".$worker['department_name']." (".$worker['position_id'].")
-                                <br/>
-                                <i class='fas fa-notes-medical label'></i> ".$worker['eps']." / ".$worker['afp']." - RIESGO ".$worker['risk_score']."
-                                <br/>
-                                <i class='fas fa-map-marked label'></i> ".$worker['address']."
-                                <br/>
-                                <i class='fas fa-phone label'></i> ".$worker['phones']."
-                                <br/>
-                                <i class='fas fa-at label'></i> ".$worker['email']."
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Vacaciones</legend>
-
-                            <br/><label>Fecha</label>
-                            <input type='date' name='date_ini' />
-
-                            <br/><label>Periodo</label>
-                            <select name='period'>
-                                <option>".(date('Y')+0)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+1)."-".explode('-', $worker['hiring_date'])[1]."</option>
-                                <option>".(date('Y')+1)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+2)."-".explode('-', $worker['hiring_date'])[1]."</option>
-                            </select>
-
-                            <br/><label>Tiempo</label>
-                            <input type='number' name='days' min='1' max='15' /> D&iacute;as
-
-                            <br/><label>Estado</label>
-                            <select name='status'>
-                                <option value='1'>Disfrutadas</option>
-                                <option value='2'>Adelantadas</option>
-                                <option value='3'>Laboradas</option>
-                            </select>
-
-                            <span class='actions'>
-                                <button name='action' value='SAVE' title='Guardar'><i class='fas fa-save button save'></i></button>
-                            </span>
-
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Fecha</th>
-                                        <th>Periodo</th>
-                                        <th>Tiempo</th>
-                                        <th>Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-        ";
-        if ($vacations!=null) {
-            foreach ($vacations as $vacation) {
-                parent::$html .= "
-                                    <tr>
-                                        <td>".$vacation['date_ini']."</td>
-                                        <td>".$vacation['period']."</td>
-                                        <td>".$vacation['days']." d&iacute;as</td>
-                                        <td>".$vacation['status']."</td>
-                                    </tr>
-                ";
-            }
-        }
-        parent::$html .= "
-                                </tbody>
-                            </table>
-                        </fieldset>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_vacations.html',
+            [
+                'path' => $path,
+                'worker' => $worker,
+                'vactions' => $vacations,
+                'period_init' => $period_init,
+                'period_end' => $period_end
+            ]
+        );
     }
 
     public static function form_references($path, $worker, $references) {
