@@ -189,7 +189,7 @@ class ScheduleModel {
         return DB::select(
             "
             SELECT
-            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure,
+            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure, TIMEDIFF(scheduled_workers.hour_departure, scheduled_workers.hour_entrance) AS diff_hour,
             user_data.document_number, user_data.name
             FROM
             schedule
@@ -207,7 +207,7 @@ class ScheduleModel {
         return DB::select(
             "
             SELECT
-            review_schedule.hour_entrance, review_schedule.hour_departure, review_schedule.review_date,
+            review_schedule.hour_entrance, review_schedule.hour_departure, TIMEDIFF(review_schedule.hour_departure, review_schedule.hour_entrance) AS diff_hour, review_schedule.review_date,
             scheduled_workers.day, schedule.title, user_data.document_number, user_data.name, status_descriptions.status,
             status_descriptions.icon, status_descriptions.class, status_descriptions.title as status_title
             FROM

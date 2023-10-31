@@ -25,53 +25,86 @@
             <p class="fw-bolder">ACTA No. {{meeting.meeting_id}}</p>
         </div>
 
-        <table class="mx-auto mb-4">
+        <table class="mx-auto mb-4 table table-bordered border-dark">
             <tbody>
                 {% for type in types %}
                 <tr>
-                    <td class="border border-dark">{{type.type_description|raw}}</td>
-                    <td class="border border-dark" style="width: 10%;"></td>
+                    <td>{{type.type_description|raw}}</td>
+                    <td style="width: 10%;"></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
         <div class="mb-2">
-            <p>En las instalaciones de la empresa, a los {{day}} d&iacute;as del mes de {{month}} del año {{year}} siendo las {{ meeting.start_hour|date('H:i:s') }}, se llevó a cabo reunión para tratar el siguiente orden del día:</p>
+            <p>En las instalaciones de la empresa, a los {{day}} d&iacute;as del mes de {{month}} del año {{year}} siendo las {{ meeting.start_hour|slice(0, 5) }}, se llevó a cabo reunión para tratar el siguiente orden del día:</p>
             {% set i= 0 %}
             {% for topic in topics %}
-            {% if topic.type == 1 %}
+            {% if topic.type == 'Orden del día' %}
             {% set i = i+1 %}
                 <p class="m-0">{{i}}. {{topic.topic|raw}}.</p>
             {% endif %}
             {% endfor %}
         </div>
         <p> - Asistentes: </p>
-        <table class="mx-auto mb-4">
+        <table class="mx-auto mb-4 table table-bordered border-dark">
             <thead class="text-center">
-                <th class="border border-dark">Nombre</th>
-                <th class="border border-dark">Firma</th>
+                <th>Nombre</th>
+                <th>Firma</th>
             </thead>
             <tbody>
                 {% for assistant in meeting_asistants %}
                 <tr>
-                    <td class="border border-dark">{{assistant.assistant_name|raw}}</td>
-                    <td class="border border-dark" style="width: 20%;"></td>
+                    <td>{{assistant.assistant_name|raw}}</td>
+                    <td style="width: 20%;"></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-        <div class="border border-dark px-2">
+
+        <div class="border mb-4 border-dark px-2">
             <p class="mb-2">&diams; Desarrollo de los contenidos: </p>
             <p class="fw-bold">Se informa los puntos socializados en la reuni&oacute;n tales como: </p>
             {% for topic in topics %}
-            {% if topic.type == 2 %}
+            {% if topic.type == 'Desarrollo' %}
                 <p class="m-0">&diams; {{topic.topic|raw}}.</p>
             {% endif %}
             {% endfor %}
         </div>
-        <div class="border border-dark px-2 mb-2" style="border-top: none;">
-            <p>- Siendo las xx:xx pm, se dio por terminada la reunión, para constancia firman y se cita para la próxima reunión del xx diciembre del xxxx a las xx:xx p.m.</p>
+
+        <p class="text-center fw-bold">Compromisos</p>
+        <table class="mx-auto table table-bordered border-dark" style="margin-bottom: 4rem;">
+            <thead class="text-center">
+                <th>No.</th>
+                <th>Actividad</th>
+                <th>Responsable</th>
+                <th>Fecha de realización</th>
+                <th>Fecha de seguimiento</th>
+                <th>Firma</th>
+            </thead>
+            <tbody>
+                {% set i= 0 %}
+                {% for task in tasks %}
+                {% set i = i+1 %}
+                <tr>
+                    <td>{{i}}</td>
+                    <td>{{task.task_description}}</td>
+                    <td>{{task.name}}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-center gap-4 text-center">
+            <div class="border-top border-dark" style="flex-basis: 30%;">
+                <p class="m-0">PRESIDENTE</p>
+            </div>
+            <div class="border-top border-dark" style="flex-basis: 30%;">
+                <p class="m-0">SECRETARIO</p>
+            </div>
         </div>
     </div>
 </div>

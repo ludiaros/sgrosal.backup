@@ -106,14 +106,9 @@ class MeetingViews extends View {
         );
     }
 
-    public static function record_meeting($path, $home, $meeting, $meeting_asistants, $topics, $types) {
+    public static function record_meeting($path, $home, $meeting, $meeting_asistants, $topics, $types, $tasks, $date) {
         $loader = new FilesystemLoader(__DIR__ . '/meetings');
         $twig = new Environment($loader);
-
-        $year = date('Y', strtotime($meeting['meeting_date']));
-        setlocale(LC_TIME,"es_ES");
-        $month = date('B', strtotime($meeting['meeting_date']));
-        $day = date('d', strtotime($meeting['meeting_date']));
         parent::$html .= $twig->render(
             'record_meeting.html',
             [
@@ -122,10 +117,11 @@ class MeetingViews extends View {
                 'meeting' => $meeting,
                 'meeting_asistants' => $meeting_asistants,
                 'topics' => $topics,
+                'tasks' => $tasks,
                 'types' => $types,
-                'year' => $year,
-                'month' => $month,
-                'day' => $day
+                'year' => $date['year'],
+                'month' => $date['month'],
+                'day' => $date['day']
             ]
         );
     }

@@ -114,5 +114,32 @@ class Utilities {
 
         return null;
     }
+
+    public static function get_date_format($date) {
+        $months_meses = array(
+            'January' => 'enero',
+            'February' => 'febrero',
+            'March' => 'marzo',
+            'April' => 'abril',
+            'May' => 'mayo',
+            'June' => 'junio',
+            'July' => 'julio',
+            'August' => 'agosto',
+            'September' => 'septiembre',
+            'October' => 'octubre',
+            'November' => 'noviembre',
+            'December' => 'diciembre'
+        );
+
+        $year = date('Y', strtotime($date));
+        $month = $months_meses[date('F', strtotime($date))];
+        $day = date('d', strtotime($date));
+
+        return array(
+            "year" => $year, 
+            "month" => $month,
+            "day" => $day
+        );
+    }
 }
 ?>

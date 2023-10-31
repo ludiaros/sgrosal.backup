@@ -834,6 +834,9 @@ function list_workers_based_day(list_workers) {
             <td>
                 <input type="time" name="hour-departure[${i}]" value="${worker.hour_departure}" />
             </td>
+            <td>
+                <p class="m-0 p-0"> <em><strong>${worker.diff_hour.slice(0,5)} Horas</strong></em></p>
+            </td>
         `;
         schedule_tbody.appendChild(newRow);
     });

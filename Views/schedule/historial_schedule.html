@@ -20,11 +20,11 @@
             <tr class="sticky-top z-3">
                 <th></th>
                 <th>Fecha revisión</th>
-                <th>Programación</th>
-                <th>Día</th>
+                <th>Programación<br>Día</th>
                 <th>C.C.<br>Trabajador</th>
                 <th>Hora entrada</th>
                 <th>Hora salida</th>
+                <th></th>
             </tr>
         </thead>
   
@@ -39,8 +39,6 @@
                 </td>
                 <td>
                     <p class="m-0 p-0">{{review.title}}</p>
-                </td>
-                <td>
                     <p class="m-0 p-0">{{review.day}}</p>
                 </td>
                 <td>
@@ -52,6 +50,9 @@
                 </td>
                 <td>
                     <p class="m-0 p-0">{{review.hour_departure}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0"> <em><strong>{{review.diff_hour|slice(0,5)}} Horas</strong></em></p>
                 </td>
             </tr>
             {% endfor %}

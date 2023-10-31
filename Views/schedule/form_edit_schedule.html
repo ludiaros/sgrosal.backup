@@ -12,7 +12,7 @@
                 <div class="d-inline-flex flex-row gap-2 my-2">
                     <div class="input-group">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="title" value="{{schedule.title}}"
+                        <input class="form-control p-0 px-2" type="text" size="45"  name="title" value="{{schedule.title}}"
                          required/>
                     </div>
                 </div>
@@ -129,10 +129,10 @@
                                         {% endif %}
                                     </td>
                                     <td class="py-1">
-                                        {{employee.hour_entrance}}
+                                        {{employee.hour_entrance|slice(0, 5)}}
                                     </td>
                                     <td class="py-1">
-                                        {{employee.hour_departure}}
+                                        {{employee.hour_departure|slice(0, 5)}}
                                     </td>
                                     <td class="py-1">
                                         <a class="btn btn-sm btn-outline-dark m-0 p-0 px-1 local action edit" title="Editar programación del empleado" href="{{path}}/edit/{{schedule.schedule_id}}/{{employee.scheduled_workers_id}}"><i class="fas fa-edit"></i> 

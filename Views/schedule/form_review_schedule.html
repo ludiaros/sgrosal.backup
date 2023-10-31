@@ -27,6 +27,7 @@
                 <th>Día</th>
                 <th>H. ent.</th>
                 <th>H. sal.</th>
+                <th></th>
             </tr>
         </thead>
 
@@ -51,6 +52,9 @@
                 </td>
                 <td>
                     <input type="time" name="hour-departure[{{i}}]" value="{{worker.hour_departure}}"/>
+                </td>
+                <td>
+                    <p class="m-0 p-0"> <em><strong>{{worker.diff_hour|slice(0,5)}} Horas</strong></em></p>
                 </td>
             </tr>
             {% endfor %}

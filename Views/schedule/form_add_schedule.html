@@ -120,8 +120,8 @@
                                             {{employee.work_day|raw}}</p>
                                         {% endif %}
                                     </td>
-                                    <td class="py-1"> {{employee.hour_entrance}}</td>
-                                    <td class="py-1"> {{employee.hour_departure}}</td>
+                                    <td class="py-1"> {{employee.hour_entrance|slice(0, 5)}}</td>
+                                    <td class="py-1"> {{employee.hour_departure|slice(0, 5)}}</td>
                                     <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{employee.employee_id}}"><i class="fas fa-times"></i></td>
                                 </tr>
                                 {% endfor %}
