@@ -390,6 +390,10 @@ window.addEvent(
             if ($('employees') != null) {add_select('employee', 'li', '', null, null, null);}
         }
 
+        if ($('form_add_project') != null) {
+            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+        }
+
         if ($('form_update_inventory_control')!=null) {
             $$('input').each(
                 function(input) {

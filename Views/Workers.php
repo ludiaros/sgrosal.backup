@@ -96,9 +96,9 @@ class WorkersViews extends View {
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
 
-        $period_init = (date('Y')+0)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+1)."-".explode('-', $worker['hiring_date'])[1];
+        $period_init = (date('Y')+0)."-".explode('-', $worker['start_date'])[1]."/".(date('Y')+1)."-".explode('-', $worker['start_date'])[1];
 
-        $period_end = (date('Y')+1)."-".explode('-', $worker['hiring_date'])[1]."/".(date('Y')+2)."-".explode('-', $worker['hiring_date'])[1];
+        $period_end = (date('Y')+1)."-".explode('-', $worker['start_date'])[1]."/".(date('Y')+2)."-".explode('-', $worker['start_date'])[1];
 
         parent::$html .= $twig->render(
             'form_vacations.html',
