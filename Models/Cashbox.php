@@ -324,6 +324,212 @@ class CashboxModel {
         }
     }
 
+    public static function sync_movements($updated_by, $date_end, $cashbox_id, $movements) {
+
+        DB::update(
+            "
+                UPDATE finance_accounts
+                SET updated_by=$updated_by, update_date=DATE_ADD('$date_end', INTERVAL 1 DAY)
+                WHERE cashbox_id=$cashbox_id
+            "
+        );
+
+        foreach ($movements as $movement) {
+            $movement = json_decode($movement, true);
+            switch ($movement['tipo']) {
+                case 'TRASLADOS':
+                    self::add_movement(
+                        $updated_by,
+                        $movement['fecha'],
+                        null,
+                        $cashbox_id,
+                        null,
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc'],
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        null,
+                        0,
+                        3,
+                        40,
+                        1,
+                        null,
+                        $movement['docdetalle']
+                    );
+                    /*self::insert_movement(
+                        $created_by,
+                        $transfer_date,
+                        null,
+                        $cashbox_from,
+                        '',
+                        '',
+                        '',
+                        $quantity,
+                        null,
+                        0,
+                        2,
+                        40,
+                        2,
+                        0,
+                        $details,
+                        $creation_date
+                    );
+                    self::insert_movement(
+                        $created_by,
+                        $transfer_date,
+                        null,
+                        $cashbox_to,
+                        '',
+                        '',
+                        '',
+                        $quantity,
+                        null,
+                        0,
+                        2,
+                        41,
+                        2,
+                        0,
+                        $details,
+                        $creation_date
+                    );*/
+                    break;
+                case 'GASTOS NO FISCALES':
+                    self::add_movement(
+                        $updated_by,
+                        $movement['fecha'],
+                        null,
+                        $cashbox_id,
+                        null,
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc'],
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        null,
+                        0,
+                        3,
+                        3,
+                        1,
+                        null,
+                        $movement['docdetalle']
+                    );
+                    break;
+                case 'INGRESOS TOTALES':
+                    self::add_movement(
+                        $updated_by,
+                        $movement['fecha'],
+                        null,
+                        $cashbox_id,
+                        null,
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc'],
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        null,
+                        0,
+                        3,
+                        5,
+                        1,
+                        null,
+                        $movement['docdetalle']
+                    );
+                    break;
+                case 'GASTOS FISCALES':
+                    self::add_movement(
+                        $updated_by,
+                        $movement['fecha'],
+                        null,
+                        $cashbox_id,
+                        null,
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc'],
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        null,
+                        0,
+                        3,
+                        3,
+                        1,
+                        null,
+                        $movement['docdetalle']
+                    );
+                    break;
+            }
+        }
+    }
+
+    public static function pg_get_movements($cashbox_id, $date_end) {
+
+        $account = DB::select(
+            "
+                SELECT server, m_schema, account_id, DATE(update_date) AS update_date
+                FROM finance_accounts
+                WHERE cashbox_id=$cashbox_id AND validate=TRUE AND status=2
+            "
+        );
+
+        if ($account!=null) {
+
+            $server = $account[0]['server'];
+            $m_schema = $account[0]['m_schema'];
+            $account_id = $account[0]['account_id'];
+            $date_ini = $account[0]['update_date'];
+
+            $income = PG::query(
+                "
+                    SELECT
+                        '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                        NULL AS mcntipodoc, NULL AS mcnnumedoc,
+                        '0' AS vincedula,
+                        'INGRESOS TOTALES' AS tipo,
+                        SUM(mcnvaldebi) AS mcnvaldebi,
+                        0 AS mcnvalcred,
+                        NULL AS mcnmoduser, NULL AS mcnmodfec, 'INGRESOS TOTALES' AS docdetalle
+                    FROM $m_schema.mngmcn
+                    WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc NOT LIKE 'E%'
+                ",
+                $server
+            );
+
+            $outcome = PG::query(
+                "
+                    SELECT
+                        '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                        NULL AS mcntipodoc, NULL AS mcnnumedoc,
+                        '0' AS vincedula,
+                        'GASTOS FISCALES' AS tipo,
+                        0 AS mcnvaldebi,
+                        SUM(mcnvalcred) AS mcnvalcred,
+                        NULL AS mcnmoduser, NULL AS mcnmodfec, 'GASTOS FISCALES' AS docdetalle
+                    FROM $m_schema.mngmcn
+                    WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc NOT LIKE 'E%'
+                ",
+                $server
+            );
+
+            $movements = PG::query(
+                "
+                    SELECT
+                        mngmcn.mcnfecha AS fecha, mngmcn.mcncuenta,
+                        mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
+                        vincedula,
+                        CASE
+                            WHEN vincedula IN ('66666666', '77777777', '88888888') THEN 'TRASLADOS'
+                            WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
+                        END AS tipo,
+                        mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
+                        mngmcn.mcnmoduser, mngmcn.mcnmodfec, docdetalle
+                    FROM $m_schema.mngmcn
+                    LEFT JOIN $m_schema.mngdoc ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
+                    LEFT JOIN $m_schema.mngmcn AS destino ON destino.mcncuenta='839530' AND (destino.mcntipodoc, destino.mcnnumedoc)=(mngmcn.mcntipodoc, mngmcn.mcnnumedoc)
+                    LEFT JOIN $m_schema.vinculado ON vincedula=destino.mcnvincula
+                    WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc LIKE 'E%'
+                    ORDER BY fecha
+                ",
+                $server
+            );
+
+            return array_merge($income, $outcome, $movements);
+        }
+
+        return false;
+    }
+
     public static function get_workers_used($filter) {
 
         $where = self::get_filter_query($filter);
