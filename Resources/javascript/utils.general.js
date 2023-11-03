@@ -387,11 +387,12 @@ window.addEvent(
         }
 
         if ($('form_add_schedule') != null) {
-            if ($('employees') != null) {add_select('employee', 'li', '', null, null, null);}
+            if ($('employees') != null) { add_select('employee', 'li', '', null, null, null);}
         }
 
         if ($('form_add_project') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            if ($('workers') != null) { add_select('worker', 'li', '', null, null, null);}
+            if ($('associates') != null) { add_select('associate', 'li', 'form_add_project', null, null, null);}
         }
 
         if ($('form_update_inventory_control')!=null) {

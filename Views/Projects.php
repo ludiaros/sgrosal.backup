@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 class ProjectsViews extends View {
 
 
-    public static function form_add_project($path, $workers, $departments) {
+    public static function form_add_project($path, $project, $workers, $associates, $departments, $budget_items) {
 
         $loader = new FilesystemLoader(__DIR__ . '/projects');
         $twig = new Environment($loader);
@@ -17,8 +17,11 @@ class ProjectsViews extends View {
             'form_add_project.html',
             [
                 'path' => $path,
+                'project' => $project,
                 'workers' => $workers,
+                'associates' => $associates,
                 'departments' => $departments,
+                'budget_items' => $budget_items,
             ]
         );
     }

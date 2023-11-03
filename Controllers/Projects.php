@@ -24,21 +24,61 @@ class Controller {
 
             switch ($paths[2]) {
                 case 'add':
+                    if (isset($_POST['delete']) && $_POST['delete']!='') {
+                        unset($_SESSION[$appname][$path]['project']['associates'][$_POST['delete']]);
+                    }
+
+                    if(isset($_POST['associate_id']) && $_POST['associate_id'] != '') {
+
+                        $_SESSION[$appname][$path]['project']['title'] = $_POST['title'];
+                        $_SESSION[$appname][$path]['project']['start_date'] = $_POST['start_date'];
+                        $_SESSION[$appname][$path]['project']['estimated_time'] = $_POST['estimated_time'];
+                        $_SESSION[$appname][$path]['project']['units'] = $_POST['units'];
+                        $_SESSION[$appname][$path]['project']['department_id'] = $_POST['department_id'];
+                        $_SESSION[$appname][$path]['project']['worker_id'] = $_POST['worker_id'];
+                        $_SESSION[$appname][$path]['project']['worker_name'] = $_POST['worker_name'];
+                        $_SESSION[$appname][$path]['project']['scope'] = $_POST['scope'];
+                        $_SESSION[$appname][$path]['project']['goals'] = $_POST['goals'];
+                        $_SESSION[$appname][$path]['project']['associates'][$_POST['associate_id']]['associate_id'] = $_POST['associate_id'];
+                        $_SESSION[$appname][$path]['project']['associates'][$_POST['associate_id']]['associate_name'] = $_POST['associate_name'];
+                    }
                     if (isset($_POST['action'])) {
 
+                        if ($_POST['action'] == 'ADD') {
+
+                            $_SESSION[$appname][$path]['project']['title'] = $_POST['title'];
+                            $_SESSION[$appname][$path]['project']['start_date'] = $_POST['start_date'];
+                            $_SESSION[$appname][$path]['project']['estimated_time'] = $_POST['estimated_time'];
+                            $_SESSION[$appname][$path]['project']['units'] = $_POST['units'];
+                            $_SESSION[$appname][$path]['project']['department_id'] = $_POST['department_id'];
+                            $_SESSION[$appname][$path]['project']['worker_id'] = $_POST['worker_id'];
+                            $_SESSION[$appname][$path]['project']['worker_name'] = $_POST['worker_name'];
+                            $_SESSION[$appname][$path]['project']['scope'] = $_POST['scope'];
+                            $_SESSION[$appname][$path]['project']['goals'] = $_POST['goals'];
+
+                            if (isset($_POST['item'])  && $_POST['item'] != '') {
+                                $_SESSION[$appname][$path]['project']['budget_items'][$_POST['item']]['item'] = $_POST['item'];
+                                $_SESSION[$appname][$path]['project']['budget_items'][$_POST['item']]['quantity'] = $_POST['quantity'];
+                                $_SESSION[$appname][$path]['project']['budget_items'][$_POST['item']]['price'] = $_POST['price'];
+                            }
+                            echo "<script>window.location.href = '$path/add';</script>";
+                        }
                         #echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
                         $filter['employee'] = true;
 
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
+                        $associates = (isset($_SESSION[$appname][$path]['project']['associates']) ? $_SESSION[$appname][$path]['project']['associates'] : []);
+                        $project = (isset($_SESSION[$appname][$path]['project']) ? $_SESSION[$appname][$path]['project'] : null);
+                        $budget_items = (isset($_SESSION[$appname][$path]['project']['budget_items']) ? $_SESSION[$appname][$path]['project']['budget_items'] : []);
 
+                        ProjectsViews::pre($budget_items);
                         ProjectsViews::open_container($home, $path, $group, $title);
-                        ProjectsViews::form_add_project($path, $workers, $departments);
+                        ProjectsViews::form_add_project($path, $project, $workers, $associates, $departments, $budget_items);
                         ProjectsViews::close_container();
                     }
                 break;
