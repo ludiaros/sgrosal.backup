@@ -209,7 +209,7 @@ class Controller {
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
+                        $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] :  date('Y-m-d', strtotime("-1 DAYS")));
 
                         $filter['accounts'] = CashboxModel::get_accounts($filter);
                         $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
