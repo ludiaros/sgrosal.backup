@@ -129,7 +129,7 @@ class LoansModel {
                     payment_date='$payment_date',
                     received=$received,
                     capital=IF($received-(interest+penalty)>=0, $received-(interest+penalty), 0),
-                    balance=debt-capital,
+                    balance=(debt+interest+penalty)-received,
                     observations='".htmlentities($observations)."',
                     updated_by=$updated_by,
                     update_date=NOW(),
