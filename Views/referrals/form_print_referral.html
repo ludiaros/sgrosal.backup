@@ -1,0 +1,58 @@
+<div class='printable printable-sm'>
+    <br/>ARTESANÍAS Y VIVERO EL ROSAL S.A.S
+    <br/>NIT. 900485012
+    <br/>
+    <br/><label class='small'>Fecha: </label>{{referral.referral_date}}
+    <br/>
+    <br/><label class='small'>Nro. Doc.: </label>{{referral.referral_type}} {{referral.referral_id}}
+    <br/><label class='small'>Nombre: </label>{{name|raw}}
+    <br/><label class='small'>Tel&eacute;fono: </label>{{phone}}
+    <br/><label class='small'>C. Costos: </label>{{center}}
+    <br/>
+    <br/>
+    <table class='data'>
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>COD.</th>
+                <th>DESCRIPCI&Oacute;N</th>
+                <th>SECC.</th>
+                <th class="quantity">Ext.</th>
+                <th class="quantity">Prep.</th>
+                <th class="quantity">Valor</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in referral.items|split('!') %}
+            {% set referral_items = item|split('|') %}
+            <tr>
+                <td>{{referral_items[0]}}</td>
+                <td class="product">
+                    <p class="{{referral_items[9] == '21' ? 'available' : 'unavailable'}} m-0 p-0" title="{{referral_items[1]}}">
+                        {{referral_items[1]}}
+                        {% if (referral_items[3] != '') %} <i class="fas fa-comment" title="{{referral_items[3]}}"></i>{% endif %}
+                    </p>
+                </td>
+                <td>{{referral_items[2]}}</td>
+                <td class="quantity {{referral_items[5] < referral_items[4] ? 'outcome' : 'income'}}">
+                    {{referral_items[5]}}
+                    {% if (workers[referral_items[0]] != '') %} <i class="fas fa-circle-info copy" title="{{workers[referral_items[0]]|raw}}"></i>{% endif %}
+                </td>
+                <td class="quantity {{referral_items[6] < referral_items[4] ? 'outcome' : 'income'}}">
+                    {{referral_items[6]}} / {{referral_items[6]}}
+                </td>
+                <td class="quantity">$ {{referral_items[8]|number_format(0, ',', '.')}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if (balance != '') %}
+    <br/><label class='small'>Saldo: </label>$ {{balance|number_format(0, ',', '.')}}
+    {% endif %}
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <hr/>
+    Recibi&oacute;
+</div>

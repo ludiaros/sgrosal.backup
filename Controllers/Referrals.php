@@ -166,6 +166,16 @@ class Controller {
                     }
                     break;
 
+                case 'print':
+                    $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
+
+                    ReferralsViews::open_container($home, $path, $group, $title);
+                    ReferralsViews::pre($referral);
+                    //ReferralsViews::form_print_referral($path, $referral[0]);
+                    ReferralsViews::close_container();
+
+                    break;
+
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
