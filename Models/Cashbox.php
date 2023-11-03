@@ -29,7 +29,7 @@ class CashboxModel {
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
-                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
@@ -41,7 +41,7 @@ class CashboxModel {
                     updated.username AS updated_by, movements.update_date
                 FROM
                     movements
-                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
@@ -203,7 +203,7 @@ class CashboxModel {
                 SELECT
                     movements.movement_id, movements.movement_date,
                     movement_types.type_id, movement_types.type_description,
-                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_categories.category_id, movement_categories.category_description,
                     movements.details,
@@ -214,7 +214,7 @@ class CashboxModel {
                     updated.username AS updated_by, movements.update_date
                 FROM
                     movements
-                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
@@ -328,7 +328,7 @@ class CashboxModel {
 
         DB::update(
             "
-                UPDATE finance_accounts
+                UPDATE cashbox_accounts
                 SET updated_by=$updated_by, update_date=DATE_ADD('$date_end', INTERVAL 1 DAY)
                 WHERE cashbox_id=$cashbox_id
             "
@@ -458,7 +458,7 @@ class CashboxModel {
         $account = DB::select(
             "
                 SELECT server, m_schema, account_id, DATE(update_date) AS update_date
-                FROM finance_accounts
+                FROM cashbox_accounts
                 WHERE cashbox_id=$cashbox_id AND validate=TRUE AND status=2
             "
         );
@@ -598,14 +598,14 @@ class CashboxModel {
             }
 
             if (isset($filter['validate']) && $filter['validate']===true) {
-                $where .= " AND finance_accounts.validate=TRUE";
+                $where .= " AND cashbox_accounts.validate=TRUE";
             }
         }
 
         return DB::select(
             "
                 SELECT cashbox_id, account_id, account_name, validate
-                FROM finance_accounts
+                FROM cashbox_accounts
                 WHERE $where
                 ORDER BY $order
             "
@@ -797,7 +797,7 @@ class CashboxModel {
         $account = DB::select(
             "
                 SELECT server, m_schema, account_id
-                FROM finance_accounts
+                FROM cashbox_accounts
                 WHERE cashbox_id=$cashbox_id
             "
         );
@@ -836,7 +836,7 @@ class CashboxModel {
             "
                 SELECT
                     movements.movement_id, movements.movement_date,
-                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description,
@@ -851,7 +851,7 @@ class CashboxModel {
                     created.username AS created_by, movements.creation_date,
                     updated.username AS updated_by, movements.update_date
                 FROM movements
-                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
@@ -874,7 +874,7 @@ class CashboxModel {
                 SELECT
                     movements.movement_id, movements.movement_date, movements.paid,
                     movements.parent_id,
-                    finance_accounts.cashbox_id, finance_accounts.account_id, finance_accounts.account_name,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
@@ -887,7 +887,7 @@ class CashboxModel {
                     updated.username AS updated_by, movements.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM movements
-                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN (
                     SELECT
@@ -943,7 +943,7 @@ class CashboxModel {
             }
 
             if (isset($filter['validate']) && $filter['validate']===true) {
-                $where .= " AND finance_accounts.validate=TRUE";
+                $where .= " AND cashbox_accounts.validate=TRUE";
             }
         }
 
@@ -958,8 +958,8 @@ class CashboxModel {
                     cashbox_transfers.created_by, cashbox_transfers.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM cashbox_transfers
-                LEFT JOIN finance_accounts AS cashbox_f ON cashbox_f.cashbox_id=cashbox_transfers.cashbox_from
-                LEFT JOIN finance_accounts AS cashbox_t ON cashbox_t.cashbox_id=cashbox_transfers.cashbox_to
+                LEFT JOIN cashbox_accounts AS cashbox_f ON cashbox_f.cashbox_id=cashbox_transfers.cashbox_from
+                LEFT JOIN cashbox_accounts AS cashbox_t ON cashbox_t.cashbox_id=cashbox_transfers.cashbox_to
                 LEFT JOIN status_descriptions ON status_descriptions.status=cashbox_transfers.status
                 WHERE $where
                 ORDER BY $order
@@ -999,7 +999,7 @@ class CashboxModel {
                         movements.status NOT IN (121,123)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
-                LEFT JOIN finance_accounts ON finance_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
                 LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
                 LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
