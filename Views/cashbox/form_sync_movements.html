@@ -13,7 +13,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{date_end}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" max="{{date_end}}" value="{{date_end}}" />
                         <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
                     </div>
                 </div>
@@ -27,23 +27,40 @@
                                 <th>Documento</th>
                                 <th class="text-end">D&eacute;bito</th>
                                 <th class="text-end">Cr&eacute;dito</th>
+                                <th class="text-end">Saldo</th>
                                 <th>Report&oacute;</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% set i = 0 %}
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
                             {% for movement in movements %}
+                            {% set income = income + movement.mcnvaldebi %}
+                            {% set outcome = outcome + movement.mcnvalcred %}
                             <tr>
                                 <td class="text-center"><input type="checkbox" name="movements[]" value="{{movement|json_encode()}}" checked/></td>
                                 <td>{{movement.fecha}}<br/>{{movement.docdetalle}}</td>
                                 <td>{{movement.mcntipodoc}} {{movement.mcnnumedoc}}<br/>{{movement.tipo}} ({{movement.vincedula}})</td>
                                 <td class="quantity income">$ {{movement.mcnvaldebi|number_format(0, ',', '.')}}</td>
                                 <td class="quantity outcome">$ {{movement.mcnvalcred|number_format(0, ',', '.')}}</td>
+                                <td class="quantity {{(movement.mcnvaldebi >= movement.mcnvalcred) ? 'income' : 'outcome'}}">$ {{(movement.mcnvaldebi - movement.mcnvalcred)|number_format(0, ',', '.')}}</td>
                                 <td>{{movement.mcnmoduser}}<br/>{{movement.mcnmodfec}}</td>
                             </tr>
                             {% set i = i+1 %}
                             {% endfor %}
                         </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom z-3">
+                                <th></th>
+                                <th>Fecha<br/>Detalle</th>
+                                <th>Documento</th>
+                                <th class="quantity income">{{income|number_format(0, ',', '.')}}</th>
+                                <th class="quantity outcome">{{outcome|number_format(0, ',', '.')}}</th>
+                                <th class="quantity {{(income >= outcome) ? 'income' : 'outcome'}}">{{(income - outcome)|number_format(0, ',', '.')}}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
 
