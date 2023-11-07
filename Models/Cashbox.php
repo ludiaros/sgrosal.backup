@@ -336,61 +336,11 @@ class CashboxModel {
 
         foreach ($movements as $movement) {
             $movement = json_decode($movement, true);
+            $creation_date = date('Y-m-d H:i:s');
             switch ($movement['tipo']) {
                 case 'TRASLADOS':
-                    self::add_movement(
-                        $updated_by,
-                        $movement['fecha'],
-                        null,
-                        $cashbox_id,
-                        null,
-                        $movement['mcntipodoc'],
-                        $movement['mcnnumedoc'],
-                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
-                        null,
-                        0,
-                        3,
-                        40,
-                        1,
-                        null,
-                        $movement['docdetalle']
-                    );
-                    /*self::insert_movement(
-                        $created_by,
-                        $transfer_date,
-                        null,
-                        $cashbox_from,
-                        '',
-                        '',
-                        '',
-                        $quantity,
-                        null,
-                        0,
-                        2,
-                        40,
-                        2,
-                        0,
-                        $details,
-                        $creation_date
-                    );
-                    self::insert_movement(
-                        $created_by,
-                        $transfer_date,
-                        null,
-                        $cashbox_to,
-                        '',
-                        '',
-                        '',
-                        $quantity,
-                        null,
-                        0,
-                        2,
-                        41,
-                        2,
-                        0,
-                        $details,
-                        $creation_date
-                    );*/
+                    self::insert_movement($updated_by, $movement['fecha'], null, $cashbox_id, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 40, 1, null, $movement['docdetalle'], $creation_date);
+                    self::insert_movement($updated_by, $movement['fecha'], null, 3, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 41, 2, null, $movement['docdetalle'], $creation_date);
                     break;
                 case 'GASTOS NO FISCALES':
                     self::add_movement(
