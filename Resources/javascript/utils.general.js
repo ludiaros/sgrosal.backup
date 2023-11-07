@@ -76,6 +76,17 @@ window.addEvent(
             );
         }
 
+        if (document.querySelector('#rules_select_visible') != null) {
+            document.querySelector('#rules_select_visible').addEventListener(
+                'change',
+                function (e) {
+                    const selectedRule = e.target.options[e.target.selectedIndex];
+                    const pathToGo = selectedRule.getAttribute('data-path');
+                    window.location.href = pathToGo;
+                }
+            )
+        }
+
         if (document.querySelector('.cancel') != null) {
             document.querySelector('.cancel').addEvent(
                 'click',
