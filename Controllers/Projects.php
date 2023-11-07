@@ -25,7 +25,12 @@ class Controller {
             switch ($paths[2]) {
                 case 'add':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
+                        ProjectsViews::pre($_POST['delete']);
                         unset($_SESSION[$appname][$path]['project']['associates'][$_POST['delete']]);
+                    }
+
+                    if (isset($_POST['delete_item']) && $_POST['delete_item']!='') {
+                        unset($_SESSION[$appname][$path]['project']['budget_items'][$_POST['delete_item']]);
                     }
 
                     if(isset($_POST['associate_id']) && $_POST['associate_id'] != '') {
@@ -42,6 +47,7 @@ class Controller {
                         $_SESSION[$appname][$path]['project']['associates'][$_POST['associate_id']]['associate_id'] = $_POST['associate_id'];
                         $_SESSION[$appname][$path]['project']['associates'][$_POST['associate_id']]['associate_name'] = $_POST['associate_name'];
                     }
+
                     if (isset($_POST['action'])) {
 
                         if ($_POST['action'] == 'ADD') {
@@ -63,9 +69,38 @@ class Controller {
                             }
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
-                        #echo "<script>window.location.href = '$path';</script>";
+
+                        if ($_POST['action'] == 'CREATE') {
+
+                            $associates = isset($_SESSION[$appname][$path]['project']['associates']) ? $_SESSION[$appname][$path]['project']['associates'] : [];
+
+                            $budget_items = isset($_SESSION[$appname][$path]['project']['budget_items']) ? $_SESSION[$appname][$path]['project']['budget_items'] : [];
+
+                            if (!empty($_POST['title']) && !empty($_POST['scope']) && !empty($_POST['goals'])) {
+                                
+                                $status = ProjectsModel::add_projects(
+                                    $_POST['title'],
+                                    $_POST['start_date'],
+                                    $_POST['estimated_time'],
+                                    $_POST['units'],
+                                    $_POST['department_id'],
+                                    $_POST['worker_id'],
+                                    $_POST['scope'],
+                                    $_POST['goals'],
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $associates,
+                                    $budget_items
+                                );
+
+                                if ($status) {
+                                    unset($_SESSION[$appname][$path]['project']); 
+                                }
+                            }
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
                     else {
+
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['employee'] = true;
@@ -76,7 +111,6 @@ class Controller {
                         $project = (isset($_SESSION[$appname][$path]['project']) ? $_SESSION[$appname][$path]['project'] : null);
                         $budget_items = (isset($_SESSION[$appname][$path]['project']['budget_items']) ? $_SESSION[$appname][$path]['project']['budget_items'] : []);
 
-                        ProjectsViews::pre($budget_items);
                         ProjectsViews::open_container($home, $path, $group, $title);
                         ProjectsViews::form_add_project($path, $project, $workers, $associates, $departments, $budget_items);
                         ProjectsViews::close_container();

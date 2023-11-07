@@ -30,6 +30,7 @@
                         <label class="input-group-text"><i class="fas fa-stopwatch"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="number" name="estimated_time" value ="{{project != null ? project.estimated_time : ''}}" min="0" max="9999" placeholder="Tiempo..." />
                         <select class="form-select w-auto p-0 ps-2 pe-5" name="units">
+                            <option selected>Sin definir</option>
                             <option {{project.units == 'Semana(s)' ? 'selected' : ''}}>Semana(s)</option>
                             <option {{project.units == 'Mes(s)' ? 'selected' : ''}}>Mes(es)</option>
                             <option {{project.units == 'Añ(os)' ? 'selected' : ''}}>A&#241;(os)</option>
@@ -153,7 +154,7 @@
                                     <td>{{item.item}}</td>
                                     <td  style="color: #006600;"><p class="m-0 p-0">{{item.quantity}}</p></td>
                                     <td class="quantity income"><p class="m-0 p-0"> &dollar; {{item.price|number_format(2, ',', '.')}}</p></td>
-                                    <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{item.item}}"><i class="fas fa-times"></i></td>
+                                    <td class="py-1"><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete_item" value="{{item.item}}"><i class="fas fa-times"></i></td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
