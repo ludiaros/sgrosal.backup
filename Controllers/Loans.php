@@ -220,7 +220,7 @@ class Controller {
                     break;
 
                 case 'extend':
-                    if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
+                    if (isset($_POST['action']) && in_array($_POST['action'], ['UPDATE', 'PRINT'])) {
                         if ($_POST['extension']>0) {
                             $loan = LoansModel::update_loan(
                                 $_SESSION[$appname]['profile']['id'],

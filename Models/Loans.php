@@ -201,8 +201,8 @@ class LoansModel {
 
         DB::insert(
             "
-                INSERT INTO loan_extensions (loan_id, extension_date, extra_quantity, balance, created_by, creation_date, status)
-                VALUES ($loan_id, '$extension_date', $extension, $debt+$extension, $created_by, NOW(), 2)
+                INSERT INTO loan_extensions (loan_id, extension_date, extra_quantity, balance, observations, created_by, creation_date, status)
+                VALUES ($loan_id, '$extension_date', $extension, $debt+$extension, '".htmlentities($observations)."', $created_by, NOW(), 2)
             "
         );
 
