@@ -589,52 +589,6 @@ class ReferralsModel {
         );
     }
 
-    public static function get_referral($referral_id, $zone_id) {
-
-        return DB::select(
-            "
-                SELECT
-                    referrals.referral_type, referrals.referral_id, referrals.zone_id, referrals.referral_date, referrals.creation_date, referrals.filename,
-                    referrals.client_observations, referrals.salesman_observations,
-                    clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
-                    zones.zone_name,
-                    routes.route_id, routes.route_name, routes.plate, routes.driver,
-                    jdt.name AS worker_name,
-                    SUM(referral_items.ready*products.price) AS value_ready,
-                    SUM(referral_items.quantity*products.price) AS value_total,
-                    GROUP_CONCAT(
-                            CONCAT(
-                                referral_items.product_id, '|',
-                                products.product_description, '|',
-                                IF(referral_items.section!='', referral_items.section, products.section), '|',
-                                referral_items.details, '|',
-                                referral_items.quantity, '|',
-                                referral_items.extracting, '|',
-                                referral_items.ready, '|',
-                                referral_items.loaded, '|',
-                                (referral_items.current_price*referral_items.quantity), '|',
-                                referral_items.status, '|'
-                            )
-                        SEPARATOR '!'
-                    ) AS items,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM referrals
-                LEFT JOIN extraction_tasks AS jdt_task ON DATE(jdt_task.start_time)=referrals.referral_date AND jdt_task.section_id='JDT'
-                LEFT JOIN extraction_workers AS jdt_list ON jdt_list.extraction_id=jdt_task.extraction_id
-                LEFT JOIN user_data AS jdt ON jdt.user_data_id=jdt_list.worker_id
-                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
-                LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
-                LEFT JOIN routes ON routes.route_id=route_referrals.route_id
-                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
-                LEFT JOIN products ON products.product_id=referral_items.product_id
-                LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
-                WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
-                GROUP BY referral_items.referral_id, referral_items.zone_id
-            "
-        );
-    }
-
     public static function get_extraction_workers_by_referral($referral_id, $zone_id) {
 
         return DB::select(
@@ -656,6 +610,48 @@ class ReferralsModel {
         );
     }
 
+    public static function get_referral($referral_id, $zone_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    referrals.referral_type, referrals.referral_id, referrals.zone_id,
+                    referrals.referral_date, referrals.creation_date, referrals.filename,
+                    clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
+                    zones.zone_name,
+                    SUM(referral_items.ready*referral_items.current_price) AS value_ready,
+                    SUM(referral_items.quantity*referral_items.current_price) AS value_total,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            referral_items.product_id, '|',
+                            products.product_description, '|',
+                            referral_items.section, '|',
+                            referral_items.details, '|',
+                            referral_items.quantity, '|',
+                            referral_items.extracting, '|',
+                            referral_items.ready, '|',
+                            referral_items.loaded, '|',
+                            (referral_items.current_price*referral_items.quantity), '|',
+                            referral_items.status
+                        )
+                        SEPARATOR '!'
+                    ) AS items,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM referrals
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN referral_items ON
+                    referral_items.referral_type=referrals.referral_type AND
+                    referral_items.referral_id=referrals.referral_id AND
+                    referral_items.zone_id=referrals.zone_id
+                LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
+                WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
+                GROUP BY referral_items.referral_type, referral_items.referral_id, referral_items.zone_id
+            "
+        );
+    }
+
     public static function get_referrals($filter=null) {
 
         $where = self::get_filter_query($filter);
@@ -666,7 +662,8 @@ class ReferralsModel {
         return DB::select(
             "
                 SELECT
-                    referrals.referral_type, referrals.referral_id, referrals.zone_id, referrals.creation_date, referrals.filename,
+                    referrals.referral_type, referrals.referral_id, referrals.zone_id,
+                    referrals.referral_date, referrals.creation_date, referrals.filename,
                     clients.client_name, clients.address, clients.phone, clients.route_order, clients.subzone,
                     zones.zone_name,
                     SUM(referral_items.ready*referral_items.current_price) AS value_ready,

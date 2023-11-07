@@ -167,13 +167,14 @@ class Controller {
                     break;
 
                 case 'print':
+                    if ($paths[4]=='') { $paths[4] = '.'; }
                     $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
 
                     ReferralsViews::open_container($home, $path, $group, $title);
-                    ReferralsViews::pre($referral);
-                    //ReferralsViews::form_print_referral($path, $referral[0]);
+                    ReferralsViews::form_print_referral($path, $referral[0]);
                     ReferralsViews::close_container();
 
+                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                     break;
 
                 default:
