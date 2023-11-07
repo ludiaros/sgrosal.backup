@@ -150,6 +150,7 @@ class Controller {
                     break;
 
                 case 'transfer':
+                    $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -169,14 +170,17 @@ class Controller {
                             $balance = CashboxModel::get_cashbox_balance(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['cashbox_id'],
+                                $_POST['date_end'],
                                 $_POST['quantity']
                             );
 
                             $cashboxes = CashboxModel::get_accounts($filter);
                             $transfers = CashboxModel::get_transfers($filter);
 
+                            $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
+
                             CashboxViews::open_container($home, $path, $group, $title);
-                            CashboxViews::form_transfer($path, $cashboxes, $transfers, $balance);
+                            CashboxViews::form_transfer($path, $cashboxes, $cashbox_id, $_POST['date_end'], $transfers, $balance);
                             CashboxViews::close_container();
                         }
                     }
@@ -184,17 +188,17 @@ class Controller {
                         $cashboxes = CashboxModel::get_accounts($filter);
                         $transfers = CashboxModel::get_transfers($filter);
 
+                        $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
+                        $date_end = date('Y-m-d', strtotime("-1 DAYS"));
+
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_transfer($path, $cashboxes, $transfers, $query=null);
+                        CashboxViews::form_transfer($path, $cashboxes, $cashbox_id, $date_end, $transfers, $query=null);
                         CashboxViews::close_container();
                     }
                     break;
 
                 case 'sync':
                     if (isset($_POST['action']) && $_POST['action']=='SYNC') {
-                        /*CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::post();
-                        CashboxViews::close_container();*/
                         CashboxModel::sync_movements(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['date_end'],
@@ -214,10 +218,11 @@ class Controller {
                         $filter['accounts'] = CashboxModel::get_accounts($filter);
                         $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
+                        $cashbox = CashboxModel::get_cashbox($cashbox_id);
                         $movements = CashboxModel::pg_get_movements($cashbox_id, $filter['date_end']);
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_sync_movements($path, $filter['date_end'], $cashbox_id, $movements);
+                        CashboxViews::form_sync_movements($path, $filter['date_end'], $cashbox[0], $movements);
                         CashboxViews::close_container();
                     }
                     break;

@@ -27,7 +27,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_transfer($path, $cashboxes, $transfers, $balance) {
+    public static function form_transfer($path, $cashboxes, $cashbox_id, $date_end, $transfers, $balance) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -37,6 +37,8 @@ class CashboxViews extends View {
             [
                 'path' => $path,
                 'cashboxes' => $cashboxes,
+                'cashbox_id' => $cashbox_id,
+                'date_end' => $date_end,
                 'transfers' => $transfers,
                 'balance' => $balance
             ]
@@ -63,7 +65,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_sync_movements($path, $date_end, $cashbox_id, $movements) {
+    public static function form_sync_movements($path, $date_end, $cashbox, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -73,7 +75,7 @@ class CashboxViews extends View {
             [
                 'path' => $path,
                 'date_end' => $date_end,
-                'cashbox_id' => $cashbox_id,
+                'cashbox' => $cashbox,
                 'movements' => $movements
             ]
         );

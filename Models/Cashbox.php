@@ -792,7 +792,18 @@ class CashboxModel {
         );
     }
 
-    public static function get_cashbox_balance($queried_by, $cashbox_id, $quantity) {
+    public static function get_cashbox($cashbox_id) {
+
+        return DB::select(
+            "
+                SELECT cashbox_id, account_id, account_name
+                FROM cashbox_accounts
+                WHERE cashbox_id=$cashbox_id
+            "
+        );
+    }
+
+    public static function get_cashbox_balance($queried_by, $cashbox_id, $date_end, $quantity) {
 
         $account = DB::select(
             "
@@ -818,7 +829,7 @@ class CashboxModel {
                         FLOOR(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS mindiff,
                         CEIL(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS maxdiff
                     FROM $m_schema.mngmcn
-                    WHERE mcncuenta='$account_id'
+                    WHERE mcncuenta='$account_id' AND mcnfecha<='$date_end'
                 ",
                 $server
             );
