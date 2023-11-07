@@ -105,5 +105,25 @@ class MeetingViews extends View {
             ]
         );
     }
+
+    public static function record_meeting($path, $home, $meeting, $meeting_asistants, $topics, $types, $tasks, $date) {
+        $loader = new FilesystemLoader(__DIR__ . '/meetings');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'record_meeting.html',
+            [
+                'path' => $path,
+                'home' => $home,
+                'meeting' => $meeting,
+                'meeting_asistants' => $meeting_asistants,
+                'topics' => $topics,
+                'tasks' => $tasks,
+                'types' => $types,
+                'year' => $date['year'],
+                'month' => $date['month'],
+                'day' => $date['day']
+            ]
+        );
+    }
 }
 ?>

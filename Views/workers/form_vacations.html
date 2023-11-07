@@ -1,0 +1,121 @@
+<div id="form_configure_jobs" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Listar vaciones
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/accounts">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos empleado</h2>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class='fas fa-id-card label'></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{worker.document_type}} {{worker.document_number}}] {{worker.name}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class='fas fa-warehouse label'></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="25" value="{{worker.department_name}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class='fas fa-notes-medical label'></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="{{worker.eps}}/{{worker.afp}} - RIESGO {{worker.risk_score}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class='fas fa-map-marked label'></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="{{worker.address}}" readonly/>
+                    </div>
+                </div>
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class='fas fa-at label'></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="20" value="{{worker.email}}" readonly/>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class='fas fa-phone label'></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="10" value="{{worker.phones}}" readonly/>
+                    </div>
+                </div>
+                <br>
+
+                <h2 class="fs-6 border-bottom fw-semibold">Nueva vacaci&oacute;n</h2>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="start_date" value="{{resume.vacation_date != null ? resume.vacation_date : 'now'|date_modify('+1 DAY')|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+                <br>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" name="days" type="number" min="1" max="15"/>
+                        <select class="form-select p-0 ps-2 pe-5" name="period">
+                            <option>
+                                {{period_init}}
+                            </option>
+                            <option>
+                                {{period_end}}
+                            </option>
+                        </select>  
+                    </div>
+                </div>
+                <br>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-circle-dot"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="status">
+                            <option value='1'>Disfrutadas</option>
+                            <option value='2'>Adelantadas</option>
+                            <option value='3'>Laboradas</option>
+                        </select>  
+                    </div>
+                </div>          
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> AGREGAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Vacaciones empleado</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="table table-striped table-hover" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha</th>
+                                <th>Periodo</th>
+                                <th>Tiempo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

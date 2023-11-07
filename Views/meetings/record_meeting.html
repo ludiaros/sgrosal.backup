@@ -1,0 +1,110 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver acta de reuni&oacute;n
+    </div>
+    <div class="printable card-body m-auto p-4">
+        <div class="d-flex border justify-content-evenly mb-4">
+            <div class="border" style="flex-basis: 30%;">
+                <img src='{{home}}/Resources/img/Rosal.jpg' alt="Logo vivero" style="max-width: 100%; opacity: 0.5;">
+            </div>
+            <div class="border flex-grow-1 text-center p-1">
+                <p class="m-0">ARTESANÍAS Y VIVERO EL ROSAL S.A.S.</p>
+                <p class="m-0">NIT.900.485.012-4</P>
+                <br>
+                <p class="m-0">ACTA DE REUNIÓN</p>
+            </div>
+            <div class="border flex-grow-1">
+                <p class="m-0 px-2 pt-1">VERSIÓN: </p>
+                <p class="m-0 px-2">FECHA: {{meeting.meeting_date|date("d/m/Y")}}</p>
+                <p class="m-0 px-2">CÓDIGO: TH-SST-F06</p>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mb-2">
+            <p class="fw-bolder">ACTA No. {{meeting.meeting_id}}</p>
+        </div>
+
+        <table class="mx-auto mb-4 table table-bordered border-dark">
+            <tbody>
+                {% for type in types %}
+                <tr>
+                    <td>{{type.type_description|raw}}</td>
+                    <td style="width: 10%;"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mb-2">
+            <p>En las instalaciones de la empresa, a los {{day}} d&iacute;as del mes de {{month}} del año {{year}} siendo las {{ meeting.start_hour|slice(0, 5) }}, se llevó a cabo reunión para tratar el siguiente orden del día:</p>
+            {% set i= 0 %}
+            {% for topic in topics %}
+            {% if topic.type == 'Orden del día' %}
+            {% set i = i+1 %}
+                <p class="m-0">{{i}}. {{topic.topic|raw}}.</p>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <p> - Asistentes: </p>
+        <table class="mx-auto mb-4 table table-bordered border-dark">
+            <thead class="text-center">
+                <th>Nombre</th>
+                <th>Firma</th>
+            </thead>
+            <tbody>
+                {% for assistant in meeting_asistants %}
+                <tr>
+                    <td>{{assistant.assistant_name|raw}}</td>
+                    <td style="width: 20%;"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="border mb-4 border-dark px-2">
+            <p class="mb-2">&diams; Desarrollo de los contenidos: </p>
+            <p class="fw-bold">Se informa los puntos socializados en la reuni&oacute;n tales como: </p>
+            {% for topic in topics %}
+            {% if topic.type == 'Desarrollo' %}
+                <p class="m-0">&diams; {{topic.topic|raw}}.</p>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <p class="text-center fw-bold">Compromisos</p>
+        <table class="mx-auto table table-bordered border-dark" style="margin-bottom: 4rem;">
+            <thead class="text-center">
+                <th>No.</th>
+                <th>Actividad</th>
+                <th>Responsable</th>
+                <th>Fecha de realización</th>
+                <th>Fecha de seguimiento</th>
+                <th>Firma</th>
+            </thead>
+            <tbody>
+                {% set i= 0 %}
+                {% for task in tasks %}
+                {% set i = i+1 %}
+                <tr>
+                    <td>{{i}}</td>
+                    <td>{{task.task_description}}</td>
+                    <td>{{task.name}}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-center gap-4 text-center">
+            <div class="border-top border-dark" style="flex-basis: 30%;">
+                <p class="m-0">PRESIDENTE</p>
+            </div>
+            <div class="border-top border-dark" style="flex-basis: 30%;">
+                <p class="m-0">SECRETARIO</p>
+            </div>
+        </div>
+    </div>
+</div>

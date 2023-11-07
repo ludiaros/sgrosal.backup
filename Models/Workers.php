@@ -631,7 +631,7 @@ class WorkersModel {
                     user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license, user_data.marital_status,
                     departments.department_name, contracts.position_name,
                     contract_types.type_id, contract_types.contract_type,
-                    contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level
+                    contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level, contracts.start_date
                 FROM user_data
                 LEFT JOIN contracts ON contracts.document_number=user_data.document_number
                 LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
@@ -677,6 +677,7 @@ class WorkersModel {
         $where = "1";
 
         if ($filter!=null) {
+            
             switch ($filter['user_role']) {
                 case 'user':
                     $where .= "

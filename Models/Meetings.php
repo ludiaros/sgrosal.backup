@@ -200,12 +200,12 @@ class MeetingModel {
         );
     }
 
-    public static function add_topic($created_by, $meeting_id, $topic) {
+    public static function add_topic($created_by, $meeting_id, $topic, $type) {
 
         return DB::insert(
             "
-                INSERT INTO meeting_topics (meeting_id, topic, created_by, creation_date, status)
-                VALUES ($meeting_id, '".htmlentities($topic)."', $created_by, NOW(), 2)
+                INSERT INTO meeting_topics (meeting_id, type, topic, created_by, creation_date, status)
+                VALUES ($meeting_id, '$type', '".htmlentities($topic)."', $created_by, NOW(), 2)
             "
         );
     }
@@ -215,7 +215,7 @@ class MeetingModel {
         return DB::select(
             "
                 SELECT
-                    meeting_topics.topic_id, meeting_topics.topic, meeting_topics.creation_date, meeting_topics.status,
+                    meeting_topics.topic_id, meeting_topics.topic, meeting_topics.creation_date, meeting_topics.status, meeting_topics.type,
                     user_accounts.username
                 FROM meeting_topics
                 LEFT JOIN user_accounts ON user_accounts.user_id=meeting_topics.created_by
@@ -283,6 +283,15 @@ class MeetingModel {
         );
     }
 
+    public static function get_meeting_types() {
+        return DB::select(
+            "SELECT 
+                meeting_types.type_description
+             FROM meeting_types
+            "
+        );
+    }
+
     public static function get_assigned_task($task_id) {
 
         return DB::select(
@@ -290,10 +299,25 @@ class MeetingModel {
                 SELECT
                     task_id, meeting_id, start_date, estimated_time, task_description,
                     observations, score, priority,
-                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name
                 FROM assigned_tasks
                 LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
                 WHERE task_id=$task_id
+            "
+        );
+    }
+
+    public static function get_assigned_tasks_meeting($meeting_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    task_id, meeting_id, start_date, estimated_time, task_description,
+                    observations, score, priority,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name
+                FROM assigned_tasks
+                LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
+                WHERE meeting_id=$meeting_id
             "
         );
     }
