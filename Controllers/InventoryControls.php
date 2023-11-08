@@ -221,7 +221,7 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            if (in_array($_SESSION[$appname]['profile']['role'], ['VD03'])) {
+            if (in_array($_SESSION[$appname]['profile']['role'], ['VD03', 'CL01'])) {
                 echo "<script>window.location.href = '$path/update';</script>";
             }
 
