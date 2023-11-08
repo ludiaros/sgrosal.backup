@@ -16,6 +16,11 @@ class Controller {
             echo "<script>window.history.go(-1);</script>";
         }
         
+        OrganizatonialStructureViews::open_container($home, $path, $group, $title);
+        OrganizatonialStructureViews::show_organigram($home, $path);
+        OrganizatonialStructureViews::close_container();
+        
+        return OrganizatonialStructureViews::output(true);
     }
 
 }
