@@ -30,6 +30,12 @@ class Controller {
                     OrganizatonialStructureViews::show_rules_2($home, $path);
                     OrganizatonialStructureViews::close_container();
                 break;
+
+                case "3":
+                    OrganizatonialStructureViews::open_container($home, $path, $group, $title);
+                    OrganizatonialStructureViews::show_regulation($home, $path);
+                    OrganizatonialStructureViews::close_container();
+                break;
             }
         } 
         else {
