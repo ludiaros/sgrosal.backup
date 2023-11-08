@@ -188,7 +188,7 @@ class ReferralsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO referral_items (referral_type, referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                INSERT IGNORE INTO referral_items (referral_type, referral_id, zone_id, product_id, section, details, quantity, ready, received, amended, invoiced, current_price, invoiced_price, insert_date, status)
                 VALUES ".implode(', ', $new_referral_items)."
             "
         );
@@ -204,7 +204,7 @@ class ReferralsModel {
 
         DB::insert(
             "
-                INSERT IGNORE INTO referral_items (referral_type, referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                INSERT IGNORE INTO referral_items (referral_type, referral_id, zone_id, product_id, section, details, quantity, ready, received, amended, invoiced, current_price, invoiced_price, insert_date, status)
                 VALUES (
                     $referral_type,
                     $referral_id,
@@ -630,7 +630,7 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             referral_items.extracting, '|',
                             referral_items.ready, '|',
-                            referral_items.loaded, '|',
+                            referral_items.received, '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
@@ -677,7 +677,7 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             referral_items.extracting, '|',
                             referral_items.ready, '|',
-                            referral_items.loaded, '|',
+                            referral_items.received, '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
@@ -851,7 +851,7 @@ class ReferralsModel {
                     SUM(referral_items.quantity) AS quantity,
                     SUM(referral_items.extracting) AS extracting,
                     SUM(referral_items.ready) AS ready,
-                    SUM(referral_items.loaded) AS loaded,
+                    SUM(referral_items.received) AS received,
                     products.product_id, products.product_description, TRIM(products.section) AS section
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id

@@ -48,7 +48,7 @@ class DispatchModel {
         DB::update(
             "
                 UPDATE referral_items
-                SET loaded=ready
+                SET received=ready
                 WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date' AND ready>0
             "
         );
@@ -59,8 +59,8 @@ class DispatchModel {
         DB::update(
             "
                 UPDATE referral_items
-                SET loaded=0
-                WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date' AND loaded>0
+                SET received=0
+                WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date' AND received>0
             "
         );
     }
@@ -134,7 +134,7 @@ class DispatchModel {
                 SELECT
                     referral_items.referral_id, referral_items.details, referral_items.insert_date, referral_items.status,
                     clients.client_name,
-                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
+                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.received) AS received,
                     products.product_id, products.product_description, products.section,
                     route_referrals.route_order,
                     zones.color,
