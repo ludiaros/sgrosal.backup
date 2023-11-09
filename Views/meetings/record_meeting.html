@@ -67,7 +67,7 @@
 
             <div class="row mx-0">
                 <table class="col-sm-12 table table-bordered border-dark">
-                    <caption class="text-start text-dark fw-semibold">Asistentes: </caption>
+                    <caption class="text-start text-dark fw-bold">Asistentes</caption>
                     <thead class="text-center">
                         <th>Nombre</th>
                         <th>Firma</th>
@@ -87,8 +87,8 @@
 
             <div class="row mx-0">
                 <div class="col-sm-12 p-0">
-                    <p class="text-start text-dark fw-semibold">Desarrollo de los contenidos: </p>
-                    <p class="fw-bold">Se informa los puntos socializados en la reuni&oacute;n tales como: </p>
+                    <p class="text-start text-dark fw-bold">Desarrollo de los contenidos</p>
+                    <p class="fw-semibold fst-italic">Se socializan los siguientes puntos: </p>
                     {% for topic in topics %}
                     {% if topic.type == 'Desarrollo' %}
                         <p class="m-0">&diams; {{topic.topic|raw}}.</p>
@@ -102,7 +102,7 @@
             {% if tasks != null %}
             <div class="row mx-0">
                 <table class="col-sm-12 table table-bordered border-dark">
-                    <caption class="text-start text-dark fw-semibold">Compromisos: </caption>
+                    <caption class="text-start text-dark fw-bold">Compromisos</caption>
                     <thead class="text-center">
                         <th>No.</th>
                         <th>Actividad</th>
