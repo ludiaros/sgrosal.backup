@@ -284,10 +284,11 @@ class MeetingModel {
     }
 
     public static function get_meeting_types() {
+
         return DB::select(
-            "SELECT 
-                meeting_types.type_description
-             FROM meeting_types
+            "
+                SELECT meeting_types.type_description
+                FROM meeting_types
             "
         );
     }

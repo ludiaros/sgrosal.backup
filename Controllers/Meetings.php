@@ -325,6 +325,7 @@ class Controller {
                     $types = MeetingModel::get_meeting_types();
                     $assigned_tasks = MeetingModel::get_assigned_tasks_meeting($paths[3]);
                     $date = Utilities::get_date_format($meeting['meeting_date']);
+
                     MeetingViews::open_container($home, $path, $group, $title);
                     MeetingViews::record_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date);
                     MeetingViews::close_container();
@@ -363,7 +364,7 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $meetings);
             $meetings = $paginator['slice'];
 
-            
+
             MeetingViews::open_container($home, $path, $group, $title);
             MeetingViews::form_actions($path, $actions);
             MeetingViews::form_filter($path, $filter);
