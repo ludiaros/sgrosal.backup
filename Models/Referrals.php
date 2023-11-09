@@ -131,7 +131,7 @@ class ReferralsModel {
                             '".htmlentities(trim($product['details'], " .\t\n\r\0\x0B"))."',
                             ".$product['quantity'].",
                             0,
-                            0,
+                            NULL,
                             0,
                             0,
                             ".($product['total_value']/$product['quantity']).",
@@ -258,6 +258,17 @@ class ReferralsModel {
                 UPDATE referral_comments
                 SET responsible='".htmlentities($responsible)."', status=2
                 WHERE referral_id=$referral_id AND zone_id='$zone_id' AND status=3
+            "
+        );
+    }
+
+    public static function update_received_item($referral_type, $referral_id, $zone_id, $received) {
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET received=$received
+                WHERE referral_type='$referral_type' AND referral_id=$referral_id AND TRIM(zone_id)=TRIM('$zone_id')
             "
         );
     }
@@ -610,6 +621,74 @@ class ReferralsModel {
         );
     }
 
+    public static function get_pending_items($filter=null) {
+
+        $where = "1";
+        $order = "referrals.status DESC, referrals.referral_id";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'CL01':
+                    $where .= "
+                        AND (
+                            clients.client_id=".$filter['client_id']."
+                            AND
+                            clients.zone_id='".$filter['zone_id']."'
+                        )
+                    ";
+                break;
+
+                case 'VD01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;
+
+                case 'PV01':
+                    $where .= "
+                        AND referrals.zone_id='.'
+                    ";
+                break;
+
+                /*case 'PR01':
+                    $where .= "
+                        AND zones.salesman=".$filter['user_id']."
+                    ";
+                break;*/
+            }
+
+            if (isset($filter['referral_date']) && $filter['referral_date']!=='') {
+                $where .= " AND referral_date='".$filter['referral_date']."'";
+            }
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+                $where .= " AND referral_date>='".$filter['referral_date_ini']."'";
+            }
+            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
+                $where .= " AND referral_date<='".$filter['referral_date_end']."'";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    referral_items.referral_type, referral_items.referral_id, referral_items.zone_id,
+                    referrals.referral_date,
+                    products.product_id, products.product_description,
+                    referral_items.section, referral_items.details,
+                    referral_items.quantity, referral_items.ready, IFNULL(referral_items.received, '.') AS received, referral_items.invoiced,
+                    referral_items.status
+                FROM referral_items
+                LEFT JOIN referrals ON  referrals.referral_type=referral_items.referral_type AND
+                                        referrals.referral_id=referral_items.referral_id AND
+                                        TRIM(referrals.zone_id)=TRIM(referral_items.zone_id)
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN products ON products.product_id=referral_items.product_id
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_referral($referral_id, $zone_id) {
 
         return DB::select(
@@ -677,7 +756,7 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             referral_items.extracting, '|',
                             referral_items.ready, '|',
-                            referral_items.received, '|',
+                            IFNULL(referral_items.received, ''), '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
@@ -685,12 +764,11 @@ class ReferralsModel {
                     ) AS items,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM referrals
-                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND TRIM(clients.zone_id)=TRIM(referrals.zone_id)
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN referral_items ON
-                    referral_items.referral_type=referrals.referral_type AND
-                    referral_items.referral_id=referrals.referral_id AND
-                    referral_items.zone_id=referrals.zone_id
+                LEFT JOIN referral_items ON referral_items.referral_type=referrals.referral_type AND
+                                            referral_items.referral_id=referrals.referral_id AND
+                                            TRIM(referral_items.zone_id)=TRIM(referrals.zone_id)
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE $where
@@ -735,7 +813,7 @@ class ReferralsModel {
                 LEFT JOIN referral_items ON
                     referral_items.referral_type=referrals.referral_type AND
                     referral_items.referral_id=referrals.referral_id AND
-                    referral_items.zone_id=referrals.zone_id
+                    TRIM(referral_items.zone_id)=TRIM(referrals.zone_id)
 
                 LEFT JOIN (
                     SELECT
@@ -851,7 +929,7 @@ class ReferralsModel {
                     SUM(referral_items.quantity) AS quantity,
                     SUM(referral_items.extracting) AS extracting,
                     SUM(referral_items.ready) AS ready,
-                    SUM(referral_items.received) AS received,
+                    SUM(IFNULL(referral_items.received, 0)) AS received,
                     products.product_id, products.product_description, TRIM(products.section) AS section
                 FROM referral_items
                 LEFT JOIN products ON products.product_id=referral_items.product_id

@@ -2,7 +2,7 @@
     {% for referral in referrals %}
     <div style="min-width:calc(50% - 1em);" class="card col-md-4 shadow p-0">
         <div class="card-header m-0 p-2">
-            <p class="fw-semibold m-0 {{referral.class}}" title="{{referral.title}}"><i class="fas {{referral.icon}}"></i> {{referral.referral_id}} - {{referral.client_name|raw}}</p>
+            <p class="fw-semibold m-0 {{referral.class}}" title="{{referral.title}}"><i class="fas {{referral.icon}}"></i> {{referral.referral_type}} {{referral.referral_id}} - {{referral.client_name|raw}}</p>
             <p class="m-0 p-0"><i class="fas fa-file-excel"></i> {{referral.filename}} {{referral.creation_date}}</p>
             <p class="m-0 p-0"><i class="fas fa-dollar-sign"></i> $ {{referral.value_ready|number_format(0, ',', '.')}} de $ {{referral.value_total|number_format(0, ',', '.')}}</p>
         </div>

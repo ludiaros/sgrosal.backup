@@ -53,6 +53,20 @@ class ReferralsViews extends View {
         );
     }
 
+    public static function form_review_items($path, $items) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_review_items.html',
+            [
+                'path' => $path,
+                'items' => $items
+            ]
+        );
+    }
+
     public static function form_edit_referral($path, $user_id, $role, $referral, $workers, $comments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/referrals');
