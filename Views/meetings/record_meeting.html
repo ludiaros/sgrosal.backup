@@ -7,20 +7,28 @@
     <div style="height:37.55em; overflow-y:scroll;">
         <div class="printable card-body p-4">
             <div class="row mx-0">
-                <div class="col-sm-4 border text-center p-2">
-                    <img src='{{home}}/Resources/img/logoh.png' alt="Logo vivero" style="width:auto; height:4em; opacity:0.8;">
-                </div>
-                <div class="col-sm-5 border text-center p-2">
-                    <p class="m-0 p-0">ARTESANÍAS Y VIVERO EL ROSAL S.A.S.</p>
-                    <p class="m-0 p-0">NIT.900.485.012-4</P>
-                    <br>
-                    <p class="m-0 p-0">ACTA DE REUNIÓN</p>
-                </div>
-                <div class="col-sm-3 border p-2">
-                    <p class="m-0 px-2 pt-1">VERSIÓN: </p>
-                    <p class="m-0 px-2">FECHA: {{meeting.meeting_date|date("d/m/Y")}}</p>
-                    <p class="m-0 px-2">CÓDIGO: TH-SST-F06</p>
-                </div>
+                <table class="col-sm-12 table table-bordered border-secondary align-middle">
+                    <thead>
+                        <tr class="d-flex">
+                            <th class="col-3 text-center align-middle">
+                                <img src='{{home}}/Resources/img/logo.png' alt="Logo vivero" style="height:5em; opacity:0.8;">
+                            </th>
+
+                            <th class="col-6 text-center">
+                                <p class="m-0 p-0">ARTESANÍAS Y VIVERO EL ROSAL S.A.S.</p>
+                                <p class="m-0 p-0">NIT.900.485.012-4</P>
+                                <br>
+                                <p class="m-0 p-0">ACTA DE REUNIÓN</p>
+                            </th>
+
+                            <th class="col-3 text-start">
+                                <p class="m-0 px-2 pt-1">VERSIÓN: </p>
+                                <p class="m-0 px-2">FECHA: {{meeting.meeting_date|date("d/m/Y")}}</p>
+                                <p class="m-0 px-2">CÓDIGO: TH-SST-F06</p>
+                            </th>
+                        </tr>
+                    </thead>
+                </table>
             </div>
 
             <div class="row mx-0">
