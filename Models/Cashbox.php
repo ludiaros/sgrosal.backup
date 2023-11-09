@@ -459,7 +459,7 @@ class CashboxModel {
                         mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
                         vincedula,
                         CASE
-                            WHEN vincedula IN ('66666666', '77777777', '88888888') THEN 'TRASLADOS'
+                            WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC5') THEN 'TRASLADOS'
                             WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
                         END AS tipo,
                         mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
