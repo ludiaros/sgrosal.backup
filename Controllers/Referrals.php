@@ -79,6 +79,8 @@ class Controller {
                             $_POST['referral_type'],
                             $_POST['referral_id'],
                             $_POST['zone_id'],
+                            $_POST['product_id'],
+                            $_POST['details'],
                             $_POST['received']
                         );
                     }

@@ -262,13 +262,18 @@ class ReferralsModel {
         );
     }
 
-    public static function update_received_item($referral_type, $referral_id, $zone_id, $received) {
+    public static function update_received_item($referral_type, $referral_id, $zone_id, $product_id, $details, $received) {
 
         DB::update(
             "
                 UPDATE referral_items
                 SET received=$received
-                WHERE referral_type='$referral_type' AND referral_id=$referral_id AND TRIM(zone_id)=TRIM('$zone_id')
+                WHERE
+                    referral_type='$referral_type' AND
+                    referral_id=$referral_id AND
+                    TRIM(zone_id)=TRIM('$zone_id') AND
+                    product_id='$product_id' AND
+                    details='".htmlentities($details)."'
             "
         );
     }
