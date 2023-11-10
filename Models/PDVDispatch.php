@@ -28,10 +28,20 @@ class PDVDispatchModel {
                 )[0];
 
                 $inserts = [];
+                $updates = [];
                 foreach ($items as $i) {
                     if ($quantities[$i]>0) {
                         $inserts[] = "
                             (".$partial['partial_id'].", '".$referrals[$i]['type']."', ".$referrals[$i]['id'].", '".trim($products[$i])."', '".$details[$i]."', ".$quantities[$i].", 2)
+                        ";
+                        $updates[] = "
+                            UPDATE referral_items
+                            SET ready=ready+".$quantities[$i]."
+                            WHERE
+                                referral_type='".$referrals[$i]['type']."' AND
+                                referral_id=".$referrals[$i]['id']." AND
+                                product_id='".trim($products[$i])."' AND
+                                details='".$details[$i]."'
                         ";
                     }
                 }
@@ -43,6 +53,8 @@ class PDVDispatchModel {
                         ",
                         $multi=true
                     );
+
+                    DB::update(implode(';', $updates));
                 }
 
                 return $partial;
@@ -51,13 +63,25 @@ class PDVDispatchModel {
         return null;
     }
 
-    public static function review_referral_partial_items($reviewed_by, $partial_id, $product_id, $details, $received) {
+    public static function review_referral_partial_items($reviewed_by, $partial_id, $referral_type, $referral_id, $product_id, $details, $received) {
 
         DB::update(
             "
                 UPDATE referral_partial_items
                 SET received=$received, reviewed_by=$reviewed_by,review_date=NOW()
                 WHERE partial_id=$partial_id AND product_id='$product_id' AND details='$details'
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE referral_items
+                SET received=$received
+                WHERE
+                    TRIM(referral_type)=TRIM('$referral_type') AND
+                    referral_id=$referral_id AND
+                    product_id='$product_id' AND
+                    details='$details'
             "
         );
     }
@@ -186,6 +210,7 @@ class PDVDispatchModel {
                 SELECT
                     referral_partials.partial_id,
                     referral_partials.dispatch_date,
+                    referral_partial_items.referral_type, referral_partial_items.referral_id,
                     products.product_id, products.product_description, referral_partial_items.details,
                     referral_partial_items.quantity, referral_partial_items.received,
                     created.username AS created_by, referral_partials.creation_date,

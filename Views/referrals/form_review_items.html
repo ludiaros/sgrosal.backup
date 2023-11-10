@@ -31,7 +31,7 @@
                                 </td>
                                 <td class="text-nowrap">
                                     <p class="m-0 p-0">[{{item.product_id}}] {{item.product_description}}</p>
-                                    <p class="m-0 p-0 text-secondary"><em>{{item.details}} </em></p>
+                                    <p class="description description-xl m-0 p-0 text-secondary" title="{{item.details|raw}}"><em>{{item.details|raw}}</em></p>
                                 </td>
                                 <td class="quantity">{{item.quantity}}</td>
                                 <td class="quantity {{(item.ready < item.quantity) ? 'outcome' : 'income'}}">{{item.ready}}</td>
