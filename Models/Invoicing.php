@@ -153,8 +153,8 @@ class InvoicingModel {
                             '".$product['section']."',
                             '".trim($product['details'], " .\t\n\r\0\x0B")."',
                             ".$product['quantity'].",
-                             0,
-                             0,
+                            ".$product['quantity'].",
+                            ".$product['quantity'].",
                             ".$product['quantity'].",
                             ".$product['invoiced'].",
                             ".($product['total_value']/$product['quantity']).",
@@ -169,6 +169,7 @@ class InvoicingModel {
                             referral_items
                         SET
                             amended=".$product['quantity'].",
+                            received=".$product['invoiced'].",
                             invoiced=".$product['invoiced'].",
                             invoiced_price=".($product['total_value']/$product['quantity'])."
                         WHERE
@@ -214,7 +215,7 @@ class InvoicingModel {
         foreach (array_chunk($new_invoice_items, 1000, true) as $slice) {
             DB::insert(
                 "
-                    INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, loaded, amended, invoiced, current_price, invoiced_price, insert_date, status)
+                    INSERT IGNORE INTO referral_items (referral_id, zone_id, product_id, section, details, quantity, ready, received, amended, invoiced, current_price, invoiced_price, insert_date, status)
                     VALUES ".implode(', ', $slice)."
                 "
             );
