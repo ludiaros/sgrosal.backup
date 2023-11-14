@@ -1,0 +1,45 @@
+<div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
+    <table class="table table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Trabajador <br />Fecha</th>
+                <th>Producto<br />Cantidad</th>
+                <th>Detalles</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for material in materials %}
+            <tr class="table-{{material.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center">
+                    <span class="badge rounded-circle status {{material.class}}" title="{{material.title}}"><i class="fas {{material.icon}}"></i></span>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Encargó trabajador: {{material.solicited_by}}">
+                        {{material.worker_name}}
+                    </p>
+                    <p class="m-0 p-0" title="Prestado el: {{material.creation_date}}">
+                        {{material.creation_date}}
+                    </p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{material.product_description}}</p>
+                    <p class="income m-0 p-0">{{material.quantity}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{material.details}}</p>
+                </td>
+                <td class="actions text-nowrap">
+                    {% if client_request.status == 200 %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/complete/{{client_request.request_id}}/{{client_request.product_id}}" title="Completar solicitud"><i class="fas fa-check"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/edit/{{client_request.request_id}}/{{client_request.product_id}}" title="Editar solicitud"><i class="fas fa-edit"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/delete/{{client_request.request_id}}/{{client_request.product_id}}" title="Eliminar solicitud"><i class="fas fa-trash"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
