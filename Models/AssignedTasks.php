@@ -43,11 +43,12 @@ class AssignedTaskModel {
         );
     }
 
-    public static function add_task_time($created_by, $day, $start_hour, $end_hour, $details) {
+    public static function add_task_time($created_by, $task_id, $day, $start_hour, $end_hour, $details) {
 
         DB::insert(
             "
                 INSERT INTO assigned_task_times (
+                    task_id,
                     day,
                     start_hour,
                     end_hour,
@@ -57,6 +58,7 @@ class AssignedTaskModel {
                     status
                 )
                 VALUES (
+                    $task_id,
                     '$day',
                     '$start_hour',
                     '$end_hour',
@@ -95,13 +97,13 @@ class AssignedTaskModel {
 
         DB::update(
             "
-                UPDATE assigned_tasks
+                UPDATE assigned_task_times
                 SET
                     day='$day',
                     start_hour='$start_hour',
                     end_hour='$end_hour',
                     details='".htmlentities($details)."',
-                    status=2
+                    status=3
                 WHERE time_id=$time_id
             "
         );
@@ -172,7 +174,7 @@ class AssignedTaskModel {
                     created_by, creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM assigned_task_times
-                LEFT JOIN status_descriptions ON status_descriptions.status=assigned_tasks.status
+                LEFT JOIN status_descriptions ON status_descriptions.status=assigned_task_times.status
                 WHERE time_id=$time_id
             "
         );
@@ -195,7 +197,9 @@ class AssignedTaskModel {
             "
                 SELECT
                     assigned_task_times.time_id, assigned_task_times.task_id,
-                    assigned_task_times.day, assigned_task_times.start_hour, assigned_task_times.end_hour,
+                    assigned_task_times.day,
+                    assigned_task_times.start_hour, assigned_task_times.end_hour,
+                    TIMEDIFF(assigned_task_times.end_hour, assigned_task_times.start_hour) AS total,
                     assigned_task_times.details,
                     user_accounts.username AS created_by, assigned_task_times.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -236,7 +240,7 @@ class AssignedTaskModel {
     public static function get_assigned_tasks($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "assigned_tasks.status ASC, assigned_tasks.priority DESC, assigned_tasks.start_date ASC";
+        $order = "assigned_tasks.status ASC, assigned_tasks.priority DESC, assigned_tasks.score ASC, assigned_tasks.start_date ASC";
 
         return DB::select(
             "

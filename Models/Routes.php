@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class RoutesModel {
 
-    public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $zones, $positions) {
+    public static function add_route($created_by, $dispatch_date, $route_name, $referrals, $types, $zones, $positions) {
 
         $start_time = date('Y-m-d H:i:s');
 
@@ -31,13 +31,13 @@ class RoutesModel {
             $inserts = [];
             foreach ($referrals as $referral) {
                 $inserts[] = "
-                    (".$route['route_id'].", $referral, '".$zones[$referral]."', ".$positions[$referral].", 0)
+                    (".$route['route_id'].", '".$types[$referral]."', $referral, '".$zones[$referral]."', ".$positions[$referral].", 0)
                 ";
             }
             if (count($inserts)>0) {
                 DB::insert(
                     "
-                        INSERT INTO route_referrals (route_id, referral_id, zone_id, route_order, original_order)
+                        INSERT INTO route_referrals (route_id, referral_type, referral_id, zone_id, route_order, original_order)
                         VALUES ".implode(',', $inserts)."
                     ",
                     $multi=true
@@ -121,7 +121,10 @@ class RoutesModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM routes
                 LEFT JOIN route_referrals ON route_referrals.route_id=routes.route_id
-                LEFT JOIN referrals ON referrals.referral_id=route_referrals.referral_id AND referrals.zone_id=route_referrals.zone_id
+                LEFT JOIN referrals ON
+                    referrals.referral_type=route_referrals.referral_type AND
+                    referrals.referral_id=route_referrals.referral_id AND
+                    referrals.zone_id=route_referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=routes.status

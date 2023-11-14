@@ -44,6 +44,8 @@
                                     <form method="POST" action="{{path}}/review">
                                         <div class="input-group input-group-sm">
                                             <input type="hidden" name="partial_id" value="{{partial.partial_id}}" />
+                                            <input type="hidden" name="referral_type" value="{{partial.referral_type}}" />
+                                            <input type="hidden" name="referral_id" value="{{partial.referral_id}}" />
                                             <input type="hidden" name="product_id" value="{{partial.product_id}}" />
                                             <input type="hidden" name="details" value="{{partial.details}}" />
                                             <input class="form-control m-0 p-0 ps-1" type="number" name="received" min="0" value="{{partial.received}}" />

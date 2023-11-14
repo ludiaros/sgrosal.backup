@@ -47,6 +47,7 @@ class Controller {
                                 $_POST['dispatch_date'],
                                 $_POST['route_name'],
                                 $_POST['referrals'],
+                                $_POST['types'],
                                 $_POST['zones'],
                                 $_POST['positions']
                             );

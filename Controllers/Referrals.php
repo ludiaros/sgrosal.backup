@@ -57,6 +57,7 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $colors = ReferralsModel::get_zone_colors($filter);
+                        $colors = (is_array($colors) ? $colors : []);
 
                         $filter['date_ini'] = (isset($_POST['date_ini']) ? $_POST['date_ini'] : date('Y-m-d'));
                         $filter['date_end'] = (isset($_POST['date_end']) ? $_POST['date_end'] : date('Y-m-d'));
@@ -68,6 +69,36 @@ class Controller {
 
                         ReferralsViews::open_container($home, $path, $group, $title);
                         ReferralsViews::form_load_referrals($path, $filter, $colors, $referrals);
+                        ReferralsViews::close_container();
+                    }
+                    break;
+
+                case 'review':
+                    if (isset($_POST['received'])) {
+                        ReferralsModel::update_received_item(
+                            $_POST['referral_type'],
+                            $_POST['referral_id'],
+                            $_POST['zone_id'],
+                            $_POST['product_id'],
+                            $_POST['details'],
+                            $_POST['received']
+                        );
+                    }
+                    else {
+                        $filter = $_SESSION[$appname];
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['client_id'] = $_SESSION[$appname]['profile']['client_id'];
+                        $filter['zone_id'] = $_SESSION[$appname]['profile']['zone_id'];
+
+                        $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 WEEKS'));
+                        $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
+
+                        $items = ReferralsModel::get_pending_items($filter);
+
+                        ReferralsViews::open_container($home, $path, $group, $title);
+                        ReferralsViews::form_review_items($path, $items);
                         ReferralsViews::close_container();
                     }
                     break;
@@ -164,6 +195,17 @@ class Controller {
                         ReferralsViews::form_delete_referral($path, $referral[0]);
                         ReferralsViews::close_container();
                     }
+                    break;
+
+                case 'print':
+                    if ($paths[4]=='') { $paths[4] = '.'; }
+                    $referral = ReferralsModel::get_referral($paths[3], $paths[4]);
+
+                    ReferralsViews::open_container($home, $path, $group, $title);
+                    ReferralsViews::form_print_referral($path, $referral[0]);
+                    ReferralsViews::close_container();
+
+                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                     break;
 
                 default:

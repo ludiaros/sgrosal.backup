@@ -36,54 +36,6 @@ class ReferralsViews extends View {
                 'comments' => $comments
             ]
         );
-        /*parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_edit_referral' method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver historial de observaciones
-                        </span>
-
-                        <div style='height:35em; overflow-y:auto;'>
-                            <table class='data'>
-                                <thead>
-                                    <th></th>
-                                    <th>Fecha</th>
-                                    <th>ID - Zona<br/>Cliente</th>
-                                    <th>Jefe de turno<br/>Veh&iacute;culo</th>
-                                    <th>Responsable</th>
-                                    <th class='quantity'>Mensajes</th>
-                                </thead>
-
-                                <tbody>
-                ";
-                if ($comments!=null) {
-                    $i=0;
-                    foreach ($comments as $referral) {
-                        $i++;
-                        parent::$html .= "
-                                    <tr class='status ".$referral['class']."'>
-                                        <td>$i</td>
-                                        <td>".$referral['referral_date']."</td>
-                                        <td>".$referral['referral_id']." - ".$referral['zone_id']."<br/>".$referral['client_name']."</td>
-                                        <td>".$referral['worker_name']."<br/>".$referral['plate']." - ".$referral['driver']."</td>
-                                        <td><span class='observations big' title='".$referral['responsible']."'>".$referral['responsible']."</span></td>
-                                        <td class='quantity'>
-                                            <a href='$path/edit/".$referral['referral_id']."/".$referral['zone_id']."'>
-                                                [ ".$referral['messages']." ]
-                                            </a>
-                                        </td>
-                                    </tr>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                                </tbody>
-                            </table>
-                        </div>
-                    </form>
-                </div>
-        ";*/
     }
 
     public static function form_add_item($path, $referral, $products) {
@@ -97,6 +49,20 @@ class ReferralsViews extends View {
                 'path' => $path,
                 'referral' => $referral,
                 'products' => $products
+            ]
+        );
+    }
+
+    public static function form_review_items($path, $items) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_review_items.html',
+            [
+                'path' => $path,
+                'items' => $items
             ]
         );
     }
@@ -117,162 +83,20 @@ class ReferralsViews extends View {
                 'comments' => $comments
             ]
         );
-        /*parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_edit_referral' method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar remisi&oacute;n
-                        </span>
+    }
 
-                        <fieldset class='width65'>
-                            <legend>Remisi&oacute;n</legend>
+    public static function form_print_referral($path, $referral) {
 
-                            <br/><label>ID Remisi&oacute;n</label>
-                            <input type='number' name='referral_id' min='1' max='999999' value='".$referral['referral_id']."' readonly />
-                            <input type='text' name='zone_id' size='6' value='".$referral['zone_id']."' readonly />
-                            <input type='text' size='20' value='".$referral['zone_name']."' readonly />
+        $loader = new FilesystemLoader(__DIR__ . '/referrals');
+        $twig = new Environment($loader);
 
-                            <br/><label>Fecha</label>
-                            <input type='text' size='15' value='".$referral['creation_date']."' readonly />
-
-                            <br/><label>Cliente</label>
-                            <input type='text' size='75' value='".$referral['client_name']."' readonly />
-
-                            <br/><label>Ruta [Veh&iacute;culo]</label>
-                            <input type='text' size='75' value='".$referral['route_id']." - ".$referral['route_name']." [".$referral['plate']." - ".$referral['driver']."]' readonly />
-
-                            <br/><label>Jefe de turno</label>
-                            <input type='text' size='75' value='".$referral['worker_name']."' readonly />
-
-                            <br/><label>Productos</label>
-                            <div style='height:17.25em; overflow-y:scroll;'>
-                                <table class='data' id='referral-items'>
-                                    <thead>
-                                        <th>COD.</th>
-                                        <th>DESCRIPCI&Oacute;N</th>
-                                        <th>SECC.</th>
-                                        <th class='quantity'>Ext.</th>
-                                        <th class='quantity'>Prep.</th>
-                                        <th class='quantity'>Valor</th>
-                                    </thead>
-
-                                    <tbody>
-                ";
-                foreach (explode('!', $referral['items']) as $item) {
-                    $referral_items = explode('|', $item);
-                    parent::$html .= "
-                                        <tr>
-                                            <td>".$referral_items[0]."</td>
-                                            <td title='".$referral_items[1]."\n".($referral_items[3]!="" ? "&lt;".$referral_items[3]."&gt;": "")."'>
-                    ";
-                    if (isset($referral_items[9]) && $referral_items[9]=='21') {
-                        parent::$html .= "
-                                                <span class='description long enabled'>
-                        ";
-                    }
-                    if (isset($referral_items[9]) && $referral_items[9]=='20') {
-                        parent::$html .= "
-                                                <span class='description long disabled'>
-                        ";
-                    }
-                    parent::$html .= "
-                                                    ".$referral_items[1]."
-                                                </span>
-                    ";
-                    if ($referral_items[3]!="") {
-                        parent::$html .= "
-                                                <br/>
-                                                <span class='details long'>&lt;<em>".$referral_items[3]."</em>&gt;</span>
-                        ";
-                    }
-                    parent::$html .= "
-                                            </td>
-                                            <td>".$referral_items[2]."</td>
-                    ";
-                    if ($referral_items[5]<$referral_items[4]) {
-                        parent::$html .= "
-                                            <td class='outcome'>".$referral_items[5]." <i class='fas fa-circle-info copy' title='".$workers[$referral_items[0]]."'></i></td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <td class='income'>".$referral_items[5]." <i class='fas fa-circle-info copy' title='".$workers[$referral_items[0]]."'></i></td>
-                        ";
-                    }
-                    if ($referral_items[6]<$referral_items[4]) {
-                        parent::$html .= "
-                                            <td class='outcome'>".$referral_items[6]." / ".$referral_items[4]."</td>
-                        ";
-                    }
-                    else {
-                        parent::$html .= "
-                                            <td class='income'>".$referral_items[6]." / ".$referral_items[4]."</td>
-                        ";
-                    }
-                    parent::$html .= "
-                                            <td class='quantity'>$ ".number_format($referral_items[8], 0, ',', '.')."</td>
-                    ";
-                    parent::$html .= "
-                                        </tr>
-                    ";
-                }
-                parent::$html .= "
-                                    </tbody>
-                                </table>
-                            </div>
-                        </fieldset>
-
-                        <fieldset class='width35'>
-                            <legend>Comentarios</legend>
-                ";
-                parent::$html .= "
-                            <div id='add-comment'>
-                                <input type='text' name='comment' size='40' placeholder='Comentario...' />
-                                <button name='action' value='SEND' title='Enviar'><i class='fas fa-paper-plane button send'></i></button>
-                                <button name='action' value='UNDO' title='Deshacer &uacute;ltimo comentario'><i class='fas fa-rotate-left button cancel'></i></button>
-                            </div>
-                ";
-                if ($comments!=null && $comments[count($comments)-1]['status']>2) {
-                    if ($role=='AD01' || $role=='AX01' || $role=='devel') {
-                        parent::$html .= "
-                            <input type='hidden' name='responsible' size='40' placeholder='Responsable...' />
-                            &nbsp;
-                            <button name='action' value='END' title=''><i class='fas fa-stop button end inactive'></i></button>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                            <hr/>
-                            <div style='height:27.85em; overflow-y:scroll;'>
-                ";
-                if ($comments!=null) {
-                    foreach ($comments as $comment) {
-                        $marks = "";
-                        $users = [];
-                        if ($comment['views']!="") {
-                            $views = explode(';', $comment['views']);
-                            foreach ($views as $view) {
-                                $view = explode('|', $view);
-                                $marks .= $view[0].": ".$view[2]."\n";
-                                $users[] = $view[1];
-                            }
-                        }
-                        parent::$html .= "
-                                <span ".(in_array($user_id, $users) ? "" : "id='new'")." class='comment ".(in_array($user_id, $users) ? "read" : "unread")." ".($comment['user_id']==$user_id ? "own" : "")."'>
-                                    <em class='writer ".($comment['status']==4 ? "deleted" : "")."'><i class='fas fa-circle-info' title='$marks'></i> <b>".substr($comment['creation_date'], 0, 16)." ".$comment['username']."</b></em>
-                                    <br/>
-                                    ".($comment['status']<4 ? $comment['comment'] : "")."
-                                </span>
-                        ";
-                    }
-                }
-                parent::$html .= "
-                            </div>
-                        </fieldset>
-                    </form>
-                </div>
-        ";*/
+        parent::$html .= $twig->render(
+            'form_print_referral.html',
+            [
+                'path' => $path,
+                'referral' => $referral
+            ]
+        );
     }
 
     public static function form_delete_referral($path, $referral) {

@@ -33,11 +33,12 @@
                                     <td class="text-center"><input type="checkbox" name="referrals[]" value="{{referral.referral_id}}" checked/></td>
                                     <td class="text-center">
                                         <input type="hidden" name="zones[{{referral.referral_id}}]" value="{{referral.zone_id}}" />
+                                        <input type="hidden" name="types[{{referral.referral_id}}]" value="{{referral.referral_type}}" />
                                         <input style='width:2em;' type="text" size="2" name="positions[{{referral.referral_id}}]" value="{{i}}" />
                                     </td>
                                     <!--<td class='quantity'>$i</td>-->
                                     <td title="{{referral.client_name}}">
-                                        <p class="m-0 p-0">{{referral.referral_id}} - {{referral.zone_name}}</p>
+                                        <p class="m-0 p-0">{{referral.referral_type}} {{referral.referral_id}} - {{referral.zone_name}}</p>
                                         <p class="m-0 p-0">{{referral.client_name}}</p>
                                     </td>
                                     <!--<td>".$referral.route_order." - ".$referral.subzone."</td>-->
@@ -119,4 +120,4 @@
             </div>
         </div>
     </div>
-</div>
+</div

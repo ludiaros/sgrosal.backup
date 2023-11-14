@@ -48,7 +48,7 @@ class DispatchModel {
         DB::update(
             "
                 UPDATE referral_items
-                SET loaded=ready
+                SET received=ready
                 WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date' AND ready>0
             "
         );
@@ -59,8 +59,8 @@ class DispatchModel {
         DB::update(
             "
                 UPDATE referral_items
-                SET loaded=0
-                WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date' AND loaded>0
+                SET received=0
+                WHERE product_id='$product_id' AND referral_id=$referral_id AND insert_date='$insert_date' AND received>0
             "
         );
     }
@@ -134,7 +134,7 @@ class DispatchModel {
                 SELECT
                     referral_items.referral_id, referral_items.details, referral_items.insert_date, referral_items.status,
                     clients.client_name,
-                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.loaded) AS loaded,
+                    SUM(referral_items.quantity) AS quantity, SUM(referral_items.extracting) AS extracting, SUM(referral_items.ready) AS ready, SUM(referral_items.received) AS received,
                     products.product_id, products.product_description, products.section,
                     route_referrals.route_order,
                     zones.color,
@@ -146,8 +146,11 @@ class DispatchModel {
                     referrals.referral_id=referral_items.referral_id AND
                     referrals.zone_id=referral_items.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
-                LEFT JOIN route_referrals ON route_referrals.referral_id=referrals.referral_id AND route_referrals.zone_id=referrals.zone_id
-                LEFT JOIN routes ON routes.route_id=route_referrals.route_id/* AND routes.dispatch_date=referrals.referral_date*/
+                LEFT JOIN route_referrals ON
+                    route_referrals.referral_type=referrals.referral_type AND
+                    route_referrals.referral_id=referrals.referral_id AND
+                    route_referrals.zone_id=referrals.zone_id
+                LEFT JOIN routes ON routes.route_id=route_referrals.route_id
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 WHERE $where
                 GROUP BY referral_items.referral_id, referral_items.zone_id, referral_items.product_id, referral_items.details

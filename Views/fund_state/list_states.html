@@ -1,0 +1,54 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Documento<br/>Vinculado</th>
+                <th class="quantity">Pr&eacute;stamos</th>
+                <th class="quantity">Abonos</th>
+                <th class="quantity">Intereses</th>
+                <th class="quantity">Subtotal<br/>Préstamo</th>
+                <th class="quantity">Ahorros</th>
+                <th class="quantity">Reintegros</th>
+                <th class="quantity">Subtotal<br/>Ahorro</th>
+                <th class="quantity">Cruce</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for state in states %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{state.class}}" title="{{state.title}}"><i class="fas {{state.icon}}"></i></span></td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0 fw-semibold">{{state.document_type}} {{state.document_number}}</p>
+                    <p class="m-0 p-0">{{state.name|raw}}</p>
+                </td>
+                <td class="quantity outcome">$ {{(state.requested)|number_format(0, ',', '.')}}</td>
+                <td class="quantity income">$ {{(state.payed)|number_format(0, ',', '.')}}</td>
+                <td class="quantity outcome">$ {{(state.interest)|number_format(0, ',', '.')}}</td>
+                <td class="table-secondary quantity {{state.total_loans > 0 ? 'outcome' : 'income'}}">
+                    $ {{state.total_loans|number_format(0, ',', '.')}}
+                </td>
+                <td class="quantity income">$ {{(state.income + state.revenue)|number_format(0, ',', '.')}}</td>
+                <td class="quantity outcome">$ {{(state.outcome)|number_format(0, ',', '.')}}</td>
+                <td class="table-secondary quantity {{state.total_investments > 0 ? 'income' : 'outcome'}}">
+                    $ {{state.total_investments|number_format(0, ',', '.')}}
+                </td>
+                <td class="quantity {{(state.total_investments - state.total_loans) > 0 ? 'income' : 'outcome'}}">
+                    $ {{(state.total_investments - state.total_loans)|number_format(0, ',', '.')}}
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((state.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': state.state_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,44 @@
+<div class='printable'>
+    <br/>ARTESANÍAS Y VIVERO EL ROSAL S.A.S
+    <br/>NIT. 900485012
+    <br/>
+    <br/><label class='small'>Fecha: </label>{{referral.referral_date}}
+    <br/><label class='small'>Nro. Doc.: </label>{{referral.referral_type}} {{referral.referral_id}}
+    <br/>
+    <br/><label class='small'>Cliente: </label>{{referral.client_name}}
+    <br/>
+    <br/>
+    <table class='data'>
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>COD.<br/>DESCRIPCI&Oacute;N</th>
+                <th class="text-end">Cant.</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in referral.items|split('!') %}
+            {% set referral_items = item|split('|') %}
+            <tr>
+                <td>
+                    <p class="m-0 p-0">{{referral_items[0]}}</p>
+                    <p class="m-0 p-0">
+                        {{referral_items[1]}}
+                        {% if (referral_items[3] != '') %} {{referral_items[3]}} {% endif %}
+                    </p>
+                </td>
+                <td class="quantity">{{referral_items[4]}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if (balance != '') %}
+    <br/><label class='small'>Saldo: </label>$ {{balance|number_format(0, ',', '.')}}
+    {% endif %}
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <hr/>
+    Recibi&oacute;
+</div>

@@ -111,9 +111,10 @@ class Controller {
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $filter['module'] = 'fund';
                         $filter['exemployee'] = 1;
                         $workers = WorkersModel::get_workers($filter);
-                        $categories = CashboxModel::get_movement_categories('fund');
+                        $categories = CashboxModel::get_movement_categories($filter);
                         $accounts = CashboxModel::get_accounts($filter);
 
                         SavingsViews::open_container($home, $path, $group, $title);

@@ -103,6 +103,8 @@ class Controller {
                         PDVDispatchModel::review_referral_partial_items(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['partial_id'],
+                            $_POST['referral_type'],
+                            $_POST['referral_id'],
                             $_POST['product_id'],
                             $_POST['details'],
                             $_POST['received']

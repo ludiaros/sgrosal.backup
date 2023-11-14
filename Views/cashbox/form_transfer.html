@@ -6,23 +6,35 @@
 
     <div class="card-body grid m-0 p-0">
         <div class="row m-0 p-0">
-            <div class="col-sm-5 border">
+            <div class="col-sm-6 border">
                 <form method="POST" action="{{path}}/transfer">
                     <h2 class="fs-6 border-bottom fw-semibold">Consultar cuadre de caja</h2>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
-                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-4" id="cashbox_id" name="cashbox_id">
+                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="cashbox_id" name="cashbox_id">
                                 {% for cashbox in cashboxes %}
                                 {% if (cashbox.validate == 1) %}
                                 <option value="{{cashbox.cashbox_id}}" {{balance[0].cashbox_id == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
                                 {% endif %}
                                 {% endfor %}
                             </select>
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-week"></i></label>
+                            <input class="form-control p-0 px-2" type="date" name="date_end" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{date_end}}" />
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
-                            <input class="form-control p-0 px-2" type="currency" name="quantity" value="{{balance[0].quantity}}" />
-                            <button class="btn btn-sm btn-outline-success" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                            <input class="form-control p-0 px-2" type="currency" name="quantity" size="10" value="{{balance[0].quantity}}" />
+                            <button class="btn btn-sm btn-outline-success" name="action" value="SEARCH"><i class="fas fa-search"></i> CONSULTAR</button>
                         </div>
                     </div>
 
@@ -90,7 +102,7 @@
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
                             <select class="form-select w-auto p-0 ps-1 pe-5" id="account_from" name="account_from">
                                 {% for cashbox in cashboxes %}
-                                <option value="{{cashbox.cashbox_id}}" {{transfer.cashbox_from == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
+                                <option value="{{cashbox.cashbox_id}}" {{cashbox_id == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -112,7 +124,7 @@
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
-                            <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
                             <input class="form-control p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{transfer != null ? transfer.quantity : ''}}" required />
                         </div>
                     </div>
@@ -138,7 +150,7 @@
                 </form>
             </div>
 
-            <div class="col-sm-7 border">
+            <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Traslados</h2>
 
                 <div style="height:34em; overflow-y:scroll;">

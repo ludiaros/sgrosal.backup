@@ -41,7 +41,7 @@ class AssignedTaskViews extends View {
         );
     }
 
-    public static function form_view_assigned_task($path, $task) {
+    public static function form_view_assigned_task($path, $task, $times) {
 
         $loader = new FilesystemLoader(__DIR__ . '/assigned_tasks');
         $twig = new Environment($loader);
@@ -50,12 +50,13 @@ class AssignedTaskViews extends View {
             'form_view_assigned_task.html',
             [
                 'path' => $path,
-                'task' => $task
+                'task' => $task,
+                'times' => $times
             ]
         );
     }
 
-    public static function form_add_times($path, $times, $time) {
+    public static function form_add_times($path, $task_id, $times, $time) {
 
         $loader = new FilesystemLoader(__DIR__ . '/assigned_tasks');
         $twig = new Environment($loader);
@@ -64,6 +65,7 @@ class AssignedTaskViews extends View {
             'form_add_times.html',
             [
                 'path' => $path,
+                'task_id' => $task_id,
                 'times' => $times,
                 'time' => $time
             ]

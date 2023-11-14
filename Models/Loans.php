@@ -129,7 +129,7 @@ class LoansModel {
                     payment_date='$payment_date',
                     received=$received,
                     capital=IF($received-(interest+penalty)>=0, $received-(interest+penalty), 0),
-                    balance=debt-capital,
+                    balance=(debt+interest+penalty)-received,
                     observations='".htmlentities($observations)."',
                     updated_by=$updated_by,
                     update_date=NOW(),
@@ -201,8 +201,8 @@ class LoansModel {
 
         DB::insert(
             "
-                INSERT INTO loan_extensions (loan_id, extension_date, extra_quantity, balance, created_by, creation_date, status)
-                VALUES ($loan_id, '$extension_date', $extension, $debt+$extension, $created_by, NOW(), 2)
+                INSERT INTO loan_extensions (loan_id, extension_date, extra_quantity, balance, observations, created_by, creation_date, status)
+                VALUES ($loan_id, '$extension_date', $extension, $debt+$extension, '".htmlentities($observations)."', $created_by, NOW(), 2)
             "
         );
 
