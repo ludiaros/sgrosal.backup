@@ -4,12 +4,12 @@
         <div class="card-header m-0 p-2">
             <p class="fw-semibold m-0 p-0">{{schedule.title}}</p>
             <p class="m-0 p-0"><i class="fas fa-warehouse"></i> {{schedule.department_name|raw}}</p>
-            <p class="m-0 p-0"><i class="fas fa-calendar-day"></i> {{schedule.start_date}} - {{schedule.end_date}}</p>
-            <p class="m-0 p-0"><i class="fas fa-clock"></i> {{schedule.time_frame_start|slice(0, 5)}} - {{schedule.time_frame_end|slice(0, 5)}}</p>
+            <p class="m-0 p-0"><i class="fas fa-calendar-day"></i> {{schedule.date_ini}} - {{schedule.date_end}}</p>
+            <p class="m-0 p-0"><i class="fas fa-clock"></i> {{schedule.time_ini|slice(0, 5)}} - {{schedule.time_end|slice(0, 5)}}</p>
         </div>
 
         <div class="card-body row g-0 m-0 p-0">
-            <div style="height:24.45em; overflow-y:scroll;"> 
+            <div style="height:24.45em; overflow-y:scroll;">
                 <table style="font-size:0.95em;" class="table table-sm">
                     <thead>
                         <th>CC</th>
@@ -51,5 +51,5 @@
     </div>
 
     {% endfor %}
-    
+
 </div>

@@ -677,7 +677,7 @@ class WorkersModel {
         $where = "1";
 
         if ($filter!=null) {
-            
+
             switch ($filter['user_role']) {
                 case 'user':
                     $where .= "
@@ -698,6 +698,9 @@ class WorkersModel {
 
             if (isset($filter['document']) && $filter['document']!=='') {
                 $where .= " AND user_data.document_number='".$filter['document']."'";
+            }
+            if (isset($filter['documents']) && $filter['documents']!==null) {
+                $where .= " AND user_data.document_number IN ('".implode("','", $filter['documents'])."')";
             }
 
             if (isset($filter['workers']) && $filter['workers']!==null) {

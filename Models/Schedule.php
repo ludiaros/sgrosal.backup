@@ -3,17 +3,17 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class ScheduleModel {
 
-    public static function add_schedule($created_by, $title, $department_id, $start_date, $end_date, $time_frame_start, $time_frame_end, $selected_workers) {
+    public static function add_schedule($created_by, $title, $department_id, $date_ini, $date_end, $time_ini, $time_end, $workers) {
 
         $status = DB::insert(
             "
                 INSERT INTO schedule (
                     title,
                     department_id,
-                    start_date,
-                    end_date,
-                    time_frame_start,
-                    time_frame_end,
+                    date_ini,
+                    date_end,
+                    time_ini,
+                    time_end,
                     created_by,
                     creation_date,
                     status
@@ -21,10 +21,10 @@ class ScheduleModel {
                 VALUES (
                     '".htmlentities($title)."',
                     $department_id,
-                    '$start_date',
-                    '$end_date',
-                    '$time_frame_start',
-                    '$time_frame_end',
+                    '$date_ini',
+                    '$date_end',
+                    '$time_ini',
+                    '$time_end',
                     $created_by,
                     NOW(),
                     2
@@ -37,14 +37,26 @@ class ScheduleModel {
             $request = DB::select("SELECT MAX(schedule_id) as schedule_id from schedule");
             $inserts = [];
 
-            foreach($selected_workers as $worker) {
-                $inserts[] = "(" . $request[0]['schedule_id'] . "," . $worker["employee_id"] . ", '" . $worker["work_day"] . "' , '" . $worker['hour_entrance'] . "' , '". $worker['hour_departure'] . "' )";
+            foreach($workers as $days) {
+                foreach($days as $hours) {
+                    foreach($hours as $worker) {
+                        $inserts[] = "
+                            (
+                                ".$request[0]['schedule_id'].",
+                                '".$worker["worker_id"]."',
+                                '".$worker["work_day"]."',
+                                '".$worker['hour_ini']."',
+                                '".$worker['hour_end']."'
+                            )
+                        ";
+                    }
+                }
             }
 
             if(count($inserts) > 0) {
                 $status = DB::insert(
                     "
-                        INSERT INTO scheduled_workers(schedule_id, worker_id, day, hour_entrance, hour_departure)
+                        INSERT INTO scheduled_workers (schedule_id, worker_id, day, hour_ini, hour_end)
                         VALUES ".implode(',', $inserts)."
                     "
                 );
@@ -56,7 +68,7 @@ class ScheduleModel {
 
     }
 
-    public static function add_scheduled_worker($schedule_id, $worker_id, $day, $hour_entrance, $hour_departure) {
+    public static function add_scheduled_worker($schedule_id, $worker_id, $day, $time_ini, $time_end) {
 
         DB::insert(
             "
@@ -64,16 +76,16 @@ class ScheduleModel {
                 schedule_id,
                 worker_id,
                 day,
-                hour_entrance,
-                hour_departure
+                time_ini,
+                time_end
             )
 
             VALUES(
                 $schedule_id,
                 $worker_id,
                 '$day',
-                '$hour_entrance',
-                '$hour_departure'
+                '$time_ini',
+                '$time_end'
             )
             "
         );
@@ -98,39 +110,39 @@ class ScheduleModel {
         if(count($inserts)>0) {
             DB::insert(
                 "
-                    INSERT INTO review_schedule (scheduled_worker_id, hour_entrance, hour_departure, review_date, status)
+                    INSERT INTO review_schedule (scheduled_worker_id, time_ini, time_end, review_date, status)
                     VALUES ". implode(',', $inserts) . "
                 "
             );
         }
     }
 
-    public static function edit_scheduled_worker($scheduled_worker_id, $day, $hour_entrance, $hour_departure) {
+    public static function edit_scheduled_worker($scheduled_worker_id, $day, $time_ini, $time_end) {
 
         DB::update(
             "
               UPDATE scheduled_workers
               SET
                 day = '$day',
-                hour_entrance = '$hour_entrance',
-                hour_departure = '$hour_departure'
+                time_ini = '$time_ini',
+                time_end = '$time_end'
               WHERE scheduled_workers.scheduled_workers_id = $scheduled_worker_id
             "
         );
     }
 
-    public static function edit_schedule($schedule_id, $title, $department_id, $start_date, $end_date, $time_frame_start, $time_frame_end) {
+    public static function edit_schedule($schedule_id, $title, $department_id, $date_ini, $date_end, $time_ini, $time_end) {
 
         DB::update(
             "
               UPDATE schedule
               SET
                 title = '$title',
-                start_date = '$start_date',
-                end_date = '$end_date',
+                date_ini = '$date_ini',
+                date_end = '$date_end',
                 department_id = $department_id,
-                time_frame_start = '$time_frame_start',
-                time_frame_end = '$time_frame_end'
+                time_ini = '$time_ini',
+                time_end = '$time_end'
               WHERE schedule.schedule_id = $schedule_id
             "
         );
@@ -149,33 +161,36 @@ class ScheduleModel {
 
 
     public static function get_schedules($filter=null) {
-DB::set_debug(true);
+
         $where = self::get_filter_query($filter);
+        $order = "schedule.date_ini DESC";
 
         return DB::select(
             "
                 SELECT
                     schedule.schedule_id,
                     schedule.title,
-                    schedule.start_date, schedule.end_date, schedule.time_frame_start, schedule.time_frame_end,
+                    schedule.date_ini, schedule.date_end, schedule.time_ini, schedule.time_end,
                     GROUP_CONCAT(
                         CONCAT(
                             scheduled_workers.scheduled_workers_id, '|',
                             user_data.document_number, '|',
                             user_data.name, '|',
                             scheduled_workers.day, '|',
-                            scheduled_workers.hour_entrance, '|',
-                            scheduled_workers.hour_departure
+                            scheduled_workers.hour_ini, '|',
+                            scheduled_workers.hour_end
                         )
+                        ORDER BY user_data.name, scheduled_workers.day, scheduled_workers.hour_ini
                         SEPARATOR '!'
                     ) As selected_workers,
                     departments.department_name
                 FROM schedule
-                LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
-                LEFT JOIN departments ON departments.department_id = schedule.department_id
-                LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
+                LEFT JOIN scheduled_workers ON scheduled_workers.schedule_id=schedule.schedule_id
+                LEFT JOIN departments ON departments.department_id=schedule.department_id
+                LEFT JOIN user_data ON user_data.document_number=scheduled_workers.worker_id
                 WHERE $where
                 GROUP BY schedule.schedule_id
+                ORDER BY $order
             "
         );
     }
@@ -185,8 +200,8 @@ DB::set_debug(true);
         return DB::select(
             "
                 SELECT
-                schedule.schedule_id, schedule.title, schedule.department_id, schedule.start_date, schedule.end_date,
-                schedule.time_frame_start, schedule.time_frame_end
+                schedule.schedule_id, schedule.title, schedule.department_id, schedule.date_ini, schedule.date_end,
+                schedule.time_ini, schedule.time_end
                 FROM
                 schedule
                 WHERE schedule.schedule_id = $schedule_id
@@ -199,7 +214,7 @@ DB::set_debug(true);
         return DB::select(
             "
             SELECT
-            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure, TIMEDIFF(scheduled_workers.hour_departure, scheduled_workers.hour_entrance) AS diff_hour,
+            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.time_ini, scheduled_workers.time_end, TIMEDIFF(scheduled_workers.time_end, scheduled_workers.time_ini) AS diff_hour,
             user_data.document_number, user_data.name
             FROM
             schedule
@@ -218,7 +233,7 @@ DB::set_debug(true);
         return DB::select(
             "
             SELECT
-            review_schedule.hour_entrance, review_schedule.hour_departure, TIMEDIFF(review_schedule.hour_departure, review_schedule.hour_entrance) AS diff_hour, review_schedule.review_date,
+            review_schedule.time_ini, review_schedule.time_end, TIMEDIFF(review_schedule.time_end, review_schedule.time_ini) AS diff_hour, review_schedule.review_date,
             scheduled_workers.day, schedule.title, user_data.document_number, user_data.name, status_descriptions.status,
             status_descriptions.icon, status_descriptions.class, status_descriptions.title as status_title
             FROM
@@ -237,34 +252,32 @@ DB::set_debug(true);
 
         return DB::select(
             "
-            SELECT
-            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure,
-            user_data.document_number, user_data.name
-            FROM
-            schedule
-            LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
-            LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
-            WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
-
+                SELECT
+                    scheduled_workers.scheduled_workers_id,
+                    scheduled_workers.worker_id,
+                    scheduled_workers.day, scheduled_workers.time_ini, scheduled_workers.time_end,
+                    user_data.document_number, user_data.name
+                FROM schedule
+                LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
+                LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
+                WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
             "
         );
     }
 
-    public static function get_scheduled_worker_schedule($worker_id, $day, $hour_entrance, $hour_departure) {
+    public static function get_scheduled_worker_schedule($worker_id, $day, $hour_ini, $hour_end) {
 
         return DB::select(
             "
-            SELECT
-            scheduled_workers.day, scheduled_workers.hour_entrance, scheduled_workers.hour_departure
-            FROM
-            scheduled_workers
-            WHERE scheduled_workers.worker_id = $worker_id
-            AND scheduled_workers.day = '" . $day . "'
-            AND (
-                ('$hour_entrance' >= scheduled_workers.hour_entrance AND '$hour_entrance' <= scheduled_workers.hour_departure)
-                OR ('$hour_departure' >= scheduled_workers.hour_entrance AND '$hour_departure' <= scheduled_workers.hour_departure)
-                OR ('$hour_entrance' <= scheduled_workers.hour_entrance AND '$hour_departure' >= scheduled_workers.hour_departure)
-            );
+                SELECT scheduled_workers.day, scheduled_workers.hour_ini, scheduled_workers.hour_end
+                FROM scheduled_workers
+                WHERE
+                    scheduled_workers.worker_id=$worker_id AND
+                    scheduled_workers.day='" . $day . "' AND (
+                        ('$hour_ini'>=scheduled_workers.hour_ini AND '$hour_ini'<=scheduled_workers.hour_end) OR
+                        ('$hour_end'>=scheduled_workers.hour_ini AND '$hour_end'<=scheduled_workers.hour_end) OR
+                        ('$hour_ini'<=scheduled_workers.hour_ini AND '$hour_end'>=scheduled_workers.hour_end)
+                    )
             "
         );
 
@@ -274,12 +287,10 @@ DB::set_debug(true);
 
         return DB::select(
             "
-            SELECT
-            scheduled_workers.day
-            FROM
-            scheduled_workers
-            WHERE scheduled_workers.schedule_id = $schedule_id
-            GROUP BY scheduled_workers.day
+                SELECT scheduled_workers.day
+                FROM scheduled_workers
+                WHERE scheduled_workers.schedule_id=$schedule_id
+                GROUP BY scheduled_workers.day
             "
         );
     }
@@ -310,16 +321,16 @@ DB::set_debug(true);
             }
         }
 
-        if(isset($filter['start_date']) && $filter['start_date'] != '') {
-            $where .= " AND schedule.end_date >= '".$filter['start_date'] . "' AND schedule.start_date <= '" . $filter['start_date'] . "'";
+        if(isset($filter['date_ini']) && $filter['date_ini'] != '') {
+            $where .= " AND schedule.date_end >= '".$filter['date_ini'] . "' AND schedule.date_ini <= '" . $filter['date_ini'] . "'";
         }
 
-        if(isset($filter['end_date']) && $filter['end_date'] != '') {
-            $where .= " AND schedule.start_date <= '".$filter['end_date'] . "' AND schedule.end_date >= '" . $filter['end_date'] . "'";
+        if(isset($filter['date_end']) && $filter['date_end'] != '') {
+            $where .= " AND schedule.date_ini <= '".$filter['date_end'] . "' AND schedule.date_end >= '" . $filter['date_end'] . "'";
         }
 
-        if(isset($filter['start_date_historial']) && isset($filter['end_date_historial']) && $filter['start_date_historial'] != '' && $filter['end_date_historial'] != '') {
-            $where .= " AND review_schedule.review_date  BETWEEN '".$filter['start_date_historial'] . "' AND '" . $filter['end_date_historial'] . "'";
+        if(isset($filter['date_ini_historial']) && isset($filter['date_end_historial']) && $filter['date_ini_historial'] != '' && $filter['date_end_historial'] != '') {
+            $where .= " AND review_schedule.review_date  BETWEEN '".$filter['date_ini_historial'] . "' AND '" . $filter['date_end_historial'] . "'";
         }
 
         if (isset($filter['keyword']) && $filter['keyword'] != '') {
