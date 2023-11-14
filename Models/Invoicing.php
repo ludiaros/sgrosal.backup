@@ -228,7 +228,6 @@ class InvoicingModel {
                 ",
                 $multi=true
             );
-            DB::log_query();
         }
     }
 

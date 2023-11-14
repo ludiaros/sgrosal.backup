@@ -66,7 +66,6 @@ class ReferralsModel {
         $new_referral_items = array();
         $referral_items = array();
 
-
         foreach ($referral_list as $referral) {
 
             $referral = json_decode($referral, true);
