@@ -4,7 +4,6 @@ if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
 require __DIR__ . '/../vendor/autoload.php';
 
 use Twig\Environment;
-use Twig\TwigFunction;
 use Twig\Loader\FilesystemLoader;
 
 class HandbooksViews extends View {
