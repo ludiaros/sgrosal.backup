@@ -10,6 +10,7 @@ class Controller {
         include_once("./Models/MaterialRequests.php");
         include_once("./Models/Products.php");
         include_once("./Models/Workers.php");
+        include_once("./Models/Utilities.php");
 
         $path = $module['path'];
         $group = $module['group'];
@@ -26,9 +27,20 @@ class Controller {
             switch ($paths[2]) {
                 
                 case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'add':
@@ -95,6 +107,31 @@ class Controller {
                     }
 
                     break;
+
+                case 'return':
+                    if($_POST['received']) {
+                        $loaned_material = MaterialRequestsModel::get_loaned_material($paths[3], $paths[4])[0];
+
+                        if ($_POST['received'] <= $loaned_material['quantity'] && $loaned_material['status'] == 220) {
+                            MaterialRequestsModel::add_received($paths[3], $paths[4], $_POST['received']);
+
+                            if ($loaned_material['quantity'] == $_POST['received']) {
+                                MaterialRequestsModel::deliver_material($paths[3], $paths[4], 221);
+                            }
+                        }
+
+                        echo "<script>window.location.href = '$path';</script>";
+                    }
+                    break;
+
+                case 'complete':
+                    $loaned_material = MaterialRequestsModel::get_loaned_material($paths[3], $paths[4])[0];
+                    if ($loaned_material['quantity'] == $loaned_material['received']) {
+                        MaterialRequestsModel::deliver_material($paths[3], $paths[4], 221);
+                    } else {
+                        MaterialRequestsModel::deliver_material($paths[3], $paths[4], 222);
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
             }
         }
         else {
@@ -103,11 +140,28 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
-            $loaned_materials = MaterialRequestsModel::get_loaned_materials();
-            MaterialRequestsViews::pre($loaned_materials);
+            $session = $_SESSION[$appname];
+
+            $filter['material'] = isset($session[$path]['filter']['material']) ? $session[$path]['filter']['material'] : '';
+            
+            $filter['worker'] = isset($session[$path]['filter']['worker'])  ? $session[$path]['filter']['worker']   : '';
+
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [220];
+
+            $filter['status_options'] = Utilities::get_status_descriptions('material_requests
+            ');
+
+            $loaned_materials = MaterialRequestsModel::get_loaned_materials($filter);
+
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $loaned_materials);
+            $loaned_materials = $paginator['slice'];
+
             MaterialRequestsViews::open_container($home, $path, $group, $title);
-            MaterialRequestsViews::list_loaned_material($path, $loaned_materials);
             MaterialRequestsViews::form_actions($path, $actions);
+            MaterialRequestsViews::form_filter($path, $filter);
+            MaterialRequestsViews::list_loaned_material($path, $loaned_materials);
+            MaterialRequestsViews::form_pagination($path, $paginator);
             MaterialRequestsViews::close_container();
         }
 

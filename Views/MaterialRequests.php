@@ -36,6 +36,19 @@ class MaterialRequestsViews extends View {
             ]
         );
     }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/material_requests');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+            ]
+        );
+    }
     
 }
 ?>

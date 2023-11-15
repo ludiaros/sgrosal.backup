@@ -36,7 +36,7 @@ class MaterialRequestsModel {
             if (count($inserts)>0) {
                 $status = DB::insert(
                     "
-                        INSERT INTO loaned_items (material_request_id, product_id, details, quantity)
+                        INSERT INTO loaned_materials (material_request_id, product_id, details, quantity)
                         VALUES ". implode(',', $inserts)."
                     "
                 );
@@ -54,23 +54,77 @@ class MaterialRequestsModel {
             "
                 SELECT 
                     material_requests.material_request_id, material_requests.solicited_by, material_requests.observations, material_requests.creation_date,
-                    worker.name as worker_name, products.product_description,loaned_items.details, loaned_items.quantity, loaned_items.received,
+                    worker.name as worker_name, products.product_description,loaned_materials.product_id,loaned_materials.details, loaned_materials.quantity, loaned_materials.received,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM loaned_items
-                LEFT JOIN material_requests ON material_requests.material_request_id = loaned_items.material_request_id
+                FROM loaned_materials
+                LEFT JOIN material_requests ON material_requests.material_request_id = loaned_materials.material_request_id
                 LEFT JOIN user_data AS worker ON worker.user_data_id = material_requests.solicited_by
-                LEFT JOIN products ON products.product_id = loaned_items.product_id
-                LEFT JOIN status_descriptions ON status_descriptions.status = loaned_items.status
+                LEFT JOIN products ON products.product_id = loaned_materials.product_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = loaned_materials.status
                 WHERE $where
-                ORDER BY $order
+                ORDER BY status_descriptions.status,$order
             "
         );
     }
+
+    public static function get_loaned_material($material_id_request, $product_id) {
+        return DB::select(
+            "
+                SELECT
+                    loaned_materials.details, loaned_materials.quantity, loaned_materials.received, loaned_materials.status
+                FROM loaned_materials
+                WHERE loaned_materials.material_request_id = $material_id_request AND loaned_materials.product_id = $product_id
+            "
+        );
+    }
+
+    public static function add_received($material_id_request, $product_id, $received) {
+        $status = DB::update(
+            "
+                UPDATE
+                    loaned_materials
+                SET
+                    received= $received
+                WHERE
+                    material_request_id= $material_id_request AND product_id= $product_id
+            "
+        );
+
+        if($status) {
+            DB::update(
+                "
+                    UPDATE
+                        material_requests
+                    SET 
+                        returned_date = NOW()
+                    WHERE 
+                        material_request_id= $material_id_request
+                "
+            );
+        }
+    }
+
+    public static function deliver_material($material_id_request, $product_id, $status) {
+        DB::update(
+            "
+                UPDATE
+                    loaned_materials
+                SET
+                    status= $status
+                WHERE
+                    material_request_id= $material_id_request AND product_id= $product_id
+            "
+        );
+    }
+
 
     public static function get_filter_query($filter) {
 
         $where = "1";
 
+        if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+            $where .= " AND loaned_materials.status IN (".implode(',', $filter['status']).")";
+        }
         return $where;
     }
 }
