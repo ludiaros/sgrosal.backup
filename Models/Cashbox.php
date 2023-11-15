@@ -802,7 +802,7 @@ class CashboxModel {
 
         return DB::select(
             "
-                SELECT cashbox_id, account_id, account_name
+                SELECT cashbox_id, account_id, account_name, DATE(update_date) AS update_date
                 FROM cashbox_accounts
                 WHERE cashbox_id=$cashbox_id
             "

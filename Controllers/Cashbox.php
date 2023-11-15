@@ -205,7 +205,7 @@ class Controller {
                             $_POST['cashbox_id'],
                             $_POST['movements']
                         );
-                        echo "<script>window.history.go(-2);</script>";
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $session = $_SESSION[$appname];
