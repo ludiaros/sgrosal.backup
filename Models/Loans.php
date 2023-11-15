@@ -67,7 +67,7 @@ class LoansModel {
                 "
             )[0];
 
-            self::add_payment($loan['loan_id'], $loan['loan_date'], $loan['period'], $loan['fee'], $loan['quantity'], 0, $i*$loan['quantity'], $i);
+            self::add_payment($loan['loan_id'], $loan['loan_date'], $loan['loan_date'], $loan['period'], $loan['fee'], $loan['quantity'], 0, $i*$loan['quantity'], $i);
 
             return $loan;
         }
@@ -75,7 +75,7 @@ class LoansModel {
         return null;
     }
 
-    public static function add_payment($loan_id, $last_payment, $period, $fee, $quantity, $penalty, $interest, $i) {
+    public static function add_payment($loan_id, $payment_date, $due_date, $period, $fee, $quantity, $penalty, $interest, $i) {
 
         $expected = min(ceil(($quantity*(1+$i))/50) * 50, $fee);
 
@@ -96,8 +96,8 @@ class LoansModel {
                     )
                     VALUES (
                         $loan_id,
-                        '$last_payment',
-                        IF($penalty>0, DATE_ADD(DATE(NOW()), INTERVAL $period), DATE_ADD('$last_payment', INTERVAL $period)),
+                        '$payment_date',
+                        IF($penalty>0, DATE_ADD('$payment_date', INTERVAL $period), DATE_ADD('$due_date', INTERVAL $period)),
                         $expected,
                         0,
                         0,
@@ -173,7 +173,7 @@ class LoansModel {
                 "
             )[0];
 
-            self::add_payment($loan_id, $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
+            self::add_payment($loan_id, $payment['payment_date'], $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
 
             return $payment;
         }
