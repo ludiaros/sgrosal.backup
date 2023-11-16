@@ -161,8 +161,8 @@ class CashboxModel {
         );
 
         if ($transfer===true) {
-            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', $reference_type, $reference_id, $quantity, null, 0, 2, 40, 2, 0, $details, $creation_date);
-            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', $reference_type, $reference_id, $quantity, null, 0, 2, 41, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', $reference_type, $reference_id, $quantity, null, 0, 1, 40, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', $reference_type, $reference_id, $quantity, null, 0, 1, 41, 2, 0, $details, $creation_date);
         }
 
         return $transfer;
