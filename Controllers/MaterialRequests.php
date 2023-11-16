@@ -107,16 +107,34 @@ class Controller {
                     }
 
                     break;
+                
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                    }
+                    else {
+                        
+                    }
+                    break;
 
                 case 'return':
                     if($_POST['received']) {
                         $loaned_material = MaterialRequestsModel::get_loaned_material($paths[3], $paths[4])[0];
 
                         if ($_POST['received'] <= $loaned_material['quantity'] && $loaned_material['status'] == 220) {
-                            MaterialRequestsModel::add_received($paths[3], $paths[4], $_POST['received']);
+                            MaterialRequestsModel::add_received(
+                                $paths[3], 
+                                $paths[4], 
+                                $_POST['received'],
+                                $_SESSION[$appname]['profile']['id']
+                            );
 
                             if ($loaned_material['quantity'] == $_POST['received']) {
-                                MaterialRequestsModel::deliver_material($paths[3], $paths[4], 221);
+                                MaterialRequestsModel::deliver_material(
+                                    $paths[3], 
+                                    $paths[4], 
+                                    221,
+                                    $_SESSION[$appname]['profile']['id']
+                                );
                             }
                         }
 
@@ -127,9 +145,19 @@ class Controller {
                 case 'complete':
                     $loaned_material = MaterialRequestsModel::get_loaned_material($paths[3], $paths[4])[0];
                     if ($loaned_material['quantity'] == $loaned_material['received']) {
-                        MaterialRequestsModel::deliver_material($paths[3], $paths[4], 221);
+                        MaterialRequestsModel::deliver_material(
+                            $paths[3], 
+                            $paths[4], 
+                            221,
+                            $_SESSION[$appname]['profile']['id']
+                        );
                     } else {
-                        MaterialRequestsModel::deliver_material($paths[3], $paths[4], 222);
+                        MaterialRequestsModel::deliver_material(
+                            $paths[3], 
+                            $paths[4], 
+                            222,
+                            $_SESSION[$appname]['profile']['id']
+                        );
                     }
                     echo "<script>window.location.href = '$path';</script>";
             }
@@ -148,9 +176,7 @@ class Controller {
 
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [220];
 
-            $filter['status_options'] = Utilities::get_status_descriptions('material_requests
-            ');
-
+            $filter['status_options'] = Utilities::get_status_descriptions('material_requests');
             $loaned_materials = MaterialRequestsModel::get_loaned_materials($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;

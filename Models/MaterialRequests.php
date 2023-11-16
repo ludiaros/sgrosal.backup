@@ -71,20 +71,22 @@ class MaterialRequestsModel {
         return DB::select(
             "
                 SELECT
-                    loaned_materials.details, loaned_materials.quantity, loaned_materials.received, loaned_materials.status
+                    loaned_materials.material_request_id,loaned_materials.product_id,loaned_materials.details, loaned_materials.quantity, loaned_materials.received, loaned_materials.status
                 FROM loaned_materials
                 WHERE loaned_materials.material_request_id = $material_id_request AND loaned_materials.product_id = $product_id
             "
         );
     }
 
-    public static function add_received($material_id_request, $product_id, $received) {
+    public static function add_received($material_id_request, $product_id, $received, $updated_by) {
         $status = DB::update(
             "
                 UPDATE
                     loaned_materials
                 SET
-                    received= $received
+                    received= $received,
+                    update_date = NOW(),
+                    updated_by = $updated_by
                 WHERE
                     material_request_id= $material_id_request AND product_id= $product_id
             "
@@ -104,12 +106,14 @@ class MaterialRequestsModel {
         }
     }
 
-    public static function deliver_material($material_id_request, $product_id, $status) {
+    public static function deliver_material($material_id_request, $product_id, $status, $updated_by) {
         DB::update(
             "
                 UPDATE
                     loaned_materials
                 SET
+                    updated_by = $updated_by,
+                    update_date = NOW(),
                     status= $status
                 WHERE
                     material_request_id= $material_id_request AND product_id= $product_id
@@ -124,6 +128,26 @@ class MaterialRequestsModel {
 
         if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
             $where .= " AND loaned_materials.status IN (".implode(',', $filter['status']).")";
+        }
+
+        if (isset($filter['worker']) && $filter['worker'] != '') {
+            $where .= "
+                AND (
+                    LOWER(worker.name) LIKE '%".strtolower(htmlentities($filter['worker']))."%'
+                    OR
+                    worker.document_number LIKE '%".strtolower($filter['worker'])."%'
+                )
+            ";
+        }
+
+        if (isset($filter['material']) && $filter['material'] != '') {
+            $where .= "
+                AND (
+                    LOWER(products.product_description) LIKE '%".strtolower(htmlentities($filter['material']))."%'
+                    OR
+                    products.product_id LIKE '%".strtolower($filter['material'])."%'
+                )
+            ";
         }
         return $where;
     }
