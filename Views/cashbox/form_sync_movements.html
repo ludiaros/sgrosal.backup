@@ -56,8 +56,8 @@
                         <tfoot>
                             <tr class="sticky-bottom z-3">
                                 <th></th>
-                                <th>Fecha<br/>Detalle</th>
-                                <th>Documento</th>
+                                <th></th>
+                                <th class="text-end">TOTAL</th>
                                 <th class="quantity income">{{income|number_format(0, ',', '.')}}</th>
                                 <th class="quantity outcome">{{outcome|number_format(0, ',', '.')}}</th>
                                 <th class="quantity {{(income >= outcome) ? 'income' : 'outcome'}}">{{(income - outcome)|number_format(0, ',', '.')}}</th>

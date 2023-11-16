@@ -130,7 +130,7 @@ class CashboxModel {
         }
     }
 
-    public static function add_transfer($created_by, $transfer_date, $cashbox_from, $cashbox_to, $quantity, $details) {
+    public static function add_transfer($created_by, $transfer_date, $cashbox_from, $cashbox_to, $quantity, $details, $reference_type='', $reference_id='') {
 
         $creation_date = date("Y-m-d H:i:s");
 
@@ -161,8 +161,8 @@ class CashboxModel {
         );
 
         if ($transfer===true) {
-            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', '', '', $quantity, null, 0, 2, 40, 2, 0, $details, $creation_date);
-            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', '', '', $quantity, null, 0, 2, 41, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', $reference_type, $reference_id, $quantity, null, 0, 2, 40, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', $reference_type, $reference_id, $quantity, null, 0, 2, 41, 2, 0, $details, $creation_date);
         }
 
         return $transfer;
@@ -336,11 +336,20 @@ class CashboxModel {
 
         foreach ($movements as $movement) {
             $movement = json_decode($movement, true);
-            $creation_date = date('Y-m-d H:i:s');
             switch ($movement['tipo']) {
                 case 'TRASLADOS':
-                    self::insert_movement($updated_by, $movement['fecha'], null, $cashbox_id, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 40, 1, null, $movement['docdetalle'], $creation_date);
-                    self::insert_movement($updated_by, $movement['fecha'], null, 3, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 41, 2, null, $movement['docdetalle'], $creation_date);
+                    self::add_transfer(
+                        $updated_by,
+                        $movement['fecha'],
+                        $cashbox_id,
+                        3,
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        $movement['docdetalle'],
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc']
+                    );
+                    //self::insert_movement($updated_by, $movement['fecha'], null, $cashbox_id, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 40, 1, null, $movement['docdetalle'], $creation_date);
+                    //self::insert_movement($updated_by, $movement['fecha'], null, 3, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 41, 2, null, $movement['docdetalle'], $creation_date);
                     break;
                 case 'DATAFONOS':
                     self::add_movement(
@@ -493,7 +502,7 @@ class CashboxModel {
                             mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
                             vincedula,
                             CASE
-                                WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC5') THEN 'TRASLADOS'
+                                WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC5') THEN 'TRASLADOS'
                                 WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
                             END AS tipo,
                             mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
