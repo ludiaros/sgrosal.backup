@@ -31,12 +31,12 @@
                             {% set total = total + client.debts.SA.balance %}
                             <tr>
                                 <td>{{client.cedula}}<br/>{{client.nombre}}</td>
-                                <td class="quantity outcome">$ {{client.debts.RO.balance|number_format(0, ',', '.')}}</td>
-                                <td class="quantity outcome">$ {{client.debts.AG.balance|number_format(0, ',', '.')}}</td>
-                                <td class="quantity outcome">$ {{client.debts.SJ.balance|number_format(0, ',', '.')}}</td>
-                                <td class="quantity outcome">$ {{client.debts.JZ.balance|number_format(0, ',', '.')}}</td>
-                                <td class="quantity outcome">$ {{client.debts.SA.balance|number_format(0, ',', '.')}}</td>
-                                <td class="quantity {{total > 0 ? 'outcome' : 'income'}}">$ {{total|number_format(0, ',', '.')}}</td>
+                                <td class="quantity outcome">{{client.debts.RO.balance > 0 ? '$ '~client.debts.RO.balance|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome bg-secondary-subtle">{{client.debts.AG.balance > 0 ? '$ '~client.debts.AG.balance|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome">{{client.debts.SJ.balance > 0 ? '$ '~client.debts.SJ.balance|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome bg-secondary-subtle">{{client.debts.JZ.balance > 0 ? '$ '~client.debts.JZ.balance|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome">{{client.debts.SA.balance > 0 ? '$ '~client.debts.SA.balance|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity {{total > 0 ? 'outcome' : 'income'}} bg-secondary-subtle">$ {{total|number_format(0, ',', '.')}}</td>
                             </tr>
                             {% set i = i+1 %}
                             {% endfor %}
