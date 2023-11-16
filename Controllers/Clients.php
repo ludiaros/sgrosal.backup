@@ -44,8 +44,9 @@ class Controller {
 
                 case 'debts':
                     $clients = ClientsModel::pg_client_debt();
+
                     ClientsViews::open_container($home, $path, $group, $title);
-                    ClientsViews::pre($clients);
+                    ClientsViews::list_client_debts($path, $clients);
                     ClientsViews::close_container();
                     break;
 
