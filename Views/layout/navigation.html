@@ -8,7 +8,7 @@
         {% for ig, group in groups %}
         {% if (role in group.visible_to) %}
         {% set i = i + 1 %}
-        <li class="menu m-0 ps-1">
+        <li class="menu m-0 p-0">
             <div class="dropend">
                 <a class="menu-title nav-link link-light fw-bold m-0 px-1 py-2 {{(paths[0] == ig ? 'active' : '')}}" href="#submenu{{i}}" data-bs-toggle="collapse">
                     <i class="fas {{group.groupicon}}"></i> <span>{{group.groupname|trim|raw}}</span>
