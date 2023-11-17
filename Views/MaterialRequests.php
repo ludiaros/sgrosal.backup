@@ -24,6 +24,18 @@ class MaterialRequestsViews extends View {
         );
     }
 
+    public static function form_edit_request($path, $material_request) {
+        $loader = new FilesystemLoader(__DIR__ . '/material_requests');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_edit_request.html',
+            [
+                'path' => $path,
+                'request' => $material_request
+            ]
+        );
+    }
+
     public static function list_loaned_material($path, $loaned_materials) {
 
         $loader = new FilesystemLoader(__DIR__ . '/material_requests');

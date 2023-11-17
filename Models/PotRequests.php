@@ -119,11 +119,6 @@ class PotRequestsModel {
                     ";
                     break;
             }
-            /*if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= "
-                    AND extraction_tasks.start_time>='".$filter['referral_date_ini']."
-                ";
-            }*/
         }
 
         return DB::select(
