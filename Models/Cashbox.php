@@ -498,7 +498,7 @@ class CashboxModel {
                             mngmcn.mcnfecha>='$date_ini' AND
                             mngmcn.mcnfecha<='$date_end' AND
                             mngmcn.mcntipodoc NOT LIKE 'E%'
-                        HAVING SUM(mcnvaldebi)>0
+                        HAVING SUM(mcnvalcred)>0
                     ",
                     $server
                 );
