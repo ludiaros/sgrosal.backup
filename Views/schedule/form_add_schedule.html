@@ -6,7 +6,7 @@
 
     <div class="card-body grid m-0 p-0">
         <form id="form_add_schedule" class="row m-0 p-0" method="POST" action="{{path}}/add">
-            <div class="col-sm-5 border">
+            <div class="col-sm-4 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Nueva programación</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -50,7 +50,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-7 border">
+            <div class="col-sm-8 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Agregar empleado</h2>
 
                 <div class="d-inline-flex flex-row gap-1">
@@ -75,13 +75,13 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="work_day">
-                            <option value="Lunes">Lunes</option>
-                            <option value="Martes">Martes</option>
-                            <option value="Miércoles">Miércoles</option>
-                            <option value="Jueves">Jueves</option>
-                            <option value="Viernes">Viernes</option>
-                            <option value="Sábado">Sábado</option>
-                            <option value="Domingo">Domingo</option>
+                            <option value="LUN">LUN</option>
+                            <option value="MAR">MAR</option>
+                            <option value="MIE">MIE</option>
+                            <option value="JUE">JUE</option>
+                            <option value="VIE">VIE</option>
+                            <option value="SAB">SAB</option>
+                            <option value="DOM">DOM</option>
                         </select>
                     </div>
                 </div>
@@ -91,6 +91,16 @@
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
                         <input class="form-control p-0 px-2" type="time" name="hour_ini" value="{{resume.hour_ini != null ? resume.hour_ini : ''}}" />
                         <input class="form-control p-0 px-2" type="time" name="hour_end" value="{{resume.hour_end != null ? resume.hour_end : ''}}" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-list-check"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="extra">
+                            <option value="0">Hora estándar</option>
+                            <option value="1">Hora extra</option>
+                        </select>
                     </div>
                 </div>
 
@@ -108,6 +118,7 @@
                                 <th>Día</th>
                                 <th>H. ent.</th>
                                 <th>H. sal.</th>
+                                <th>Extra</th>
                                 <th class="actions"></th>
                             </tr>
                         </thead>
@@ -124,6 +135,7 @@
                                 </td>
                                 <td> {{worker.hour_ini|slice(0, 5)}}</td>
                                 <td> {{worker.hour_end|slice(0, 5)}}</td>
+                                <td> {{worker.extra == 1 ? 'SI' : 'NO'}}</td>
                                 <td><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{worker.worker_id}}"><i class="fas fa-times"></i></td>
                             </tr>
                             {% endfor %}

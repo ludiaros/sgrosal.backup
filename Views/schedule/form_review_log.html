@@ -1,17 +1,17 @@
 <div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Historial programaci&oacute;n
+        Historial de horas trabajadas
     </div>
-    <form class="d-flex justify-content-start m-1" method="POST" action="{{path}}/historial/filter">
+    <form class="d-flex justify-content-start m-1" method="POST" action="{{path}}/log">
       <span>
         <div class="input-group input-group-sm">
-            <input class="form-control w-auto" type="date" name="start_date" value="{{filter.start_date}}"/>
-            <input class="form-control w-auto"  type="date" name="end_date" value="{{filter.end_date}}"/>
+            <input class="form-control w-auto" type="date" name="review_ini" value="{{filter.review_ini}}"/>
+            <input class="form-control w-auto" type="date" name="review_end" value="{{filter.review_end}}"/>
             <input class="form-control w-auto" type="text" name="keyword" size="25" placeholder="ID/Empleado..." value="{{filter.keyword}}"/>
-  
+
             <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
-            <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
+            <button class="btn btn-outline-danger" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left"></i></button>
         </div>
       </span>
     </form>
@@ -19,41 +19,31 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
-                <th>Fecha revisión</th>
-                <th>Programación<br>Día</th>
+                <th>Fecha revisión<br>Día</th>
                 <th>C.C.<br>Trabajador</th>
                 <th>Hora entrada</th>
                 <th>Hora salida</th>
                 <th></th>
             </tr>
         </thead>
-  
+
         <tbody>
             {% for review in review_schedule %}
             <tr>
                 <td class="text-center">
-                    <span class="badge rounded-circle status {{review.class}}" title="{{review.status_title}}"><i class="fas {{review.icon}}"></i></span>
+                    <span class="badge rounded-circle status {{review.class}}" title="{{review.title}}"><i class="fas {{review.icon}}"></i></span>
                 </td>
                 <td class="text-nowrap">
                     <p class="m-0 p-0">{{review.review_date}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{review.title}}</p>
                     <p class="m-0 p-0">{{review.day}}</p>
                 </td>
                 <td>
                     <p class="m-0 p-0">{{review.document_number}}</p>
-                    <p class="m-0 p-0">{{review.name}}</p>
+                    <p class="m-0 p-0">{{review.name|raw}}</p>
                 </td>
-                <td>
-                    <p class="m-0 p-0">{{review.hour_entrance}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{review.hour_departure}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0"> <em><strong>{{review.diff_hour|slice(0,5)}} Horas</strong></em></p>
-                </td>
+                <td>{{review.hour_ini}}</td>
+                <td>{{review.hour_end}}</td>
+                <td><em><strong>{{review.diff_hour|slice(0,5)}} Horas</strong></em></td>
             </tr>
             {% endfor %}
         </tbody>

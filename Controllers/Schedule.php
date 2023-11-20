@@ -83,8 +83,6 @@ class Controller {
                             $_SESSION[$appname][$path]['schedule']['resume']['date_end'] = $_POST['date_end'];
                             $_SESSION[$appname][$path]['schedule']['resume']['time_ini'] = $_POST['time_ini'];
                             $_SESSION[$appname][$path]['schedule']['resume']['time_end'] = $_POST['time_end'];
-                            $_SESSION[$appname][$path]['schedule']['resume']['hour_ini'] = $_POST['hour_ini'];
-                            $_SESSION[$appname][$path]['schedule']['resume']['hour_end'] = $_POST['hour_end'];
 
                             if(isset($_POST['worker_id']) && $_POST['worker_id'] != '') {
                                 $_SESSION[$appname][$path]['schedule']['workers'][$_POST['worker_id']][$_POST['work_day']][$_POST['hour_ini']]['worker_id'] = $_POST['worker_id'];
@@ -92,6 +90,7 @@ class Controller {
                                 $_SESSION[$appname][$path]['schedule']['workers'][$_POST['worker_id']][$_POST['work_day']][$_POST['hour_ini']]['work_day'] = $_POST['work_day'];
                                 $_SESSION[$appname][$path]['schedule']['workers'][$_POST['worker_id']][$_POST['work_day']][$_POST['hour_ini']]['hour_ini'] = $_POST['hour_ini'];
                                 $_SESSION[$appname][$path]['schedule']['workers'][$_POST['worker_id']][$_POST['work_day']][$_POST['hour_ini']]['hour_end'] = $_POST['hour_end'];
+                                $_SESSION[$appname][$path]['schedule']['workers'][$_POST['worker_id']][$_POST['work_day']][$_POST['hour_ini']]['extra'] = $_POST['extra'];
                             }
 
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -195,10 +194,11 @@ class Controller {
                             $worked_complete_hours= $_POST['worked_complete_hours'];
                         }
 
-                        ScheduleModel::add_review_schedule(
-                            $_POST['scheduled-workers-id'],
-                            $_POST['hour-entrance'],
-                            $_POST['hour-departure'],
+                        ScheduleModel::add_schedule_review(
+                            $_POST['scheduled_workers_id'],
+                            $_POST['hour_extra'],
+                            $_POST['hour_ini'],
+                            $_POST['hour_end'],
                             $_POST['review_date'],
                             $worked_complete_hours
                         );
@@ -208,37 +208,33 @@ class Controller {
                     else {
                         $scheduled_workers = ScheduleModel::get_scheduled_workers($paths[3]);
                         $schedule_days = ScheduleModel::get_schedule_days($paths[3]);
+
                         ScheduleViews::open_container($home, $path, $group, $title);
                         ScheduleViews::form_review_schedule($path, $scheduled_workers, $schedule_days);
                         ScheduleViews::close_container();
                     }
                     break;
 
-                case 'historial':
-                    if(isset($paths[3]) && $paths[3] == 'filter') {
-                        if(isset($_POST['action'])) {
-                            if($_POST['action'] == 'SEARCH') {
-                                $_SESSION[$appname][$path]['filter_historial'] = $_POST;
-                            }
-                            if($_POST['action'] == 'CLEAR') {
-                                unset($_SESSION[$appname][$path]['filter_historial']);
-                            }
-                            echo "<script>window.location.href = '$path/historial';</script>";
+                case 'log':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='CLEAR') {
+                            echo "<script>window.location.href = '$path/log';</script>";
                         }
                     }
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $session = $_SESSION[$appname];
+                    $filter['review_ini'] = isset($_POST['review_ini']) ? $_POST['review_ini'] :  date('Y-m-d', strtotime(date('Y-m-d').' -1 WEEKS'));
+                    $filter['review_end'] = isset($_POST['review_end']) ? $_POST['review_end'] : date('Y-m-d');
+                    $filter['keyword'] = isset($_POST['keyword']) ? $_POST['keyword'] : "";
 
-                    $filter_historial['date_ini_historial'] = isset($session[$path]['filter_historial']['date_ini']) ? $session[$path]['filter_historial']['date_ini'] : "";
-                    $filter_historial['date_end_historial'] = isset($session[$path]['filter_historial']['date_end']) ? $session[$path]['filter_historial']['date_end'] : "";
-                    $filter_historial['keyword'] = isset($session[$path]['filter_historial']['keyword']) ? $session[$path]['filter_historial']['keyword'] : "";
+                    $filter['status_options'] = Utilities::get_status_descriptions('schedule');
 
-                    $filter_historial['status_options'] = Utilities::get_status_descriptions('schedule');
-
-                    $lst_review_schedules = ScheduleModel::get_review_schedule($filter_historial);
+                    $list_reviews = ScheduleModel::get_schedule_review($filter);
 
                     ScheduleViews::open_container($home, $path, $group, $title);
-                    ScheduleViews::list_review_schedule($path, $lst_review_schedules, $filter_historial);
+                    ScheduleViews::form_review_log($path, $list_reviews, $filter);
                     ScheduleViews::close_container();
                     break;
             }

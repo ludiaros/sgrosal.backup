@@ -1,7 +1,7 @@
 var plant_tags = [];
 
 window.addEvent(
-    'domready', 
+    'domready',
     function () {
 
         document.querySelectorAll('input[type=currency]').forEach((input) => {
@@ -40,7 +40,7 @@ window.addEvent(
         if ($('icon-preview') != null) {
             $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
             $('icon').addEvent(
-                'keyup', 
+                'keyup',
                 function (e) {
                     $('icon-preview').set('html',"<i class='fas " + e.target.value + "'></i>");
                 }
@@ -49,7 +49,7 @@ window.addEvent(
 
         if (document.querySelector('.delete') != null) {
             document.querySelector('.delete').addEvent(
-                'click', 
+                'click',
                 function (click) {
                     return confirm('Está seguro que desea eliminar este registro?');
                 }
@@ -58,7 +58,7 @@ window.addEvent(
 
         if (document.querySelector('#schedule_day_select_visible') != null) {
             document.querySelector('#schedule_day_select_visible').addEventListener(
-                'change', 
+                'change',
                 function (e) {
                     const day = e.target.value;
                     const selectedWorkers = JSON.parse(
@@ -95,7 +95,7 @@ window.addEvent(
 
         if (document.querySelector('input[name=showall]') != null) {
             document.querySelector('input[name=showall]').addEvent(
-                'change', 
+                'change',
                 function (click) {
                     document.querySelector('button[value=SEARCH]').click();
                 }
@@ -104,7 +104,7 @@ window.addEvent(
 
         if (document.querySelector('input[name=photo]') != null) {
             document.querySelector('input[name=photo]').addEvent(
-                'change', 
+                'change',
                 function (e) {
                     if (document.querySelector('img.photo') != null) {
                         document.querySelector('img.photo').src = URL.createObjectURL(document.querySelector('input[name=photo]').files[0]);
@@ -119,7 +119,7 @@ window.addEvent(
             "<a><i class='fas " + $('action_icon').value + ' ' + $('action_class').value + "'></i></a>"
             );
             $('action_icon').addEvent(
-                'keyup', 
+                'keyup',
                 function (e) {
                     $('button-preview').set(
                         'html',
@@ -129,7 +129,7 @@ window.addEvent(
                 }
             );
             $('action_class').addEvent(
-                'keyup', 
+                'keyup',
                 function (e) {
                     $('button-preview').set(
                         'html',
@@ -820,27 +820,21 @@ function list_workers_based_day(list_workers) {
         i++;
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
-            <td class="text-center">
-                <input type="checkbox" name="worked_complete_hours[]" value="210" checked>
-            </td>
+            <td class="text-center"><input type="checkbox" name="worked_complete_hours[]" value="210" checked></td>
+            <td><p class="m-0 p-0">${worker.document_number}</p></td>
+            <td><p class="m-0 p-0">${worker.name}</p></td>
+            <td><p class="m-0 p-0">${worker.day}</p></td>
             <td>
-                <p class="m-0 p-0">${worker.document_number}</p>
-            </td>
-            <td>
-                <p class="m-0 p-0">${worker.name}</p>
-            </td>
-            <td>
-                <p class="m-0 p-0">${worker.day}</p>
-            </td>
-            <td>
-                <input type="hidden" name="scheduled-workers-id[${i}]" value="${worker.scheduled_workers_id}" />
-                <input type="time" name="hour-entrance[${i}]" value="${worker.hour_entrance}" />
-            </td>
-            <td>
-                <input type="time" name="hour-departure[${i}]" value="${worker.hour_departure}" />
+                <input type="hidden" name="scheduled_workers_id[${i}]" value="${worker.scheduled_workers_id}" />
+                <input type="hidden" name="hour_extra[${i}]" value="${worker.extra}" />
+                <input type="time" name="hour_ini[${i}]" value="${worker.hour_ini}" />
+                <input type="time" name="hour_end[${i}]" value="${worker.hour_end}" />
             </td>
             <td>
                 <p class="m-0 p-0"> <em><strong>${worker.diff_hour.slice(0,5)} Horas</strong></em></p>
+            </td>
+            <td>
+                <p class="m-0 p-0">${worker.extra == 1 ? "SI" : "NO"}</p>
             </td>
         `;
         schedule_tbody.appendChild(newRow);
