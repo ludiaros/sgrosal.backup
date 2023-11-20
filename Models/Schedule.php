@@ -243,11 +243,11 @@ class ScheduleModel {
         return DB::select(
             "
                 SELECT
-                    schedule_review.hour_ini, schedule_review.hour_end,
+                    schedule_review.hour_ini, schedule_review.hour_end, schedule_review.extra,
                     TIMEDIFF(schedule_review.hour_end, schedule_review.hour_ini) AS diff_hour,
                     schedule_review.review_date,
                     scheduled_workers.day, schedule.title,
-                    user_data.document_number, user_data.name,
+                    user_data.document_type, user_data.document_number, user_data.name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM schedule_review
                 LEFT JOIN scheduled_workers ON scheduled_workers.scheduled_workers_id=schedule_review.scheduled_worker_id
@@ -357,6 +357,10 @@ class ScheduleModel {
                     user_data.document_number LIKE '%".strtolower($filter['keyword'])."%'
                 )
             ";
+        }
+
+        if (isset($filter['extra']) && $filter['extra']!="") {
+            $where .= " AND schedule_review.extra=".$filter['extra']."";
         }
 
         if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {

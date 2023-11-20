@@ -228,6 +228,7 @@ class Controller {
                     $filter['review_ini'] = isset($_POST['review_ini']) ? $_POST['review_ini'] :  date('Y-m-d', strtotime(date('Y-m-d').' -1 WEEKS'));
                     $filter['review_end'] = isset($_POST['review_end']) ? $_POST['review_end'] : date('Y-m-d');
                     $filter['keyword'] = isset($_POST['keyword']) ? $_POST['keyword'] : "";
+                    $filter['extra'] = isset($_POST['extra']) ? $_POST['extra'] : "";
 
                     $filter['status_options'] = Utilities::get_status_descriptions('schedule');
 
