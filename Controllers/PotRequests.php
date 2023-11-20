@@ -39,7 +39,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-
+                /*Ya cambié todo lo de add*/
                 case 'add':
                     if(isset($_POST['delete'])) {
                         unset($_SESSION[$appname][$path]['pot_requests']['items'][$_POST['delete']]);
@@ -48,9 +48,18 @@ class Controller {
                     if (isset($_POST['action'])) {
 
                         if ($_POST['action'] == 'CREATE') {
-                            $items = isset($session[$path]['pot_requests']['items']) ? $session[$path]['pot_requests']['items'] : null;
-                            PotRequestsViews::pre($items);
-                            
+                            $items = isset($_SESSION[$appname][$path]['pot_requests']['items']) ? $_SESSION[$appname][$path]['pot_requests']['items'] : null;
+                            foreach($items as $item) {
+                                PotRequestsModel::add_pot_request(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $item['product_id'],
+                                    $item['zone_id'],
+                                    $item['observations'],
+                                    $item['quantity']
+                                );
+                            }
+                            unset($_SESSION[$appname][$path]['pot_requests']['items']);
+                            echo "<script>window.location.href = '$path';</script>";
                         }
 
                         if ($_POST['action'] == 'ADD') {
@@ -61,15 +70,6 @@ class Controller {
 
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
-                        /*
-                        PotRequestsModel::add_pot_request(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['product_id'],
-                            $_POST['zone_id'],
-                            $_POST['observations'],
-                            $_POST['quantity']
-                        );
-                        */
                     } 
                     else {
                         $session = $_SESSION[$appname];
@@ -129,16 +129,11 @@ class Controller {
 
             $filter['status'] = array();
             $requests = PotRequestsModel::get_requests($filter);
-
-            $filter['request'] = isset($session[$path]['filter']['request']) ? $session[$path]['filter']['request'] : null;
-            $request = ($filter['request']!=null ? PotRequestsModel::get_pot_request($filter['request'])[0] : null);
-
+            PotRequestsViews::pre($requests);
             PotRequestsViews::open_container($home, $path, $group, $title);
             PotRequestsViews::form_actions($path, $actions);
             PotRequestsViews::form_filter($path, $filter);
             PotRequestsViews::close_container();
-
-            unset($_SESSION[$appname][$path]['filter']['request']);
         }
 
         return PotRequestsViews::output(true);

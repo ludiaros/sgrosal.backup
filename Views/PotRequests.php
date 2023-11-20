@@ -23,23 +23,17 @@ class PotRequestsViews extends View {
     public static function list_requests() {
 
     }
-    /*
+    
     public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
-    }
-    */
-    public static function form_filter($path, $filter) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_requests');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
     }
     /*
     public static function list_requests($path, $products, $requests, $request, $zones, $actions) {
