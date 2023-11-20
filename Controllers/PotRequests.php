@@ -133,6 +133,7 @@ class Controller {
             PotRequestsViews::open_container($home, $path, $group, $title);
             PotRequestsViews::form_actions($path, $actions);
             PotRequestsViews::form_filter($path, $filter);
+            PotRequestsViews::list_requests($path, $requests);
             PotRequestsViews::close_container();
         }
 

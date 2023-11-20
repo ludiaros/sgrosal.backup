@@ -20,8 +20,16 @@ class PotRequestsViews extends View {
         );
     }
 
-    public static function list_requests() {
-
+    public static function list_requests($path, $requests) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_requests');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'list_requests.html',
+            [
+                'path' => $path,
+                'requests' => $requests,
+            ]
+        );
     }
     
     public static function form_filter($path, $filter) {

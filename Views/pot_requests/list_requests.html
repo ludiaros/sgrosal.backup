@@ -1,0 +1,30 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>Zona</th>
+                <th>C&oacute;digo<br/>Descripci&oacute;n</th>
+                <th class='quantity'>Disp.</th>
+                <th>Pedidos</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for request in requests %}
+            <tr class="table-{{request.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+               <td>{{request.zone_name|raw}}</td> 
+               <td>
+                    <p class="m-0 p-0" title="Código: {{request.product_id}}">{{request.product_id}}</p>
+                    <p class="m-0 p-0" title="Descripción: {{request.product_description}}">{{request.product_description}}</p>
+               </td>
+               <td>
+                    <p class="quantity big {{ request.available <= 0 ? 'outcome' : 'income' }}" >
+                        {{ request.available | number_format(0, '.', ',') }}
+                    </p>
+               </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
