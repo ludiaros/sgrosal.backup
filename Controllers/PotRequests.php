@@ -102,9 +102,6 @@ class Controller {
                             );
                         }
                     }
-                    else {
-                        $_SESSION[$appname][$path]['filter']['request'] = array($paths[3], $paths[4]);
-                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -129,11 +126,11 @@ class Controller {
 
             $filter['status'] = array();
             $requests = PotRequestsModel::get_requests($filter);
-            PotRequestsViews::pre($requests);
+            #PotRequestsViews::pre($requests);
             PotRequestsViews::open_container($home, $path, $group, $title);
             PotRequestsViews::form_actions($path, $actions);
             PotRequestsViews::form_filter($path, $filter);
-            PotRequestsViews::list_requests($path, $requests);
+            PotRequestsViews::list_requests($path, $requests, $actions);
             PotRequestsViews::close_container();
         }
 

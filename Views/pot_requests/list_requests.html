@@ -19,10 +19,37 @@
                     <p class="m-0 p-0" title="Descripción: {{request.product_description}}">{{request.product_description}}</p>
                </td>
                <td>
-                    <p class="quantity big {{ request.available <= 0 ? 'outcome' : 'income' }}" >
+                    <p class="m-0 p-0 quantity big {{ request.available <= 0 ? 'outcome' : 'income' }}" >
                         {{ request.available | number_format(0, '.', ',') }}
                     </p>
                </td>
+               <td>
+                    <span class="quantity">
+                        {{request.quantity | number_format(0, '.', ',') }}
+                    </span>
+                    <span>(</span>
+                    <span class="quantity {{ request.making == 0 ? 'outcome' : 'income' }}">
+                        {{request.making | number_format(0, '.', ',') }}
+                    </span>
+                    <span>en fabr.&nbsp;&nbsp;</span>
+                    <span class="quantity {{ request.completed < request.quantity ? 'outcome' : 'income' }}">
+                        {{request.completed | number_format(0, '.', ',') }}
+                    </span>
+                    <span>comp.&nbsp;&nbsp;</span>
+                    <span class="quantity {{ request.delivered < request.completed ? 'outcome' : 'income' }}">
+                        {{request.delivered | number_format(0, '.', ',') }}
+                    </span>
+                    <span>entr.)</span>
+               </td>
+               <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((request.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': request.product_id, '%2%': request.zone_id}) }}" title="{{action.action_title|raw}}" style="width: 27.5px;">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
