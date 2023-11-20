@@ -6,13 +6,14 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Clients.php");
         include_once("./Views/Clients.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -39,6 +40,14 @@ class Controller {
                 case 'page':
                     $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'debts':
+                    $clients = ClientsModel::pg_client_debt();
+
+                    ClientsViews::open_container($home, $path, $group, $title);
+                    ClientsViews::list_client_debts($path, $clients);
+                    ClientsViews::close_container();
                     break;
 
                 case 'order':

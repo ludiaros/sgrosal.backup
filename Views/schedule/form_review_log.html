@@ -1,0 +1,57 @@
+<div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Historial de horas trabajadas
+    </div>
+    <form class="d-flex justify-content-start m-1" method="POST" action="{{path}}/log">
+      <span>
+        <div class="input-group input-group-sm">
+            <input class="form-control w-auto" type="date" name="review_ini" value="{{filter.review_ini}}"/>
+            <input class="form-control w-auto" type="date" name="review_end" value="{{filter.review_end}}"/>
+            <input class="form-control w-auto" type="text" name="keyword" size="25" placeholder="ID/Empleado..." value="{{filter.keyword}}"/>
+            <select class="form-select w-auto" name="extra">
+                <option value="">- Tipo hora -</option>
+                <option value="0" {{filter.extra == 0 ? 'selected' : ''}}>Hora estándar</option>
+                <option value="1" {{filter.extra == 1 ? 'selected' : ''}}>Hora extra</option>
+            </select>
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+            <button class="btn btn-outline-danger" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left"></i></button>
+        </div>
+      </span>
+    </form>
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Fecha revisión<br>Día</th>
+                <th>Documento<br>Nombre</th>
+                <th>Hora entrada</th>
+                <th>Hora salida</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for review in review_schedule %}
+            <tr>
+                <td class="text-center">
+                    <span class="badge rounded-circle status {{review.class}}" title="{{review.title}}"><i class="fas {{review.icon}}"></i></span>
+                </td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0">{{review.review_date}}</p>
+                    <p class="m-0 p-0">{{review.day}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{review.document_type}} {{review.document_number}}</p>
+                    <p class="m-0 p-0">{{review.name|raw}}</p>
+                </td>
+                <td>{{review.hour_ini|slice(0, 5)}}</td>
+                <td>{{review.hour_end|slice(0, 5)}}</td>
+                <td>
+                    <em class="m-0 p-0">{{review.diff_hour|slice(0, 5)}} Horas {{review.extra == 1 ? ' extra' : 'estándar'}}</em>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

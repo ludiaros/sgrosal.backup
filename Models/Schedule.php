@@ -5,7 +5,7 @@ class ScheduleModel {
 
     public static function add_schedule($created_by, $title, $department_id, $date_ini, $date_end, $time_ini, $time_end, $workers) {
 
-        $status = DB::insert(
+        $status=DB::insert(
             "
                 INSERT INTO schedule (
                     title,
@@ -34,19 +34,20 @@ class ScheduleModel {
 
         if($status == true) {
 
-            $request = DB::select("SELECT MAX(schedule_id) as schedule_id from schedule");
-            $inserts = [];
+            $request=DB::select("SELECT MAX(schedule_id) as schedule_id from schedule");
+            $inserts=[];
 
             foreach($workers as $days) {
                 foreach($days as $hours) {
                     foreach($hours as $worker) {
-                        $inserts[] = "
+                        $inserts[]="
                             (
                                 ".$request[0]['schedule_id'].",
                                 '".$worker["worker_id"]."',
                                 '".$worker["work_day"]."',
                                 '".$worker['hour_ini']."',
-                                '".$worker['hour_end']."'
+                                '".$worker['hour_end']."',
+                                '".$worker['extra']."'
                             )
                         ";
                     }
@@ -54,9 +55,9 @@ class ScheduleModel {
             }
 
             if(count($inserts) > 0) {
-                $status = DB::insert(
+                $status=DB::insert(
                     "
-                        INSERT INTO scheduled_workers (schedule_id, worker_id, day, hour_ini, hour_end)
+                        INSERT INTO scheduled_workers (schedule_id, worker_id, day, hour_ini, hour_end, extra)
                         VALUES ".implode(',', $inserts)."
                     "
                 );
@@ -91,27 +92,35 @@ class ScheduleModel {
         );
     }
 
-    public static function add_review_schedule($scheduled_workers_id, $hours_entrances, $hours_departures, $review_date, $worked_complete_hours) {
-        $inserts = [];
-        $stopAt = count($hours_entrances);
-        for($i = 1; $i <= $stopAt; $i++){
+    public static function add_schedule_review($scheduled_workers_id, $hour_extra, $hour_ini, $hour_end, $review_date, $worked_complete_hours) {
 
-            $status = '';
+        $inserts=[];
+
+        for($i=1; $i<=count($hour_ini); $i++){
+
+            $status=211;
+
             if(isset($worked_complete_hours[$i-1])) {
-                $status = $worked_complete_hours[$i-1];
-            } else {
-                $status = 211;
+                $status=$worked_complete_hours[$i-1];
             }
 
-            $inserts[] =
-                "(". $scheduled_workers_id[$i] . ", '" . $hours_entrances[$i] . "', '" . $hours_departures[$i] . "', '" . $review_date . "', " . $status . ")";
+            $inserts[]="
+                (
+                    ". $scheduled_workers_id[$i].",
+                    '".$hour_ini[$i]."',
+                    '".$hour_end[$i]."',
+                    ".$hour_extra[$i].",
+                    '".$review_date."',
+                    ".$status."
+                )
+            ";
         }
 
         if(count($inserts)>0) {
             DB::insert(
                 "
-                    INSERT INTO review_schedule (scheduled_worker_id, time_ini, time_end, review_date, status)
-                    VALUES ". implode(',', $inserts) . "
+                    INSERT INTO schedule_review (scheduled_worker_id, hour_ini, hour_end, extra, review_date, status)
+                    VALUES ".implode(',', $inserts)."
                 "
             );
         }
@@ -123,10 +132,10 @@ class ScheduleModel {
             "
               UPDATE scheduled_workers
               SET
-                day = '$day',
-                time_ini = '$time_ini',
-                time_end = '$time_end'
-              WHERE scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+                day='$day',
+                time_ini='$time_ini',
+                time_end='$time_end'
+              WHERE scheduled_workers.scheduled_workers_id=$scheduled_worker_id
             "
         );
     }
@@ -137,13 +146,13 @@ class ScheduleModel {
             "
               UPDATE schedule
               SET
-                title = '$title',
-                date_ini = '$date_ini',
-                date_end = '$date_end',
-                department_id = $department_id,
-                time_ini = '$time_ini',
-                time_end = '$time_end'
-              WHERE schedule.schedule_id = $schedule_id
+                title='$title',
+                date_ini='$date_ini',
+                date_end='$date_end',
+                department_id=$department_id,
+                time_ini='$time_ini',
+                time_end='$time_end'
+              WHERE schedule.schedule_id=$schedule_id
             "
         );
     }
@@ -154,7 +163,7 @@ class ScheduleModel {
         DB::delete(
             "
             DELETE FROM scheduled_workers
-            WHERE scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+            WHERE scheduled_workers.scheduled_workers_id=$scheduled_worker_id
             "
         );
     }
@@ -204,7 +213,7 @@ class ScheduleModel {
                 schedule.time_ini, schedule.time_end
                 FROM
                 schedule
-                WHERE schedule.schedule_id = $schedule_id
+                WHERE schedule.schedule_id=$schedule_id
             "
         );
     }
@@ -213,42 +222,45 @@ class ScheduleModel {
 
         return DB::select(
             "
-            SELECT
-            scheduled_workers.scheduled_workers_id, scheduled_workers.worker_id, scheduled_workers.day, scheduled_workers.time_ini, scheduled_workers.time_end, TIMEDIFF(scheduled_workers.time_end, scheduled_workers.time_ini) AS diff_hour,
-            user_data.document_number, user_data.name
-            FROM
-            schedule
-            LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
-            LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
-            WHERE schedule.schedule_id = $schedule_id
-
+                SELECT
+                    scheduled_workers.scheduled_workers_id,
+                    user_data.document_number, user_data.name,
+                    scheduled_workers.day, scheduled_workers.hour_ini, scheduled_workers.hour_end,
+                    TIMEDIFF(scheduled_workers.hour_end, scheduled_workers.hour_ini) AS diff_hour,
+                    scheduled_workers.extra
+                FROM schedule
+                LEFT JOIN scheduled_workers ON scheduled_workers.schedule_id=schedule.schedule_id
+                LEFT JOIN user_data ON user_data.document_number=scheduled_workers.worker_id
+                WHERE schedule.schedule_id=$schedule_id
             "
         );
     }
 
-    public static function get_review_schedule($filter = null) {
+    public static function get_schedule_review($filter=null) {
 
         $where = self::get_filter_query($filter);
 
         return DB::select(
             "
-            SELECT
-            review_schedule.time_ini, review_schedule.time_end, TIMEDIFF(review_schedule.time_end, review_schedule.time_ini) AS diff_hour, review_schedule.review_date,
-            scheduled_workers.day, schedule.title, user_data.document_number, user_data.name, status_descriptions.status,
-            status_descriptions.icon, status_descriptions.class, status_descriptions.title as status_title
-            FROM
-            review_schedule
-            LEFT JOIN scheduled_workers ON scheduled_workers.scheduled_workers_id = review_schedule.scheduled_worker_id
-            LEFT JOIN schedule ON scheduled_workers.schedule_id = schedule.schedule_id
-            LEFT JOIN user_data ON user_data.user_data_id = scheduled_workers.worker_id
-            LEFT JOIN status_descriptions ON status_descriptions.status = review_schedule.status
-            WHERE $where
+                SELECT
+                    schedule_review.hour_ini, schedule_review.hour_end, schedule_review.extra,
+                    TIMEDIFF(schedule_review.hour_end, schedule_review.hour_ini) AS diff_hour,
+                    schedule_review.review_date,
+                    scheduled_workers.day, schedule.title,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM schedule_review
+                LEFT JOIN scheduled_workers ON scheduled_workers.scheduled_workers_id=schedule_review.scheduled_worker_id
+                LEFT JOIN schedule ON scheduled_workers.schedule_id=schedule.schedule_id
+                LEFT JOIN user_data ON user_data.document_number=scheduled_workers.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=schedule_review.status
+                WHERE $where
             "
         );
 
     }
 
-    public static function get_scheduled_worker($schedule_id, $scheduled_worker_id, $filter = null) {
+    public static function get_scheduled_worker($schedule_id, $scheduled_worker_id, $filter=null) {
 
         return DB::select(
             "
@@ -258,9 +270,9 @@ class ScheduleModel {
                     scheduled_workers.day, scheduled_workers.time_ini, scheduled_workers.time_end,
                     user_data.document_number, user_data.name
                 FROM schedule
-                LEFT JOIN scheduled_workers ON schedule.schedule_id = scheduled_workers.schedule_id
-                LEFT JOIN user_data ON scheduled_workers.worker_id = user_data.user_data_id
-                WHERE schedule.schedule_id = $schedule_id AND scheduled_workers.scheduled_workers_id = $scheduled_worker_id
+                LEFT JOIN scheduled_workers ON schedule.schedule_id=scheduled_workers.schedule_id
+                LEFT JOIN user_data ON scheduled_workers.worker_id=user_data.user_data_id
+                WHERE schedule.schedule_id=$schedule_id AND scheduled_workers.scheduled_workers_id=$scheduled_worker_id
             "
         );
     }
@@ -273,7 +285,7 @@ class ScheduleModel {
                 FROM scheduled_workers
                 WHERE
                     scheduled_workers.worker_id=$worker_id AND
-                    scheduled_workers.day='" . $day . "' AND (
+                    scheduled_workers.day='".$day."' AND (
                         ('$hour_ini'>=scheduled_workers.hour_ini AND '$hour_ini'<=scheduled_workers.hour_end) OR
                         ('$hour_end'>=scheduled_workers.hour_ini AND '$hour_end'<=scheduled_workers.hour_end) OR
                         ('$hour_ini'<=scheduled_workers.hour_ini AND '$hour_end'>=scheduled_workers.hour_end)
@@ -298,7 +310,7 @@ class ScheduleModel {
 
     public static function get_filter_query($filter) {
 
-        $where = 1;
+        $where=1;
 
         if ($filter!=null) {
 
@@ -321,16 +333,20 @@ class ScheduleModel {
             }
         }
 
-        if(isset($filter['date_ini']) && $filter['date_ini'] != '') {
-            $where .= " AND schedule.date_end >= '".$filter['date_ini'] . "' AND schedule.date_ini <= '" . $filter['date_ini'] . "'";
+        if(isset($filter['date_ini']) && $filter['date_ini']!='') {
+            $where .= " AND schedule.date_ini>='".$filter['date_ini']."'";
         }
 
-        if(isset($filter['date_end']) && $filter['date_end'] != '') {
-            $where .= " AND schedule.date_ini <= '".$filter['date_end'] . "' AND schedule.date_end >= '" . $filter['date_end'] . "'";
+        if(isset($filter['date_end']) && $filter['date_end']!='') {
+            $where .= " AND schedule.date_end<='".$filter['date_end']."'";
         }
 
-        if(isset($filter['date_ini_historial']) && isset($filter['date_end_historial']) && $filter['date_ini_historial'] != '' && $filter['date_end_historial'] != '') {
-            $where .= " AND review_schedule.review_date  BETWEEN '".$filter['date_ini_historial'] . "' AND '" . $filter['date_end_historial'] . "'";
+        if(isset($filter['review_ini']) && $filter['review_ini']!='') {
+            $where .= " AND schedule_review.review_date>='".$filter['review_ini']."'";
+        }
+
+        if(isset($filter['review_end']) && $filter['review_end']!='') {
+            $where .= " AND schedule_review.review_date<='".$filter['review_end']."'";
         }
 
         if (isset($filter['keyword']) && $filter['keyword'] != '') {
@@ -343,8 +359,12 @@ class ScheduleModel {
             ";
         }
 
-        if (isset($filter['review_status']) && $filter['review_status'] != null && count($filter['review_status'])>0) {
-            $where .= " AND review_schedule.status IN (".implode(',', $filter['review_status']).")";
+        if (isset($filter['extra']) && $filter['extra']!="") {
+            $where .= " AND schedule_review.extra=".$filter['extra']."";
+        }
+
+        if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+            $where .= " AND schedule_review.status IN (".implode(',', $filter['status']).")";
         }
 
         return $where;

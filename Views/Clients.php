@@ -22,6 +22,20 @@ class ClientsViews extends View {
         );
     }
 
+    public static function list_client_debts($path, $clients) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/clients');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_client_debts.html',
+            [
+                'path' => $path,
+                'clients' => $clients
+            ]
+        );
+    }
+
     public static function list_clients($path, $clients, $zones, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/clients');

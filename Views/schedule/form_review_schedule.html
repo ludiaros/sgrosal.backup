@@ -25,9 +25,9 @@
                 <th>CC</th>
                 <th>Nombre</th>
                 <th>Día</th>
-                <th>H. ent.</th>
-                <th>H. sal.</th>
-                <th></th>
+                <th>Horario</th>
+                <th>Total</th>
+                <th>Extra</th>
             </tr>
         </thead>
 
@@ -41,20 +41,22 @@
                     <p class="m-0 p-0">{{worker.document_number}}</p>
                 </td>
                 <td>
-                    <p class="m-0 p-0">{{worker.name}}</p>
+                    <p class="m-0 p-0">{{worker.name|raw}}</p>
                 </td>
                 <td>
                     <p class="m-0 p-0">{{worker.day}}</p>
                 </td>
                 <td>
-                    <input type="hidden" name="scheduled-workers-id[{{i}}]" value="{{worker.scheduled_workers_id}}"/>
-                    <input type="time" name="hour-entrance[{{i}}]" value="{{worker.hour_entrance}}"/>
-                </td>
-                <td>
-                    <input type="time" name="hour-departure[{{i}}]" value="{{worker.hour_departure}}"/>
+                    <input type="hidden" name="scheduled_workers_id[{{i}}]" value="{{worker.scheduled_workers_id}}"/>
+                    <input type="hidden" name="hour_extra[{{i}}]" value="{{worker.extra}}"/>
+                    <input type="time" name="hour_ini[{{i}}]" value="{{worker.hour_ini}}"/>
+                    <input type="time" name="hour_end[{{i}}]" value="{{worker.hour_end}}"/>
                 </td>
                 <td>
                     <p class="m-0 p-0"> <em><strong>{{worker.diff_hour|slice(0,5)}} Horas</strong></em></p>
+                </td>
+                <td>
+                    {{worker.extra == 1 ? 'SI' : 'NO'}}
                 </td>
             </tr>
             {% endfor %}

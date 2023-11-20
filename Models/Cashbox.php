@@ -130,7 +130,7 @@ class CashboxModel {
         }
     }
 
-    public static function add_transfer($created_by, $transfer_date, $cashbox_from, $cashbox_to, $quantity, $details) {
+    public static function add_transfer($created_by, $transfer_date, $cashbox_from, $cashbox_to, $quantity, $details, $reference_type='', $reference_id='') {
 
         $creation_date = date("Y-m-d H:i:s");
 
@@ -161,8 +161,8 @@ class CashboxModel {
         );
 
         if ($transfer===true) {
-            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', '', '', $quantity, null, 0, 2, 40, 2, 0, $details, $creation_date);
-            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', '', '', $quantity, null, 0, 2, 41, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_from, '', $reference_type, $reference_id, $quantity, null, 0, 1, 40, 2, 0, $details, $creation_date);
+            self::insert_movement($created_by, $transfer_date, null, $cashbox_to, '', $reference_type, $reference_id, $quantity, null, 0, 1, 41, 2, 0, $details, $creation_date);
         }
 
         return $transfer;
@@ -336,11 +336,39 @@ class CashboxModel {
 
         foreach ($movements as $movement) {
             $movement = json_decode($movement, true);
-            $creation_date = date('Y-m-d H:i:s');
             switch ($movement['tipo']) {
                 case 'TRASLADOS':
-                    self::insert_movement($updated_by, $movement['fecha'], null, $cashbox_id, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 40, 1, null, $movement['docdetalle'], $creation_date);
-                    self::insert_movement($updated_by, $movement['fecha'], null, 3, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 41, 2, null, $movement['docdetalle'], $creation_date);
+                    self::add_transfer(
+                        $updated_by,
+                        $movement['fecha'],
+                        $cashbox_id,
+                        3,
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        $movement['docdetalle'],
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc']
+                    );
+                    //self::insert_movement($updated_by, $movement['fecha'], null, $cashbox_id, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 40, 1, null, $movement['docdetalle'], $creation_date);
+                    //self::insert_movement($updated_by, $movement['fecha'], null, 3, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 41, 2, null, $movement['docdetalle'], $creation_date);
+                    break;
+                case 'DATAFONOS':
+                    self::add_movement(
+                        $updated_by,
+                        $movement['fecha'],
+                        null,
+                        $cashbox_id,
+                        null,
+                        $movement['mcntipodoc'],
+                        $movement['mcnnumedoc'],
+                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
+                        null,
+                        0,
+                        3,
+                        43,
+                        1,
+                        null,
+                        $movement['docdetalle']
+                    );
                     break;
                 case 'GASTOS NO FISCALES':
                     self::add_movement(
@@ -407,7 +435,7 @@ class CashboxModel {
 
         $account = DB::select(
             "
-                SELECT server, m_schema, account_id, DATE(update_date) AS update_date
+                SELECT server, m_schema, cost_center, account_id, income, outcome, movements, dataphones, DATE(update_date) AS update_date
                 FROM cashbox_accounts
                 WHERE cashbox_id=$cashbox_id AND validate=TRUE AND status=2
             "
@@ -417,64 +445,115 @@ class CashboxModel {
 
             $server = $account[0]['server'];
             $m_schema = $account[0]['m_schema'];
+            $cost_center = $account[0]['cost_center'];
             $account_id = $account[0]['account_id'];
             $date_ini = $account[0]['update_date'];
+            $validate_inc = $account[0]['income'];
+            $validate_out = $account[0]['outcome'];
+            $validate_mov = $account[0]['movements'];
+            $validate_dat = $account[0]['dataphones'];
 
-            $income = PG::query(
-                "
-                    SELECT
-                        '$date_end' AS fecha, '$account_id' AS mcncuenta,
-                        NULL AS mcntipodoc, NULL AS mcnnumedoc,
-                        '0' AS vincedula,
-                        'INGRESOS TOTALES' AS tipo,
-                        SUM(mcnvaldebi) AS mcnvaldebi,
-                        0 AS mcnvalcred,
-                        NULL AS mcnmoduser, NULL AS mcnmodfec, 'INGRESOS TOTALES' AS docdetalle
-                    FROM $m_schema.mngmcn
-                    WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc NOT LIKE 'E%'
-                ",
-                $server
-            );
+            $income = [];
+            $outcome = [];
+            $movements = [];
+            $dataphones = [];
 
-            $outcome = PG::query(
-                "
-                    SELECT
-                        '$date_end' AS fecha, '$account_id' AS mcncuenta,
-                        NULL AS mcntipodoc, NULL AS mcnnumedoc,
-                        '0' AS vincedula,
-                        'GASTOS FISCALES' AS tipo,
-                        0 AS mcnvaldebi,
-                        SUM(mcnvalcred) AS mcnvalcred,
-                        NULL AS mcnmoduser, NULL AS mcnmodfec, 'GASTOS FISCALES' AS docdetalle
-                    FROM $m_schema.mngmcn
-                    WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc NOT LIKE 'E%'
-                ",
-                $server
-            );
+            if ($validate_inc) {
+                $income = PG::query(
+                    "
+                        SELECT
+                            '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                            NULL AS mcntipodoc, NULL AS mcnnumedoc,
+                            '0' AS vincedula,
+                            'INGRESOS TOTALES' AS tipo,
+                            SUM(mcnvaldebi) AS mcnvaldebi,
+                            0 AS mcnvalcred,
+                            NULL AS mcnmoduser, NULL AS mcnmodfec, 'INGRESOS TOTALES' AS docdetalle
+                        FROM $m_schema.mngmcn
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngmcn.mcnfecha>='$date_ini' AND
+                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcntipodoc NOT LIKE 'E%'
+                        HAVING SUM(mcnvaldebi)>0
+                    ",
+                    $server
+                );
+            }
 
-            $movements = PG::query(
-                "
-                    SELECT
-                        mngmcn.mcnfecha AS fecha, mngmcn.mcncuenta,
-                        mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
-                        vincedula,
-                        CASE
-                            WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC5') THEN 'TRASLADOS'
-                            WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
-                        END AS tipo,
-                        mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
-                        mngmcn.mcnmoduser, mngmcn.mcnmodfec, docdetalle
-                    FROM $m_schema.mngmcn
-                    LEFT JOIN $m_schema.mngdoc ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
-                    LEFT JOIN $m_schema.mngmcn AS destino ON destino.mcncuenta='839530' AND (destino.mcntipodoc, destino.mcnnumedoc)=(mngmcn.mcntipodoc, mngmcn.mcnnumedoc)
-                    LEFT JOIN $m_schema.vinculado ON vincedula=destino.mcnvincula
-                    WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc LIKE 'E%'
-                    ORDER BY fecha
-                ",
-                $server
-            );
+            if ($validate_out) {
+                $outcome = PG::query(
+                    "
+                        SELECT
+                            '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                            NULL AS mcntipodoc, NULL AS mcnnumedoc,
+                            '0' AS vincedula,
+                            'GASTOS FISCALES' AS tipo,
+                            0 AS mcnvaldebi,
+                            SUM(mcnvalcred) AS mcnvalcred,
+                            NULL AS mcnmoduser, NULL AS mcnmodfec, 'GASTOS FISCALES' AS docdetalle
+                        FROM $m_schema.mngmcn
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngmcn.mcnfecha>='$date_ini' AND
+                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcntipodoc NOT LIKE 'E%'
+                        HAVING SUM(mcnvalcred)>0
+                    ",
+                    $server
+                );
+            }
 
-            return array_merge($income, $outcome, $movements);
+            if ($validate_mov) {
+                $movements = PG::query(
+                    "
+                        SELECT
+                            mngmcn.mcnfecha AS fecha, mngmcn.mcncuenta,
+                            mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
+                            vincedula,
+                            CASE
+                                WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') THEN 'TRASLADOS'
+                                WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
+                            END AS tipo,
+                            mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
+                            mngmcn.mcnmoduser, mngmcn.mcnmodfec, docdetalle
+                        FROM $m_schema.mngmcn
+                        LEFT JOIN $m_schema.mngdoc ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
+                        LEFT JOIN $m_schema.mngmcn AS destino ON destino.mcncuenta='839530' AND (destino.mcntipodoc, destino.mcnnumedoc)=(mngmcn.mcntipodoc, mngmcn.mcnnumedoc)
+                        LEFT JOIN $m_schema.vinculado ON vincedula=destino.mcnvincula
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngmcn.mcnfecha>='$date_ini' AND
+                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcntipodoc LIKE 'E%'
+                        ORDER BY fecha
+                    ",
+                    $server
+                );
+            }
+
+            if ($validate_dat) {
+                $dataphones = PG::query(
+                    "
+                        SELECT
+                            docfecha AS fecha,
+                            doctipo AS mcntipodoc, docnumero AS mcnnumedoc,
+                            vincedula,
+                            'DATAFONOS' AS tipo,
+                            docccosto, '$account_id' AS mcncuenta,
+                            mcnvaldebi, 0 AS mcnvalcred,
+                            docdetalle
+                        FROM $m_schema.mngdoc
+                        LEFT JOIN $m_schema.mngmcn ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
+                        LEFT JOIN $m_schema.vinculado ON docvincula=vincedula
+                        LEFT JOIN $m_schema.formapago ON frpcodigo=docforpago
+                        WHERE mngmcn.mcncuenta='$account_id' AND mngdoc.docfecha>='$date_ini' AND mngdoc.docfecha<='$date_end' AND docforpago IN ('0103', '0303') AND docccosto='$cost_center'
+                    ",
+                    $server
+                );
+            }
+
+            return array_merge($income, $outcome, $movements, $dataphones);
         }
 
         return false;
@@ -746,7 +825,7 @@ class CashboxModel {
 
         return DB::select(
             "
-                SELECT cashbox_id, account_id, account_name
+                SELECT cashbox_id, account_id, account_name, DATE(update_date) AS update_date
                 FROM cashbox_accounts
                 WHERE cashbox_id=$cashbox_id
             "

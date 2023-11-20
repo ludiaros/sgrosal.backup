@@ -2,7 +2,7 @@
     {% for schedule in schedules %}
     <div style="min-width:calc(50% - 1em);" class="card col-md-4 shadow p-0">
         <div class="card-header m-0 p-2">
-            <p class="fw-semibold m-0 p-0">{{schedule.title}}</p>
+            <p class="fw-semibold m-0 p-0">{{schedule.title|raw}}</p>
             <p class="m-0 p-0"><i class="fas fa-warehouse"></i> {{schedule.department_name|raw}}</p>
             <p class="m-0 p-0"><i class="fas fa-calendar-day"></i> {{schedule.date_ini}} - {{schedule.date_end}}</p>
             <p class="m-0 p-0"><i class="fas fa-clock"></i> {{schedule.time_ini|slice(0, 5)}} - {{schedule.time_end|slice(0, 5)}}</p>
@@ -26,7 +26,7 @@
                         {% set worker_data = worker|split('|') %}
                         <tr>
                             <td>{{worker_data[1]}}</td>
-                            <td>{{worker_data[2]}}</td>
+                            <td>{{worker_data[2]|raw}}</td>
                             <td>{{worker_data[3]}}</td>
                             <td style="color: #006600;">{{worker_data[4]|slice(0, 5)}}</td>
                             <td style="color: #006600;">{{worker_data[5]|slice(0, 5)}}</td>
