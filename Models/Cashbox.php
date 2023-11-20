@@ -470,7 +470,12 @@ class CashboxModel {
                             0 AS mcnvalcred,
                             NULL AS mcnmoduser, NULL AS mcnmodfec, 'INGRESOS TOTALES' AS docdetalle
                         FROM $m_schema.mngmcn
-                        WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc NOT LIKE 'E%'
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngmcn.mcnfecha>='$date_ini' AND
+                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcntipodoc NOT LIKE 'E%'
+                        HAVING SUM(mcnvaldebi)>0
                     ",
                     $server
                 );
@@ -488,7 +493,12 @@ class CashboxModel {
                             SUM(mcnvalcred) AS mcnvalcred,
                             NULL AS mcnmoduser, NULL AS mcnmodfec, 'GASTOS FISCALES' AS docdetalle
                         FROM $m_schema.mngmcn
-                        WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc NOT LIKE 'E%'
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngmcn.mcnfecha>='$date_ini' AND
+                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcntipodoc NOT LIKE 'E%'
+                        HAVING SUM(mcnvaldebi)>0
                     ",
                     $server
                 );
@@ -511,7 +521,11 @@ class CashboxModel {
                         LEFT JOIN $m_schema.mngdoc ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
                         LEFT JOIN $m_schema.mngmcn AS destino ON destino.mcncuenta='839530' AND (destino.mcntipodoc, destino.mcnnumedoc)=(mngmcn.mcntipodoc, mngmcn.mcnnumedoc)
                         LEFT JOIN $m_schema.vinculado ON vincedula=destino.mcnvincula
-                        WHERE mngmcn.mcncuenta='$account_id' AND mngmcn.mcnfecha>='$date_ini' AND mngmcn.mcnfecha<='$date_end' AND mngmcn.mcntipodoc LIKE 'E%'
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngmcn.mcnfecha>='$date_ini' AND
+                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcntipodoc LIKE 'E%'
                         ORDER BY fecha
                     ",
                     $server
