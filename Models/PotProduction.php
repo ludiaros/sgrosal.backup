@@ -215,7 +215,6 @@ class PotProductionModel {
                 FROM pots_casts
                 LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
                 LEFT JOIN pots_requests ON pots_requests.product_id=pots_casts_used.product_id
-                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 WHERE $where
                 GROUP BY pots_casts.cast_id
@@ -250,7 +249,6 @@ class PotProductionModel {
                 FROM pots_casts
                 LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
                 LEFT JOIN products ON products.product_id=pots_casts_used.product_id
-                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 WHERE $where
                 GROUP BY pots_casts.cast_id
             ",
@@ -344,7 +342,6 @@ class PotProductionModel {
                 SELECT pots_casts.cast_id, pots_casts.cast_description, pots_casts.quantity, pots_casts.available
                 FROM pots_casts
                 LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
-                LEFT JOIN product_categories ON product_categories.category_id=pots_casts.category_id
                 WHERE $where
                 GROUP BY pots_casts.cast_id
             "

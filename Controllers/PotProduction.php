@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
@@ -16,6 +16,7 @@ class Controller {
         include_once("./Views/PotProduction.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
 
@@ -27,6 +28,7 @@ class Controller {
 
             switch ($paths[2]) {
                 case 'filter':
+                    /* ES IMPORTANTE (?) lo comento por el momento.
                     if (isset($_POST['checkall'])) {
                         foreach (explode(',', $_POST['checkall']) as $section) {
                             $_SESSION[$appname][$path]['filter']['sections'][$section] = $section;
@@ -45,18 +47,7 @@ class Controller {
                     if (isset($_POST['uncheck'])) {
                         unset($_SESSION[$appname][$path]['filter']['sections'][$_POST['uncheck']]);
                     }
-                    if (isset($_POST['worker_id'])) {
-                        if (!isset($_SESSION[$appname][$path]['filter']['workers']) || !in_array($_POST['worker_id'], $_SESSION[$appname][$path]['filter']['workers'])) {
-                            if ($_POST['worker_id']!="") {
-                                $_SESSION[$appname][$path]['filter']['workers'][$_POST['worker_id']] = $_POST['worker_id'];
-                            }
-                        }
-                    }
-                    if (isset($_POST['delete'])) {
-                        if (isset($_SESSION[$appname][$path]['filter']['workers']) || in_array($_POST['delete'], $_SESSION[$appname][$path]['filter']['workers'])) {
-                            unset($_SESSION[$appname][$path]['filter']['workers'][$_POST['delete']]);
-                        }
-                    }
+                    */
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
@@ -69,8 +60,9 @@ class Controller {
                     break;
 
                 case 'add':
-                    PotProductionViews::pre($_POST);
                     if (isset($_POST['action'])) {
+                        PotProductionViews::pre($_POST);
+                        /*
                         PotProductionModel::add_production_order(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['cast_id'],
@@ -79,8 +71,40 @@ class Controller {
                             $_POST['request_id'],
                             $_POST['quantity']
                         );
+                        echo "<script>window.location.href = '$path';</script>";
+                        */
+                    } 
+                    else {
+                        PotProductionViews::pre($_POST);
+                        $session = $_SESSION[$appname];
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['section'] = array("'CEM'");
+                        
+                        $casts = PotProductionModel::get_casts($filter);
+                        $products = PotProductionModel::get_products_by_cast($filter);
+                        $requests = PotProductionModel::get_requests_by_cast($filter);
+
+                        $ds_products = null;
+                        $ds_requests = null;
+
+                        if (isset($_POST['cast_id']) && $_POST['cast_id'] != '') {
+                            $ds_products[$_POST['cast_id']] = (isset($products[$_POST['cast_id']])) ? $products[$_POST['cast_id']] : null; 
+                            $ds_requests = (isset($requests[$_POST['cast_id']])) ? $requests[$_POST['cast_id']] : null;
+                            if ($ds_requests != null) {
+                                $ds_requests = explode("!", $ds_requests[1]);
+                            }
+                            PotProductionViews::pre($ds_requests);
+                            $session[$path]['pot_production']['resume']['cast_id'] = $_POST['cast_id'];
+                        }
+
+                        $workers = WorkersModel::get_workers();
+                        $resume = isset($session[$path]['pot_production']['resume']) ? $session[$path]['pot_production']['resume'] : null;
+                        PotProductionViews::open_container($home, $path, $group, $title);
+                        PotProductionViews::form_add_production($path, $casts, $ds_products, $workers, $ds_requests, $resume);
+                        PotProductionViews::close_container();
                     }
-                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'finalize':
@@ -105,21 +129,15 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['sections'] = isset($session[$path]['filter']['sections']) ? $session[$path]['filter']['sections'] : array();
-            $filter['checkall'] = isset($session[$path]['filter']['checkall']) ? $session[$path]['filter']['checkall'] : false;
             $filter['order_date_ini'] = isset($session[$path]['filter']['order_date_ini']) ? $session[$path]['filter']['order_date_ini'] : date('Y-m-d', strtotime("-2 days"));
             $filter['order_date_end'] = isset($session[$path]['filter']['order_date_end']) ? $session[$path]['filter']['order_date_end'] : date('Y-m-d');
-            $filter['section'] = array("'CEM'");
 
-            $casts = PotProductionModel::get_casts($filter);
-            $products = PotProductionModel::get_products_by_cast($filter);
-            $workers = WorkersModel::get_workers();
-            $requests = PotProductionModel::get_requests_by_cast($filter);
             $orders = PotProductionModel::get_production_orders($filter);
 
-            PotProductionViews::open_container($title);
+            PotProductionViews::open_container($home, $path, $group, $title);
+            PotProductionViews::form_actions($path, $actions);
             PotProductionViews::form_filter($path, $filter);
-            PotProductionViews::list_production_orders($path, $filter, $casts, $products, $workers, $requests, $orders, $actions);
+            PotProductionViews::list_production_orders($path, $filter, $orders, $actions);
             PotProductionViews::close_container();
         }
 
