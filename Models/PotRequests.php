@@ -234,6 +234,7 @@ class PotRequestsModel {
         );
     }
 
+    /*
     public static function get_requests_by_id($filter=null) {
 
         $where = "1";
@@ -294,6 +295,25 @@ class PotRequestsModel {
                 LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+    */
+    public static function get_requests_by_id($product_id, $zone_id) {
+
+        $order = "pots_requests.request_id ASC";
+        return DB::select(
+            "
+                SELECT
+                    pots_requests.request_id, pots_requests.observations, pots_requests.price, pots_requests.quantity, pots_requests.making, pots_requests.completed, pots_requests.creation_date,
+                    products.product_id, products.product_description,
+                    user_data.name
+                FROM pots_requests
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=pots_requests.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
+                WHERE pots_requests.product_id = $product_id AND pots_requests.zone_id = $zone_id
                 ORDER BY $order
             "
         );

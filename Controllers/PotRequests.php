@@ -39,7 +39,6 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                /*Ya cambié todo lo de add*/
                 case 'add':
                     if(isset($_POST['delete'])) {
                         unset($_SESSION[$appname][$path]['pot_requests']['items'][$_POST['delete']]);
@@ -92,6 +91,7 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
+
                         if ($_POST['quantity']>0) {
                             PotRequestsModel::update_pot_request(
                                 $_SESSION[$appname]['profile']['id'],
@@ -100,11 +100,23 @@ class Controller {
                                 $_POST['observations'],
                                 $_POST['quantity']
                             );
+                            echo "<script>window.location.href = '$path';</script>";
                         }
+                        echo "<script>window.history.go(-1);</script>";
+                    } else {
+                        $request = PotRequestsModel::get_pot_request(array($paths[3], $paths[4]));
+                        PotRequestsViews::open_container($home, $path, $group, $title);
+                        PotRequestsViews::form_edit_request($path, $request[0]);
+                        PotRequestsViews::close_container();
                     }
-                    echo "<script>window.location.href = '$path';</script>";
                     break;
-
+                
+                case 'view':
+                    $requests = PotRequestsModel::get_requests_by_id($paths[3], $paths[4]);
+                    PotRequestsViews::open_container($home, $path, $group, $title);
+                    PotRequestsViews::form_view_requests($path, $requests);
+                    PotRequestsViews::close_container();
+                    break;
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -126,7 +138,6 @@ class Controller {
 
             $filter['status'] = array();
             $requests = PotRequestsModel::get_requests($filter);
-            #PotRequestsViews::pre($requests);
             PotRequestsViews::open_container($home, $path, $group, $title);
             PotRequestsViews::form_actions($path, $actions);
             PotRequestsViews::form_filter($path, $filter);

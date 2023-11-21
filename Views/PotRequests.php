@@ -32,6 +32,31 @@ class PotRequestsViews extends View {
             ]
         );
     }
+
+    public static function form_edit_request($path, $request) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_requests');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_edit_request.html',
+            [
+                'path' => $path,
+                'request' => $request
+            ]
+        );
+    }
+
+    public static function form_view_requests($path, $requests) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_requests');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_view_requests.html',
+            [
+                'path' => $path,
+                'requests' => $requests
+            ]
+        );
+    }
+
     
     public static function form_filter($path, $filter) {
         $loader = new FilesystemLoader(__DIR__ . '/pot_requests');
