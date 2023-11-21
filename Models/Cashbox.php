@@ -472,8 +472,8 @@ class CashboxModel {
                         FROM $m_schema.mngmcn
                         WHERE
                             mngmcn.mcncuenta='$account_id' AND
-                            mngmcn.mcnfecha>='$date_ini' AND
-                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
+                            mngmcn.mcnnewfec<='$date_end 23:59:59' AND
                             mngmcn.mcntipodoc NOT LIKE 'E%'
                         HAVING SUM(mcnvaldebi)>0
                     ",
@@ -495,8 +495,8 @@ class CashboxModel {
                         FROM $m_schema.mngmcn
                         WHERE
                             mngmcn.mcncuenta='$account_id' AND
-                            mngmcn.mcnfecha>='$date_ini' AND
-                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
+                            mngmcn.mcnnewfec<='$date_end 23:59:59' AND
                             mngmcn.mcntipodoc NOT LIKE 'E%'
                         HAVING SUM(mcnvalcred)>0
                     ",
@@ -512,7 +512,9 @@ class CashboxModel {
                             mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
                             vincedula,
                             CASE
-                                WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') THEN 'TRASLADOS'
+                                WHEN vincedula IN ('66666666', '77777777', '88888888') THEN 'TRASLADOS'
+                                WHEN (mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') AND mngmcn.mcnvaldebi>0) THEN 'IGNORE'
+                                WHEN (mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') AND mngmcn.mcnvalcred>0) THEN 'TRASLADOS'
                                 WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
                             END AS tipo,
                             mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
@@ -523,8 +525,8 @@ class CashboxModel {
                         LEFT JOIN $m_schema.vinculado ON vincedula=destino.mcnvincula
                         WHERE
                             mngmcn.mcncuenta='$account_id' AND
-                            mngmcn.mcnfecha>='$date_ini' AND
-                            mngmcn.mcnfecha<='$date_end' AND
+                            mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
+                            mngmcn.mcnnewfec<='$date_end 23:59:59' AND
                             mngmcn.mcntipodoc LIKE 'E%'
                         ORDER BY fecha
                     ",
@@ -547,7 +549,12 @@ class CashboxModel {
                         LEFT JOIN $m_schema.mngmcn ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
                         LEFT JOIN $m_schema.vinculado ON docvincula=vincedula
                         LEFT JOIN $m_schema.formapago ON frpcodigo=docforpago
-                        WHERE mngmcn.mcncuenta='$account_id' AND mngdoc.docfecha>='$date_ini' AND mngdoc.docfecha<='$date_end' AND docforpago IN ('0103', '0303') AND docccosto='$cost_center'
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngdoc.docnewfec>='$date_ini 00:00:00' AND
+                            mngdoc.docnewfec<='$date_end 23:59:59' AND
+                            docforpago IN ('0103', '0303') AND
+                            docccosto='$cost_center'
                     ",
                     $server
                 );
