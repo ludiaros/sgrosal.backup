@@ -43,7 +43,7 @@
                                             <input type="hidden" name="zone_id" value="{{item.zone_id}}" />
                                             <input type="hidden" name="product_id" value="{{item.product_id}}" />
                                             <input type="hidden" name="details" value="{{item.details}}" />
-                                            <input class="form-control w-auto p-0 px-1" type="number" name="received" min="0" max="99999" value="{{item.ready}}" placeholder="Recib..." />
+                                            <input class="form-control w-auto p-0 px-1" type="number" onclick="this.select()" name="received" min="0" max="99999" value="{{item.ready}}" placeholder="Recib..." />
                                             <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
                                         </div>
                                     </form>
