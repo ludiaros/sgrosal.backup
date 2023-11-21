@@ -62,10 +62,16 @@ class Controller {
                         }
                     }
                     else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['module'] = 'obligations';
+
                         $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers();
                         $types = CashboxModel::get_movement_types();
-                        $categories = CashboxModel::get_movement_categories('obligations');
+                        $categories = CashboxModel::get_movement_categories($filter);
                         $periods = ObligationsModel::get_periods();
 
                         ObligationsViews::open_container($home, $path, $group, $title);

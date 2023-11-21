@@ -15,6 +15,7 @@
                         <label class="input-group-text"><i class="fas fa-vault"></i></label>
                         <input class="form-control w-auto p-0 px-2" type="text" size="30" value="{{cashbox.account_name}}" readonly />
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_ini" value="{{cashbox.update_date}}" readonly />
                         <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" max="{{date_end}}" value="{{date_end}}" />
                         <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
                     </div>
@@ -55,8 +56,8 @@
                         <tfoot>
                             <tr class="sticky-bottom z-3">
                                 <th></th>
-                                <th>Fecha<br/>Detalle</th>
-                                <th>Documento</th>
+                                <th></th>
+                                <th class="text-end">TOTAL</th>
                                 <th class="quantity income">{{income|number_format(0, ',', '.')}}</th>
                                 <th class="quantity outcome">{{outcome|number_format(0, ',', '.')}}</th>
                                 <th class="quantity {{(income >= outcome) ? 'income' : 'outcome'}}">{{(income - outcome)|number_format(0, ',', '.')}}</th>

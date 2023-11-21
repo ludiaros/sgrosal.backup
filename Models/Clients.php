@@ -31,6 +31,52 @@ class ClientsModel {
         );
     }
 
+    public static function pg_client_debt() {
+
+        $clients = [];
+
+        $schemas = [
+            ['server'=>'ROSAL', 'schema'=>'manager_rosal', 'ccosto'=>'RO'],
+            ['server'=>'ROSAL', 'schema'=>'mng_agricola', 'ccosto'=>'AG'],
+            ['server'=>'SJYBT', 'schema'=>'manager_sanjoaquin', 'ccosto'=>'SJ'],
+            ['server'=>'JAZMIN', 'schema'=>'mng_jazmin_1', 'ccosto'=>'JZ'],
+            ['server'=>'SISANT', 'schema'=>'mng_jazmin_1', 'ccosto'=>'SA']
+        ];
+
+        foreach ($schemas as $s) {
+
+            $server = $s['server'];
+            $schema = $s['schema'];
+            $ccosto = $s['ccosto'];
+
+            $debts = PG::query(
+                "
+                    SELECT
+                        TRIM(vincedula) AS vincedula, vinnombre,
+                        SUM(mcnvaldebi) AS debi, SUM(mcnvalcred) AS cred,
+                        SUM(mcnvaldebi)-SUM(mcnvalcred) AS balance
+                    FROM $schema.mngmcn
+                    LEFT JOIN $schema.vinculado ON vincedula=mcnvincula
+                    WHERE mcncuenta='13050501'
+                    GROUP BY 1,2
+                    HAVING SUM(mcnvaldebi)-SUM(mcnvalcred)>0
+                    ORDER BY vinnombre
+                ",
+                $server
+            );
+
+            foreach ($debts as $debt) {
+                $clients[$debt['vincedula']]['cedula'] = $debt['vincedula'];
+                $clients[$debt['vincedula']]['nombre'] = $debt['vinnombre'];
+                $clients[$debt['vincedula']]['debts'][$ccosto]['debi'] = $debt['debi'];
+                $clients[$debt['vincedula']]['debts'][$ccosto]['cred'] = $debt['cred'];
+                $clients[$debt['vincedula']]['debts'][$ccosto]['balance'] = $debt['balance'];
+            }
+        }
+
+        return $clients;
+    }
+
     public static function get_zones() {
 
         return DB::select(
