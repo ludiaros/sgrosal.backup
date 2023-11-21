@@ -83,6 +83,7 @@ class Controller {
                             $_POST['details'],
                             $_POST['received']
                         );
+                        echo "<script>window.location.href = '$path/review';</script>";
                     }
                     else {
                         $filter = $_SESSION[$appname];
