@@ -154,16 +154,17 @@ class PotProductionModel {
             "
         );
     }
-
+    
+    /*
     public static function get_categories($filter=null) {
 
         $where = "1";
 
         if ($filter!=null) {
 
-            /*if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
+            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
                 $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
-            }*/
+            }
         }
 
         return DB::select(
@@ -176,6 +177,8 @@ class PotProductionModel {
             $mode='COLUMNASKEY'
         );
     }
+
+    */
 
     // MOVE TO PotsRequests
     public static function get_requests_by_cast($filter=null) {

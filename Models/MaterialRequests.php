@@ -71,9 +71,29 @@ class MaterialRequestsModel {
         return DB::select(
             "
                 SELECT
-                    loaned_materials.material_request_id,loaned_materials.product_id,loaned_materials.details, loaned_materials.quantity, loaned_materials.received, loaned_materials.status
+                    loaned_materials.material_request_id,loaned_materials.product_id,loaned_materials.details, loaned_materials.quantity, loaned_materials.received, loaned_materials.status,
+                    worker.name as worker_name, products.product_description
                 FROM loaned_materials
+                LEFT JOIN material_requests ON material_requests.material_request_id = loaned_materials.material_request_id
+                LEFT JOIN user_data AS worker ON worker.user_data_id = material_requests.solicited_by
+                LEFT JOIN products ON products.product_id = loaned_materials.product_id
                 WHERE loaned_materials.material_request_id = $material_id_request AND loaned_materials.product_id = $product_id
+            "
+        );
+    }
+
+    public static function edit_loaned_material($material_id_request, $product_id, $quantity, $details, $updated_by) {
+        DB::update(
+            "
+                UPDATE
+                    loaned_materials
+                SET
+                    details = '".htmlentities(trim($details))."',
+                    quantity= $quantity,
+                    update_date = NOW(),
+                    updated_by = $updated_by
+                WHERE
+                    material_request_id= $material_id_request AND product_id= $product_id
             "
         );
     }

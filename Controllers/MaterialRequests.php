@@ -110,14 +110,29 @@ class Controller {
                 
                 case 'edit':
                     if (isset($_POST['action'])) {
+                        MaterialRequestsModel::edit_loaned_material(
+                            $paths[3], 
+                            $paths[4],
+                            $_POST['quantity'],
+                            $_POST['details'],
+                            $_SESSION[$appname]['profile']['id']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        
+                        $request = MaterialRequestsModel::get_loaned_material(
+                            $paths[3], 
+                            $paths[4]
+                        )[0];
+
+                        MaterialRequestsViews::open_container($home, $path, $group, $title);
+                        MaterialRequestsViews::form_edit_request($path, $request);
+                        MaterialRequestsViews::close_container();
                     }
                     break;
 
                 case 'return':
-                    if($_POST['received']) {
+                    if ($_POST['received']) {
                         $loaned_material = MaterialRequestsModel::get_loaned_material($paths[3], $paths[4])[0];
 
                         if ($_POST['received'] <= $loaned_material['quantity'] && $loaned_material['status'] == 220) {
@@ -143,7 +158,10 @@ class Controller {
                     break;
 
                 case 'complete':
-                    $loaned_material = MaterialRequestsModel::get_loaned_material($paths[3], $paths[4])[0];
+                    $loaned_material = MaterialRequestsModel::get_loaned_material(
+                        $paths[3], 
+                        $paths[4]
+                        )[0];
                     if ($loaned_material['quantity'] == $loaned_material['received']) {
                         MaterialRequestsModel::deliver_material(
                             $paths[3], 
@@ -151,7 +169,8 @@ class Controller {
                             221,
                             $_SESSION[$appname]['profile']['id']
                         );
-                    } else {
+                    } 
+                    else {
                         MaterialRequestsModel::deliver_material(
                             $paths[3], 
                             $paths[4], 

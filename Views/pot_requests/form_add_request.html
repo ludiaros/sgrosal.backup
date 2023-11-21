@@ -1,0 +1,109 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Solicitar producto
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_request" class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Nuevo pedido</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-box"></i></label>
+                        <span class="form-control w-auto p-0 px-2 select search" id="products">
+                            <input type="hidden" id="product_id" name="product_id" value="" />
+                            <input class="border-0" id="product_id_visible" type="text" size="45" placeholder="Seleccione producto..." autocomplete="off" />
+
+                            <ul class="select-content list-group list-group-flush">
+                                {% for product in products %}
+                                <li class="product_ids list-group-item m-0 p-1" data-value="{{product.product_id}}">
+                                    [{{product.product_id}}]<br />{{product.product_description|raw}}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="col-auto input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="zone_id">
+                            {% for key,zone in zones %}
+                            <option value="{{key}}" {{department.department_id == meeting.department_id ? 'selected' : ''}}>{{zone|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-hashtag"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="9999" value="1" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="40" value="{{resume.observations}}" placeholder="Observaciones..."></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7">
+                <h2 class="fs-6 border-bottom fw-semibold">Solicitudes</h2>
+
+                <div class="input-group my-2">
+                    <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
+                        <table class="table table-hover w-100 m-0 p-0" id="item-list">
+                            <thead class="text-uppercase">
+                                <tr class="sticky-top z-3">
+                                    <th>Zona</th>
+                                    <th>C&oacute;digo <br/> Descripci&oacute;n</th>
+                                    <th>Nro pedidos</th>
+                                    <th class="actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td class="py-1">{{zones[item.zone_id]}}</td>
+                                    <td class="text-nowrap">
+                                        <p class="m-0 p-0">{{item.product_id}}</p>
+                                        <p class="description description-md fst-italic text-secondary m-0 p-0">
+                                            {% set matchingProduct = products|filter(product => product.product_id == item.product_id)|first %}
+                                            {{ matchingProduct.product_description|raw }}
+                                        </p>
+                                    </td>
+                                    <td>
+                                        <p class="quantity income m-0 p-0">{{item.quantity}}</p>
+                                    </td>
+                                    <td class="py-1">
+                                        <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{item.product_id}}"><i class="fas fa-times"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save"></i> GUARDAR</button>
+            </div>
+        </form>
+    </div>
+</div>

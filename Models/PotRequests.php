@@ -119,11 +119,6 @@ class PotRequestsModel {
                     ";
                     break;
             }
-            /*if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= "
-                    AND extraction_tasks.start_time>='".$filter['referral_date_ini']."
-                ";
-            }*/
         }
 
         return DB::select(
@@ -205,7 +200,8 @@ class PotRequestsModel {
                             pots_requests.observations
                         )
                         SEPARATOR '!'
-                    ) AS requests
+                    ) AS requests,
+                    status_descriptions.status, status_descriptions.class
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
@@ -231,6 +227,7 @@ class PotRequestsModel {
                     LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_deliveries.destination_zone
                     GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = pots_requests.status
                 WHERE $where
                 GROUP BY pots_requests.product_id, pots_requests.zone_id
             "
