@@ -166,6 +166,11 @@ class PotRequestsModel {
                     AND pots_requests.creation_date<='".$filter['date_end']." 23:59:59'
                 ";
             }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND pots_requests.status IN (".implode(',', $filter['status']).")";
+            }
+
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (

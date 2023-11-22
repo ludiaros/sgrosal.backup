@@ -84,10 +84,13 @@ class Controller {
 
                         if ($_POST['action'] == 'ADD') {
 
-                            if (isset($_POST['product_id']) && $_POST['product_id'] != '') {
+                            if (isset($_POST['cast_id']) && $_POST['cast_id'] != '' && isset($_POST['product_id']) && $_POST['product_id'] != '' && isset($_POST['worker_id']) && $_POST['worker_id'] != '') {
+
                                 $worker = WorkersModel::get_worker($_POST['worker_id'])[0];
+                                $product = ProductsModel::get_product($_POST['product_id'])[0];
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']] = $_POST;
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['worker_name'] = $worker['name'];
+                                $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['product'] = $product['product_description'];
                             }
 
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -120,9 +123,8 @@ class Controller {
                         $items = isset($session[$path]['pot_production']['items']) ? $session[$path]['pot_production']['items'] : null;
                         $resume = isset($session[$path]['pot_production']['resume']) ? $session[$path]['pot_production']['resume'] : null;
 
-                        PotProductionViews::pre($items);
                         PotProductionViews::open_container($home, $path, $group, $title);
-                        PotProductionViews::form_add_production($path, $casts, $products, $requests, $workers, $ds_products, $ds_requests, $items, $resume);
+                        PotProductionViews::form_add_production_order($path, $casts, $products, $requests, $workers, $ds_products, $ds_requests, $items, $resume);
                         PotProductionViews::close_container();
                     }
                     break;
@@ -151,9 +153,13 @@ class Controller {
 
             $filter['order_date_ini'] = isset($session[$path]['filter']['order_date_ini']) ? $session[$path]['filter']['order_date_ini'] : date('Y-m-d', strtotime("-2 days"));
             $filter['order_date_end'] = isset($session[$path]['filter']['order_date_end']) ? $session[$path]['filter']['order_date_end'] : date('Y-m-d');
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [2, 3];
+
+            $status_options = Utilities::get_status_descriptions('all');
+            $filter['status_options'] = array_slice($status_options, 2, 2);
 
             $orders = PotProductionModel::get_production_orders($filter);
-
+            
             PotProductionViews::open_container($home, $path, $group, $title);
             PotProductionViews::form_actions($path, $actions);
             PotProductionViews::form_filter($path, $filter);

@@ -367,6 +367,10 @@ class PotProductionModel {
             if (isset($filter['order_date_end']) && $filter['order_date_end']!=='') {
                 $where .= " AND pots_production_orders.start_date<='".$filter['order_date_end']." 23:59:59'";
             }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND pots_production_orders.status IN (".implode(',', $filter['status']).")";
+            }
         }
 
         return DB::select(

@@ -136,8 +136,13 @@ class Controller {
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
-            $filter['status'] = array();
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [100, 101, 102];
+            
+            $status_options = Utilities::get_status_descriptions('requests');
+            $filter['status_options'] = array_slice($status_options, 0, 3);
+
             $requests = PotRequestsModel::get_requests($filter);
+
             PotRequestsViews::open_container($home, $path, $group, $title);
             PotRequestsViews::form_actions($path, $actions);
             PotRequestsViews::form_filter($path, $filter);
