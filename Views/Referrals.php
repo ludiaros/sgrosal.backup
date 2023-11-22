@@ -132,7 +132,7 @@ class ReferralsViews extends View {
 
                                 <tbody>
                 ";
-                /*foreach (explode('!', $referral['items']) as $item) {
+                foreach (explode('!', $referral['items']) as $item) {
                     $referral_items = explode('|', $item);
                     parent::$html .= "
                                     <tr>
@@ -188,7 +188,7 @@ class ReferralsViews extends View {
                     parent::$html .= "
                                     </tr>
                     ";
-                }*/
+                }
                 parent::$html .= "
                                 </tbody>
                             </table>

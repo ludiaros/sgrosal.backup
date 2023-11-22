@@ -713,7 +713,7 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             referral_items.extracting, '|',
                             referral_items.ready, '|',
-                            referral_items.received, '|',
+                            IFNULL(referral_items.received, ''), '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
@@ -723,10 +723,9 @@ class ReferralsModel {
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN referral_items ON
-                    referral_items.referral_type=referrals.referral_type AND
-                    referral_items.referral_id=referrals.referral_id AND
-                    referral_items.zone_id=referrals.zone_id
+                LEFT JOIN referral_items ON referral_items.referral_type=referrals.referral_type AND
+                                            referral_items.referral_id=referrals.referral_id AND
+                                            TRIM(referral_items.zone_id)=TRIM(referrals.zone_id)
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
                 WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
