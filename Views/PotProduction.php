@@ -23,7 +23,7 @@ class PotProductionViews extends View {
         ";
     }
 
-    public static function form_add_production($path, $casts, $products, $workers, $requests, $resume) {
+    public static function form_add_production($path, $casts, $products, $requests, $workers, $ds_products, $ds_requests, $items, $resume) {
         $loader = new FilesystemLoader(__DIR__ . '/pot_production');
         $twig = new Environment($loader);
         parent::$html .= $twig->render(
@@ -32,8 +32,11 @@ class PotProductionViews extends View {
                 'path' => $path,
                 'casts' => $casts,
                 'products' => $products,
-                'workers' => $workers,
                 'requests' => $requests,
+                'workers' => $workers,
+                'ds_products' => $ds_products,
+                'ds_requests' => $ds_requests,
+                'items' => $items,
                 'resume' => $resume
             ]
         );

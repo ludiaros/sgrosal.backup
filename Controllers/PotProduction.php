@@ -60,22 +60,40 @@ class Controller {
                     break;
 
                 case 'add':
+                    if(isset($_POST['delete'])) {
+                        unset($_SESSION[$appname][$path]['pot_production']['items'][$_POST['delete']]);
+                    }
+
                     if (isset($_POST['action'])) {
-                        PotProductionViews::pre($_POST);
-                        /*
-                        PotProductionModel::add_production_order(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['cast_id'],
-                            $_POST['product_id'],
-                            $_POST['worker_id'],
-                            $_POST['request_id'],
-                            $_POST['quantity']
-                        );
-                        echo "<script>window.location.href = '$path';</script>";
-                        */
+
+                        if ($_POST['action'] == 'CREATE') {
+                            $items = isset($_SESSION[$appname][$path]['pot_production']['items']) ? $_SESSION[$appname][$path]['pot_production']['items'] : null;
+                            foreach($items as $item) {
+                                PotProductionModel::add_production_order(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $item['cast_id'],
+                                    $item['product_id'],
+                                    $item['worker_id'],
+                                    $item['request_id'],
+                                    $item['quantity']
+                                );
+                            }
+                            unset($_SESSION[$appname][$path]['pot_production']['items']);
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+
+                        if ($_POST['action'] == 'ADD') {
+
+                            if (isset($_POST['product_id']) && $_POST['product_id'] != '') {
+                                $worker = WorkersModel::get_worker($_POST['worker_id'])[0];
+                                $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']] = $_POST;
+                                $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['worker_name'] = $worker['name'];
+                            }
+
+                            echo "<script>window.location.href = '$path/add';</script>";
+                        }
                     } 
                     else {
-                        PotProductionViews::pre($_POST);
                         $session = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -95,14 +113,16 @@ class Controller {
                             if ($ds_requests != null) {
                                 $ds_requests = explode("!", $ds_requests[1]);
                             }
-                            PotProductionViews::pre($ds_requests);
                             $session[$path]['pot_production']['resume']['cast_id'] = $_POST['cast_id'];
                         }
 
                         $workers = WorkersModel::get_workers();
+                        $items = isset($session[$path]['pot_production']['items']) ? $session[$path]['pot_production']['items'] : null;
                         $resume = isset($session[$path]['pot_production']['resume']) ? $session[$path]['pot_production']['resume'] : null;
+
+                        PotProductionViews::pre($items);
                         PotProductionViews::open_container($home, $path, $group, $title);
-                        PotProductionViews::form_add_production($path, $casts, $ds_products, $workers, $ds_requests, $resume);
+                        PotProductionViews::form_add_production($path, $casts, $products, $requests, $workers, $ds_products, $ds_requests, $items, $resume);
                         PotProductionViews::close_container();
                     }
                     break;

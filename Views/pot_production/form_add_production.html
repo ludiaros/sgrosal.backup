@@ -37,7 +37,7 @@
                             <input class="border-0" id="product_id_visible" type="text" size="45" placeholder="Seleccione producto..." autocomplete="off" />
 
                             <ul class="select-content list-group list-group-flush">
-                                {% for product in products %}
+                                {% for product in ds_products %}
                                 {% set product_data = product[1] | split('|') %}
                                 <li class="product_ids list-group-item m-0 p-1" data-value="{{product_data[0]}}">
                                     [{{product_data[0]}}]<br />{{product_data[1]|raw}}
@@ -78,7 +78,7 @@
                             <input class="border-0" id="request_id_visible" type="text" size="45" placeholder="Seleccione pedido..." autocomplete="off"/>
 
                             <ul class="select-content list-group list-group-flush">
-                                {% for request in requests %}
+                                {% for request in ds_requests %}
                                 {% set request_data = request | split('|')%}
                                 <li class="request_ids list-group-item m-0 p-1" data-value="{{request_data[0]}}">
                                     {{request_data[1]}}[{{request_data[3]}}]
@@ -92,9 +92,10 @@
                 <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
+                    {% set quantity = casts[resume.cast_id - 1]['quantity'] %}
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-hashtag"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="9999" value="1" />
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="{{resume.cast_id ? quantity : "9999"}}" value="{{resume.cast_id ? quantity : "1"}}" />
                     </div>
                 </div>
 
@@ -122,7 +123,7 @@
                             <tbody>
                                 {% for item in items %}
                                 <tr>
-                                    <td class="py-1">{{zones[item.zone_id]}}</td>
+                                    <td class="quantity income">{{item.quantity}}</td>
                                     <td class="text-nowrap">
                                         <p class="m-0 p-0">{{item.product_id}}</p>
                                         <p class="description description-md fst-italic text-secondary m-0 p-0">
@@ -131,10 +132,10 @@
                                         </p>
                                     </td>
                                     <td>
-                                        <p class="quantity income m-0 p-0">{{item.quantity}}</p>
+                                        <p class="m-0 p-0">{{item.worker_name}}</p>
                                     </td>
                                     <td class="py-1">
-                                        <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{item.product_id}}"><i class="fas fa-times"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{item.cast_id}}"><i class="fas fa-times"></i></button>
                                     </td>
                                 </tr>
                                 {% endfor %}

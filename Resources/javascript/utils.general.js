@@ -410,7 +410,7 @@ window.addEvent(
             if ($('casts')!=null) { add_select('cast', 'li', 'form_add_production', null, null, null); }
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
-            if ($('requests')!=null) { add_select('request', 'li', 'form_add_production', null, null, null); }
+            if ($('requests')!=null) { add_select('request', 'li', '', null, null, null); }
         }
 
         if ($('form_update_inventory_control')!=null) {
