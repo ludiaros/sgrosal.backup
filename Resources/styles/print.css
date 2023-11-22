@@ -8,6 +8,9 @@ div.printable { visibility:visible; position:absolute; left:0.25cm; top:0; width
 div.printable * { visibility:visible; font:normal 12pt Calibri, Arial, Verdana; color:black; }
 div.printable.printable-sm { font:normal 9pt Consolas, monospace !important; left:0; top:0; width:100%; }
 div.printable.printable-sm * { font:normal 9pt Consolas, monospace !important; }
+div.printable.printable-md { font-size:8.5pt !important; left:0; top:0; width:100%; }
+div.printable.printable-md * { font-size:8.5pt !important; }
+div.printable.printable-md label { width:5em !important; }
 
 img { max-width:80% !important; }
 
