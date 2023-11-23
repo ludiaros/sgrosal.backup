@@ -79,8 +79,7 @@
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
                 </div>
-                {% endif %}
-
+                {% else %}
                 <h2 class="fs-6 border-bottom fw-semibold">Extensiones</h2>
 
                 <div style="height:17.5em; overflow-y:scroll;">
@@ -119,6 +118,7 @@
                         </tbody>
                     </table>
                 </div>
+                {% endif %}
             </div>
 
             <div class="col-sm-6 border">
