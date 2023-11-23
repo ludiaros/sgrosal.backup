@@ -228,7 +228,7 @@ class LoansModel {
                     loan_payments.due_date=DATE_ADD(DATE(NOW()), INTERVAL $period),
                     loan_payments.debt=debt+$extension,
                     loan_payments.balance=balance+$extension
-                WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.status=165
+                WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
             "
         );
 
@@ -381,6 +381,25 @@ class LoansModel {
         );
     }
 
+    public static function get_extension($extension_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    loan_extensions.extension_id, loan_extensions.loan_id,
+                    loan_extensions.extension_date,
+                    loan_extensions.extra_quantity, loan_extensions.balance,
+                    loan_extensions.observations,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM loan_extensions
+                LEFT JOIN loans ON loans.loan_id=loan_extensions.loan_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                WHERE loan_extensions.extension_id=$extension_id
+            "
+        );
+    }
+
     public static function get_loans($filter=null) {
 
         self::update_payment_status($filter['date_end']);
@@ -449,6 +468,27 @@ class LoansModel {
                 FROM loan_payments
                 LEFT JOIN user_accounts AS updated ON updated.user_id=loan_payments.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=loan_payments.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_extensions($loan_id) {
+
+        $where = "loan_extensions.loan_id=$loan_id";
+        $order = "loan_extensions.extension_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    loan_extensions.extension_id,
+                    loan_extensions.extension_date,
+                    loan_extensions.extra_quantity, loan_extensions.balance,
+                    loan_extensions.observations,
+                    user_accounts.username AS created_by
+                FROM loan_extensions
+                LEFT JOIN user_accounts ON user_accounts.user_id=loan_extensions.created_by
                 WHERE $where
                 ORDER BY $order
             "

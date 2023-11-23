@@ -9,17 +9,15 @@
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-barcode"></i></label>
                         <input class="form-control p-0 px-2" type="text" size="6" value="{{loan.loan_id}}" readonly />
                     </div>
                 </div>
 
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 px-2" type="date" value="{{loan.loan_date}}" readonly />
                     </div>
@@ -27,8 +25,8 @@
 
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name|raw}}" readonly />
                     </div>
@@ -37,8 +35,8 @@
 
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
                         <span class="input-group-text bg-white p-0 px-2 quantity outcome">$ {{loan.quantity|number_format}}</span>
                         <span class="input-group-text p-0 px-2"> al </span>
@@ -47,8 +45,8 @@
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
                         <span class="input-group-text bg-white p-0 px-2">{{periods[loan.period].period_description}}</span>
                     </div>
@@ -56,8 +54,8 @@
 
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-list-ol"></i></label>
                         <span class="input-group-text bg-white p-0 px-2 quantity">{{loan.fees|number_format}}</span>
                         <span class="input-group-text p-0 px-2"> de </span>
@@ -75,10 +73,51 @@
                     </div>
                 </div>
 
+                {% if (extensions == null) %}
                 <br/>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
+                </div>
+                {% endif %}
+
+                <h2 class="fs-6 border-bottom fw-semibold">Extensiones</h2>
+
+                <div style="height:17.5em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha<br/>Reportó</th>
+                                <th>Detalles</th>
+                                <th class="text-end">Deuda</th>
+                                <th class="text-end">Cantidad</th>
+                                <th class="text-end">Saldo</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for extension in extensions %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{extension.extension_date}}</p>
+                                    <p class="m-0 p-0">{{extension.created_by}}</p>
+                                </td>
+                                <td class="text-wrap">
+                                    <p class="m-0 p-1">{{extension.observations|raw}}</p>
+                                </td>
+                                <td class="text-nowrap quantity outcome">$ {{(extension.balance - extension.extra_quantity)|number_format(0, ',', '.')}}</td>
+                                <td class="text-nowrap quantity">$ {{extension.extra_quantity|number_format(0, ',', '.')}}</td>
+                                <td class="text-nowrap quantity outcome">$ {{extension.balance|number_format(0, ',', '.')}}</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local print" href="{{path}}/print/extension/{{extension.extension_id}}">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
