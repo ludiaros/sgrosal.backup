@@ -104,7 +104,7 @@
                                     <p class="m-0 p-0">{{extension.created_by}}</p>
                                 </td>
                                 <td class="text-wrap">
-                                    <p class="m-0 p-1">{{extension.observations|raw}}</p>
+                                    <p class="m-0 p-1">{{extension.observations|replace({'\n': '<br/>'})|raw}}</p>
                                 </td>
                                 <td class="text-nowrap quantity outcome">$ {{(extension.balance - extension.extra_quantity)|number_format(0, ',', '.')}}</td>
                                 <td class="text-nowrap quantity">$ {{extension.extra_quantity|number_format(0, ',', '.')}}</td>
