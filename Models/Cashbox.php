@@ -921,6 +921,7 @@ class CashboxModel {
                 SELECT
                     movements.movement_id, movements.movement_date, movements.paid,
                     movements.parent_id,
+                    movements.reference_type, movements.reference_id,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
