@@ -342,7 +342,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, IFNULL(extension.extension_date, loans.loan_date) AS loan_date,
+                    loans.loan_id, loans.loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
