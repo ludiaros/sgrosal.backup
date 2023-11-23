@@ -18,7 +18,7 @@ nav { overflow:hidden !important; white-space:nowrap; }
 nav > span { display:block; width:100%; padding:10px 0; text-align:center; color:#006600; border-bottom:2px solid #BBCCCC; }
 nav > span.menu-toggle { display:none; }
 nav > span.menu-toggle i:hover { cursor:pointer; color:#006633; }
-nav img#logo { display:block; width:64px; margin:0 auto; padding:10px 0; }
+nav img#logo { display:block; width:calc(100% - 2em); margin:0.5em 1em; }
 nav a.menu-title { color:#BBCCAA !important; border-bottom:2px solid #113300; }
 nav a.menu-title.active { background-color:#113300; color:#EEDDCC !important; }
 nav a.menu-item { color:#BBCCAA !important; }
