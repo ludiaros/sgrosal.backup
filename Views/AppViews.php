@@ -52,79 +52,19 @@ class AppViews {
 
         self::form_messages_resume($home, $comment_resume);
 
-        self::$html .= "
-        <header>
-        ";
+        $loader = new FilesystemLoader(__DIR__ . '/layout');
+        $twig = new Environment($loader);
 
-        if ($user!=null) {
-            self::$html .= "
-            <span id='info'>
-                <a>
-                    <span id='user'>$name</span>
-                    <span id='role'>$user [$role]</span>
-                </a>
-            ";
-            if (in_array($role, ['devel', 'AX01', 'SI01'])) {
-                self::$html .= "
-                <a id='settings' href='$home/devel/permissions'><i class='fas fa-gears action admin'></i></a>
-                ";
-            }
-            if ($comment_resume!=null) {
-                self::$html .= "
-                <a id='notifications' data-bs-toggle='modal' data-bs-target='#modal-comments'>
-                    <i class='fas fa-triangle-exclamation action notifications'></i>
-                    <span id='notification-count' class='position-absolute bottom-0 translate-middle badge rounded-pill bg-danger'>".count($comment_resume)."</span>
-                </a>
-                ";
-            }
-            else  {
-                self::$html .= "
-                <a id='notifications'>
-                    <i class='fas fa-triangle-exclamation action notifications'></i>
-                    <span id='notification-count' class='position-absolute bottom-0 translate-middle badge rounded-pill bg-danger'>0</span>
-                </a>
-                ";
-            }
-            self::$html .= "
-                <!--
-                <a id='notifications' href='$home/requests'><i class='fas fa-envelope action notifications'></i><span id='notification-count'>0</span></a>
-                -->
-
-                <a href='$home/reload'><i class='fas fa-rotate action logout'></i></a>
-
-                <a href='$home/logout'><i class='fas fa-power-off action logout'></i></a>
-
-                <a class='btn btn-sm' role='button' data-bs-toggle='offcanvas' href='#navigation' aria-controls='navigation'>
-                    <i class='fas fa-bars'></i>
-                </a>
-            </span>
-            ";
-        }
-        else {
-            if ($text!="") {
-                self::$html .= "
-            <span id='info'>
-                <a id='register' href='http://viveroelrosal.com'>$text</a>
-            </span>
-                ";
-                /*self::$html .= "
-            <span id='info'>
-                <a id='register' href='$home/register'>$text</a>
-            </span>
-                ";*/
-            }
-            else {
-                self::$html .= "
-            <span id='info'>
-                <a href='$home/login'><i class='fas fa-sign-in-alt action login'></i></a>
-            </span>
-                ";
-            }
-        }
-
-        self::$html .= "
-        </header>
-        ";
+        self::$html .= $twig->render(
+            'header.html', [
+                'home' => $home,
+                'text' => $text,
+                'name' => $name,
+                'user' => $user,
+                'role' => $role,
+                'comment_resume' => $comment_resume
+            ]
+        );
     }
 
     public static function make_menu($home, $paths, $groups, $role) {

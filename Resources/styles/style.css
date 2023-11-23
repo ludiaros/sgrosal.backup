@@ -8,7 +8,7 @@ body { height:100%; margin:0; padding:0; background:rgba(192, 192, 192, 0.25); f
 header { position:fixed; z-index:99; top:0; right:0; padding:0 10px 5px 15px; border-radius:20px 0 20px 0; background:transparent; }
 header span#logo { display:none; }
 header span#info { float:right; display:flex; align-content:center;  padding:5px 0; }
-header span#info a { padding:0 10px; background:transparent; color:#006633; }
+header span#info a { background:transparent; color:#006633; }
 header span#info a span#user { padding:0; font-weight:bold; font-size:0.85em; display:block; }
 header span#info a span#role { padding:0; font-size:0.75em; display:block; }
 
@@ -125,7 +125,7 @@ a.redirect { color: #198754 !important;}
 
 .select-content { font-size:0.75em !important; }
 
-#info i { font-size:1.75em; }
+#info i { font-size:1.5em; }
 #form_edit_sections img { width:50%; height:auto; margin:0 auto; display:block; clear:both; }
 
 #section-list button { font-size:0.6em !important; border-bottom:1px solid; width:4.75em !important; }
