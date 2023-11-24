@@ -17,6 +17,7 @@
                                 <th>Observaciones</th>
                                 <th>Item</th>
                                 <th class="quantity">Reportado<br/>Detalles</th>
+                                <th class="quantity">Error</th>
                             </tr>
                         </thead>
 
@@ -52,6 +53,11 @@
                                     <p class="quantity {{item.reported != item.expected ? 'outcome' : 'income'}} m-0 p-0">{{item.reported}} / {{item.expected}}</p>
                                     <p class="text-end m-0 p-0">{{item.details|raw}}</p>
                                 </td>
+                                <td>
+                                    {% if (item.reported != item.expected) %}
+                                    <p class="quantity outcome m-0 p-0">{{item.reported > item.expected ? '+' : '-'}} {{(item.reported - item.expected)|abs}}</p>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -64,4 +70,4 @@
             </div>
         </form>
     </div>
-</div>
+</div
