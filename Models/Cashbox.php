@@ -462,11 +462,11 @@ class CashboxModel {
                 $income = PG::query(
                     "
                         SELECT
-                            '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                            DATE(mngmcn.mcnfecha) AS fecha, '$account_id' AS mcncuenta,
                             NULL AS mcntipodoc, NULL AS mcnnumedoc,
                             '0' AS vincedula,
                             'INGRESOS TOTALES' AS tipo,
-                            SUM(mcnvaldebi) AS mcnvaldebi,
+                            SUM(mngmcn.mcnvaldebi) AS mcnvaldebi,
                             0 AS mcnvalcred,
                             NULL AS mcnmoduser, NULL AS mcnmodfec, 'INGRESOS TOTALES' AS docdetalle
                         FROM $m_schema.mngmcn
@@ -475,7 +475,8 @@ class CashboxModel {
                             mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
                             mngmcn.mcnnewfec<='$date_end 23:59:59' AND
                             mngmcn.mcntipodoc NOT LIKE 'E%'
-                        HAVING SUM(mcnvaldebi)>0
+                        GROUP BY DATE(mngmcn.mcnfecha)
+                        HAVING SUM(mngmcn.mcnvaldebi)>0
                     ",
                     $server
                 );
@@ -485,12 +486,12 @@ class CashboxModel {
                 $outcome = PG::query(
                     "
                         SELECT
-                            '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                        DATE(mngmcn.mcnfecha) AS fecha, '$account_id' AS mcncuenta,
                             NULL AS mcntipodoc, NULL AS mcnnumedoc,
                             '0' AS vincedula,
                             'GASTOS FISCALES' AS tipo,
                             0 AS mcnvaldebi,
-                            SUM(mcnvalcred) AS mcnvalcred,
+                            SUM(mngmcn.mcnvalcred) AS mcnvalcred,
                             NULL AS mcnmoduser, NULL AS mcnmodfec, 'GASTOS FISCALES' AS docdetalle
                         FROM $m_schema.mngmcn
                         WHERE
@@ -498,7 +499,8 @@ class CashboxModel {
                             mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
                             mngmcn.mcnnewfec<='$date_end 23:59:59' AND
                             mngmcn.mcntipodoc NOT LIKE 'E%'
-                        HAVING SUM(mcnvalcred)>0
+                        GROUP BY DATE(mngmcn.mcnfecha)
+                        HAVING SUM(mngmcn.mcnvalcred)>0
                     ",
                     $server
                 );

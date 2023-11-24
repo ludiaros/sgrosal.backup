@@ -270,9 +270,11 @@ class Controller {
                         $departments = WorkersModel::get_departments();
                         $cash_regs = ['0'=>'GENERAL', '1'=>'1', '2'=>'2', '3'=>'3', 'PECES'=>'PECES', 'REDES'=>'REDES'];
                         $types = CashboxModel::get_movement_types();
-                        $categories = CashboxModel::get_movement_categories($filter);
                         $accounts = CashboxModel::get_accounts($filter);
                         $banks = CashboxModel::get_banks($filter);
+
+                        $filter['status'] = [1, 2];
+                        $categories = CashboxModel::get_movement_categories($filter);
 
                         CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_edit_movement($path, $movement[0], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories);
