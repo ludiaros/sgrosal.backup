@@ -44,25 +44,7 @@ class Controller {
                     $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-
-                case 'deliver':
-                    /*
-                    if (isset($_POST['action'])) {
-                        PotInventoryModel::add_delivery(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['product_id'],
-                            $_POST['zone_id'],
-                            $_POST['worker_id'],
-                            $_POST['delivered'],
-                            $_POST['observations']
-                        );
-                    }
-                    else {
-                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
-                    }
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-                    */
+                    
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;

@@ -324,7 +324,7 @@ class PotProductionModel {
         );
     }
 
-    public static function get_casts($filter=null) {
+    public static function get_casts($filter=null, $mode=null) {
 
         $where = "pots_casts.status=2 AND pots_casts.available>0";
 
@@ -344,7 +344,8 @@ class PotProductionModel {
                 LEFT JOIN pots_casts_used ON pots_casts_used.cast_id=pots_casts.cast_id
                 WHERE $where
                 GROUP BY pots_casts.cast_id
-            "
+            ",
+            $mode
         );
     }
 
@@ -370,6 +371,16 @@ class PotProductionModel {
 
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
                 $where .= " AND pots_production_orders.status IN (".implode(',', $filter['status']).")";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
+                    )
+                ";
             }
         }
 

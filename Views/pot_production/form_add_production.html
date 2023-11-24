@@ -14,12 +14,12 @@
                         <label class="input-group-text"><i class="fas fa-table"></i></label>
                         <span class="form-control w-auto p-0 px-2 select search" id="casts">
                             <input type="hidden" id="cast_id" name="cast_id" value="{{resume.cast_id}}" />
-                            <input class="border-0" id="cast_id_visible" type="text" size="45" placeholder="Seleccione molde..." autocomplete="off" value="{{resume.cast_id ? casts[resume.cast_id - 2]['cast_description'] : ""}}"/>
+                            <input class="border-0" id="cast_id_visible" type="text" size="45" placeholder="Seleccione molde..." autocomplete="off" value="{{resume.cast_id ? casts[resume.cast_id][1] : ""}}"/>
 
                             <ul class="select-content list-group list-group-flush">
                                 {% for cast in casts %}
-                                <li class="cast_ids list-group-item m-0 p-1" data-value="{{cast.cast_id}}">
-                                    {{cast.cast_description|raw}}
+                                <li class="cast_ids list-group-item m-0 p-1" data-value="{{cast[0]}}">
+                                    {{cast[1]|raw}}
                                 </li>
                                 {% endfor %}
                             </ul>
@@ -92,7 +92,7 @@
                 <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
-                    {% set quantity = casts[resume.cast_id]['quantity'] %}
+                    {% set quantity = casts[resume.cast_id][2] %}
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-hashtag"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="{{resume.cast_id ? quantity : "9999"}}" value="{{resume.cast_id ? quantity : "1"}}" />
@@ -127,7 +127,7 @@
                                     <td class="text-nowrap">
                                         <p class="m-0 p-0">{{item.product}}</p>
                                         <p class="description description-md fst-italic text-secondary m-0 p-0">
-                                            MOLDE: {{casts[item.cast_id - 2]['cast_description']}}
+                                            MOLDE: {{casts[item.cast_id][1]}}
                                         </p>
                                     </td>
                                     <td>

@@ -109,10 +109,10 @@ class Controller {
 
                         $filter['section'] = array("'CEM'");
                         
-                        $casts = PotProductionModel::get_casts($filter);
+                        $casts = PotProductionModel::get_casts($filter, $mode='FIRSTCOLUMNASKEY');
                         $products = PotProductionModel::get_products_by_cast($filter);
                         $requests = PotProductionModel::get_requests_by_cast($filter);
-
+                        
                         $ds_products = null;
                         $ds_requests = null;
 
@@ -122,6 +122,7 @@ class Controller {
                             if ($ds_requests != null) {
                                 $ds_requests = explode("!", $ds_requests[1]);
                             }
+
                             $session[$path]['pot_production']['resume']['cast_id'] = $_POST['cast_id'];
                         }
 
@@ -163,6 +164,7 @@ class Controller {
 
             $status_options = Utilities::get_status_descriptions('all');
             $filter['status_options'] = array_slice($status_options, 2, 2);
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
             $orders = PotProductionModel::get_production_orders($filter);
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;

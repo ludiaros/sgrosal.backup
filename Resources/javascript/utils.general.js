@@ -413,6 +413,11 @@ window.addEvent(
             if ($('requests')!=null) { add_select('request', 'li', '', null, null, null); }
         }
 
+        if($('form_edit_delivery') != null) {
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+        }
+        
+
         if ($('form_update_inventory_control')!=null) {
             $$('input').each(
                 function(input) {
