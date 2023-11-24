@@ -841,7 +841,55 @@ class CashboxModel {
         );
     }
 
-    public static function get_cashbox_balance($queried_by, $cashbox_id, $date_end, $quantity) {
+    public static function get_cashbox_balance($cashbox_id, $end_date) {
+
+        return DB::select(
+            "
+                SELECT
+                    SUM(IF(movements.paid>0, movements.income, 0)) AS income,
+                    SUM(IF(movements.paid>0, movements.outcome, 0)) AS outcome,
+                    SUM(
+                        IF(movements.paid>0, movements.income, 0)
+                        -
+                        IF(movements.paid>0, movements.outcome, 0)
+                    ) + IFNULL(SUM(linked.total), 0) AS total
+                FROM movements
+                LEFT JOIN (
+                    SELECT
+                        movements.parent_id,
+                        SUM(
+                            IF(movement_categories.sum_as_income= 1, (movements.income+movements.outcome), 0)
+                            -
+                            IF(movement_categories.sum_as_income=-1, (movements.income+movements.outcome), 0)
+                        ) AS total
+                    FROM movements
+                    LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                    WHERE
+                        movements.parent_id IS NOT NULL AND
+                        movements.movement_date<'$end_date' AND
+                        /*movement_categories.accountable=TRUE AND*/
+                        movements.category_id!=29 AND
+                        movements.status NOT IN (121,123)
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE
+                    movements.movement_date<'$end_date' AND
+                    movements.cashbox_id=$cashbox_id AND
+                    movements.paid=TRUE AND
+                    movements.status IN (120,121,122)
+            "
+        )[0];
+    }
+
+    public static function pg_get_cashbox_balance($queried_by, $cashbox_id, $date_end, $quantity) {
 
         $account = DB::select(
             "

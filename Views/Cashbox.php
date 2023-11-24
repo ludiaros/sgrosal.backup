@@ -45,6 +45,22 @@ class CashboxViews extends View {
         );
     }
 
+    public static function form_report($path, $filter, $balance, $movements) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_report.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+                'balance' => $balance,
+                'movements' => $movements
+            ]
+        );
+    }
+
     public static function form_add_movement($path, $reference, $workers, $accounts, $banks, $departments, $types, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
