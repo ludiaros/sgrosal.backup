@@ -46,6 +46,7 @@ class Controller {
                     break;
 
                 case 'deliver':
+                    /*
                     if (isset($_POST['action'])) {
                         PotInventoryModel::add_delivery(
                             $_SESSION[$appname]['profile']['id'],
@@ -61,7 +62,7 @@ class Controller {
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-
+                    */
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -85,14 +86,12 @@ class Controller {
 
             $filter['status'] = array();
             $inventory = PotInventoryModel::get_inventory($filter);
-
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $inventory);
             $paged_inventory = $paginator['slice'];
 
             PotInventoryViews::open_container($title);
-            //PotInventoryViews::menu_steps($path, $code);
-            PotInventoryViews::form_filter($path, $filter);
+            #PotInventoryViews::form_filter($path, $filter);
             PotInventoryViews::list_inventory($path, $paged_inventory, $actions);
             PotInventoryViews::form_pagination($path, $paginator);
             PotInventoryViews::close_container();

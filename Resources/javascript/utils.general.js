@@ -536,6 +536,18 @@ window.addEvent(
             $('cast_id_visible').focus();
         }
 
+        if ($$('select-orders') != null) {
+            add_toggle_inventory('select-orders');
+        }
+        
+        if ($$('select-requests') != null) {
+            add_toggle_inventory('select-requests');
+        }   
+
+        if ($$('select-deliveries') != null) {
+            add_toggle_inventory('select-deliveries');
+        }   
+
         if($$('form.add').length>0) {
             $$('i.add').each(
                 function(i) {
@@ -859,6 +871,26 @@ function list_workers_based_day(list_workers) {
     });
 }
 
+function add_toggle_inventory(identifier) {
+    elements = document.querySelectorAll(`.${identifier} `);
+    elements.forEach(
+        function(el) {
+            const selectTitle = el.querySelector('.select-title');
+            selectTitle.addEventListener(
+                'click', 
+                function() {
+                    const selectContent = el.querySelector('.select-content');
+                    if (selectContent.style.display === 'none' || selectContent.style.display === '') {
+                        selectContent.style.display = 'block';
+                    } else {
+                        selectContent.style.display = 'none';
+                    }
+                }
+            );
+        }    
+    );
+}
+
 function add_select(identifier, container, form_id, chains, fields, istaglist) {
 
     if ($(identifier + '_id_visible')!=null) {
@@ -1042,3 +1074,5 @@ function formatNumber(num) {
         .replace(".", ",") // replace decimal point character with ","
         .replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1."); // use " " as a separator
 }
+
+
