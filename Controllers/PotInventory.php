@@ -80,18 +80,15 @@ class Controller {
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-1 months"));
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
-            $filter['department'] = array(2,3,4,5);
-            $workers = WorkersModel::get_workers($filter);
-
-            $filter['status'] = array();
             $inventory = PotInventoryModel::get_inventory($filter);
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $inventory);
             $paged_inventory = $paginator['slice'];
 
             PotInventoryViews::open_container($title);
-            #PotInventoryViews::form_filter($path, $filter);
+            PotInventoryViews::form_filter($path, $filter);
             PotInventoryViews::list_inventory($path, $paged_inventory, $actions);
             PotInventoryViews::form_pagination($path, $paginator);
             PotInventoryViews::close_container();

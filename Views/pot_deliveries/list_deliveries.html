@@ -1,0 +1,56 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>Zona</th>
+                <th>[C&oacute;digo] <br/>Descripci&oacute;n</th>
+                <th>Entregado</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for delivery in deliveries %}
+            <tr class="table-{{request.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+               <td>{{delivery.zone_name|raw}}</td> 
+               <td>
+                    <p class="m-0 p-0" title="Producto: {{delivery.product_id}}">[{{delivery.product_id}}]</p>
+                    <p class="m-0 p-0" title="Descripción: {{delivery.product_description}}">{{delivery.product_description}}</p>
+               </td>
+               <td>
+                    <span class="select-deliveries">
+                        <div class='select-title' style="cursor: pointer;">
+                            <span class='quantity {{ delivery.delivered < delivery.quantity ? "outcome" : "income" }}'>
+                                {{ delivery.delivered | number_format(0, '.', ',') }} de {{delivery.quantity}}
+                            </span>
+                            <i class='fas fa-caret-down'></i>
+                        </div>
+                        <div class="select-content">
+                            {% if delivery.list is not empty %}
+                                {% set lists = delivery.list|split('!') %}
+                                {% for list in lists %}
+                                    {% set list_detail = list|split('|') %}
+                                    <span>
+                                        [{{list_detail[2]}}]
+                                        <br/>
+                                        {{ list_detail[0] }}
+                                        <br/>
+                                        <b>{{ list_detail[1] }} unidades</b> para 
+                                        <b>{{ list_detail[3]|raw }}</b> 
+                                    </span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </span>
+               </td>
+               <td>
+                {% if actions['deliver'] is defined and delivery['delivered'] < delivery['quantity'] %}
+                <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/deliver/{{delivery.product_id}}/{{delivery.zone_id|url_encode}}}" title="Reportar entrega">
+                    <i class="fas fa-truck-ramp-box"></i></a>
+                {% endif %}
+               </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -2,9 +2,27 @@
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
+require __DIR__ . '/../vendor/autoload.php';
 
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 class PotDeliveriesViews extends View {
 
+    public static function list_deliveries($path, $workers, $zones, $deliveries, $delivery, $actions) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_deliveries');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'list_deliveries.html',
+            [
+                'path' => $path,
+                'workers' => $workers,
+                'zones' => $zones,
+                'deliveries' => $deliveries,
+                'delivery' => $delivery,
+                'actions' => $actions
+            ]
+        );
+    }
     public static function form_filter($path, $filter) {
         parent::$html .= "
                 <div class='form-filter'>
@@ -20,7 +38,7 @@ class PotDeliveriesViews extends View {
         ";
     }
 
-    public static function list_deliveries($path, $workers, $zones, $deliveries, $delivery, $actions) {
+    public static function list_deliveries1($path, $workers, $zones, $deliveries, $delivery, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
                     <div class='card complete' style='width:calc(45% - 20px);'>

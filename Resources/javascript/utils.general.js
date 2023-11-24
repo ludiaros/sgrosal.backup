@@ -880,11 +880,7 @@ function add_toggle_inventory(identifier) {
                 'click', 
                 function() {
                     const selectContent = el.querySelector('.select-content');
-                    if (selectContent.style.display === 'none' || selectContent.style.display === '') {
-                        selectContent.style.display = 'block';
-                    } else {
-                        selectContent.style.display = 'none';
-                    }
+                    selectContent.classList.toggle('toggle');
                 }
             );
         }    

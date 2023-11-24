@@ -174,9 +174,9 @@ class PotRequestsModel {
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (
-                        LOWER(zones_for_pots.zone_name) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(zones_for_pots.zone_name) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
                         OR
-                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(products.product_description) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
                     )
                 ";
             }

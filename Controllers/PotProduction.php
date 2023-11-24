@@ -19,6 +19,7 @@ class Controller {
         $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -56,6 +57,11 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
                     }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+                
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -159,11 +165,15 @@ class Controller {
             $filter['status_options'] = array_slice($status_options, 2, 2);
 
             $orders = PotProductionModel::get_production_orders($filter);
-            
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $orders);
+            $paged_orders = $paginator['slice'];
+
             PotProductionViews::open_container($home, $path, $group, $title);
             PotProductionViews::form_actions($path, $actions);
             PotProductionViews::form_filter($path, $filter);
-            PotProductionViews::list_production_orders($path, $filter, $orders, $actions);
+            PotProductionViews::list_production_orders($path, $filter, $paged_orders , $actions);
+            PotProductionViews::form_pagination($path, $paginator);
             PotProductionViews::close_container();
         }
 

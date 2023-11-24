@@ -38,6 +38,11 @@ class Controller {
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'add':
                     if(isset($_POST['delete'])) {
@@ -80,7 +85,7 @@ class Controller {
 
                         $filter['section'] = array("'CEM'");
                         $products = ProductsModel::get_products($filter);
-
+                        
                         $items = isset($session[$path]['pot_requests']['items']) ? $session[$path]['pot_requests']['items'] : null;
 
                         PotRequestsViews::open_container($home, $path, $group, $title);
@@ -142,11 +147,15 @@ class Controller {
             $filter['status_options'] = array_slice($status_options, 0, 3);
 
             $requests = PotRequestsModel::get_requests($filter);
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $requests);
+            $paged_requests = $paginator['slice'];
 
             PotRequestsViews::open_container($home, $path, $group, $title);
             PotRequestsViews::form_actions($path, $actions);
             PotRequestsViews::form_filter($path, $filter);
-            PotRequestsViews::list_requests($path, $requests, $actions);
+            PotRequestsViews::list_requests($path, $paged_requests, $actions);
+            PotRequestsViews::form_pagination($path, $paginator);
             PotRequestsViews::close_container();
         }
 
