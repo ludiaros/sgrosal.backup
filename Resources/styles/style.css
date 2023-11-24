@@ -50,7 +50,7 @@ main.unlogged { text-align:center; }
 main.unlogged > * { text-align:left; }
 
 section { height:calc(100% - 1px); }
-section > h1.title { border-bottom:1px solid #006633; margin-right:10px; color:#006633; font-size:1.2em; font-weight:bold; }
+section > h1.title { margin-right:10px; color:#006633; font-size:1.2em; font-weight:bold; }
 section > h1.title a.link-default { color:#006633 !important; }
 section > h1.title a.link-default i { font-size:0.75em !important; }
 section > div { margin:0 auto; padding:0; }

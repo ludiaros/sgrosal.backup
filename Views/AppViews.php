@@ -25,7 +25,7 @@ class AppViews {
 
     public static function open_content_area() {
         self::$html .= "
-        <main class='vh-100 m-0 p-2'>
+        <main class='vh-100 m-0 px-2 py-1'>
         ";
     }
 

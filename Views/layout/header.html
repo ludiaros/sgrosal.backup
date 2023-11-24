@@ -2,11 +2,11 @@
     {% if (user != null) %}
     <span id="info">
         <div class="text-success fw-bold gap-0 m-0 p-0 me-4">
-            <p class="m-0 p-0">{{name}}</p>
+            <p class="m-0 p-0" style="font-size:0.9em;">{{name}}</p>
             <p class="m-0 p-0 fst-italic" style="font-size:0.8em;">{{user}} [{{role}}]</p>
         </div>
 
-        <div class="d-inline-flex flex-row gap-3">
+        <div class="d-inline-flex flex-row pt-1 gap-3">
             {% if (role in ['devel', 'AX01', 'SI01']) %}
             <a id="settings" href="{{home}}/devel/permissions"><i class="fas fa-gears action admin"></i></a>
             {% endif %}
