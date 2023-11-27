@@ -26,18 +26,23 @@ class MaterialRequestsModel {
         if ($status == true) {
 
             $request = DB::select("SELECT MAX(material_request_id) as material_request_id from material_requests");
-
             $inserts = [];
 
             foreach ($materials as $material) {
-                $inserts[] = "(" .$request[0]['material_request_id'] .", '". $material['product_id'] ."' , '" . $material['details'] . "' ," . $material['quantity'] . ")";
+                $inserts[] = "
+                (
+                    ".$request[0]['material_request_id'] .", '".$material['product_id']."', 
+                    '".$material['details']."',
+                    ".$material['quantity']."
+                )
+                ";
             }
 
             if (count($inserts)>0) {
                 $status = DB::insert(
                     "
                         INSERT INTO loaned_materials (material_request_id, product_id, details, quantity)
-                        VALUES ". implode(',', $inserts)."
+                        VALUES ".implode(',', $inserts)."
                     "
                 );
             }
