@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
@@ -17,6 +17,7 @@ class Controller {
         include_once("./Views/PotInventory.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -65,11 +66,12 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
             $inventory = PotInventoryModel::get_inventory($filter);
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $inventory);
             $paged_inventory = $paginator['slice'];
 
-            PotInventoryViews::open_container($title);
+            PotInventoryViews::open_container($home, $path, $group, $title);
             PotInventoryViews::form_filter($path, $filter);
             PotInventoryViews::list_inventory($path, $paged_inventory, $actions);
             PotInventoryViews::form_pagination($path, $paginator);

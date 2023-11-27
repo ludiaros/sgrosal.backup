@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
@@ -17,6 +17,7 @@ class Controller {
         include_once("./Views/PotDeliveries.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
@@ -70,7 +71,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
                         $zones = PotRequestsModel::get_zones(null);
 
-                        PotDeliveriesViews::open_container($title);
+                        PotDeliveriesViews::open_container($home, $path, $group, $title);
                         PotDeliveriesViews::form_edit_delivery($path,$delivery, $zones, $workers);
                         PotDeliveriesViews::close_container();
                     }
@@ -82,7 +83,6 @@ class Controller {
             }
         }
         else {
-
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
@@ -93,11 +93,12 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
             $deliveries = PotDeliveriesModel::get_deliveries($filter);
+            
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $deliveries);
             $paged_deliveries = $paginator['slice'];
 
-            PotDeliveriesViews::open_container($title);
+            PotDeliveriesViews::open_container($home, $path, $group, $title);
             PotDeliveriesViews::form_filter($path, $filter);
             PotDeliveriesViews::list_deliveries($path, $paged_deliveries, $actions);
             PotDeliveriesViews::form_pagination($path, $paginator);

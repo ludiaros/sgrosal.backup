@@ -53,6 +53,7 @@ class Controller {
 
                         if ($_POST['action'] == 'CREATE') {
                             $items = isset($_SESSION[$appname][$path]['pot_requests']['items']) ? $_SESSION[$appname][$path]['pot_requests']['items'] : null;
+
                             foreach($items as $item) {
                                 PotRequestsModel::add_pot_request(
                                     $_SESSION[$appname]['profile']['id'],
@@ -71,7 +72,6 @@ class Controller {
                             if (isset($_POST['product_id']) && $_POST['product_id'] != '') {
                                 $_SESSION[$appname][$path]['pot_requests']['items'][$_POST['product_id']] = $_POST;
                             }
-
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
                     } 
@@ -84,6 +84,7 @@ class Controller {
                         $filter['zones'] = array_flip($zones);
 
                         $filter['section'] = array("'CEM'");
+
                         $products = ProductsModel::get_products($filter);
                         
                         $items = isset($session[$path]['pot_requests']['items']) ? $session[$path]['pot_requests']['items'] : null;
@@ -108,8 +109,10 @@ class Controller {
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         echo "<script>window.history.go(-1);</script>";
-                    } else {
+                    } 
+                    else {
                         $request = PotRequestsModel::get_pot_request(array($paths[3], $paths[4]));
+
                         PotRequestsViews::open_container($home, $path, $group, $title);
                         PotRequestsViews::form_edit_request($path, $request[0]);
                         PotRequestsViews::close_container();
@@ -118,10 +121,12 @@ class Controller {
                 
                 case 'view':
                     $requests = PotRequestsModel::get_requests_by_id($paths[3], $paths[4]);
+
                     PotRequestsViews::open_container($home, $path, $group, $title);
                     PotRequestsViews::form_view_requests($path, $requests);
                     PotRequestsViews::close_container();
                     break;
+
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -140,13 +145,12 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-1 months"));
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [100, 101, 102];
             
-            $status_options = Utilities::get_status_descriptions('requests');
-            $filter['status_options'] = array_slice($status_options, 0, 3);
+            $filter['status_options'] = array_slice(Utilities::get_status_descriptions('requests'), 0, 3);
 
             $requests = PotRequestsModel::get_requests($filter);
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $requests);
             $paged_requests = $paginator['slice'];

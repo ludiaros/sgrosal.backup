@@ -29,26 +29,6 @@ class Controller {
 
             switch ($paths[2]) {
                 case 'filter':
-                    /* ES IMPORTANTE (?) lo comento por el momento.
-                    if (isset($_POST['checkall'])) {
-                        foreach (explode(',', $_POST['checkall']) as $section) {
-                            $_SESSION[$appname][$path]['filter']['sections'][$section] = $section;
-                            $_SESSION[$appname][$path]['filter']['checkall'] = true;
-                        }
-                    }
-                    if (isset($_POST['uncheckall'])) {
-                        foreach (explode(',', $_POST['uncheckall']) as $section) {
-                            unset($_SESSION[$appname][$path]['filter']['sections'][$section]);
-                            unset($_SESSION[$appname][$path]['filter']['checkall']);
-                        }
-                    }
-                    if (isset($_POST['check'])) {
-                        $_SESSION[$appname][$path]['filter']['sections'][$_POST['check']] = $_POST['check'];
-                    }
-                    if (isset($_POST['uncheck'])) {
-                        unset($_SESSION[$appname][$path]['filter']['sections'][$_POST['uncheck']]);
-                    }
-                    */
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
@@ -71,9 +51,9 @@ class Controller {
                     }
 
                     if (isset($_POST['action'])) {
-
                         if ($_POST['action'] == 'CREATE') {
                             $items = isset($_SESSION[$appname][$path]['pot_production']['items']) ? $_SESSION[$appname][$path]['pot_production']['items'] : null;
+                            
                             foreach($items as $item) {
                                 PotProductionModel::add_production_order(
                                     $_SESSION[$appname]['profile']['id'],
@@ -89,16 +69,15 @@ class Controller {
                         }
 
                         if ($_POST['action'] == 'ADD') {
-
                             if (isset($_POST['cast_id']) && $_POST['cast_id'] != '' && isset($_POST['product_id']) && $_POST['product_id'] != '' && isset($_POST['worker_id']) && $_POST['worker_id'] != '') {
 
                                 $worker = WorkersModel::get_worker($_POST['worker_id'])[0];
                                 $product = ProductsModel::get_product($_POST['product_id'])[0];
+
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']] = $_POST;
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['worker_name'] = $worker['name'];
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['product'] = $product['product_description'];
                             }
-
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
                     } 
@@ -115,9 +94,9 @@ class Controller {
                         
                         $ds_products = null;
                         $ds_requests = null;
-
                         if (isset($_POST['cast_id']) && $_POST['cast_id'] != '') {
                             $ds_products[$_POST['cast_id']] = (isset($products[$_POST['cast_id']])) ? $products[$_POST['cast_id']] : null; 
+
                             $ds_requests = (isset($requests[$_POST['cast_id']])) ? $requests[$_POST['cast_id']] : null;
                             if ($ds_requests != null) {
                                 $ds_requests = explode("!", $ds_requests[1]);
@@ -149,7 +128,6 @@ class Controller {
             }
         }
         else {
-
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
@@ -160,13 +138,13 @@ class Controller {
 
             $filter['order_date_ini'] = isset($session[$path]['filter']['order_date_ini']) ? $session[$path]['filter']['order_date_ini'] : date('Y-m-d', strtotime("-2 days"));
             $filter['order_date_end'] = isset($session[$path]['filter']['order_date_end']) ? $session[$path]['filter']['order_date_end'] : date('Y-m-d');
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [2, 3];
 
-            $status_options = Utilities::get_status_descriptions('all');
-            $filter['status_options'] = array_slice($status_options, 2, 2);
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['status_options'] = array_slice(Utilities::get_status_descriptions('all'), 2, 2);
 
             $orders = PotProductionModel::get_production_orders($filter);
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $orders);
             $paged_orders = $paginator['slice'];

@@ -25,7 +25,6 @@ class Controller {
             }
 
             switch ($paths[2]) {
-                
                 case 'filter':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="SEARCH") {
@@ -93,11 +92,10 @@ class Controller {
                     else {
 
                         $session = $_SESSION[$appname];
-
                         $filter['employee'] = true;
+
                         $workers = WorkersModel::get_workers($filter);
                         $products = ProductsModel::get_products(null, $mode = 'FIRSTCOLUMNASKEY');
-
                         $resume = isset($session[$path]['material_requests']['resume']) ? $session[$path]['material_requests']['resume'] : null;
                         $items = isset($session[$path]['material_requests']['materials']) ? $session[$path]['material_requests']['materials'] : null;
 
@@ -152,7 +150,6 @@ class Controller {
                                 );
                             }
                         }
-
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     break;
@@ -162,6 +159,7 @@ class Controller {
                         $paths[3], 
                         $paths[4]
                         )[0];
+
                     if ($loaned_material['quantity'] == $loaned_material['received']) {
                         MaterialRequestsModel::deliver_material(
                             $paths[3], 
@@ -188,14 +186,12 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
-
             $filter['material'] = isset($session[$path]['filter']['material']) ? $session[$path]['filter']['material'] : '';
-            
             $filter['worker'] = isset($session[$path]['filter']['worker'])  ? $session[$path]['filter']['worker']   : '';
-
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [220];
 
             $filter['status_options'] = Utilities::get_status_descriptions('material_requests');
+            
             $loaned_materials = MaterialRequestsModel::get_loaned_materials($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;

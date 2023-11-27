@@ -4,6 +4,7 @@
             <input class="form-control w-auto" type="date" name="order_date_ini" value="{{filter.order_date_ini}}"/>
             <input class="form-control w-auto"  type="date" name="order_date_end" value="{{filter.order_date_end}}"/>
             <input class="form-control w-auto" type="text" name="keyword" size="25" placeholder="Responsable/Matera..." value="{{filter.keyword}}"/>
+            
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
             <ul class="dropdown-menu p-0">
                 {% for option in filter.status_options %}
