@@ -866,7 +866,7 @@ class CashboxModel {
                     LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
                     WHERE
                         movements.parent_id IS NOT NULL AND
-                        movements.movement_date<'$end_date' AND
+                        /*movements.movement_date<'$end_date' AND*/
                         /*movement_categories.accountable=TRUE AND*/
                         movements.category_id!=29 AND
                         movements.status NOT IN (121,123)
