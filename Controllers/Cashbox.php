@@ -480,11 +480,12 @@ class Controller {
                     $filter['accounts'] = CashboxModel::get_accounts($filter);
                     $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
+                    $cashbox = CashboxModel::get_cashbox($filter['account'])[0];
                     $balance = CashboxModel::get_cashbox_balance($filter['account'], $filter['date_ini']);
                     $movements = CashboxModel::get_movements($filter);
 
                     CashboxViews::open_container($home, $path, $group, $title);
-                    CashboxViews::form_report($path, $filter, $balance, $movements);
+                    CashboxViews::form_report($path, $filter, $cashbox, $balance, $movements);
                     CashboxViews::close_container();
                     break;
 

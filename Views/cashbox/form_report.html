@@ -10,6 +10,8 @@
             <div class="col-sm-12 border">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-vault"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" size="50" value="{{cashbox.account_id}} - {{cashbox.account_name}}" readonly />
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="date" name="date_ini" value="{{filter.date_ini}}" readonly />
                         <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{filter.date_end}}" />

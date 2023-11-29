@@ -45,7 +45,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_report($path, $filter, $balance, $movements) {
+    public static function form_report($path, $filter, $cashbox, $balance, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -55,6 +55,7 @@ class CashboxViews extends View {
             [
                 'path' => $path,
                 'filter' => $filter,
+                'cashbox' => $cashbox,
                 'balance' => $balance,
                 'movements' => $movements
             ]
