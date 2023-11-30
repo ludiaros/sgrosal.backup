@@ -474,8 +474,8 @@ class Controller {
                     $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
                     $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
                     $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
-                    $filter['status']       = [121, 122];
-                    $filter['showall']      = true;
+                    $filter['status']       = [120, 121, 122];
+                    $filter['showall']      = false;
 
                     $filter['accounts'] = CashboxModel::get_accounts($filter);
                     $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
