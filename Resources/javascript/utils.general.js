@@ -416,7 +416,7 @@ window.addEvent(
         if($('form_edit_delivery') != null) {
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
         }
-        
+
         if($('form_add_candidate') != null) {
             if ($('candidates')!=null) { add_select('candidate', 'li', 'form_add_candidate', null, null, null); }
         }
@@ -547,14 +547,14 @@ window.addEvent(
         if ($$('select-orders') != null) {
             add_toggle_inventory('select-orders');
         }
-        
+
         if ($$('select-requests') != null) {
             add_toggle_inventory('select-requests');
-        }   
+        }
 
         if ($$('select-deliveries') != null) {
             add_toggle_inventory('select-deliveries');
-        }   
+        }
 
         if($$('form.add').length>0) {
             $$('i.add').each(
@@ -885,13 +885,13 @@ function add_toggle_inventory(identifier) {
         function(el) {
             const selectTitle = el.querySelector('.select-title');
             selectTitle.addEventListener(
-                'click', 
+                'click',
                 function() {
                     const selectContent = el.querySelector('.select-content');
                     selectContent.classList.toggle('toggle');
                 }
             );
-        }    
+        }
     );
 }
 
@@ -1036,7 +1036,7 @@ function calculate_fees(quantity, interest, fee) {
     var q = parseFloat(quantity);
     var i = parseFloat(interest) / 100;
     var f = parseFloat(fee);
-    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.01) * 0.01;
+    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.001) * 0.001;
 }
 
 function calculate_payments(due_date, period, balance, interest, fees) {
@@ -1078,5 +1078,3 @@ function formatNumber(num) {
         .replace(".", ",") // replace decimal point character with ","
         .replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1."); // use " " as a separator
 }
-
-
