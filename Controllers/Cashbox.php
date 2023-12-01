@@ -175,24 +175,26 @@ class Controller {
                             );
 
                             $cashboxes = CashboxModel::get_accounts($filter);
+                            $queries = CashboxModel::get_queries($filter);
                             $transfers = CashboxModel::get_transfers($filter);
 
                             $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
 
                             CashboxViews::open_container($home, $path, $group, $title);
-                            CashboxViews::form_transfer($path, $cashboxes, $cashbox_id, $_POST['date_end'], $transfers, $balance);
+                            CashboxViews::form_transfer($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $_POST['date_end'], $transfers, $balance);
                             CashboxViews::close_container();
                         }
                     }
                     else {
                         $cashboxes = CashboxModel::get_accounts($filter);
+                        $queries = CashboxModel::get_queries($filter);
                         $transfers = CashboxModel::get_transfers($filter);
 
                         $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
                         $date_end = date('Y-m-d', strtotime("-1 DAYS"));
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_transfer($path, $cashboxes, $cashbox_id, $date_end, $transfers, $query=null);
+                        CashboxViews::form_transfer($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $date_end, $transfers, $query=null);
                         CashboxViews::close_container();
                     }
                     break;
