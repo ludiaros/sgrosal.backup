@@ -76,6 +76,17 @@ window.addEvent(
             );
         }
 
+        if (document.querySelector('#rules_select_visible') != null) {
+            document.querySelector('#rules_select_visible').addEventListener(
+                'change',
+                function (e) {
+                    const selectedRule = e.target.options[e.target.selectedIndex];
+                    const pathToGo = selectedRule.getAttribute('data-path');
+                    window.location.href = pathToGo;
+                }
+            )
+        }
+
         if (document.querySelector('.cancel') != null) {
             document.querySelector('.cancel').addEvent(
                 'click',
@@ -395,6 +406,21 @@ window.addEvent(
             if ($('associates') != null) { add_select('associate', 'li', 'form_add_project', null, null, null);}
         }
 
+        if($('form_add_production') != null) {
+            if ($('casts')!=null) { add_select('cast', 'li', 'form_add_production', null, null, null); }
+            if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+            if ($('requests')!=null) { add_select('request', 'li', '', null, null, null); }
+        }
+
+        if($('form_edit_delivery') != null) {
+            if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
+        }
+
+        if($('form_add_candidate') != null) {
+            if ($('candidates')!=null) { add_select('candidate', 'li', 'form_add_candidate', null, null, null); }
+        }
+
         if ($('form_update_inventory_control')!=null) {
             $$('input').each(
                 function(input) {
@@ -516,6 +542,18 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'span', '', null, null, null); }
             if ($('requests')!=null) { add_select('request', 'span', '', null, null, null); }
             $('cast_id_visible').focus();
+        }
+
+        if ($$('select-orders') != null) {
+            add_toggle_inventory('select-orders');
+        }
+
+        if ($$('select-requests') != null) {
+            add_toggle_inventory('select-requests');
+        }
+
+        if ($$('select-deliveries') != null) {
+            add_toggle_inventory('select-deliveries');
         }
 
         if($$('form.add').length>0) {
@@ -839,6 +877,22 @@ function list_workers_based_day(list_workers) {
         `;
         schedule_tbody.appendChild(newRow);
     });
+}
+
+function add_toggle_inventory(identifier) {
+    elements = document.querySelectorAll(`.${identifier} `);
+    elements.forEach(
+        function(el) {
+            const selectTitle = el.querySelector('.select-title');
+            selectTitle.addEventListener(
+                'click',
+                function() {
+                    const selectContent = el.querySelector('.select-content');
+                    selectContent.classList.toggle('toggle');
+                }
+            );
+        }
+    );
 }
 
 function add_select(identifier, container, form_id, chains, fields, istaglist) {
