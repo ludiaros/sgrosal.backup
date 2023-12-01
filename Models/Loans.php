@@ -509,8 +509,10 @@ class LoansModel {
                 SELECT
                     SUM(quantity) AS quantity,
                     SUM(payments.capital) AS paid,
-                    SUM(payments.interests+payments.penalties) AS revenue
+                    SUM(payments.interests+payments.penalties) AS revenue,
+                    SUM(pending.interests+pending.penalties) AS interest
                 FROM loans
+
                 LEFT JOIN (
                     SELECT
                         loan_id,
@@ -520,6 +522,17 @@ class LoansModel {
                     FROM loan_payments
                     GROUP BY loan_id
                 ) AS payments ON payments.loan_id=loans.loan_id
+
+                LEFT JOIN (
+                    SELECT
+                        loan_id,
+                        SUM(interest) AS interests,
+                        SUM(penalty) AS penalties
+                    FROM loan_payments
+                    WHERE received=0
+                    GROUP BY loan_id
+                ) AS pending ON pending.loan_id=loans.loan_id
+
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
                 WHERE $where

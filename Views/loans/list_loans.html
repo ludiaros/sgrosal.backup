@@ -64,12 +64,11 @@
                 <td></td>
                 <td></td>
                 <td></td>
-                <td></td>
                 <td class="quantity">TOTAL</td>
-                <td class="quantity">$ {{totals.revenue|number_format(2, ",", ".")}}</td>
                 <td class="quantity outcome">$ {{totals.quantity|number_format(0, ",", ".")}}</td>
+                <td class="quantity outcome">$ {{totals.interest|number_format(0, ",", ".")}}</td>
                 <td class="quantity income">$ {{totals.paid|number_format(0, ",", ".")}}</td>
-                <td class="quantity {{(totals.paid<totals.quantity ? 'outcome' : 'income')}}">$ {{(totals.paid-totals.quantity)|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{(totals.paid < totals.quantity ? 'outcome' : 'income')}}">$ {{(totals.quantity + totals.interest - totals.paid)|number_format(0, ",", ".")}}</td>
                 <td></td>
             </tr>
         </tfoot>
