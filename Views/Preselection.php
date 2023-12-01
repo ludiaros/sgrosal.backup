@@ -23,5 +23,34 @@ class PreselectionViews extends View {
             ]
         );
     }
+
+    public static function list_preselected_candidates($path, $preselected_candidates, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/preselection');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_preselected_candidates.html',
+            [
+                'path' => $path,
+                'preselected_candidates' => $preselected_candidates,
+                'actions' => $actions
+            ]
+        );
+    }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/preselection');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+    }
 }
 ?>

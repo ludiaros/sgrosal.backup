@@ -24,7 +24,22 @@ class Controller {
 
             switch ($paths[2]) {
                 case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
+
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'add':
                     if(isset($_POST['action'])) {
                         PreselectionViews::pre($_POST);
@@ -42,6 +57,8 @@ class Controller {
                                 $_POST['application_date'],
                                 $_POST['preselected']
                             );
+
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                     } 
                     else {
@@ -50,7 +67,7 @@ class Controller {
                             $session[$path]['preselection']['resume']['candidate_id'] = $_POST['candidate_id'];
                         }
 
-                        $candidates = PreselectionModel::get_candidates($mode = 'FIRSTCOLUMNASKEY');
+                        $candidates = PreselectionModel::get_candidates(null, $mode = 'FIRSTCOLUMNASKEY');
                         $positions = Utilities::get_deparments_positions();
                         $resume = isset($session[$path]['preselection']['resume']) ? $session[$path]['preselection']['resume'] : null;
 
@@ -67,8 +84,26 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
+            $session = $_SESSION[$appname];
+
+            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231];
+
+            $filter['status_options'] = Utilities::get_status_descriptions('preselection');
+
+            $preselected_candidates = PreselectionModel::get_candidates($filter);
+
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $preselected_candidates);
+            $paged_preselected_candidates = $paginator['slice'];
+
             PreselectionViews::open_container($home, $path, $group, $title);
             PreselectionViews::form_actions($path, $actions);
+            PreselectionViews::form_filter($path, $filter);
+            PreselectionViews::list_preselected_candidates($path, $paged_preselected_candidates, $actions);
+            PreselectionViews::form_pagination($path, $paginator);
             PreselectionViews::close_container();
         }
 

@@ -72,18 +72,20 @@ class PreselectionModel {
         return $status;
     }
 
-    public static function get_candidates($mode=null) {
-
-        $where = "user_data.is_employee = 0 AND user_data.is_client = 0 AND user_data.is_provider = 0";
+    public static function get_candidates($filter = null,$mode=null) {
+        $where = self::get_filter_query($filter);
         $order = "user_data.name";
 
         return DB::select(
             "
                 SELECT
                     user_data.user_data_id AS candidate_id,
-                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames, user_data.name, user_data.photo,
-                    user_data.address, user_data.city, user_data.phone as phones, user_data.email
-                FROM user_data
+                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames, user_data.name, user_data.address, user_data.city, user_data.phone as phones, user_data.email,
+                    application.application_id, application.application_date, department_positions.position_name,
+                    application.is_preselected
+                FROM application
+                LEFT JOIN user_data ON user_data.user_data_id = application.user_data_id
+                LEFT JOIN department_positions ON department_positions.position_id = application.position_id
                 WHERE $where
                 GROUP BY user_data.user_data_id
                 ORDER BY $order
@@ -106,6 +108,80 @@ class PreselectionModel {
                 WHERE $where
             "
         );
+    }
+
+    public static function get_filter_query($filter) {
+        $where = "1";
+
+        if($filter != null) {
+
+            if (isset($filter['stage'])) {
+
+                switch($filter['stage']) {
+
+                    case 'interview':
+                        $where .= " AND application.is_preselected = 1";
+                        break;
+    
+                    case 'test':
+                        $where .= " AND application.is_preselected = 1 AND application.is_interviewed = 1";
+                        break;
+                    
+                    case 'induction':
+                        $where .= " AND application.is_preselected = 1 AND application.is_interviewed = 1 AND application.is_tested = 1";
+                        break;
+                    
+                    case 'hired':
+                        $where .= " AND application.is_preselected = 1 AND application.is_interviewed = 1 AND application.is_tested = 1 AND application.is_inducted = 1";
+                }
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND application.application_date >= '".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND application.application_date <= '".$filter['date_end']."'";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower($filter['keyword'])."%'
+                        OR
+                        LOWER(user_data.document_number) LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status'])) {
+
+                $where .= " AND (";
+                $firstCondition = true;
+                foreach ($filter['status'] as $status_opt) {
+                    switch ($status_opt) {
+                        case 230:
+                            if (!$firstCondition) {
+                                $where .= " OR ";
+                            }
+                            $where .= "application.is_preselected = 1";
+                            $firstCondition = false;
+                            break;
+                        case 231:
+                            if (!$firstCondition) {
+                                $where .= " OR ";
+                            }
+                            $where .= "application.is_preselected = 0";
+                            $firstCondition = false;
+                            break;
+                    }
+                }
+
+                $where .= ")";
+            }
+        }
+
+        return $where;
     }
 }
 ?>

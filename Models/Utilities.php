@@ -106,7 +106,7 @@ class Utilities {
             "
                 SELECT position_id, position_name
                 FROM department_positions
-                WHERE status = 2
+                WHERE 1
             "
         );
     }
