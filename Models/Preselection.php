@@ -82,7 +82,7 @@ class PreselectionModel {
                     user_data.user_data_id AS candidate_id,
                     user_data.document_type, user_data.document_number, user_data.names, user_data.surnames, user_data.name, user_data.address, user_data.city, user_data.phone as phones, user_data.email,
                     application.application_id, application.application_date, department_positions.position_name,
-                    application.is_preselected
+                    application.is_preselected, application.is_interviewed, application.is_tested, application.is_inducted
                 FROM application
                 LEFT JOIN user_data ON user_data.user_data_id = application.user_data_id
                 LEFT JOIN department_positions ON department_positions.position_id = application.position_id

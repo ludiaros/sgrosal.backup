@@ -6,6 +6,7 @@
                 <th>Fecha aplicaci&oacute;n</th>
                 <th>Candidato</th>
                 <th>Posici&oacute;n</th>
+                <th>Contacto</th>
                 <th class='actions'></th>
             </tr>
         </thead>
@@ -27,6 +28,10 @@
                     <p class="m-0 p-0" >
                         {{ preselected.position_name }}
                     </p>
+               </td>
+               <td>
+                    <p class="m-0 p-0" title="Número: {{preselected.phones}}">{{preselected.phones}}</p>
+                    <p class="m-0 p-0" title="Correo electrónico: {{preselected.email}}">{{preselected.email}}</p>
                </td>
                <td class="actions text-nowrap" style="padding-right: 8px;">
                     {% for action in actions %}
