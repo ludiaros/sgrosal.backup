@@ -1,0 +1,49 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Fecha aplicaci&oacute;n</th>
+                <th>Candidato</th>
+                <th>Posici&oacute;n</th>
+                <th>Contacto</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for preselected in preselected_candidates %}
+            <tr class="table-{{preselected.is_preselected == 1 ? "success":"danger"}}">
+                {% if preselected.is_preselected == 1 %}
+                <td class="text-center"><span class="badge rounded-circle status enabled" title="Candidato preseleccionado"><i class="fas fa-check-circle"></i></span></td>
+                {% else %}
+                <td class="text-center"><span class="badge rounded-circle status disabled" title="Candidato NO preseleccionado"><i class="fas fa-times-circle"></i></span></td>
+                {% endif %}
+               <td>{{preselected.application_date}}</td> 
+               <td>
+                    <p class="m-0 p-0" title="C.C: {{preselected.document_number}}">{{preselected.document_number}}</p>
+                    <p class="m-0 p-0" title="Nombre: {{preselected.name}}">{{preselected.name}}</p>
+               </td>
+               <td>
+                    <p class="m-0 p-0" >
+                        {{ preselected.position_name }}
+                    </p>
+               </td>
+               <td>
+                    <p class="m-0 p-0" title="Número: {{preselected.phones}}">{{preselected.phones}}</p>
+                    <p class="m-0 p-0" title="Correo electrónico: {{preselected.email}}">{{preselected.email}}</p>
+               </td>
+               <td class="actions text-nowrap" style="padding-right: 8px;">
+                    {% for action in actions %}
+                    {% if ((preselected.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': preselected.application_id}) }}" title="{{action.action_title|raw}}" style="width: 27.5px;">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

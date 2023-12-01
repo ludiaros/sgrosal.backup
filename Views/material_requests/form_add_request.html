@@ -1,0 +1,125 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Nueva entrega de material
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_request" class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Nueva entrega de material</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id}}" />
+                            <input class="border-0" type="text" id="worker_id_visible" name="worker_name" size="40" placeholder="Seleccione vinculado..." value="{{resume.worker_name}}" autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" type="text" name="observations" rows="2" cols="40" value="{{resume.observations}}" placeholder="Observaciones..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-7">
+                <h2 class="fs-6 border-bottom fw-semibold">Material</h2>
+                
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-screwdriver-wrench"></i></label>
+                        <span class="form-control w-auto p-0 px-2 select search" id="products">
+                            <input type="hidden" id="product_id" name="product_id" value="" />
+                            <input class="border-0" id="product_id_visible" type="text" size="25" placeholder="Seleccione material..." autocomplete="off" />
+
+                            <ul class="select-content list-group list-group-flush">
+                                {% for product in products %}
+                                <li class="product_ids list-group-item m-0 p-1" data-value="{{product[0]}}">
+                                    [{{product[0]}}]<br />{{product[1]|raw}}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                        <button class="btn btn-sm btn-outline-success p-0 px-2">
+                            <li class="fas fa-plus"></li>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-hashtag"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="quantity" min="1" max="99999" value="1" />
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control w-auto p-0 px-2" name="details" rows="1" cols="50"
+                            placeholder="Detalles..."></textarea>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                </div>
+
+                <div class="input-group my-2">
+                    <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
+                        <table class="table table-hover w-100 m-0 p-0" id="item-list">
+                            <thead class="text-uppercase">
+                                <tr class="sticky-top z-3">
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th class="text-end">Cant.</th>
+                                    <th class="actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td class="py-1">{{item.product_id}}</td>
+                                    <td class="text-nowrap">
+                                        <p class="m-0 p-0">{{products[item.product_id][1]|raw}}</p>
+                                        {% if (item.details != '') %}
+                                        <p class="description description-md fst-italic text-secondary m-0 p-0">
+                                            {{item.details|raw}}</p>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <p class="quantity income m-0 p-0">{{item.quantity}}</p>
+                                    </td>
+                                    <td class="py-1">
+                                        <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{item.product_id}}"><i class="fas fa-times"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save"></i> GUARDAR</button>
+            </div>
+        </form>
+    </div>
+</div>

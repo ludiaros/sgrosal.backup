@@ -1,0 +1,111 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>Zona</th>
+                <th>[C&oacute;digo] <br/>Descripci&oacute;n</th>
+                <th class='quantity'>Disponible</th>
+                <th>En producc&iacute;n</th>
+                <th>Pedidos</th>
+                <th>Entregas</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in inventory %}
+            <tr class="table-{{request.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+               <td>{{item.zone_name|raw}}</td> 
+               <td>
+                    <p class="m-0 p-0" title="Producto: {{item.product_id}}">[{{item.product_id}}]</p>
+                    <p class="m-0 p-0" title="Descripción: {{item.product_description}}">{{item.product_description}}</p>
+               </td>
+               <td class='quantity'>
+                    <p class="m-0 p-0 quantity big {{ item.available <= 0 ? 'outcome' : 'income' }}" >
+                        {{ item.available | number_format(0, '.', ',') }}
+                    </p>
+               </td>
+               <td>
+                    <span class="select-orders">
+                        <div class='select-title' style="cursor: pointer;">
+                            <span class='quantity {{ item.making > 0 ? "income bold" : "outcome" }}'>
+                                {{ item.making | number_format(0, '.', ',') }}
+                            </span>
+                            <i class='fas fa-caret-down'></i>
+                        </div>
+
+                        <div class="select-content">
+                            {% if item.production_list is not empty %}
+                                {% set orders = item.production_list|split('!') %}
+                                {% for order in orders %}
+                                    {% set order_detail = order|split('|') %}
+                                    <span>
+                                        <b>{{ order_detail[4] }}</b>
+                                        <br/>
+                                        {{ order_detail[2] }}
+                                        <br/>
+                                        MOLDE: {{ order_detail[1] }}
+                                        <br/>
+                                        <b>{{ order_detail[3] }} unidades</b>
+                                    </span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </span>
+               </td>
+               <td>
+                    <span class="select-requests">
+                        <div class='select-title' style="cursor: pointer;">
+                            <span class='quantity'>
+                                {{ item.quantity | number_format(0, '.', ',') }}
+                            </span>
+                            <i class='fas fa-caret-down'></i>
+                        </div>
+
+                        <div class="select-content">
+                            {% if item.request_list is not empty %}
+                                {% set requests = item.request_list|split('!') %}
+                                {% for request in requests %}
+                                    {% set request_detail = request|split('|') %}
+                                    <span>
+                                        <b>{{ request_detail[1] }}</b>
+                                        <br/>
+                                        {{ request_detail[2] }}
+                                        <br/>
+                                        <b>{{ request_detail[5] }} unidades</b>
+                                    </span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </span>
+               </td>
+               <td>
+                    <span class="select-deliveries">
+                        <div class='select-title' style="cursor: pointer;">
+                            <span class='quantity {{ item.delivered < item.completed ? "outcome" : "income" }}'>
+                                {{ item.delivered | number_format(0, '.', ',') }} de {{item.completed}}
+                            </span>
+                            <i class='fas fa-caret-down'></i>
+                        </div>
+                        <div class="select-content">
+                            {% if item.delivery_list is not empty %}
+                                {% set deliveries = item.delivery_list|split('!') %}
+                                {% for delivery in deliveries %}
+                                    {% set delivery_detail = delivery|split('|') %}
+                                    <span>
+                                        [{{delivery_detail[2]}}]
+                                        <br/>
+                                        {{ delivery_detail[0] }}
+                                        <br/>
+                                        <b>{{ delivery_detail[1] }} unidades</b> para 
+                                        <b>{{ delivery_detail[3]|raw }}</b> 
+                                    </span>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </span>
+               </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

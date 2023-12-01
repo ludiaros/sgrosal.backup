@@ -119,11 +119,6 @@ class PotRequestsModel {
                     ";
                     break;
             }
-            /*if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= "
-                    AND extraction_tasks.start_time>='".$filter['referral_date_ini']."
-                ";
-            }*/
         }
 
         return DB::select(
@@ -171,12 +166,17 @@ class PotRequestsModel {
                     AND pots_requests.creation_date<='".$filter['date_end']." 23:59:59'
                 ";
             }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND pots_requests.status IN (".implode(',', $filter['status']).")";
+            }
+
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (
-                        LOWER(zones_for_pots.zone_name) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(zones_for_pots.zone_name) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
                         OR
-                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                        LOWER(products.product_description) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
                     )
                 ";
             }
@@ -205,7 +205,8 @@ class PotRequestsModel {
                             pots_requests.observations
                         )
                         SEPARATOR '!'
-                    ) AS requests
+                    ) AS requests,
+                    status_descriptions.status, status_descriptions.class
                 FROM pots_requests
                 LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_requests.zone_id
                 LEFT JOIN products ON products.product_id=pots_requests.product_id
@@ -231,12 +232,14 @@ class PotRequestsModel {
                     LEFT JOIN zones_for_pots ON zones_for_pots.zone_id=pots_deliveries.destination_zone
                     GROUP BY pots_deliveries.product_id, pots_deliveries.zone_id
                 ) AS deliveries ON deliveries.product_id=pots_requests.product_id AND deliveries.zone_id=pots_requests.zone_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = pots_requests.status
                 WHERE $where
                 GROUP BY pots_requests.product_id, pots_requests.zone_id
             "
         );
     }
 
+    /*
     public static function get_requests_by_id($filter=null) {
 
         $where = "1";
@@ -297,6 +300,25 @@ class PotRequestsModel {
                 LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=pots_requests.status
                 WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+    */
+    public static function get_requests_by_id($product_id, $zone_id) {
+
+        $order = "pots_requests.request_id ASC";
+        return DB::select(
+            "
+                SELECT
+                    pots_requests.request_id, pots_requests.observations, pots_requests.price, pots_requests.quantity, pots_requests.making, pots_requests.completed, pots_requests.creation_date,
+                    products.product_id, products.product_description,
+                    user_data.name
+                FROM pots_requests
+                LEFT JOIN products ON products.product_id=pots_requests.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=pots_requests.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
+                WHERE pots_requests.product_id = $product_id AND pots_requests.zone_id = $zone_id
                 ORDER BY $order
             "
         );

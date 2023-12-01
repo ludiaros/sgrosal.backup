@@ -1,0 +1,87 @@
+<div id="form_edit_delivery" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar entrega
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/deliver">
+            <div class="col-sm border">
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-box"></i></label>
+                        <input type="hidden" name="product_id" value="{{delivery.product_id}}"/>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="product_description" size="35" value="{{delivery.product_description|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <input type="hidden" name="zone_id" value="{{delivery.zone_id}}"/>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="zone_name" size="35" value="{{delivery.zone_name|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <label class="input-group-text p-0 px-2">Destino:</label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="destination_zone">
+                            {% for key,value in zones %}
+                            <option value="{{key}}">{{value|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione trabajador que recibe..." autocomplete="off" required/>
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-hashtag"></i></label>
+                        <label class="input-group-text p-0 px-2">Entregado:</label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="delivered" min="1" max="{{delivery != null ? delivery.completed - delivery.delivered : '9999'}}" value="{{delivery != null ? delivery.completed - delivery.delivered : '0'}}" required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50" rows="2"></textarea>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+            </div>
+        </form>
+    </div>
+</div>

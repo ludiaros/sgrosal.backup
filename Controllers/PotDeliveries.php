@@ -6,7 +6,7 @@ class Controller {
     public function _construct() {
     }
 
-    public function start($server, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
@@ -17,8 +17,10 @@ class Controller {
         include_once("./Views/PotDeliveries.php");
 
         $path = $module['path'];
+        $group = $module['group'];
         $title = $module['name'];
         $actions = $module['actions'];
+        $pages = $module['pages'];
 
         if (isset($paths[2])) {
 
@@ -38,6 +40,11 @@ class Controller {
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'deliver':
                     if (isset($_POST['action'])) {
@@ -50,11 +57,24 @@ class Controller {
                             $_POST['delivered'],
                             $_POST['observations']
                         );
+                        echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
-                        $_SESSION[$appname][$path]['filter']['delivery'] = array($paths[3], $paths[4]);
+
+                        $session = $_SESSION[$appname];
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['department'] = array(2,3,4,5);
+
+                        $zone_id = explode('%', $paths[4])[0];
+                        $delivery = PotDeliveriesModel::get_delivery(array($paths[3], $zone_id))[0];
+                        $workers = WorkersModel::get_workers($filter);
+                        $zones = PotRequestsModel::get_zones(null);
+
+                        PotDeliveriesViews::open_container($home, $path, $group, $title);
+                        PotDeliveriesViews::form_edit_delivery($path,$delivery, $zones, $workers);
+                        PotDeliveriesViews::close_container();
                     }
-                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:
@@ -63,7 +83,6 @@ class Controller {
             }
         }
         else {
-
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
@@ -71,28 +90,19 @@ class Controller {
             $session = $_SESSION[$appname];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : date('Y-m-d', strtotime("-1 months"));
-            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : date('Y-m-d');
-
-            $filter['department'] = array(2,3,4,5);
-            $workers = WorkersModel::get_workers($filter);
-
-            $zones = PotRequestsModel::get_zones(null);
-
-            $filter['status'] = array();
             $deliveries = PotDeliveriesModel::get_deliveries($filter);
+            
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $deliveries);
+            $paged_deliveries = $paginator['slice'];
 
-            $filter['delivery'] = isset($session[$path]['filter']['delivery']) ? $session[$path]['filter']['delivery'] : null;
-            $delivery = ($filter['delivery']!=null ? PotDeliveriesModel::get_delivery($filter['delivery'])[0] : null);
-
-            PotDeliveriesViews::open_container($title);
-            //PotDeliveriesViews::menu_steps($path, $code);
+            PotDeliveriesViews::open_container($home, $path, $group, $title);
             PotDeliveriesViews::form_filter($path, $filter);
-            PotDeliveriesViews::list_deliveries($path, $workers, $zones, $deliveries, $delivery, $actions);
+            PotDeliveriesViews::list_deliveries($path, $paged_deliveries, $actions);
+            PotDeliveriesViews::form_pagination($path, $paginator);
             PotDeliveriesViews::close_container();
-
-            unset($_SESSION[$appname][$path]['filter']['delivery']);
         }
 
         return PotDeliveriesViews::output(true);

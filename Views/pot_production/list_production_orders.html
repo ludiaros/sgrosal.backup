@@ -1,0 +1,41 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>Cant</th>
+                <th>Producto<br/>Molde</th>
+                <th>Responsable</th>
+                <th>Hora inicio <br/> Hora fin</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for order in orders %}
+            <tr class="table-{{order.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+               <td class="quantity income">{{order.quantity}}</td> 
+               <td>
+                    <p class="m-0 p-0" title="Producto: {{order.product_description}}">{{order.product_description}}</p>
+                    <p class="m-0 p-0" title="Molde: {{order.cast_description}}">MOLDE: {{order.cast_description}}</p>
+               </td>
+               <td>
+                    <p class="m-0 p-0" title="Responsable: {{order.name}}">{{order.name}}</p>
+               </td>
+               <td>
+                    <p class="m-0 p-0">{{order.start_date}}</p>
+                    <p class="m-0 p-0">{{order.end_date}}</p>
+               </td>
+               <td class="actions text-nowrap" style="padding-right: 8px;">
+                    {% for action in actions %}
+                    {% if ((order.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': order.order_id}) }}" title="{{action.action_title|raw}}" style="width: 27.5px;">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

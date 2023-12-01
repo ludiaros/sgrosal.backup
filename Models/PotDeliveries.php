@@ -92,6 +92,15 @@ class PotDeliveriesModel {
                     AND extraction_tasks.start_time>='".$filter['referral_date_ini']."
                 ";
             }*/
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
+                $where .= "
+                    AND (
+                        LOWER(zones_for_pots.zone_name) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".htmlentities(strtolower($filter['keyword']))."%'
+                    )
+                ";
+            }
         }
 
         return DB::select(

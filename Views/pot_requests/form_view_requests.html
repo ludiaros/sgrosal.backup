@@ -1,0 +1,61 @@
+<div id="form_liquidate" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Resumen de solicitudes
+    </div>
+    
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/view">
+            <div class="col-sm border">
+                <div style="height:37.85em; overflow-y:scroll;">
+                    {% set total_quantity = 0 %}
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha</th>
+                                <th>Empleado</th>
+                                <th class="text-end">Pedidos</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for request in requests %}
+                            {% set total_quantity = total_quantity + request.quantity %}
+                            <tr>
+                                <td>{{request.creation_date}}</td>
+                                <td>{{request.name|raw}}</td>
+                                <td class="text-end">
+                                    <span class="quantity">
+                                        {{request.quantity | number_format(0, '.', ',') }}
+                                    </span>
+                                    <span>(</span>
+                                    <span class="quantity {{ request.making == 0 ? 'outcome' : 'income' }}">
+                                        {{request.making | number_format(0, '.', ',') }}
+                                    </span>
+                                    <span>en fabr.&nbsp;&nbsp;</span>
+                                    <span class="quantity {{ request.completed < request.quantity ? 'outcome' : 'income' }}">
+                                        {{request.completed | number_format(0, '.', ',') }}
+                                    </span>
+                                    <span>comp.&nbsp;&nbsp;</span>
+                                    <span class="quantity {{ request.delivered < request.completed ? 'outcome' : 'income' }}">
+                                        {{request.delivered | number_format(0, '.', ',') }}
+                                    </span>
+                                    <span>entr.)</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="sticky-bottom z-3">
+                                <td></td>
+                                <td class="quantity">TOTAL</td>
+                                <td class="quantity income">{{total_quantity}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

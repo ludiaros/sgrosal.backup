@@ -1,0 +1,53 @@
+<div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
+    <table class="table table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Trabajador <br />Fecha pr&eacute;stamo</th>
+                <th>Material<br />Cantidad</th>
+                <th>Detalles</th>
+                <th>Cant. <br />Retornada</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for material in materials %}
+            <tr class="table-{{material.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center">
+                    <span class="badge rounded-circle status {{material.class}}" title="{{material.title}}"><i class="fas {{material.icon}}"></i></span>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Encargó trabajador: {{material.solicited_by}}">
+                        {{material.worker_name}}
+                    </p>
+                    <p class="m-0 p-0" title="Prestado el: {{material.creation_date}}">
+                        {{material.creation_date|slice(0,10)}}
+                    </p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{material.product_description}}</p>
+                    <p class="income m-0 p-0">{{material.quantity}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Observaciones generales: {{material.observations}}">{{material.details}}</p>
+                </td>
+                <td>
+                    <form class="d-inline-flex" method="POST" action="{{path}}/return/{{material.material_request_id}}/{{material.product_id}}">
+                        <div class="input-group">
+                            <input class="form-control w-auto m-0 p-0 px-2" type="number" min="0" max="999" name="received" size="4" value="{{material.received != null ? material.received : 0}}" />
+                            <button class="btn btn-sm btn-outline-success p-0 px-2 z-0"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
+                </td>
+                <td class="actions text-nowrap">
+                    {% if material.status == 220 %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/complete/{{material.material_request_id}}/{{material.product_id}}" title="Entregó material"><i class="fas fa-check"></i></a>
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/edit/{{material.material_request_id}}/{{material.product_id}}" title="Editar solicitud"><i class="fas fa-edit"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

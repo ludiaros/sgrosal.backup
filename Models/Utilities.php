@@ -101,6 +101,16 @@ class Utilities {
         );
     }
 
+    public static function get_deparments_positions() {
+        return DB::select(
+            "
+                SELECT position_id, position_name
+                FROM department_positions
+                WHERE 1
+            "
+        );
+    }
+
     public static function base64_to_file($old_src, $new_src, $path) {
 
         $data = explode(',', $old_src);

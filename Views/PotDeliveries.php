@@ -2,25 +2,51 @@
 if(!@include_once("Views/View.php")) {
     include_once("../Views/View.php");
 }
+require __DIR__ . '/../vendor/autoload.php';
 
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 class PotDeliveriesViews extends View {
 
-    public static function form_filter($path, $filter) {
-        parent::$html .= "
-                <div class='form-filter'>
-                    <form method='POST' action='$path/filter'>
-                        <input type='date' name='date_ini' value='".$filter['date_ini']."' />
-                        <input type='date' name='date_end' value='".$filter['date_end']."' />
-                        <span class='actions'>
-                            <button name='action' value='SEARCH' title='Filter task'><i class='fas fa-search action filter search'></i></button>
-                            <button name='action' value='CLEAR' title='Clear filter'><i class='fas fa-eraser action filter clear'></i></button>
-                        </span>
-                    </form>
-                </div>
-        ";
+    public static function list_deliveries($path, $deliveries, $actions) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_deliveries');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'list_deliveries.html',
+            [
+                'path' => $path,
+                'deliveries' => $deliveries,
+                'actions' => $actions
+            ]
+        );
     }
 
-    public static function list_deliveries($path, $workers, $zones, $deliveries, $delivery, $actions) {
+    public static function form_edit_delivery($path, $delivery, $zones, $workers) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_deliveries');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_edit_delivery.html',
+            [
+                'path' => $path,
+                'delivery' => $delivery,
+                'zones' => $zones,
+                'workers' => $workers
+            ]
+        );
+    }
+    public static function form_filter($path, $filter) {
+        $loader = new FilesystemLoader(__DIR__ . '/pot_deliveries');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+            ]
+        );
+    }
+
+    public static function list_deliveries1($path, $workers, $zones, $deliveries, $delivery, $actions) {
         parent::$html .= "
                 <div class='card-list full-height'>
                     <div class='card complete' style='width:calc(45% - 20px);'>
