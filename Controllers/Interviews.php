@@ -46,7 +46,7 @@ class Controller {
                     } 
                     else {
                         InterviewsViews::open_container($home, $path, $group, $title);
-                        InterviewsViews::form_make_interview($path);
+                        InterviewsViews::form_make_interview($path, $paths[3]);
                         InterviewsViews::close_container();
                     }
                     break;

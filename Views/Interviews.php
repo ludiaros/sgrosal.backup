@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class InterviewsViews extends View {
 
-    public static function form_make_interview($path) {
+    public static function form_make_interview($path, $application_id) {
 
         $loader = new FilesystemLoader(__DIR__ . '/interviews');
         $twig = new Environment($loader);
@@ -17,6 +17,7 @@ class InterviewsViews extends View {
             'form_make_interview.html',
             [
                 'path' => $path,
+                'application_id' => $application_id
             ]
         );
     }

@@ -1,4 +1,4 @@
-<form id="form_add_candidate" class="card" method="POST" action="{{path}}/interview" style="height:calc(100% - 3.5em);">
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/interview/{{application_id}}" style="height:calc(100% - 3.5em);">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Realizar entrevista
@@ -34,7 +34,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-map-location"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="city" size="45" placeholder="Donde vive..." />
+                        <input class="form-control p-0 px-2" type="text" name="city" size="45" placeholder="Donde vive..." value="{{resume.city}}"/>
                     </div>
                 </div>
 
@@ -43,7 +43,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-people-roof"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="housemates" size="45" placeholder="Con quien vive..." />
+                        <input class="form-control p-0 px-2" type="text" name="housemates" size="45" placeholder="Con quien vive..." value="{{resume.housemates}}"/>
                     </div>
                 </div>
 
@@ -71,9 +71,9 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-children"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="children" rows="1" cols="30"
-                        placeholder="Hijos..."></textarea>
+                        placeholder="Hijos...">{{resume.children}}</textarea>
                         <textarea class="form-control w-auto p-0 px-2" name="ageChildren" rows="1" cols="30"
-                        placeholder="Edad de hijos..."></textarea>
+                        placeholder="Edad de hijos...">{{resume.ageChildren}}</textarea>
                     </div>
                 </div>
 
@@ -83,7 +83,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="vacantResponsabilities" rows="1" cols="60"
-                        placeholder="¿Sabe para qu&eacute; funciones aplica la vacante?"></textarea>
+                        placeholder="¿Sabe para qu&eacute; funciones aplica la vacante?">{{resume.vacantResponsabilities}}</textarea>
                     </div>
                 </div>
 
@@ -93,7 +93,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="qualities" rows="2" cols="60"
-                        placeholder="¿Qu&eacute; cualidades tiene?"></textarea>
+                        placeholder="¿Qu&eacute; cualidades tiene?">{{resume.qualities}}</textarea>
                     </div>
                 </div>
 
@@ -103,7 +103,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="flaws" rows="2" cols="60"
-                        placeholder="¿Qu&eacute; defectos considera que tiene?"></textarea>
+                        placeholder="¿Qu&eacute; defectos considera que tiene?">{{resume.flaws}}</textarea>
                     </div>
                 </div>
 
@@ -130,7 +130,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="work_experience" rows="3" cols="60"
-                        placeholder="¿Qu&eacute; experiencia laboral tiene?"></textarea>
+                        placeholder="¿Qu&eacute; experiencia laboral tiene?">{{resume.work_experience}}</textarea>
                     </div>
                 </div>
 
@@ -140,7 +140,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="unemploymentCauses" rows="3" cols="60"
-                        placeholder="¿Por qu&eacute; ya no labora en dichas empresas?"></textarea>
+                        placeholder="¿Por qu&eacute; ya no labora en dichas empresas?">{{resume.unemploymentCauses}}</textarea>
                     </div>
                 </div>
 
@@ -150,7 +150,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="fieldLabor" rows="3" cols="60"
-                        placeholder="¿C&oacute;mo se ve trabajando en labores relacionadas con el campo?"></textarea>
+                        placeholder="¿C&oacute;mo se ve trabajando en labores relacionadas con el campo?">{{resume.fieldLabor}}</textarea>
                     </div>
                 </div>
 
@@ -160,7 +160,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="familiarsInNursery" rows="2" cols="60"
-                        placeholder="¿Tiene conocidos o familiares dentro del vivero?"></textarea>
+                        placeholder="¿Tiene conocidos o familiares dentro del vivero?">{{resume.familiarsInNursery}}</textarea>
                     </div>
                 </div>
 
@@ -170,7 +170,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="disponibilityForOtherPositions" rows="2" cols="60"
-                        placeholder="¿Tiene disponibilidad de trabajar en diferentes &aacute;reas que le dispongan?"></textarea>
+                        placeholder="¿Tiene disponibilidad de trabajar en diferentes &aacute;reas que le dispongan?">{{resume.disponibilityForOtherPositions}}</textarea>
                     </div>
                 </div>
             </div>
@@ -180,7 +180,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-virus"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="diseases" rows="2" cols="60"
-                        placeholder="¿Padece alguna enfermedad?"></textarea>
+                        placeholder="¿Padece alguna enfermedad?">{{resume.diseases}}</textarea>
                     </div>
                 </div>
 
@@ -190,7 +190,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-skull-crossbones"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="isAllergicTo" rows="1" cols="60"
-                        placeholder="Es al&eacute;rgico a alg&uacute;n veneno o pesticidad..."></textarea>
+                        placeholder="Es al&eacute;rgico a alg&uacute;n veneno o pesticidad...">{{resume.isAllergicTo}}</textarea>
                     </div>
                 </div>
 
@@ -200,7 +200,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-car-burst"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="accidents" rows="1" cols="60"
-                        placeholder="¿Ha sufrido alg&uacute;n accidente de tr&aacute;nsito?"></textarea>
+                        placeholder="¿Ha sufrido alg&uacute;n accidente de tr&aacute;nsito?">{{resume.accidents}}</textarea>
                     </div>
                 </div>
 
@@ -210,7 +210,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-syringe"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="surgeries" rows="2" cols="60"
-                        placeholder="¿Ha tenido cirug&iacute;as? ¿Cu&aacute;les?"></textarea>
+                        placeholder="¿Ha tenido cirug&iacute;as? ¿Cu&aacute;les?">{{resume.surgeries}}</textarea>
                     </div>
                 </div>
 
@@ -238,7 +238,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-cannabis"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="liquorAndDrugPreferences" rows="3" cols="60"
-                        placeholder="¿Tiene preferencia por el licor o sustancias alucin&oacute;genas? (Mar&iacute;huana, coca&iacute;na, LSD etc.)"></textarea>
+                        placeholder="¿Tiene preferencia por el licor o sustancias alucin&oacute;genas? (Mar&iacute;huana, coca&iacute;na, LSD etc.)">{{resume.liquorAndDrugPreferences}}</textarea>
                     </div>
                 </div>
 
@@ -248,7 +248,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="knowledgeOfNursery" rows="3" cols="60"
-                        placeholder="¿Qu&eacute; sabe del vivero el rosal?"></textarea>
+                        placeholder="¿Qu&eacute; sabe del vivero el rosal?">{{resume.knowledgeOfNursery}}</textarea>
                     </div>
                 </div>
 
@@ -258,7 +258,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="employmentReason" rows="3" cols="60"
-                        placeholder="¿Por qu&eacute; le gustar&iacute;a trabajar aqu&iacute;?"></textarea>
+                        placeholder="¿Por qu&eacute; le gustar&iacute;a trabajar aqu&iacute;?">{{resume.employmentReason}}</textarea>
                     </div>
                 </div>
 
@@ -268,7 +268,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="hobbies" rows="3" cols="60"
-                        placeholder="¿C&oacute;mo usa su tiempo libre? ¿Qu&eacute; le gusta hacer?"></textarea>
+                        placeholder="¿C&oacute;mo usa su tiempo libre? ¿Qu&eacute; le gusta hacer?">{{resume.hobbies}}</textarea>
                     </div>
                 </div>
 
@@ -278,7 +278,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-person-circle-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="jobConcerns" rows="3" cols="60"
-                        placeholder="¿Qu&eacute; inquietudes tiene?"></textarea>
+                        placeholder="¿Qu&eacute; inquietudes tiene?">{{resume.jobConcerns}}</textarea>
                     </div>
                 </div>
 
@@ -288,7 +288,7 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="hiringReason" rows="3" cols="60"
-                        placeholder="¿Por qu&eacute; deber&iacute;amos contratarlo?"></textarea>
+                        placeholder="¿Por qu&eacute; deber&iacute;amos contratarlo?">{{resume.hiringReason}}</textarea>
                     </div>
                 </div>
             </div>
