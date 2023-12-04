@@ -1,30 +1,33 @@
-<div id="form_review_partials" class="card">
+<div id="form_review_items" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Verificar remisiones
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <div class="row m-0 p-0" >
+        <form class="row m-0 p-0" method="POST" action="{{path}}/review">
             <div class="col-sm-12 border">
-                <div style="height:36.15em; overflow-y:scroll;">
-                    <table class="table table-sm table-borderless table-hover">
+                <div style="height:34.25em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
+                                <th class="text-center"><input id='check_items' type='checkbox' checked /></th>
                                 <th>Remisi&oacute;n<br/>Fecha</th>
                                 <th>[ID] Producto<br/>Detalles</th>
                                 <th class="text-end">Pedi.</th>
-                                <th class="text-end">Envi.</th>
                                 <th class="text-end">Reci.</th>
+                                <th class="text-end">Envi.</th>
                                 <th class="text-end">Fact.</th>
                                 <th></th>
                             </tr>
                         </thead>
 
                         <tbody>
+                            {% set i = 0 %}
                             {% for item in items %}
                             {% if (item.received=='.') %}
                             <tr>
+                                <td class="text-center"><input type="checkbox" name="items[{{i}}]" value="{{item|json_encode()}}" checked/></td>
                                 <td class="text-nowrap">
                                     <p class="m-0 p-0">{{item.referral_type}} {{item.referral_id}}</p>
                                     <p class="m-0 p-0"><em>{{item.referral_date}}</em></p>
@@ -36,27 +39,24 @@
                                 <td class="quantity">{{item.quantity}}</td>
                                 <td class="quantity {{(item.ready < item.quantity) ? 'outcome' : 'income'}}">{{item.ready}}</td>
                                 <td class="text-end">
-                                    <form class="d-inline-flex" method="POST" action="{{path}}/review">
-                                        <div class="input-group m-0">
-                                            <input type="hidden" name="referral_type" value="{{item.referral_type}}" />
-                                            <input type="hidden" name="referral_id" value="{{item.referral_id}}" />
-                                            <input type="hidden" name="zone_id" value="{{item.zone_id}}" />
-                                            <input type="hidden" name="product_id" value="{{item.product_id}}" />
-                                            <input type="hidden" name="details" value="{{item.details}}" />
-                                            <input class="form-control w-auto p-0 px-1" type="number" onclick="this.select()" name="received" min="0" max="99999" value="{{item.ready}}" placeholder="Recib..." />
-                                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
-                                        </div>
-                                    </form>
+                                    <div class="input-group m-0">
+                                        <input class="form-control w-auto p-0 px-1" type="number" onclick="this.select()" name="received[{{i}}]" min="0" max="99999" value="{{item.ready}}" placeholder="Recib..." />
+                                    </div>
                                 </td>
                                 <td class="text-end">{{item.invoiced}}</td>
                             </tr>
+                            {% set i = i + 1 %}
                             {% endif %}
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+                </div>
             </div>
-        </div>
+        </form>
     </div>
     <!--
     <div class="col-7 shadow m-0 p-0">

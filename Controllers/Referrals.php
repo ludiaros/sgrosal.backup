@@ -74,15 +74,14 @@ class Controller {
                     break;
 
                 case 'review':
-                    if (isset($_POST['received'])) {
-                        ReferralsModel::update_received_item(
-                            $_POST['referral_type'],
-                            $_POST['referral_id'],
-                            $_POST['zone_id'],
-                            $_POST['product_id'],
-                            $_POST['details'],
-                            $_POST['received']
-                        );
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            ReferralsModel::update_received_items(
+                                $_POST['items'],
+                                $_POST['received']
+                            );
+                            //echo "<script>window.location.href = '$path/review';</script>";
+                        }
                         echo "<script>window.location.href = '$path/review';</script>";
                     }
                     else {

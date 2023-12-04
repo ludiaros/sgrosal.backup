@@ -277,6 +277,31 @@ class ReferralsModel {
         );
     }
 
+    public static function update_received_items($items, $received) {
+
+        $updates = [];
+
+        foreach ($items as $key=>$item) {
+
+            $item = json_decode($item, true);
+
+            $updates[] = "
+                UPDATE referral_items
+                SET received=".$received[$key]."
+                WHERE
+                    referral_type='".$item['referral_type']."' AND
+                    referral_id='".$item['referral_id']."' AND
+                    TRIM(zone_id)=TRIM('".$item['zone_id']."') AND
+                    product_id='".$item['product_id']."' AND
+                    details='".htmlentities($item['details'])."'
+            ";
+        }
+
+        if (count($updates)>0) {
+            DB::update(implode(';', $updates), $multi=true);
+        }
+    }
+
     public static function get_zone_dirs($filter) {
 
         $where = "1";
