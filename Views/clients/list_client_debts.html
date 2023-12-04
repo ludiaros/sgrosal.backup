@@ -2,22 +2,22 @@
 <div id="form_load_referrals" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Cargar remisiones
+        Cartera de clientes por vivero
     </div>
 
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/debts">
             <div class="col-sm-12 border">
-                <div style="height:34.85em; overflow-y:scroll;">
+                <div style="height:37.65em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>Documento<br/>Nombre</th>
-                                <th class="text-end">ROSAL</th>
+                                <th class="text-end bg-secondary-subtle">ROSAL</th>
                                 <th class="text-end">AGRICOLA</th>
-                                <th class="text-end">SAN J./BOSQUE</th>
+                                <th class="text-end bg-secondary-subtle">SAN J./BOSQUE</th>
                                 <th class="text-end">JAZMIN</th>
-                                <th class="text-end">SIST. ANT.</th>
+                                <th class="text-end bg-secondary-subtle">SIST. ANT.</th>
                                 <th class="text-end">TOTAL</th>
                             </tr>
                         </thead>
@@ -31,12 +31,12 @@
                             {% set total = total + client.debts.SA.balance %}
                             <tr>
                                 <td>{{client.cedula}}<br/>{{client.nombre}}</td>
-                                <td class="quantity outcome">{{client.debts.RO.balance > 0 ? '$ '~client.debts.RO.balance|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome bg-secondary-subtle">{{client.debts.AG.balance > 0 ? '$ '~client.debts.AG.balance|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{client.debts.SJ.balance > 0 ? '$ '~client.debts.SJ.balance|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome bg-secondary-subtle">{{client.debts.JZ.balance > 0 ? '$ '~client.debts.JZ.balance|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{client.debts.SA.balance > 0 ? '$ '~client.debts.SA.balance|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity {{total > 0 ? 'outcome' : 'income'}} bg-secondary-subtle">$ {{total|number_format(0, ',', '.')}}</td>
+                                <td class="bg-secondary-subtle"><p class="description description-ss quantity outcome">{{client.debts.RO.balance > 0 ? '$ '~client.debts.RO.balance|number_format(0, ',', '.') : ''}}</p></td>
+                                <td><p class="description description-ss quantity outcome">{{client.debts.AG.balance > 0 ? '$ '~client.debts.AG.balance|number_format(0, ',', '.') : ''}}</p></td>
+                                <td class="bg-secondary-subtle"><p class="description description-ss quantity outcome">{{client.debts.SJ.balance > 0 ? '$ '~client.debts.SJ.balance|number_format(0, ',', '.') : ''}}</p></td>
+                                <td><p class="description description-ss quantity outcome">{{client.debts.JZ.balance > 0 ? '$ '~client.debts.JZ.balance|number_format(0, ',', '.') : ''}}</p></td>
+                                <td class="bg-secondary-subtle"><p class="description description-ss quantity outcome">{{client.debts.SA.balance > 0 ? '$ '~client.debts.SA.balance|number_format(0, ',', '.') : ''}}</p></td>
+                                <td><p class="description description-ss quantity {{total > 0 ? 'outcome' : 'income'}}">$ {{total|number_format(0, ',', '.')}}</p></td>
                             </tr>
                             {% set i = i+1 %}
                             {% endfor %}
@@ -44,9 +44,11 @@
                     </table>
                 </div>
 
+                <!--
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     <button class="btn btn-sm btn-primary" name="action" value="UPLOAD"><i class="fas fa-upload button save"></i> CARGAR</button>
                 </div>
+                -->
             </div>
         </form>
     </div>

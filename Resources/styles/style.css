@@ -106,6 +106,7 @@ a.redirect { color: #198754 !important;}
 .unavailable { color:#AA0000 !important; text-decoration:line-through; }
 
 .description { display:inline-block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.description-ss { width:7.5em !important; max-width:7.5em !important; }
 .description-xs { width:10em !important; max-width:10em !important; }
 .description-sm { width:15em !important; max-width:15em !important; }
 .description-md { width:20em !important; max-width:20em !important; }
