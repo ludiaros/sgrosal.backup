@@ -40,12 +40,13 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'add':
+                case 'interview':
                     if(isset($_POST['action'])) {
                         InterviewsViews::pre($_POST);
                     } 
                     else {
                         InterviewsViews::open_container($home, $path, $group, $title);
+                        InterviewsViews::form_make_interview($path);
                         InterviewsViews::close_container();
                     }
                     break;

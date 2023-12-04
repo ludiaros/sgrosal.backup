@@ -13,11 +13,11 @@
 
         <tbody>
             {% for to_interview in candidates_to_interview %}
-            <tr class="table-{{to_interview.is_interviewed == 1 ? "success":"danger"}}">
+            <tr class="table-{{to_interview.is_interviewed == 1 ? "success":"warning"}}">
                 {% if to_interview.is_interviewed == 1 %}
                 <td class="text-center"><span class="badge rounded-circle status enabled" title="Candidato entrevistado"><i class="fas fa-check-circle"></i></span></td>
                 {% else %}
-                <td class="text-center"><span class="badge rounded-circle status disabled" title="Candidato NO entrevistado"><i class="fas fa-times-circle"></i></span></td>
+                <td class="text-center"><span class="badge rounded-circle status warning" title="Candidato NO entrevistado"><i class="fas fa-exclamation-triangle"></i></span></td>
                 {% endif %}
                <td>{{ to_interview.application_date}}</td> 
                <td>
