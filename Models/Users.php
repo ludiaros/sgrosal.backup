@@ -189,13 +189,24 @@ class UsersModel {
         ];
     }
 
-    public static function get_roles() {
+    public static function get_roles($filter=null) {
+
+        $where = 'role_id>1';
+        $order = 'role_description';
+
+        if ($filter!=null) {
+
+            if (isset($filter['status']) && $filter['status'] != null) {
+                $where .= " AND roles.status IN (".implode(',', $filter['status']).")";
+            }
+        }
 
         return DB::select(
             "
-                SELECT role_id, role_name, role_description, role_icon
+                SELECT roles.role_id, roles.role_name, roles.role_description, roles.role_icon
                 FROM roles
-                WHERE status=2 AND role_id>1
+                WHERE $where
+                ORDER BY $order
             "
         );
     }
