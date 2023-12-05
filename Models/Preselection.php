@@ -157,30 +157,10 @@ class PreselectionModel {
                 ";
             }
 
-            if (isset($filter['status'])) {
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+               
+                $where .= " AND job_applicants.status IN (".implode(',', $filter['status']).")";
 
-                $where .= " AND (";
-                $firstCondition = true;
-                foreach ($filter['status'] as $status_opt) {
-                    switch ($status_opt) {
-                        case 230:
-                            if (!$firstCondition) {
-                                $where .= " OR ";
-                            }
-                            $where .= "job_applicants.is_preselected = 1";
-                            $firstCondition = false;
-                            break;
-                        case 231:
-                            if (!$firstCondition) {
-                                $where .= " OR ";
-                            }
-                            $where .= "job_applicants.is_preselected = 0";
-                            $firstCondition = false;
-                            break;
-                    }
-                }
-
-                $where .= ")";
             }
         }
 
