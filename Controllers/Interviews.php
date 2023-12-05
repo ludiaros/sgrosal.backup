@@ -8,6 +8,7 @@ class Controller {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/Preselection.php');
+        include_once('./Models/Interviews.php');
         include_once('./Views/Interviews.php');
 
         $path = $module['path'];
@@ -42,13 +43,31 @@ class Controller {
 
                 case 'interview':
                     if(isset($_POST['action'])) {
-                        InterviewsViews::pre($_POST);
+                        $status = InterviewsModel::make_interview($_POST, $paths[3]);
+                        if($status) {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     } 
                     else {
                         InterviewsViews::open_container($home, $path, $group, $title);
                         InterviewsViews::form_make_interview($path, $paths[3]);
                         InterviewsViews::close_container();
                     }
+                    break;
+                
+                case 'inassistance':
+                    InterviewsModel::edit_status(234, $paths[3]);
+                    break;
+                
+                case 'view':
+                    $interview = InterviewsModel::get_interview($paths[3])[0];
+                    InterviewsViews::open_container($home, $path, $group, $title);
+                    InterviewsViews::view_interview($path, $interview);
+                    InterviewsViews::close_container();
+                    break;
+                
+                case 'accept':
+                    InterviewsModel::edit_status(235, $paths[3]);
                     break;
             }
         }
@@ -69,7 +88,7 @@ class Controller {
 
             $filter['stage'] = "interview";
             $candidates_to_interview = PreselectionModel::get_candidates($filter);
-            InterviewsViews::pre($candidates_to_interview);
+         
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $candidates_to_interview);
             $paged_candidates_to_interview = $paginator['slice'];

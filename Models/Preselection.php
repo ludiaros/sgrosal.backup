@@ -12,17 +12,19 @@ class PreselectionModel {
 
             $status = DB::insert(
                 "
-                    INSERT INTO application (
+                    INSERT INTO job_applicants (
                         user_data_id,
                         position_id,
                         application_date,
-                        is_preselected
+                        is_preselected,
+                        status
                     )
                     VALUES(
                         ". $request[0]['user_data_id'] . ",
                         $position,
                         '$application_date',
-                        $preselected
+                        $preselected,
+                        " . $preselected === 0? "231": "233" ."
                     )
                 "
             );
@@ -81,14 +83,15 @@ class PreselectionModel {
                 SELECT
                     user_data.user_data_id AS candidate_id,
                     user_data.document_type, user_data.document_number, user_data.names, user_data.surnames, user_data.name, user_data.address, user_data.city, user_data.phone as phones, user_data.email,
-                    application.application_id, application.application_date, department_positions.position_name,
-                    application.is_preselected, application.is_interviewed, application.is_tested, application.is_inducted, application.status
-                FROM application
-                LEFT JOIN user_data ON user_data.user_data_id = application.user_data_id
-                LEFT JOIN department_positions ON department_positions.position_id = application.position_id
+                    job_applicants.job_applicant_id, job_applicants.application_date, department_positions.position_name,
+                    job_applicants.is_preselected, job_applicants.is_interviewed, job_applicants.is_tested, job_applicants.is_inducted, job_applicants.status, status_descriptions.class, status_descriptions.title, status_descriptions.icon
+                FROM job_applicants
+                LEFT JOIN user_data ON user_data.user_data_id = job_applicants.user_data_id
+                LEFT JOIN department_positions ON department_positions.position_id = job_applicants.position_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = job_applicants.status
                 WHERE $where
                 GROUP BY user_data.user_data_id
-                ORDER BY $order
+                ORDER BY status_descriptions.status, $order
             ",
             $mode
         );
@@ -120,28 +123,28 @@ class PreselectionModel {
                 switch($filter['stage']) {
 
                     case 'interview':
-                        $where .= " AND application.is_preselected = 1";
+                        $where .= " AND job_applicants.is_preselected = 1";
                         break;
     
                     case 'test':
-                        $where .= " AND application.is_preselected = 1 AND application.is_interviewed = 1";
+                        $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1";
                         break;
                     
                     case 'induction':
-                        $where .= " AND application.is_preselected = 1 AND application.is_interviewed = 1 AND application.is_tested = 1";
+                        $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1";
                         break;
                     
                     case 'hired':
-                        $where .= " AND application.is_preselected = 1 AND application.is_interviewed = 1 AND application.is_tested = 1 AND application.is_inducted = 1";
+                        $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1 AND job_applicants.is_inducted = 1";
                 }
             }
 
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
-                $where .= " AND application.application_date >= '".$filter['date_ini']."'";
+                $where .= " AND job_applicants.application_date >= '".$filter['date_ini']."'";
             }
 
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
-                $where .= " AND application.application_date <= '".$filter['date_end']."'";
+                $where .= " AND job_applicants.application_date <= '".$filter['date_end']."'";
             }
 
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
@@ -164,14 +167,14 @@ class PreselectionModel {
                             if (!$firstCondition) {
                                 $where .= " OR ";
                             }
-                            $where .= "application.is_preselected = 1";
+                            $where .= "job_applicants.is_preselected = 1";
                             $firstCondition = false;
                             break;
                         case 231:
                             if (!$firstCondition) {
                                 $where .= " OR ";
                             }
-                            $where .= "application.is_preselected = 0";
+                            $where .= "job_applicants.is_preselected = 0";
                             $firstCondition = false;
                             break;
                     }
