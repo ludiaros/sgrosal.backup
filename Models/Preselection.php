@@ -24,7 +24,7 @@ class PreselectionModel {
                         $position,
                         '$application_date',
                         $preselected,
-                        " . $preselected === 0? "231": "233" ."
+                        " . ($preselected === '0' ? '231' : '230') . "
                     )
                 "
             );
@@ -122,16 +122,16 @@ class PreselectionModel {
 
                 switch($filter['stage']) {
 
+                    case 'preselection':
+                        $where .= " AND job_applicants.is_preselected = 1 OR job_applicants.is_preselected = 0";
+                        break;
+
                     case 'interview':
                         $where .= " AND job_applicants.is_preselected = 1";
                         break;
     
-                    case 'test':
-                        $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1";
-                        break;
-                    
-                    case 'induction':
-                        $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1";
+                    case 'post-interview':
+                        $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1) OR (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1)";
                         break;
                     
                     case 'hired':

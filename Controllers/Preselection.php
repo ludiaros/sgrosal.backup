@@ -93,6 +93,7 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('preselection');
 
+            $filter['stage'] = "preselection";
             $preselected_candidates = PreselectionModel::get_candidates($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;

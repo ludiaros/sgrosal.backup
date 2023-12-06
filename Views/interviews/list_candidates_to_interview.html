@@ -13,8 +13,8 @@
 
         <tbody>
             {% for to_interview in candidates_to_interview %}
-            <tr class="table-{{to_interview.class|replace({'enabled':'success', 'disabled':'danger'})}}">
-                <td class="text-center"><span class="badge rounded-circle status {{to_interview.class}}" title="{{to_interview.title}}"><i class="fas {{to_interview.icon}}"></i></span></td>
+            <tr class="table-{{to_interview.status == 230 ? 'warning' : to_interview.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{to_interview.status == 230 ? 'warning' : to_interview.class}}" title="{{to_interview.status == 230 ? 'Pendiente entrevista': to_interview.title}}"><i class="fas {{to_interview.status == 230 ? 'fa-exclamation-triangle': to_interview.icon}}"></i></span></td>
                 <td>{{ to_interview.application_date}}</td> 
                 <td>
                     <p class="m-0 p-0" title="C.C: {{to_interview.document_number}}">{{ to_interview.document_number}}</p>

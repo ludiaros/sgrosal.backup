@@ -56,7 +56,8 @@ class Controller {
                     break;
                 
                 case 'inassistance':
-                    InterviewsModel::edit_status(234, $paths[3]);
+                    InterviewsModel::edit_status(233, $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
                 
                 case 'view':
@@ -67,7 +68,8 @@ class Controller {
                     break;
                 
                 case 'accept':
-                    InterviewsModel::edit_status(235, $paths[3]);
+                    InterviewsModel::edit_status(234, $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
             }
         }
@@ -82,7 +84,7 @@ class Controller {
             $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
             $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            #$filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [232, 233];
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 232, 233];
 
             $filter['status_options'] = Utilities::get_status_descriptions('interviews');
 
@@ -95,7 +97,7 @@ class Controller {
 
             InterviewsViews::open_container($home, $path, $group, $title);
             InterviewsViews::form_actions($path, $actions);
-            #InterviewsViews::form_filter($path, $filter);
+            InterviewsViews::form_filter($path, $filter);
             InterviewsViews::list_candidates_to_interview($path, $paged_candidates_to_interview, $actions);
             InterviewsViews::form_pagination($path, $paginator);
             InterviewsViews::close_container();

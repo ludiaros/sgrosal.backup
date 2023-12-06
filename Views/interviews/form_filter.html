@@ -10,8 +10,8 @@
                 {% for option in filter.status_options %}
                 <li class="p-2 border-bottom">
                     <input type="checkbox" name="status[]" value="{{ option.status }}" {{ option.status in filter.status ? 'checked' : '' }}>
-                    <i class="fas {{ option.icon }}"></i>
-                        {{ option.description|raw }}
+                    <i class="fas {{ option.status == 230 ? 'fa-exclamation-triangle': option.icon }}"></i>
+                        {{ option.status == 230 ? 'Pendiente' : option.description|raw }}
                 </li>                
                 {% endfor %}
                 <li class="p-2 border-bottom text-center">
