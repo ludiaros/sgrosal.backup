@@ -124,6 +124,7 @@ class CashboxModel {
                         category_id=$category_id AND
                         department_id=$department_id AND
                         details='".htmlentities($details)."' AND
+                        creation_date='$creation_date' AND
                         status=120
                 "
             );

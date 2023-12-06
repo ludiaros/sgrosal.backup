@@ -178,8 +178,8 @@ class Controller {
                             $_POST['observations'],
                             $_POST['mng_reference']
                         );
-                        if ($investment!=null) {
 
+                        if ($investment!=null) {
                             CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $investment['investment_date'],

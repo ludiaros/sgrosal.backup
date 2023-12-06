@@ -29,6 +29,8 @@ class SavingsModel {
 
     public static function add_savings($created_by, $account_id, $investment_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
 
+        $creation_date = date('Y-m-d H:i:s');
+
         $status = DB::insert(
             "
                 INSERT INTO fund_investments(
@@ -58,38 +60,43 @@ class SavingsModel {
                     0,
                     '$investment_date',
                     $created_by,
-                    NOW(),
+                    '$creation_date',
                     170
                 )
             "
         );
 
-        $investment = DB::select(
-            "
-                SELECT
-                    fund_investments.investment_id,
-                    fund_investments.account_id, fund_investments.investment_date, fund_investments.observations,
-                    fund_investments.income,
-                    total.balance,
-                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
-                    user_data.address, user_data.phone
-                FROM fund_investments
-                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
-                LEFT JOIN (
-                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+        if ($status===true) {
+            $investment = DB::select(
+                "
+                    SELECT
+                        fund_investments.investment_id,
+                        fund_investments.account_id, fund_investments.investment_date, fund_investments.observations,
+                        fund_investments.income,
+                        total.balance,
+                        user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                        user_data.address, user_data.phone
                     FROM fund_investments
-                    WHERE investment_date<='$investment_date'
-                    GROUP BY worker_id
-                ) AS total ON total.worker_id=user_data.document_number
-                WHERE
-                    fund_investments.investment_date='$investment_date' AND
-                    fund_investments.worker_id='$worker_id' AND
-                    fund_investments.category_id=$category_id AND
-                    fund_investments.observations='$observations'
-            "
-        )[0];
+                    INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                    LEFT JOIN (
+                        SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                        FROM fund_investments
+                        WHERE investment_date<='$investment_date'
+                        GROUP BY worker_id
+                    ) AS total ON total.worker_id=user_data.document_number
+                    WHERE
+                        fund_investments.investment_date='$investment_date' AND
+                        fund_investments.worker_id='$worker_id' AND
+                        fund_investments.category_id=$category_id AND
+                        fund_investments.observations='$observations' AND
+                        fund_investments.creation_date='$creation_date'
+                "
+            )[0];
 
-        return $investment;
+            return $investment;
+        }
+
+        return null;
     }
 
     public static function update_revenue($created_by, $date_end, $revenue, $insurance) {
