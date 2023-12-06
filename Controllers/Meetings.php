@@ -331,6 +331,17 @@ class Controller {
                     MeetingViews::close_container();
                     break;
 
+                case 'export':
+                    $meeting = MeetingModel::get_meeting($paths[3]);
+                    $assistants = MeetingModel::get_assistants($paths[3]);
+                    $topics = MeetingModel::get_topics($paths[3]);
+                    $types = MeetingModel::get_meeting_types();
+                    $assigned_tasks = MeetingModel::get_assigned_tasks_meeting($paths[3]);
+                    $date = Utilities::get_date_format($meeting['meeting_date']);
+
+                    MeetingModel::export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date);
+                    break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                     break;

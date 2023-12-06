@@ -88,19 +88,29 @@
 
                 <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-list-check"></i></label>
+                        <label class="input-group-text p-0 px-2">Horas contrato</label>
+                        <input class="form-control p-0 ps-2" type="number" name="normal" min="0" max="10" value="{{resume.normal != null ? resume.normal_hours : '8'}}" />
+                        <label class="input-group-text p-0 px-2">Horas extra</label>
+                        <input class="form-control p-0 ps-2" type="number" name="extra" min="0" max="10" value="{{resume.extra != null ? resume.extra_hours : '0'}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="hour_ini" value="{{resume.hour_ini != null ? resume.hour_ini : ''}}" />
-                        <input class="form-control p-0 px-2" type="time" name="hour_end" value="{{resume.hour_end != null ? resume.hour_end : ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini1" value="{{resume.hour_ini1 != null ? resume.hour_ini1 : ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end1" value="{{resume.hour_end1 != null ? resume.hour_end1 : ''}}" />
                     </div>
                 </div>
 
                 <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-list-check"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="extra">
-                            <option value="0">Hora estándar</option>
-                            <option value="1">Hora extra</option>
-                        </select>
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini2" value="{{resume.hour_ini2 != null ? resume.hour_ini2 : ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end2" value="{{resume.hour_end2 != null ? resume.hour_end2 : ''}}" />
                     </div>
                 </div>
 
@@ -110,7 +120,7 @@
                     <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus button create"></i> AGREGAR</button>
                 </div>
 
-                <div style="height:23.45em; overflow-y:scroll;">
+                <div style="height:20.65em; overflow-y:scroll;">
                     <table class="table table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">

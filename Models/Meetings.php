@@ -283,6 +283,42 @@ class MeetingModel {
         );
     }
 
+    public static function export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date) {
+
+        require_once __DIR__ . '/../vendor/autoload.php';
+
+        $phpWord = new \PhpOffice\PhpWord\PhpWord();
+
+        $section = $phpWord->addSection();
+
+        $header = $section->addHeader();
+        $table = $header->addTable();
+        $table->addRow();
+        $table->addCell(1500)->addImage(
+            "$home/Resources/img/logo.png",
+            ['height'=>48, 'align'=>'center', 'valign'=>'center']
+        );
+        $table->addCell(5000)->addText(
+            "ARTESANÍAS Y VIVERO EL ROSAL S.A.S.<w:br/>NIT.900.485.012-4<w:br/><w:br/>ACTA DE REUNIÓN",
+            ['bold'=>TRUE, 'valign'=>'center'],
+            ['align'=>'center']
+        );
+        $table->addCell(2500)->addText(
+            "CÓDIGO: TH-SST-F06<w:br/>VERSIÓN: 1.0<w:br/><w:br/>FECHA: 21/11/2023",
+            ['bold'=>TRUE, 'valign'=>'center']
+        );
+
+        $section->addText(
+            '"Learn from yesterday, live for today, hope for tomorrow. '
+                . 'The important thing is not to stop questioning." '
+                . '(Albert Einstein)'
+        );
+
+        // Saving the document as OOXML file...
+        $writer = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
+        $writer->save("files/ACTA_".date('YmdHis').".docx");
+    }
+
     public static function get_meeting_types() {
 
         return DB::select(

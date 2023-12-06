@@ -55,7 +55,7 @@
                     <p>En las instalaciones de la empresa, a los {{day}} d&iacute;as del mes de {{month}} del año {{year}} siendo las {{ meeting.start_hour|slice(0, 5) }}, se llevó a cabo reunión para tratar el siguiente orden del día:</p>
                     {% set i= 0 %}
                     {% for topic in topics %}
-                    {% if topic.type == 'Orden del día' %}
+                    {% if topic.type == 'Orden del dia' %}
                     {% set i = i+1 %}
                         <p class="m-0">{{i}}. {{topic.topic|raw}}.</p>
                     {% endif %}
