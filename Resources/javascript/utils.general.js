@@ -843,6 +843,9 @@ window.addEvent(
         }
         if (document.querySelector('select[name=account]')!=null) {
             document.querySelector('select[name=account]').addEventListener('change', (select)=>{
+                if (document.querySelector('input[name=quantity]')!=null) {
+                    document.querySelector('input[name=quantity]').value = 0;
+                }
                 document.querySelector('button[value=SEARCH]').click();
             });
         }

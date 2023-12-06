@@ -155,6 +155,10 @@ class Controller {
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                    if (isset($_POST['account'])) {
+                        $_SESSION[$appname][$path]['filter']['account'] = $_POST['account'];
+                    }
+
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
                             CashboxModel::add_transfer(
@@ -167,22 +171,27 @@ class Controller {
                             );
                         }
                         if ($_POST['action']=='SEARCH') {
-                            $balance = CashboxModel::pg_get_cashbox_balance(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['cashbox_id'],
-                                $_POST['date_end'],
-                                $_POST['quantity']
-                            );
+                            if ($_POST['quantity']>0) {
+                                $balance = CashboxModel::pg_get_cashbox_balance(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['account'],
+                                    $_POST['date_end'],
+                                    $_POST['quantity']
+                                );
 
-                            $cashboxes = CashboxModel::get_accounts($filter);
-                            $queries = CashboxModel::get_queries($filter);
-                            $transfers = CashboxModel::get_transfers($filter);
+                                $cashboxes = CashboxModel::get_accounts($filter);
+                                $queries = CashboxModel::get_queries($filter);
+                                $transfers = CashboxModel::get_transfers($filter);
 
-                            $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
+                                $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
 
-                            CashboxViews::open_container($home, $path, $group, $title);
-                            CashboxViews::form_transfer($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $_POST['date_end'], $transfers, $balance);
-                            CashboxViews::close_container();
+                                CashboxViews::open_container($home, $path, $group, $title);
+                                CashboxViews::form_transfer($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $_POST['date_end'], $transfers, $balance);
+                                CashboxViews::close_container();
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path/transfer';</script>";
+                            }
                         }
                     }
                     else {

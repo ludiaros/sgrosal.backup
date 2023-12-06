@@ -13,10 +13,10 @@
                     <div class="d-inline-flex flex-row gap-1">
                         <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
-                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="cashbox_id" name="cashbox_id">
+                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" name="account">
                                 {% for cashbox in cashboxes %}
                                 {% if (cashbox.validate == 1) %}
-                                <option value="{{cashbox.cashbox_id}}" {{balance[0].cashbox_id == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
+                                <option value="{{cashbox.cashbox_id}}" {{(balance[0].cashbox_id == cashbox.cashbox_id or cashbox_id == cashbox.cashbox_id) ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
                                 {% endif %}
                                 {% endfor %}
                             </select>
@@ -84,6 +84,7 @@
 
                         <tbody>
                             {% for query in queries %}
+                            {% if (query.cashbox_id == cashbox_id) %}
                             <tr>
                                 <td class="text-center"><span class="badge rounded-circle status {{query.quantity != query.expected ? 'warning' : 'enabled'}}"><i class="fas {{query.quantity != query.expected ? 'fa-exclamation-triangle' : 'fa-check-circle'}}"></i></span></td>
                                 <td><p class="m-0 p-0" title="{{query.query_date}}">{{query.username}}</p></td>
@@ -96,6 +97,7 @@
                                 <td class="quantity">$ {{query.expected|number_format(0, ',', '.')}}</td>
                                 {% endif %}
                             </tr>
+                            {% endif %}
                             {% endfor %}
                         </tbody>
                     </table>
