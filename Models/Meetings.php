@@ -304,19 +304,30 @@ class MeetingModel {
             ['align'=>'center']
         );
         $table->addCell(2500)->addText(
-            "CÓDIGO: TH-SST-F06<w:br/>VERSIÓN: 1.0<w:br/><w:br/>FECHA: 21/11/2023",
+            "CÓDIGO: TH-SST-F06<w:br/>VERSIÓN: 1.0<w:br/><w:br/>FECHA: ".date("d/m/Y", strtotime($meeting['meeting_date'])),
             ['bold'=>TRUE, 'valign'=>'center']
         );
 
         $section->addText(
-            '"Learn from yesterday, live for today, hope for tomorrow. '
-                . 'The important thing is not to stop questioning." '
-                . '(Albert Einstein)'
+            "ACTA No. ".$meeting['meeting_id'],
+            ['bold'=>TRUE],
+            ['align'=>'end']
         );
+
+        $table = $section->addTable();
+        foreach ($types as $type) {
+            //$table->addRow();
+            /*$table->addCell(5000)->addText(
+                $type['type_description']
+            );
+            $table->addCell(2500)->addText(
+                ""
+            );*/
+        }
 
         // Saving the document as OOXML file...
         $writer = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
-        $writer->save("files/ACTA_".date('YmdHis').".docx");
+        $writer->save("files/ACTA_".date('Ymd_His').".docx");
     }
 
     public static function get_meeting_types() {
