@@ -339,7 +339,9 @@ class Controller {
                     $assigned_tasks = MeetingModel::get_assigned_tasks_meeting($paths[3]);
                     $date = Utilities::get_date_format($meeting['meeting_date']);
 
-                    MeetingModel::export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date);
+                    $file = MeetingModel::export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date);
+
+                    echo "<script>setTimeout(function() { window.location.href = '$path'; }, 500); window.location.href = '$home/$file';</script>";
                     break;
 
                 default:

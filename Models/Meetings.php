@@ -388,9 +388,12 @@ class MeetingModel {
             }
         }
 
+        $filename = "files/ACTA_".$meeting['meeting_id'].".docx";
         // Saving the document as OOXML file...
         $writer = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
-        $writer->save("files/ACTA_".date('Ymd_His').".docx");
+        $writer->save($filename);
+
+        return $filename;
     }
 
     public static function get_meeting_types() {
