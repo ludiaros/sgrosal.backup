@@ -6,6 +6,8 @@ class Controller {
     }
 
     public function start($home, $module, $paths, $appname) {
+
+        include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
         include_once("./Models/Projects.php");
         include_once("./Views/Projects.php");
@@ -23,9 +25,25 @@ class Controller {
             }
 
             switch ($paths[2]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+                
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'add':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
-                        ProjectsViews::pre($_POST['delete']);
                         unset($_SESSION[$appname][$path]['project']['associates'][$_POST['delete']]);
                     }
 
@@ -124,8 +142,30 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
+            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(240,241,242);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('projects');
+            $filter['departments'] = WorkersModel::get_departments();
+
+            $projects = ProjectsModel::get_projects($filter);
+
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $projects);
+            $projects = $paginator['slice'];
+
             ProjectsViews::open_container($home, $path, $group, $title);
             ProjectsViews::form_actions($path, $actions);
+            ProjectsViews::form_filter($path, $filter);
+            ProjectsViews::list_projects($path, $projects, $actions);
+            ProjectsViews::form_pagination($path, $paginator);
             ProjectsViews::close_container();
         }
 

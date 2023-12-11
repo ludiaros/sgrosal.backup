@@ -78,4 +78,65 @@ class ProjectsModel {
         return $status;
     }
 
+    public static function get_projects($filter = null) {
+
+        $where = self::get_filter_query($filter);
+        $order = "projects.status ASC, projects.start_date ASC";
+        
+        return DB::select(
+            "
+            SELECT
+                projects.project_id, projects.title as project_name,
+                projects.start_date, projects.estimated_time, projects.units, projects.scope, projects.goals,
+                user_data.user_data_id AS solicited_by_id, user_data.document_number AS solicited_by_document_number, user_data.name AS solicited_by, departments.department_name, 
+                user_accounts.username as created_by, projects.creation_date,
+                status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+            FROM 
+                projects
+            LEFT JOIN user_data ON user_data.user_data_id = projects.solicited_by
+            LEFT JOIN departments ON departments.department_id = projects.department_id
+            LEFT JOIN user_accounts ON user_accounts.user_id = projects.created_by
+            LEFT JOIN status_descriptions ON status_descriptions.status = projects.status
+            WHERE $where
+            ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+
+        if ($filter != null) {
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND projects.start_date >= '".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND projects.start_date <= '".$filter['date_end']."'";
+            }
+
+            if (isset($filter['worker']) && $filter['worker'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['department']) && $filter['department'] != null && count($filter['department'])>0) {
+                $where .= " AND projects.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND projects.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return $where;
+    }
+
 }

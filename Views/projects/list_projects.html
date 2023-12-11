@@ -1,0 +1,54 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th class="text-end">ID</th>
+                <th>Report&oacute;</th>
+                <th class="text-nowrap">Fecha<br/>Tiempo est.</th>
+                <th>T&iacute;tulo</th>
+                <th>Solicit&oacute;<br/>&Aacute;rea</th>
+                <th>Alcance<br/>Objetivos</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for project in projects %}
+            <tr class="table-{{project.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{project.class}}" title="{{project.title}}"><i class="fas {{project.icon}}"></i></span></td>
+                <td>
+                    {{project.project_id}}
+                </td>
+                <td><span title="Ingresado: {{project.creation_date}}">{{project.created_by}}</span></td>
+                <td>
+                    {{project.start_date}}
+                    <br />
+                    {{project.estimated_time != 0 ? project.estimated_time : ''}} {{project.units|raw}}
+                </td>
+                <td>
+                    <p class="description description-xs m-0 p-0" title="{{project.project_name|raw}}">{{project.project_name|raw}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0"><span title="C.C: {{project.solicited_by_document_number}}">{{project.solicited_by}}</span></p>
+                    <p class="m-0 p-0">{{project.department_name|raw}}</p>
+                </td>
+                <td>
+                    <p class="description description-lg m-0 p-0" title="{{project.scope|raw}}">{{project.scope|raw}}</p>
+                    <br />
+                    <p class="description description-lg m-0 p-0" title="{{project.goals|raw}}">{{project.goals|raw}}</p>
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((project.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": project.project_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
