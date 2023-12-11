@@ -103,6 +103,53 @@ class ProjectsModel {
         );
     }
 
+    public static function get_project($project_id) {
+
+        return DB::select(
+            "
+            SELECT
+                projects.project_id, projects.title as project_name,
+                projects.start_date, projects.estimated_time, projects.units, projects.scope, projects.goals,
+                user_data.user_data_id AS solicited_by_id, user_data.document_number AS solicited_by_document_number, user_data.name AS solicited_by, departments.department_name, 
+                user_accounts.username as created_by, projects.creation_date,
+                status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+            FROM 
+                projects
+            LEFT JOIN user_data ON user_data.user_data_id = projects.solicited_by
+            LEFT JOIN departments ON departments.department_id = projects.department_id
+            LEFT JOIN user_accounts ON user_accounts.user_id = projects.created_by
+            LEFT JOIN status_descriptions ON status_descriptions.status = projects.status
+            WHERE projects.project_id = $project_id
+            "
+        );
+    }
+
+    public static function get_project_associates($project_id) {
+        return DB::select(
+            "
+                SELECT
+                    projects_associates.project_id, projects_associates.worker_id, 
+                    user_data.name
+                FROM
+                    projects_associates
+                LEFT JOIN user_data ON user_data.user_data_id = projects_associates.worker_id
+            "
+        );
+    }
+
+    public static function get_project_budget($project_id) {
+        return DB::select(
+            "
+                SELECT
+                    projects_budget.project_budget_id, projects_budget.project_id, projects_budget.item, 
+                    projects_budget.quantity, projects_budget.price
+                FROM
+                    projects_budget
+                WHERE projects_budget.project_id = $project_id
+            "
+        );
+    }
+
     public static function get_filter_query($filter) {
 
         $where = "1";

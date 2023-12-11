@@ -134,6 +134,16 @@ class Controller {
                         ProjectsViews::close_container();
                     }
                 break;
+
+                case 'edit':
+                    $project = ProjectsModel::get_project($paths[2]);
+                    $project_associates = ProjectsModel::get_project_associates($paths[2]);
+                    $project_budget_items = ProjectsModel::get_project_budget($paths[2]);
+
+                    ProjectsViews::pre($project);
+                    ProjectsViews::pre($project_associates);
+                    ProjectsViews::pre($project_budget_items);
+                    break;
             }
         }
         else {
