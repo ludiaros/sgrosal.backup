@@ -90,10 +90,10 @@ class PDVDispatchModel {
 
         $items = PG::query(
             "
-                SELECT TRIM(mcnproduct) AS mcnproduct, SUM(mcncantid) AS mcncantid
+                SELECT TRIM(mcnproduct) AS mcnproduct, TRIM(mcndetalle) AS mcndetalle, SUM(mcncantid) AS mcncantid
                 FROM manager_rosal.mngmcn
                 WHERE mcnref1 LIKE '%$referral_type,$referral_id%'
-                GROUP BY TRIM(mcnproduct)
+                GROUP BY TRIM(mcnproduct), TRIM(mcndetalle)
             "
         );
 
@@ -102,7 +102,11 @@ class PDVDispatchModel {
             $updates[] = "
                 UPDATE referral_partial_items
                 SET amended=".$item['mcncantid']."
-                WHERE referral_type='".$referral_type."' AND referral_id='$referral_id' AND product_id='".$item['mcnproduct']."'
+                WHERE
+                    referral_type='".$referral_type."' AND
+                    referral_id='$referral_id' AND
+                    product_id='".$item['mcnproduct']."' AND
+                    details='".htmlentities($item['mcndetalle'])."'
             ";
         }
         DB::update(implode(';', $updates));
