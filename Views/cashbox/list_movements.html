@@ -59,6 +59,7 @@
             {% endfor %}
         </tbody>
 
+        {% if (role in ['devel', 'AX01', 'AD01']) %}
         <tfoot>
             <tr class="sticky-bottom z-3">
                 <td></td>
@@ -74,5 +75,6 @@
                 <td></td>
             </tr>
         </tfoot>
+        {% endif %}
     </table>
 </div>

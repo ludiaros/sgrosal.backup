@@ -358,7 +358,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function list_movements($path, $movements, $totals, $actions) {
+    public static function list_movements($path, $role, $movements, $totals, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -367,6 +367,7 @@ class CashboxViews extends View {
             'list_movements.html',
             [
                 'path' => $path,
+                'role' => $role,
                 'movements' => $movements,
                 'totals' => $totals,
                 'actions' => $actions

@@ -539,7 +539,7 @@ class Controller {
             CashboxViews::open_container($title, $path, $group, $title);
             CashboxViews::form_actions($path, $actions);
             CashboxViews::form_filter($path, $filter);
-            CashboxViews::list_movements($path, $movements, $totals, $actions);
+            CashboxViews::list_movements($path, $filter['user_role'], $movements, $totals, $actions);
             CashboxViews::form_pagination($path, $paginator);
             CashboxViews::close_container();
         }
