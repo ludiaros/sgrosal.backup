@@ -10,6 +10,8 @@ class ScheduleViews extends View {
 
     public static function form_add_schedule($path, $workers, $departments, $scheduled_workers, $resume) {
 
+        $days_week = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
 
@@ -20,14 +22,16 @@ class ScheduleViews extends View {
                 'workers' => $workers,
                 'departments' => $departments,
                 'resume' => $resume,
-                'scheduled_workers' => $scheduled_workers
+                'scheduled_workers' => $scheduled_workers,
+                'days_week' => $days_week
             ]
         );
     }
 
-    public static function form_edit_schedule($path,$schedule, $workers, $worker, $departments, $selected_workers) {
+    public static function form_edit_schedule($path,$schedule, $workers, $worker, $departments, $scheduled_workers) {
 
         $days_week = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
 
@@ -39,7 +43,7 @@ class ScheduleViews extends View {
                 'workers' => $workers,
                 'worker' => $worker,
                 'departments' => $departments,
-                'selected_workers' => $selected_workers,
+                'scheduled_workers' => $scheduled_workers,
                 'days_week' => $days_week
             ]
         );
