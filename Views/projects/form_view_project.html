@@ -1,0 +1,115 @@
+<div class="card">
+    <div class="card-little text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver proyecto
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_edit_project" class="row m-0 p-0" method="POST" action="{{path}}/view">
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Proyecto</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" value="{{project.project_name|raw}}" size="45" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+                
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar"></i></label>
+                        <input class="form-control p-0 px-2" type="date" value="{{project.start_date}}" readonly/>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-stopwatch"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="estimated_time" value ="{{project.estimated_time}} {{project.units}}"  readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" value ="{{project.department_name}}"  readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" size="50" value ="[{{project.solicited_by_document_number}}] {{project.solicited_by}}"  readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text" title="Alcance"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2"  cols="50" rows="5" title="Alcance" readonly>{{project.scope|raw}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text" title="Objetivos"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" cols="50" rows="5" title="Objetivos" readonly>{{project.goals|raw}}</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 border">
+
+                <h2 class="fs-6 border-bottom fw-semibold">Personal</h2>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-users"></i></label>
+                        <div class="form-control">
+                            <div class="d-flex flex-row flex-wrap mt-2 gap-1">
+                                {% for associate in associates %}
+                                <span class="badge text-bg-light border border-secondary d-inline-flex align-items-center justify-content-between m-0 p-1 gap-1">
+                                    <span class="align-middle m-0 p-0">{{associate.associate_name}}</span>
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="fs-6 border-bottom fw-semibold">Presupuesto</h2>
+                <div class="input-group my-2">
+                    <div style="height:10.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
+                        <table class="table table-hover w-100 m-0 p-0" id="item-list">
+                            <thead class="text-uppercase">
+                                <tr class="sticky-top z-3">
+                                    <th>Item</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in budget_items %}
+                                <tr>
+                                    <td>{{item.item}}</td>
+                                    <td  style="color: #006600;"><p class="m-0 p-0">{{item.quantity}}</p></td>
+                                    <td class="quantity income"><p class="m-0 p-0"> &dollar; {{item.price|number_format(2, ',', '.')}}</p></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

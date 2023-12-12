@@ -406,6 +406,11 @@ window.addEvent(
             if ($('associates') != null) { add_select('associate', 'li', 'form_add_project', null, null, null);}
         }
 
+        if ($('form_edit_project') != null) {
+            if ($('workers') != null) { add_select('worker', 'li', '', null, null, null);}
+            if ($('associates') != null) { add_select('associate', 'li', 'form_edit_project', null, null, null);}
+        }
+
         if($('form_add_production') != null) {
             if ($('casts')!=null) { add_select('cast', 'li', 'form_add_production', null, null, null); }
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }

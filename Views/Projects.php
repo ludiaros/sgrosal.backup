@@ -26,6 +26,39 @@ class ProjectsViews extends View {
         );
     }
 
+    public static function form_edit_project($path, $project, $departments, $workers, $associates, $budget_items) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/projects');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_edit_project.html',
+            [
+                'path' => $path,
+                'project' => $project,
+                'departments' => $departments,
+                'workers' => $workers,
+                'associates' => $associates,
+                'budget_items' => $budget_items,
+            ]
+        );
+    }
+
+    public static function form_view_project($path, $project, $associates, $budget_items) {
+        $loader = new FilesystemLoader(__DIR__ . '/projects');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_project.html',
+            [
+                'path' => $path,
+                'project' => $project,
+                'associates' => $associates,
+                'budget_items' => $budget_items,
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/projects');

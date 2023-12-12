@@ -133,16 +133,90 @@ class Controller {
                         ProjectsViews::form_add_project($path, $project, $workers, $associates, $departments, $budget_items);
                         ProjectsViews::close_container();
                     }
-                break;
+                    break;
+                
+                case 'accept':
+                    ProjectsModel::accept_project($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 case 'edit':
-                    $project = ProjectsModel::get_project($paths[2]);
-                    $project_associates = ProjectsModel::get_project_associates($paths[2]);
-                    $project_budget_items = ProjectsModel::get_project_budget($paths[2]);
 
-                    ProjectsViews::pre($project);
-                    ProjectsViews::pre($project_associates);
-                    ProjectsViews::pre($project_budget_items);
+                    if(isset($_POST['delete']) && $_POST['delete'] != '') {
+                        ProjectsModel::delete_project_associate($paths[3], $_POST['delete'] );
+                    }
+
+                    if(isset($_POST['associate_id']) && $_POST['associate_id'] != '') {
+                        ProjectsModel::add_project_associate($paths[3], $_POST['associate_id']);
+                    }
+
+                    if(isset($_POST['delete_item']) && $_POST['delete_item'] != '') {
+                        ProjectsModel::delete_project_budget($_POST['delete_item']);
+                    }
+
+                    if (isset($_POST['action'])) {
+
+                        if ($_POST['action'] == 'ADD') {
+
+                            if (isset($_POST['item'])  && $_POST['item'] != '') {
+                                ProjectsModel::add_project_budget(
+                                    $paths[3],
+                                    $_POST['item'],
+                                    $_POST['quantity'],
+                                    $_POST['price']
+                                );
+                            }
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+
+                        }
+
+                        if ($_POST['action'] == 'UPDATE') {
+
+                            ProjectsModel::update_project(
+                                $paths[3],
+                                $_POST['title'],
+                                $_POST['start_date'],
+                                $_POST['estimated_time'],
+                                $_POST['units'],
+                                $_POST['department_id'],
+                                $_POST['worker_id'],
+                                $_POST['scope'],
+                                $_POST['goals'],
+                                $_SESSION[$appname]['profile']['id']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
+
+                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
+                        $project = ProjectsModel::get_project($paths[3])[0];
+                        $project_associates = ProjectsModel::get_project_associates($paths[3]);
+                        $project_budget_items = ProjectsModel::get_project_budget($paths[3]);
+
+                        ProjectsViews::open_container($home, $path, $group, $title);
+                        ProjectsViews::form_edit_project($path, $project, $departments, $workers, $project_associates, $project_budget_items);
+                        ProjectsViews::close_container();
+                    }
+                    break;
+                
+                case 'view':
+                    $project = ProjectsModel::get_project($paths[3])[0];
+                    $project_associates = ProjectsModel::get_project_associates($paths[3]);
+                    $project_budget_items = ProjectsModel::get_project_budget($paths[3]);
+
+                    ProjectsViews::open_container($home, $path, $group, $title);
+                    ProjectsViews::form_view_project($path, $project, $project_associates, $project_budget_items);
+                    ProjectsViews::close_container();
+                    break;
+                
+                case 'reject':
+                    ProjectsModel::reject_project($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
             }
         }
