@@ -69,16 +69,16 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('posinterview');
 
             $filter['stage'] = "post-interview";
-            $candidates_post_interview = JobApplicantsModel::get_candidates($filter);
+            $applicants_post_interview = JobApplicantsModel::get_applicants($filter);
             
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $candidates_post_interview);
-            $paged_candidates_post_interview = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $applicants_post_interview);
+            $applicants_post_interview = $paginator['slice'];
 
             PosinterviewViews::open_container($home, $path, $group, $title);
             PosinterviewViews::form_actions($path, $actions);
             PosinterviewViews::form_filter($path, $filter);
-            PosinterviewViews::list_candidates_post_interviews($path, $paged_candidates_post_interview, $actions);
+            PosinterviewViews::list_applicants_post_interviews($path, $applicants_post_interview, $actions);
             PosinterviewViews::form_pagination($path, $paginator);
             PosinterviewViews::close_container();
         }

@@ -8,16 +8,16 @@ use Twig\Loader\FilesystemLoader;
 
 class PosinterviewViews extends View {
 
-    public static function list_candidates_post_interviews($path, $candidates, $actions) {
+    public static function list_applicants_post_interviews($path, $applicants, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/post_interview');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'list_candidates_post_interview.html',
+            'list_applicants_post_interview.html',
             [
                 'path' => $path,
-                'candidates_to_test' => $candidates,
+                'applicants_post_interview' => $applicants,
                 'actions' => $actions
             ]
         );

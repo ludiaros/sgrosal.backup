@@ -22,14 +22,14 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-id-card"></i></label>
-                        <span class="form-control w-auto p-0 px-2 select search" id="candidates">
-                            <input type="hidden" id="candidate_id" name="candidate_id" value="{{resume.candidate_id}}" />
-                            <input class="border-0" id="candidate_id_visible" name="candidate_id" type="text" size="25" placeholder="Documento..." autocomplete="off" value="{{resume.candidate_id}}"/>
+                        <span class="form-control w-auto p-0 px-2 select search" id="applicants">
+                            <input type="hidden" id="applicant_id" name="applicant_id" value="{{resume.applicant_id}}" />
+                            <input class="border-0" id="applicant_id_visible" name="applicant_id" type="text" size="25" placeholder="Documento..." autocomplete="off" value="{{resume.applicant_id}}"/>
 
                             <ul class="select-content list-group list-group-flush">
-                                {% for candidate in candidates %}
-                                <li class="candidate_ids list-group-item m-0 p-1" data-value="{{candidate[0]}}">
-                                    {{candidate[2]}}
+                                {% for applicant in applicants %}
+                                <li class="applicant_ids list-group-item m-0 p-1" data-value="{{applicant[0]}}">
+                                    {{applicant[2]}}
                                 </li>
                                 {% endfor %}
                             </ul>

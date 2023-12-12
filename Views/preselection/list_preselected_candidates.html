@@ -12,7 +12,7 @@
         </thead>
 
         <tbody>
-            {% for preselected in preselected_candidates %}
+            {% for preselected in preselected_applicants %}
             <tr class="table-{{preselected.is_preselected == 1 ? "success":"danger"}}">
                 {% if preselected.is_preselected == 1 %}
                 <td class="text-center"><span class="badge rounded-circle status enabled" title="Candidato preseleccionado"><i class="fas fa-check-circle"></i></span></td>

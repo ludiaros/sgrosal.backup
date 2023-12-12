@@ -89,16 +89,16 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('interviews');
 
             $filter['stage'] = "interview";
-            $candidates_to_interview = JobApplicantsModel::get_candidates($filter);
+            $applicants_to_interview = JobApplicantsModel::get_applicants($filter);
          
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $candidates_to_interview);
-            $paged_candidates_to_interview = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $applicants_to_interview);
+            $applicants_to_interview = $paginator['slice'];
 
             InterviewsViews::open_container($home, $path, $group, $title);
             InterviewsViews::form_actions($path, $actions);
             InterviewsViews::form_filter($path, $filter);
-            InterviewsViews::list_candidates_to_interview($path, $paged_candidates_to_interview, $actions);
+            InterviewsViews::list_applicants_to_interview($path, $applicants_to_interview, $actions);
             InterviewsViews::form_pagination($path, $paginator);
             InterviewsViews::close_container();
         }

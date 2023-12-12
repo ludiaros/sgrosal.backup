@@ -22,16 +22,16 @@ class InterviewsViews extends View {
         );
     }
 
-    public static function list_candidates_to_interview($path, $candidates, $actions) {
+    public static function list_applicants_to_interview($path, $applicants, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/interviews');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'list_candidates_to_interview.html',
+            'list_applicants_to_interview.html',
             [
                 'path' => $path,
-                'candidates_to_interview' => $candidates,
+                'applicants_to_interview' => $applicants,
                 'actions' => $actions
             ]
         );

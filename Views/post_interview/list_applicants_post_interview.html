@@ -1,0 +1,45 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Fecha aplicaci&oacute;n</th>
+                <th>Candidato</th>
+                <th>Posici&oacute;n</th>
+                <th>Contacto</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for applicant in applicants_post_interview %}
+            <tr class="table-{{applicant.status == 234 ? 'warning' : applicant.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{applicant.status == 234 ? 'warning' : applicant.class}}" title="{{applicant.status == 234 ? 'Pendiente ex&aacute;menes' : applicant.title|raw}}"><i class="fas {{applicant.status == 234 ? 'fa-vial-virus' : applicant.icon}}"></i></span></td>
+                <td>{{ applicant.application_date}}</td> 
+                <td>
+                    <p class="m-0 p-0" title="C.C: {{applicant.document_number}}">{{ applicant.document_number}}</p>
+                    <p class="m-0 p-0" title="Nombre: {{applicant.name}}">{{applicant.name|raw}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" >
+                        {{ applicant.position_name }}
+                    </p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Número: {{applicant.phones}}">{{applicant.phones}}</p>
+                    <p class="m-0 p-0" title="Correo electrónico: {{applicant.email}}">{{applicant.email}}</p>
+                </td>
+                <td class="actions text-nowrap" style="padding-right: 8px;">
+                    {% for action in actions %}
+                    {% if ((applicant.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': applicant.job_applicant_id}) }}" title="{{action.action_title|raw}}" style="width: 27.5px;">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

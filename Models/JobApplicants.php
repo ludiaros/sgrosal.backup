@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class JobApplicantsModel {
 
-    public static function get_candidates($filter = null,$mode=null) {
+    public static function get_applicants($filter = null,$mode=null) {
         $where = self::get_filter_query($filter);
         $order = "status_descriptions.status, applicants.name";
 
@@ -24,6 +24,20 @@ class JobApplicantsModel {
                 ORDER BY $order
             ",
             $mode
+        );
+    }
+
+    public static function get_applicant($applicant_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    applicants.applicant_id,
+                    applicants.document_number, applicants.names, applicants.surnames, applicants.name,
+                    applicants.address, applicants.city, applicants.phone, applicants.email
+                FROM applicants
+                WHERE applicants.applicant_id = $applicant_id
+            "
         );
     }
 

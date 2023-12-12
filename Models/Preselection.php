@@ -64,21 +64,5 @@ class PreselectionModel {
 
         return $status;
     }
-
-    public static function get_candidate($candidate_id) {
-
-        $where = "user_data.user_data_id = $candidate_id";
-
-        return DB::select(
-            "
-                SELECT
-                    user_data.user_data_id AS candidate_id,
-                    user_data.document_type, user_data.document_number, user_data.names, user_data.surnames, user_data.name, user_data.photo,
-                    user_data.address, user_data.city, user_data.phone as phones, user_data.email
-                FROM user_data
-                WHERE $where
-            "
-        );
-    }
 }
 ?>
