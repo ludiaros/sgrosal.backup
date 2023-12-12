@@ -1,6 +1,7 @@
 ﻿<?php
 session_start();
 date_default_timezone_set('America/Bogota');
+ini_set("xdebug.mode", "off");
 
 $_INFO['home']              = "http://".$_SERVER['HTTP_HOST']."/sgrosal";
 $_INFO['name']              = "Vivero El Rosal";
