@@ -718,7 +718,13 @@ class ReferralsModel {
         );
     }
 
-    public static function get_referral($referral_id, $zone_id) {
+    public static function get_referral($referral_type, $referral_id, $zone_id=null) {
+
+        $where = "referrals.referral_type='$referral_type' AND referrals.referral_id=$referral_id";
+
+        if ($zone_id!=null) {
+            $where .= " AND referrals.zone_id='$zone_id'";
+        }
 
         return DB::select(
             "
@@ -753,7 +759,7 @@ class ReferralsModel {
                                             TRIM(referral_items.zone_id)=TRIM(referrals.zone_id)
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
-                WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
+                WHERE $where
                 GROUP BY referral_items.referral_type, referral_items.referral_id, referral_items.zone_id
             "
         );
