@@ -1052,6 +1052,7 @@ class CashboxModel {
                     cashbox_queries.date_end,
                     cashbox_accounts.account_id, cashbox_accounts.account_name,
                     cashbox_queries.quantity, cashbox_queries.expected,
+                    (cashbox_queries.quantity-cashbox_queries.expected) AS diff,
                     user_accounts.username,
                     cashbox_queries.query_date
                 FROM cashbox_queries
