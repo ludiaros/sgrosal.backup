@@ -18,7 +18,7 @@
                 <td>{{ to_interview.application_date}}</td> 
                 <td>
                     <p class="m-0 p-0" title="C.C: {{to_interview.document_number}}">{{ to_interview.document_number}}</p>
-                    <p class="m-0 p-0" title="Nombre: {{to_interview.name}}">{{to_interview.name}}</p>
+                    <p class="m-0 p-0" title="Nombre: {{to_interview.name}}">{{to_interview.name|raw}}</p>
                 </td>
                 <td>
                     <p class="m-0 p-0" >

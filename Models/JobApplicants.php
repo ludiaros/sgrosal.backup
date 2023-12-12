@@ -1,0 +1,85 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class JobApplicantsModel {
+
+    public static function get_candidates($filter = null,$mode=null) {
+        $where = self::get_filter_query($filter);
+        $order = "status_descriptions.status, applicants.name";
+
+        return DB::select(
+            "
+                SELECT
+                    applicants.applicant_id,
+                    applicants.document_number, applicants.names, applicants.surnames, applicants.name, applicants.address, applicants.city, applicants.phone as phones, applicants.email,
+                    job_applicants.job_applicant_id, job_applicants.application_date, department_positions.position_name,
+                    job_applicants.is_preselected, job_applicants.is_interviewed, job_applicants.is_tested, job_applicants.is_inducted, job_applicants.status, status_descriptions.class, status_descriptions.title, status_descriptions.icon
+
+                FROM job_applicants
+                LEFT JOIN applicants ON applicants.applicant_id = job_applicants.applicant_id
+                LEFT JOIN department_positions ON department_positions.position_id = job_applicants.position_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = job_applicants.status
+                WHERE $where
+                GROUP BY applicants.applicant_id
+                ORDER BY $order
+            ",
+            $mode
+        );
+    }
+
+    public static function get_filter_query($filter) {
+        $where = "1";
+
+        if($filter != null) {
+
+            if (isset($filter['stage'])) {
+
+                switch($filter['stage']) {
+
+                    case 'preselection':
+                        $where .= " AND job_applicants.is_preselected = 1 OR job_applicants.is_preselected = 0";
+                        break;
+
+                    case 'interview':
+                        $where .= " AND job_applicants.is_preselected = 1";
+                        break;
+    
+                    case 'post-interview':
+                        $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1) OR (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1)";
+                        break;
+                    
+                    case 'hired':
+                        $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1 AND job_applicants.is_inducted = 1";
+                }
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
+                $where .= " AND job_applicants.application_date >= '".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end'] != '') {
+                $where .= " AND job_applicants.application_date <= '".$filter['date_end']."'";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword']!=='') {
+                $where .= "
+                    AND (
+                        LOWER(applicants.name) LIKE '%".strtolower($filter['keyword'])."%'
+                        OR
+                        LOWER(applicants.document_number) LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+               
+                $where .= " AND job_applicants.status IN (".implode(',', $filter['status']).")";
+
+            }
+        }
+
+        return $where;
+    }
+}
+
+?>

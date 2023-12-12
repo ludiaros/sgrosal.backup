@@ -8,6 +8,7 @@ class Controller {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/Preselection.php');
+        include_once('./Models/JobApplicants.php');
         include_once('./Views/Preselection.php');
 
         $path = $module['path'];
@@ -67,7 +68,7 @@ class Controller {
                             $session[$path]['preselection']['resume']['candidate_id'] = $_POST['candidate_id'];
                         }
 
-                        $candidates = PreselectionModel::get_candidates(null, $mode = 'FIRSTCOLUMNASKEY');
+                        $candidates = JobApplicantsModel::get_candidates(null, $mode = 'FIRSTCOLUMNASKEY');
                         $positions = Utilities::get_deparments_positions();
                         $resume = isset($session[$path]['preselection']['resume']) ? $session[$path]['preselection']['resume'] : null;
 
@@ -86,15 +87,15 @@ class Controller {
 
             $session = $_SESSION[$appname];
 
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231];
 
             $filter['status_options'] = Utilities::get_status_descriptions('preselection');
 
             $filter['stage'] = "preselection";
-            $preselected_candidates = PreselectionModel::get_candidates($filter);
+            $preselected_candidates = JobApplicantsModel::get_candidates($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $preselected_candidates);

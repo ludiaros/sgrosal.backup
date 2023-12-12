@@ -7,7 +7,7 @@ class Controller {
     public function start($home, $module, $paths, $appname) {
 
         include_once('./Models/Utilities.php');
-        include_once('./Models/Preselection.php');
+        include_once('./Models/JobApplicants.php');
         include_once('./Models/Interviews.php');
         include_once('./Views/Interviews.php');
 
@@ -89,7 +89,7 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('interviews');
 
             $filter['stage'] = "interview";
-            $candidates_to_interview = PreselectionModel::get_candidates($filter);
+            $candidates_to_interview = JobApplicantsModel::get_candidates($filter);
          
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $candidates_to_interview);
