@@ -47,7 +47,7 @@
                             {% set i = 0 %}
                             {% for referral in referrals %}
                             <tr>
-                                <td class="text-center"><input type="checkbox" name="referrals[]" value="{{referral|json_encode()}}" checked/></td>
+                                <td class="text-center"><input type="checkbox" name="referrals[]" value="{{referral|json_encode()}}" checked /></td>
                                 <td class="text-end">{{referral.referral_type}} - <strong>{{referral.referral_id}}</strong></td>
                                 <td class="text-end">{{referral.zone_id}}</td>
                                 <td class="text-end">{{referral.sale_date|date('Y-m-d')}}</td>
