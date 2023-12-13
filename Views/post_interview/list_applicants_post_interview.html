@@ -13,8 +13,8 @@
 
         <tbody>
             {% for applicant in applicants_post_interview %}
-            <tr class="table-{{applicant.status == 234 ? 'warning' : applicant.class|replace({'enabled':'success', 'disabled':'danger'})}}">
-                <td class="text-center"><span class="badge rounded-circle status {{applicant.status == 234 ? 'warning' : applicant.class}}" title="{{applicant.status == 234 ? 'Pendiente ex&aacute;menes' : applicant.title|raw}}"><i class="fas {{applicant.status == 234 ? 'fa-vial-virus' : applicant.icon}}"></i></span></td>
+            <tr class="table-{{applicant.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{applicant.class}}" title="{{applicant.title|raw}}"><i class="fas {{applicant.icon}}"></i></span></td>
                 <td>{{ applicant.application_date}}</td> 
                 <td>
                     <p class="m-0 p-0" title="C.C: {{applicant.document_number}}">{{ applicant.document_number}}</p>

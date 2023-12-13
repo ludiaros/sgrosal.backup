@@ -46,8 +46,7 @@ class Controller {
                         PreselectionViews::pre($_POST);
                         if ($_POST['names'] != "" &&  $_POST['surnames'] != "" && $_POST['phone'] != "" && $_POST['email'] != "") {
                             PreselectionModel::add_application(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['applicant_id'],
+                                $_POST['applicant_document_number'],
                                 $_POST['names'], 
                                 $_POST['surnames'],
                                 $_POST['address'],
@@ -64,14 +63,26 @@ class Controller {
                     } 
                     else {
                         $session = $_SESSION[$appname];
+
                         if (isset($_POST['applicant_id']) && $_POST['applicant_id'] != "") {
+
+                            $applicant = JobApplicantsModel::get_applicant($_POST['applicant_id'])[0];
+
                             $session[$path]['preselection']['resume']['applicant_id'] = $_POST['applicant_id'];
+                            $session[$path]['preselection']['resume']['applicant_document_number'] = $_POST['applicant_document_number'];
+                            $session[$path]['preselection']['resume']['names'] = $applicant['names'];
+                            $session[$path]['preselection']['resume']['surnames'] = $applicant['surnames'];
+                            $session[$path]['preselection']['resume']['address'] = $applicant['address'];
+                            $session[$path]['preselection']['resume']['city'] = $applicant['city'];
+                            $session[$path]['preselection']['resume']['phone'] = $applicant['phone'];
+                            $session[$path]['preselection']['resume']['email'] = $applicant['email'];
+
                         }
 
                         $applicants = JobApplicantsModel::get_applicants(null, $mode = 'FIRSTCOLUMNASKEY');
                         $positions = Utilities::get_deparments_positions();
                         $resume = isset($session[$path]['preselection']['resume']) ? $session[$path]['preselection']['resume'] : null;
-
+            
                         PreselectionViews::open_container($home, $path, $group, $title);
                         PreselectionViews::form_add_applicant($path, $applicants, $positions, $resume);
                         PreselectionViews::close_container();

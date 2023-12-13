@@ -5,7 +5,6 @@ class JobApplicantsModel {
 
     public static function get_applicants($filter = null,$mode=null) {
         $where = self::get_filter_query($filter);
-        $order = "status_descriptions.status, applicants.name";
 
         return DB::select(
             "
@@ -20,8 +19,7 @@ class JobApplicantsModel {
                 LEFT JOIN department_positions ON department_positions.position_id = job_applicants.position_id
                 LEFT JOIN status_descriptions ON status_descriptions.status = job_applicants.status
                 WHERE $where
-                GROUP BY applicants.applicant_id
-                ORDER BY $order
+                ORDER BY status_descriptions.status
             ",
             $mode
         );
@@ -43,7 +41,6 @@ class JobApplicantsModel {
 
     public static function get_filter_query($filter) {
         $where = "1";
-
         if($filter != null) {
 
             if (isset($filter['stage'])) {
@@ -51,7 +48,8 @@ class JobApplicantsModel {
                 switch($filter['stage']) {
 
                     case 'preselection':
-                        $where .= " AND job_applicants.is_preselected = 1 OR job_applicants.is_preselected = 0";
+                        $where .= " AND (job_applicants.is_preselected = 1 OR job_applicants.is_preselected = 0)";
+                        $order = "";
                         break;
 
                     case 'interview':

@@ -14,7 +14,7 @@ class PreselectionViews extends View {
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_add_candidate.html',
+            'form_add_applicant.html',
             [
                 'path' => $path,
                 'applicants' => $applicants,

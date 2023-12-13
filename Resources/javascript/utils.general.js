@@ -422,8 +422,8 @@ window.addEvent(
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
         }
 
-        if($('form_add_candidate') != null) {
-            if ($('candidates')!=null) { add_select('candidate', 'li', 'form_add_candidate', null, null, null); }
+        if($('form_add_applicant') != null) {
+            if ($('applicants')!=null) { add_select('applicant', 'li', 'form_add_applicant', null, null, null); }
         }
 
         if ($('form_update_inventory_control')!=null) {
