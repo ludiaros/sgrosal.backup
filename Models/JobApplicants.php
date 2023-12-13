@@ -12,8 +12,13 @@ class JobApplicantsModel {
                     applicants.applicant_id,
                     applicants.document_number, applicants.names, applicants.surnames, applicants.name, applicants.address, applicants.city, applicants.phone as phones, applicants.email,
                     job_applicants.job_applicant_id, job_applicants.application_date, department_positions.position_name,
-                    job_applicants.is_preselected, job_applicants.is_interviewed, job_applicants.is_tested, job_applicants.is_inducted, job_applicants.status, status_descriptions.class, status_descriptions.title, status_descriptions.icon
-
+                    job_applicants.is_preselected, job_applicants.is_interviewed, job_applicants.is_tested, job_applicants.is_inducted, job_applicants.status, status_descriptions.class, status_descriptions.title, status_descriptions.icon,
+                    CASE
+                        WHEN job_applicants.status BETWEEN 230 AND 231 THEN 'Preselección'
+                        WHEN job_applicants.status BETWEEN 232 AND 233 THEN 'Entrevista'
+                        WHEN job_applicants.status BETWEEN 234 AND 235 THEN 'Exámenes'
+                        WHEN job_applicants.status BETWEEN 236 AND 238 THEN 'Inducción'
+                    END AS application_stage
                 FROM job_applicants
                 LEFT JOIN applicants ON applicants.applicant_id = job_applicants.applicant_id
                 LEFT JOIN department_positions ON department_positions.position_id = job_applicants.position_id
