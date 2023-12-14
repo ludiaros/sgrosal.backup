@@ -160,6 +160,36 @@ class ScheduleModel {
         }
     }
 
+    public static function add_schedule_manual_review($reviewed_by, $worker_id, $day, $review_date, $hour_ini, $hour_end) {
+
+        $extras = (strtotime($hour_end) - strtotime($hour_ini))/3600;
+
+        DB::insert(
+            "
+                INSERT INTO schedule_manual_reviews (
+                    worker_id,
+                    day,
+                    hour_ini,
+                    hour_end,
+                    extra,
+                    reviewed_by,
+                    review_date,
+                    status
+                )
+                VALUES (
+                    '$worker_id',
+                    '$day',
+                    ".($hour_ini!='' ? "'".$hour_ini."'" : 'NULL').",
+                    ".($hour_end!='' ? "'".$hour_end."'" : 'NULL').",
+                    $extras,
+                    $reviewed_by,
+                    '$review_date',
+                    210
+                )
+            "
+        );
+    }
+
     public static function edit_scheduled_worker($scheduled_worker_id, $day, $hour_ini1, $hour_end1, $hour_ini2, $hour_end2, $normal, $extra) {
 
         DB::update(
@@ -195,6 +225,36 @@ class ScheduleModel {
         );
     }
 
+    public static function liquidate_hours($updated_by, $reviews) {
+
+        $updates = [];
+
+        foreach ($reviews as $review) {
+
+            $review = json_decode($review, true);
+            if ($review['type']=='auto') {
+                $updates[] = "
+                    UPDATE schedule_review
+                    SET updated_by=$updated_by, update_date=NOW(), status=211
+                    WHERE review_id=".$review['review_id']."
+                ";
+            }
+            if ($review['type']=='manual') {
+                $updates[] = "
+                    UPDATE schedule_manual_reviews
+                    SET updated_by=$updated_by, update_date=NOW(), status=211
+                    WHERE review_id=".$review['review_id']."
+                ";
+            }
+        }
+
+        if (count($updates)>0) {
+            DB::update(
+                implode(';', $updates),
+                true
+            );
+        }
+    }
 
     public static function delete_scheduled_worker($scheduled_worker_id) {
 
@@ -206,6 +266,29 @@ class ScheduleModel {
         );
     }
 
+    public static function get_date_range($status) {
+
+        $review_dates = DB::select(
+            "
+                SELECT MIN(review_date) AS min, MAX(review_date) AS max
+                FROM schedule_review
+                WHERE status=210
+            "
+        );
+
+        $manual_dates = DB::select(
+            "
+                SELECT MIN(review_date) AS min, MAX(review_date) AS max
+                FROM schedule_manual_reviews
+                WHERE status=210
+            "
+        );
+
+        return [
+            'min'=>min($review_dates[0]['min'], $manual_dates[0]['min']),
+            'max'=>max($review_dates[0]['max'], $manual_dates[0]['max'])
+        ];
+    }
 
     public static function get_schedules($filter=null) {
 
@@ -304,13 +387,15 @@ class ScheduleModel {
         );
     }
 
-    public static function get_schedule_review($filter=null) {
+    public static function get_schedule_reviews($filter=null) {
 
         $where = self::get_filter_query($filter);
 
         return DB::select(
             "
                 SELECT
+                    'auto' as type,
+                    schedule_review.review_id,
                     schedule.title,
                     scheduled_workers.day,
                     schedule_review.review_date,
@@ -333,7 +418,92 @@ class ScheduleModel {
                 WHERE $where
             "
         );
+    }
 
+    public static function get_schedule_manual_reviews($filter=null) {
+
+        $where = "1";
+        $order = "schedule_manual_reviews.review_date ASC, user_data.document_number";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'HR01':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        schedule_manual_reviews.reviewed_by=".$filter['user_id']."
+                    ";
+                    break;
+            }
+
+            if(isset($filter['review_ini']) && $filter['review_ini']!='') {
+                $where .= " AND schedule_manual_reviews.review_date>='".$filter['review_ini']."'";
+            }
+
+            if(isset($filter['review_end']) && $filter['review_end']!='') {
+                $where .= " AND schedule_manual_reviews.review_date<='".$filter['review_end']."'";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword'] != '') {
+                $where .= "
+                    AND (
+                        LOWER(user_data.name) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                        OR
+                        user_data.document_number LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
+
+            if (isset($filter['days']) && $filter['days'] != null && count($filter['days'])>0) {
+                $where .= " AND schedule_manual_reviews.day IN ('".implode("','", $filter['days'])."')";
+            }
+
+            if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
+                $where .= " AND schedule_manual_reviews.status IN (".implode(',', $filter['status']).")";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    'manual' as type,
+                    schedule_manual_reviews.review_id,
+                    '' AS title,
+                    schedule_manual_reviews.day,
+                    schedule_manual_reviews.review_date,
+                    schedule_manual_reviews.hour_ini AS hour_ini1, schedule_manual_reviews.hour_end AS hour_end1,
+                    '' AS hour_ini2, '' AS hour_end2,
+                    0 AS normal, schedule_manual_reviews.extra,
+                    TIME_TO_SEC(IFNULL(TIMEDIFF(schedule_manual_reviews.hour_end, schedule_manual_reviews.hour_ini), '00:00:00'))/3600 AS diff_hour,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM schedule_manual_reviews
+                LEFT JOIN user_data ON user_data.document_number=schedule_manual_reviews.worker_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=schedule_manual_reviews.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
     }
 
     public static function get_scheduled_worker_schedule($worker_id, $day) {
@@ -374,15 +544,26 @@ class ScheduleModel {
                     ";
                     break;
 
+                case 'AX01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'HR01':
+                    $where .= "
+                    ";
+                    break;
+
                 default:
                     $where .= "
                         AND schedule.created_by=".$filter['user_id']."
                     ";
                     break;
-            }
-
-            if (isset($filter['validate']) && $filter['validate']===true) {
-                $where .= " AND cashbox_accounts.validate=TRUE";
             }
         }
 
@@ -412,8 +593,11 @@ class ScheduleModel {
             ";
         }
 
-        if (isset($filter['extra']) && $filter['extra']!="") {
-            $where .= " AND schedule_review.extra=".$filter['extra']."";
+        if (isset($filter['extra']) && $filter['extra']==true) {
+            $where .= " AND schedule_review.extra>0";
+        }
+        if (isset($filter['days']) && $filter['days'] != null && count($filter['days'])>0) {
+            $where .= " AND scheduled_workers.day IN ('".implode("','", $filter['days'])."')";
         }
 
         if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {

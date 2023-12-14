@@ -117,6 +117,93 @@ class Controller {
                     }
                     break;
 
+                case 'extras':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='ADD') {
+                            if ($_POST['worker_id']!='' && $_POST['review_date']!='' && $_POST['hour_ini']!='' && $_POST['hour_end']!='') {
+                                ScheduleModel::add_schedule_manual_review(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['worker_id'],
+                                    $_POST['day'],
+                                    $_POST['review_date'],
+                                    $_POST['hour_ini'],
+                                    $_POST['hour_end']
+                                );
+                            }
+                            echo "<script>window.location.href = '$path/extras';</script>";
+                        }
+                    }
+
+
+                    $filter['employee'] = true;
+                    $filter['status'] = [2];
+                    $workers = WorkersModel::get_workers($filter);
+
+                    $filter['review_ini'] = isset($_POST['review_ini']) ? $_POST['review_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -2 WEEKS'));
+                    $filter['review_end'] = isset($_POST['review_end']) ? $_POST['review_end'] : date('Y-m-d');
+                    $filter['keyword'] = isset($_POST['keyword']) ? $_POST['keyword'] : "";
+                    $filter['status'] = [210, 211];
+
+                    $reviews = ScheduleModel::get_schedule_manual_reviews($filter);
+
+                    ScheduleViews::open_container($home, $path, $group, $title);
+                    ScheduleViews::form_add_manual_review($path, $workers, $reviews, $filter);
+                    ScheduleViews::close_container();
+                    break;
+
+                case 'log':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='ADD') {
+                            ScheduleModel::add_schedule_manual_review(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['day'],
+                                $_POST['review_date'],
+                                $_POST['hour_ini'],
+                                $_POST['hour_end']
+                            );
+                            echo "<script>window.location.href = '$path/log';</script>";
+                        }
+                        if ($_POST['action']=='SAVE') {
+                            ScheduleModel::liquidate_hours(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['reviews']
+                            );
+                            //echo "<script>window.location.href = '$path/log';</script>";
+                        }
+                    }
+
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['employee'] = true;
+                    $filter['status'] = [2];
+                    $workers = WorkersModel::get_workers($filter);
+
+                    $range = ScheduleModel::get_date_range(210);
+
+                    $filter['review_ini'] = isset($_POST['review_ini']) ? $_POST['review_ini'] : $range['min'];
+                    $filter['review_end'] = isset($_POST['review_end']) ? $_POST['review_end'] : $range['max'];
+                    $filter['keyword'] = isset($_POST['keyword']) ? $_POST['keyword'] : "";
+                    $filter['days'] = isset($_POST['days']) ? $_POST['days'] : [];
+                    $filter['status'] = [210];
+                    $filter['extra'] = true;
+
+                    $reviews1 = ScheduleModel::get_schedule_reviews($filter);
+                    $reviews2 = ScheduleModel::get_schedule_manual_reviews($filter);
+
+                    $reviews = array_merge(($reviews1 ?? []), ($reviews2 ?? []));
+
+                    ScheduleViews::open_container($home, $path, $group, $title);
+                    ScheduleViews::form_review_log($path, $workers, $reviews, $filter);
+                    ScheduleViews::close_container();
+                    break;
+
                 case 'edit':
                     if(isset($_POST['action'])) {
                         if($_POST['action'] == 'ADD') {
@@ -220,31 +307,6 @@ class Controller {
                         ScheduleViews::form_review_schedule($path, $scheduled_workers, $schedule_days);
                         ScheduleViews::close_container();
                     }
-                    break;
-
-                case 'log':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['action']=='CLEAR') {
-                            echo "<script>window.location.href = '$path/log';</script>";
-                        }
-                    }
-
-                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
-                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
-                    $filter['review_ini'] = isset($_POST['review_ini']) ? $_POST['review_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -2 WEEKS'));
-                    $filter['review_end'] = isset($_POST['review_end']) ? $_POST['review_end'] : date('Y-m-d');
-                    $filter['keyword'] = isset($_POST['keyword']) ? $_POST['keyword'] : "";
-                    $filter['extra'] = isset($_POST['extra']) ? $_POST['extra'] : "";
-
-                    $filter['status_options'] = Utilities::get_status_descriptions('schedule');
-
-                    $reviews = ScheduleModel::get_schedule_review($filter);
-
-                    ScheduleViews::open_container($home, $path, $group, $title);
-                    ScheduleViews::form_review_log($path, $reviews, $filter);
-                    ScheduleViews::close_container();
                     break;
             }
         }
