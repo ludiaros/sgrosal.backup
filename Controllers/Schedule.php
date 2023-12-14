@@ -173,7 +173,7 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['reviews']
                             );
-                            //echo "<script>window.location.href = '$path/log';</script>";
+                            echo "<script>window.location.href = '$path/log';</script>";
                         }
                     }
 
