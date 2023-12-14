@@ -1,0 +1,127 @@
+<div id="form_review_log" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Historial de horas extra
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <form class="col-sm-5 border" method="POST" action="{{path}}/extras">
+                <h2 class="fs-6 border-bottom fw-semibold">Agregar horas extra</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione empleado..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2" type="date" name="review_date" value="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="day">
+                            {% for day in days %}
+                            <option value="{{day}}">{{day}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end" />
+                    </div>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
+                </div>
+            </form>
+
+            <form class="col-sm-7 border" method="POST" action="{{path}}/extras">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-1" type="date" name="review_ini" value="{{filter.review_ini}}" />
+                        <input class="form-control w-auto p-0 px-1" type="date" name="review_end" value="{{filter.review_end}}" />
+                        <label class="input-group-text"><i class="fas fa-hard-hat"></i></label>
+                        <input class="form-control w-auto p-0 px-1" type="text" name="keyword" size="30" placeholder="ID/Empleado..." value="{{filter.keyword}}" />
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+
+                <div style="height:34.25em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Documento<br>Nombre</th>
+                                <th>Día<br/>Fecha</th>
+                                <th>Horario</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set total = 0 %}
+                            {% for review in reviews %}
+                            {% set total = total + review.diff_hour %}
+                            <tr>
+                                <td class="text-center">
+                                    <span class="badge rounded-circle status {{review.class}}" title="{{review.title}}"><i class="fas {{review.icon}}"></i></span>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">[{{review.document_type}} {{review.document_number}}]</p>
+                                    <p class="m-0 p-0">{{review.name|raw}}</p>
+                                </td>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{review.day}}</p>
+                                    <p class="m-0 p-0">{{review.review_date}}</p>
+                                </td>
+                                <td>
+                                    {{(review.hour_ini1 != '' ? review.hour_ini1|date('h:i a') : '')}}
+                                    -
+                                    {{(review.hour_end1 != '' ? review.hour_end1|date('h:i a') : '')}}
+                                </td>
+                                <td class="quantity outcome">{{review.diff_hour|number_format(2, ',', '.')}} Horas</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="sticky-bottom z-3">
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class='quantity'>TOTAL</td>
+                                <td class="quantity outcome">{{total|number_format(2, ',', '.')}} Horas</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
