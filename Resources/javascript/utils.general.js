@@ -852,7 +852,9 @@ function list_workers_based_day(list_workers) {
             </td>
             <td><p class="m-0 p-0">${worker.day}</p></td>
             <td>
-                <input type="hidden" name="scheduled_workers_id[${i}]" value="${worker.scheduled_workers_id}" />
+                <input type="hidden" name="type[${i}]" value="a" />
+                <input type="hidden" name="worker_id[${i}]" value="${worker.worker_id}" />
+                <input type="hidden" name="day[${i}]" value="${worker.day}" />
                 <input type="hidden" name="normal[${i}]" value="${worker.normal}" />
                 <input type="hidden" name="extra[${i}]" value="${worker.extra}" />
                 <input type="time" name="hour_ini1[${i}]" value="${worker.hour_ini1}" />

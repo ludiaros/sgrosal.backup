@@ -181,10 +181,6 @@ class Controller {
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $filter['employee'] = true;
-                    $filter['status'] = [2];
-                    $workers = WorkersModel::get_workers($filter);
-
                     $range = ScheduleModel::get_date_range(210);
 
                     $filter['review_ini'] = isset($_POST['review_ini']) ? $_POST['review_ini'] : $range['min'];
@@ -200,7 +196,7 @@ class Controller {
                     $reviews = array_merge(($reviews1 ?? []), ($reviews2 ?? []));
 
                     ScheduleViews::open_container($home, $path, $group, $title);
-                    ScheduleViews::form_review_log($path, $workers, $reviews, $filter);
+                    ScheduleViews::form_review_log($path, $reviews, $filter);
                     ScheduleViews::close_container();
                     break;
 
@@ -286,7 +282,10 @@ class Controller {
                     if(isset($_POST['action'])) {
                         if (isset($_POST['hours'])) {
                             ScheduleModel::add_schedule_review(
-                                $_POST['scheduled_workers_id'],
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['type'],
+                                $_POST['worker_id'],
+                                $_POST['day'],
                                 $_POST['review_date'],
                                 $_POST['hour_ini1'],
                                 $_POST['hour_end1'],

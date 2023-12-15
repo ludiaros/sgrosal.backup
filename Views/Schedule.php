@@ -84,7 +84,7 @@ class ScheduleViews extends View {
         );
     }
 
-    public static function form_review_log($path, $workers, $reviews, $filter) {
+    public static function form_review_log($path, $reviews, $filter) {
 
         $days = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
 
@@ -96,7 +96,6 @@ class ScheduleViews extends View {
             [
                 'path' => $path,
                 'days' => $days,
-                'workers' => $workers,
                 'reviews' => $reviews,
                 'filter' => $filter
             ]
