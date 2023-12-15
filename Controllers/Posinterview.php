@@ -51,6 +51,16 @@ class Controller {
                     InterviewsModel::edit_status(235, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                
+                case 'induction':
+                    InterviewsModel::edit_status(237, $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+                
+                case 'no-induction':
+                    InterviewsModel::edit_status(238, $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
             }
         }
         else {

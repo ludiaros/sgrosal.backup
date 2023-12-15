@@ -8,7 +8,9 @@ class Controller {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/JobApplicants.php');
+        include_once('./Models/Interviews.php');
         include_once('./Views/Applicants.php');
+        include_once('./Views/Interviews.php');
 
         $path = $module['path'];
         $group = $module['group'];
@@ -39,6 +41,12 @@ class Controller {
                     $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                
+                case 'view':
+                    $interview = InterviewsModel::get_interview($paths[3])[0];
+                    ApplicantsViews::open_container($home, $path, $group, $title);
+                    InterviewsViews::view_interview($path, $interview);
+                    ApplicantsViews::close_container();
             }
         }
         else {
@@ -54,14 +62,14 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 237, 238];
 
-            $filter['status_options'] = Utilities::get_status_descriptions('preselection');
+            $filter['status_options'] = array_merge(Utilities::get_status_descriptions('preselection'), Utilities::get_status_descriptions('interviews'), Utilities::get_status_descriptions('posinterview'));
 
             $applicants = JobApplicantsModel::get_applicants($filter);
-
+      
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $applicants);
             $applicants = $paginator['slice'];
-
+            
             ApplicantsViews::open_container($home, $path, $group, $title);
             ApplicantsViews::form_actions($path, $actions);
             ApplicantsViews::form_filter($path, $filter);
