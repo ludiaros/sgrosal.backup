@@ -8,23 +8,23 @@ use Twig\Loader\FilesystemLoader;
 
 class PreselectionViews extends View {
 
-    public static function form_add_candidate($path, $candidates, $positions, $resume) {
+    public static function form_add_applicant($path, $applicants, $positions, $resume) {
 
         $loader = new FilesystemLoader(__DIR__ . '/preselection');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_add_candidate.html',
+            'form_add_applicant.html',
             [
                 'path' => $path,
-                'candidates' => $candidates,
+                'applicants' => $applicants,
                 'positions' => $positions,
                 'resume' => $resume,
             ]
         );
     }
 
-    public static function list_preselected_candidates($path, $preselected_candidates, $actions) {
+    public static function list_preselected_applicants($path, $preselected_applicants, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/preselection');
         $twig = new Environment($loader);
@@ -33,7 +33,7 @@ class PreselectionViews extends View {
             'list_preselected_candidates.html',
             [
                 'path' => $path,
-                'preselected_candidates' => $preselected_candidates,
+                'preselected_applicants' => $preselected_applicants,
                 'actions' => $actions
             ]
         );

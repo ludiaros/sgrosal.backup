@@ -8,6 +8,7 @@ class Controller {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/Preselection.php');
+        include_once('./Models/JobApplicants.php');
         include_once('./Views/Preselection.php');
 
         $path = $module['path'];
@@ -45,8 +46,7 @@ class Controller {
                         PreselectionViews::pre($_POST);
                         if ($_POST['names'] != "" &&  $_POST['surnames'] != "" && $_POST['phone'] != "" && $_POST['email'] != "") {
                             PreselectionModel::add_application(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['candidate_id'],
+                                $_POST['applicant_document_number'],
                                 $_POST['names'], 
                                 $_POST['surnames'],
                                 $_POST['address'],
@@ -63,16 +63,28 @@ class Controller {
                     } 
                     else {
                         $session = $_SESSION[$appname];
-                        if (isset($_POST['candidate_id']) && $_POST['candidate_id'] != "") {
-                            $session[$path]['preselection']['resume']['candidate_id'] = $_POST['candidate_id'];
+
+                        if (isset($_POST['applicant_id']) && $_POST['applicant_id'] != "") {
+
+                            $applicant = JobApplicantsModel::get_applicant($_POST['applicant_id'])[0];
+
+                            $session[$path]['preselection']['resume']['applicant_id'] = $_POST['applicant_id'];
+                            $session[$path]['preselection']['resume']['applicant_document_number'] = $_POST['applicant_document_number'];
+                            $session[$path]['preselection']['resume']['names'] = $applicant['names'];
+                            $session[$path]['preselection']['resume']['surnames'] = $applicant['surnames'];
+                            $session[$path]['preselection']['resume']['address'] = $applicant['address'];
+                            $session[$path]['preselection']['resume']['city'] = $applicant['city'];
+                            $session[$path]['preselection']['resume']['phone'] = $applicant['phone'];
+                            $session[$path]['preselection']['resume']['email'] = $applicant['email'];
+
                         }
 
-                        $candidates = PreselectionModel::get_candidates(null, $mode = 'FIRSTCOLUMNASKEY');
+                        $applicants = JobApplicantsModel::get_applicants(null, $mode = 'FIRSTCOLUMNASKEY');
                         $positions = Utilities::get_deparments_positions();
                         $resume = isset($session[$path]['preselection']['resume']) ? $session[$path]['preselection']['resume'] : null;
-
+            
                         PreselectionViews::open_container($home, $path, $group, $title);
-                        PreselectionViews::form_add_candidate($path, $candidates, $positions, $resume);
+                        PreselectionViews::form_add_applicant($path, $applicants, $positions, $resume);
                         PreselectionViews::close_container();
                     }
                     break;
@@ -86,23 +98,24 @@ class Controller {
 
             $session = $_SESSION[$appname];
 
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end'] = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231];
 
             $filter['status_options'] = Utilities::get_status_descriptions('preselection');
 
-            $preselected_candidates = PreselectionModel::get_candidates($filter);
+            $filter['stage'] = "preselection";
+            $preselected_applicants = JobApplicantsModel::get_applicants($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $preselected_candidates);
-            $paged_preselected_candidates = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $preselected_applicants);
+            $preselected_applicants = $paginator['slice'];
 
             PreselectionViews::open_container($home, $path, $group, $title);
             PreselectionViews::form_actions($path, $actions);
             PreselectionViews::form_filter($path, $filter);
-            PreselectionViews::list_preselected_candidates($path, $paged_preselected_candidates, $actions);
+            PreselectionViews::list_preselected_applicants($path, $preselected_applicants, $actions);
             PreselectionViews::form_pagination($path, $paginator);
             PreselectionViews::close_container();
         }

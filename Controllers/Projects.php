@@ -6,6 +6,8 @@ class Controller {
     }
 
     public function start($home, $module, $paths, $appname) {
+
+        include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
         include_once("./Models/Projects.php");
         include_once("./Views/Projects.php");
@@ -23,9 +25,25 @@ class Controller {
             }
 
             switch ($paths[2]) {
+                case 'filter':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=="SEARCH") {
+                            $_SESSION[$appname][$path]['filter'] = $_POST;
+                        }
+                        if ($_POST['action']=="CLEAR") {
+                            unset($_SESSION[$appname][$path]['filter']);
+                        }
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+                
+                case 'page':
+                    $_SESSION[$appname][$path]['page'] = $paths[3];
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'add':
                     if (isset($_POST['delete']) && $_POST['delete']!='') {
-                        ProjectsViews::pre($_POST['delete']);
                         unset($_SESSION[$appname][$path]['project']['associates'][$_POST['delete']]);
                     }
 
@@ -115,7 +133,91 @@ class Controller {
                         ProjectsViews::form_add_project($path, $project, $workers, $associates, $departments, $budget_items);
                         ProjectsViews::close_container();
                     }
-                break;
+                    break;
+                
+                case 'accept':
+                    ProjectsModel::accept_project($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'edit':
+
+                    if(isset($_POST['delete']) && $_POST['delete'] != '') {
+                        ProjectsModel::delete_project_associate($paths[3], $_POST['delete'] );
+                    }
+
+                    if(isset($_POST['associate_id']) && $_POST['associate_id'] != '') {
+                        ProjectsModel::add_project_associate($paths[3], $_POST['associate_id']);
+                    }
+
+                    if(isset($_POST['delete_item']) && $_POST['delete_item'] != '') {
+                        ProjectsModel::delete_project_budget($_POST['delete_item']);
+                    }
+
+                    if (isset($_POST['action'])) {
+
+                        if ($_POST['action'] == 'ADD') {
+
+                            if (isset($_POST['item'])  && $_POST['item'] != '') {
+                                ProjectsModel::add_project_budget(
+                                    $paths[3],
+                                    $_POST['item'],
+                                    $_POST['quantity'],
+                                    $_POST['price']
+                                );
+                            }
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+
+                        }
+
+                        if ($_POST['action'] == 'UPDATE') {
+
+                            ProjectsModel::update_project(
+                                $paths[3],
+                                $_POST['title'],
+                                $_POST['start_date'],
+                                $_POST['estimated_time'],
+                                $_POST['units'],
+                                $_POST['department_id'],
+                                $_POST['worker_id'],
+                                $_POST['scope'],
+                                $_POST['goals'],
+                                $_SESSION[$appname]['profile']['id']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                        $filter['employee'] = true;
+
+                        $workers = WorkersModel::get_workers($filter);
+                        $departments = WorkersModel::get_departments();
+                        $project = ProjectsModel::get_project($paths[3])[0];
+                        $project_associates = ProjectsModel::get_project_associates($paths[3]);
+                        $project_budget_items = ProjectsModel::get_project_budget($paths[3]);
+
+                        ProjectsViews::open_container($home, $path, $group, $title);
+                        ProjectsViews::form_edit_project($path, $project, $departments, $workers, $project_associates, $project_budget_items);
+                        ProjectsViews::close_container();
+                    }
+                    break;
+                
+                case 'view':
+                    $project = ProjectsModel::get_project($paths[3])[0];
+                    $project_associates = ProjectsModel::get_project_associates($paths[3]);
+                    $project_budget_items = ProjectsModel::get_project_budget($paths[3]);
+
+                    ProjectsViews::open_container($home, $path, $group, $title);
+                    ProjectsViews::form_view_project($path, $project, $project_associates, $project_budget_items);
+                    ProjectsViews::close_container();
+                    break;
+                
+                case 'reject':
+                    ProjectsModel::reject_project($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
             }
         }
         else {
@@ -124,8 +226,30 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
+            $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
+            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(240,241,242);
+
+            $filter['status_options'] = Utilities::get_status_descriptions('projects');
+            $filter['departments'] = WorkersModel::get_departments();
+
+            $projects = ProjectsModel::get_projects($filter);
+
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $projects);
+            $projects = $paginator['slice'];
+
             ProjectsViews::open_container($home, $path, $group, $title);
             ProjectsViews::form_actions($path, $actions);
+            ProjectsViews::form_filter($path, $filter);
+            ProjectsViews::list_projects($path, $projects, $actions);
+            ProjectsViews::form_pagination($path, $paginator);
             ProjectsViews::close_container();
         }
 

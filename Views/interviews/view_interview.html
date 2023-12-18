@@ -1,0 +1,143 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver entrevista
+    </div>
+
+    <div style="height:37.55em; overflow-y:scroll;">
+        <div class="printable card-body p-4">
+            <h1 class="text-center">FORMATO ENTREVISTA</h1>
+            <div class="d-inline-flex gap-2">
+                <p>NOMBRE: <span style="text-decoration: underline;">{{interview.name|raw}}</span></p>
+                <p>EDAD: <span style="text-decoration: underline;">{{interview.age}}</span></p>
+            </div>
+            <ol class="p-3"> 
+                <li>
+                    <span>Donde vive:</span>
+                    <span style="text-decoration: underline;">{{interview.city}}</span>
+                </li>
+                <li>
+                    <span>Con quien vive:</span>
+                    <span style="text-decoration: underline;">{{interview.housemates}}</span>
+                </li>
+                <li>
+                    {% if interview.marital_status == 0 %}
+                    <span>Casad@</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    <span>Solter@</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;X&nbsp;&nbsp;</span>
+                    {% else %}
+                    <span>Casad@</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;X&nbsp;&nbsp;</span>
+                    <span>Solter@</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    {% endif %}
+                </li>
+                <li>
+                    <span>Hijos:</span>
+                    <span style="text-decoration: underline;">{{interview.children|raw}}</span>
+                    <span>Edad de hijos:</span>
+                    <span style="text-decoration: underline;">{{interview.age_children}}</span>
+                </li>
+                <li>
+                    <p class="m-0">¿Sabe para qu&eacute; funciones aplica la vacante?</p>
+                    <p style="text-decoration: underline;">{{interview.vacant_responsabilities|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Qu&eacute; cualidades tiene?</p>
+                    <p style="text-decoration: underline;">{{interview.qualities|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Qu&eacute; defectos considera que tiene?</p>
+                    <p style="text-decoration: underline;">{{interview.flaws|raw}}</p>
+                </li>
+                <li>
+                    <span>¿Usted se considera malgeniado?</span>
+                    {% if interview.is_bad_tempered == 1 %}
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;S&iacute;&nbsp;&nbsp;</span>
+                    {% else %}
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    {% endif %}
+                    <span>¿Tolerante?</span>
+                    {% if interview.is_tolerant == 1 %}
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;S&iacute;&nbsp;&nbsp;</span>
+                    {% else %}
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    {% endif %}
+                </li>
+                <li>
+                    <p class="m-0">¿Qu&eacute; experiencia laboral tiene?</p>
+                    <p style="text-decoration: underline;">{{interview.work_experience|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Por qu&eacute; ya no labora en dichas empresas?</p>
+                    <p style="text-decoration: underline;">{{interview.unemployment_causes|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿C&oacute;mo se ve trabajando en labores relacionadas con el campo?</p>
+                    <p style="text-decoration: underline;">{{interview.field_labor|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Tiene conocidos o familiares dentro del vivero?</p>
+                    <p style="text-decoration: underline;">{{interview.familiars_in_nursery|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Tiene disponibilidad de trabajar en diferentes &aacute;reas que le dispongan?</p>
+                    <p style="text-decoration: underline;">{{interview.disponibility_for_other_positions|raw}}</p>
+                </li>
+                <li>
+                    <span>¿Padece alguna enfermedad?</span>
+                    <span style="text-decoration: underline;">{{interview.diseases|raw}}</span>
+                </li>
+                <li>
+                    <span>Es al&eacute;rgico a alg&uacute;n veneno o pesticida</span>
+                    <span style="text-decoration: underline;">{{interview.is_allergic_to|raw}}</span>
+                </li>
+                <li>
+                    <span>¿Ha sufrido alg&uacute;n accidente de tr&aacute;nsito?</span>
+                    <span style="text-decoration: underline;">{{interview.accidents|raw}}</span>
+                </li>
+                <li>
+                    <span>¿Ha tenido cirug&iacute;as? ¿Cu&aacute;les?</span>
+                    <span style="text-decoration: underline;">{{interview.surgeries|raw}}</span>
+
+                </li>
+                <li>
+                    <span>¿Ha sufrido alguna hernia?</span>
+                    {% if interview.has_hernia == 0 %}
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;No&nbsp;&nbsp;</span>
+                    {% else %}
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;S&iacute;&nbsp;&nbsp;</span>
+                    {% endif %}
+                </li>
+                <li>
+                    <p class="m-0">¿Tiene preferencia por el licor o sustancias alucin&oacute;genas? (Marihuana, coca&iacute;na, LSD etc.)</p>
+                    <p style="text-decoration: underline;">{{interview.liquor_and_drug_preferences|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Qu&eacute; sabe del vivero el rosal?</p>
+                    <p style="text-decoration: underline;">{{interview.knowledge_of_nursery|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Por qu&eacute; le gustar&iacute;a trabajar aqu&iacute;?</p>
+                    <p style="text-decoration: underline;">{{interview.employment_reason|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Como usa su tiempo libre? ¿Qu&eacute; le gusta hacer?</p>
+                    <p style="text-decoration: underline;">{{interview.hobbies|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Qu&eacute; inquietudes tiene?</p>
+                    <p style="text-decoration: underline;">{{interview.job_concerns|raw}}</p>
+                </li>
+                <li>
+                    <p class="m-0">¿Por qu&eacute; deber&iacute;mos contratarlo?</p>
+                    <p style="text-decoration: underline;">{{interview.hiring_reason|raw}}</p>
+                </li>
+            </ol>
+            <p><span style="text-decoration: underline;">HORARIOS HOMBRES: </span> 7:00 AM - 12:00 Y DE 1:00 PM - 5:00 PM DE LUNES A VIERNES Y S&Aacute;BADO MEDIO TIEMPO</p>
+            <p><span style="text-decoration: underline;">HORARIOS MUJERES: </span> 7:00 AM - 12:00 Y DE 1:00 PM - 5:00 PM DE LUNES A S&Aacute;BADO Y FESTIVOS SI QUIEREN GENERAR M&Aacute;S INGRESOS.</p>
+        </div>
+    </div>
+    
+</div>
