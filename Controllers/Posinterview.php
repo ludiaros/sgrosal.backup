@@ -53,8 +53,15 @@ class Controller {
                     break;
                 
                 case 'induction':
-                    InterviewsModel::edit_status(237, $paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
+                    $surveys_by_application = PosinterviewModel::get_surveys($paths[3]);
+                   
+                    if (empty($surveys_by_application)) {
+                        PosinterviewModel::start_induction($paths[3]);
+                    }
+
+                    PosinterviewViews::open_container($home, $path, $group, $title);
+                    PosinterviewViews::list_surveys($path, $surveys_by_application);
+                    PosinterviewViews::close_container();
                     break;
                 
                 case 'no-induction':
