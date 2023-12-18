@@ -5,7 +5,6 @@ class ProjectsModel {
 
     public static function add_projects($title, $start_date, $estimated_time, $units, $department_id, $solicited_by, $scope, $goals, $created_by, $associates, $budgets_items) {
 
-
         $status = DB::insert(
             "
             INSERT INTO
@@ -24,14 +23,14 @@ class ProjectsModel {
             )
 
             VALUES (
-                '".htmlentities($title)."', 
+                '".htmlentities($title)."',
                 '$start_date',
                 " . ($estimated_time != '' ? $estimated_time : "NULL") . ",
-                '".htmlentities($units)."', 
+                '".htmlentities($units)."',
                 $department_id,
                 $solicited_by,
-                '".htmlentities($scope)."', 
-                '".htmlentities($goals)."', 
+                '".htmlentities($scope)."',
+                '".htmlentities($goals)."',
                 $created_by,
                 NOW(),
                 240
@@ -48,7 +47,7 @@ class ProjectsModel {
             foreach ($associates as $associate) {
                 $inserts[] = "(" . $request[0]['project_id'] . ", " . $associate['associate_id'] . ")";
             }
-            
+
             if (count($inserts) > 0) {
                 $status = DB::insert(
                     "
@@ -57,13 +56,13 @@ class ProjectsModel {
                     "
                 );
             }
-            
+
             $inserts = [];
-            
+
             foreach ($budgets_items as $item) {
                 $inserts[] = "(" . $request[0]['project_id'] . ", '" . htmlentities($item['item']) . "', " . $item['quantity'] . ", " . $item['price'] . ")";
             }
-            
+
             if (count($inserts) > 0) {
                 $status = DB::insert(
                     "
@@ -72,7 +71,7 @@ class ProjectsModel {
                     "
                 );
             }
-            
+
         }
 
         return $status;
@@ -81,7 +80,7 @@ class ProjectsModel {
     public static function add_project_associate($project_id, $worker_id) {
         DB::insert(
             "
-                INSERT INTO 
+                INSERT INTO
                 projects_associates(
                     project_id,
                     worker_id
@@ -97,7 +96,7 @@ class ProjectsModel {
     public static function add_project_budget($project_id, $item, $quantity, $price) {
         DB::insert(
             "
-                INSERT INTO 
+                INSERT INTO
                 projects_budget (
                     project_id,
                     item,
@@ -118,16 +117,16 @@ class ProjectsModel {
 
         $where = self::get_filter_query($filter);
         $order = "projects.status ASC, projects.start_date ASC";
-        
+
         return DB::select(
             "
             SELECT
                 projects.project_id, projects.title as project_name,
                 projects.start_date, projects.estimated_time, projects.units, projects.scope, projects.goals,
-                user_data.user_data_id AS solicited_by_id, user_data.document_number AS solicited_by_document_number, user_data.name AS solicited_by, departments.department_name, 
+                user_data.user_data_id AS solicited_by_id, user_data.document_number AS solicited_by_document_number, user_data.name AS solicited_by, departments.department_name,
                 user_accounts.username as created_by, projects.creation_date,
                 status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-            FROM 
+            FROM
                 projects
             LEFT JOIN user_data ON user_data.user_data_id = projects.solicited_by
             LEFT JOIN departments ON departments.department_id = projects.department_id
@@ -146,9 +145,9 @@ class ProjectsModel {
             SELECT
                 projects.project_id, projects.title as project_name,
                 projects.start_date, projects.estimated_time, projects.units, projects.scope, projects.goals,
-                user_data.user_data_id AS solicited_by_id, user_data.document_number AS solicited_by_document_number, user_data.name AS solicited_by, departments.department_id, departments.department_name, 
+                user_data.user_data_id AS solicited_by_id, user_data.document_number AS solicited_by_document_number, user_data.name AS solicited_by, departments.department_id, departments.department_name,
                 user_accounts.username as created_by, projects.creation_date
-            FROM 
+            FROM
                 projects
             LEFT JOIN user_data ON user_data.user_data_id = projects.solicited_by
             LEFT JOIN departments ON departments.department_id = projects.department_id
@@ -162,7 +161,7 @@ class ProjectsModel {
         return DB::select(
             "
                 SELECT
-                    projects_associates.project_id, projects_associates.worker_id AS associate_id, 
+                    projects_associates.project_id, projects_associates.worker_id AS associate_id,
                     user_data.name AS associate_name
                 FROM
                     projects_associates
@@ -176,7 +175,7 @@ class ProjectsModel {
         return DB::select(
             "
                 SELECT
-                    projects_budget.project_budget_id, projects_budget.project_id, projects_budget.item, 
+                    projects_budget.project_budget_id, projects_budget.project_id, projects_budget.item,
                     projects_budget.quantity, projects_budget.price
                 FROM
                     projects_budget
@@ -189,7 +188,7 @@ class ProjectsModel {
         DB::update(
             "
                 UPDATE projects
-                SET 
+                SET
                     title = '".htmlentities($title)."',
                     start_date = '$start_date',
                     estimated_time = $estimated_time,
@@ -278,5 +277,4 @@ class ProjectsModel {
 
         return $where;
     }
-
 }
