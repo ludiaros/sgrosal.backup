@@ -36,6 +36,20 @@ class PosinterviewViews extends View {
         );
     }
 
+    public static function form_survey_1($path, $survey_id, $job_positions) {
+        $loader = new FilesystemLoader(__DIR__ . '/post_interview');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_survey_1.html',
+            [
+                'path' => $path,
+                'survey_id' => $survey_id,
+                'job_positions' => $job_positions
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/post_interview');

@@ -44,6 +44,7 @@ class Controller {
 
                 case 'test':
                     InterviewsModel::edit_status(236, $paths[3]);
+                    PosinterviewModel::start_induction($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
                 
@@ -54,14 +55,26 @@ class Controller {
                 
                 case 'induction':
                     $surveys_by_application = PosinterviewModel::get_surveys($paths[3]);
-                   
-                    if (empty($surveys_by_application)) {
-                        PosinterviewModel::start_induction($paths[3]);
-                    }
+                    
+                    if(isset($paths[5])) {
 
-                    PosinterviewViews::open_container($home, $path, $group, $title);
-                    PosinterviewViews::list_surveys($path, $surveys_by_application);
-                    PosinterviewViews::close_container();
+                        $survey_type = PosinterviewModel::get_survey_type($paths[5])[0]['survey_type_id'];
+                        
+                        switch($survey_type) {
+                            case 1:
+
+                                $job_positions = PosinterviewModel::get_job_positions();
+                                PosinterviewViews::open_container($home, $path, $group, $title);
+                                PosinterviewViews::form_survey_1($path, $paths[5], $job_positions);
+                                PosinterviewViews::close_container();
+                                break;
+                        }
+
+                    } else {
+                        PosinterviewViews::open_container($home, $path, $group, $title);
+                        PosinterviewViews::list_surveys($path, $surveys_by_application);
+                        PosinterviewViews::close_container();
+                    }
                     break;
                 
                 case 'no-induction':

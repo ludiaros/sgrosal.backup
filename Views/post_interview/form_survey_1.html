@@ -1,0 +1,929 @@
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/interview/{{application_id}}" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <div class="row m-0 p-0">
+
+            <h2 class="fs-4 fw-semibold text-center my-4">ENCUESTA PERFIL SOCIODEMOGR&Aacute;FICO Y CONDICIONES DE SALUD</h2>
+            <p class="text-left pb-4">
+            Esta encuesta es realizada con el fin de recopilar datos que ser&aacute;n utilizados para el diseño e implementaci&oacute;n del Sistema de Gesti&oacute;n de la Seguridad y Salud en el Trabajo (SG-SST) de ARTESAN&Iacute;AS Y VIVERO EL ROSAL S.A.S., dicha informaci&oacute;n debe ser precisa ya que de ello depende el buen desarrollo y funcionamiento del Sistema, el cual busca mejorar las condiciones de trabajo y salud de cada uno de nuestros trabajadores.
+            </p>
+            <div class="col-sm-6 fs-6 border">
+
+                <div class="d-inline-flex flex-column">
+                    <label for="survey_date" class="fw-semibold">FECHA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="survey_date" id="survey_date" value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="full_name" class="fw-semibold">NOMBRE COMPLETO *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="full_name" id="full_name" size="50" placeholder="Nombre..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="born_date" class="fw-semibold">FECHA DE NACIMIENTO *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="born_date" id="born_date" required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="document_number" class="fw-semibold">IDENTIFICACI&Oacute;N *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="document_number" id="document_number"  size="50" placeholder="Cédula..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="blood_type" class="fw-semibold">TIPO DE SANGRE *</label>
+                    <div class="input-group my-2">
+                        <select class="form-select" name="blood_type" id="blood_type" required>
+                            <option selected>Elegir</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="job_position" class="fw-semibold">CARGO *</label>
+                    <div class="input-group my-2">
+                        <select class="form-select" name="job_position" id="job_position" required>
+                            <option selected>Elegir</option>
+                            {% for position in job_positions %}
+                                <option value="{{position}}">{{position}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="area" class="fw-semibold">AREA/PROCESO *</label>
+                    <div class="input-group my-2">
+                        <select class="form-select" name="area" id="area" required>
+                            <option selected>Elegir</option>
+                            <option value="ADMINISTRATIVA">ADMINISTRATIVA</option>
+                            <option value="COMERCIAL">COMERCIAL</option>
+                            <option value="PRODUCCIÓN">PRODUCCI&Oacute;N</option>
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <h2 class="fs-5 fw-semibold border-top my-2 pt-2">Seleccione una opci&oacute;n</h2>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">1. EDAD *</p>
+                    <div class="input-group flex-column my-2">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="age_range1" name="age" value="18-27">
+                            <label class="form-check-label" for="age_range1">18 - 27 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="age_range2" name="age" value="28-37">
+                            <label class="form-check-label" for="age_range2">28 - 37 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="age_range3" name="age" value="38-47">
+                            <label class="form-check-label" for="age_range3">38 - 47 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="age_range4" name="age" value="48">
+                            <label class="form-check-label" for="age_range4">48 años o m&aacute;s</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">2. ESTADO CIVIL *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="civil_status1" name="civil_status" value="Soltero (a)">
+                            <label class="form-check-label" for="civil_status1">Soltero (a)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="civil_status2" name="civil_status" value="Casado (a)">
+                            <label class="form-check-label" for="civil_status2">Casado (a)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="civil_status3" name="civil_status" value="Separado (a) /Divorciado">
+                            <label class="form-check-label" for="civil_status3">Separado (a) /Divorciado</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="civil_status4" name="civil_status" value="Viudo (a)">
+                            <label class="form-check-label" for="civil_status4">Viudo (a)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="civil_status5" name="civil_status" value="Unión libre">
+                            <label class="form-check-label" for="civil_status5">Uni&oacute;n libre</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">3. SEXO *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sex1" name="sex" value="Hombre">
+                            <label class="form-check-label" for="civil_status1">Hombre</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sex2" name="sex" value="Mujer">
+                            <label class="form-check-label" for="sex2">Mujer</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">4. N&Uacute;MERO DE PERSONAS A CARGO *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="total_dependants1" name="total_dependants" value="Ninguna">
+                            <label class="form-check-label" for="total_dependants1">Ninguna</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="total_dependants2" name="total_dependants" value="1 - 3 personas">
+                            <label class="form-check-label" for="total_dependants2">1 - 3 personas</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="total_dependants3" name="total_dependants" value="4 - 6 personas">
+                            <label class="form-check-label" for="total_dependants3">4 - 6 personas</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="total_dependants4" name="total_dependants" value="Más de 6 personas">
+                            <label class="form-check-label" for="total_dependants4">M&aacute;s de 6 personas</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">5. NIVEL DE ESCOLARIDAD *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="schooling_lvl1" name="schooling_lvl" value="Primaria">
+                            <label class="form-check-label" for="schooling_lvl1">Primaria</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="schooling_lvl2" name="schooling_lvl" value="Secundaria">
+                            <label class="form-check-label" for="schooling_lvl2">Secundaria</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="schooling_lvl3" name="schooling_lvl" value="T&eacute;cnico / Tecn&oacute;logo">
+                            <label class="form-check-label" for="schooling_lvl3">T&eacute;cnico / Tecn&oacute;logo</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="schooling_lvl4" name="schooling_lvl" value="Universitario">
+                            <label class="form-check-label" for="schooling_lvl4">Universitario</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="schooling_lvl5" name="schooling_lvl" value="Postgrado">
+                            <label class="form-check-label" for="schooling_lvl5">Postgrado</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="schooling_lvl6" name="schooling_lvl" value="Ninguna">
+                            <label class="form-check-label" for="schooling_lvl6">Ninguna</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">6. TENENCIA DE VIVIENDA *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housing_tenure1" name="housing_tenure" value="Propia">
+                            <label class="form-check-label" for="housing_tenure1">Propia</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housing_tenure2" name="housing_tenure" value="Arrendada">
+                            <label class="form-check-label" for="housing_tenure2">Arrendada</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housing_tenure3" name="housing_tenure" value="Familiar">
+                            <label class="form-check-label" for="housing_tenure3">Familiar</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housing_tenure4" name="housing_tenure" value="Compartida con otra(s) familia(s)">
+                            <label class="form-check-label" for="housing_tenure4">Compartida con otra(s) familia(s)</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">7. ESTRATO SOCIO-ECON&Oacute;MICO  *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="socioeconomic_lvl1" name="socioeconomic_lvl" value="1-2">
+                            <label class="form-check-label" for="socioeconomic_lvl1">1-2</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="socioeconomic_lvl2" name="socioeconomic_lvl" value="3-4">
+                            <label class="form-check-label" for="socioeconomic_lvl2">3-4</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="socioeconomic_lvl3" name="socioeconomic_lvl" value="5-6">
+                            <label class="form-check-label" for="socioeconomic_lvl3">5-6</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">8. PERSONAS EN SITUACI&Oacute;N DE DISCAPCIDAD EN CASA *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="disability_people1" name="disability_people" value="Si">
+                            <label class="form-check-label" for="disability_people1">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="disability_people2" name="disability_people" value="No">
+                            <label class="form-check-label" for="disability_people2">No</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">9. INCLUIDO USTED, CU&Aacute;NTAS PERSONAS VIVEN EN SU CASA *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housemates1" name="housemates" value="Entre 1 a 3">
+                            <label class="form-check-label" for="housemates1">Entre 1 a 3</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housemates2" name="housemates" value="Entre 4 a 6">
+                            <label class="form-check-label" for="housemates2">Entre 4 a 6</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="housemates3" name="housemates" value="7 o m&aacute;s">
+                            <label class="form-check-label" for="housemates3">7 o m&aacute;s</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">10. USO DEL TIEMPO LIBRE  *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="free_time1" name="free_time" value="Otro trabajo">
+                            <label class="form-check-label" for="free_time1">Otro trabajo</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="free_time2" name="free_time" value="Labores dom&eacute;sticas">
+                            <label class="form-check-label" for="free_time2">Labores dom&eacute;sticas</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="free_time3" name="free_time" value="Recreaci&oacute;n y deporte">
+                            <label class="form-check-label" for="free_time3">Recreaci&oacute;n y deporte</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="free_time4" name="free_time" value="Estudio">
+                            <label class="form-check-label" for="free_time4">Estudio</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="free_time5" name="free_time" value="Otro">
+                            <label class="form-check-label" for="free_time5">Otro</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">11. PROMEDIO DE INGRESOS MENSUALES (S.M.L.) *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sml_average1" name="sml_average" value="M&iacute;nimo Legal (S.M.L.)">
+                            <label class="form-check-label" for="sml_average1">M&iacute;nimo Legal (S.M.L.)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sml_average2" name="sml_average" value="Entre 1 a 3 S.M.L.">
+                            <label class="form-check-label" for="sml_average2">Entre 1 a 3 S.M.L.</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sml_average3" name="sml_average" value="Entre 4 a 6 S.M.L.">
+                            <label class="form-check-label" for="sml_average3">Entre 4 a 6 S.M.L.</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sml_average4" name="sml_average" value="M&aacute;s de 7 S.M.L.">
+                            <label class="form-check-label" for="sml_average4">M&aacute;s de 7 S.M.L.</label>
+                        </div>
+                    </div>  
+                </div> 
+                    
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">12. ANTIGÜEDAD EN LA EMPRESA  *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority_in_company1" name="seniority_in_company" value="Menos de 1 año">
+                            <label class="form-check-label" for="seniority_in_company1">Menos de 1 año</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority_in_company2" name="seniority_in_company" value="De 1 a 5 años">
+                            <label class="form-check-label" for="seniority_in_company2">De 1 a 5 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority_in_company3" name="seniority_in_company" value="De 5 a 10 años">
+                            <label class="form-check-label" for="seniority_in_company3">De 5 a 10 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority_in_company4" name="seniority_in_company" value="De 10 a 15 años">
+                            <label class="form-check-label" for="seniority_in_company4">De 10 a 15 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority_in_company5" name="seniority_in_company" value="De 10 a 15 años">
+                            <label class="form-check-label" for="seniority_in_company5">M&aacute;s de 15 años</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">13. ANTIGÜEDAD EN EL CARGO ACTUAL  *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority1" name="seniority" value="Menos de 1 año">
+                            <label class="form-check-label" for="seniority1">Menos de 1 año</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority2" name="seniority" value="De 1 a 5 años">
+                            <label class="form-check-label" for="seniority2">De 1 a 5 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority3" name="seniority" value="De 5 a 10 años">
+                            <label class="form-check-label" for="seniority3">De 5 a 10 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority4" name="seniority" value="De 10 a 15 años">
+                            <label class="form-check-label" for="seniority4">De 10 a 15 años</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="seniority5" name="seniority" value="De 10 a 15 años">
+                            <label class="form-check-label" for="seniority5">M&aacute;s de 15 años</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">14. ETNIA *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ethnicity1" name="ethnicity" value="Blanca">
+                            <label class="form-check-label" for="ethnicity1">Blanca</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ethnicity2" name="ethnicity" value="Afro descendiente">
+                            <label class="form-check-label" for="ethnicity2">Afro descendiente</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ethnicity3" name="ethnicity" value="Mestiza">
+                            <label class="form-check-label" for="ethnicity3">Mestiza</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ethnicity4" name="ethnicity" value="Oriental">
+                            <label class="form-check-label" for="ethnicity4">Oriental</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ethnicity5" name="ethnicity" value="Ind&iacute;gena">
+                            <label class="form-check-label" for="ethnicity5">Ind&iacute;gena</label>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">15. TIPO DE VINCULACI&Oacute;N *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="link_type1" name="link_type" value="Directo">
+                            <label class="form-check-label" for="link_type1">Directo</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="link_type2" name="link_type" value="Al destajo">
+                            <label class="form-check-label" for="link_type2">Al destajo</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="link_type3" name="link_type" value="Aprendices / Practicantes / Pasantes">
+                            <label class="form-check-label" for="link_type3">Aprendices / Practicantes / Pasantes</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="link_type4" name="link_type" value="Contratista">
+                            <label class="form-check-label" for="link_type4">Contratista</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="link_type5" name="link_type" value="Prestación de servicios">
+                            <label class="form-check-label" for="link_type5">Prestación de servicios</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="link_type6" name="link_type" value="Temporal">
+                            <label class="form-check-label" for="link_type6">Temporal</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-sm-6 fs-6 border">
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">17. LE HAN DIAGNOSTICADO ALGUNA ENFERMEDAD *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="disease_diagnosis_yes" name="disease_diagnosis" value="Si">
+                            <label class="form-check-label" for="disease_diagnosis_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="disease_diagnosis_no" name="disease_diagnosis" value="No">
+                            <label class="form-check-label" for="disease_diagnosis_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">18. CONSUME BEBIDAS ALCOH&Oacute;LICAS *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="alcohol_consumption_yes" name="alcohol_consumption" value="Si">
+                            <label class="form-check-label" for="alcohol_consumption_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="alcohol_consumption_no" name="alcohol_consumption" value="No">
+                            <label class="form-check-label" for="alcohol_consumption_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">19. PRACTICA ALG&Uacute;N DEPORTE *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sports_practice_yes" name="sports_practice" value="Si">
+                            <label class="form-check-label" for="sports_practice_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sports_practice_no" name="sports_practice" value="No">
+                            <label class="form-check-label" for="sports_practice_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">20. FUMA *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="smoking_yes" name="smoking" value="Si">
+                            <label class="form-check-label" for="smoking_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="smoking_no" name="smoking" value="No">
+                            <label class="form-check-label" for="smoking_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2 class="fs-5 fw-semibold border-top my-2 pt-2">CU&Aacute;LES DE LAS SIGUIENTES MOLESTIAS HA SENTIDO CON FRECUENCIA EN LOS &Uacute;LTIMOS SEIS (6) MESES</h2>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dolor de cabeza *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="headache_yes" name="headache" value="Si">
+                            <label class="form-check-label" for="headache_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="headache_no" name="headache" value="No">
+                            <label class="form-check-label" for="headache_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dolor de cuello, espalda y cintura *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="neck_back_pain_yes" name="neck_back_pain" value="Si">
+                            <label class="form-check-label" for="neck_back_pain_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="neck_back_pain_no" name="neck_back_pain" value="No">
+                            <label class="form-check-label" for="neck_back_pain_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dolores musculares *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="muscle_pain_yes" name="muscle_pain" value="Si">
+                            <label class="form-check-label" for="muscle_pain_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="muscle_pain_no" name="muscle_pain" value="No">
+                            <label class="form-check-label" for="muscle_pain_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dificultad para alg&uacute;n movimiento *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="movement_difficulty_yes" name="movement_difficulty" value="Si">
+                            <label class="form-check-label" for="movement_difficulty_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="movement_difficulty_no" name="movement_difficulty" value="No">
+                            <label class="form-check-label" for="movement_difficulty_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Tos frecuente *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="frequent_cough_yes" name="frequent_cough" value="Si">
+                            <label class="form-check-label" for="frequent_cough_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="frequent_cough_no" name="frequent_cough" value="No">
+                            <label class="form-check-label" for="frequent_cough_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dificultad respiratoria *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="breathing_difficulty_yes" name="breathing_difficulty" value="Si">
+                            <label class="form-check-label" for="breathing_difficulty_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="breathing_difficulty_no" name="breathing_difficulty" value="No">
+                            <label class="form-check-label" for="breathing_difficulty_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+                
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Gastritis, &uacute;lcera *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="gastritis_ulcer_yes" name="gastritis_ulcer" value="Si">
+                            <label class="form-check-label" for="gastritis_ulcer_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="gastritis_ulcer_no" name="gastritis_ulcer" value="No">
+                            <label class="form-check-label" for="gastritis_ulcer_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Otras alteraciones del funcionamiento digestivo *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="other_digestive_issues_yes" name="other_digestive_issues" value="Si">
+                            <label class="form-check-label" for="other_digestive_issues_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="other_digestive_issues_no" name="other_digestive_issues" value="No">
+                            <label class="form-check-label" for="other_digestive_issues_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Alteraciones del sueño (insomnio, somnolencia) *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sleep_issues_yes" name="sleep_issues" value="Si">
+                            <label class="form-check-label" for="sleep_issues_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sleep_issues_no" name="sleep_issues" value="No">
+                            <label class="form-check-label" for="sleep_issues_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dificultad para concentrarse *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="concentration_difficulty_yes" name="concentration_difficulty" value="Si">
+                            <label class="form-check-label" for="concentration_difficulty_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="concentration_difficulty_no" name="concentration_difficulty" value="No">
+                            <label class="form-check-label" for="concentration_difficulty_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Mal genio *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="bad_temper_yes" name="bad_temper" value="Si">
+                            <label class="form-check-label" for="bad_temper_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="bad_temper_no" name="bad_temper" value="No">
+                            <label class="form-check-label" for="bad_temper_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Nerviosismo *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="nervousness_yes" name="nervousness" value="Si">
+                            <label class="form-check-label" for="nervousness_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="nervousness_no" name="nervousness" value="No">
+                            <label class="form-check-label" for="nervousness_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Cansancio mental *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="mental_fatigue_yes" name="mental_fatigue" value="Si">
+                            <label class="form-check-label" for="mental_fatigue_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="mental_fatigue_no" name="mental_fatigue" value="No">
+                            <label class="form-check-label" for="mental_fatigue_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Palpitaciones *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="palpitations_yes" name="palpitations" value="Si">
+                            <label class="form-check-label" for="palpitations_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="palpitations_no" name="palpitations" value="No">
+                            <label class="form-check-label" for="palpitations_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dolor en el pecho (angina) *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="chest_pain_yes" name="chest_pain" value="Si">
+                            <label class="form-check-label" for="chest_pain_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="chest_pain_no" name="chest_pain" value="No">
+                            <label class="form-check-label" for="chest_pain_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Cambios visuales *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="visual_alterations_yes" name="visual_alterations" value="Si">
+                            <label class="form-check-label" for="visual_alterations_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="visual_alterations_no" name="visual_alterations" value="No">
+                            <label class="form-check-label" for="visual_alterations_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Cansancio, fatiga, ardor o disconfort visual *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="visual_fatigue_yes" name="visual_fatigue" value="Si">
+                            <label class="form-check-label" for="visual_fatigue_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="visual_fatigue_no" name="visual_fatigue" value="No">
+                            <label class="form-check-label" for="visual_fatigue_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Pitos o ruidos continuos o intermitentes en los oídos *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ear_noises_yes" name="ear_noises" value="Si">
+                            <label class="form-check-label" for="ear_noises_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="ear_noises_no" name="ear_noises" value="No">
+                            <label class="form-check-label" for="ear_noises_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Dificultad para oír *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="hearing_difficulty_yes" name="hearing_difficulty" value="Si">
+                            <label class="form-check-label" for="hearing_difficulty_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="hearing_difficulty_no" name="hearing_difficulty" value="No">
+                            <label class="form-check-label" for="hearing_difficulty_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Sensación permanente de cansancio *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="constant_fatigue_yes" name="constant_fatigue" value="Si">
+                            <label class="form-check-label" for="constant_fatigue_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="constant_fatigue_no" name="constant_fatigue" value="No">
+                            <label class="form-check-label" for="constant_fatigue_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Alteraciones en la piel *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="skin_alterations_yes" name="skin_alterations" value="Si">
+                            <label class="form-check-label" for="skin_alterations_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="skin_alterations_no" name="skin_alterations" value="No">
+                            <label class="form-check-label" for="skin_alterations_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Otras alteraciones no anotadas *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="other_alterations_yes" name="other_alterations" value="Si">
+                            <label class="form-check-label" for="other_alterations_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="other_alterations_no" name="other_alterations" value="No">
+                            <label class="form-check-label" for="other_alterations_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="opinion" class="fw-semibold">CONSIDERA USTED QUE LAS CONDICIONES DE TRABAJO O LA FORMA EN QUE LO
+                        DESEMPEÑA LE PUEDEN GENERAR ENFERMEDADES Y/O ACCIDENTES? QU&Eacute; PROPONE PARA
+                        EVITARLO ? *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <textarea class="form-control w-auto p-0 px-2" name="opinion" id="opinion" rows="3" cols="60"
+                        placeholder="Tu respuesta..." required></textarea>
+                    </div>
+                </div>
+                
+                <br/>
+                <div class="d-inline-flex flex-column">
+
+                    <p class="my-2">Ley 1581 de 2012 de protecci&oacute;n de datos personales, es una ley que complementa la regulaci&oacute;n vigente para la protecci&oacute;n del derecho fundamental que tienen todas las personas naturales a
+                    autorizar la informaci&oacute;n personal que es almacenada en bases de datos o archivos, as&iacute; como su posterior actualizaci&oacute;n y rectificaci&oacute;n.</p>
+                    <p class="fw-semibold m-0">Consentimiento informado *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="informed_consent_yes" name="informed_consent" value="Si">
+                            <label class="form-check-label" for="informed_consent_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="informed_consent_no" name="informed_consent" value="No">
+                            <label class="form-check-label" for="informed_consent_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+        <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> GUARDAR</button>
+    </div>
+</form>
