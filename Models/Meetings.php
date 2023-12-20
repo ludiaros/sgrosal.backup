@@ -329,7 +329,7 @@ class MeetingModel {
 
         $i=0;
         foreach ($topics as $topic) {
-            if ($topic['type'] == 'Orden del dia') {
+            if ($topic['type'] == 'Orden del dia' && $topic['status']==2) {
                 $i++;
                 $section->addText("$i. ".html_entity_decode($topic['topic']));
             }
@@ -356,7 +356,7 @@ class MeetingModel {
         $section->addText("Se socializan los siguientes puntos:", ['bold'=>TRUE, 'italic'=>TRUE]);
 
         foreach ($topics as $topic) {
-            if ($topic['type'] == 'Desarrollo') {
+            if ($topic['type'] == 'Desarrollo' && $topic['status']==2) {
                 $section->addListItem(html_entity_decode($topic['topic']));
             }
         }

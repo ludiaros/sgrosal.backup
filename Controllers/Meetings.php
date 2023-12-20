@@ -218,19 +218,6 @@ class Controller {
                     }
                     break;
 
-                case 'view':
-                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
-                    $meeting = MeetingModel::get_meeting($paths[3]);
-                    $assistants = MeetingModel::get_assistants($paths[3]);
-                    $topics = MeetingModel::get_topics($paths[3]);
-
-                    MeetingViews::open_container($home, $path, $group, $title);
-                    MeetingViews::form_view_meeting($path, $meeting, $assistants, $topics);
-                    MeetingViews::close_container();
-                    break;
-
                 case 'tasks':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
@@ -313,12 +300,7 @@ class Controller {
                     }
                     break;
 
-                case 'approve':
-                    $jobs = MeetingModel::approve_meeting($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'record':
+                case 'view':
                     $meeting = MeetingModel::get_meeting($paths[3]);
                     $assistants = MeetingModel::get_assistants($paths[3]);
                     $topics = MeetingModel::get_topics($paths[3]);
@@ -342,6 +324,11 @@ class Controller {
                     $file = MeetingModel::export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date);
 
                     echo "<script>setTimeout(function() { window.location.href = '$path'; }, 500); window.location.href = '$home/$file';</script>";
+                    break;
+
+                case 'approve':
+                    $jobs = MeetingModel::approve_meeting($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 default:
