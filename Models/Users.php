@@ -344,18 +344,29 @@ class UsersModel {
         );
     }
 
-    public static function get_user_accounts() {
+    public static function get_user_accounts($filter=null) {
+
+        $where = "roles.status=2";
+        $order = "user_accounts.username";
+
+        if ($filter!=null) {
+
+            if (isset($filter['order']) && $filter['order']!="") {
+                $order = $filter['order'];
+            }
+        }
 
         return DB::select(
             "
                 SELECT
                     user_accounts.user_id, user_accounts.username,
-                    user_data.user_data_id, user_data.name,
+                    user_data.user_data_id, user_data.name, user_data.photo,
                     roles.role_description, roles.status
                 FROM user_accounts
                 LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id
-                WHERE roles.status=2
+                WHERE $where
+                ORDER BY $order
             "
         );
     }
