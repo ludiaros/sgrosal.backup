@@ -346,7 +346,7 @@ class UsersModel {
 
     public static function get_user_accounts($filter=null) {
 
-        $where = "roles.status=2";
+        $where = "user_accounts.status IN (0, 2)";
         $order = "user_accounts.username";
 
         if ($filter!=null) {
