@@ -36,7 +36,7 @@ class PosinterviewViews extends View {
         );
     }
 
-    public static function form_survey_1($path, $survey_id, $job_positions) {
+    public static function form_survey_1($path, $application_id, $survey_id, $job_positions) {
         $loader = new FilesystemLoader(__DIR__ . '/post_interview');
         $twig = new Environment($loader);
 
@@ -44,6 +44,22 @@ class PosinterviewViews extends View {
             'form_survey_1.html',
             [
                 'path' => $path,
+                'application_id' => $application_id,
+                'survey_id' => $survey_id,
+                'job_positions' => $job_positions
+            ]
+        );
+    }
+
+    public static function form_survey_2($path, $application_id, $survey_id, $job_positions) {
+        $loader = new FilesystemLoader(__DIR__ . '/post_interview');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_survey_2.html',
+            [
+                'path' => $path,
+                'application_id' => $application_id,
                 'survey_id' => $survey_id,
                 'job_positions' => $job_positions
             ]

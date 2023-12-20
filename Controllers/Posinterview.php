@@ -63,14 +63,32 @@ class Controller {
                         switch($survey_type) {
                             case 1:
 
-                                $job_positions = PosinterviewModel::get_job_positions();
-                                PosinterviewViews::open_container($home, $path, $group, $title);
-                                PosinterviewViews::form_survey_1($path, $paths[5], $job_positions);
-                                PosinterviewViews::close_container();
+                                if(isset($_POST['action'])) {
+                                    PosinterviewViews::pre($_POST);
+                                } 
+                                else {
+                                    $job_positions = PosinterviewModel::get_job_positions();
+                                    PosinterviewViews::open_container($home, $path, $group, $title);
+                                    PosinterviewViews::form_survey_1($path, $paths[3], $paths[5], $job_positions);
+                                    PosinterviewViews::close_container();
+                                }
+                                break;
+                            
+                            case 2:
+                                if(isset($_POST['action'])) {
+                                    PosinterviewViews::pre($_POST);
+                                } 
+                                else {
+                                    $job_positions = PosinterviewModel::get_job_positions();
+                                    PosinterviewViews::open_container($home, $path, $group, $title);
+                                    PosinterviewViews::form_survey_2($path, $paths[3], $paths[5], $job_positions);
+                                    PosinterviewViews::close_container();
+                                }
                                 break;
                         }
 
-                    } else {
+                    } 
+                    else {
                         PosinterviewViews::open_container($home, $path, $group, $title);
                         PosinterviewViews::list_surveys($path, $surveys_by_application);
                         PosinterviewViews::close_container();

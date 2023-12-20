@@ -1,4 +1,4 @@
-<form id="form_add_candidate" class="card" method="POST" action="{{path}}/interview/{{application_id}}" style="height:calc(100% - 3.5em);">
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/induction/{{application_id}}/survey/{{survey_id}}" style="height:calc(100% - 3.5em);">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Realizar encuesta
@@ -270,7 +270,7 @@
                 <br/>
 
                 <div class="d-inline-flex flex-column">
-                    <p class="fw-semibold m-0">8. PERSONAS EN SITUACI&Oacute;N DE DISCAPCIDAD EN CASA *</p>
+                    <p class="fw-semibold m-0">8. PERSONAS EN SITUACI&Oacute;N DE DISCAPACIDAD EN CASA *</p>
                     <div class="input-group my-2 flex-column">
                         <div class="form-check">
                             <input type="radio" class="form-check-input" id="disability_people1" name="disability_people" value="Si">
@@ -446,28 +446,54 @@
                     <p class="fw-semibold m-0">15. TIPO DE VINCULACI&Oacute;N *</p>
                     <div class="input-group my-2 flex-column">
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="link_type1" name="link_type" value="Directo">
-                            <label class="form-check-label" for="link_type1">Directo</label>
+                            <input type="radio" class="form-check-input" id="labor_link1" name="labor_link" value="Directo">
+                            <label class="form-check-label" for="labor_link1">Directo</label>
                         </div>
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="link_type2" name="link_type" value="Al destajo">
-                            <label class="form-check-label" for="link_type2">Al destajo</label>
+                            <input type="radio" class="form-check-input" id="labor_link2" name="labor_link" value="Al destajo">
+                            <label class="form-check-label" for="labor_link2">Al destajo</label>
                         </div>
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="link_type3" name="link_type" value="Aprendices / Practicantes / Pasantes">
-                            <label class="form-check-label" for="link_type3">Aprendices / Practicantes / Pasantes</label>
+                            <input type="radio" class="form-check-input" id="labor_link3" name="labor_link" value="Aprendices / Practicantes / Pasantes">
+                            <label class="form-check-label" for="labor_link3">Aprendices / Practicantes / Pasantes</label>
                         </div>
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="link_type4" name="link_type" value="Contratista">
-                            <label class="form-check-label" for="link_type4">Contratista</label>
+                            <input type="radio" class="form-check-input" id="labor_link4" name="labor_link" value="Contratista">
+                            <label class="form-check-label" for="labor_link4">Contratista</label>
                         </div>
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="link_type5" name="link_type" value="Prestación de servicios">
-                            <label class="form-check-label" for="link_type5">Prestación de servicios</label>
+                            <input type="radio" class="form-check-input" id="labor_link5" name="labor_link" value="Prestación de servicios">
+                            <label class="form-check-label" for="labor_link5">Prestación de servicios</label>
                         </div>
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="link_type6" name="link_type" value="Temporal">
-                            <label class="form-check-label" for="link_type6">Temporal</label>
+                            <input type="radio" class="form-check-input" id="labor_link6" name="labor_link" value="Temporal">
+                            <label class="form-check-label" for="labor_link6">Temporal</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">16. EN EL &Uacute;LTIMO AÑO, HA PARTICIPADO EN ACTIVIDADES DE SALUD REALIZADAS POR LA EMPRESA   *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="health_activities1" name="health_activities_1" value="Vacunaci&oacute;n">
+                            <label class="form-check-label" for="health_activities1">Vacunaci&oacute;n</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="health_activities2" name="health_activities_2" value="Salud Oral">
+                            <label class="form-check-label" for="health_activities2">Salud Oral</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="health_activities3" name="health_activities_3" value="Ex&aacute;menes de laboratorio y otros">
+                            <label class="form-check-label" for="health_activities3">Ex&aacute;menes de laboratorio y otros</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="health_activities4" name="health_activities_4" value="Ex&aacute;menes m&eacute;dicos anuales">
+                            <label class="form-check-label" for="health_activities4">Ex&aacute;menes m&eacute;dicos anuales</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="health_activities5" name="health_activities_5" value="Ninguna">
+                            <label class="form-check-label" for="health_activities5">Ninguna</label>
                         </div>
                     </div>
                 </div>
@@ -527,12 +553,12 @@
                     <p class="fw-semibold m-0">20. FUMA *</p>
                     <div class="input-group my-2 flex-column">
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="smoking_yes" name="smoking" value="Si">
-                            <label class="form-check-label" for="smoking_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="smoking_habit_yes" name="smoking_habit" value="Si">
+                            <label class="form-check-label" for="smoking_habit_yes">Si</label>
                         </div>
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="smoking_no" name="smoking" value="No">
-                            <label class="form-check-label" for="smoking_no">No</label>
+                            <input type="radio" class="form-check-input" id="smoking_habit_no" name="smoking_habit" value="No">
+                            <label class="form-check-label" for="smoking_habit_no">No</label>
                         </div>
                     </div>
                 </div>

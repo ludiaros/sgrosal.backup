@@ -1,0 +1,456 @@
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/interview/{{application_id}}" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <div class="row m-0 p-0">
+
+            <h2 class="fs-4 fw-semibold text-center my-4">TEST DE ESTILOS DE VIDA SALUDABLE</h2>
+            <div class="col-sm-6 fs-6 border">
+
+                <div class="d-inline-flex flex-column">
+                    <label for="survey_date" class="fw-semibold">FECHA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="survey_date" id="survey_date" value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="full_name" class="fw-semibold">NOMBRE COMPLETO *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="full_name" id="full_name" size="50" placeholder="Nombre..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="document_number" class="fw-semibold">C&Eacute;DULA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="document_number" id="document_number"  size="50" placeholder="Cédula..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="age" class="fw-semibold">EDAD *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="age" id="age"  size="50" placeholder="Edad..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="job_position" class="fw-semibold">CARGO *</label>
+                    <div class="input-group my-2">
+                        <select class="form-select" name="job_position" id="job_position" required>
+                            <option selected>Elegir</option>
+                            {% for position in job_positions %}
+                                <option value="{{position}}">{{position}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="area" class="fw-semibold">AREA A LA QUE PERTENECE *</label>
+                    <div class="input-group my-2">
+                        <select class="form-select" name="area" id="area" required>
+                            <option selected>Elegir</option>
+                            <option value="ADMINISTRATIVA">ADMINISTRATIVA</option>
+                            <option value="COMERCIAL">COMERCIAL</option>
+                            <option value="PRODUCCIÓN">PRODUCCI&Oacute;N</option>
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <h2 class="fs-5 fw-semibold border-top my-2 pt-2">Favor responda sinceramente las siguientes preguntas.</h2>
+
+                <p>Responda las siguientes preguntas, suma todas tus respuestas afirmativas y multiplica el resultado por 2.</p>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Como al menos 2 porciones de fruta al día *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="portions_of_fruit_yes" name="portions_of_fruit" value="Si">
+                            <label class="form-check-label" for="portions_of_fruit_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="portions_of_fruit_no" name="portions_of_fruit" value="No">
+                            <label class="form-check-label" for="portions_of_fruit_no">No</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Como al menos 1 porci&oacute;n de ensalada al d&iacute;a *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="portions_of_salad_yes" name="portions_of_salad" value="Si">
+                            <label class="form-check-label" for="portions_of_salad_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="portions_of_salad_no" name="portions_of_salad" value="No">
+                            <label class="form-check-label" for="portions_of_salad_no">No</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Como comida integral *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="whole_food_yes" name="whole_food" value="Si">
+                            <label class="form-check-label" for="whole_food_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="whole_food_no" name="whole_food" value="No">
+                            <label class="form-check-label" for="whole_food_no">No</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Mantengo un horario regular de comidas *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="regular_meal_schedule_yes" name="regular_meal_schedule" value="Si">
+                            <label class="form-check-label" for="regular_meal_schedule_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="regular_meal_schedule_no" name="regular_meal_schedule" value="No">
+                            <label class="form-check-label" for="regular_meal_schedule_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Bebo de 4 a 8 vasos de agua diarios *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="daily_water_yes" name="daily_water" value="Si">
+                            <label class="form-check-label" for="daily_water_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="daily_water_no" name="daily_water" value="No">
+                            <label class="form-check-label" for="daily_water_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Evacuo una vez al día *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="bowel_movement_yes" name="bowel_movement" value="Si">
+                            <label class="form-check-label" for="bowel_movement_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="bowel_movement_no" name="bowel_movement" value="No">
+                            <label class="form-check-label" for="bowel_movement_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Duermo regularmente 7 horas diarias *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="regular_sleep_yes" name="regular_sleep" value="Si">
+                            <label class="form-check-label" for="regular_sleep_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="regular_sleep_no" name="regular_sleep" value="No">
+                            <label class="form-check-label" for="regular_sleep_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Me relajo y descanso 1 día a la semana *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="days_off_yes" name="days_off" value="Si">
+                            <label class="form-check-label" for="days_off_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="days_off_no" name="days_off" value="No">
+                            <label class="form-check-label" for="days_off_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Me tomo las cosas con calma y cada una en su debida proporci&oacute;n *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="moderate_approach_yes" name="moderate_approach" value="Si">
+                            <label class="form-check-label" for="moderate_approach_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="moderate_approach_no" name="moderate_approach" value="No">
+                            <label class="form-check-label" for="moderate_approach_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Practico alg&uacute;n deporte todas las semanas *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sport_practice_yes" name="sport_practice" value="Si">
+                            <label class="form-check-label" for="sport_practice_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="sport_practice_no" name="sport_practice" value="No">
+                            <label class="form-check-label" for="sport_practice_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Respiro profundamente varias veces al d&iacute;a *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="deep_breath_yes" name="deep_breath" value="Si">
+                            <label class="form-check-label" for="deep_breath_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="deep_breath_no" name="deep_breath" value="No">
+                            <label class="form-check-label" for="deep_breath_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 fs-6 border">
+
+                <h2 class="fs-5 fst-italic border-top my-2 pt-2">Responde las siguientes preguntas.</h2>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Como carnes rojas m&aacute;s de 4 veces semanales *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="red_meat_yes" name="red_meat" value="Si">
+                            <label class="form-check-label" for="red_meat_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="red_meat_no" name="red_meat" value="No">
+                            <label class="form-check-label" for="red_meat_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Como pasteles, postres y dulces diarios *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="daily_desserts_yes" name="daily_desserts" value="Si">
+                            <label class="form-check-label" for="daily_desserts_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="daily_desserts_no" name="daily_desserts" value="No">
+                            <label class="form-check-label" for="daily_desserts_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Como embutidos, tocino y margarinas *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="processed_foods_yes" name="processed_foods" value="Si">
+                            <label class="form-check-label" for="processed_foods_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="processed_foods_no" name="processed_foods" value="No">
+                            <label class="form-check-label" for="processed_foods_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Tengo exceso de peso *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="overweight_yes" name="overweight" value="Si">
+                            <label class="form-check-label" for="overweight_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="overweight_no" name="overweight" value="No">
+                            <label class="form-check-label" for="overweight_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Me salto comidas o como en horarios irregulares *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="irregular_meals_yes" name="irregular_meals" value="Si">
+                            <label class="form-check-label" for="irregular_meals_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="irregular_meals_no" name="irregular_meals" value="No">
+                            <label class="form-check-label" for="irregular_meals_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Trasnocho con frecuencia *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="stay_up_late_yes" name="stay_up_late" value="Si">
+                            <label class="form-check-label" for="stay_up_late_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="stay_up_late_no" name="stay_up_late" value="No">
+                            <label class="form-check-label" for="stay_up_late_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Trabajo horas extras *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="extra_hours_yes" name="extra_hours" value="Si">
+                            <label class="form-check-label" for="extra_hours_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="extra_hours_no" name="extra_hours" value="No">
+                            <label class="form-check-label" for="extra_hours_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Fumo cigarrillos *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="smoke_cigarettes_yes" name="smoke_cigarettes" value="Si">
+                            <label class="form-check-label" for="smoke_cigarettes_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="smoke_cigarettes_no" name="smoke_cigarettes" value="No">
+                            <label class="form-check-label" for="smoke_cigarettes_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Consumo bebidas alcoh&oacute;licas todas las semanas *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="liquor_frequency_yes" name="liquor_frequency" value="Si">
+                            <label class="form-check-label" for="liquor_frequency_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="liquor_frequency_no" name="liquor_frequency" value="No">
+                            <label class="form-check-label" for="liquor_frequency_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+                
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Tomo m&aacute;s de tres tazas de caf&eacute; al d&iacute;a *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="coffe_frequency_yes" name="coffe_frequency" value="Si">
+                            <label class="form-check-label" for="coffe_frequency_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="coffe_frequency_no" name="coffe_frequency" value="No">
+                            <label class="form-check-label" for="coffe_frequency_no">No</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">Me irrito con frecuencia cuando las cosas no salen como creo que debe ser *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="frustation_prone_yes" name="frustation_prone" value="Si">
+                            <label class="form-check-label" for="frustation_prone_yes">Si</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="frustation_prone_no" name="other_digestive_issues" value="No">
+                            <label class="form-check-label" for="frustation_prone_no">No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="fst-italic">Al resultado obtenido en el Numeral 1 (Afirmativas), r&eacute;stale el resultado obtenido en el Numeral 2 (Afirmativas).</p>
+
+                <p class="fst-italic">De acuerdo al puntaje obtenido ubica tu nivel de estilo de vida y trabajo saludable.</p>
+
+                <p class="fst-italic">De 18 a 22 Puntos: Llevas un estilo de vida sana y estas disfrutando de los beneficios que ello aporta. Ayuda a otras personas que quieran mejorar sus h&aacute;bitos de salud, pero cuidado: hazlo con mucha delicadeza y consideraci&oacute;n.</p>
+
+                <p class="fst-italic">De 11 a 17 Puntos: Lo haces casi todo bien, y seguramente disfrutas de una vida sana, pero aun hay aspectos en los que puedes mejorar. Sigue as&iacute; y procura enriquecer tu estilo de vida con nuevos h&aacute;bitos saludables</p>
+
+                <p class="fst-italic">De 0 a 10 puntos: Debes recapacitar seriamente sobre alguno de los h&aacute;bitos y costumbres que te est&aacute;n restando salud y vitalidad. Con unos cuantos cambios podr&iacute;as obtener grandes resultados. Int&eacute;ntalo.</p>
+
+                <p class="fst-italic">De 11 a  1 Punto: Necesitas realizar ajustes en tu estilo de vida. Aplica las recomendaciones de la campaña de estilo de vida y trabajo saludable para prevenir la aparici&oacute;n de enfermedades y mejorar la calidad de vida.</p>
+                
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+        <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> GUARDAR</button>
+    </div>
+</form>
