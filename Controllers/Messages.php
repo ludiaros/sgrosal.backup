@@ -59,10 +59,20 @@ class Controller {
                     }
                     if (isset($paths[3])) {
                         if ($paths[3]=='d') {
-                            unset($_SESSION[$appname][$path]['filter']['departments'][$paths[4]]);
+                            if (isset($_SESSION[$appname][$path]['filter']['departments'][$paths[4]])) {
+                                unset($_SESSION[$appname][$path]['filter']['departments'][$paths[4]]);
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['filter']['departments'][$paths[4]] = $paths[4];
+                            }
                         }
                         if ($paths[3]=='u') {
-                            unset($_SESSION[$appname][$path]['filter']['users'][$paths[4]]);
+                            if (isset($_SESSION[$appname][$path]['filter']['users'][$paths[4]])) {
+                                unset($_SESSION[$appname][$path]['filter']['users'][$paths[4]]);
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['filter']['users'][$paths[4]] = $paths[4];
+                            }
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
@@ -99,6 +109,8 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+            $filter['departments'] = $_SESSION[$appname]['profile']['departments'];
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : "";
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : "";

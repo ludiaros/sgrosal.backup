@@ -65,7 +65,7 @@ class MessagesModel {
             "
                 SELECT messages.message_id, COUNT(message_views.message_id)
                 FROM messages
-                LEFT JOIN message_views ON message_views.message_id=messages.message_id AND message_views.user_id=1
+                LEFT JOIN message_views ON message_views.message_id=messages.message_id AND message_views.user_id=".$filter['user_id']."
                 WHERE $where
                 GROUP BY messages.message_id
                 HAVING COUNT(message_views.message_id)=0
@@ -82,7 +82,8 @@ class MessagesModel {
             "
                 SELECT
                     messages.message_id,
-                    messages.type, IFNULL(departments.department_name, user_accounts.username) AS addressed_to,
+                    messages.type,
+                    messages.addressed_to AS addressed_id, IFNULL(departments.department_name, user_accounts.username) AS addressed_to,
                     messages.message,
                     GROUP_CONCAT(
                         CONCAT(
@@ -91,7 +92,7 @@ class MessagesModel {
                         )
                         SEPARATOR ';'
                     ) AS views,
-                    created.username AS created_by, messages.creation_date,
+                    messages.created_by, created.username, messages.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM messages
                 LEFT JOIN message_views ON message_views.message_id=messages.message_id
@@ -109,7 +110,7 @@ class MessagesModel {
 
     public static function get_filter_query($filter) {
 
-        $where=1;
+        $where = "1";
 
         if ($filter!=null) {
 
@@ -136,6 +137,8 @@ class MessagesModel {
                             messages.created_by=".$filter['user_id']."
                             OR
                             (messages.type='u' AND messages.addressed_to=".$filter['user_id'].")
+                            OR
+                            (messages.type='d' AND messages.addressed_to IN (".implode(',', $filter['departments'])."))
                         )
                     ";
                     break;

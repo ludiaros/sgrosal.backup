@@ -1,5 +1,11 @@
 function add_messages() {
 
+    if (document.querySelector('a[id=messages]') != null) {
+        document.querySelector('a[id=messages]').addEventListener('click', (event)=>{
+            window.location.reload()
+        })
+    }
+
     if (document.querySelector('input[name=search-department]') != null) {
         document.querySelector('input[name=search-department]').addEventListener('keyup', (event)=>{
             const value = event.target.value
@@ -13,8 +19,8 @@ function add_messages() {
                     department.addClass('d-none');
                     department.removeClass('d-inline-flex');
                 }
-            });
-        });
+            })
+        })
     }
 
     if (document.querySelector('input[name=search-user]') != null) {
@@ -50,18 +56,17 @@ function add_messages() {
                 },
                 onSuccess: function(response) {
                     response = JSON.decode(response.trim());
+
                     console.log(response);
+
+                    $('message-count').set('text', '0');
+                    $('message-count').setStyle('background', '#00C000');
+
                     if (response.count!=null && response.count!='') {
                         var pending_requests = Object.getLength(response.count);
 
                         $('message-count').set('text', pending_requests);
                         $('message-count').setStyle('background', '#DD0000');
-                    }
-                    else {
-                        $('message-count').set('text', '0');
-                        $('message-count').setStyle('background', '#00C000');
-
-                        $('comments-resume').tBodies[0].set('html', '');
                     }
                 },
                 onFailure: function(){

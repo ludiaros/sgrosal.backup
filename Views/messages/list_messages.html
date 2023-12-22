@@ -32,10 +32,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-body p-1" style="height:24.15em; overflow-y:auto;">
+                <div class="card-body p-1" style="height:23.65em; overflow-y:auto;">
                     <p class="card-text d-flex flex-column flex-wrap gap-3">
                     {% for user in users %}
-                        <button class="border-0 border-bottom btn btn-sm btn-{{user.user_id in filter.users ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-value="{{user.name}}">
+                        <button class="border-0 border-bottom btn btn-sm btn-{{user.user_id in filter.users ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-value="{{user.name}}|{{user.username}}">
                             <img class="rounded-start-1" style="width:3.25em; height:3.25em;" src="../{{(user.photo != '' ? user.photo : 'uploads/default.png')}}" alt="...">
                             <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}}</span>
                         </button>
@@ -77,11 +77,13 @@
                         {% for message in messages %}
                         {% set i = i + 1 %}
                         {% set views = message.views|split(';')|map(row => row|split('|')) %}
-                        <div {{i < message|length ? '' : 'id="last"'}} class="alert alert-{{filter.user_name in views|column(0) ? 'secondary' : 'success'}} d-flex flex-column text-wrap align-items-top m-0 {{message.created_by != filter.user_name ? 'me-5' : 'ms-5'}} p-1 gap-2">
+                        <div {{i < message|length ? '' : 'id="last"'}} class="alert alert-{{filter.user_name in views|column(0) ? 'secondary' : 'success'}} d-flex flex-column text-wrap align-items-top m-0 {{message.username != filter.user_name ? 'me-5' : 'ms-5'}} p-1 gap-2">
                             <p class="text-secondary m-0 p-0">
                                 <i class="fas fa-circle-info"></i>
                                 {{message.creation_date|slice(0, 16)}}
-                                <b>{{message.created_by}} &raquo; {{message.addressed_to|raw}}</b>
+                                <a class="fw-semibold link-secondary" href="{{path}}/address/u/{{message.created_by}}">{{message.username}}</a>
+                                &raquo;
+                                <a class="fw-semibold link-secondary" href="{{path}}/address/{{message.type}}/{{message.addressed_id}}">{{message.addressed_to|raw}}</a>
                             </p>
                             <p class="m-0 p-0">{{message.message|raw}}</p>
                         </div>
