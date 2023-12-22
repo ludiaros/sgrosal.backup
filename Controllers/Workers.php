@@ -228,15 +228,16 @@ class Controller {
 
                 case 'contracts':
                     if (isset($_POST['action'])) {
-                        /*if ($_POST['action']=="SAVE") {
+                        if ($_POST['action']=="SAVE") {
                             WorkersModel::add_contract(
+                                $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],
-                                $_POST['start_date'],
-                                $_POST['end_date'],
                                 $_POST['department_id'],
                                 $_POST['position_name'],
-                                $_POST['contract_type'],
                                 $_POST['wage'],
+                                $_POST['start_date'],
+                                $_POST['end_date'],
+                                $_POST['contract_type'],
                                 $_POST['eps'],
                                 $_POST['afp'],
                                 $_POST['ccf'],
@@ -244,7 +245,7 @@ class Controller {
                                 $_POST['risk_level']
                             );
                             echo "<script>window.history.go(-2);</script>";
-                        }*/
+                        }
                         if ($_POST['action']=="UPDATE") {
                             WorkersModel::edit_contract(
                                 $_POST['contract_id'],

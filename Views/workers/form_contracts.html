@@ -1,4 +1,3 @@
-
 <div id="form_contracts" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
@@ -11,7 +10,7 @@
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Contrato</h2>
 
-                {% if (contract!=null) %}
+                {% if (contract != null) %}
                 <input type="hidden" name="contract_id" value="{{contract.contract_id}}" />
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -30,7 +29,7 @@
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
                                 {% endfor %}
                             </ul>
                         </span>
@@ -134,10 +133,10 @@
                 </div>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    {% if (contract!=null) %}
-                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
+                    {% if (contract != null) %}
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo"></i> ACTUALIZAR</button>
                     {% else %}
-                    <!--<button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"> GUARDAR</i></button>-->
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"> GUARDAR</i></button>
                     {% endif %}
                 </div>
             </div>
