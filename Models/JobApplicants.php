@@ -60,9 +60,13 @@ class JobApplicantsModel {
                     case 'interview':
                         $where .= " AND job_applicants.is_preselected = 1";
                         break;
-    
-                    case 'post-interview':
-                        $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1) OR (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1)";
+                    
+                    case 'occupational-tests':
+                        $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 0) ";
+                        break;
+
+                    case 'induction':
+                        $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1)";
                         break;
                     
                     case 'hired':

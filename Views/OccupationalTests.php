@@ -1,0 +1,27 @@
+<?php
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
+class OccupationalTestsViews extends View {
+    
+    public static function list_applicants_tests($path, $applicants, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/occupational_tests');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_applicants_tests.html',
+            [
+                'path' => $path,
+                'applicants_tests' => $applicants,
+                'actions' => $actions
+            ]
+        );
+    }
+}
+
+?>

@@ -111,7 +111,7 @@ class Controller {
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $preselected_applicants);
             $preselected_applicants = $paginator['slice'];
-
+           
             PreselectionViews::open_container($home, $path, $group, $title);
             PreselectionViews::form_actions($path, $actions);
             PreselectionViews::form_filter($path, $filter);

@@ -1,7 +1,7 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
-class PosinterviewModel {
+class InductionModel {
 
     public static function start_induction($job_applicant_id) {
         $surveys_type = self::get_surveys_type();
@@ -28,18 +28,21 @@ class PosinterviewModel {
                 SELECT 
                     surveys.survey_id, surveys.survey_type_id,
                     surveys_type.survey_name,
-                    surveys.job_applicant_id, surveys.is_survey_answered, surveys.date_survey
+                    surveys.job_applicant_id, surveys.date_survey,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title 
                 FROM surveys
                 LEFT JOIN surveys_type ON surveys_type.survey_type_id = surveys.survey_type_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = surveys.status
                 WHERE surveys.job_applicant_id = $job_applicant_id
             "
         );
     }
 
     public static function answer_survey_1($survey_id, $answers) {
+
         $status = DB::insert(
             "
-                INSERT INTO surveys_1(
+                INSERT INTO survey_1(
                     survey_id,
                     full_name,
                     born_date,
@@ -115,7 +118,7 @@ class PosinterviewModel {
                     '". htmlentities($answers['seniority']) ." ',
                     '". htmlentities($answers['ethnicity']) ." ',
                     '". htmlentities($answers['labor_link']) ." ',
-                    '". htmlentities($answers['health_activities']) ." ',
+                    '". implode(";", $answers['health_activities']) ." ',
                     '". htmlentities($answers['disease_diagnosis']) ." ',
                     '". htmlentities($answers['alcohol_consumption']) ." ',
                     '". htmlentities($answers['sports_practice']) ." ',
@@ -147,6 +150,21 @@ class PosinterviewModel {
                 )
             "
         );
+
+        if ($status) {
+            self::edit_survey_answer_state($survey_id);
+        }
+    }
+
+    public static function edit_survey_answer_state($survey_id) {
+        $status = DB::update(
+            "
+                UPDATE surveys
+                SET is_survey_answered = 1, date_survey = NOW()
+                WHERE survey_id = $survey_id
+            "
+        );
+        return $status;
     }
 
     public static function get_surveys_type () {
@@ -177,5 +195,7 @@ class PosinterviewModel {
 
         return $positions;
     }
+    
 }
+
 ?>

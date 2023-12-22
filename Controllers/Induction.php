@@ -1,6 +1,6 @@
 <?php
 class Controller {
-    public function __construct() {
+    public function __construct(){
         
     }
 
@@ -8,9 +8,9 @@ class Controller {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/JobApplicants.php');
-        include_once('./Models/Posinterview.php');
-        include_once('./Models/Interviews.php');
-        include_once('./Views/Posinterview.php');
+        include_once('./Models/Induction.php');
+        include_once('./Views/Induction.php');
+        include_once('./Views/Applicants.php');
 
         $path = $module['path'];
         $group = $module['group'];
@@ -42,56 +42,46 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'test':
-                    InterviewsModel::edit_status(236, $paths[3]);
-                    PosinterviewModel::start_induction($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-                
-                case 'no-test':
-                    InterviewsModel::edit_status(235, $paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-                
-                case 'induction':
-                    $surveys_by_application = PosinterviewModel::get_surveys($paths[3]);
-                    
-                    if(isset($paths[5])) {
+                case 'surveys':
 
-                        $survey_type = PosinterviewModel::get_survey_type($paths[5])[0]['survey_type_id'];
-                        
+                    $surveys_by_application = InductionModel::get_surveys($paths[3]);
+                    if (isset($paths[4])) {
+
+                        $survey_type = InductionModel::get_survey_type($paths[4])[0]['survey_type_id'];
+
                         switch($survey_type) {
                             case 1:
 
                                 if(isset($_POST['action'])) {
-                                    PosinterviewViews::pre($_POST);
+                                    InductionModel::answer_survey_1($paths[4], $_POST);
+                                    echo "<script>window.location.href = '$path';</script>";
                                 } 
                                 else {
-                                    $job_positions = PosinterviewModel::get_job_positions();
-                                    PosinterviewViews::open_container($home, $path, $group, $title);
-                                    PosinterviewViews::form_survey_1($path, $paths[3], $paths[5], $job_positions);
-                                    PosinterviewViews::close_container();
+                                    $job_positions = InductionModel::get_job_positions();
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::form_survey_1($path, $paths[3], $paths[4], $job_positions);
+                                    InductionViews::close_container();
                                 }
                                 break;
                             
                             case 2:
                                 if(isset($_POST['action'])) {
-                                    PosinterviewViews::pre($_POST);
+                                    InductionViews::pre($_POST);
                                 } 
                                 else {
-                                    $job_positions = PosinterviewModel::get_job_positions();
-                                    PosinterviewViews::open_container($home, $path, $group, $title);
-                                    PosinterviewViews::form_survey_2($path, $paths[3], $paths[5], $job_positions);
-                                    PosinterviewViews::close_container();
+                                    $job_positions = InductionModel::get_job_positions();
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::form_survey_2($path, $paths[3], $paths[4], $job_positions);
+                                    InductionViews::close_container();
                                 }
                                 break;
                         }
 
                     } 
                     else {
-                        PosinterviewViews::open_container($home, $path, $group, $title);
-                        PosinterviewViews::list_surveys($path, $surveys_by_application);
-                        PosinterviewViews::close_container();
+                        InductionViews::open_container($home, $path, $group, $title);
+                        InductionViews::list_surveys($path, $surveys_by_application);
+                        InductionViews::close_container();
                     }
                     break;
                 
@@ -102,7 +92,6 @@ class Controller {
             }
         }
         else {
-
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
@@ -114,24 +103,27 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [234,236,237];
 
-            $filter['status_options'] = Utilities::get_status_descriptions('posinterview');
+            $filter['status_options'] = Utilities::get_status_descriptions('induction');
 
-            $filter['stage'] = "post-interview";
-            $applicants_post_interview = JobApplicantsModel::get_applicants($filter);
-            
+            $filter['stage'] = "induction";
+            $applicants_induction = JobApplicantsModel::get_applicants($filter);
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $applicants_post_interview);
-            $applicants_post_interview = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $applicants_induction);
+            $applicants_induction = $paginator['slice'];
 
-            PosinterviewViews::open_container($home, $path, $group, $title);
-            PosinterviewViews::form_actions($path, $actions);
-            PosinterviewViews::form_filter($path, $filter);
-            PosinterviewViews::list_applicants_post_interviews($path, $applicants_post_interview, $actions);
-            PosinterviewViews::form_pagination($path, $paginator);
-            PosinterviewViews::close_container();
+            InductionViews::open_container($home, $path, $group, $title);
+            InductionViews::form_actions($path, $actions);
+            ApplicantsViews::form_filter($path, $filter);
+            InductionViews::list_applicants_induction($path, $applicants_induction, $actions);
+            InductionViews::form_pagination($path, $paginator);
+            InductionViews::close_container();
+
         }
 
-        return PosinterviewViews::output(true);
+        return InductionViews::output(true);
     }
 }
+
+
 ?>
