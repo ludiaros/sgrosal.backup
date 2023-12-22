@@ -155,6 +155,7 @@ class SavingsModel {
     public static function withdraw_savings($created_by, $account_id, $withdraw_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
 
         $q = $quantity;
+        $update_date = date('Y-m-d H:i:s');
 
         $investments = DB::select(
             "
@@ -171,7 +172,7 @@ class SavingsModel {
             if ($outcome>0) {
                 $updates[] = "
                     UPDATE fund_investments
-                    SET outcome=outcome+$outcome, last_update=DATE(NOW()), updated_by=$created_by, update_date=NOW()
+                    SET outcome=outcome+$outcome, last_update=DATE(NOW()), updated_by=$created_by, update_date='$update_date'
                     WHERE investment_id=".$investment['investment_id']."
                 ";
             }
@@ -205,7 +206,7 @@ class SavingsModel {
                     '".htmlentities($observations)."',
                     $q,
                     $created_by,
-                    NOW(),
+                    '$update_date',
                     172
                 )
             "
@@ -237,8 +238,9 @@ class SavingsModel {
                 ) AS total ON total.worker_id=user_data.document_number
                 WHERE
                     fund_withdraws.withdraw_date='$withdraw_date' AND
-                    fund_withdraws.worker_id=$worker_id AND
-                    fund_withdraws.observations='$observations'
+                    fund_withdraws.worker_id='$worker_id' AND
+                    fund_withdraws.observations='$observations' AND
+                    fund_withdraws.creation_date='$update_date'
             "
         )[0];
 
