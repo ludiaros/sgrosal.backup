@@ -138,7 +138,7 @@ class MessagesModel {
                             OR
                             (messages.type='u' AND messages.addressed_to=".$filter['user_id'].")
                             OR
-                            (messages.type='d' AND messages.addressed_to IN (".implode(',', $filter['departments'])."))
+                            (messages.type='d' AND messages.addressed_to IN (".implode(',', $filter['groups'])."))
                         )
                     ";
                     break;

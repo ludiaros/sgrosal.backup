@@ -110,18 +110,18 @@ class Controller {
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['departments'] = $_SESSION[$appname]['profile']['departments'];
+            $filter['groups'] = $_SESSION[$appname]['profile']['departments'];
 
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : "";
             $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : "";
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : "";
 
+            $filter['departments'] = isset($session[$path]['filter']['departments']) ? $session[$path]['filter']['departments'] : [];
+            $filter['users'] = isset($session[$path]['filter']['users']) ? $session[$path]['filter']['users'] : [];
+
             $departments = WorkersModel::get_departments();
             $users = UsersModel::get_user_accounts($filter);
             $messages = MessagesModel::get_messages($filter);
-
-            $filter['departments'] = isset($session[$path]['filter']['departments']) ? $session[$path]['filter']['departments'] : "";
-            $filter['users'] = isset($session[$path]['filter']['users']) ? $session[$path]['filter']['users'] : "";
 
             $message_ids = array_column(($messages!=null ? $messages : []), 'message_id');
             MessagesModel::update_message_views($filter['user_id'], $message_ids);
