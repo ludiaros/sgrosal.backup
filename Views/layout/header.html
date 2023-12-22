@@ -11,7 +11,10 @@
             <a id="settings" href="{{home}}/devel/permissions"><i class="fas fa-gears action admin"></i></a>
             {% endif %}
 
-            <a id="settings" href="{{home}}/admin/messages#last"><i class="fas fa-comments action admin"></i></a>
+            <a id="messages" href="{{home}}/admin/messages#last">
+                <i class="fas fa-comments"></i>
+                <span id="message-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-success">0</span>
+            </a>
 
             {% if (comment_resume != null) %}
             <a id="notifications" data-bs-toggle="modal" data-bs-target="#modal-comments">

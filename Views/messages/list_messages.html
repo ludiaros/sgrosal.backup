@@ -1,0 +1,103 @@
+<div style="height:calc(100% - 2.5em);" class="bg-transparent shadow m-0 p-0">
+    <div class="row m-0 p-0">
+        <form class="col-sm-5 d-flex flex-column gap-2 m-0 p-1" method="POST" action="{{path}}/address">
+            <div class="card">
+                <div class="card-header d-flex flex-row justify-content-between align-items-center m-0 p-1 px-2 gap-0">
+                    <b>Secciones</b>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group input-group-sm">
+                            <label class="input-group-text"><i class="fas fa-search"></i></label>
+                            <input class="form-control w-auto p-0 px-1" type="text" name="search-department" size="20" placeholder="Buscar..." />
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-1" style="height:10.5em; overflow-y:auto;">
+                    <p class="card-text d-flex flex-wrap justify-content-center gap-1">
+                        {% for department in departments %}
+                        <button class="btn btn-sm btn-{{department.department_id in filter.departments ? 'secondary' : 'outline-secondary'}} text-nowrap py-0" name="department" value="{{department.department_id}}" data-value="{{department.department_name}}">
+                            {{department.department_name|raw}}
+                        </button>
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex flex-row justify-content-between align-items-center m-0 p-1 px-2 gap-0">
+                    <b>Personas</b>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group input-group-sm">
+                            <label class="input-group-text"><i class="fas fa-search"></i></label>
+                            <input class="form-control w-auto p-0 px-1" type="text" name="search-user" size="20" placeholder="Buscar..." />
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-1" style="height:24.15em; overflow-y:auto;">
+                    <p class="card-text d-flex flex-column flex-wrap gap-3">
+                    {% for user in users %}
+                        <button class="border-0 border-bottom btn btn-sm btn-{{user.user_id in filter.users ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-value="{{user.name}}">
+                            <img class="rounded-start-1" style="width:3.25em; height:3.25em;" src="../{{(user.photo != '' ? user.photo : 'uploads/default.png')}}" alt="...">
+                            <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}}</span>
+                        </button>
+                    {% endfor %}
+                </p>
+                </div>
+            </div>
+        </form>
+
+        <form class="col-sm-7 m-0 p-1" method="POST" action="{{path}}/message">
+            <div class="card">
+                <div class="card-header fw-semibold">To:
+                    {% set i = 0 %}
+                    {% for department in departments %}
+                    {% if (department.department_id in filter.departments) %}
+                    {% set i = i + 1 %}
+                    <input type="hidden" name="addressed_to[{{i}}][type]" value="d" />
+                    <input type="hidden" name="addressed_to[{{i}}][value]" value="{{department.department_id}}" />
+                    <a class="text-success text-decoration-none border rounded-1 border-success ms-1 px-1" href="{{path}}/address/d/{{department.department_id}}">
+                        {{department.department_name|raw}}
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% for user in users %}
+                    {% if (user.user_id in filter.users) %}
+                    {% set i = i + 1 %}
+                    <input type="hidden" name="addressed_to[{{i}}][type]" value="u" />
+                    <input type="hidden" name="addressed_to[{{i}}][value]" value="{{user.user_id}}" />
+                    <a class="text-success text-decoration-none border rounded-1 border-success ms-1 px-1" href="{{path}}/address/u/{{user.user_id}}">
+                        {{user.username}}
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="card-body" style="height:33.25em; overflow-y:auto;">
+                    <div class="card-text d-flex flex-column gap-2">
+                        {% set i = 0 %}
+                        {% for message in messages %}
+                        {% set i = i + 1 %}
+                        {% set views = message.views|split(';')|map(row => row|split('|')) %}
+                        <div {{i < message|length ? '' : 'id="last"'}} class="alert alert-{{filter.user_name in views|column(0) ? 'secondary' : 'success'}} d-flex flex-column text-wrap align-items-top m-0 {{message.created_by != filter.user_name ? 'me-5' : 'ms-5'}} p-1 gap-2">
+                            <p class="text-secondary m-0 p-0">
+                                <i class="fas fa-circle-info"></i>
+                                {{message.creation_date|slice(0, 16)}}
+                                <b>{{message.created_by}} &raquo; {{message.addressed_to|raw}}</b>
+                            </p>
+                            <p class="m-0 p-0">{{message.message|raw}}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex flex-row gap-2">
+                        <div class="input-group">
+                            <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
+                            <textarea class="form-control p-0 px-2" name="message" rows="1" required></textarea>
+                            <button class="btn btn-sm btn-success" name="action" value="SEND"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

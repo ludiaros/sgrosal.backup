@@ -51,11 +51,23 @@ if (isset($paths[1])) {
             break;
 
         case 'comments':
-            include"./Models/Referrals.php";
-            //session_start();
+            include_once("./Models/Referrals.php");
             $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
             $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'];
-            $data['comments'] = ReferralsModel::get_comments_resume($filter);
+
+            $data['comments'] = null;//ReferralsModel::get_comments_resume($filter);
+
+            header("HTTP/1.1 200 OK");
+            echo json_encode($data);
+            break;
+
+        case 'messages':
+            include_once("./Models/Messages.php");
+            $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
+            $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'];
+            $filter['unread'] = true;
+
+            $data['count'] = MessagesModel::get_message_count($filter);
 
             header("HTTP/1.1 200 OK");
             echo json_encode($data);
@@ -65,6 +77,7 @@ if (isset($paths[1])) {
             include"./Models/Handbooks.php";
             $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'];
             $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'];
+
             $data['handbooks'] = HandbooksModel::get_handbooks($filter);
 
             header("HTTP/1.1 200 OK");

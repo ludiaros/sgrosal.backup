@@ -827,9 +827,14 @@ window.addEvent(
             }
         }
 
+        if ($('message-count')!=null) {
+            add_messages();
+        }
+
         if ($('notification-count')!=null) {
             add_notifications();
         }
+
         if (document.querySelector('select[name=account]')!=null) {
             document.querySelector('select[name=account]').addEventListener('change', (select)=>{
                 if (document.querySelector('input[name=quantity]')!=null) {

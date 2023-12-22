@@ -351,6 +351,10 @@ class UsersModel {
 
         if ($filter!=null) {
 
+            if (isset($filter['user_id'])) {
+                $where .= " AND user_accounts.user_id!=".$filter['user_id'];
+            }
+
             if (isset($filter['order']) && $filter['order']!="") {
                 $order = $filter['order'];
             }
