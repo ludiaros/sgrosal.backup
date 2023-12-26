@@ -57,8 +57,6 @@ function add_messages() {
                 onSuccess: function(response) {
                     response = JSON.decode(response.trim());
 
-                    console.log(response);
-
                     $('message-count').set('text', '');
                     $('message-count').addClass('bg-transparent');
                     $('message-count').removeClass('bg-danger');
@@ -66,7 +64,7 @@ function add_messages() {
                     if (response.count!=null && response.count!='') {
                         var pending_requests = Object.getLength(response.count);
 
-                        if (pending_requests>0) {
+                        if (pending_requests!=null && pending_requests>0) {
                             $('message-count').set('text', pending_requests);
                             $('message-count').removeClass('bg-transparent');
                             $('message-count').addClass('bg-danger');
