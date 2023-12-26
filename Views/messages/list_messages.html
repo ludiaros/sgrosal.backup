@@ -65,7 +65,7 @@
                     {% set i = i + 1 %}
                     <input type="hidden" name="addressed_to[{{i}}][type]" value="u" />
                     <input type="hidden" name="addressed_to[{{i}}][value]" value="{{user.user_id}}" />
-                    <a class="text-success text-decoration-none border rounded-1 border-success ms-1 px-1" href="{{path}}/address/u/{{user.user_id}}">
+                    <a class="bg-success text-light text-decoration-none rounded-1 ms-1 px-2" href="{{path}}/address/u/{{user.user_id}}">
                         {{user.username}}
                     </a>
                     {% endif %}
@@ -81,9 +81,9 @@
                             <p class="text-secondary m-0 p-0">
                                 <i class="fas fa-circle-info"></i>
                                 {{message.creation_date|slice(0, 16)}}
-                                <a class="fw-semibold link-secondary" href="{{path}}/address/u/{{message.created_by}}">{{message.username}}</a>
+                                <a class="fw-semibold link-secondary {{filter.user_name == message.username ? 'text-decoration-none' : ''}}" href="{{path}}/address/u/{{message.created_by}}">{{message.username}}</a>
                                 &raquo;
-                                <a class="fw-semibold link-secondary" href="{{path}}/address/{{message.type}}/{{message.addressed_id}}">{{message.addressed_to|raw}}</a>
+                                <a class="fw-semibold link-secondary {{filter.user_name == message.addressed_to ? 'text-decoration-none' : ''}}" href="{{path}}/address/{{message.type}}/{{message.addressed_id}}">{{message.addressed_to|raw}}</a>
                             </p>
                             <p class="m-0 p-0">{{message.message|raw}}</p>
                         </div>
