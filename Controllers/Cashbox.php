@@ -161,14 +161,17 @@ class Controller {
 
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
-                            CashboxModel::add_transfer(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['transfer_date'],
-                                $_POST['account_from'],
-                                $_POST['account_to'],
-                                $_POST['quantity'],
-                                $_POST['details']
-                            );
+                            if ($_POST['quantity']>0) {
+                                CashboxModel::add_transfer(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['transfer_date'],
+                                    $_POST['account_from'],
+                                    $_POST['account_to'],
+                                    $_POST['quantity'],
+                                    $_POST['details']
+                                );
+                            }
+                            echo "<script>window.location.href = '$path/transfer';</script>";
                         }
                         if ($_POST['action']=='SEARCH') {
                             if ($_POST['quantity']>0) {

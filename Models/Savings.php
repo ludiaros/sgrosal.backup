@@ -153,7 +153,7 @@ class SavingsModel {
     }
 
     public static function withdraw_savings($created_by, $account_id, $withdraw_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
-
+DB::set_debug(true);
         $q = $quantity;
         $update_date = date('Y-m-d H:i:s');
 
