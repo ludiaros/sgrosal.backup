@@ -68,9 +68,9 @@
                     <div class="input-group my-2">
                         <select class="form-select" name="area" id="area" required>
                             <option selected>Elegir</option>
-                            <option value="ADMINISTRATIVA">ADMINISTRATIVA</option>
-                            <option value="COMERCIAL">COMERCIAL</option>
-                            <option value="PRODUCCIÓN">PRODUCCI&Oacute;N</option>
+                            {% for area in areas %}
+                                <option value="{{area}}">{{area}}</option>
+                            {% endfor %}
                         </select>
                     </div>
                 </div>
@@ -84,14 +84,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como al menos 2 porciones de fruta al día *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="portions_of_fruit_yes" name="portions_of_fruit" value="Si">
-                            <label class="form-check-label" for="portions_of_fruit_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="portions_of_fruit{{loop.index}}" name="portions_of_fruit" value="{{opt}}" required>
+                            <label class="form-check-label" for="portions_of_fruit{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="portions_of_fruit_no" name="portions_of_fruit" value="No">
-                            <label class="form-check-label" for="portions_of_fruit_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>    
                 </div>
 
@@ -100,14 +98,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como al menos 1 porci&oacute;n de ensalada al d&iacute;a *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="portions_of_salad_yes" name="portions_of_salad" value="Si">
-                            <label class="form-check-label" for="portions_of_salad_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="portions_of_salad{{loop.index}}" name="portions_of_salad" value="{{opt}}" required>
+                            <label class="form-check-label" for="portions_of_salad{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="portions_of_salad_no" name="portions_of_salad" value="No">
-                            <label class="form-check-label" for="portions_of_salad_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>    
                 </div>
 
@@ -116,14 +112,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como comida integral *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="whole_food_yes" name="whole_food" value="Si">
-                            <label class="form-check-label" for="whole_food_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="whole_food{{loop.index}}" name="whole_food" value="{{opt}}" required>
+                            <label class="form-check-label" for="whole_food{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="whole_food_no" name="whole_food" value="No">
-                            <label class="form-check-label" for="whole_food_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>    
                 </div>
 
@@ -132,14 +126,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Mantengo un horario regular de comidas *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="regular_meal_schedule_yes" name="regular_meal_schedule" value="Si">
-                            <label class="form-check-label" for="regular_meal_schedule_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="regular_meal_schedule{{loop.index}}" name="regular_meal_schedule" value="{{opt}}" required>
+                            <label class="form-check-label" for="regular_meal_schedule{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="regular_meal_schedule_no" name="regular_meal_schedule" value="No">
-                            <label class="form-check-label" for="regular_meal_schedule_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -148,14 +140,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Bebo de 4 a 8 vasos de agua diarios *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="daily_water_yes" name="daily_water" value="Si">
-                            <label class="form-check-label" for="daily_water_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="daily_water{{loop.index}}" name="daily_water" value="{{opt}}" required>
+                            <label class="form-check-label" for="daily_water{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="daily_water_no" name="daily_water" value="No">
-                            <label class="form-check-label" for="daily_water_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -164,14 +154,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Evacuo una vez al día *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="bowel_movement_yes" name="bowel_movement" value="Si">
-                            <label class="form-check-label" for="bowel_movement_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="bowel_movement{{loop.index}}" name="bowel_movement" value="{{opt}}" required>
+                            <label class="form-check-label" for="bowel_movement{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="bowel_movement_no" name="bowel_movement" value="No">
-                            <label class="form-check-label" for="bowel_movement_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -180,14 +168,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Duermo regularmente 7 horas diarias *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="regular_sleep_yes" name="regular_sleep" value="Si">
-                            <label class="form-check-label" for="regular_sleep_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="regular_sleep{{loop.index}}" name="regular_sleep" value="{{opt}}" required>
+                            <label class="form-check-label" for="regular_sleep{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="regular_sleep_no" name="regular_sleep" value="No">
-                            <label class="form-check-label" for="regular_sleep_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -196,14 +182,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me relajo y descanso 1 día a la semana *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="days_off_yes" name="days_off" value="Si">
-                            <label class="form-check-label" for="days_off_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="days_off{{loop.index}}" name="days_off" value="{{opt}}" required>
+                            <label class="form-check-label" for="days_off{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="days_off_no" name="days_off" value="No">
-                            <label class="form-check-label" for="days_off_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -212,14 +196,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me tomo las cosas con calma y cada una en su debida proporci&oacute;n *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="moderate_approach_yes" name="moderate_approach" value="Si">
-                            <label class="form-check-label" for="moderate_approach_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="moderate_approach{{loop.index}}" name="moderate_approach" value="{{opt}}" required>
+                            <label class="form-check-label" for="moderate_approach{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="moderate_approach_no" name="moderate_approach" value="No">
-                            <label class="form-check-label" for="moderate_approach_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -228,14 +210,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Practico alg&uacute;n deporte todas las semanas *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="sport_practice_yes" name="sport_practice" value="Si">
-                            <label class="form-check-label" for="sport_practice_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="sport_practice{{loop.index}}" name="sport_practice" value="{{opt}}" required>
+                            <label class="form-check-label" for="sport_practice{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="sport_practice_no" name="sport_practice" value="No">
-                            <label class="form-check-label" for="sport_practice_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -244,14 +224,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Respiro profundamente varias veces al d&iacute;a *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="deep_breath_yes" name="deep_breath" value="Si">
-                            <label class="form-check-label" for="deep_breath_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="deep_breath{{loop.index}}" name="deep_breath" value="{{opt}}" required>
+                            <label class="form-check-label" for="deep_breath{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="deep_breath_no" name="deep_breath" value="No">
-                            <label class="form-check-label" for="deep_breath_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -264,14 +242,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como carnes rojas m&aacute;s de 4 veces semanales *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="red_meat_yes" name="red_meat" value="Si">
-                            <label class="form-check-label" for="red_meat_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="red_meat{{loop.index}}" name="red_meat" value="{{opt}}" required>
+                            <label class="form-check-label" for="red_meat{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="red_meat_no" name="red_meat" value="No">
-                            <label class="form-check-label" for="red_meat_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -280,14 +256,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como pasteles, postres y dulces diarios *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="daily_desserts_yes" name="daily_desserts" value="Si">
-                            <label class="form-check-label" for="daily_desserts_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="daily_desserts{{loop.index}}" name="daily_desserts" value="{{opt}}" required>
+                            <label class="form-check-label" for="daily_desserts{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="daily_desserts_no" name="daily_desserts" value="No">
-                            <label class="form-check-label" for="daily_desserts_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -296,14 +270,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como embutidos, tocino y margarinas *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="processed_foods_yes" name="processed_foods" value="Si">
-                            <label class="form-check-label" for="processed_foods_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="processed_foods{{loop.index}}" name="processed_foods" value="{{opt}}" required>
+                            <label class="form-check-label" for="processed_foods{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="processed_foods_no" name="processed_foods" value="No">
-                            <label class="form-check-label" for="processed_foods_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -312,14 +284,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Tengo exceso de peso *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="overweight_yes" name="overweight" value="Si">
-                            <label class="form-check-label" for="overweight_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="overweight{{loop.index}}" name="overweight" value="{{opt}}" required>
+                            <label class="form-check-label" for="overweight{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="overweight_no" name="overweight" value="No">
-                            <label class="form-check-label" for="overweight_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -328,14 +298,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me salto comidas o como en horarios irregulares *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="irregular_meals_yes" name="irregular_meals" value="Si">
-                            <label class="form-check-label" for="irregular_meals_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="irregular_meals{{loop.index}}" name="irregular_meals" value="{{opt}}" required>
+                            <label class="form-check-label" for="irregular_meals{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="irregular_meals_no" name="irregular_meals" value="No">
-                            <label class="form-check-label" for="irregular_meals_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -344,14 +312,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Trasnocho con frecuencia *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="stay_up_late_yes" name="stay_up_late" value="Si">
-                            <label class="form-check-label" for="stay_up_late_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="stay_up_late{{loop.index}}" name="stay_up_late" value="{{opt}}" required>
+                            <label class="form-check-label" for="stay_up_late{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="stay_up_late_no" name="stay_up_late" value="No">
-                            <label class="form-check-label" for="stay_up_late_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -360,14 +326,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Trabajo horas extras *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="extra_hours_yes" name="extra_hours" value="Si">
-                            <label class="form-check-label" for="extra_hours_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="extra_hours{{loop.index}}" name="extra_hours" value="{{opt}}" required>
+                            <label class="form-check-label" for="extra_hours{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="extra_hours_no" name="extra_hours" value="No">
-                            <label class="form-check-label" for="extra_hours_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -376,14 +340,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Fumo cigarrillos *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="smoke_cigarettes_yes" name="smoke_cigarettes" value="Si">
-                            <label class="form-check-label" for="smoke_cigarettes_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="smoke_cigarettes{{loop.index}}" name="smoke_cigarettes" value="{{opt}}" required>
+                            <label class="form-check-label" for="smoke_cigarettes{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="smoke_cigarettes_no" name="smoke_cigarettes" value="No">
-                            <label class="form-check-label" for="smoke_cigarettes_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -392,14 +354,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Consumo bebidas alcoh&oacute;licas todas las semanas *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="liquor_frequency_yes" name="liquor_frequency" value="Si">
-                            <label class="form-check-label" for="liquor_frequency_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="liquor_frequency{{loop.index}}" name="liquor_frequency" value="{{opt}}" required>
+                            <label class="form-check-label" for="liquor_frequency{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="liquor_frequency_no" name="liquor_frequency" value="No">
-                            <label class="form-check-label" for="liquor_frequency_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -408,14 +368,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Tomo m&aacute;s de tres tazas de caf&eacute; al d&iacute;a *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="coffe_frequency_yes" name="coffe_frequency" value="Si">
-                            <label class="form-check-label" for="coffe_frequency_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="coffe_frequency{{loop.index}}" name="coffe_frequency" value="{{opt}}" required>
+                            <label class="form-check-label" for="coffe_frequency{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="coffe_frequency_no" name="coffe_frequency" value="No">
-                            <label class="form-check-label" for="coffe_frequency_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 
@@ -424,14 +382,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me irrito con frecuencia cuando las cosas no salen como creo que debe ser *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="frustation_prone_yes" name="frustation_prone" value="Si">
-                            <label class="form-check-label" for="frustation_prone_yes">Si</label>
+                            <input type="radio" class="form-check-input" id="frustation_prone{{loop.index}}" name="frustation_prone" value="{{opt}}" required>
+                            <label class="form-check-label" for="frustation_prone{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="frustation_prone_no" name="other_digestive_issues" value="No">
-                            <label class="form-check-label" for="frustation_prone_no">No</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
 

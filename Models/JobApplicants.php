@@ -44,6 +44,28 @@ class JobApplicantsModel {
         );
     }
 
+    public static function get_job_applicant_status($job_applicant_id) {
+        return DB::select(
+            "
+                SELECT
+                    job_applicants.status
+                FROM job_applicants
+                WHERE job_applicants.job_applicant_id = $job_applicant_id
+            "
+        );
+    }
+
+    public static function edit_status($new_status, $job_applicant_id) {
+        DB::update(
+            "
+                UPDATE job_applicants
+                SET
+                    status = $new_status
+                WHERE job_applicant_id = $job_applicant_id
+            "
+        );
+    }
+
     public static function get_filter_query($filter) {
         $where = "1";
         if($filter != null) {

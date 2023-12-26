@@ -9,6 +9,7 @@ class Controller {
         include_once('./Models/Utilities.php');
         include_once('./Models/JobApplicants.php');
         include_once('./Models/Interviews.php');
+        include_once('./Models/JobApplicants.php');
         include_once('./Views/Interviews.php');
 
         $path = $module['path'];
@@ -56,7 +57,7 @@ class Controller {
                     break;
                 
                 case 'inassistance':
-                    InterviewsModel::edit_status(233, $paths[3]);
+                    JobApplicantsModel::edit_status(233, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
                 
@@ -68,7 +69,7 @@ class Controller {
                     break;
                 
                 case 'accept':
-                    InterviewsModel::edit_status(234, $paths[3]);
+                    JobApplicantsModel::edit_status(234, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }

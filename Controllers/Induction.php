@@ -27,10 +27,10 @@ class Controller {
             switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=="SEARCH") {
+                        if ($_POST['action']=='SEARCH') {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
-                        if ($_POST['action']=="CLEAR") {
+                        if ($_POST['action']=='CLEAR') {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
                     }
@@ -44,22 +44,31 @@ class Controller {
 
                 case 'surveys':
 
-                    $surveys_by_application = InductionModel::get_surveys($paths[3]);
                     if (isset($paths[4])) {
-
+                        
                         $survey_type = InductionModel::get_survey_type($paths[4])[0]['survey_type_id'];
+                        $job_positions = InductionModel::get_job_positions();
 
                         switch($survey_type) {
                             case 1:
+                                $options = InductionModel::get_options_survey_1();
+                                $areas = InductionModel::get_areas();
 
                                 if(isset($_POST['action'])) {
                                     InductionModel::answer_survey_1($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path';</script>";
+                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
+                                } 
+                                else if ($paths[3] == 'view'){
+                                    $answer_survey = InductionModel::get_survey_1($paths[4])[0];
+                                    InductionViews::pre($answer_survey);
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::view_survey_1($path, $job_positions, $areas, $options, $answer_survey);
+                                    InductionViews::close_container();
                                 } 
                                 else {
-                                    $job_positions = InductionModel::get_job_positions();
+                                    
                                     InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_1($path, $paths[3], $paths[4], $job_positions);
+                                    InductionViews::form_survey_1($path, $paths[3], $paths[4], $job_positions, $areas, $options);
                                     InductionViews::close_container();
                                 }
                                 break;
@@ -67,12 +76,18 @@ class Controller {
                             case 2:
                                 if(isset($_POST['action'])) {
                                     InductionModel::answer_survey_2($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path';</script>";
+                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
+                                } 
+                                else if ($paths[3] == 'view') {
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::close_container();
                                 } 
                                 else {
-                                    $job_positions = InductionModel::get_job_positions();
+                                    $options = InductionModel::get_options_survey_2();
+                                    $areas = InductionModel::get_areas();
+
                                     InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_2($path, $paths[3], $paths[4], $job_positions);
+                                    InductionViews::form_survey_2($path, $paths[3], $paths[4], $job_positions, $areas, $options);
                                     InductionViews::close_container();
                                 }
                                 break;
@@ -80,10 +95,13 @@ class Controller {
                             case 3:
                                 if(isset($_POST['action'])) {
                                     InductionModel::answer_survey_3($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path';</script>";
+                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
                                 } 
+                                else if ($paths[3] == 'view') {
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::close_container();
+                                }
                                 else {
-                                    $job_positions = InductionModel::get_job_positions();
                                     InductionViews::open_container($home, $path, $group, $title);
                                     InductionViews::form_survey_3($path, $paths[3], $paths[4], $job_positions);
                                     InductionViews::close_container();
@@ -93,14 +111,24 @@ class Controller {
 
                     } 
                     else {
+
+                        if(isset($_POST['action']) && $_POST['action'] == "COMPLETE") {
+                            JobApplicantsModel::edit_status(237, $paths[3]);
+                            InductionModel::confirm_induction($paths[3]);
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+
+                        $surveys_by_application = InductionModel::get_surveys($paths[3]);
+                        $status = JobApplicantsModel::get_job_applicant_status($paths[3])[0]['status'];
+
                         InductionViews::open_container($home, $path, $group, $title);
-                        InductionViews::list_surveys($path, $surveys_by_application);
+                        InductionViews::list_surveys($path, $surveys_by_application, $paths[3], $status);
                         InductionViews::close_container();
                     }
                     break;
                 
                 case 'no-induction':
-                    InterviewsModel::edit_status(238, $paths[3]);
+                    JobApplicantsModel::edit_status(238, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }

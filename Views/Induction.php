@@ -23,7 +23,7 @@ class InductionViews extends View {
         );
     }
 
-    public static function list_surveys($path, $surveys) {
+    public static function list_surveys($path, $surveys, $application_id, $status) {
         $loader = new FilesystemLoader(__DIR__ . '/induction');
         $twig = new Environment($loader);
 
@@ -31,12 +31,14 @@ class InductionViews extends View {
             'list_surveys.html',
             [
                 'path' => $path,
-                'surveys' => $surveys
+                'surveys' => $surveys,
+                'application_id' => $application_id,
+                'status' => $status,
             ]
         );
     }
 
-    public static function form_survey_1($path, $application_id, $survey_id, $job_positions) {
+    public static function form_survey_1($path, $application_id, $survey_id, $job_positions, $areas, $options) {
         $loader = new FilesystemLoader(__DIR__ . '/induction');
         $twig = new Environment($loader);
 
@@ -46,12 +48,14 @@ class InductionViews extends View {
                 'path' => $path,
                 'application_id' => $application_id,
                 'survey_id' => $survey_id,
-                'job_positions' => $job_positions
+                'job_positions' => $job_positions,
+                'areas' => $areas,
+                'options' => $options
             ]
         );
     }
 
-    public static function form_survey_2($path, $application_id, $survey_id, $job_positions) {
+    public static function form_survey_2($path, $application_id, $survey_id, $job_positions, $areas, $options) {
         $loader = new FilesystemLoader(__DIR__ . '/induction');
         $twig = new Environment($loader);
 
@@ -61,7 +65,9 @@ class InductionViews extends View {
                 'path' => $path,
                 'application_id' => $application_id,
                 'survey_id' => $survey_id,
-                'job_positions' => $job_positions
+                'job_positions' => $job_positions,
+                'areas' => $areas,
+                'options' => $options
             ]
         );
     }
@@ -77,6 +83,22 @@ class InductionViews extends View {
                 'application_id' => $application_id,
                 'survey_id' => $survey_id,
                 'job_positions' => $job_positions
+            ]
+        );
+    }
+
+    public static function view_survey_1($path, $job_positions, $areas, $options, $answers) {
+        $loader = new FilesystemLoader(__DIR__ . '/induction');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'view_survey_1.html',
+            [
+                'path' => $path,
+                'job_positions' => $job_positions,
+                'areas' => $areas,
+                'options' => $options,
+                'answers' => $answers
             ]
         );
     }

@@ -22,6 +22,16 @@ class InductionModel {
         }
     }
 
+    public static function confirm_induction($job_applicant_id) {
+        DB::update(
+            "
+                UPDATE job_applicants
+                SET is_inducted = 1
+                WHERE job_applicant_id = $job_applicant_id
+            "
+        );
+    }
+
     public static function get_surveys($job_applicant_id) {
         return DB::select(
             "
@@ -118,35 +128,35 @@ class InductionModel {
                     '". htmlentities($answers['seniority']) ." ',
                     '". htmlentities($answers['ethnicity']) ." ',
                     '". htmlentities($answers['labor_link']) ." ',
-                    '". implode(";", $answers['health_activities']) ." ',
-                    '". $answers['disease_diagnosis'] ." ',
-                    '". $answers['alcohol_consumption'] ." ',
-                    '". $answers['sports_practice'] ." ',
-                    '". $answers['smoking_habit'] ." ',
-                    '". $answers['headache'] ." ',
-                    '". $answers['neck_back_pain'] ." ',
-                    '". $answers['muscle_pain'] ." ',
-                    '". $answers['movement_difficulty'] ." ',
-                    '". $answers['frequent_cough'] ." ',
-                    '". $answers['breathing_difficulty'] ." ',
-                    '". $answers['gastritis_ulcer'] ." ',
-                    '". $answers['other_digestive_issues'] ." ',
-                    '". $answers['sleep_issues'] ." ',
-                    '". $answers['concentration_difficulty'] ." ',
-                    '". $answers['bad_temper'] ." ',
-                    '". $answers['nervousness'] ." ',
-                    '". $answers['mental_fatigue'] ." ',
-                    '". $answers['palpitations'] ." ',
-                    '". $answers['chest_pain'] ." ',
-                    '". $answers['visual_alterations'] ." ',
-                    '". $answers['visual_fatigue'] ." ',
-                    '". $answers['ear_noises'] ." ',
-                    '". $answers['hearing_difficulty'] ." ',
-                    '". $answers['constant_fatigue'] ." ',
-                    '". $answers['skin_alterations'] ." ',
-                    '". $answers['other_alterations'] ." ',
+                    '". htmlentities(implode(";", $answers['health_activities'])) ." ',
+                    '". htmlentities($answers['disease_diagnosis']) ." ',
+                    '". htmlentities($answers['alcohol_consumption']) ." ',
+                    '". htmlentities($answers['sports_practice']) ." ',
+                    '". htmlentities($answers['smoking_habit']) ." ',
+                    '". htmlentities($answers['headache']) ." ',
+                    '". htmlentities($answers['neck_back_pain']) ." ',
+                    '". htmlentities($answers['muscle_pain']) ." ',
+                    '". htmlentities($answers['movement_difficulty']) ." ',
+                    '". htmlentities($answers['frequent_cough']) ." ',
+                    '". htmlentities($answers['breathing_difficulty']) ." ',
+                    '". htmlentities($answers['gastritis_ulcer']) ." ',
+                    '". htmlentities($answers['other_digestive_issues']) ." ',
+                    '". htmlentities($answers['sleep_issues']) ." ',
+                    '". htmlentities($answers['concentration_difficulty']) ." ',
+                    '". htmlentities($answers['bad_temper']) ." ',
+                    '". htmlentities($answers['nervousness']) ." ',
+                    '". htmlentities($answers['mental_fatigue']) ." ',
+                    '". htmlentities($answers['palpitations']) ." ',
+                    '". htmlentities($answers['chest_pain']) ." ',
+                    '". htmlentities($answers['visual_alterations']) ." ',
+                    '". htmlentities($answers['visual_fatigue']) ." ',
+                    '". htmlentities($answers['ear_noises']) ." ',
+                    '". htmlentities($answers['hearing_difficulty']) ." ',
+                    '". htmlentities($answers['constant_fatigue']) ." ',
+                    '". htmlentities($answers['skin_alterations']) ." ',
+                    '". htmlentities($answers['other_alterations'])." ',
                     '". htmlentities(trim($answers['opinion'])) ." ',
-                    '". $answers['informed_consent'] ." '
+                    '". htmlentities($answers['informed_consent']) ." '
                 )
             "
         );
@@ -196,28 +206,28 @@ class InductionModel {
                     '". htmlentities(trim($answers['age'])) ." ',
                     '". htmlentities($answers['job_position']) ." ',
                     '". htmlentities($answers['area']) ." ',
-                    '". $answers['portions_of_fruit'] ." ',
-                    '". $answers['portions_of_salad'] ." ',
-                    '". $answers['whole_food'] ." ',
-                    '". $answers['regular_meal_schedule'] ." ',
-                    '". $answers['daily_water'] ." ',
-                    '". $answers['bowel_movement'] ." ',
-                    '". $answers['regular_sleep'] ." ',
-                    '". $answers['days_off'] ." ',
-                    '". $answers['moderate_approach'] ." ',
-                    '". $answers['sport_practice'] ." ',
-                    '". $answers['deep_breath'] ." ',
-                    '". $answers['red_meat'] ." ',
-                    '". $answers['daily_desserts'] ." ',
-                    '". $answers['processed_foods'] ." ',
-                    '". $answers['overweight'] ." ',
-                    '". $answers['irregular_meals'] ." ',
-                    '". $answers['stay_up_late'] ." ',
-                    '". $answers['extra_hours'] ." ',
-                    '". $answers['smoke_cigarettes'] ." ',
-                    '". $answers['liquor_frequency'] ." ',
-                    '". $answers['coffe_frequency'] ." ',
-                    '". $answers['frustation_prone'] ." '  
+                    '". htmlentities($answers['portions_of_fruit']) ." ',
+                    '". htmlentities($answers['portions_of_salad']) ." ',
+                    '". htmlentities($answers['whole_food']) ." ',
+                    '". htmlentities($answers['regular_meal_schedule']) ." ',
+                    '". htmlentities($answers['daily_water']) ." ',
+                    '". htmlentities($answers['bowel_movement']) ." ',
+                    '". htmlentities($answers['regular_sleep']) ." ',
+                    '". htmlentities($answers['days_off']) ." ',
+                    '". htmlentities($answers['moderate_approach']) ." ',
+                    '". htmlentities($answers['sport_practice']) ." ',
+                    '". htmlentities($answers['deep_breath']) ." ',
+                    '". htmlentities($answers['red_meat']) ." ',
+                    '". htmlentities($answers['daily_desserts']) ." ',
+                    '". htmlentities($answers['processed_foods']) ." ',
+                    '". htmlentities($answers['overweight']) ." ',
+                    '". htmlentities($answers['irregular_meals']) ." ',
+                    '". htmlentities($answers['stay_up_late']) ." ',
+                    '". htmlentities($answers['extra_hours']) ." ',
+                    '". htmlentities($answers['smoke_cigarettes']) ." ',
+                    '". htmlentities($answers['liquor_frequency']) ." ',
+                    '". htmlentities($answers['coffe_frequency']) ." ',
+                    '". htmlentities($answers['frustation_prone']) ." '  
                 )
             "
         );
@@ -245,7 +255,7 @@ class InductionModel {
                     '". htmlentities(trim($answers['document_number'])) ." ',
                     '". htmlentities($answers['received_induction']) ." ',
                     '". htmlentities(trim($answers['job_position'])) ." ',
-                    '". implode(";", $answers['topics']) ." ',
+                    '". htmlentities(implode(";", $answers['topics'])) ." ',
                     '". htmlentities(trim($answers['signature'])) ." '
                 )
             "
@@ -266,6 +276,25 @@ class InductionModel {
         );
         return $status;
     }
+
+    public static function get_survey_1($survey_id) {
+        return DB::select(
+            "
+                SELECT
+                    full_name, born_date, document_number, blood_type, job_position, area, age,
+                    civil_status, sex, total_dependants, schooling_lvl, housing_tenure, socioeconomic_lvl, disability_people, housemates, free_time, sml_average, seniority_in_company, seniority,
+                    ethnicity, labor_link, health_activities, disease_diagnosis, alcohol_consumption,
+                    sports_practice, smoking_habit, headache, neck_back_pain, muscle_pain, movement_difficulty, frequent_cough,
+                    breathing_difficulty, gastritis_ulcer, other_digestive_issues, sleep_issues, concentration_difficulty,
+                    bad_temper, nervousness, mental_fatigue, palpitations, chest_pain, visual_alterations,
+                    visual_fatigue, ear_noises, hearing_difficulty, constant_fatigue, skin_alterations, other_alterations, opinion, informed_consent
+                
+                FROM survey_1
+                WHERE survey_id = $survey_id
+            "
+        );
+    }
+
 
     public static function get_surveys_type () {
         return DB::select(
@@ -294,6 +323,45 @@ class InductionModel {
         $positions = ["ASISTENTE ADMINISTRATIVA", "AUXILIAR DE NOMINA Y TALENTO HUMANO", "AUXILIAR DE CAJA AUXILIAR", "AUXILIAR DE CARTERA", "AUXILIAR DE SST", "AUXILIAR DE REDES", "AUXILIAR DE SISTEMAS", "CONTADORA", "AUXILIAR ADMINISTRATIVO", "AUXILIAR TESORERIA", "GERENTE", "AUXILIAR DE PROTOCOLO", "LLENADOR Y TRASPLANTADOR", "SEMBRADORA", "APRENDIZ SENA", "JEFE DE DESPACHO", "AUXILIAR DE DESPACHO", "ASESOR COMERCIAL EXTERNO", "ASESOR COMERCIAL INTERNO", "CAJERA", "AUXILIAR VENTA POR REDES", "INGENIERO AGRONOMO", "TRACTORISTA", "AUXILIAR DE SECCIÓN", "MANTENIMIENTO DE CAMPO", "REGADOR", "ABONADOR", "SOLDADOR", "AUXILIAR DE PRODUCCIÓN", "COORDINADOR DE PROTOCOLO Y MERCADEO", "PRESTACIÓN DE SERVICIOS", "CONTRATISTA", "CONDUCTOR", "JEFE DE PERSONAL", "SUPERVISOR PUNTO DE VENTA", "AUXILIAR DE LABORATORIO", "PRACTICANTE UNIVERSITARIO", "OFICIO VARIOS"];
 
         return $positions;
+    }
+
+    public static function get_areas() {
+        $areas = ["ADMINISTRATIVA", "COMERCIAL", "PRODUCCIÓN"];
+
+        return $areas;
+    }
+
+    public static function get_options_survey_1() {
+
+        $options = array(
+            "blood_type" => ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+            "age" => ["18 - 27 años", "28 - 37 años", "38 - 47 años", "48 años o más"],
+            "civil_status" => ["Soltero (a)", "Casado (a)", "Separado (a) /Divorciado", "Viudo (a)", "Unión libre"],
+            "sex" => ['Hombre', 'Mujer'],
+            "total_dependants" => ['Ninguna', "1 - 3 personas", "4 - 6 personas", "Más de 6 personas"],
+            "schooling_lvl" => ['Primaria', 'Secundaria', "Técnico / Tecnólogo", 'Universitario', 'Postgrado', 'Ninguna'],
+            "housing_tenure" => ['Propia', 'Arrendada', 'Familiar', "Compartida con otra(s) familia(s)"],
+            "socioeconomic_lvl" => ['1-2', '3-4', '5-6'],
+            "housemates" => ["Entre 1 a 3", "Entre 4 a 6", "7 o más"],
+            "free_time" => ["Otro trabajo", "Labores domésticas", "Recreación y deporte", 'Estudio', 'Otro'],
+            "sml_average" => ["Mínimo Legal (S.M.L.)", "Entre 1 a 3 S.M.L.", "Entre 4 a 6 S.M.L.", "Más de 7 S.M.L."],
+            "seniority" => ["Menos de 1 año", "De 1 a 5 años", "De 5 a 10 años", "De 10 a 15 años", "Más de 15 años"],
+            "ethnicity" => ['Blanca', "Afro descendiente", 'Mestiza', 'Oriental', 'Indígena'],
+            "labor_link" => ['Directo', "Al destajo", "Aprendices / Practicantes / Pasantes", 'Contratista', "Prestación de servicios", 'Temporal'],
+            "health_activities" => ['Vacunación', "Salud Oral", "Exámenes de laboratorio y otros", "Exámenes médicos anuales", 'Ninguna'],
+            "yes_no" => ['Si', 'No'],
+        );
+
+        return $options;
+    }
+
+    public static function get_options_survey_2() {
+
+        $options = array(
+            "yes_no" => ['Si', 'No']
+        );
+
+        return $options;
     }
     
 }

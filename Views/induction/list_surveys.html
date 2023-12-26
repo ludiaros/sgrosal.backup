@@ -38,4 +38,11 @@
             {% endfor %}
         </tbody>
     </table>
+    {% if status == "236"%}
+    <form id="form_complete_induction" method="POST" action="{{path}}/surveys/{{application_id}}">
+        <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+            <button class="btn btn-sm btn-success" name="action" value="COMPLETE"><i class="fas fa-list-check button complete"></i> COMPLETAR </button>
+        </div>
+    </form>
+    {% endif %}
 </div>

@@ -10,7 +10,7 @@ class Controller {
         include_once('./Models/JobApplicants.php');
         include_once('./Models/Induction.php');
         include_once('./Models/OccupationalTests.php');
-        include_once('./Models/Interviews.php');
+        include_once('./Models/JobApplicants.php');
         include_once('./Views/OccupationalTests.php');
         include_once('./Views/Applicants.php');
 
@@ -45,14 +45,14 @@ class Controller {
                     break;
 
                 case 'test':
-                    InterviewsModel::edit_status(236, $paths[3]);
+                    JobApplicantsModel::edit_status(236, $paths[3]);
                     InductionModel::start_induction($paths[3]);
                     OccupationalTestsModel::confirm_test($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
                 
                 case 'no-test':
-                    InterviewsModel::edit_status(235, $paths[3]);
+                    JobApplicantsModel::edit_status(235, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }

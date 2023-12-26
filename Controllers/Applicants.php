@@ -62,7 +62,7 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 237, 238];
 
-            $filter['status_options'] = array_merge(Utilities::get_status_descriptions('preselection'), Utilities::get_status_descriptions('interviews'), Utilities::get_status_descriptions('posinterview'));
+            $filter['status_options'] = array_merge(Utilities::get_status_descriptions('preselection'), Utilities::get_status_descriptions('interviews'),Utilities::get_status_descriptions('tests'), Utilities::get_status_descriptions('induction'));
 
             $applicants = JobApplicantsModel::get_applicants($filter);
       
