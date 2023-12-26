@@ -59,14 +59,18 @@ function add_messages() {
 
                     console.log(response);
 
-                    $('message-count').set('text', '0');
-                    $('message-count').setStyle('background', '#00C000');
+                    $('message-count').set('text', '');
+                    $('message-count').addClass('bg-transparent');
+                    $('message-count').removeClass('bg-danger');
 
                     if (response.count!=null && response.count!='') {
                         var pending_requests = Object.getLength(response.count);
 
-                        $('message-count').set('text', pending_requests);
-                        $('message-count').setStyle('background', '#DD0000');
+                        if (pending_requests>0) {
+                            $('message-count').set('text', pending_requests);
+                            $('message-count').removeClass('bg-transparent');
+                            $('message-count').addClass('bg-danger');
+                        }
                     }
                 },
                 onFailure: function(){
