@@ -99,7 +99,7 @@ class InductionModel {
                     $survey_id,
                     '". htmlentities(trim($answers['full_name'])) ." ',
                     '". $answers['born_date'] ." ',
-                    '". htmlentities($answers['document_number']) ." ',
+                    '". htmlentities(trim($answers['document_number'])) ." ',
                     '". htmlentities($answers['blood_type']) ." ',
                     '". htmlentities($answers['job_position']) ." ',
                     '". htmlentities($answers['area']) ." ',
@@ -119,34 +119,134 @@ class InductionModel {
                     '". htmlentities($answers['ethnicity']) ." ',
                     '". htmlentities($answers['labor_link']) ." ',
                     '". implode(";", $answers['health_activities']) ." ',
-                    '". htmlentities($answers['disease_diagnosis']) ." ',
-                    '". htmlentities($answers['alcohol_consumption']) ." ',
-                    '". htmlentities($answers['sports_practice']) ." ',
-                    '". htmlentities($answers['smoking_habit']) ." ',
-                    '". htmlentities($answers['headache']) ." ',
-                    '". htmlentities($answers['neck_back_pain']) ." ',
-                    '". htmlentities($answers['muscle_pain']) ." ',
-                    '". htmlentities($answers['movement_difficulty']) ." ',
-                    '". htmlentities($answers['frequent_cough']) ." ',
-                    '". htmlentities($answers['breathing_difficulty']) ." ',
-                    '". htmlentities($answers['gastritis_ulcer']) ." ',
-                    '". htmlentities($answers['other_digestive_issues']) ." ',
-                    '". htmlentities($answers['sleep_issues']) ." ',
-                    '". htmlentities($answers['concentration_difficulty']) ." ',
-                    '". htmlentities($answers['bad_temper']) ." ',
-                    '". htmlentities($answers['nervousness']) ." ',
-                    '". htmlentities($answers['mental_fatigue']) ." ',
-                    '". htmlentities($answers['palpitations']) ." ',
-                    '". htmlentities($answers['chest_pain']) ." ',
-                    '". htmlentities($answers['visual_alterations']) ." ',
-                    '". htmlentities($answers['visual_fatigue']) ." ',
-                    '". htmlentities($answers['ear_noises']) ." ',
-                    '". htmlentities($answers['hearing_difficulty']) ." ',
-                    '". htmlentities($answers['constant_fatigue']) ." ',
-                    '". htmlentities($answers['skin_alterations']) ." ',
-                    '". htmlentities($answers['other_alterations']) ." ',
-                    '". htmlentities($answers['opinion']) ." ',
-                    '". htmlentities($answers['informed_consent']) ." '
+                    '". $answers['disease_diagnosis'] ." ',
+                    '". $answers['alcohol_consumption'] ." ',
+                    '". $answers['sports_practice'] ." ',
+                    '". $answers['smoking_habit'] ." ',
+                    '". $answers['headache'] ." ',
+                    '". $answers['neck_back_pain'] ." ',
+                    '". $answers['muscle_pain'] ." ',
+                    '". $answers['movement_difficulty'] ." ',
+                    '". $answers['frequent_cough'] ." ',
+                    '". $answers['breathing_difficulty'] ." ',
+                    '". $answers['gastritis_ulcer'] ." ',
+                    '". $answers['other_digestive_issues'] ." ',
+                    '". $answers['sleep_issues'] ." ',
+                    '". $answers['concentration_difficulty'] ." ',
+                    '". $answers['bad_temper'] ." ',
+                    '". $answers['nervousness'] ." ',
+                    '". $answers['mental_fatigue'] ." ',
+                    '". $answers['palpitations'] ." ',
+                    '". $answers['chest_pain'] ." ',
+                    '". $answers['visual_alterations'] ." ',
+                    '". $answers['visual_fatigue'] ." ',
+                    '". $answers['ear_noises'] ." ',
+                    '". $answers['hearing_difficulty'] ." ',
+                    '". $answers['constant_fatigue'] ." ',
+                    '". $answers['skin_alterations'] ." ',
+                    '". $answers['other_alterations'] ." ',
+                    '". htmlentities(trim($answers['opinion'])) ." ',
+                    '". $answers['informed_consent'] ." '
+                )
+            "
+        );
+
+        if ($status) {
+            self::edit_survey_answer_state($survey_id);
+        }
+    }
+
+    public static function answer_survey_2($survey_id, $answers) {
+        $status = DB::insert(
+            "
+                INSERT INTO survey_2(
+                    survey_id,
+                    full_name,
+                    document_number,
+                    age,
+                    job_position,
+                    area,
+                    portions_of_fruit,
+                    portions_of_salad,
+                    whole_food,
+                    regular_meal_schedule,
+                    daily_water,
+                    bowel_movement,
+                    regular_sleep,
+                    days_off,
+                    moderate_approach,
+                    sport_practice,
+                    deep_breath,
+                    red_meat,
+                    daily_desserts,
+                    processed_foods,
+                    overweight,
+                    irregular_meals,
+                    stay_up_late,
+                    extra_hours,
+                    smoke_cigarettes,
+                    liquor_frequency,
+                    coffe_frequency,
+                    frustation_prone
+                )
+                VALUES(
+                    $survey_id,
+                    '". htmlentities(trim($answers['full_name'])) ." ',
+                    '". htmlentities(trim($answers['document_number'])) ." ',
+                    '". htmlentities(trim($answers['age'])) ." ',
+                    '". htmlentities($answers['job_position']) ." ',
+                    '". htmlentities($answers['area']) ." ',
+                    '". $answers['portions_of_fruit'] ." ',
+                    '". $answers['portions_of_salad'] ." ',
+                    '". $answers['whole_food'] ." ',
+                    '". $answers['regular_meal_schedule'] ." ',
+                    '". $answers['daily_water'] ." ',
+                    '". $answers['bowel_movement'] ." ',
+                    '". $answers['regular_sleep'] ." ',
+                    '". $answers['days_off'] ." ',
+                    '". $answers['moderate_approach'] ." ',
+                    '". $answers['sport_practice'] ." ',
+                    '". $answers['deep_breath'] ." ',
+                    '". $answers['red_meat'] ." ',
+                    '". $answers['daily_desserts'] ." ',
+                    '". $answers['processed_foods'] ." ',
+                    '". $answers['overweight'] ." ',
+                    '". $answers['irregular_meals'] ." ',
+                    '". $answers['stay_up_late'] ." ',
+                    '". $answers['extra_hours'] ." ',
+                    '". $answers['smoke_cigarettes'] ." ',
+                    '". $answers['liquor_frequency'] ." ',
+                    '". $answers['coffe_frequency'] ." ',
+                    '". $answers['frustation_prone'] ." '  
+                )
+            "
+        );
+
+        if ($status) {
+            self::edit_survey_answer_state($survey_id);
+        }
+    }
+
+    public static function answer_survey_3($survey_id, $answers) {
+        $status = DB::insert(
+            "
+                INSERT INTO survey_3(
+                    survey_id,
+                    full_name,
+                    document_number,
+                    received_induction,
+                    job_position,
+                    topics,
+                    signature
+                )
+                VALUES(
+                    $survey_id,
+                    '". htmlentities(trim($answers['full_name'])) ." ',
+                    '". htmlentities(trim($answers['document_number'])) ." ',
+                    '". htmlentities($answers['received_induction']) ." ',
+                    '". htmlentities(trim($answers['job_position'])) ." ',
+                    '". implode(";", $answers['topics']) ." ',
+                    '". htmlentities(trim($answers['signature'])) ." '
                 )
             "
         );
@@ -160,7 +260,7 @@ class InductionModel {
         $status = DB::update(
             "
                 UPDATE surveys
-                SET is_survey_answered = 1, date_survey = NOW()
+                SET status = 243, date_survey = NOW()
                 WHERE survey_id = $survey_id
             "
         );

@@ -1,0 +1,178 @@
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/surveys/{{application_id}}/{{survey_id}}" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <div class="row m-0 p-0">
+
+            <h2 class="fs-4 fw-semibold text-center my-4">FORMATO DE INDUCCI&Oacute;N Y REINDUCCI&Oacute;N DE SEGURIDAD Y SALUD EN EL TRABAJO</h2>
+            <div class="col-sm-12 fs-6 border">
+
+                <div class="d-inline-flex flex-column">
+                    <label for="survey_date" class="fw-semibold">FECHA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="survey_date" id="survey_date" value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="full_name" class="fw-semibold">NOMBRE COMPLETO *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="full_name" id="full_name" size="50" placeholder="Nombre..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="document_number" class="fw-semibold">IDENTIFICADO CON CEDULA DE CIUDADAN&Iacute;A  *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="document_number" id="document_number"  size="50" placeholder="Cédula..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">RECIB&Iacute;: *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="received_induction1" name="received_induction" value="INDUCCI&Oacute;N DE SEGURIDAD Y SALUD EN EL TRABAJO">
+                            <label class="form-check-label" for="received_induction1">INDUCCI&Oacute;N DE SEGURIDAD Y SALUD EN EL TRABAJO</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="received_induction2" name="received_induction" value="REINDUCCI&Oacute;N DE SEGURIDAD Y SALUD EN EL TRABAJO">
+                            <label class="form-check-label" for="received_induction2">REINDUCCI&Oacute;N DE SEGURIDAD Y SALUD EN EL TRABAJO</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="job_position" class="fw-semibold">PARA DESEMPEÑARSE COMO (cargo)  *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="job_position" id="job_position"  size="50" placeholder="Cargo..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">CUYOS TEMAS FUERON:   *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics1" name="topics[]" value="GENERALIDADES DEL SG-SST">
+                            <label class="form-check-label" for="topics1">GENERALIDADES DEL SG-SST</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics2" name="topics[]" value="POLITICA DE SST, PREVENCI&Oacute;N ACOSO LABORAL Y DE PREVENCI&Oacute;N CONSUMO SUSTANCIAS PSICOACTIVAS, ALCOHOL Y TABACO">
+                            <label class="form-check-label" for="topics2">POLITICA DE SST, PREVENCI&Oacute;N ACOSO LABORAL Y DE PREVENCI&Oacute;N CONSUMO SUSTANCIAS PSICOACTIVAS, ALCOHOL Y TABACO</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics3" name="topics[]" value="OBJETIVOS Y METAS SGSST">
+                            <label class="form-check-label" for="topics3">OBJETIVOS Y METAS SGSST</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics4" name="topics[]" value="MARCO LEGAL EN SST">
+                            <label class="form-check-label" for="topics4">MARCO LEGAL EN SST</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics5" name="topics[]" value="COMITE PARITARIO DE SEGURIDAD Y SALUD EN EL TRABAJO">
+                            <label class="form-check-label" for="topics5">COMITE PARITARIO DE SEGURIDAD Y SALUD EN EL TRABAJO</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics6" name="topics[]" value="COMIT&Eacute; DE CONVIVENCIA LABORAL (COCOLA)">
+                            <label class="form-check-label" for="topics6">COMIT&Eacute; DE CONVIVENCIA LABORAL (COCOLA)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics7" name="topics[]" value="SGSS (EPS, AFP Y ARL)- CAJA DE COMPENSACI&Oacute;N FAMILIAR">
+                            <label class="form-check-label" for="topics7">SGSS (EPS, AFP Y ARL)- CAJA DE COMPENSACI&Oacute;N FAMILIAR</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics8" name="topics[]" value="QU&Eacute; ES ATEL Y CU&Aacute;L ES EL PROCEDIMIENTO EN CASO DE ATEL">
+                            <label class="form-check-label" for="topics8">QU&Eacute; ES ATEL Y CU&Aacute;L ES EL PROCEDIMIENTO EN CASO DE ATEL</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics9" name="topics[]" value="REPORTE DE INCIDENTES DE TRABAJO, ACTOS INSEGUROS, CONDICIONES PELIGROSAS Y CONDICIONES DE SALUD">
+                            <label class="form-check-label" for="topics9">REPORTE DE INCIDENTES DE TRABAJO, ACTOS INSEGUROS, CONDICIONES PELIGROSAS Y CONDICIONES DE SALUD</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics10" name="topics[]" value="INVESTIGACI&Oacute;N DE INCIDENTES Y ACCIDENTES DE TRABAJO">
+                            <label class="form-check-label" for="topics10">INVESTIGACI&Oacute;N DE INCIDENTES Y ACCIDENTES DE TRABAJO</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics11" name="topics[]" value="MATRIZ DE IDENTIFICACI&Oacute;N DE PELIGROS, EVALUACI&Oacute;N, VALORACI&Oacute;N Y CONTROL DE RIESGOS">
+                            <label class="form-check-label" for="topics11">MATRIZ DE IDENTIFICACI&Oacute;N DE PELIGROS, EVALUACI&Oacute;N, VALORACI&Oacute;N Y CONTROL DE RIESGOS</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics12" name="topics[]" value="PELIGROS Y RIESGOS A LOS QUE ESTOY EXPUESTO (A) Y METODOS DE CONTROL: IDENTIFICACI&Oacute;N, EFECTOS Y CONTROL DE PELIGROS Y RIESGOS PROPIOS DEL CARGO Y/O TRABAJO">
+                            <label class="form-check-label" for="topics12">PELIGROS Y RIESGOS A LOS QUE ESTOY EXPUESTO (A) Y METODOS DE CONTROL: IDENTIFICACI&Oacute;N, EFECTOS Y CONTROL DE PELIGROS Y RIESGOS PROPIOS DEL CARGO Y/O TRABAJO</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics13" name="topics[]" value="ELEMENTOS DE PROTECCI&Oacute;N PERSONAL (IMPORTANCIA DE USO, MANTENIMIENTO Y ENTREGA)">
+                            <label class="form-check-label" for="topics13">ELEMENTOS DE PROTECCI&Oacute;N PERSONAL (IMPORTANCIA DE USO, MANTENIMIENTO Y ENTREGA)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics14" name="topics[]" value="PLAN DE EMERGENCIA (PROCEDIMIENTOS, ZONAS DE REFUGIO, RUTAS DE EVACUACI&Oacute;N , EQUIPO DE EMERGENCIA, BRIGADA DE EMERGENCIA, SIMULACROS)">
+                            <label class="form-check-label" for="topics14">PLAN DE EMERGENCIA (PROCEDIMIENTOS, ZONAS DE REFUGIO, RUTAS DE EVACUACI&Oacute;N , EQUIPO DE EMERGENCIA, BRIGADA DE EMERGENCIA, SIMULACROS)</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics15" name="topics[]" value="MANEJO DE RESIDUOS">
+                            <label class="form-check-label" for="topics15">MANEJO DE RESIDUOS</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics16" name="topics[]" value="INSPECCI&Oacute;N DE SST">
+                            <label class="form-check-label" for="topics16">INSPECCI&Oacute;N DE SST</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics17" name="topics[]" value="PROGRAMA DE ESTILOS DE VDA Y ENTORNOS SALUDABLES">
+                            <label class="form-check-label" for="topics17">PROGRAMA DE ESTILOS DE VDA Y ENTORNOS SALUDABLES</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics18" name="topics[]" value="NORMAS, INSTRUCTIVOS Y PROCEDIMIENTOS DE SEGURIDAD">
+                            <label class="form-check-label" for="topics18">NORMAS, INSTRUCTIVOS Y PROCEDIMIENTOS DE SEGURIDAD</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics19" name="topics[]" value="PLAN ANUAL DE CAPACITACI&Oacute;N Y PLAN DE TRABAJO ANUAL DEL SG-SST">
+                            <label class="form-check-label" for="topics19">PLAN ANUAL DE CAPACITACI&Oacute;N Y PLAN DE TRABAJO ANUAL DEL SG-SST</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics20" name="topics[]" value="PROTOCOLO GENERAL DE BIOSEGURIDAD PARA MITIGAR, CONTROLAR Y REALIZAR EL ADECUADO MANEJO DE LA PANDEMIA DEL CORONAVIRUS COVID-19">
+                            <label class="form-check-label" for="topics20">PROTOCOLO GENERAL DE BIOSEGURIDAD PARA MITIGAR, CONTROLAR Y REALIZAR EL ADECUADO MANEJO DE LA PANDEMIA DEL CORONAVIRUS COVID-19</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics21" name="topics[]" value="OTRO">
+                            <label class="form-check-label" for="topics21">OTRO</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold">POR MEDIO DEL PRESENTE MANIFIESTO HABER RECIBIDO Y COMPRENDIDO LOS TEMAS ANTERIORMENTE RELACIONADOS Y ORIENTADOS POR SST</p>
+                    <label for="signature" class="fw-semibold">RECIBIDO CON SATISFACCI&Oacute;N <br/> (colocar nombre del trabajador y c&eacute;dula)  *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="signature" id="signature"  size="50" placeholder="Nombre + cédula" required/>
+                    </div>
+                </div>
+
+                <p class="fw-semibold mb-0 mt-4">KATHERINE SANCHEZ GUTIERREZ</p>
+                <p class="fw-semibold">RESPONSABLE DE HACER LA INDUCCI&Oacute;N DE SST Y/O REINDUCCI&Oacute;N DE SST</p>
+
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+        <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> GUARDAR</button>
+    </div>
+</form>

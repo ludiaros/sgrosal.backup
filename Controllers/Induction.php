@@ -66,12 +66,26 @@ class Controller {
                             
                             case 2:
                                 if(isset($_POST['action'])) {
-                                    InductionViews::pre($_POST);
+                                    InductionModel::answer_survey_2($paths[4], $_POST);
+                                    echo "<script>window.location.href = '$path';</script>";
                                 } 
                                 else {
                                     $job_positions = InductionModel::get_job_positions();
                                     InductionViews::open_container($home, $path, $group, $title);
                                     InductionViews::form_survey_2($path, $paths[3], $paths[4], $job_positions);
+                                    InductionViews::close_container();
+                                }
+                                break;
+                            
+                            case 3:
+                                if(isset($_POST['action'])) {
+                                    InductionModel::answer_survey_3($paths[4], $_POST);
+                                    echo "<script>window.location.href = '$path';</script>";
+                                } 
+                                else {
+                                    $job_positions = InductionModel::get_job_positions();
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::form_survey_3($path, $paths[3], $paths[4], $job_positions);
                                     InductionViews::close_container();
                                 }
                                 break;
