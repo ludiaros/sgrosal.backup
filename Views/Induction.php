@@ -103,6 +103,22 @@ class InductionViews extends View {
         );
     }
 
+    public static function view_survey_2($path, $job_positions, $areas, $options, $answers) {
+        $loader = new FilesystemLoader(__DIR__ . '/induction');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'view_survey_2.html',
+            [
+                'path' => $path,
+                'job_positions' => $job_positions,
+                'areas' => $areas,
+                'options' => $options,
+                'answers' => $answers
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/induction');

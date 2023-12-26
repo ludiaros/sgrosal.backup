@@ -295,6 +295,21 @@ class InductionModel {
         );
     }
 
+    public static function get_survey_2($survey_id) {
+        return DB::select(
+            "
+                SELECT 
+                    full_name, document_number, age, job_position, area, portions_of_fruit,
+                    portions_of_salad, whole_food, regular_meal_schedule, daily_water, bowel_movement,
+                    regular_sleep, days_off, moderate_approach, sport_practice, deep_breath, red_meat,
+                    daily_desserts, processed_foods, overweight,
+                    irregular_meals, stay_up_late, extra_hours, smoke_cigarettes, liquor_frequency, coffe_frequency, frustation_prone
+                FROM survey_2
+                WHERE survey_id = $survey_id
+            "
+        );
+    }
+
 
     public static function get_surveys_type () {
         return DB::select(

@@ -60,7 +60,7 @@ class Controller {
                                 } 
                                 else if ($paths[3] == 'view'){
                                     $answer_survey = InductionModel::get_survey_1($paths[4])[0];
-                                    InductionViews::pre($answer_survey);
+                                
                                     InductionViews::open_container($home, $path, $group, $title);
                                     InductionViews::view_survey_1($path, $job_positions, $areas, $options, $answer_survey);
                                     InductionViews::close_container();
@@ -74,18 +74,22 @@ class Controller {
                                 break;
                             
                             case 2:
+                                $options = InductionModel::get_options_survey_2();
+                                $areas = InductionModel::get_areas();
+
                                 if(isset($_POST['action'])) {
                                     InductionModel::answer_survey_2($paths[4], $_POST);
                                     echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
                                 } 
                                 else if ($paths[3] == 'view') {
+                                    $answer_survey = InductionModel::get_survey_2($paths[4])[0];
+
                                     InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::view_survey_2($path, $job_positions, $areas, $options, $answer_survey);
                                     InductionViews::close_container();
                                 } 
                                 else {
-                                    $options = InductionModel::get_options_survey_2();
-                                    $areas = InductionModel::get_areas();
-
+                    
                                     InductionViews::open_container($home, $path, $group, $title);
                                     InductionViews::form_survey_2($path, $paths[3], $paths[4], $job_positions, $areas, $options);
                                     InductionViews::close_container();
