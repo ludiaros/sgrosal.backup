@@ -1,0 +1,94 @@
+<div class="card" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <div class="row m-0 p-0">
+
+            <h2 class="fs-4 fw-semibold text-center my-4">FORMATO DE INDUCCI&Oacute;N Y REINDUCCI&Oacute;N DE SEGURIDAD Y SALUD EN EL TRABAJO</h2>
+            <div class="col-sm-12 fs-6 border">
+
+                <div class="d-inline-flex flex-column">
+                    <label for="survey_date" class="fw-semibold">FECHA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="survey_date" id="survey_date" value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="full_name" class="fw-semibold">NOMBRE COMPLETO *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="full_name" id="full_name" size="50" value="{{answers.full_name|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="document_number" class="fw-semibold">IDENTIFICADO CON CEDULA DE CIUDADAN&Iacute;A  *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="document_number" id="document_number"  size="50" value="{{answers.document_number|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">RECIB&Iacute;: *</p>
+                    <div class="input-group my-2 flex-column">
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="received_induction" checked>
+                            <label class="form-check-label" for="received_induction">{{answers.received_induction|raw}}</label>
+                        </div>
+                    </div>    
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="job_position" class="fw-semibold">PARA DESEMPEÑARSE COMO (cargo)  *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="job_position" id="job_position"  size="50" value="{{answers.job_position}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold m-0">CUYOS TEMAS FUERON:   *</p>
+                    <div class="input-group my-2 flex-column">
+                        {% for opt in options.topics %}
+                        {% set isChecked = opt in answers.topics %}
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="topics{{loop.index}}" name="topics[]" value="{{opt}}" {% if isChecked %}checked{% else %}disabled{% endif %}>
+                            <label class="form-check-label" for="topics{{loop.index}}">{{opt|raw}}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <p class="fw-semibold">POR MEDIO DEL PRESENTE MANIFIESTO HABER RECIBIDO Y COMPRENDIDO LOS TEMAS ANTERIORMENTE RELACIONADOS Y ORIENTADOS POR SST</p>
+                    <label for="signature" class="fw-semibold">RECIBIDO CON SATISFACCI&Oacute;N <br/> (colocar nombre del trabajador y c&eacute;dula)  *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="signature" id="signature"  size="50" value="{{answers.signature|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <p class="fw-semibold mb-0 mt-4">KATHERINE SANCHEZ GUTIERREZ</p>
+                <p class="fw-semibold">RESPONSABLE DE HACER LA INDUCCI&Oacute;N DE SST Y/O REINDUCCI&Oacute;N DE SST</p>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/surveys/{{application_id}}/{{survey_id}}" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <div class="row m-0 p-0">
+
+            <h2 class="fs-4 fw-semibold text-center my-4">El Objetivo de la Inducci&oacute;n y/o Reinducci&oacute;n de Seguridad y Salud en el Trabajo</h2>
+            <p>Es facilitar el proceso de adaptaci&oacute;n e integraci&oacute;n del personal que ingrese a ARTESAN&Iacute;AS Y VIVERO EL ROSAL S.A.S., as&iacute; como propiciar el desarrollo de su sentido de pertenencia en la propia empresa y con la Evaluaci&oacute;n de Conocimiento, lo que nos proponemos es fortalecer el entendimiento a la informaci&oacute;n suministrada previamente.</p>
+            <div class="col-sm-12 fs-6 border">
+
+                <div class="d-inline-flex flex-column">
+                    <label for="full_name" class="fw-semibold">Correo electr&oacute;nico *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="email" name="email" id="email" size="50" placeholder="Correo..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="survey_date" class="fw-semibold">FECHA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="survey_date" id="survey_date" value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="full_name" class="fw-semibold">NOMBRE COMPLETO *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="full_name" id="full_name" size="50" placeholder="Nombre..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-column">
+                    <label for="document_number" class="fw-semibold">CEDULA *</label>
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="document_number" id="document_number"  size="50" placeholder="Cédula..." required/>
+                    </div>
+                </div>
+
+                <br/>
+
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+        <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> GUARDAR</button>
+    </div>
+</form>

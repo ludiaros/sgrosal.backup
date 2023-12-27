@@ -53,10 +53,7 @@
                     <label for="job_position" class="fw-semibold">CARGO *</label>
                     <div class="input-group my-2">
                         <select class="form-select" name="job_position" id="job_position" disabled>
-                            <option selected>Elegir</option>
-                            {% for position in job_positions %}
-                                <option value="{{position}}" {{answers.job_position|trim|raw == position ? 'selected' : ''}}>{{position}}</option>
-                            {% endfor %}
+                            <option selected>{{answers.job_position|raw}}</option>
                         </select>
                     </div>
                 </div>
@@ -67,10 +64,7 @@
                     <label for="area" class="fw-semibold">AREA A LA QUE PERTENECE *</label>
                     <div class="input-group my-2">
                         <select class="form-select" name="area" id="area" disabled>
-                            <option selected>Elegir</option>
-                            {% for area in areas %}
-                                <option value="{{area}}" {{answers.area|trim|raw == area ? 'selected' : ''}}>{{area}}</option>
-                            {% endfor %}
+                            <option selected>{{answers.area|raw}}</option>
                         </select>
                     </div>
                 </div>
@@ -84,12 +78,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como al menos 2 porciones de fruta al día *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="portions_of_fruit{{loop.index}}" name="portions_of_fruit" value="{{opt}}" {{answers.portions_of_fruit|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="portions_of_fruit{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="portions_of_fruit" checked>
+                            <label class="form-check-label" for="portions_of_fruit">{{answers.portions_of_fruit|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>    
                 </div>
 
@@ -98,12 +90,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como al menos 1 porci&oacute;n de ensalada al d&iacute;a *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="portions_of_salad{{loop.index}}" name="portions_of_salad" value="{{opt}}" {{answers.portions_of_salad|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="portions_of_salad{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="portions_of_salad" checked>
+                            <label class="form-check-label" for="portions_of_salad">{{answers.portions_of_salad|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>    
                 </div>
 
@@ -112,12 +102,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como comida integral *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="whole_food{{loop.index}}" name="whole_food" value="{{opt}}" {{answers.whole_food|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="whole_food{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="whole_food" checked>
+                            <label class="form-check-label" for="whole_food">{{answers.whole_food|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>    
                 </div>
 
@@ -126,12 +114,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Mantengo un horario regular de comidas *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="regular_meal_schedule{{loop.index}}" name="regular_meal_schedule" value="{{opt}}" {{answers.regular_meal_schedule|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="regular_meal_schedule{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="regular_meal_schedule" checked>
+                            <label class="form-check-label" for="regular_meal_schedule">{{answers.regular_meal_schedule|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -140,12 +126,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Bebo de 4 a 8 vasos de agua diarios *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="daily_water{{loop.index}}" name="daily_water" value="{{opt}}" {{answers.daily_water|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="daily_water{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="daily_water" checked>
+                            <label class="form-check-label" for="daily_water">{{answers.daily_water|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -154,12 +138,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Evacuo una vez al día *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="bowel_movement{{loop.index}}" name="bowel_movement" value="{{opt}}" {{answers.bowel_movement|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="bowel_movement{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="bowel_movement" checked>
+                            <label class="form-check-label" for="bowel_movement">{{answers.bowel_movement|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -168,12 +150,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Duermo regularmente 7 horas diarias *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="regular_sleep{{loop.index}}" name="regular_sleep" value="{{opt}}" {{answers.regular_sleep|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="regular_sleep{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="regular_sleep" checked>
+                            <label class="form-check-label" for="regular_sleep">{{answers.regular_sleep|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -182,12 +162,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me relajo y descanso 1 día a la semana *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="days_off{{loop.index}}" name="days_off" value="{{opt}}" {{answers.days_off|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="days_off{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="days_off" checked>
+                            <label class="form-check-label" for="days_off">{{answers.days_off|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -196,12 +174,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me tomo las cosas con calma y cada una en su debida proporci&oacute;n *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="moderate_approach{{loop.index}}" name="moderate_approach" value="{{opt}}" {{answers.moderate_approach|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="moderate_approach{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="moderate_approach" checked>
+                            <label class="form-check-label" for="moderate_approach">{{answers.moderate_approach|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -210,12 +186,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Practico alg&uacute;n deporte todas las semanas *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="sport_practice{{loop.index}}" name="sport_practice" value="{{opt}}" {{answers.sport_practice|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="sport_practice{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="sport_practice" checked>
+                            <label class="form-check-label" for="sport_practice">{{answers.sport_practice|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -224,12 +198,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Respiro profundamente varias veces al d&iacute;a *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="deep_breath{{loop.index}}" name="deep_breath" value="{{opt}}" {{answers.deep_breath|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="deep_breath{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="deep_breath" checked>
+                            <label class="form-check-label" for="deep_breath">{{answers.deep_breath|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -242,12 +214,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como carnes rojas m&aacute;s de 4 veces semanales *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="red_meat{{loop.index}}" name="red_meat" value="{{opt}}" {{answers.red_meat|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="red_meat{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="red_meat" checked>
+                            <label class="form-check-label" for="red_meat">{{answers.red_meat|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -256,12 +226,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como pasteles, postres y dulces diarios *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="daily_desserts{{loop.index}}" name="daily_desserts" value="{{opt}}" {{answers.daily_desserts|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="daily_desserts{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="daily_desserts" checked>
+                            <label class="form-check-label" for="daily_desserts">{{answers.daily_desserts|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -270,12 +238,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Como embutidos, tocino y margarinas *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="processed_foods{{loop.index}}" name="processed_foods" value="{{opt}}" {{answers.processed_foods|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="processed_foods{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="processed_foods" checked>
+                            <label class="form-check-label" for="processed_foods">{{answers.processed_foods|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -284,12 +250,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Tengo exceso de peso *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="overweight{{loop.index}}" name="overweight" value="{{opt}}" {{answers.overweight|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="overweight{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="overweight" checked>
+                            <label class="form-check-label" for="overweight">{{answers.overweight|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -298,12 +262,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me salto comidas o como en horarios irregulares *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="irregular_meals{{loop.index}}" name="irregular_meals" value="{{opt}}" {{answers.irregular_meals|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="irregular_meals{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="irregular_meals" checked>
+                            <label class="form-check-label" for="irregular_meals">{{answers.irregular_meals|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -312,12 +274,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Trasnocho con frecuencia *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="stay_up_late{{loop.index}}" name="stay_up_late" value="{{opt}}" {{answers.stay_up_late|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="stay_up_late{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="stay_up_late" checked>
+                            <label class="form-check-label" for="stay_up_late">{{answers.stay_up_late|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -326,12 +286,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Trabajo horas extras *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="extra_hours{{loop.index}}" name="extra_hours" value="{{opt}}" {{answers.extra_hours|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="extra_hours{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="extra_hours" checked>
+                            <label class="form-check-label" for="extra_hours">{{answers.extra_hours|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -340,12 +298,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Fumo cigarrillos *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="smoke_cigarettes{{loop.index}}" name="smoke_cigarettes" value="{{opt}}" {{answers.smoke_cigarettes|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="smoke_cigarettes{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="smoke_cigarettes" checked>
+                            <label class="form-check-label" for="smoke_cigarettes">{{answers.smoke_cigarettes|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -354,12 +310,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Consumo bebidas alcoh&oacute;licas todas las semanas *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="liquor_frequency{{loop.index}}" name="liquor_frequency" value="{{opt}}" {{answers.liquor_frequency|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="liquor_frequency{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="liquor_frequency" checked>
+                            <label class="form-check-label" for="liquor_frequency">{{answers.liquor_frequency|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 
@@ -368,12 +322,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Tomo m&aacute;s de tres tazas de caf&eacute; al d&iacute;a *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="coffe_frequency{{loop.index}}" name="coffe_frequency" value="{{opt}}" {{answers.coffe_frequency|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="coffe_frequency{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="coffe_frequency" checked>
+                            <label class="form-check-label" for="coffe_frequency">{{answers.coffe_frequency|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
                 
@@ -382,12 +334,10 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">Me irrito con frecuencia cuando las cosas no salen como creo que debe ser *</p>
                     <div class="input-group my-2 flex-column">
-                        {% for opt in options.yes_no %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" id="frustation_prone{{loop.index}}" name="frustation_prone" value="{{opt}}" {{answers.frustation_prone|trim|raw == opt ? 'checked' : 'disabled'}}>
-                            <label class="form-check-label" for="frustation_prone{{loop.index}}">{{opt|raw}}</label>
+                            <input type="radio" class="form-check-input" id="frustation_prone" checked>
+                            <label class="form-check-label" for="frustation_prone">{{answers.frustation_prone|raw}}</label>
                         </div>
-                        {% endfor %}
                     </div>
                 </div>
 

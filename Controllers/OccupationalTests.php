@@ -45,7 +45,7 @@ class Controller {
                     break;
 
                 case 'test':
-                    JobApplicantsModel::edit_status(236, $paths[3]);
+                    JobApplicantsModel::edit_status(239, $paths[3]);
                     InductionModel::start_induction($paths[3]);
                     OccupationalTestsModel::confirm_test($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";

@@ -17,7 +17,7 @@ class JobApplicantsModel {
                         WHEN job_applicants.status BETWEEN 230 AND 231 THEN 'Preselección'
                         WHEN job_applicants.status BETWEEN 232 AND 233 THEN 'Entrevista'
                         WHEN job_applicants.status BETWEEN 234 AND 235 THEN 'Exámenes'
-                        WHEN job_applicants.status BETWEEN 236 AND 238 THEN 'Inducción'
+                        WHEN job_applicants.status BETWEEN 239 AND 244 THEN 'Inducción'
                     END AS application_stage
                 FROM job_applicants
                 LEFT JOIN applicants ON applicants.applicant_id = job_applicants.applicant_id

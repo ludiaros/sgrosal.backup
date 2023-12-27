@@ -270,7 +270,7 @@ class InductionModel {
         $status = DB::update(
             "
                 UPDATE surveys
-                SET status = 243, date_survey = NOW()
+                SET status = 245, date_survey = NOW()
                 WHERE survey_id = $survey_id
             "
         );
@@ -305,6 +305,17 @@ class InductionModel {
                     daily_desserts, processed_foods, overweight,
                     irregular_meals, stay_up_late, extra_hours, smoke_cigarettes, liquor_frequency, coffe_frequency, frustation_prone
                 FROM survey_2
+                WHERE survey_id = $survey_id
+            "
+        );
+    }
+
+    public static function get_survey_3($survey_id) {
+        return DB::select(
+            "
+                SELECT
+                    full_name, document_number, received_induction, job_position, topics, signature
+                FROM survey_3
                 WHERE survey_id = $survey_id
             "
         );
@@ -376,6 +387,20 @@ class InductionModel {
             "yes_no" => ['Si', 'No']
         );
 
+        return $options;
+    }
+
+    public static function get_options_survey_3() {
+        $options = array(
+            "received_induction" => ["INDUCCIÓN DE SEGURIDAD Y SALUD EN EL TRABAJO", "REINDUCCIÓN DE SEGURIDAD Y SALUD EN EL TRABAJO"],
+            "topics" => ["GENERALIDADES DEL SG-SST", "POLITICA DE SST, PREVENCIÓN ACOSO LABORAL Y DE PREVENCIÓN CONSUMO SUSTANCIAS PSICOACTIVAS, ALCOHOL Y TABACO", "OBJETIVOS Y METAS SGSST", "MARCO LEGAL EN SST", "COMITE PARITARIO DE SEGURIDAD Y SALUD EN EL TRABAJO", "COMITÉ DE CONVIVENCIA LABORAL (COCOLA)", "SGSS (EPS, AFP Y ARL)- CAJA DE COMPENSACIÓN FAMILIAR", "QUÉ ES ATEL Y CUÁL ES EL PROCEDIMIENTO EN CASO DE ATEL", "REPORTE DE INCIDENTES DE TRABAJO, ACTOS INSEGUROS, CONDICIONES PELIGROSAS Y CONDICIONES DE SALUD", "INVESTIGACIÓN DE INCIDENTES Y ACCIDENTES DE TRABAJO", "MATRIZ DE IDENTIFICACIÓN DE PELIGROS, EVALUACIÓN, VALORACIÓN Y CONTROL DE RIESGOS", "PELIGROS Y RIESGOS A LOS QUE ESTOY EXPUESTO (A) Y METODOS DE CONTROL: IDENTIFICACIÓN, EFECTOS Y CONTROL DE PELIGROS Y RIESGOS PROPIOS DEL CARGO Y/O TRABAJO", "ELEMENTOS DE PROTECCIÓN PERSONAL (IMPORTANCIA DE USO, MANTENIMIENTO Y ENTREGA)", "PLAN DE EMERGENCIA (PROCEDIMIENTOS, ZONAS DE REFUGIO, RUTAS DE EVACUACIÓN , EQUIPO DE EMERGENCIA, BRIGADA DE EMERGENCIA, SIMULACROS)", "MANEJO DE RESIDUOS", "INSPECCIÓN DE SST", "PROGRAMA DE ESTILOS DE VDA Y ENTORNOS SALUDABLES", "NORMAS, INSTRUCTIVOS Y PROCEDIMIENTOS DE SEGURIDAD", "PLAN ANUAL DE CAPACITACIÓN Y PLAN DE TRABAJO ANUAL DEL SG-SST", "PROTOCOLO GENERAL DE BIOSEGURIDAD PARA MITIGAR, CONTROLAR Y REALIZAR EL ADECUADO MANEJO DE LA PANDEMIA DEL CORONAVIRUS COVID-19", "OTRO"]
+        );
+
+        return $options;
+    }
+
+    public static function get_options_survey_4() {
+        $options = array();
         return $options;
     }
     

@@ -68,90 +68,12 @@
                 <div class="d-inline-flex flex-column">
                     <p class="fw-semibold m-0">CUYOS TEMAS FUERON:   *</p>
                     <div class="input-group my-2 flex-column">
+                        {% for opt in options.topics %}
                         <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics1" name="topics[]" value="GENERALIDADES DEL SG-SST">
-                            <label class="form-check-label" for="topics1">GENERALIDADES DEL SG-SST</label>
+                            <input type="checkbox" class="form-check-input" id="topics{{loop.index}}" name="topics[]" value="{{opt}}">
+                            <label class="form-check-label" for="topics{{loop.index}}">{{opt|raw}}</label>
                         </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics2" name="topics[]" value="POLITICA DE SST, PREVENCI&Oacute;N ACOSO LABORAL Y DE PREVENCI&Oacute;N CONSUMO SUSTANCIAS PSICOACTIVAS, ALCOHOL Y TABACO">
-                            <label class="form-check-label" for="topics2">POLITICA DE SST, PREVENCI&Oacute;N ACOSO LABORAL Y DE PREVENCI&Oacute;N CONSUMO SUSTANCIAS PSICOACTIVAS, ALCOHOL Y TABACO</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics3" name="topics[]" value="OBJETIVOS Y METAS SGSST">
-                            <label class="form-check-label" for="topics3">OBJETIVOS Y METAS SGSST</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics4" name="topics[]" value="MARCO LEGAL EN SST">
-                            <label class="form-check-label" for="topics4">MARCO LEGAL EN SST</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics5" name="topics[]" value="COMITE PARITARIO DE SEGURIDAD Y SALUD EN EL TRABAJO">
-                            <label class="form-check-label" for="topics5">COMITE PARITARIO DE SEGURIDAD Y SALUD EN EL TRABAJO</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics6" name="topics[]" value="COMIT&Eacute; DE CONVIVENCIA LABORAL (COCOLA)">
-                            <label class="form-check-label" for="topics6">COMIT&Eacute; DE CONVIVENCIA LABORAL (COCOLA)</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics7" name="topics[]" value="SGSS (EPS, AFP Y ARL)- CAJA DE COMPENSACI&Oacute;N FAMILIAR">
-                            <label class="form-check-label" for="topics7">SGSS (EPS, AFP Y ARL)- CAJA DE COMPENSACI&Oacute;N FAMILIAR</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics8" name="topics[]" value="QU&Eacute; ES ATEL Y CU&Aacute;L ES EL PROCEDIMIENTO EN CASO DE ATEL">
-                            <label class="form-check-label" for="topics8">QU&Eacute; ES ATEL Y CU&Aacute;L ES EL PROCEDIMIENTO EN CASO DE ATEL</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics9" name="topics[]" value="REPORTE DE INCIDENTES DE TRABAJO, ACTOS INSEGUROS, CONDICIONES PELIGROSAS Y CONDICIONES DE SALUD">
-                            <label class="form-check-label" for="topics9">REPORTE DE INCIDENTES DE TRABAJO, ACTOS INSEGUROS, CONDICIONES PELIGROSAS Y CONDICIONES DE SALUD</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics10" name="topics[]" value="INVESTIGACI&Oacute;N DE INCIDENTES Y ACCIDENTES DE TRABAJO">
-                            <label class="form-check-label" for="topics10">INVESTIGACI&Oacute;N DE INCIDENTES Y ACCIDENTES DE TRABAJO</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics11" name="topics[]" value="MATRIZ DE IDENTIFICACI&Oacute;N DE PELIGROS, EVALUACI&Oacute;N, VALORACI&Oacute;N Y CONTROL DE RIESGOS">
-                            <label class="form-check-label" for="topics11">MATRIZ DE IDENTIFICACI&Oacute;N DE PELIGROS, EVALUACI&Oacute;N, VALORACI&Oacute;N Y CONTROL DE RIESGOS</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics12" name="topics[]" value="PELIGROS Y RIESGOS A LOS QUE ESTOY EXPUESTO (A) Y METODOS DE CONTROL: IDENTIFICACI&Oacute;N, EFECTOS Y CONTROL DE PELIGROS Y RIESGOS PROPIOS DEL CARGO Y/O TRABAJO">
-                            <label class="form-check-label" for="topics12">PELIGROS Y RIESGOS A LOS QUE ESTOY EXPUESTO (A) Y METODOS DE CONTROL: IDENTIFICACI&Oacute;N, EFECTOS Y CONTROL DE PELIGROS Y RIESGOS PROPIOS DEL CARGO Y/O TRABAJO</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics13" name="topics[]" value="ELEMENTOS DE PROTECCI&Oacute;N PERSONAL (IMPORTANCIA DE USO, MANTENIMIENTO Y ENTREGA)">
-                            <label class="form-check-label" for="topics13">ELEMENTOS DE PROTECCI&Oacute;N PERSONAL (IMPORTANCIA DE USO, MANTENIMIENTO Y ENTREGA)</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics14" name="topics[]" value="PLAN DE EMERGENCIA (PROCEDIMIENTOS, ZONAS DE REFUGIO, RUTAS DE EVACUACI&Oacute;N , EQUIPO DE EMERGENCIA, BRIGADA DE EMERGENCIA, SIMULACROS)">
-                            <label class="form-check-label" for="topics14">PLAN DE EMERGENCIA (PROCEDIMIENTOS, ZONAS DE REFUGIO, RUTAS DE EVACUACI&Oacute;N , EQUIPO DE EMERGENCIA, BRIGADA DE EMERGENCIA, SIMULACROS)</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics15" name="topics[]" value="MANEJO DE RESIDUOS">
-                            <label class="form-check-label" for="topics15">MANEJO DE RESIDUOS</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics16" name="topics[]" value="INSPECCI&Oacute;N DE SST">
-                            <label class="form-check-label" for="topics16">INSPECCI&Oacute;N DE SST</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics17" name="topics[]" value="PROGRAMA DE ESTILOS DE VDA Y ENTORNOS SALUDABLES">
-                            <label class="form-check-label" for="topics17">PROGRAMA DE ESTILOS DE VDA Y ENTORNOS SALUDABLES</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics18" name="topics[]" value="NORMAS, INSTRUCTIVOS Y PROCEDIMIENTOS DE SEGURIDAD">
-                            <label class="form-check-label" for="topics18">NORMAS, INSTRUCTIVOS Y PROCEDIMIENTOS DE SEGURIDAD</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics19" name="topics[]" value="PLAN ANUAL DE CAPACITACI&Oacute;N Y PLAN DE TRABAJO ANUAL DEL SG-SST">
-                            <label class="form-check-label" for="topics19">PLAN ANUAL DE CAPACITACI&Oacute;N Y PLAN DE TRABAJO ANUAL DEL SG-SST</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics20" name="topics[]" value="PROTOCOLO GENERAL DE BIOSEGURIDAD PARA MITIGAR, CONTROLAR Y REALIZAR EL ADECUADO MANEJO DE LA PANDEMIA DEL CORONAVIRUS COVID-19">
-                            <label class="form-check-label" for="topics20">PROTOCOLO GENERAL DE BIOSEGURIDAD PARA MITIGAR, CONTROLAR Y REALIZAR EL ADECUADO MANEJO DE LA PANDEMIA DEL CORONAVIRUS COVID-19</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="topics21" name="topics[]" value="OTRO">
-                            <label class="form-check-label" for="topics21">OTRO</label>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
                 

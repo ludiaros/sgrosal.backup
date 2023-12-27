@@ -60,9 +60,13 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 237, 238];
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 239, 243, 244];
 
-            $filter['status_options'] = array_merge(Utilities::get_status_descriptions('preselection'), Utilities::get_status_descriptions('interviews'),Utilities::get_status_descriptions('tests'), Utilities::get_status_descriptions('induction'));
+            $filter['status_options'] = array_merge(
+                Utilities::get_status_descriptions('preselection'), 
+                array_slice(Utilities::get_status_descriptions('interviews'), 1),
+                array_slice(Utilities::get_status_descriptions('tests'), 0 ,3), 
+                array_slice(Utilities::get_status_descriptions('induction'), 0, 3));
 
             $applicants = JobApplicantsModel::get_applicants($filter);
       

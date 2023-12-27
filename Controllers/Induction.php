@@ -97,17 +97,40 @@ class Controller {
                                 break;
                             
                             case 3:
+                                $options = InductionModel::get_options_survey_3();
+
                                 if(isset($_POST['action'])) {
                                     InductionModel::answer_survey_3($paths[4], $_POST);
                                     echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
                                 } 
                                 else if ($paths[3] == 'view') {
+                                    $answer_survey = InductionModel::get_survey_3($paths[4])[0];
+
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::view_survey_3($path, $options, $answer_survey);
+                                    InductionViews::close_container();
+                                }
+                                else {
+
+                                    InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::form_survey_3($path, $paths[3], $paths[4], $options);
+                                    InductionViews::close_container();
+                                }
+                                break;
+                            
+                            case 4:
+                                $options = InductionModel::get_options_survey_4();
+                                if(isset($_POST['action'])) {
+                                } 
+                                else if ($paths[3] == 'view') {
+
                                     InductionViews::open_container($home, $path, $group, $title);
                                     InductionViews::close_container();
                                 }
                                 else {
+
                                     InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_3($path, $paths[3], $paths[4], $job_positions);
+                                    InductionViews::form_survey_4($path, $paths[3], $paths[4], $options);
                                     InductionViews::close_container();
                                 }
                                 break;
@@ -117,7 +140,7 @@ class Controller {
                     else {
 
                         if(isset($_POST['action']) && $_POST['action'] == "COMPLETE") {
-                            JobApplicantsModel::edit_status(237, $paths[3]);
+                            JobApplicantsModel::edit_status(243, $paths[3]);
                             InductionModel::confirm_induction($paths[3]);
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -132,7 +155,7 @@ class Controller {
                     break;
                 
                 case 'no-induction':
-                    JobApplicantsModel::edit_status(238, $paths[3]);
+                    JobApplicantsModel::edit_status(244, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }
@@ -147,9 +170,9 @@ class Controller {
             $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
             $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [234,236,237];
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [239,243,244];
 
-            $filter['status_options'] = Utilities::get_status_descriptions('induction');
+            $filter['status_options'] = array_slice(Utilities::get_status_descriptions('induction'), 0, 3);
 
             $filter['stage'] = "induction";
             $applicants_induction = JobApplicantsModel::get_applicants($filter);
