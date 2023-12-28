@@ -364,10 +364,11 @@ class InductionModel {
                     sports_practice, smoking_habit, headache, neck_back_pain, muscle_pain, movement_difficulty, frequent_cough,
                     breathing_difficulty, gastritis_ulcer, other_digestive_issues, sleep_issues, concentration_difficulty,
                     bad_temper, nervousness, mental_fatigue, palpitations, chest_pain, visual_alterations,
-                    visual_fatigue, ear_noises, hearing_difficulty, constant_fatigue, skin_alterations, other_alterations, opinion, informed_consent
-                
+                    visual_fatigue, ear_noises, hearing_difficulty, constant_fatigue, skin_alterations, other_alterations, opinion, informed_consent, surveys.date_survey
+
                 FROM survey_1
-                WHERE survey_id = $survey_id
+                LEFT JOIN surveys ON surveys.survey_id = survey_1.survey_id
+                WHERE survey_1.survey_id = $survey_id
             "
         );
     }
@@ -380,9 +381,10 @@ class InductionModel {
                     portions_of_salad, whole_food, regular_meal_schedule, daily_water, bowel_movement,
                     regular_sleep, days_off, moderate_approach, sport_practice, deep_breath, red_meat,
                     daily_desserts, processed_foods, overweight,
-                    irregular_meals, stay_up_late, extra_hours, smoke_cigarettes, liquor_frequency, coffe_frequency, frustation_prone
+                    irregular_meals, stay_up_late, extra_hours, smoke_cigarettes, liquor_frequency, coffe_frequency, frustation_prone, surveys.date_survey
                 FROM survey_2
-                WHERE survey_id = $survey_id
+                LEFT JOIN surveys ON surveys.survey_id = survey_2.survey_id
+                WHERE survey_2.survey_id = $survey_id
             "
         );
     }
@@ -391,9 +393,10 @@ class InductionModel {
         return DB::select(
             "
                 SELECT
-                    full_name, document_number, received_induction, job_position, topics, signature
+                    full_name, document_number, received_induction, job_position, topics, signature, surveys.date_survey
                 FROM survey_3
-                WHERE survey_id = $survey_id
+                LEFT JOIN surveys ON surveys.survey_id = survey_3.survey_id
+                WHERE survey_3.survey_id = $survey_id
             "
         );
     }
@@ -403,9 +406,10 @@ class InductionModel {
             "
                 SELECT
                     email, full_name, document_number, job_position, area, answer_1, answer_2, answer_3, answer_4, answer_5, answer_6,
-                    answer_7, answer_8, answer_9, answer_10, answer_11, answer_12, answer_13, answer_14, answer_15, answer_16, answer_17, answer_18, answer_19, answer_20, answer_21, answer_22, answer_23, answer_24, answers_25
+                    answer_7, answer_8, answer_9, answer_10, answer_11, answer_12, answer_13, answer_14, answer_15, answer_16, answer_17, answer_18, answer_19, answer_20, answer_21, answer_22, answer_23, answer_24, answers_25, surveys.date_survey
                 FROM survey_4
-                WHERE survey_id = $survey_id
+                LEFT JOIN surveys ON surveys.survey_id = survey_4.survey_id
+                WHERE survey_4.survey_id = $survey_id
             "
         );
     }
