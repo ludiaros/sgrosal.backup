@@ -44,11 +44,13 @@
     {% else %}
     {% if (text != '') %}
     <span id="info">
-        <a id="register" href="http://viveroelrosal.com">$text</a>
+        <a id="register" href="http://viveroelrosal.com">{{text}}</a>
     </span>
+    <!--
     <span id="info">
-        <a id="register" href="{{home}}/register">$text</a>
+        <a id="register" href="{{home}}/register">{{text}}</a>
     </span>
+    -->
     {% else %}
     <span id="info">
         <a href="{{home}}/login"><i class="fas fa-sign-in-alt action login"></i></a>
