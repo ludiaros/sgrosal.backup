@@ -400,7 +400,15 @@ class InductionModel {
     }
 
     public static function get_options_survey_4() {
-        $options = array();
+        $options = array(
+            "true_false" => ["Verdadero", "Falso"],
+            "question_18" => ["Una semana", "15 días", "inmediatamente"],
+            "question_21" => ["Informar al compañero", "Continuar laborando normalmente", "Notificar de inmediato el evento a su jefe y al área de seguridad y salud en el trabajo, quienes lo instruirán del paso a seguir.", "Dirigirse a la clínica a recibir atención médica."],
+            "question_22" => ["Enfermedad Laboral", "Accidente de Tránsito", "Accidente de Trabajo", "Todas las anteriores"],
+            "question_23" => ["Controlar la situación con los recursos humanos y materiales existentes mientras llega ayuda externa", "Colaborar con la Cruz Roja, el Cuerpo de Bomberos, pero no la Defensa Civil", "Salir corriendo del área de peligro y avisar a los bomberos", "Ninguna de las anteriores"],
+            "question_24" => ["Innecesario", "Obligatorio", "Voluntario"],
+            "question_25" => ["Físico – Ruido", "Químico – Material particulado", "Biomecánico – Manipulación manual de cargas, posturas bípedas/sedentes", "Fenómenos Naturales – Sismo, terremoto", "Condiciones de Seguridad – Locativo – Superficies de trabajo (resbalones, tropezones, caídas al mismo nivel)", "Biológico – Animales vivos o muertos", "Condiciones de Seguridad – Mecánico – Herramientas y equipos (cortes, pinchazos, heridas)", "Condiciones de Seguridad – Accidentes de Tránsito", "Condiciones de Seguridad – Trabajo en Alturas"]
+        );
         return $options;
     }
     

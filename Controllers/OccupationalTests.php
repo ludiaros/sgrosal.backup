@@ -45,10 +45,18 @@ class Controller {
                     break;
 
                 case 'test':
-                    JobApplicantsModel::edit_status(239, $paths[3]);
-                    InductionModel::start_induction($paths[3]);
-                    OccupationalTestsModel::confirm_test($paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
+                    if (isset($_POST['action'])) {
+                        /*
+                        JobApplicantsModel::edit_status(239, $paths[3]);
+                        InductionModel::start_induction($paths[3]);
+                        OccupationalTestsModel::confirm_test($paths[3]);
+                        echo "<script>window.location.href = '$path';</script>";
+                        */
+                    } else {
+                        OccupationalTestsViews::open_container($home, $path, $group, $title);
+                        OccupationalTestsViews::form_test($path);
+                        OccupationalTestsViews::close_container();
+                    }
                     break;
                 
                 case 'no-test':

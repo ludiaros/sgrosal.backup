@@ -120,6 +120,8 @@ class Controller {
                             
                             case 4:
                                 $options = InductionModel::get_options_survey_4();
+                                $areas = InductionModel::get_areas();
+
                                 if(isset($_POST['action'])) {
                                 } 
                                 else if ($paths[3] == 'view') {
@@ -130,7 +132,7 @@ class Controller {
                                 else {
 
                                     InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_4($path, $paths[3], $paths[4], $options);
+                                    InductionViews::form_survey_4($path, $paths[3], $paths[4], $job_positions, $areas, $options);
                                     InductionViews::close_container();
                                 }
                                 break;
