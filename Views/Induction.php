@@ -150,6 +150,20 @@ class InductionViews extends View {
         );
     }
 
+    public static function view_survey_4($path, $options, $answers) {
+        $loader = new FilesystemLoader(__DIR__ . '/induction');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'view_survey_4.html',
+            [
+                'path' => $path,
+                'options' => $options,
+                'answers' => $answers
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/induction');

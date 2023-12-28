@@ -128,7 +128,7 @@ class InductionModel {
                     '". htmlentities($answers['seniority']) ." ',
                     '". htmlentities($answers['ethnicity']) ." ',
                     '". htmlentities($answers['labor_link']) ." ',
-                    '". htmlentities(implode(";", $answers['health_activities'])) ." ',
+                    '". implode(";", $answers['health_activities']) ." ',
                     '". htmlentities($answers['disease_diagnosis']) ." ',
                     '". htmlentities($answers['alcohol_consumption']) ." ',
                     '". htmlentities($answers['sports_practice']) ." ',
@@ -162,7 +162,7 @@ class InductionModel {
         );
 
         if ($status) {
-            self::edit_survey_answer_state($survey_id);
+            self::edit_survey_answer_state($survey_id, $answers['survey_date']);
         }
     }
 
@@ -233,7 +233,7 @@ class InductionModel {
         );
 
         if ($status) {
-            self::edit_survey_answer_state($survey_id);
+            self::edit_survey_answer_state($survey_id, $answers['survey_date']);
         }
     }
 
@@ -255,22 +255,99 @@ class InductionModel {
                     '". htmlentities(trim($answers['document_number'])) ." ',
                     '". htmlentities($answers['received_induction']) ." ',
                     '". htmlentities(trim($answers['job_position'])) ." ',
-                    '". htmlentities(implode(";", $answers['topics'])) ." ',
+                    '". implode(";", $answers['topics']) ." ',
                     '". htmlentities(trim($answers['signature'])) ." '
                 )
             "
         );
 
         if ($status) {
-            self::edit_survey_answer_state($survey_id);
+            self::edit_survey_answer_state($survey_id, $answers['survey_date']);
         }
     }
 
-    public static function edit_survey_answer_state($survey_id) {
+    public static function answer_survey_4($survey_id, $answers) {
+        $status = DB::insert(
+            "
+                INSERT INTO survey_4(
+                    survey_id,
+                    email,
+                    full_name,
+                    document_number,
+                    job_position,
+                    area,
+                    answer_1,
+                    answer_2,
+                    answer_3,
+                    answer_4,
+                    answer_5,
+                    answer_6,
+                    answer_7,
+                    answer_8,
+                    answer_9,
+                    answer_10,
+                    answer_11,
+                    answer_12,
+                    answer_13,
+                    answer_14,
+                    answer_15,
+                    answer_16,
+                    answer_17,
+                    answer_18,
+                    answer_19,
+                    answer_20,
+                    answer_21,
+                    answer_22,
+                    answer_23,
+                    answer_24,
+                    answers_25
+                )
+                VALUES (
+                    $survey_id,
+                    '". htmlentities(trim($answers['email'])) ." ',
+                    '". htmlentities(trim($answers['full_name'])) ." ',
+                    '". htmlentities(trim($answers['document_number'])) ." ',
+                    '". htmlentities($answers['job_position']) ." ',
+                    '". htmlentities($answers['area']) ." ',
+                    '". htmlentities($answers['answer_1']) ." ',
+                    '". htmlentities($answers['answer_2']) ." ',
+                    '". htmlentities($answers['answer_3']) ." ',
+                    '". htmlentities($answers['answer_4']) ." ',
+                    '". htmlentities($answers['answer_5']) ." ',
+                    '". htmlentities($answers['answer_6']) ." ',
+                    '". htmlentities($answers['answer_7']) ." ',
+                    '". htmlentities($answers['answer_8']) ." ',
+                    '". htmlentities($answers['answer_9']) ." ',
+                    '". htmlentities($answers['answer_10']) ." ',
+                    '". htmlentities($answers['answer_11']) ." ',
+                    '". htmlentities($answers['answer_12']) ." ',
+                    '". htmlentities($answers['answer_13']) ." ',
+                    '". htmlentities($answers['answer_14']) ." ',
+                    '". htmlentities($answers['answer_15']) ." ',
+                    '". htmlentities($answers['answer_16']) ." ',
+                    '". htmlentities($answers['answer_17']) ." ',
+                    '". htmlentities($answers['answer_18']) ." ',
+                    '". htmlentities($answers['answer_19']) ." ',
+                    '". htmlentities($answers['answer_20']) ." ',
+                    '". htmlentities($answers['answer_21']) ." ',
+                    '". htmlentities($answers['answer_22']) ." ',
+                    '". htmlentities($answers['answer_23']) ." ',
+                    '". htmlentities($answers['answer_24']) ." ',
+                    '". implode(";", $answers['answers_25']) ." '
+                )
+            "
+        );
+
+        if ($status) {
+            self::edit_survey_answer_state($survey_id, $answers['survey_date']);
+        }
+    }
+
+    public static function edit_survey_answer_state($survey_id, $date) {
         $status = DB::update(
             "
                 UPDATE surveys
-                SET status = 245, date_survey = NOW()
+                SET status = 243, date_survey = '$date'
                 WHERE survey_id = $survey_id
             "
         );
@@ -316,6 +393,18 @@ class InductionModel {
                 SELECT
                     full_name, document_number, received_induction, job_position, topics, signature
                 FROM survey_3
+                WHERE survey_id = $survey_id
+            "
+        );
+    }
+
+    public static function get_survey_4($survey_id) {
+        return DB::select(
+            "
+                SELECT
+                    email, full_name, document_number, job_position, area, answer_1, answer_2, answer_3, answer_4, answer_5, answer_6,
+                    answer_7, answer_8, answer_9, answer_10, answer_11, answer_12, answer_13, answer_14, answer_15, answer_16, answer_17, answer_18, answer_19, answer_20, answer_21, answer_22, answer_23, answer_24, answers_25
+                FROM survey_4
                 WHERE survey_id = $survey_id
             "
         );

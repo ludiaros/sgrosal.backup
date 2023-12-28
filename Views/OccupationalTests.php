@@ -34,6 +34,20 @@ class OccupationalTestsViews extends View {
             ]
         );
     }
+
+    public static function view_test($path, $test) {
+        $loader = new FilesystemLoader(__DIR__ . '/occupational_tests');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'view_test.html',
+            [
+                'path' => $path,
+                'test' => $test
+            ]
+        );
+    }
+
 }
 
 ?>

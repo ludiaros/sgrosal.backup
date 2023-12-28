@@ -123,10 +123,14 @@ class Controller {
                                 $areas = InductionModel::get_areas();
 
                                 if(isset($_POST['action'])) {
+                                    InductionModel::answer_survey_4($paths[4], $_POST);
+                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
                                 } 
                                 else if ($paths[3] == 'view') {
-
+                                    $answer_survey = InductionModel::get_survey_4($paths[4])[0];
+                                    InductionViews::pre($answer_survey);
                                     InductionViews::open_container($home, $path, $group, $title);
+                                    InductionViews::view_survey_4($path, $options, $answer_survey);
                                     InductionViews::close_container();
                                 }
                                 else {
@@ -142,7 +146,7 @@ class Controller {
                     else {
 
                         if(isset($_POST['action']) && $_POST['action'] == "COMPLETE") {
-                            JobApplicantsModel::edit_status(243, $paths[3]);
+                            JobApplicantsModel::edit_status(238, $paths[3]);
                             InductionModel::confirm_induction($paths[3]);
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -157,7 +161,7 @@ class Controller {
                     break;
                 
                 case 'no-induction':
-                    JobApplicantsModel::edit_status(244, $paths[3]);
+                    JobApplicantsModel::edit_status(239, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }
@@ -172,7 +176,7 @@ class Controller {
             $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
             $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [239,243,244];
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [237,238,239];
 
             $filter['status_options'] = array_slice(Utilities::get_status_descriptions('induction'), 0, 3);
 

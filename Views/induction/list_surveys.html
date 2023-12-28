@@ -25,7 +25,7 @@
                     </p>
                 </td>
                 <td class="actions text-nowrap" style="padding-right: 8px;">
-                    {% if survey.status == 246 %}
+                    {% if survey.status == 244 %}
                     <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local action table survey" href="{{path}}/surveys/{{survey.job_applicant_id}}/{{survey.survey_id}}" title="Contestar encuesta" style="width: 27.5px;">
                         <i class="fas fa-align-left"></i>
                     </a>
@@ -38,7 +38,7 @@
             {% endfor %}
         </tbody>
     </table>
-    {% if status == "239"%}
+    {% if status == "237"%}
     <form id="form_complete_induction" method="POST" action="{{path}}/surveys/{{application_id}}">
         <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
             <button class="btn btn-sm btn-success" name="action" value="COMPLETE"><i class="fas fa-list-check button complete"></i> COMPLETAR </button>
