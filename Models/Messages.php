@@ -11,7 +11,7 @@ class MessagesModel {
             $inserts[] = "
                 (
                     '".$address['type']."',
-                    ".$address['value'].",
+                    '".$address['value']."',
                     '".htmlentities(trim($message))."',
                     $created_by,
                     NOW(),
@@ -99,7 +99,7 @@ class MessagesModel {
                 LEFT JOIN user_accounts AS viewed ON viewed.user_id=message_views.user_id
                 LEFT JOIN user_accounts AS created ON created.user_id=messages.created_by
                 LEFT JOIN user_accounts ON user_accounts.user_id=messages.addressed_to AND messages.type='u'
-                LEFT JOIN departments ON departments.department_id=messages.addressed_to AND messages.type='d'
+                LEFT JOIN departments ON departments.department_code=messages.addressed_to AND messages.type='d'
                 LEFT JOIN status_descriptions ON status_descriptions.status=messages.status
                 WHERE $where
                 GROUP BY messages.message_id
@@ -138,7 +138,7 @@ class MessagesModel {
                             OR
                             (messages.type='u' AND messages.addressed_to=".$filter['user_id'].")
                             OR
-                            (messages.type='d' AND messages.addressed_to IN (".implode(',', $filter['groups'])."))
+                            (messages.type='d' AND messages.addressed_to IN ('".implode("','", $filter['groups'])."'))
                         )
                     ";
                     break;

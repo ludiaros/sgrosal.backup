@@ -3,7 +3,12 @@
         <form class="col-sm-5 d-flex flex-column gap-2 m-0 p-1" method="POST" action="{{path}}/address">
             <div class="card">
                 <div class="card-header d-flex flex-row justify-content-between align-items-center m-0 p-1 px-2 gap-0">
-                    <b>Secciones</b>
+                    <b>
+                        Grupos
+                        {% if (filter.user_role in ['devel', 'AD01', 'AX01']) %}
+                        <a class="text-decoration-none ms-2 local action edit" href="{{path}}/departments"><i class="fas fa-edit"></i></a>
+                        {% endif %}
+                    </b>
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group input-group-sm">
                             <label class="input-group-text"><i class="fas fa-search"></i></label>
@@ -14,7 +19,7 @@
                 <div class="card-body p-1" style="height:10.5em; overflow-y:auto;">
                     <p class="card-text d-flex flex-wrap justify-content-center gap-1">
                         {% for department in departments %}
-                        <button class="btn btn-sm btn-{{department.department_id in filter.departments ? 'secondary' : 'outline-secondary'}} text-nowrap py-0" name="department" value="{{department.department_id}}" data-value="{{department.department_name}}">
+                        <button class="btn btn-sm btn-{{department.department_code in filter.departments ? 'secondary' : 'outline-secondary'}} text-nowrap py-0" name="department" value="{{department.department_code}}" data-name="department" data-value="{{department.department_name}}">
                             {{department.department_name|raw}}
                         </button>
                         {% endfor %}
@@ -35,12 +40,12 @@
                 <div class="card-body p-1" style="height:23.65em; overflow-y:auto;">
                     <p class="card-text d-flex flex-column flex-wrap gap-3">
                     {% for user in users %}
-                        <button class="border-0 border-bottom btn btn-sm btn-{{user.user_id in filter.users ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-value="{{user.name}}|{{user.username}}">
+                        <button class="border-0 border-bottom btn btn-sm btn-{{user.user_id in filter.users ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-name="user" data-value="{{user.name}}|{{user.username}}">
                             <img class="rounded-start-1" style="width:3.25em; height:3.25em;" src="../{{(user.photo != '' ? user.photo : 'uploads/default.png')}}" alt="...">
                             <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}}</span>
                         </button>
                     {% endfor %}
-                </p>
+                    </p>
                 </div>
             </div>
         </form>
@@ -50,11 +55,11 @@
                 <div class="card-header fw-semibold">To:
                     {% set i = 0 %}
                     {% for department in departments %}
-                    {% if (department.department_id in filter.departments) %}
+                    {% if (department.department_code in filter.departments) %}
                     {% set i = i + 1 %}
                     <input type="hidden" name="addressed_to[{{i}}][type]" value="d" />
-                    <input type="hidden" name="addressed_to[{{i}}][value]" value="{{department.department_id}}" />
-                    <a class="text-success text-decoration-none border rounded-1 border-success ms-1 px-1" href="{{path}}/address/d/{{department.department_id}}">
+                    <input type="hidden" name="addressed_to[{{i}}][value]" value="{{department.department_code}}" />
+                    <a class="bg-success text-light text-decoration-none rounded-1 ms-1 px-1" href="{{path}}/address/d/{{department.department_code}}">
                         {{department.department_name|raw}}
                     </a>
                     {% endif %}

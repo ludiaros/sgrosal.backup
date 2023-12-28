@@ -40,6 +40,37 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'departments':
+                    if (isset($_POST['add'])) {
+                        UsersModel::add_to_group($_POST['department_code'], $_POST['add']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    if (isset($_POST['remove'])) {
+                        UsersModel::remove_from_group($_POST['department_code'], $_POST['remove']);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    $filter['exclude'] = [1];
+                    $departments = WorkersModel::get_departments($filter);
+
+                    $department = null;
+                    $allusers = null;
+                    $users = null;
+                    if (isset($paths[3])) {
+                        $department = WorkersModel::get_department($paths[3])[0];
+
+                        unset($filter['exclude']);
+                        $filter['department'] = $department['department_code'];
+                        $users = UsersModel::get_user_accounts($filter);
+
+                        unset($filter['department']);
+                        $allusers = UsersModel::get_user_accounts();
+                    }
+
+                    MessagesViews::open_container($home, $path, $group, $title);
+                    MessagesViews::form_departments($path, $department, $departments, $allusers, $users);
+                    MessagesViews::close_container();
+                    break;
+
                 case 'address':
                     if (isset($_POST['department'])) {
                         if (isset($_SESSION[$appname][$path]['filter']['departments'][$_POST['department']])) {
@@ -119,7 +150,8 @@ class Controller {
             $filter['departments'] = isset($session[$path]['filter']['departments']) ? $session[$path]['filter']['departments'] : [];
             $filter['users'] = isset($session[$path]['filter']['users']) ? $session[$path]['filter']['users'] : [];
 
-            $departments = WorkersModel::get_departments();
+            $filter['exclude'] = [1];
+            $departments = WorkersModel::get_departments($filter);
             $users = UsersModel::get_user_accounts($filter);
             $messages = MessagesModel::get_messages($filter);
 

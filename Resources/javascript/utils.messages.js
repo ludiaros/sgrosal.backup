@@ -8,8 +8,8 @@ function add_messages() {
 
     if (document.querySelector('input[name=search-department]') != null) {
         document.querySelector('input[name=search-department]').addEventListener('keyup', (event)=>{
-            const value = event.target.value
-            const departments = document.querySelectorAll('button[name=department]')
+            const value = event.target.value.toLowerCase()
+            const departments = document.querySelectorAll('button[data-name=department]')
             departments.forEach((department) => {
                 if (department.getAttribute('data-value').toLowerCase().includes(value)) {
                     department.addClass('d-inline-flex');
@@ -25,8 +25,8 @@ function add_messages() {
 
     if (document.querySelector('input[name=search-user]') != null) {
         document.querySelector('input[name=search-user]').addEventListener('keyup', (event)=>{
-            const value = event.target.value
-            const users = document.querySelectorAll('button[name=user]')
+            const value = event.target.value.toLowerCase()
+            const users = document.querySelectorAll('button[data-name=user]')
             users.forEach((user) => {
                 if (user.getAttribute('data-value').toLowerCase().includes(value)) {
                     user.addClass('d-inline-flex');
