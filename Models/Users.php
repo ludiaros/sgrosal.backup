@@ -74,6 +74,31 @@ class UsersModel {
         );
     }
 
+    public static function add_to_group($department_code, $id) {
+
+        DB::update(
+            "
+                UPDATE user_accounts
+                SET
+                    departments=CONCAT(departments, ',$department_code')
+                WHERE user_id=$id
+            "
+        );
+    }
+
+    public static function remove_from_group($department_code, $id) {
+
+        DB::update(
+            "
+                UPDATE user_accounts
+                SET
+                    departments=REPLACE(departments, ',$department_code', ''),
+                    departments=REPLACE(departments, '$department_code,', '')
+                WHERE user_id=$id
+            "
+        );
+    }
+
     public static function edit_user($user_data_id, $names, $surnames, $photo, $address, $phone, $email) {
 
         DB::update(
@@ -358,6 +383,14 @@ class UsersModel {
             if (isset($filter['order']) && $filter['order']!="") {
                 $order = $filter['order'];
             }
+
+            if (isset($filter['exclude']) && count($filter['exclude'])>0) {
+                $where .= " AND user_accounts.user_id NOT IN (".implode(', ', $filter['exclude']).")";
+            }
+
+            if (isset($filter['department']) && $filter['department']!='') {
+                $where .= " AND user_accounts.departments LIKE '%".$filter['department']."%'";
+            }
         }
 
         return DB::select(
@@ -365,7 +398,7 @@ class UsersModel {
                 SELECT
                     user_accounts.user_id, user_accounts.username,
                     user_data.user_data_id, user_data.name, user_data.photo,
-                    roles.role_description, roles.status
+                    roles.role_name, roles.role_description, roles.status
                 FROM user_accounts
                 LEFT JOIN user_data ON user_data.user_data_id=user_accounts.user_data_id
                 LEFT JOIN roles ON roles.role_id=user_accounts.role_id

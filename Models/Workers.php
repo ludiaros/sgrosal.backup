@@ -608,6 +608,18 @@ DB::set_debug(true);
         );
     }
 
+    public static function get_department($department_id) {
+
+        return DB::select(
+            "
+                SELECT departments.department_id, departments.department_code, departments.department_name
+                FROM departments
+                WHERE department_id=$department_id
+                ORDER BY departments.department_name
+            "
+        );
+    }
+
     public static function get_departments($filter=null) {
 
         $where = "status=2";
@@ -615,16 +627,20 @@ DB::set_debug(true);
         if ($filter!=null) {
 
             if (isset($filter['has_storage']) && $filter['has_storage']!==null) {
-                $where .= " AND has_storage=".$filter['has_storage']."";
+                $where .= " AND departments.has_storage=".$filter['has_storage']."";
+            }
+
+            if (isset($filter['exclude']) && count($filter['exclude'])>0) {
+                $where .= " AND departments.department_id NOT IN (".implode(', ', $filter['exclude']).")";
             }
         }
 
         return DB::select(
             "
-                SELECT department_id, department_name
+                SELECT departments.department_id, departments.department_code, departments.department_name
                 FROM departments
                 WHERE $where
-                ORDER BY department_name
+                ORDER BY departments.department_name
             "
         );
     }
