@@ -1,9 +1,7 @@
 function add_messages() {
 
-    if (document.querySelector('a[id=messages]') != null) {
-        document.querySelector('a[id=messages]').addEventListener('click', (event)=>{
-            window.location.reload()
-        })
+    if (document.getElementById('last') != null) {
+        document.getElementById('last').scrollIntoView()
     }
 
     if (document.querySelector('input[name=search-department]') != null) {
@@ -41,12 +39,6 @@ function add_messages() {
     }
 
     var get_messages = function(event) {
-
-        const count = document.getElementById('message-count');
-
-        count.set('text', 1);
-        count.removeClass('bg-success');
-        count.addClass('bg-danger');
 
         var request = new Request(
             {
