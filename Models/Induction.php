@@ -444,6 +444,7 @@ class InductionModel {
         return $positions;
     }
 
+
     public static function get_areas() {
         $areas = ["ADMINISTRATIVA", "COMERCIAL", "PRODUCCIÓN"];
 
@@ -503,6 +504,12 @@ class InductionModel {
             "question_25" => ["Físico – Ruido", "Químico – Material particulado", "Biomecánico – Manipulación manual de cargas, posturas bípedas/sedentes", "Fenómenos Naturales – Sismo, terremoto", "Condiciones de Seguridad – Locativo – Superficies de trabajo (resbalones, tropezones, caídas al mismo nivel)", "Biológico – Animales vivos o muertos", "Condiciones de Seguridad – Mecánico – Herramientas y equipos (cortes, pinchazos, heridas)", "Condiciones de Seguridad – Accidentes de Tránsito", "Condiciones de Seguridad – Trabajo en Alturas"]
         );
         return $options;
+    }
+
+    public static function get_type_generator() {
+        $types = ['Select', "Select radio button", "Select checkbox", "Input", "Textarea", "Informativo"];
+
+        return $types;
     }
     
 }

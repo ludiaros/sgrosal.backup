@@ -41,6 +41,18 @@ class Controller {
                     $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                
+                case 'add':
+                    if (isset($_POST['action'])) {
+                    }
+                    else {
+
+                        $types_generator = InductionModel::get_type_generator();
+                        InductionViews::open_container($home, $path, $group, $title);
+                        InductionViews::form_survey_generator($path, $types_generator, null);
+                        InductionViews::close_container();
+                    }
+                    break;
 
                 case 'surveys':
 

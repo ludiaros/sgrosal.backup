@@ -1,0 +1,78 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Crear encuesta
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_survey_generator" class="row m-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-5 border">
+
+                <h2 class="fs-6 border-bottom fw-semibold">Detalles encuesta</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="title" size="50" value="{{survey.title}}" placeholder="Título encuesta..."/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <textarea class="form-control p-0 px-2" name="description" placeholder="Descripción encuesta..." rows="1" cols="50"></textarea>
+                    </div>
+                </div>
+
+                <h2 class="fs-6 border-bottom fw-semibold">Cuerpo encuesta</h2>
+
+                <div class="d-inline-flex flex-column">
+                    <div class="input-group my-2">
+                        <select class="form-select" name="type" required>
+                            <option>Elegir un &iacute;tem</option>
+                            {% for type in types_generator %}
+                                <option value="{{type}}">{{type}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <textarea class="form-control p-0 px-2" name="text" placeholder="Texto..." rows="3" cols="50"></textarea>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <textarea class="form-control p-0 px-2" name="option" placeholder="Opción..." rows="1" cols="50"></textarea>
+                        <button class="btn btn-outline-success m-0 p-0 px-1" type="submit" name="action" value="ADD-OPTION"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <div style="height:8.65em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <tbody>
+                            {% for opt in options %}
+                            <tr>
+                                <td>{{opt.option_id}}</td>
+                                <td>{{opt.text}}</td>
+                                <td><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{opt.option_id}}"><i class="fas fa-times"></i></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
