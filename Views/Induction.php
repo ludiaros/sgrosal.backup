@@ -164,7 +164,7 @@ class InductionViews extends View {
         );
     }
 
-    public static function form_survey_generator($path, $types_generator, $survey) {
+    public static function form_survey_generator($path, $types_generator, $survey, $resume, $options, $parts) {
         $loader = new FilesystemLoader(__DIR__ . '/induction');
         $twig = new Environment($loader);
 
@@ -173,7 +173,10 @@ class InductionViews extends View {
             [
                 'path' => $path,
                 'types_generator' => $types_generator,
-                'survey' => $survey
+                'survey' => $survey,
+                'resume' => $resume,
+                'options' => $options,
+                'parts' => $parts
             ]
         );
     }

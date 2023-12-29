@@ -12,9 +12,9 @@
                 <div class="d-inline-flex flex-column">
                     <div class="input-group my-2">
                         <select class="form-select" name="type" required>
-                            <option>Elegir un &iacute;tem</option>
+                            <option value="Elegir un ítem">Elegir un &iacute;tem</option>
                             {% for type in types_generator %}
-                                <option value="{{type}}">{{type}}</option>
+                                <option value="{{type}}" {{type == resume.type ? 'selected': ''}}>{{type}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -23,7 +23,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <textarea class="form-control p-0 px-2" name="text" placeholder="Texto..." rows="3" cols="50"></textarea>
+                        <textarea class="form-control p-0 px-2" name="text" placeholder="Texto..." rows="3" cols="50">{{resume.text}}</textarea>
                     </div>
                 </div>
 
@@ -35,12 +35,13 @@
                     </div>
                 </div>
 
+                {% if options|length > 0 %}
                 <div style="height:12.75em; overflow-y:scroll;">
                     <table class="table table-hover">
                         <tbody>
                             {% for opt in options %}
                             <tr>
-                                <td>{{opt.option_id}}</td>
+                                <td>{{opt.option_id}}.</td>
                                 <td>{{opt.text}}</td>
                                 <td><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{opt.option_id}}"><i class="fas fa-times"></i></td>
                             </tr>
@@ -48,6 +49,7 @@
                         </tbody>
                     </table>
                 </div>
+                {% endif %}
                 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
@@ -70,9 +72,57 @@
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                            <textarea class="form-control p-0 px-2" name="description" placeholder="Descripción encuesta..." rows="1" cols="50"></textarea>
+                            <textarea class="form-control p-0 px-2" name="description" placeholder="Descripción encuesta..." rows="2" cols="50">{{survey.description}}</textarea>
                         </div>
                     </div>
+
+                    <h2 class="fs-6 border-bottom fw-semibold">Visualizaci&oacute;n encuesta</h2>
+
+                    {% if parts|length > 0 %}
+                    {% for part in parts %}
+                        {% if part.type == "Encabezado" %}
+                        <h2 class="fs-5 fw-semibold border-top my-2 pt-2">{{part.text}}</h2>
+
+                        {% elseif part.type == "Párrafo" %}
+                        <p>{{part.text}}</p>
+                        
+                        {% elseif part.type == "Select" %}
+                        <div class="d-inline-flex flex-column">
+                            <label class="fw-semibold">{{part.text}}</label>
+                            <div class="input-group my-2">
+                                <select class="form-select">
+                                    <option>Elegir</option>
+                                    {% for opt in part.options %}
+                                        <option value="{{opt.text}}">{{opt.text}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <br/>
+                        {% elseif part.type == "Select radio button"%}
+                        <div class="d-inline-flex flex-column">
+                            <h3 class="fs-6 fw-semibold m-0">{{part.text}}</h3>
+                            <ul class="my-2" style="list-style: circle;">
+                                {% for opt in part.options %}
+                                    <li>{{opt.text}}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <br/>
+                        {% elseif part.type == "Select checkbox"%}
+                        <div class="d-inline-flex flex-column">
+                            <h3 class="fs-6 fw-semibold m-0">{{part.text}}</h3>
+                            <ul class="my-2" style="list-style: square;">
+                                {% for opt in part.options %}
+                                    <li>{{opt.text}}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <br/>
+                        {% endif %}
+                    {% endfor %}
+                    {% endif %}
                 </div>
             </div>
 
