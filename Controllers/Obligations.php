@@ -81,6 +81,10 @@ class Controller {
                     break;
 
                 case 'edit':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     if (isset($_POST['action'])) {
                         if ($_POST['obligation_description']!='') {
                             ObligationsModel::update_obligation(
@@ -102,11 +106,13 @@ class Controller {
                         }
                     }
                     else {
+                        $filter['module'] = 'obligations';
+
                         $obligation = ObligationsModel::get_obligation($paths[3]);
                         $departments = WorkersModel::get_departments();
                         $workers = WorkersModel::get_workers();
                         $types = CashboxModel::get_movement_types();
-                        $categories = CashboxModel::get_movement_categories('obligations');
+                        $categories = CashboxModel::get_movement_categories($filter);
                         $periods = ObligationsModel::get_periods();
 
                         ObligationsViews::open_container($home, $path, $group, $title);
