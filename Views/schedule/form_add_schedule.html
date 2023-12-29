@@ -7,7 +7,7 @@
     <div class="card-body grid m-0 p-0">
         <form id="form_add_schedule" class="row m-0 p-0" method="POST" action="{{path}}/add">
             <div class="col-sm-4 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Nueva programación</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -75,42 +75,48 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="work_day">
-                            <option value="LUN">LUN</option>
-                            <option value="MAR">MAR</option>
-                            <option value="MIE">MIE</option>
-                            <option value="JUE">JUE</option>
-                            <option value="VIE">VIE</option>
-                            <option value="SAB">SAB</option>
-                            <option value="DOM">DOM</option>
+                            {% for day in days_week %}
+                            <option value="{{day}}">{{day}}</option>
+                            {% endfor %}
                         </select>
-                    </div>
-                </div>
-
-                <div class="d-inline-flex flex-row gap-1">
-                    <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="hour_ini" value="{{resume.hour_ini != null ? resume.hour_ini : ''}}" />
-                        <input class="form-control p-0 px-2" type="time" name="hour_end" value="{{resume.hour_end != null ? resume.hour_end : ''}}" />
                     </div>
                 </div>
 
                 <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-list-check"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="extra">
-                            <option value="0">Hora estándar</option>
-                            <option value="1">Hora extra</option>
-                        </select>
+                        <label class="input-group-text p-0 px-2">Horas contrato</label>
+                        <input class="form-control p-0 ps-2" type="number" name="normal" min="0" max="10" step="0.01" value="{{resume.normal != null ? resume.normal_hours : '9'}}" />
+                        <label class="input-group-text p-0 px-2">Horas extra</label>
+                        <input class="form-control p-0 ps-2" type="number" name="extra" min="0" max="10" step="0.01" value="{{resume.extra != null ? resume.extra_hours : '0'}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini1" value="{{resume.hour_ini1 != null ? resume.hour_ini1 : ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end1" value="{{resume.hour_end1 != null ? resume.hour_end1 : ''}}" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini2" value="{{resume.hour_ini2 != null ? resume.hour_ini2 : ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end2" value="{{resume.hour_end2 != null ? resume.hour_end2 : ''}}" />
                     </div>
                 </div>
 
                 <br />
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
 
-                <div style="height:23.45em; overflow-y:scroll;">
+                <div style="height:20.65em; overflow-y:scroll;">
                     <table class="table table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
@@ -118,27 +124,31 @@
                                 <th>Día</th>
                                 <th>H. ent.</th>
                                 <th>H. sal.</th>
-                                <th>Extra</th>
+                                <th>H. ent.</th>
+                                <th>H. sal.</th>
+                                <th class="text-end">Normal + Extra</th>
                                 <th class="actions"></th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for days in scheduled_workers %}
-                            {% for hours in days %}
-                            {% for worker in hours %}
+                            {% for worker in days %}
                             <tr>
-                                <td><p class="m-0 p-0">{{worker.worker_name|raw}}</p></td>
+                                <td><p class="m-0 p-0">{{worker.worker_name|replace({'] ':']<br/>'})|raw}}</p></td>
                                 <td>
                                     {% if (worker.work_day != '') %}
                                     <p class="m-0 p-0">{{worker.work_day|raw}}</p>
                                     {% endif %}
                                 </td>
-                                <td> {{worker.hour_ini|slice(0, 5)}}</td>
-                                <td> {{worker.hour_end|slice(0, 5)}}</td>
-                                <td> {{worker.extra == 1 ? 'SI' : 'NO'}}</td>
+                                <td>{{worker.hour_ini1|slice(0, 5)}}</td>
+                                <td>{{worker.hour_end1|slice(0, 5)}}</td>
+                                <td>{{worker.hour_ini2|slice(0, 5)}}</td>
+                                <td>{{worker.hour_end2|slice(0, 5)}}</td>
+                                <td class="text-end">
+                                    <span class="quantity m-0 p-0">{{worker.normal}}</span> + <span class="quantity outcome m-0 p-0">{{worker.extra}}</span>
+                                </td>
                                 <td><button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{worker.worker_id}}"><i class="fas fa-times"></i></td>
                             </tr>
-                            {% endfor %}
                             {% endfor %}
                             {% endfor %}
                         </tbody>

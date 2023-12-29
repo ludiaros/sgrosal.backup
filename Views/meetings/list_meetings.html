@@ -8,7 +8,6 @@
                 <th>Fecha - Lugar<br/>Convoc&oacute;</th>
                 <th>&Aacute;rea<br/>Descripci&oacute;n</th>
                 <th class="text-nowrap">Orden del d&iacute;a</th>
-                <th>Asistentes</th>
                 <th></th>
             </tr>
         </thead>
@@ -22,7 +21,6 @@
                 <td>{{meeting.meeting_date}} <em>{{meeting.start_hour|slice(0, 5)}}</em> - {{meeting.placement}}<br/>{{meeting.called_by}}</td>
                 <td>{{meeting.department_name}}<br />{{meeting.meeting_description|raw}}</td>
                 <td><p class="description description-sm m-0 p-0" title="{{meeting.topics|raw}}">{{meeting.topics|raw}}</p></td>
-                <td></td>
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((meeting.status in action.if_status) and action.type=="table") %}

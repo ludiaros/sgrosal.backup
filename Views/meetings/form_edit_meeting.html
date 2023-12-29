@@ -80,8 +80,8 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-users"></i></label>
-                        <div class="form-control">
-                            <span class="form-control p-0 px-1 select search" id="assistants">
+                        <div class="form-control p-0">
+                            <span class="form-control rounded-0 rounded-end p-0 px-1 select search" id="assistants">
                                 <input type="hidden" id="assistant_id" name="assistant_id" />
                                 <input class="border-0" id="assistant_id_visible"name="assistant_name" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" />
 
@@ -112,17 +112,17 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group input-group-sm my-1">
                         <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="comment" size="50" placeholder="Anotaciones..." />
-                        <select class="form-select p-0 ps-2" name="topic_type">
-                            <option>Orden del d&iacute;a</option>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="topic_type">
+                            <option>Orden del dia</option>
                             <option>Desarrollo</option>
                             <option>Pendiente</option>
                         </select>
-                        <button class="btn btn-primary" name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane button send"></i></button>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="comment" size="50" placeholder="Anotaciones..." />
+                        <button class="btn btn-sm btn-success" name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane"></i></button>
                     </div>
                 </div>
 
-                <div style="height:30.05em; overflow-y:scroll;" class="d-flex flex-column gap-2">
+                <div style="height:29.45em; overflow-y:scroll;" class="d-flex flex-column gap-2">
                     {% for topic in topics %}
                     <span class="alert alert-{{topic.status==2 ? 'info' : 'light text-secondary text-decoration-line-through'}} d-inline-flex text-wrap align-items-top m-0 me-2 p-1 gap-1">
                         {% if (meeting.status<133 and topic.status==2)  %}
@@ -135,7 +135,7 @@
             </div>
 
             <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-primary" name="action" value="UPDATE"><i class="fas fa-refresh button update"></i> ACTUALIZAR</button>
+                <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-refresh"></i> ACTUALIZAR</button>
             </div>
         </form>
     </div>

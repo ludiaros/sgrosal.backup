@@ -25,7 +25,7 @@
                 </td>
                 <td>
                     <p class="m-0 p-0">{{movement.type_description}} - {{movement.category_description|raw}}</p>
-                    <p class="description description-md m-0 p-0" title="{{movement.details|raw}}">{{movement.details|raw}}</p>
+                    <p class="description description-md m-0 p-0" title="{{movement.details|raw}}">{% if (movement.reference_id != '') %} [{{movement.reference_type}} {{movement.reference_id}}] {% endif %}{{movement.details|raw}}</p>
                 </td>
                 <td class="text-nowrap">
                     <p class="m-0 p-0">{{movement.department_name|raw}}{{movement.cash_reg_id!='' ? ' CAJA '~movement.cash_reg_id : ''}}</p>
@@ -59,6 +59,7 @@
             {% endfor %}
         </tbody>
 
+        {% if (role in ['devel', 'AX01', 'AX02', 'AD01', 'AD02', 'TR02']) %}
         <tfoot>
             <tr class="sticky-bottom z-3">
                 <td></td>
@@ -74,5 +75,6 @@
                 <td></td>
             </tr>
         </tfoot>
+        {% endif %}
     </table>
 </div>

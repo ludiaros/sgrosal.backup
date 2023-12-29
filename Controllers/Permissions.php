@@ -36,6 +36,11 @@ class Controller {
                     break;
 
                 case 'add':
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     switch ($paths[3]) {
                         case 'module':
                             if (isset($_POST['action'])) {
@@ -57,8 +62,10 @@ class Controller {
                                 }
                             }
                             else {
+                                $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
+
                                 $groups = PermissionsModel::get_groups();
-                                $roles = UsersModel::get_roles();
+                                $roles = UsersModel::get_roles($filter);
 
                                 UsersViews::open_container($title);
                                 PermissionsViews::form_add_module($path, $groups, $roles, $permissions=null);
@@ -87,8 +94,10 @@ class Controller {
                                 }
                             }
                             else {
+                                $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
+
                                 $modules = PermissionsModel::get_modules();
-                                $roles = UsersModel::get_roles();
+                                $roles = UsersModel::get_roles($filter);
 
                                 UsersViews::open_container($title);
                                 PermissionsViews::form_add_action($path, $modules, $roles, $permissions=null);
@@ -161,9 +170,11 @@ class Controller {
                                 echo "<script>window.history.go(-1);</script>";
                             }
                             else {
+                                $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
+
                                 $module = PermissionsModel::get_module($paths[4]);
                                 $groups = PermissionsModel::get_groups();
-                                $roles = UsersModel::get_roles();
+                                $roles = UsersModel::get_roles($filter);
 
                                 UsersViews::open_container($title);
                                 PermissionsViews::form_edit_module($path, $module[0], $groups, $roles, $permissions=null);
@@ -189,9 +200,11 @@ class Controller {
                                 echo "<script>window.history.go(-1);</script>";
                             }
                             else {
+                                $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(0,1,2,3);
+
                                 $action = PermissionsModel::get_action($paths[4]);
                                 $modules = PermissionsModel::get_modules();
-                                $roles = UsersModel::get_roles();
+                                $roles = UsersModel::get_roles($filter);
 
                                 UsersViews::open_container($title);
                                 PermissionsViews::form_edit_action($path, $action[0], $modules, $roles, $permissions=null);
@@ -202,7 +215,7 @@ class Controller {
                         default:
                             if (isset($_POST['action'])) {
                                 if ($_POST['name']!='') {
-                                    UsersModel::edit_user(
+                                    /*UsersModel::edit_user(
                                         $_POST['user_data_id'],
                                         $_POST['name'],
                                         $_POST['phones'],
@@ -216,7 +229,7 @@ class Controller {
                                     }
                                     else {
                                         echo "<script>window.location.href = '$path';</script>";
-                                    }
+                                    }*/
                                 }
                                 else {
                                     echo "<script>window.history.go(-1);</script>";
@@ -306,8 +319,8 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('users');
 
             $users = UsersModel::get_users($filter);
-            $roles = UsersModel::get_roles();
             $modules = PermissionsModel::get_modules($filter);
+            $roles = [];//UsersModel::get_roles($fitler);
 
             PermissionsViews::open_container($title);
             PermissionsViews::form_actions($path, $actions);

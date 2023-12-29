@@ -39,6 +39,7 @@
                             {% set income = 0 %}
                             {% set outcome = 0 %}
                             {% for movement in movements %}
+                            {% if movement.tipo != 'IGNORE' %}
                             {% set income = income + movement.mcnvaldebi %}
                             {% set outcome = outcome + movement.mcnvalcred %}
                             <tr>
@@ -51,6 +52,7 @@
                                 <td>{{movement.mcnmoduser}}<br/>{{movement.mcnmodfec}}</td>
                             </tr>
                             {% set i = i+1 %}
+                            {% endif %}
                             {% endfor %}
                         </tbody>
                         <tfoot>

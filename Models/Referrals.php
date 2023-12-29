@@ -277,6 +277,31 @@ class ReferralsModel {
         );
     }
 
+    public static function update_received_items($items, $received) {
+
+        $updates = [];
+
+        foreach ($items as $key=>$item) {
+
+            $item = json_decode($item, true);
+
+            $updates[] = "
+                UPDATE referral_items
+                SET received=".$received[$key]."
+                WHERE
+                    referral_type='".$item['referral_type']."' AND
+                    referral_id='".$item['referral_id']."' AND
+                    TRIM(zone_id)=TRIM('".$item['zone_id']."') AND
+                    product_id='".$item['product_id']."' AND
+                    details='".htmlentities($item['details'])."'
+            ";
+        }
+
+        if (count($updates)>0) {
+            DB::update(implode(';', $updates), $multi=true);
+        }
+    }
+
     public static function get_zone_dirs($filter) {
 
         $where = "1";
@@ -693,7 +718,13 @@ class ReferralsModel {
         );
     }
 
-    public static function get_referral($referral_id, $zone_id) {
+    public static function get_referral($referral_type, $referral_id, $zone_id=null) {
+
+        $where = "referrals.referral_type='$referral_type' AND referrals.referral_id=$referral_id";
+
+        if ($zone_id!=null) {
+            $where .= " AND referrals.zone_id='$zone_id'";
+        }
 
         return DB::select(
             "
@@ -713,7 +744,7 @@ class ReferralsModel {
                             referral_items.quantity, '|',
                             referral_items.extracting, '|',
                             referral_items.ready, '|',
-                            referral_items.received, '|',
+                            IFNULL(referral_items.received, ''), '|',
                             (referral_items.current_price*referral_items.quantity), '|',
                             referral_items.status
                         )
@@ -723,13 +754,12 @@ class ReferralsModel {
                 FROM referrals
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN referral_items ON
-                    referral_items.referral_type=referrals.referral_type AND
-                    referral_items.referral_id=referrals.referral_id AND
-                    referral_items.zone_id=referrals.zone_id
+                LEFT JOIN referral_items ON referral_items.referral_type=referrals.referral_type AND
+                                            referral_items.referral_id=referrals.referral_id AND
+                                            TRIM(referral_items.zone_id)=TRIM(referrals.zone_id)
                 LEFT JOIN products ON products.product_id=referral_items.product_id
                 LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
-                WHERE referrals.referral_id=$referral_id AND referrals.zone_id='$zone_id'
+                WHERE $where
                 GROUP BY referral_items.referral_type, referral_items.referral_id, referral_items.zone_id
             "
         );

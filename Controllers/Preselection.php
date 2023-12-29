@@ -1,7 +1,7 @@
 <?php
 class Controller {
     public function __construct() {
-        
+
     }
 
     public function start($home, $module, $paths, $appname) {
@@ -43,11 +43,10 @@ class Controller {
 
                 case 'add':
                     if(isset($_POST['action'])) {
-                        PreselectionViews::pre($_POST);
-                        if ($_POST['names'] != "" &&  $_POST['surnames'] != "" && $_POST['phone'] != "" && $_POST['email'] != "") {
+                        if ($_POST['names'] != "" &&  $_POST['surnames'] != "" && $_POST['phone'] != "") {
                             PreselectionModel::add_application(
                                 $_POST['applicant_document_number'],
-                                $_POST['names'], 
+                                $_POST['names'],
                                 $_POST['surnames'],
                                 $_POST['address'],
                                 $_POST['city'],
@@ -60,7 +59,12 @@ class Controller {
 
                             echo "<script>window.location.href = '$path';</script>";
                         }
-                    } 
+                        else {
+                            PreselectionViews::open_container($home, $path, $group, $title);
+                            PreselectionViews::post();
+                            PreselectionViews::close_container();
+                        }
+                    }
                     else {
                         $session = $_SESSION[$appname];
 
@@ -82,7 +86,7 @@ class Controller {
                         $applicants = JobApplicantsModel::get_applicants(null, $mode = 'FIRSTCOLUMNASKEY');
                         $positions = Utilities::get_deparments_positions();
                         $resume = isset($session[$path]['preselection']['resume']) ? $session[$path]['preselection']['resume'] : null;
-            
+
                         PreselectionViews::open_container($home, $path, $group, $title);
                         PreselectionViews::form_add_applicant($path, $applicants, $positions, $resume);
                         PreselectionViews::close_container();

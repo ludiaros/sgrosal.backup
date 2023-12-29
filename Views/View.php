@@ -47,9 +47,9 @@ class View {
         ";
         if ($path!="") {
             self::$html .= "
-                <h1 class='title fs-5 m-0 p-0 pb-1' aria-label='breadcrumb'>
-                    <ol class='breadcrumb m-0 p-0 ps-1'>
-                        <li class='breadcrumb-item'><a class='link-default text-decoration-none' href='$home'><i class='fas fa-table'></i></a></li>
+                <h1 class='fs-5 text-success border-bottom border-success m-0 p-0 p-0 py-1' aria-label='breadcrumb'>
+                    <ol class='breadcrumb fw-bold m-0 p-0 ps-1'>
+                        <li class='breadcrumb-item'><a class='link-default text-decoration-none link-success' href='$home'><i class='fas fa-table'></i></a></li>
                         <li class='breadcrumb-item'>$group</li>
                         <li class='breadcrumb-item active' aria-current='page'><a class='link-secondary text-decoration-none' href='$path'>$module</a></li>
                     </ol>

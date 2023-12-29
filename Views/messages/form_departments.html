@@ -1,0 +1,74 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar secciones/grupos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <div class="col-sm-4 border">
+                <div style="height:37.65em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-end">ID</th>
+                                <th>[Cod.] Nombre</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for group in departments %}
+                            <tr class="{{group.department_id == department.department_id ? 'table-success' : ''}}">
+                                <td class="text-end">{{group.department_id}}</td>
+                                <td>
+                                    <p class="d-grid gap-2 m-0 p-0">
+                                        <a class="nav-link p-1 py-0" href="{{path}}/departments/{{group.department_id}}">[{{group.department_code}}] {{group.department_name|raw}}</a>
+                                    </p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <form class="col-sm-8 border" method="POST" action="{{path}}/departments">
+                {% if (allusers != null) %}
+                <input type="hidden" name="department_code" value="{{department.department_code}}" />
+
+                <h2 class="fs-6 border-bottom fw-semibold d-flex flex-row justify-content-between align-items-center m-0 p-1 px-2 gap-0">
+                    <b>Usuarios del grupo [{{department.department_code}} - {{department.department_name|raw}}]</b>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group input-group-sm">
+                            <label class="input-group-text"><i class="fas fa-search"></i></label>
+                            <input class="form-control w-auto p-0 px-1" type="text" name="search-user" size="20" placeholder="Buscar..." />
+                        </div>
+                    </div>
+                </h2>
+
+                <div style="height:35.25em; overflow-y:scroll;">
+                    <p class="card-text d-flex flex-row flex-wrap gap-2">
+                    {% for user in allusers %}
+                    {% if (user in users) %}
+                        <button style="width:calc(50% - 0.5em) !important;" class="border border-success bg-success-subtle btn btn-sm rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="remove" value="{{user.user_id}}" data-name="user" data-value="{{user.name}}|{{user.username}}">
+                            <img class="rounded-start-1" style="width:4.5em; height:4.5em;" src="../../../{{(user.photo != '' ? user.photo : 'uploads/default.png')}}" alt="...">
+                            <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}}<br/>[{{user.role_name}}] {{user.role_description|raw}}</span>
+                        </button>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% for user in allusers %}
+                    {% if (user not in users) %}
+                        <button style="width:calc(50% - 0.5em) !important;" class="border-0 border-bottom btn btn-sm btn-outline-dark rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="add" value="{{user.user_id}}" data-name="user" data-value="{{user.name}}|{{user.username}}">
+                            <img class="rounded-start-1" style="width:4.5em; height:4.5em;" src="../../../{{(user.photo != '' ? user.photo : 'uploads/default.png')}}" alt="...">
+                            <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}}<br/>[{{user.role_name}}] {{user.role_description|raw}}</span>
+                        </button>
+                        {% endif %}
+                    {% endfor %}
+                    </p>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>

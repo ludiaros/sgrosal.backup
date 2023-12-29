@@ -205,19 +205,19 @@ class PermissionsViews extends View {
             foreach ($roles as $role) {
                 if (in_array($role['role_name'], $access_to)) {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
+                            <span class='pseudo-input' style='display:inline-block; width:15em !important;'>
                                 <input type='checkbox' name='access_to[]' value='".$role['role_name']."' checked />
                                 <i class='fas ".$role['role_icon']."'></i>
-                                ".$role['role_description']."
+                                [".$role['role_name']."] ".$role['role_description']."
                             </span>
                     ";
                 }
                 else {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
+                            <span class='pseudo-input' style='display:inline-block; width:15em !important;'>
                                 <input type='checkbox' name='access_to[]' value='".$role['role_name']."' />
                                 <i class='fas ".$role['role_icon']."'></i>
-                                ".$role['role_description']."
+                                [".$role['role_name']."] ".$role['role_description']."
                             </span>
                     ";
                 }
@@ -383,19 +383,19 @@ class PermissionsViews extends View {
             foreach ($roles as $role) {
                 if (in_array($role['role_name'], $access_to)) {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
+                            <span class='pseudo-input' style='display:inline-block; width:15em !important;'>
                                 <input type='checkbox' name='action_access_to[]' value='".$role['role_name']."' checked />
                                 <i class='fas ".$role['role_icon']."'></i>
-                                ".$role['role_description']."
+                                [".$role['role_name']."] ".$role['role_description']."
                             </span>
                     ";
                 }
                 else {
                     parent::$html .= "
-                            <span class='pseudo-input' style='width:calc(12.5em - 20px);'>
+                            <span class='pseudo-input' style='display:inline-block; width:15em !important;'>
                                 <input type='checkbox' name='action_access_to[]' value='".$role['role_name']."' />
                                 <i class='fas ".$role['role_icon']."'></i>
-                                ".$role['role_description']."
+                                [".$role['role_name']."] ".$role['role_description']."
                             </span>
                     ";
                 }

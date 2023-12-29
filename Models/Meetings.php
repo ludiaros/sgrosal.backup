@@ -283,6 +283,119 @@ class MeetingModel {
         );
     }
 
+    public static function export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date) {
+
+        require_once __DIR__ . '/../vendor/autoload.php';
+
+        $phpWord = new \PhpOffice\PhpWord\PhpWord();
+
+        $section = $phpWord->addSection();
+
+        $header = $section->addHeader();
+        $table = $header->addTable(['borderColor'=>'C0C0C0', 'borderSize'=>5]);
+        $table->addRow();
+        $table->addCell(1500, ['valign'=>'center'])->addImage(
+            "$home/Resources/img/logo.png",
+            ['height'=>52, 'align'=>'center']
+        );
+        $table->addCell(5000, ['valign'=>'center'])->addText(
+            "ARTESANÍAS Y VIVERO EL ROSAL S.A.S.<w:br/>NIT.900.485.012-4<w:br/><w:br/>ACTA DE REUNIÓN",
+            ['bold'=>TRUE],
+            ['align'=>'center']
+        );
+        $table->addCell(2500, ['valign'=>'center'])->addText(
+            "CÓDIGO: TH-SST-F06<w:br/>VERSIÓN: 1.0<w:br/><w:br/>FECHA: ".date("d/m/Y", strtotime($meeting['meeting_date'])),
+            ['bold'=>TRUE]
+        );
+
+        $section->addText(
+            "ACTA No. ".$meeting['meeting_id'].": ".strtoupper($meeting['meeting_description']),
+            ['bold'=>TRUE],
+            ['align'=>'end']
+        );
+
+        if ($types!=null) {
+            $table = $section->addTable(['borderColor'=>'000000', 'borderSize'=>5]);
+            foreach ($types as $type) {
+                $table->addRow();
+                $table->addCell(7000)->addText(html_entity_decode($type['type_description']), ['valign'=>'center']);
+                $table->addCell(2000)->addText("");
+            }
+        }
+
+        $section->addTextBreak();
+
+        $section->addText("En las instalaciones de la empresa, a los ".$date['day']." días del mes de ".$date['month']." del año ".$date['year']." siendo las ".substr($meeting['start_hour'] ?? '', 0, 5).", se llevó a cabo reunión para tratar el siguiente orden del día:");
+
+        $i=0;
+        foreach ($topics as $topic) {
+            if ($topic['type'] == 'Orden del dia' && $topic['status']==2) {
+                $i++;
+                $section->addText("$i. ".html_entity_decode($topic['topic']));
+            }
+        }
+
+        $section->addTextBreak();
+
+        if ($assistants!=null) {
+            $section->addText("Asistentes", ['bold'=>TRUE]);
+
+            $table = $section->addTable(['borderColor'=>'000000', 'borderSize'=>5]);
+            $table->addRow();
+            $table->addCell(6000)->addText("Nombre", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            $table->addCell(3000)->addText("Firma", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            foreach ($assistants as $assistant) {
+                $table->addRow();
+                $table->addCell(6000)->addText(html_entity_decode($assistant['assistant_name']), null, ['spaceAfter' => 150,'spaceBefore' => 150]);
+                $table->addCell(3000)->addText("");
+            }
+        }
+
+        $section->addTextBreak();
+
+        $section->addText("Se socializan los siguientes puntos:", ['bold'=>TRUE, 'italic'=>TRUE]);
+
+        foreach ($topics as $topic) {
+            if ($topic['type'] == 'Desarrollo' && $topic['status']==2) {
+                $section->addListItem(html_entity_decode($topic['topic']));
+            }
+        }
+
+        $section->addTextBreak();
+
+        if ($assigned_tasks!=null) {
+            $section->addText("Compromisos", ['bold'=>TRUE]);
+
+            $table = $section->addTable(['borderColor'=>'000000', 'borderSize'=>5]);
+            $table->addRow();
+            $table->addCell(1000)->addText("No.", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            $table->addCell(3000)->addText("Actividad", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            $table->addCell(3000)->addText("Responsable", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            $table->addCell(1000)->addText("Fecha de realización", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            $table->addCell(1000)->addText("Fecha de seguimiento", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+            $table->addCell(1000)->addText("Firma", ['bold'=>TRUE], ['spaceAfter' => 50,'spaceBefore' => 50]);
+
+            $i=0;
+            foreach ($assigned_tasks as $task) {
+                $i++;
+                $table->addRow();
+                $table->addCell(1000)->addText("$i");
+                $table->addCell(3000)->addText(html_entity_decode($task['task_description'] ?? ''));
+                $table->addCell(3000)->addText($task['name'] ?? '');
+                $table->addCell(1000)->addText("");
+                $table->addCell(1000)->addText("");
+                $table->addCell(1000)->addText("");
+            }
+        }
+
+        $filename = "files/ACTA_".$meeting['meeting_id'].".docx";
+        // Saving the document as OOXML file...
+        $writer = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
+        $writer->save($filename);
+
+        return $filename;
+    }
+
     public static function get_meeting_types() {
 
         return DB::select(

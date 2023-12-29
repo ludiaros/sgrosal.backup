@@ -6,20 +6,21 @@
 
     <div class="card-body grid m-0 p-0">
         <form id="form_add_schedule" class="row m-0" method="POST" action="{{path}}/edit/{{schedule.schedule_id}}">
-            <div class="col-sm-5 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Programación {{schedule.schedule_id}}</h2>
+            <div class="col-sm-4 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Resumen</h2>
+
                 <input type="hidden" id="schedule_id" name="schedule_id" value="{{schedule.schedule_id}}" />
-                <div class="d-inline-flex flex-row gap-2 my-2">
-                    <div class="input-group">
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <input class="form-control p-0 px-2" type="text" size="45"  name="title" value="{{schedule.title}}"
-                         required/>
+                        <input class="form-control p-0 px-2" type="text" size="45" name="title" value="{{schedule.title|raw}}" required />
                     </div>
                 </div>
 
-                <br>
+                <br />
 
-                <div class="d-inline-flex flex-row gap-2 my-2">
+                <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="department_id">
@@ -30,127 +31,148 @@
                     </div>
                 </div>
 
-                <br>
-
-                <div class="d-inline-flex flex-row gap-2 my-2">
-                    <div class="input-group">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 ps-2 pe-1" type="date" name="start_date" value="{{schedule.start_date}}" required />
-                        <input class="form-control p-0 ps-2 pe-1" type="date" name="end_date" value="{{schedule.end_date}}" required />
-                    </div>
-                </div>
-
                 <br />
 
-                <div class="d-inline-flex flex-row gap-2 my-2">
-                    <div class="input-group">
-                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="time_frame_start" value="{{schedule.time_frame_start}}" required/>
-                        <input class="form-control p-0 px-2" type="time" name="time_frame_end" value="{{schedule.time_frame_end}}" required/>
-                    </div>
-                </div>
-
-                <br />
-
-            </div>
-            <div class="col-sm-7 border">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="date_ini" value="{{schedule.date_ini}}" required />
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="date_end" value="{{schedule.date_end}}" required />
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="time_ini" value="{{schedule.time_ini}}" required />
+                        <input class="form-control p-0 px-2" type="time" name="time_end" value="{{schedule.time_end}}" required />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-8 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Agregar empleado</h2>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
-                        <span class="form-control w-auto p-0 px-2 select search" id="employees">
-                            {% if employee == null %}
-                            <input type="hidden" id="employee_id" name="employee_id" value="" />
-                            <input class="border-0" id="employee_id_visible" type="text" size="45"
-                                placeholder="Seleccione trabajador..." autocomplete="off"/>
+                        <span class="form-control w-auto p-0 px-2 select search" id="workers">
+                            {% if worker == null %}
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="45" placeholder="Seleccione empleado..." autocomplete="off" />
                             {% else %}
-                            <input type="hidden" id="scheduled_worker_id" name="scheduled_employee_id" value="{{employee.scheduled_workers_id}}" />
-                            <input class="border-0" id="employee_id_visible" type="text" size="25" value="[C.C {{employee.document_number}}] {{employee.name|raw}}" readonly/>
+                            <input type="hidden" id="scheduled_workers_id" name="scheduled_workers_id" value="{{worker.scheduled_workers_id}}" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="45" value="[{{worker.document_type}} {{worker.document_number}}] {{worker.name|raw}}" readonly />
                             {% endif %}
 
-                            <ul class="select-content list-group list-group-flush">
-                                {% for employee in employees %}
-                                <li class="employee_ids list-group-item m-0 p-1" data-value="{{employee[0]}}">
-                                    [C.C {{employee[3]}}]<br />{{employee[4]|raw}}
-                                </li>
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name|raw}}</li>
                                 {% endfor %}
                             </ul>
                         </span>
                     </div>
                 </div>
+
                 <br />
-                <div class="d-inline-flex flex-row gap-2">
+
+                <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="work_day">
                             {% for day in days_week %}
-                            <option value="{{day}}" {{day == employee.day ? 'selected': ''}}>{{day}}</option>
+                            <option value="{{day}}" {{day == worker.day ? 'selected': ''}}>{{day}}</option>
                             {% endfor %}
                         </select>
                     </div>
                 </div>
-                <div class="d-inline-flex flex-row gap-2 my-2">
-                    <div class="input-group">
-                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
-                        <input class="form-control p-0 px-2" type="time" name="hour_entrance" value="{{employee.hour_entrance != null ? employee.hour_entrance: ''}}" />
-                        <input class="form-control p-0 px-2" type="time" name="hour_departure" value="{{employee.hour_departure != null ? employee.hour_departure: ''}}" />
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-list-check"></i></label>
+                        <label class="input-group-text p-0 px-2">Horas contrato</label>
+                        <input class="form-control p-0 ps-2" type="number" name="normal" min="0" max="10" step="0.01" value="{{worker.normal != null ? worker.normal : '9'}}" />
+                        <label class="input-group-text p-0 px-2">Horas extra</label>
+                        <input class="form-control p-0 ps-2" type="number" name="extra" min="0" max="10" step="0.01" value="{{worker.extra != null ? worker.extra : '0'}}" />
                     </div>
                 </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini1" value="{{worker.hour_ini1 != null ? worker.hour_ini1: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end1" value="{{worker.hour_end1 != null ? worker.hour_end1: ''}}" />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-clock"></i></label>
+                        <input class="form-control p-0 px-2" type="time" name="hour_ini2" value="{{worker.hour_ini2 != null ? worker.hour_ini2: ''}}" />
+                        <input class="form-control p-0 px-2" type="time" name="hour_end2" value="{{worker.hour_end2 != null ? worker.hour_end2: ''}}" />
+                    </div>
+                </div>
+
                 <br />
+
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    {% if employee == null %}
-                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus button create"></i> AGREGAR</button>
+                    {% if worker == null %}
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                     {% else %}
-                    <button class="btn btn-sm btn-outline-success" name="action" value="UPDATE"><i class="fas fa-refresh button"></i> ACTUALIZAR</button>
+                    <button class="btn btn-sm btn-outline-success" name="action" value="UPDATE"><i class="fas fa-refresh"></i> ACTUALIZAR</button>
                     {% endif %}
                 </div>
-                <div class="input-group my-2">
-                    <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
-                        <table class="table table-hover w-100 m-0 p-0" id="item-list">
-                            <thead class="text-uppercase">
-                                <tr class="sticky-top z-3">
-                                    <th>CC</th>
-                                    <th>Nombre</th>
-                                    <th>Día</th>
-                                    <th>H. ent.</th>
-                                    <th>H. sal.</th>
-                                    <th class="actions"></th>
-                                    <th class="actions"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for employee in selected_employees %}
-                                <tr>
-                                    <td class="py-1">{{employee.document_number}}</td>
-                                    <td><p class="m-0 p-0">{{employee.name}}</p></td>
-                                    <td class="py-1">
-                                        {% if (employee.day != '') %}
-                                        <p class="m-0 p-0">
-                                            {{employee.day|raw}}</p>
-                                        {% endif %}
-                                    </td>
-                                    <td class="py-1">
-                                        {{employee.hour_entrance|slice(0, 5)}}
-                                    </td>
-                                    <td class="py-1">
-                                        {{employee.hour_departure|slice(0, 5)}}
-                                    </td>
-                                    <td class="py-1">
-                                        <a class="btn btn-sm btn-outline-dark m-0 p-0 px-1 local action edit" title="Editar programación del empleado" href="{{path}}/edit/{{schedule.schedule_id}}/{{employee.scheduled_workers_id}}"><i class="fas fa-edit"></i> 
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <a class="btn btn-sm btn-outline-danger m-0 p-0 px-1" title="Eliminar empleado" href="{{path}}/delete/{{schedule.schedule_id}}/{{employee.scheduled_workers_id}}"><i class="fas fa-times"></i> 
-                                        </a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+
+                <div style="height:20.65em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>[Documento] Nombre</th>
+                                <th>Día</th>
+                                <th>H. ent.</th>
+                                <th>H. sal.</th>
+                                <th>H. ent.</th>
+                                <th>H. sal.</th>
+                                <th class="text-end">Normal + Extra</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for worker in scheduled_workers %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0">[{{worker.document_type}} {{worker.document_number}}]</p>
+                                    <p class="m-0 p-0">{{worker.name|raw}}</p>
+                                </td>
+                                <td>
+                                    {% if (worker.day != '') %}
+                                    <p class="m-0 p-0">{{worker.day|raw}}</p>
+                                    {% endif %}
+                                </td>
+                                <td>{{worker.hour_ini1|slice(0, 5)}}</td>
+                                <td>{{worker.hour_end1|slice(0, 5)}}</td>
+                                <td>{{worker.hour_ini2|slice(0, 5)}}</td>
+                                <td>{{worker.hour_end2|slice(0, 5)}}</td>
+                                <td class="text-end">
+                                    <span class="quantity m-0 p-0">{{worker.normal}}</span> + <span class="quantity outcome m-0 p-0">{{worker.extra}}</span>
+                                </td>
+                                <td class="py-1">
+                                    <a class="btn btn-sm btn-outline-dark m-0 p-0 px-1 local action edit" title="Editar programación del empleado" href="{{path}}/edit/{{schedule.schedule_id}}/{{worker.scheduled_workers_id}}"><i class="fas fa-edit"></i></a>
+                                    <a class="btn btn-sm btn-outline-danger m-0 p-0 px-1 local action delete" title="Eliminar empleado" href="{{path}}/delete/{{schedule.schedule_id}}/{{worker.scheduled_workers_id}}"><i class="fas fa-times"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
+
             <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save button create"></i> GUARDAR</button>
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save"></i> GUARDAR</button>
             </div>
         </form>
     </div>

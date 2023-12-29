@@ -39,7 +39,7 @@ class LoansViews extends View {
         );
     }
 
-    public static function form_view_loan($path, $loan, $periods, $payments) {
+    public static function form_view_loan($path, $loan, $periods, $payments, $extensions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/loans');
         $twig = new Environment($loader);
@@ -50,7 +50,8 @@ class LoansViews extends View {
                 'path' => $path,
                 'loan' => $loan,
                 'periods' => $periods,
-                'payments' => $payments
+                'payments' => $payments,
+                'extensions' => $extensions
             ]
         );
     }

@@ -77,8 +77,8 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-users"></i></label>
-                        <div class="form-control">
-                            <span class="form-control p-0 px-1 select search" id="assistants">
+                        <div class="form-control p-0">
+                            <span class="form-control rounded-0 rounded-end p-0 px-1 select search" id="assistants">
                                 <input type="hidden" id="assistant_id" name="assistant_id" />
                                 <input class="border-0" id="assistant_id_visible"name="assistant_name" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" />
 
@@ -106,9 +106,8 @@
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Orden del d&iacute;a</h2>
 
-                <div style="height:32.75em; overflow-y:scroll;">
-
-                    <textarea name="topics" placeholder="{{'Invitados (Opcional)...\r\nOrden del d&iacute;a...'|raw}}" rows="25" cols="70">{{meeting!=null ? meeting.topics : ''}}</textarea>
+                <div style="height:32.2em; overflow-y:scroll;">
+                    <textarea class="form-control" name="topics" placeholder="{{'Invitados (Opcional)...\r\nOrden del d&iacute;a...'|raw}}" rows="15" cols="70">{{meeting!=null ? meeting.topics : ''}}</textarea>
                 </div>
             </div>
 

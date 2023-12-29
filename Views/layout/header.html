@@ -1,0 +1,60 @@
+<header>
+    {% if (user != null) %}
+    <span id="info">
+        <div class="text-success fw-bold gap-0 m-0 p-0 me-4">
+            <p class="m-0 p-0" style="font-size:0.9em;">{{name}}</p>
+            <p class="m-0 p-0 fst-italic" style="font-size:0.8em;">{{user}} [{{role}}]</p>
+        </div>
+
+        <div class="d-inline-flex flex-row pt-1 gap-3">
+            {% if (role in ['devel', 'AX01', 'SI01']) %}
+            <a id="settings" href="{{home}}/devel/permissions"><i class="fas fa-gears action admin"></i></a>
+            {% endif %}
+
+            <a id="messages" href="{{home}}/admin/messages#last">
+                <i class="fas fa-comments"></i>
+                <span id="message-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-transparent"></span>
+            </a>
+
+            {% if (comment_resume != null) %}
+            <a id="notifications" data-bs-toggle="modal" data-bs-target="#modal-comments">
+                <i class="fas fa-triangle-exclamation action notifications"></i>
+                <span id="notification-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-danger">{{comment_resume|length}}</span>
+            </a>
+            {% else %}
+            <a id="notifications">
+                <i class="fas fa-triangle-exclamation action notifications"></i>
+                <span id="notification-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-danger">0</span>
+            </a>
+            {% endif %}
+
+            <a href="{{home}}/reload">
+                <i class="fas fa-rotate"></i>
+            </a>
+
+            <a href="{{home}}/logout">
+                <i class="fas fa-power-off"></i>
+            </a>
+
+            <a role="button" data-bs-toggle="offcanvas" href="#navigation" aria-controls="navigation" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </a>
+        </div>
+    </span>
+    {% else %}
+    {% if (text != '') %}
+    <span id="info">
+        <a id="register" href="http://viveroelrosal.com">{{text}}</a>
+    </span>
+    <!--
+    <span id="info">
+        <a id="register" href="{{home}}/register">{{text}}</a>
+    </span>
+    -->
+    {% else %}
+    <span id="info">
+        <a href="{{home}}/login"><i class="fas fa-sign-in-alt action login"></i></a>
+    </span>
+    {% endif %}
+    {% endif %}
+</header>

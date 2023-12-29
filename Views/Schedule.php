@@ -10,6 +10,8 @@ class ScheduleViews extends View {
 
     public static function form_add_schedule($path, $workers, $departments, $scheduled_workers, $resume) {
 
+        $days_week = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
 
@@ -20,14 +22,16 @@ class ScheduleViews extends View {
                 'workers' => $workers,
                 'departments' => $departments,
                 'resume' => $resume,
-                'scheduled_workers' => $scheduled_workers
+                'scheduled_workers' => $scheduled_workers,
+                'days_week' => $days_week
             ]
         );
     }
 
-    public static function form_edit_schedule($path,$schedule, $workers, $worker, $departments, $selected_workers) {
+    public static function form_edit_schedule($path,$schedule, $workers, $worker, $departments, $scheduled_workers) {
 
-        $days_week = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+        $days = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
         $twig = new Environment($loader);
 
@@ -39,8 +43,8 @@ class ScheduleViews extends View {
                 'workers' => $workers,
                 'worker' => $worker,
                 'departments' => $departments,
-                'selected_workers' => $selected_workers,
-                'days_week' => $days_week
+                'scheduled_workers' => $scheduled_workers,
+                'days_week' => $days
             ]
         );
     }
@@ -61,6 +65,43 @@ class ScheduleViews extends View {
         );
     }
 
+    public static function form_add_manual_review($path, $workers, $reviews, $filter) {
+
+        $days = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
+        $loader = new FilesystemLoader(__DIR__ . '/schedule');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_manual_review.html',
+            [
+                'path' => $path,
+                'days' => $days,
+                'workers' => $workers,
+                'reviews' => $reviews,
+                'filter' => $filter
+            ]
+        );
+    }
+
+    public static function form_review_log($path, $reviews, $filter) {
+
+        $days = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
+        $loader = new FilesystemLoader(__DIR__ . '/schedule');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_review_log.html',
+            [
+                'path' => $path,
+                'days' => $days,
+                'reviews' => $reviews,
+                'filter' => $filter
+            ]
+        );
+    }
+
     public static function form_filter($path, $filter) {
 
         $loader = new FilesystemLoader(__DIR__ . '/schedule');
@@ -71,21 +112,6 @@ class ScheduleViews extends View {
             [
                 'path' => $path,
                 'filter' => $filter
-            ]
-        );
-    }
-
-    public static function form_review_log($path, $review_schedule, $filter_historial) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/schedule');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_review_log.html',
-            [
-                'path' => $path,
-                'review_schedule' => $review_schedule,
-                'filter' => $filter_historial
             ]
         );
     }

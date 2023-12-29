@@ -360,6 +360,30 @@ class Controller {
                         );
                         LoansViews::close_container();
                     }
+                    if ($paths[3]=='extension') {
+                        $extension = LoansModel::get_extension($paths[4])[0];
+
+                        LoansViews::open_container($home, $path, $group, $title);
+                        LoansViews::form_view_ticket(
+                            $path,
+                            $type_name = 'RECIBO DE CAJA',
+                            $type = 'RCPR',
+                            $id = $extension['loan_id'],
+                            $reff = $extension['loan_id'],
+                            $date = $extension['extension_date'],
+                            $income = 0,
+                            $outcome = $extension['extra_quantity'],
+                            $balance = $extension['balance'],
+                            $document_type = $extension['document_type'],
+                            $document_number = $extension['document_number'],
+                            $name = $extension['name'],
+                            $phone = $extension['phone'],
+                            $center = 'FONDO DE EMPLEADOS',
+                            $category_description = 'PRÉSTAMO',
+                            $details = $extension['observations']
+                        );
+                        LoansViews::close_container();
+                    }
 
                     echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                     break;
@@ -390,9 +414,10 @@ class Controller {
                     $loan = LoansModel::get_loan($paths[3]);
                     $periods = LoansModel::get_periods();
                     $payments = LoansModel::get_payments($paths[3], $date_end);
+                    $extensions = LoansModel::get_extensions($paths[3]);
 
                     LoansViews::open_container($home, $path, $group, $title);
-                    LoansViews::form_view_loan($path, $loan[0], $periods, $payments);
+                    LoansViews::form_view_loan($path, $loan[0], $periods, $payments, $extensions);
                     LoansViews::close_container();
                     break;
 

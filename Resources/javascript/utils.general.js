@@ -62,9 +62,7 @@ window.addEvent(
                 function (e) {
                     const day = e.target.value;
                     const selectedWorkers = JSON.parse(
-                    document
-                        .querySelector('#schedule_day_select')
-                        .getAttribute('data-selected-workers')
+                        document.querySelector('#schedule_day_select').getAttribute('data-selected-workers')
                     );
                     if (day === "Select day") {
                         list_workers_based_day(selectedWorkers);
@@ -614,20 +612,6 @@ window.addEvent(
             );
         }
 
-        if ($('check_worked_complete_hours')!=null) {
-            $('check_worked_complete_hours').addEvent(
-                'change',
-                function(ce) {
-                    $$('input[name="worked_complete_hours[]"]').each(
-                        function(cb) {
-                            console.log(cb)
-                            cb.checked = $('check_worked_complete_hours').checked;
-                        }
-                    );
-                }
-            );
-        }
-
         if ($('check_zones')!=null) {
             $('check_zones').addEvent(
                 'change',
@@ -843,11 +827,19 @@ window.addEvent(
             }
         }
 
+        if ($('message-count')!=null) {
+            add_messages();
+        }
+
         if ($('notification-count')!=null) {
             add_notifications();
         }
+
         if (document.querySelector('select[name=account]')!=null) {
             document.querySelector('select[name=account]').addEventListener('change', (select)=>{
+                if (document.querySelector('input[name=quantity]')!=null) {
+                    document.querySelector('input[name=quantity]').value = 0;
+                }
                 document.querySelector('button[value=SEARCH]').click();
             });
         }
@@ -858,27 +850,33 @@ function list_workers_based_day(list_workers) {
     let schedule_tbody = document.querySelector('#schedule_tbody');
     schedule_tbody.innerHTML = '';
 
-    let i = 0;
+    let i = -1;
     list_workers.forEach((worker) => {
         i++;
         const newRow = document.createElement('tr');
         newRow.innerHTML = `
-            <td class="text-center"><input type="checkbox" name="worked_complete_hours[]" value="210" checked></td>
-            <td><p class="m-0 p-0">${worker.document_number}</p></td>
-            <td><p class="m-0 p-0">${worker.name}</p></td>
+            <td class="text-center"><input type="checkbox" name="hours[${i}]" checked /></td>
+            <td>
+                <p class="m-0 p-0">[${worker.document_number}]</p>
+                <p class="m-0 p-0">${worker.name}</p>
+            </td>
             <td><p class="m-0 p-0">${worker.day}</p></td>
             <td>
-                <input type="hidden" name="scheduled_workers_id[${i}]" value="${worker.scheduled_workers_id}" />
-                <input type="hidden" name="hour_extra[${i}]" value="${worker.extra}" />
-                <input type="time" name="hour_ini[${i}]" value="${worker.hour_ini}" />
-                <input type="time" name="hour_end[${i}]" value="${worker.hour_end}" />
+                <input type="hidden" name="type[${i}]" value="a" />
+                <input type="hidden" name="worker_id[${i}]" value="${worker.worker_id}" />
+                <input type="hidden" name="day[${i}]" value="${worker.day}" />
+                <input type="hidden" name="normal[${i}]" value="${worker.normal}" />
+                <input type="hidden" name="extra[${i}]" value="${worker.extra}" />
+                <input type="time" name="hour_ini1[${i}]" value="${worker.hour_ini1}" />
+                <input type="time" name="hour_end1[${i}]" value="${worker.hour_end1}" />
             </td>
             <td>
-                <p class="m-0 p-0"> <em><strong>${worker.diff_hour.slice(0,5)} Horas</strong></em></p>
+                <input type="time" name="hour_ini2[${i}]" value="${worker.hour_ini2}" />
+                <input type="time" name="hour_end2[${i}]" value="${worker.hour_end2}" />
             </td>
-            <td>
-                <p class="m-0 p-0">${worker.extra == 1 ? "SI" : "NO"}</p>
-            </td>
+            <td class="quantity">${Number.parseFloat(worker.diff_hour).toFixed(2).replace('.', ',')} Horas</td>
+            <td class="quantity">${Number.parseFloat(worker.normal).toFixed(2).replace('.', ',')}</td>
+            <td class="quantity outcome">${Number.parseFloat(worker.extra).toFixed(2).replace('.', ',')}</td>
         `;
         schedule_tbody.appendChild(newRow);
     });

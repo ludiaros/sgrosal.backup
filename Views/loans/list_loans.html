@@ -7,8 +7,8 @@
                 <th>Fecha<br/>Empleado</th>
                 <th>Interés - Periodo<br/>Cuota</th>
                 <th>Último pago</th>
-                <th class="quantity">Intereses<br/>Mora</th>
                 <th class="quantity">Cantidad</th>
+                <th class="quantity">Intereses</th>
                 <th class="quantity">Abonos</th>
                 <th class="quantity">Saldo</th>
                 <th class="actions"></th>
@@ -41,14 +41,10 @@
                     {{loan.last_payment}}
                     {% endif %}
                 </td>
-                <td class="quantity">
-                    $ {{loan.interests|number_format(2, ",", ".")}}
-                    <br/>
-                    $ {{loan.penalties|number_format(2, ",", ".")}}
-                </td>
                 <td class="quantity outcome">$ {{loan.quantity|number_format(0, ",", ".")}}</td>
+                <td class="quantity outcome">$ {{(loan.interests + loan.penalties)|number_format(0, ",", ".")}}</td>
                 <td class="quantity income">$ {{loan.paid|number_format(0, ",", ".")}}</td>
-                <td class="quantity {{(loan.paid < loan.quantity ? 'outcome' : 'income')}}">$ {{(loan.paid-loan.quantity)|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{(loan.paid < loan.quantity ? 'outcome' : 'income')}}">$ {{(loan.paid - (loan.quantity + loan.interests + loan.penalties))|number_format(0, ",", ".")}}</td>
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((loan.status in action.if_status) and action.type=="table") %}
@@ -68,12 +64,11 @@
                 <td></td>
                 <td></td>
                 <td></td>
-                <td></td>
                 <td class="quantity">TOTAL</td>
-                <td class="quantity">$ {{totals.revenue|number_format(2, ",", ".")}}</td>
                 <td class="quantity outcome">$ {{totals.quantity|number_format(0, ",", ".")}}</td>
+                <td class="quantity outcome">$ {{totals.interest|number_format(0, ",", ".")}}</td>
                 <td class="quantity income">$ {{totals.paid|number_format(0, ",", ".")}}</td>
-                <td class="quantity {{(totals.paid<totals.quantity ? 'outcome' : 'income')}}">$ {{(totals.paid-totals.quantity)|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{(totals.paid < totals.quantity ? 'outcome' : 'income')}}">$ {{(totals.quantity + totals.interest - totals.paid)|number_format(0, ",", ".")}}</td>
                 <td></td>
             </tr>
         </tfoot>

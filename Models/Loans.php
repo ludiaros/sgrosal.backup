@@ -228,7 +228,7 @@ class LoansModel {
                     loan_payments.due_date=DATE_ADD(DATE(NOW()), INTERVAL $period),
                     loan_payments.debt=debt+$extension,
                     loan_payments.balance=balance+$extension
-                WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.status=165
+                WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
             "
         );
 
@@ -342,7 +342,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, IFNULL(extension.extension_date, loans.loan_date) AS loan_date,
+                    loans.loan_id, loans.loan_date,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
@@ -381,6 +381,25 @@ class LoansModel {
         );
     }
 
+    public static function get_extension($extension_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    loan_extensions.extension_id, loan_extensions.loan_id,
+                    loan_extensions.extension_date,
+                    loan_extensions.extra_quantity, loan_extensions.balance,
+                    loan_extensions.observations,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone
+                FROM loan_extensions
+                LEFT JOIN loans ON loans.loan_id=loan_extensions.loan_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                WHERE loan_extensions.extension_id=$extension_id
+            "
+        );
+    }
+
     public static function get_loans($filter=null) {
 
         self::update_payment_status($filter['date_end']);
@@ -396,8 +415,8 @@ class LoansModel {
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period, loans.last_payment,
                     last.payment_date, last.expected, last.received,
                     SUM(loan_payments.capital) AS paid,
-                    SUM(loan_payments.interest) AS interests,
-                    SUM(loan_payments.penalty) AS penalties,
+                    IFNULL(pending.interest, 0) AS interests,
+                    IFNULL(pending.penalty, 0) AS penalties,
                     loans.mng_reference,
                     created.username AS created_by, loans.creation_date,
                     loans.observations,
@@ -408,6 +427,11 @@ class LoansModel {
                     SELECT MAX(payment_id)
                     FROM loan_payments
                     WHERE received>0 AND loan_payments.loan_id=loans.loan_id
+                )
+                LEFT JOIN loan_payments AS pending ON pending.loan_id=loans.loan_id AND pending.payment_id=(
+                    SELECT MAX(payment_id)
+                    FROM loan_payments
+                    WHERE received=0 AND loan_payments.loan_id=loans.loan_id
                 )
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
@@ -455,6 +479,27 @@ class LoansModel {
         );
     }
 
+    public static function get_extensions($loan_id) {
+
+        $where = "loan_extensions.loan_id=$loan_id";
+        $order = "loan_extensions.extension_date DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    loan_extensions.extension_id,
+                    loan_extensions.extension_date,
+                    loan_extensions.extra_quantity, loan_extensions.balance,
+                    loan_extensions.observations,
+                    user_accounts.username AS created_by
+                FROM loan_extensions
+                LEFT JOIN user_accounts ON user_accounts.user_id=loan_extensions.created_by
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_totals($filter=null) {
 
         $where = self::get_filter_query($filter);
@@ -464,8 +509,10 @@ class LoansModel {
                 SELECT
                     SUM(quantity) AS quantity,
                     SUM(payments.capital) AS paid,
-                    SUM(payments.interests+payments.penalties) AS revenue
+                    SUM(payments.interests+payments.penalties) AS revenue,
+                    SUM(pending.interests+pending.penalties) AS interest
                 FROM loans
+
                 LEFT JOIN (
                     SELECT
                         loan_id,
@@ -475,6 +522,17 @@ class LoansModel {
                     FROM loan_payments
                     GROUP BY loan_id
                 ) AS payments ON payments.loan_id=loans.loan_id
+
+                LEFT JOIN (
+                    SELECT
+                        loan_id,
+                        SUM(interest) AS interests,
+                        SUM(penalty) AS penalties
+                    FROM loan_payments
+                    WHERE received=0
+                    GROUP BY loan_id
+                ) AS pending ON pending.loan_id=loans.loan_id
+
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
                 WHERE $where

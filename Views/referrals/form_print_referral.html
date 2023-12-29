@@ -1,14 +1,14 @@
-<div class='printable'>
+<div class="printable printable-md">
     <br/>ARTESANÍAS Y VIVERO EL ROSAL S.A.S
     <br/>NIT. 900485012
     <br/>
-    <br/><label class='small'>Fecha: </label>{{referral.referral_date}}
-    <br/><label class='small'>Nro. Doc.: </label>{{referral.referral_type}} {{referral.referral_id}}
+    <br/><label>Fecha: </label>{{referral.referral_date}}
+    <br/><label>Nro. Doc.: </label>{{referral.referral_type}} {{referral.referral_id}}
     <br/>
-    <br/><label class='small'>Cliente: </label>{{referral.client_name}}
+    <br/><label>Cliente: </label>{{referral.client_name}}
     <br/>
     <br/>
-    <table class='data'>
+    <table class="data">
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th>COD.<br/>DESCRIPCI&Oacute;N</th>
@@ -33,7 +33,7 @@
         </tbody>
     </table>
     {% if (balance != '') %}
-    <br/><label class='small'>Saldo: </label>$ {{balance|number_format(0, ',', '.')}}
+    <br/><label class="small">Saldo: </label>$ {{balance|number_format(0, ',', '.')}}
     {% endif %}
     <br/>
     <br/>

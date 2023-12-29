@@ -238,36 +238,45 @@ class WorkersModel {
         );
     }
 
-    public static function add_contract($worker_id, $start_date, $end_date, $department_id, $position_name, $contract_type, $wage, $eps, $afp, $ccf, $arp, $risk_level) {
-
+    public static function add_contract($created_by, $document_number, $department_id, $position_name, $wage, $start_date, $end_date, $contract_type_id, $eps, $afp, $ccf, $arp, $risk_level) {
+DB::set_debug(true);
         DB::insert(
             "
                 INSERT INTO contracts (
-                    worker_id,
-                    position_name,
+                    document_number,
                     department_id,
-                    contract_type_id,
-                    risk_score,
-                    eps,
-                    afp,
-                    arp,
+                    position_name,
+                    wage,
                     start_date,
                     end_date,
-                    wage,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
                     status
                 )
                 VALUES (
-                    $worker_id,
-                    '".htmlentities($position_name)."',
+                    '$document_number',
                     $department_id,
-                    $contract_type,
-                    '$risk_level',
-                    '$eps',
-                    '$afp',
-                    '$arp',
+                    '".htmlentities($position_name)."',
+                    ".($wage!='' ? $wage : '1160000').",
                     '$start_date',
                     ".($end_date!='' ? "'$end_date'" : 'NULL').",
-                    ".($wage!='' ? $wage : '1160000')."
+                    $contract_type_id,
+                    '$eps',
+                    '$afp',
+                    '$ccf',
+                    '$arp',
+                    '$risk_level',
+                    101,
+                    $created_by,
+                    NOW(),
+                    2
                 )
             "
         );
@@ -599,6 +608,18 @@ class WorkersModel {
         );
     }
 
+    public static function get_department($department_id) {
+
+        return DB::select(
+            "
+                SELECT departments.department_id, departments.department_code, departments.department_name
+                FROM departments
+                WHERE department_id=$department_id
+                ORDER BY departments.department_name
+            "
+        );
+    }
+
     public static function get_departments($filter=null) {
 
         $where = "status=2";
@@ -606,16 +627,20 @@ class WorkersModel {
         if ($filter!=null) {
 
             if (isset($filter['has_storage']) && $filter['has_storage']!==null) {
-                $where .= " AND has_storage=".$filter['has_storage']."";
+                $where .= " AND departments.has_storage=".$filter['has_storage']."";
+            }
+
+            if (isset($filter['exclude']) && count($filter['exclude'])>0) {
+                $where .= " AND departments.department_id NOT IN (".implode(', ', $filter['exclude']).")";
             }
         }
 
         return DB::select(
             "
-                SELECT department_id, department_name
+                SELECT departments.department_id, departments.department_code, departments.department_name
                 FROM departments
                 WHERE $where
-                ORDER BY department_name
+                ORDER BY departments.department_name
             "
         );
     }

@@ -124,6 +124,7 @@ class CashboxModel {
                         category_id=$category_id AND
                         department_id=$department_id AND
                         details='".htmlentities($details)."' AND
+                        creation_date='$creation_date' AND
                         status=120
                 "
             );
@@ -462,20 +463,21 @@ class CashboxModel {
                 $income = PG::query(
                     "
                         SELECT
-                            '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                            DATE(mngmcn.mcnfecha) AS fecha, '$account_id' AS mcncuenta,
                             NULL AS mcntipodoc, NULL AS mcnnumedoc,
                             '0' AS vincedula,
                             'INGRESOS TOTALES' AS tipo,
-                            SUM(mcnvaldebi) AS mcnvaldebi,
+                            SUM(mngmcn.mcnvaldebi) AS mcnvaldebi,
                             0 AS mcnvalcred,
                             NULL AS mcnmoduser, NULL AS mcnmodfec, 'INGRESOS TOTALES' AS docdetalle
                         FROM $m_schema.mngmcn
                         WHERE
                             mngmcn.mcncuenta='$account_id' AND
-                            mngmcn.mcnfecha>='$date_ini' AND
-                            mngmcn.mcnfecha<='$date_end' AND
-                            mngmcn.mcntipodoc NOT LIKE 'E%'
-                        HAVING SUM(mcnvaldebi)>0
+                            mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
+                            mngmcn.mcnnewfec<='$date_end 23:59:59' AND
+                            mngmcn.mcntipodoc NOT IN ('EJN.', 'EBT', 'ESJ', 'ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5', 'GBT', 'GSJ')
+                        GROUP BY DATE(mngmcn.mcnfecha)
+                        HAVING SUM(mngmcn.mcnvaldebi)>0
                     ",
                     $server
                 );
@@ -485,20 +487,21 @@ class CashboxModel {
                 $outcome = PG::query(
                     "
                         SELECT
-                            '$date_end' AS fecha, '$account_id' AS mcncuenta,
+                        DATE(mngmcn.mcnfecha) AS fecha, '$account_id' AS mcncuenta,
                             NULL AS mcntipodoc, NULL AS mcnnumedoc,
                             '0' AS vincedula,
                             'GASTOS FISCALES' AS tipo,
                             0 AS mcnvaldebi,
-                            SUM(mcnvalcred) AS mcnvalcred,
+                            SUM(mngmcn.mcnvalcred) AS mcnvalcred,
                             NULL AS mcnmoduser, NULL AS mcnmodfec, 'GASTOS FISCALES' AS docdetalle
                         FROM $m_schema.mngmcn
                         WHERE
                             mngmcn.mcncuenta='$account_id' AND
-                            mngmcn.mcnfecha>='$date_ini' AND
-                            mngmcn.mcnfecha<='$date_end' AND
-                            mngmcn.mcntipodoc NOT LIKE 'E%'
-                        HAVING SUM(mcnvalcred)>0
+                            mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
+                            mngmcn.mcnnewfec<='$date_end 23:59:59' AND
+                            mngmcn.mcntipodoc NOT IN ('EJN.', 'EBT', 'ESJ', 'ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5', 'GBT', 'GSJ')
+                        GROUP BY DATE(mngmcn.mcnfecha)
+                        HAVING SUM(mngmcn.mcnvalcred)>0
                     ",
                     $server
                 );
@@ -512,8 +515,10 @@ class CashboxModel {
                             mngmcn.mcntipodoc, mngmcn.mcnnumedoc,
                             vincedula,
                             CASE
-                                WHEN vincedula IN ('66666666', '77777777', '88888888') OR mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') THEN 'TRASLADOS'
-                                WHEN vincedula IN ('61616161', '71717171', '81818181') THEN 'GASTOS NO FISCALES'
+                                WHEN mngmcn.mcntipodoc IN ('EJN.', 'EBT', 'ESJ') THEN 'TRASLADOS'
+                                WHEN (mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') AND mngmcn.mcnvaldebi>0) THEN 'IGNORE'
+                                WHEN (mngmcn.mcntipodoc IN ('ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5') AND mngmcn.mcnvalcred>0) THEN 'TRASLADOS'
+                                WHEN mngmcn.mcntipodoc IN ('GBT', 'GSJ') THEN 'GASTOS NO FISCALES'
                             END AS tipo,
                             mngmcn.mcnvaldebi, mngmcn.mcnvalcred,
                             mngmcn.mcnmoduser, mngmcn.mcnmodfec, docdetalle
@@ -523,9 +528,9 @@ class CashboxModel {
                         LEFT JOIN $m_schema.vinculado ON vincedula=destino.mcnvincula
                         WHERE
                             mngmcn.mcncuenta='$account_id' AND
-                            mngmcn.mcnfecha>='$date_ini' AND
-                            mngmcn.mcnfecha<='$date_end' AND
-                            mngmcn.mcntipodoc LIKE 'E%'
+                            mngmcn.mcnnewfec>='$date_ini 00:00:00' AND
+                            mngmcn.mcnnewfec<='$date_end 23:59:59' AND
+                            mngmcn.mcntipodoc IN ('EJN.', 'EBT', 'ESJ', 'ERC1', 'ERC2', 'ERC3', 'ERC4', 'ERC5', 'GBT', 'GSJ')
                         ORDER BY fecha
                     ",
                     $server
@@ -547,7 +552,12 @@ class CashboxModel {
                         LEFT JOIN $m_schema.mngmcn ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
                         LEFT JOIN $m_schema.vinculado ON docvincula=vincedula
                         LEFT JOIN $m_schema.formapago ON frpcodigo=docforpago
-                        WHERE mngmcn.mcncuenta='$account_id' AND mngdoc.docfecha>='$date_ini' AND mngdoc.docfecha<='$date_end' AND docforpago IN ('0103', '0303') AND docccosto='$cost_center'
+                        WHERE
+                            mngmcn.mcncuenta='$account_id' AND
+                            mngdoc.docnewfec>='$date_ini 00:00:00' AND
+                            mngdoc.docnewfec<='$date_end 23:59:59' AND
+                            docforpago IN ('0103', '0303') AND
+                            docccosto='$cost_center'
                     ",
                     $server
                 );
@@ -832,7 +842,55 @@ class CashboxModel {
         );
     }
 
-    public static function get_cashbox_balance($queried_by, $cashbox_id, $date_end, $quantity) {
+    public static function get_cashbox_balance($cashbox_id, $end_date) {
+
+        return DB::select(
+            "
+                SELECT
+                    SUM(IF(movements.paid>0, movements.income, 0)) AS income,
+                    SUM(IF(movements.paid>0, movements.outcome, 0)) AS outcome,
+                    SUM(
+                        IF(movements.paid>0, movements.income, 0)
+                        -
+                        IF(movements.paid>0, movements.outcome, 0)
+                    ) + IFNULL(SUM(linked.total), 0) AS total
+                FROM movements
+                LEFT JOIN (
+                    SELECT
+                        movements.parent_id,
+                        SUM(
+                            IF(movement_categories.sum_as_income= 1, (movements.income+movements.outcome), 0)
+                            -
+                            IF(movement_categories.sum_as_income=-1, (movements.income+movements.outcome), 0)
+                        ) AS total
+                    FROM movements
+                    LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                    WHERE
+                        movements.parent_id IS NOT NULL AND
+                        /*movements.movement_date<'$end_date' AND*/
+                        /*movement_categories.accountable=TRUE AND*/
+                        movements.category_id!=29 AND
+                        movements.status NOT IN (121,123)
+                    GROUP BY movements.parent_id
+                ) AS linked ON linked.parent_id=movements.movement_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                WHERE
+                    movements.movement_date<'$end_date' AND
+                    movements.cashbox_id=$cashbox_id AND
+                    movements.paid=TRUE AND
+                    movements.status IN (120,121,122)
+            "
+        )[0];
+    }
+
+    public static function pg_get_cashbox_balance($queried_by, $cashbox_id, $date_end, $quantity) {
 
         $account = DB::select(
             "
@@ -853,7 +911,7 @@ class CashboxModel {
                     SELECT
                         $cashbox_id AS cashbox_id,
                         $quantity AS quantity,
-                        SUM(mcnvaldebi)-SUM(mcnvalcred) AS balance,
+                        (SUM(mcnvaldebi)-SUM(mcnvalcred))::INTEGER AS balance,
                         (SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity AS diff,
                         FLOOR(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS mindiff,
                         CEIL(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS maxdiff
@@ -861,6 +919,13 @@ class CashboxModel {
                     WHERE mcncuenta='$account_id' AND mcnfecha<='$date_end'
                 ",
                 $server
+            );
+
+            DB::insert(
+                "
+                    INSERT INTO cashbox_queries (cashbox_id, date_end, quantity, expected, queried_by, query_date)
+                    VALUES ($cashbox_id, '$date_end', $quantity, ".$balance[0]['balance'].", $queried_by, NOW())
+                "
             );
 
             return $balance;
@@ -914,6 +979,7 @@ class CashboxModel {
                 SELECT
                     movements.movement_id, movements.movement_date, movements.paid,
                     movements.parent_id,
+                    movements.reference_type, movements.reference_id,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
@@ -948,6 +1014,51 @@ class CashboxModel {
                 LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
                 WHERE $where
                 GROUP BY movements.movement_id
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_queries($filter=null) {
+
+        $where = "1";
+        $order = "query_date DESC";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND (
+                            cashbox_accounts.access_to LIKE '%".$filter['user_role']."%'
+                            OR
+                            cashbox_accounts.access_to LIKE '%".$filter['user_name']."%'
+                        )
+                    ";
+                    break;
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    cashbox_queries.cashbox_id,
+                    cashbox_queries.date_end,
+                    cashbox_accounts.account_id, cashbox_accounts.account_name,
+                    cashbox_queries.quantity, cashbox_queries.expected,
+                    (cashbox_queries.quantity-cashbox_queries.expected) AS diff,
+                    user_accounts.username,
+                    cashbox_queries.query_date
+                FROM cashbox_queries
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=cashbox_queries.cashbox_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=cashbox_queries.queried_by
+                WHERE $where
                 ORDER BY $order
             "
         );

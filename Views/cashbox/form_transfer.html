@@ -10,28 +10,28 @@
                 <form method="POST" action="{{path}}/transfer">
                     <h2 class="fs-6 border-bottom fw-semibold">Consultar cuadre de caja</h2>
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
-                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="cashbox_id" name="cashbox_id">
+                            <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" name="account">
                                 {% for cashbox in cashboxes %}
                                 {% if (cashbox.validate == 1) %}
-                                <option value="{{cashbox.cashbox_id}}" {{balance[0].cashbox_id == cashbox.cashbox_id ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
+                                <option value="{{cashbox.cashbox_id}}" {{(balance[0].cashbox_id == cashbox.cashbox_id or cashbox_id == cashbox.cashbox_id) ? 'selected' : ''}}>{{cashbox.account_name|raw}}</option>
                                 {% endif %}
                                 {% endfor %}
                             </select>
                         </div>
                     </div>
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-week"></i></label>
                             <input class="form-control p-0 px-2" type="date" name="date_end" max="{{'now'|date_modify('-1 DAY')|date('Y-m-d')}}" value="{{date_end}}" />
                         </div>
                     </div>
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
                             <input class="form-control p-0 px-2" type="currency" name="quantity" size="10" value="{{balance[0].quantity}}" />
                             <button class="btn btn-sm btn-outline-success" name="action" value="SEARCH"><i class="fas fa-search"></i> CONSULTAR</button>
@@ -41,10 +41,11 @@
                     <br/>
                     {% if (balance != null) %}
                         {% if (balance is iterable) %}
-                        <!--{{balance[0].balance}}-->
                             {% if (balance[0].diff != 0) %}
                             <span class="form-control fw-bold warning p-0 px-2">
-                                {% if (balance[0].diff < 0) %}
+                                {% if (balance[0].diff|abs < 1000) %}
+                                Tiene un diferencia de $ {{balance[0].diff|number_format(0, ',', '.')}}
+                                {% elseif (balance[0].diff < 0) %}
                                 Tiene un excedente entre $ {{balance[0].mindiff|number_format(0, ',', '.')}} y $ {{balance[0].maxdiff|number_format(0, ',', '.')}}
                                 {% else %}
                                 Tiene un faltante entre $ {{balance[0].mindiff|number_format(0, ',', '.')}} y $ {{balance[0].maxdiff|number_format(0, ',', '.')}}
@@ -67,8 +68,46 @@
                     {% endif %}
                 </form>
 
-                <br/>
+                <div style="height:28.25em; overflow-y:scroll;">
+                    <table class="table table-sm table-striped table-hover" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Consultó</th>
+                                <th>Fecha Cierre<br/>[Cuenta] Caja</th>
+                                <th class="quantity">Ingresado</th>
+                                {% if (role in ['devel', 'AX01', 'AD01'])%}
+                                <th class="quantity">Esperado<br />[Dif.]</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
 
+                        <tbody>
+                            {% for query in queries %}
+                            {% if (query.cashbox_id == cashbox_id) %}
+                            <tr>
+                                <td class="text-center"><span class="badge rounded-circle status {{query.quantity != query.expected ? 'warning' : 'enabled'}}"><i class="fas {{query.quantity != query.expected ? 'fa-exclamation-triangle' : 'fa-check-circle'}}"></i></span></td>
+                                <td><p class="m-0 p-0" title="{{query.query_date}}">{{query.username}}</p></td>
+                                <td>
+                                    <p class="m-0 p-0">{{query.date_end}}</p>
+                                    <p class="m-0 p-0">[{{query.account_id}}] {{query.account_name|raw}}</p>
+                                </td>
+                                <td class="quantity">$ {{query.quantity|number_format(0, ',', '.')}}</td>
+                                {% if (role in ['devel', 'AX01', 'AD01'])%}
+                                <td class="text-end">
+                                    <p class="quantity m-0 p-0">$ {{query.expected|number_format(0, ',', '.')}}</p>
+                                    <p class="quantity {{query.diff < 0 ? 'outcome' : 'income'}} m-0 p-0">[$ {{query.diff|number_format(0, ',', '.')}}]</p>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-sm-6 border">
                 <form method="POST" action="{{path}}/transfer">
                     <input type="hidden" name="transfer_id" value="{{transfer != null ? transfer.transfer_id : '0'}}" />
 
@@ -88,17 +127,24 @@
                     </div>
                     -->
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
                             <input class="form-control p-0 px-2" type="date" name="transfer_date" value="{{transfer != null ? transfer.transfer_date : 'now'|date('Y-m-d')}}" />
                         </div>
                     </div>
 
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
+                            <input class="form-control p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{transfer != null ? transfer.quantity : ''}}" required />
+                        </div>
+                    </div>
+
                     <br/>
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
                             <select class="form-select w-auto p-0 ps-1 pe-5" id="account_from" name="account_from">
                                 {% for cashbox in cashboxes %}
@@ -108,8 +154,8 @@
                         </div>
                     </div>
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-arrow-right-to-bracket"></i></label>
                             <select class="form-select w-auto p-0 ps-1 pe-5" id="account_to" name="account_to">
                                 <option value="3">CAJA ROSAL TESORERIA</option>
@@ -122,17 +168,8 @@
 
                     <br/>
 
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
-                            <label class="input-group-text text-success-emphasis"><i class="fas fa-dollar-sign"></i></label>
-                            <input class="form-control p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{transfer != null ? transfer.quantity : ''}}" required />
-                        </div>
-                    </div>
-
-                    <br/>
-
-                    <div class="d-inline-flex flex-row gap-2">
-                        <div class="input-group my-2">
+                    <div class="d-inline-flex flex-row gap-1">
+                        <div class="input-group my-1">
                             <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
                             <textarea class="form-control p-0 px-2" name="details" cols="50">{{transfer != null ? transfer.details : ''}}</textarea>
                         </div>
@@ -140,7 +177,7 @@
 
                     <br/>
 
-                    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <div class="d-flex flex-row gap-1 actions justify-content-end border-top p-2">
                         {% if (job != null) %}
                         <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo button update"></i> ACTUALIZAR</button>
                         {% else %}
@@ -148,13 +185,9 @@
                         {% endif %}
                     </div>
                 </form>
-            </div>
 
-            <div class="col-sm-6 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Traslados</h2>
-
-                <div style="height:34em; overflow-y:scroll;">
-                    <table class="table table-striped table-hover" id="payments">
+                <div style="height:22.75em; overflow-y:scroll;">
+                    <table class="table table-sm table-striped table-hover" id="payments">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>ID</th>
