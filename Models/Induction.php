@@ -507,7 +507,7 @@ class InductionModel {
     }
 
     public static function get_type_generator() {
-        $types = ['Select', "Select radio button", "Select checkbox", 'Input', 'Textarea', 'Encabezado', 'Párrafo'];
+        $types = ['Select', "Radio button", "Checkbox", 'Input text', 'Input date', 'Input number', 'Textarea', 'Encabezado', 'Párrafo'];
 
         return $types;
     }
