@@ -11,7 +11,7 @@
 
                 <div class="d-inline-flex flex-column">
                     <div class="input-group my-2">
-                        <select class="form-select" name="type" required>
+                        <select class="form-select" name="type" id="types" required>
                             <option value="Elegir un ítem">Elegir un &iacute;tem</option>
                             {% for type in types_generator %}
                                 <option value="{{type}}" {{type == resume.type ? 'selected': ''}}>{{type}}</option>
@@ -23,10 +23,11 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                        <textarea class="form-control p-0 px-2" name="text" placeholder="Texto..." rows="3" cols="50">{{resume.text}}</textarea>
+                        <textarea class="form-control p-0 px-2" name="text" placeholder="Etíqueta para el input..." rows="3" cols="50">{{resume.text}}</textarea>
                     </div>
                 </div>
 
+                {% if resume.type == 'Select' or resume.type == "Radio button" or resume.type == "Checkbox" %}
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-signature"></i></label>
@@ -34,6 +35,14 @@
                         <button class="btn btn-outline-success m-0 p-0 px-1" type="submit" name="action" value="ADD-OPTION"><i class="fas fa-plus"></i></button>
                     </div>
                 </div>
+                {% elseif resume.type == "Input text" or resume.type == "Textarea"  %}
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="placeholder" size="50" value="{{resume.placeholder}}" placeholder="Placeholder del input..."/>
+                    </div>
+                </div>
+                {% endif %}
 
                 {% if options|length > 0 %}
                 <div style="height:12.75em; overflow-y:scroll;">
@@ -100,7 +109,8 @@
                         </div>
 
                         <br/>
-                        {% elseif part.type == "Select radio button"%}
+
+                        {% elseif part.type == "Radio button"%}
                         <div class="d-inline-flex flex-column">
                             <h3 class="fs-6 fw-semibold m-0">{{part.text}}</h3>
                             <ul class="my-2" style="list-style: circle;">
@@ -109,8 +119,10 @@
                                 {% endfor %}
                             </ul>
                         </div>
+
                         <br/>
-                        {% elseif part.type == "Select checkbox"%}
+
+                        {% elseif part.type == "Checkbox"%}
                         <div class="d-inline-flex flex-column">
                             <h3 class="fs-6 fw-semibold m-0">{{part.text}}</h3>
                             <ul class="my-2" style="list-style: square;">
@@ -119,7 +131,40 @@
                                 {% endfor %}
                             </ul>
                         </div>
+
                         <br/>
+
+                        {% elseif part.type == "Input text"%}
+                        <div class="d-inline-flex flex-column">
+                            <label class="fw-semibold">{{ part.text }}</label>
+                            <div class="input-group my-2">
+                                <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                                <input class="form-control p-0 px-2" type="text" size="50" placeholder="{{part.placeholder}}" readonly/>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        {% elseif part.type == "Input date"%}
+                        <div class="d-inline-flex flex-column">
+                            <label class="fw-semibold">{{ part.text }}</label>
+                            <div class="input-group my-2">
+                                <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                                <input class="form-control p-0 ps-2 pe-1" type="date" readonly/>
+                            </div>
+                        </div>
+
+                        <br/>
+
+                        {% elseif part.type == "Textarea"%}
+                        <div class="d-inline-flex flex-column">
+                            <label for="opinion" class="fw-semibold">{{ part.text }}</label>
+                            <div class="input-group my-2">
+                                <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                                <textarea class="form-control w-auto p-0 px-2" rows="3" cols="60"
+                                placeholder="{{part.placeholder}}" readonly></textarea>
+                            </div>
+                        </div>
                         {% endif %}
                     {% endfor %}
                     {% endif %}

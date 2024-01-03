@@ -44,9 +44,16 @@ class Controller {
                 
                 case 'add':
 
+                    if (isset($_POST['type'])) {
+                        $_SESSION[$appname][$path]['survey-generator']['survey']['title'] = $_POST['title'];
+                        $_SESSION[$appname][$path]['survey-generator']['survey']['description'] = $_POST['description'];
+                        $_SESSION[$appname][$path]['survey-generator']['resume']['type'] = $_POST['type'];
+                    }
+
                     if (isset($_POST['delete'])) {
                         unset($_SESSION[$appname][$path]['survey-generator']['options'][$_POST['delete'] - 1]);
                     }
+
                     if (isset($_POST['action'])) {
                         if($_POST['action'] == 'ADD-OPTION') {
                             $_SESSION[$appname][$path]['survey-generator']['survey']['title'] = $_POST['title'];
@@ -76,6 +83,7 @@ class Controller {
                                 $_SESSION[$appname][$path]['survey-generator']['parts'][$count]['part_id'] = $count + 1;
                                 $_SESSION[$appname][$path]['survey-generator']['parts'][$count]['type'] = $_POST['type'];
                                 $_SESSION[$appname][$path]['survey-generator']['parts'][$count]['text'] = $_POST['text'];
+                                $_SESSION[$appname][$path]['survey-generator']['parts'][$count]['placeholder'] = isset($_POST['placeholder']) ? $_POST['placeholder'] : '';
                                 $_SESSION[$appname][$path]['survey-generator']['parts'][$count]['options'] = $options;
 
                             }
@@ -87,9 +95,9 @@ class Controller {
                         }
 
                         if($_POST['action'] == 'CREATE') {
-                            InductionViews::pre($_POST);
                             unset($_SESSION[$appname][$path]['survey-generator']['survey']);
                             unset($_SESSION[$appname][$path]['survey-generator']['parts']);
+                            unset($_SESSION[$appname][$path]['survey-generator']['resume']);
                         }
                     }
                     else {
@@ -101,7 +109,6 @@ class Controller {
                         $options = isset($session[$path]['survey-generator']['options']) ? $session[$path]['survey-generator']['options'] : [];
                         $parts = isset($session[$path]['survey-generator']['parts']) ? $session[$path]['survey-generator']['parts'] : [];
 
-                        InductionViews::pre($parts);
                         InductionViews::open_container($home, $path, $group, $title);
                         InductionViews::form_survey_generator($path, $types_generator, $survey, $resume, $options, $parts);
                         InductionViews::close_container();

@@ -409,6 +409,13 @@ window.addEvent(
             if ($('associates') != null) { add_select('associate', 'li', 'form_edit_project', null, null, null);}
         }
 
+        if ($('form_survey_generator') != null) {
+            const types = document.getElementById('types');
+            types.addEventListener("change", () => {
+                $('form_survey_generator').submit()
+            });
+        }
+
         if($('form_add_production') != null) {
             if ($('casts')!=null) { add_select('cast', 'li', 'form_add_production', null, null, null); }
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
