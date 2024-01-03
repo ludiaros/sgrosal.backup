@@ -4,6 +4,30 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class ProductsModel {
 
+    public static function add_image($created_by, $product_id, $path, $comments) {
+
+        DB::insert(
+            "
+                INSERT INTO product_images (
+                    product_id,
+                    path,
+                    comments,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$product_id',
+                    '$path',
+                    '".htmlentities($comments)."',
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            "
+        );
+    }
+
     public static function update_prices() {
 
         /*$catalogs = PG::query(
@@ -121,6 +145,24 @@ class ProductsModel {
                 UPDATE products
                 SET status=1
                 WHERE product_id='$product_id';
+            "
+        );
+    }
+
+    public static function remove_image($image_id) {
+
+        DB::delete(
+            "
+                DELETE FROM product_images
+                WHERE image_id=$image_id AND status=1
+            "
+        );
+
+        DB::update(
+            "
+                UPDATE product_images
+                SET status=1
+                WHERE image_id=$image_id AND status=2
             "
         );
     }
@@ -300,17 +342,63 @@ class ProductsModel {
         );
     }
 
-    public static function get_product($id) {
+    public static function get_product($product_id) {
 
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.price, products.section, products.packing,
-                    GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants
+                    products.product_id,
+                    products.product_description, products.price, products.section, products.quantity, products.packing,
+                    product_lines.line_id, product_lines.line_name
                 FROM products
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
-                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
-                WHERE products.product_id=$id
+                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
+                WHERE products.product_id='$product_id'
+            "
+        );
+    }
+
+    public static function get_product_prices($product_id) {
+
+        return PG::query(
+            "
+                SELECT catnombre, cvpunidad, cvpvalor
+                FROM manager_rosal.catvtapro
+                LEFT JOIN manager_rosal.cataventa ON catcodigo=cvpcatalog
+                WHERE cvpproduct='$product_id' AND cvpvalor>0 AND catactivo>0 AND cvpactivo>0
+            "
+        );
+    }
+
+    public static function get_product_existences($product_id) {
+
+        return PG::query(
+            "
+                SELECT bodnombre, pbdunidad, pbdexiste
+                FROM manager_rosal.probodega
+                LEFT JOIN manager_rosal.bodega ON bodcodigo=pbdbodega
+                WHERE pbdproduct='$product_id' AND pbdexiste>0
+            "
+        );
+    }
+
+    public static function get_product_images($product_id) {
+
+        $where = "product_id='$product_id'";
+        $order = "product_images.status DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    product_images.image_id,
+                    product_images.path, product_images.comments,
+                    product_images.created_by, user_accounts.username, product_images.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM product_images
+                LEFT JOIN user_accounts ON user_accounts.user_id=product_images.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_images.status
+                WHERE $where
+                ORDER BY $order
             "
         );
     }

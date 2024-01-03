@@ -8,44 +8,21 @@ use Twig\Loader\FilesystemLoader;
 
 class ProductsViews extends View {
 
-    public static function form_edit_product($path, $product) {
-        parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_edit_product' method='POST' action='$path/edit'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Editar datos del producto
-                        </span>
+    public static function form_edit_product($path, $product, $prices, $existences, $images) {
 
-                        <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
+        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $twig = new Environment($loader);
 
-                        <fieldset>
-                            <legend>Datos del producto</legend>
-
-                            <br /><label>C&oacute;digo</label>
-                            <input type='text' name='product_id' size='20' readonly='readonly' value='".$product['product_id']."' />
-                            <br /><label>Descripci&oacute;n</label>
-                            <input type='text' size='50' readonly='readonly' value='".$product['product_description']."' />
-                            <br /><label>Secci&oacute;n</label>
-                            <input type='text' name='section' size='4' value='".$product['section']."' />
-                            <br /><label>Categoría</label>
-                            <select name='category'>
-                            </select>
-                            <br /><label>Empaque</label>
-                            <input type='text' name='packing' size='6' value='".$product['packing']."' />
-                            <br /><label>Unidades en stock</label>
-                            <input type='text' name='stock' min='0' max='999999999' value='999999999' />
-                            <span class='actions'>
-                                <button name='action' value='SAVE' title='Guardar cambios'><i class='fas fa-save button save'></i></button>
-                            </span>
-                        </fieldset>
-
-                        <fieldset>
-                            <legend>Detalles</legend>
-                        </fieldset>
-                    </form>
-                </div>
-        ";
+        parent::$html .= $twig->render(
+            'form_edit_product.html',
+            [
+                'path' => $path,
+                'product' => $product,
+                'prices' => $prices,
+                'existences' => $existences,
+                'images' => $images
+            ]
+        );
     }
 
     public static function form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $status, $controls) {
@@ -180,7 +157,7 @@ class ProductsViews extends View {
         );
     }
 
-    public static function list_products($path, $products, $categories, $plants, $actions) {
+    public static function list_products($path, $products, $plants, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/products');
         $twig = new Environment($loader);
@@ -190,7 +167,6 @@ class ProductsViews extends View {
             [
                 'path' => $path,
                 'products' => $products,
-                'categories' => $categories,
                 'plants' => $plants,
                 'actions' => $actions
             ]
