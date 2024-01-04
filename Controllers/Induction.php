@@ -119,10 +119,13 @@ class Controller {
 
                     if (isset($paths[4])) {
                         
-                        $survey_type = InductionModel::get_survey_type($paths[4])[0]['survey_type_id'];
+                        $survey_type = InductionModel::get_survey_type($paths[4])[0];
+                        InductionViews::pre($survey_type);
                         $job_positions = InductionModel::get_job_positions();
-
-                        switch($survey_type) {
+                        $survey = InductionModel::get_survey_parts($survey_type['survey_type_id']);
+                        InductionViews::pre($survey);
+                        
+                        switch($survey_type['survey_type_id']) {
                             case 1:
                                 $options = InductionModel::get_options_survey_1();
                                 $areas = InductionModel::get_areas();
@@ -201,7 +204,6 @@ class Controller {
                                 } 
                                 else if ($paths[3] == 'view') {
                                     $answer_survey = InductionModel::get_survey_4($paths[4])[0];
-                                    InductionViews::pre($answer_survey);
                                     InductionViews::open_container($home, $path, $group, $title);
                                     InductionViews::view_survey_4($path, $options, $answer_survey);
                                     InductionViews::close_container();
@@ -230,8 +232,10 @@ class Controller {
                         InductionViews::open_container($home, $path, $group, $title);
                         InductionViews::list_surveys($path, $surveys_by_application, $paths[3], $status);
                         InductionViews::close_container();
+                        
                     }
                     break;
+                
                 
                 case 'no-induction':
                     JobApplicantsModel::edit_status(239, $paths[3]);

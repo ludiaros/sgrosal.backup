@@ -48,6 +48,16 @@ class InductionModel {
         );
     }
 
+    public static function get_survey_parts($survey_type_id) {
+         return DB::select(
+            "
+                SELECT surveys_parts.survey_part_id, surveys_parts.survey_type_id, surveys_parts.text, surveys_parts.type, surveys_parts.options, surveys_parts.placeholder, surveys_parts.order_by
+                FROM surveys_parts
+                WHERE surveys_parts.survey_type_id = $survey_type_id
+            "
+         );
+    }
+
     public static function answer_survey_1($survey_id, $answers) {
 
         $status = DB::insert(
@@ -426,13 +436,13 @@ class InductionModel {
         );
     }
 
-    public static function get_survey_type($survey_id) {
+    public static function get_survey_type($survey_type_id) {
         return DB::select(
             "
                 SELECT
-                    survey_type_id
-                FROM surveys
-                WHERE survey_id = $survey_id
+                surveys_type.survey_type_id, surveys_type.survey_name, surveys_type.description
+                FROM surveys_type
+                WHERE surveys_type.survey_type_id = $survey_type_id
             "
         );
     }
@@ -507,7 +517,7 @@ class InductionModel {
     }
 
     public static function get_type_generator() {
-        $types = ['Select', "Radio button", "Checkbox", 'Input text', 'Input date', 'Input number', 'Textarea', 'Encabezado', 'Párrafo'];
+        $types = ['Select', "Radio button", "Checkbox", "Input text", "Input date", "Input number", "Textarea", "Encabezado", "Párrafo"];
 
         return $types;
     }
