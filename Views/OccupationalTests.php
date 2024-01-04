@@ -23,14 +23,15 @@ class OccupationalTestsViews extends View {
         );
     }
 
-    public static function form_test($path) {
+    public static function form_test($path, $job_applicant_id) {
         $loader = new FilesystemLoader(__DIR__ . '/occupational_tests');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
             'form_test.html',
             [
-                'path' => $path
+                'path' => $path,
+                'job_applicant_id' => $job_applicant_id
             ]
         );
     }

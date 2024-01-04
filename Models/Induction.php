@@ -109,71 +109,25 @@ class InductionModel {
         return $status;
     }
 
-    public static function answer_survey_2($survey_id, $answers) {
-        $status = DB::insert(
-            "
-                INSERT INTO survey_2(
-                    survey_id,
-                    full_name,
-                    document_number,
-                    age,
-                    job_position,
-                    area,
-                    portions_of_fruit,
-                    portions_of_salad,
-                    whole_food,
-                    regular_meal_schedule,
-                    daily_water,
-                    bowel_movement,
-                    regular_sleep,
-                    days_off,
-                    moderate_approach,
-                    sport_practice,
-                    deep_breath,
-                    red_meat,
-                    daily_desserts,
-                    processed_foods,
-                    overweight,
-                    irregular_meals,
-                    stay_up_late,
-                    extra_hours,
-                    smoke_cigarettes,
-                    liquor_frequency,
-                    coffe_frequency,
-                    frustation_prone
-                )
-                VALUES(
-                    $survey_id,
-                    '". htmlentities(trim($answers['full_name'])) ." ',
-                    '". htmlentities(trim($answers['document_number'])) ." ',
-                    '". htmlentities(trim($answers['age'])) ." ',
-                    '". htmlentities($answers['job_position']) ." ',
-                    '". htmlentities($answers['area']) ." ',
-                    '". htmlentities($answers['portions_of_fruit']) ." ',
-                    '". htmlentities($answers['portions_of_salad']) ." ',
-                    '". htmlentities($answers['whole_food']) ." ',
-                    '". htmlentities($answers['regular_meal_schedule']) ." ',
-                    '". htmlentities($answers['daily_water']) ." ',
-                    '". htmlentities($answers['bowel_movement']) ." ',
-                    '". htmlentities($answers['regular_sleep']) ." ',
-                    '". htmlentities($answers['days_off']) ." ',
-                    '". htmlentities($answers['moderate_approach']) ." ',
-                    '". htmlentities($answers['sport_practice']) ." ',
-                    '". htmlentities($answers['deep_breath']) ." ',
-                    '". htmlentities($answers['red_meat']) ." ',
-                    '". htmlentities($answers['daily_desserts']) ." ',
-                    '". htmlentities($answers['processed_foods']) ." ',
-                    '". htmlentities($answers['overweight']) ." ',
-                    '". htmlentities($answers['irregular_meals']) ." ',
-                    '". htmlentities($answers['stay_up_late']) ." ',
-                    '". htmlentities($answers['extra_hours']) ." ',
-                    '". htmlentities($answers['smoke_cigarettes']) ." ',
-                    '". htmlentities($answers['liquor_frequency']) ." ',
-                    '". htmlentities($answers['coffe_frequency']) ." ',
-                    '". htmlentities($answers['frustation_prone']) ." '  
-                )
-            "
-        );
+    public static function answer_survey($survey_id, $answers) {
+        foreach($answers as $key => $answer) {
+            $survey_part_id = substr($key, 9);
+            $answer = is_array($answer) ? implode('|', $answer): $answer;
+            $status = DB::insert(
+                "
+                    INSERT INTO answers_survey(
+                        survey_id,
+                        survey_part_id,
+                        answer
+                    )
+                    VALUES(
+                        $survey_id,
+                        $survey_part_id,
+                        '". htmlentities($answer) ."'
+                    )                    
+                "
+            );
+        }
 
         if ($status) {
             self::edit_survey_answer_state($survey_id, $answers['survey_date']);

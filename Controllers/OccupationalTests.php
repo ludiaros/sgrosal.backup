@@ -47,9 +47,8 @@ class Controller {
                 case 'test':
                     if (isset($_POST['action'])) {
                         
-                        if ($_POST['result'] == "Elegir") return
+                        if ($_POST['result'] == "Elegir") return;
 
-                        JobApplicantsModel::edit_status(237, $paths[3]);
                         InductionModel::start_induction($paths[3]);
                         OccupationalTestsModel::confirm_test(
                             $paths[3],
@@ -60,7 +59,7 @@ class Controller {
                         
                     } else {
                         OccupationalTestsViews::open_container($home, $path, $group, $title);
-                        OccupationalTestsViews::form_test($path);
+                        OccupationalTestsViews::form_test($path, $paths[3]);
                         OccupationalTestsViews::close_container();
                     }
                     break;

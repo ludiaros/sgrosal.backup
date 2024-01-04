@@ -40,7 +40,7 @@ class OccupationalTestsModel {
         DB::update(
             "
                 UPDATE job_applicants
-                SET is_tested = 1
+                SET is_tested = 1, status = 237
                 WHERE job_applicant_id = $job_applicant_id
             "
         );

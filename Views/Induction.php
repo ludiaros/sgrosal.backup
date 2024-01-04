@@ -38,7 +38,7 @@ class InductionViews extends View {
         );
     }
 
-    public static function form_survey($path, $application_id, $survey, $survey_parts) {
+    public static function form_survey($path, $application_id, $survey_id, $survey, $survey_parts) {
         $loader = new FilesystemLoader(__DIR__ . '/induction');
         $twig = new Environment($loader);
 
@@ -47,6 +47,7 @@ class InductionViews extends View {
             [
                 'path' => $path,
                 'application_id' => $application_id,
+                'survey_id' => $survey_id,
                 'survey' => $survey,
                 'survey_parts' => $survey_parts
             ]

@@ -8,7 +8,7 @@
             <label for="question_{{part.order_by}}" class="fw-semibold">{{part.text|raw}}</label>
             <div class="input-group my-2">
                 <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                <input class="form-control p-0 ps-2 pe-1" type="date" name="question_{{part.order_by}}" id="question_{{part.order_by}}" />
+                <input class="form-control p-0 ps-2 pe-1" type="date" name="question_{{part.survey_part_id}}" id="question_{{part.order_by}}" />
             </div>
         </div>
         <br/>
@@ -17,7 +17,7 @@
             <label for="question_{{part.order_by}}" class="fw-semibold">{{part.text|raw}}</label>
             <div class="input-group my-2">
                 <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                <input class="form-control p-0 px-2" type="text" name="question_{{part.order_by}}" id="question_{{part.order_by}}" size="50" placeholder="{{part.placeholder|raw}}" required/>
+                <input class="form-control p-0 px-2" type="text" name="question_{{part.survey_part_id}}" id="question_{{part.order_by}}" size="50" placeholder="{{part.placeholder|raw}}" required/>
             </div>
         </div>
 
@@ -27,7 +27,7 @@
             <label for="question_{{part.order_by}}" class="fw-semibold">{{part.text|raw}}</label>
             <div class="input-group my-2">
                 <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                <textarea class="form-control w-auto p-0 px-2" name="question_{{part.order_by}}" id="question_{{part.order_by}}" rows="3" cols="60" placeholder="{{part.placeholder|raw}}" required></textarea>
+                <textarea class="form-control w-auto p-0 px-2" name="question_{{part.survey_part_id}}" id="question_{{part.order_by}}" rows="3" cols="60" placeholder="{{part.placeholder|raw}}" required></textarea>
             </div>
         </div>
 
@@ -36,7 +36,7 @@
         <div class="d-inline-flex flex-column">
             <label for="question_{{part.order_by}}" class="fw-semibold">{{part.text|raw}}</label>
             <div class="input-group my-2">
-                <select class="form-select" name="question_{{part.order_by}}" id="question_{{part.order_by}}" required>
+                <select class="form-select" name="question_{{part.survey_part_id}}" id="question_{{part.order_by}}" required>
                     <option>Elegir</option>
                     {% for opt in part.options|split('|') %}
                         <option value="{{opt|raw}}">{{opt|raw}}</option>
@@ -52,7 +52,7 @@
             <div class="input-group flex-column my-2">
                 {% for opt in part.options|split('|') %}
                     <div class="form-check">
-                        <input type="radio" class="form-check-input" id="question_{{part.order_by}}{{loop.index}}" name="question_{{part.order_by}}" value="{{opt|raw}}" required>
+                        <input type="radio" class="form-check-input" id="question_{{part.order_by}}{{loop.index}}" name="question_{{part.survey_part_id}}" value="{{opt|raw}}" required>
                         <label class="form-check-label" for="question_{{part.order_by}}{{loop.index}}">{{opt|raw}}</label>
                     </div>
                 {% endfor %}
@@ -66,7 +66,7 @@
             <div class="input-group my-2 flex-column">
                 {% for opt in part.options|split('|') %}
                     <div class="form-check">
-                        <input type="checkbox" class="form-check-input" id="question_{{part.order_by}}{{loop.index}}{{loop.index}}" name="question_{{part.order_by}}[]" value="{{opt|raw}}">
+                        <input type="checkbox" class="form-check-input" id="question_{{part.order_by}}{{loop.index}}{{loop.index}}" name="question_{{part.survey_part_id}}[]" value="{{opt|raw}}">
                         <label class="form-check-label" for="question_{{part.order_by}}{{loop.index}}{{loop.index}}">{{opt|raw}}</label>
                     </div>
                 {% endfor %}
