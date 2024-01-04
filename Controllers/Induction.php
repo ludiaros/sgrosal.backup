@@ -64,7 +64,6 @@ class Controller {
                             if($_POST['option'] != "") {
                                 $count = isset($_SESSION[$appname][$path]['survey-generator']['options']) ? count($_SESSION[$appname][$path]['survey-generator']['options']) : 0;
 
-                                $_SESSION[$appname][$path]['survey-generator']['options'][$count]['option_id'] = $count + 1;
                                 $_SESSION[$appname][$path]['survey-generator']['options'][$count]['text'] = $_POST['option'];
                             }
 
@@ -95,9 +94,19 @@ class Controller {
                         }
 
                         if($_POST['action'] == 'CREATE') {
-                            unset($_SESSION[$appname][$path]['survey-generator']['survey']);
-                            unset($_SESSION[$appname][$path]['survey-generator']['parts']);
-                            unset($_SESSION[$appname][$path]['survey-generator']['resume']);
+                            InductionViews::pre($_POST);
+                            if(!empty($_POST['title']) && !empty($_POST['description']) && isset($_SESSION[$appname][$path]['survey-generator']['parts'])) {
+                                $status = InductionModel::save_survey_parts(
+                                    $_POST['title'],
+                                    $_POST['description'],
+                                    $_SESSION[$appname][$path]['survey-generator']['parts']
+                                );
+
+                                unset($_SESSION[$appname][$path]['survey-generator']['survey']);
+                                unset($_SESSION[$appname][$path]['survey-generator']['parts']);
+                                unset($_SESSION[$appname][$path]['survey-generator']['resume']);
+                                if ($status) echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                     }
                     else {
@@ -119,104 +128,21 @@ class Controller {
 
                     if (isset($paths[4])) {
                         
+                        
                         $survey_type = InductionModel::get_survey_type($paths[4])[0];
                         InductionViews::pre($survey_type);
-                        $job_positions = InductionModel::get_job_positions();
-                        $survey = InductionModel::get_survey_parts($survey_type['survey_type_id']);
-                        InductionViews::pre($survey);
-                        
-                        switch($survey_type['survey_type_id']) {
-                            case 1:
-                                $options = InductionModel::get_options_survey_1();
-                                $areas = InductionModel::get_areas();
-
-                                if(isset($_POST['action'])) {
-                                    InductionModel::answer_survey_1($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
-                                } 
-                                else if ($paths[3] == 'view'){
-                                    $answer_survey = InductionModel::get_survey_1($paths[4])[0];
-                                
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::view_survey_1($path, $job_positions, $areas, $options, $answer_survey);
-                                    InductionViews::close_container();
-                                } 
-                                else {
-                                    
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_1($path, $paths[3], $paths[4], $job_positions, $areas, $options);
-                                    InductionViews::close_container();
-                                }
-                                break;
-                            
-                            case 2:
-                                $options = InductionModel::get_options_survey_2();
-                                $areas = InductionModel::get_areas();
-
-                                if(isset($_POST['action'])) {
-                                    InductionModel::answer_survey_2($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
-                                } 
-                                else if ($paths[3] == 'view') {
-                                    $answer_survey = InductionModel::get_survey_2($paths[4])[0];
-
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::view_survey_2($path, $job_positions, $areas, $options, $answer_survey);
-                                    InductionViews::close_container();
-                                } 
-                                else {
-                    
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_2($path, $paths[3], $paths[4], $job_positions, $areas, $options);
-                                    InductionViews::close_container();
-                                }
-                                break;
-                            
-                            case 3:
-                                $options = InductionModel::get_options_survey_3();
-
-                                if(isset($_POST['action'])) {
-                                    InductionModel::answer_survey_3($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
-                                } 
-                                else if ($paths[3] == 'view') {
-                                    $answer_survey = InductionModel::get_survey_3($paths[4])[0];
-
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::view_survey_3($path, $options, $answer_survey);
-                                    InductionViews::close_container();
-                                }
-                                else {
-
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_3($path, $paths[3], $paths[4], $options);
-                                    InductionViews::close_container();
-                                }
-                                break;
-                            
-                            case 4:
-                                $options = InductionModel::get_options_survey_4();
-                                $areas = InductionModel::get_areas();
-
-                                if(isset($_POST['action'])) {
-                                    InductionModel::answer_survey_4($paths[4], $_POST);
-                                    echo "<script>window.location.href = '$path/surveys/$paths[3]';</script>";
-                                } 
-                                else if ($paths[3] == 'view') {
-                                    $answer_survey = InductionModel::get_survey_4($paths[4])[0];
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::view_survey_4($path, $options, $answer_survey);
-                                    InductionViews::close_container();
-                                }
-                                else {
-
-                                    InductionViews::open_container($home, $path, $group, $title);
-                                    InductionViews::form_survey_4($path, $paths[3], $paths[4], $job_positions, $areas, $options);
-                                    InductionViews::close_container();
-                                }
-                                break;
+                        $survey_parts = InductionModel::get_survey_parts($survey_type['survey_type_id']);
+                        InductionViews::pre($survey_parts);
+                        if(isset($_POST['action'])) {
+                            InductionViews::pre($_POST);
                         }
-
+                        else if ($paths[3] == 'view'){
+                        }
+                        else {
+                            InductionViews::open_container($home, $path, $group, $title);
+                            InductionViews::form_survey($path, $paths[3], $survey_type, $survey_parts);
+                            InductionViews::close_container();
+                        }
                     } 
                     else {
 
