@@ -54,127 +54,16 @@ class InductionViews extends View {
         );
     }
 
-    public static function form_survey_1($path, $application_id, $survey_id, $job_positions, $areas, $options) {
+    public static function form_view_survey($path, $survey_id, $survey, $answers) {
         $loader = new FilesystemLoader(__DIR__ . '/induction');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_survey_1.html',
+            'form_view_survey.html',
             [
                 'path' => $path,
-                'application_id' => $application_id,
                 'survey_id' => $survey_id,
-                'job_positions' => $job_positions,
-                'areas' => $areas,
-                'options' => $options
-            ]
-        );
-    }
-
-    public static function form_survey_2($path, $application_id, $survey_id, $job_positions, $areas, $options) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_survey_2.html',
-            [
-                'path' => $path,
-                'application_id' => $application_id,
-                'survey_id' => $survey_id,
-                'job_positions' => $job_positions,
-                'areas' => $areas,
-                'options' => $options
-            ]
-        );
-    }
-
-    public static function form_survey_3($path, $application_id, $survey_id, $options) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_survey_3.html',
-            [
-                'path' => $path,
-                'application_id' => $application_id,
-                'survey_id' => $survey_id,
-                'options' => $options
-            ]
-        );
-    }
-
-    public static function form_survey_4($path, $application_id, $survey_id, $job_positions, $areas, $options) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_survey_4.html',
-            [
-                'path' => $path,
-                'application_id' => $application_id,
-                'survey_id' => $survey_id,
-                'job_positions' => $job_positions,
-                'areas' => $areas,
-                'options' => $options
-            ]
-        );
-    }
-
-    public static function view_survey_1($path, $job_positions, $areas, $options, $answers) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'view_survey_1.html',
-            [
-                'path' => $path,
-                'job_positions' => $job_positions,
-                'areas' => $areas,
-                'options' => $options,
-                'answers' => $answers
-            ]
-        );
-    }
-
-    public static function view_survey_2($path, $job_positions, $areas, $options, $answers) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'view_survey_2.html',
-            [
-                'path' => $path,
-                'job_positions' => $job_positions,
-                'areas' => $areas,
-                'options' => $options,
-                'answers' => $answers
-            ]
-        );
-    }
-
-    public static function view_survey_3($path, $options, $answers) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'view_survey_3.html',
-            [
-                'path' => $path,
-                'options' => $options,
-                'answers' => $answers
-            ]
-        );
-    }
-
-    public static function view_survey_4($path, $options, $answers) {
-        $loader = new FilesystemLoader(__DIR__ . '/induction');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'view_survey_4.html',
-            [
-                'path' => $path,
-                'options' => $options,
+                'survey' => $survey,
                 'answers' => $answers
             ]
         );

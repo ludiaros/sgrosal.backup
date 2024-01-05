@@ -131,12 +131,17 @@ class Controller {
                         
                         $survey_type = InductionModel::get_survey_type($paths[4])[0];
                         $survey_parts = InductionModel::get_survey_parts($survey_type['survey_type_id']);
-                       
+                        
                         if(isset($_POST['action'])) {
+                            unset($_POST['action']);
                             InductionModel::answer_survey($paths[4],$_POST);
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else if ($paths[3] == 'view'){
+                            $survey_answers = InductionModel::get_survey_answers($paths[4]);
+                            InductionViews::open_container($home, $path, $group, $title);
+                            InductionViews::form_view_survey($path, $paths[4], $survey_type, $survey_answers);
+                            InductionViews::close_container();
                         }
                         else {
                             InductionViews::open_container($home, $path, $group, $title);

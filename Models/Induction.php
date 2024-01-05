@@ -130,19 +130,32 @@ class InductionModel {
         }
 
         if ($status) {
-            self::edit_survey_answer_state($survey_id, $answers['survey_date']);
+            self::edit_survey_answer_state($survey_id);
         }
     }
 
-    public static function edit_survey_answer_state($survey_id, $date) {
+    public static function edit_survey_answer_state($survey_id) {
         $status = DB::update(
             "
                 UPDATE surveys
-                SET status = 243, date_survey = '$date'
+                SET status = 243, date_survey = NOW()
                 WHERE survey_id = $survey_id
             "
         );
         return $status;
+    }
+
+    public static function get_survey_answers($survey_id) {
+        return DB::select(
+            "
+                SELECT
+                    answers_survey.answer, surveys_parts.text, surveys_parts.survey_part_id,
+                    surveys_parts.type, surveys_parts.options, surveys_parts.placeholder, surveys_parts.order_by
+                FROM answers_survey
+                LEFT JOIN surveys_parts ON surveys_parts.survey_part_id = answers_survey.survey_part_id
+                WHERE answers_survey.survey_id = $survey_id
+            "
+        );
     }
 
     public static function get_surveys_type () {
@@ -166,19 +179,6 @@ class InductionModel {
                 WHERE surveys.survey_id = $survey_id
             "
         );
-    }
-
-    public static function get_options_survey_4() {
-        $options = array(
-            "true_false" => ["Verdadero", "Falso"],
-            "question_18" => ["Una semana", "15 días", "inmediatamente"],
-            "question_21" => ["Informar al compañero", "Continuar laborando normalmente", "Notificar de inmediato el evento a su jefe y al área de seguridad y salud en el trabajo, quienes lo instruirán del paso a seguir.", "Dirigirse a la clínica a recibir atención médica."],
-            "question_22" => ["Enfermedad Laboral", "Accidente de Tránsito", "Accidente de Trabajo", "Todas las anteriores"],
-            "question_23" => ["Controlar la situación con los recursos humanos y materiales existentes mientras llega ayuda externa", "Colaborar con la Cruz Roja, el Cuerpo de Bomberos, pero no la Defensa Civil", "Salir corriendo del área de peligro y avisar a los bomberos", "Ninguna de las anteriores"],
-            "question_24" => ["Innecesario", "Obligatorio", "Voluntario"],
-            "question_25" => ["Físico – Ruido", "Químico – Material particulado", "Biomecánico – Manipulación manual de cargas, posturas bípedas/sedentes", "Fenómenos Naturales – Sismo, terremoto", "Condiciones de Seguridad – Locativo – Superficies de trabajo (resbalones, tropezones, caídas al mismo nivel)", "Biológico – Animales vivos o muertos", "Condiciones de Seguridad – Mecánico – Herramientas y equipos (cortes, pinchazos, heridas)", "Condiciones de Seguridad – Accidentes de Tránsito", "Condiciones de Seguridad – Trabajo en Alturas"]
-        );
-        return $options;
     }
 
     public static function get_type_generator() {
