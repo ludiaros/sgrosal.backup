@@ -40,9 +40,13 @@
                 <div class="card-body p-1" style="height:23.65em; overflow-y:auto;">
                     <p class="card-text d-flex flex-column flex-wrap gap-3">
                     {% for user in users %}
-                        <button class="border-0 border-bottom btn btn-sm btn-{{user.user_id in filter.users ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-name="user" data-value="{{user.name}}|{{user.username}}">
+                        {% set filtered = false %}
+                        {% for department in filter.departments %}
+                        {% set filtered = (department in user.departments|split(',')) %}
+                        {% endfor %}
+                        <button class="border-0 border-bottom btn btn-sm btn-{{(user.user_id in filter.users or filtered) ? 'secondary' : 'outline-dark'}} rounded-2 d-inline-flex flex-row text-nowrap m-0 p-0" name="user" value="{{user.user_id}}" data-name="user" data-value="{{user.name}}|{{user.username}}">
                             <img class="rounded-start-1" style="width:3.25em; height:3.25em;" src="../{{(user.photo != '' ? user.photo : 'uploads/default.png')}}" alt="...">
-                            <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}}</span>
+                            <span class="text-start ms-2">{{user.name|raw}}<br/>{{user.username}} [{{user.departments}}]</span>
                         </button>
                     {% endfor %}
                     </p>
