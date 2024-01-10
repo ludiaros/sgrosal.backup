@@ -391,6 +391,14 @@ class UsersModel {
             if (isset($filter['department']) && $filter['department']!='') {
                 $where .= " AND user_accounts.departments LIKE '%".$filter['department']."%'";
             }
+
+            if (isset($filter['departments']) && count($filter['departments'])>0) {
+                $departments = [];
+                foreach ($filter['departments'] as $department) {
+                    $departments[] = "user_accounts.departments LIKE '%$department%'";
+                }
+                $where .= " AND (".implode(' OR ', $departments).")";
+            }
         }
 
         return DB::select(
