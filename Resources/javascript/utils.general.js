@@ -93,14 +93,15 @@ window.addEvent(
                 }
             );
         }
-
+        /*
         if (document.querySelectorAll('button[name=action]') != null) {
             document.querySelectorAll('button[name=action]').forEach((input) => {
                 input.addEventListener('click', (click) => {
-                    setTimeout(function () { click.target.disabled = true; }, 50);
+                    setTimeout(function () { click.target.disabled = true; }, 10);
                 })
             })
         }
+        */
 
         if (document.querySelector('input[name=showall]') != null) {
             document.querySelector('input[name=showall]').addEvent(
@@ -408,6 +409,22 @@ window.addEvent(
             if ($('workers') != null) { add_select('worker', 'li', '', null, null, null);}
             if ($('associates') != null) { add_select('associate', 'li', 'form_edit_project', null, null, null);}
         }
+
+        if ($('form_add_interview') != null) {
+            const addButton = document.getElementById('addBtn');
+            addButton.addEventListener('click', () => {
+                unabled_required_and_submit('form_add_interview');
+            })
+
+            const deletesButton = document.querySelectorAll('#deleteBtn');
+            deletesButton.forEach((btn) => {
+                btn.addEventListener('click', 
+                () => {
+                    unabled_required_and_submit('form_add_interview');
+                })
+                }
+            )
+        }   
 
         if ($('form_survey_generator') != null) {
             const types = document.getElementById('types');
@@ -887,6 +904,13 @@ function list_workers_based_day(list_workers) {
         `;
         schedule_tbody.appendChild(newRow);
     });
+}
+
+function unabled_required_and_submit(form_identifier) {
+    document.querySelectorAll('input[required], textarea[required]').forEach((input) => {
+        input.removeAttribute('required')
+    })
+    $(`${form_identifier}`).submit()
 }
 
 function add_toggle_inventory(identifier) {

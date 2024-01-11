@@ -43,15 +43,73 @@ class Controller {
                     break;
 
                 case 'interview':
+
+                    if(isset($_POST['delete'])) {
+                        unset($_SESSION[$appname][$path]['interviews']['laboral_experiences'][$_POST['delete'] - 1]);
+                    }
                     if(isset($_POST['action'])) {
-                        $status = InterviewsModel::make_interview($_POST, $paths[3]);
-                        if($status) {
-                            echo "<script>window.location.href = '$path';</script>";
+                        if($_POST['action'] == 'ADD') {
+
+                            $_SESSION[$appname][$path]['interviews']['resume']['interview_date'] = $_POST['interview_date'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['name'] = $_POST['name'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['age'] = $_POST['age'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['city'] = $_POST['city'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['housemates'] = $_POST['housemates'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['marital_status'] = $_POST['marital_status'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['children'] = $_POST['children'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['age_children'] = $_POST['age_children'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['qualities'] = $_POST['qualities'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['flaws'] = $_POST['flaws'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['is_tolerant'] = $_POST['is_tolerant'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['field_labor'] = $_POST['field_labor'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['vacant_responsabilities'] = $_POST['vacant_responsabilities'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['familiars_in_nursery'] = $_POST['familiars_in_nursery'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['disponibility_for_other_positions'] = $_POST['disponibility_for_other_positions'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['has_disease'] = $_POST['has_disease'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['diseases'] = $_POST['diseases'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['is_allergic_to'] = $_POST['is_allergic_to'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['allergic_to'] = $_POST['allergic_to'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['has_accidents'] = $_POST['has_accidents'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['accidents'] = $_POST['accidents'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['has_surgeries'] = $_POST['has_surgeries'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['surgeries'] = $_POST['surgeries'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['has_hernia'] = $_POST['has_hernia'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['liquor_and_drug_preferences'] = $_POST['liquor_and_drug_preferences'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['knowledge_of_nursery'] = $_POST['knowledge_of_nursery'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['employment_reason'] = $_POST['employment_reason'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['hobbies'] = $_POST['hobbies'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['hiring_reason'] = $_POST['hiring_reason'];
+                            $_SESSION[$appname][$path]['interviews']['resume']['job_concerns'] = $_POST['job_concerns'];
+                            
+                            echo "<script>window.location.href = '$path/interview/$paths[3]';</script>";
+
+                            if ($_POST['company'] && $_POST['position'] && $_POST['duration'] && $_POST['unemployment_causes'] && $_POST['work_duties']) {
+
+                                $count = isset($_SESSION[$appname][$path]['interviews']['laboral_experiences']) ? count($_SESSION[$appname][$path]['interviews']['laboral_experiences']) : 0;
+
+                                $_SESSION[$appname][$path]['interviews']['laboral_experiences'][$count]['company'] = $_POST['company'];
+                                $_SESSION[$appname][$path]['interviews']['laboral_experiences'][$count]['position'] = $_POST['position'];
+                                $_SESSION[$appname][$path]['interviews']['laboral_experiences'][$count]['duration'] = $_POST['duration'];
+                                $_SESSION[$appname][$path]['interviews']['laboral_experiences'][$count]['unemployment_causes'] = $_POST['unemployment_causes'];
+                                $_SESSION[$appname][$path]['interviews']['laboral_experiences'][$count]['work_duties'] = $_POST['work_duties'];
+                            }
+                        }
+
+                        if($_POST['action'] == 'CREATE') {
+                            $status = InterviewsModel::make_interview($_POST, $paths[3]);
+                            if($status) {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                     } 
                     else {
+                        $session = $_SESSION[$appname];
+
+                        $resume = isset($session[$path]['interviews']['resume']) ? $session[$path]['interviews']['resume'] : [];
+                        $laboral_experiences = isset($session[$path]['interviews']['laboral_experiences']) ? $session[$path]['interviews']['laboral_experiences'] : [];
+
                         InterviewsViews::open_container($home, $path, $group, $title);
-                        InterviewsViews::form_make_interview($path, $paths[3]);
+                        InterviewsViews::form_make_interview($path, $paths[3], $resume, $laboral_experiences);
                         InterviewsViews::close_container();
                     }
                     break;
