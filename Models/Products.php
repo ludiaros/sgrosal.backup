@@ -30,7 +30,7 @@ class ProductsModel {
 
     public static function update_prices() {
 
-        /*$catalogs = PG::query(
+        $catalogs = PG::query(
             "
                 SELECT catcodigo, catnombre
                 FROM manager_rosal.cataventa
@@ -50,7 +50,7 @@ class ProductsModel {
                     VALUES ".implode(',', $inserts)."
                 "
             );
-        }*/
+        }
 
         $prices = PG::query(
             "
@@ -61,13 +61,21 @@ class ProductsModel {
             "
         );
 
-        //$inserts = [];
+        DB::update(
+            "
+                UPDATE product_prices
+                SET status=1
+                WHERE 1
+            "
+        );
+
+        $inserts = [];
         $updates = [];
         foreach ($prices as $price) {
-            //$inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
-            $updates[] = "UPDATE product_prices SET price=".htmlentities($price['cvpvalor'])." WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
+            $inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
+            $updates[] = "UPDATE product_prices SET price=".htmlentities($price['cvpvalor']).", status=2 WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
         }
-        /*foreach (array_chunk($inserts, 1000) as $chunk) {
+        foreach (array_chunk($inserts, 1000) as $chunk) {
             if (count($chunk)>0) {
                 DB::insert(
                     "
@@ -76,7 +84,7 @@ class ProductsModel {
                     "
                 );
             }
-        }*/
+        }
         foreach (array_chunk($updates, 1000) as $chunk) {
             if (count($chunk)>0) {
                 DB::update(
@@ -85,13 +93,6 @@ class ProductsModel {
                 );
             }
         }
-
-        /*DB::update(
-            "
-                ".implode(';', $prices)."
-            ",
-            $multi=true
-        );*/
     }
 
     public static function update_section($product_id, $section) {
