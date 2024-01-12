@@ -54,11 +54,11 @@
                         <label class="input-group-text"><i class="fa fa-ring"></i></label>
                         <div class="border rounded d-flex align-items-center gap-2 p-1">
                             <div class="form-check d-flex align-items-center gap-2">
-                                <input class="form-check-input" type="radio" name="marital_status" id="single" value="0" checked required> 
+                                <input class="form-check-input" type="radio" name="marital_status" id="single" value="Soltero" checked required> 
                                 <label class="form-check-label" for="single">Soltero</label>
                             </div>
                             <div class="form-check d-flex align-items-center gap-2">
-                                <input class="form-check-input" type="radio" name="marital_status" id="married" value="1">
+                                <input class="form-check-input" type="radio" name="marital_status" id="married" value="Casado">
                                 <label class="form-check-label" for="married">Casado</label>
                             </div>
                         </div>
@@ -238,13 +238,22 @@
 
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
+                <div class="d-inline-flex justify-text-center flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-question"></i></label>
-                        <textarea class="form-control w-auto p-0 px-2" name="disponibility_for_other_positions" rows="2" cols="60"
-                        placeholder="¿Tiene disponibilidad de trabajar en diferentes &aacute;reas que le dispongan?" required>{{resume.disponibility_for_other_positions}}</textarea>
+                        <label class="input-group-text">¿Disponibilidad de trabajar en diferentes &aacute;reas que le dispongan?</label>
+                        <div class="border rounded d-flex align-items-center gap-2 px-2">
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="disponibility_for_other_positions" id="no-disponibility_for_other_positions" value="0" checked required> 
+                                <label class="form-check-label" for="no-disponibility_for_other_positions">No</label>
+                            </div>
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="disponibility_for_other_positions" id="disponibility_for_other_positions" value="1">
+                                <label class="form-check-label" for="disponibility_for_other_positions">S&iacute;</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                
             </div>
             <div class="col-sm-6 border">
 
@@ -380,9 +389,35 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-question"></i></label>
+                        <textarea class="form-control w-auto p-0 px-2" name="hernias" rows="2" cols="60"
+                        placeholder="Comentarios adicionales...">{{resume.hernias}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex justify-text-center flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text">¿Tiene preferencia por el licor o sustancias alucin&oacute;genas?</label>
+                        <div class="border rounded d-flex align-items-center gap-2 px-2">
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="has_ld_preferences" id="no-has_ld_preferences" value="0" checked required> 
+                                <label class="form-check-label" for="no-has_ld_preferences">No</label>
+                            </div>
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="has_ld_preferences" id="has_ld_preferences" value="1">
+                                <label class="form-check-label" for="has_ld_preferences">S&iacute;</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-cannabis"></i></label>
-                        <textarea class="form-control w-auto p-0 px-2" name="liquor_and_drug_preferences" rows="3" cols="60"
-                        placeholder="¿Tiene preferencia por el licor o sustancias alucin&oacute;genas? (Mar&iacute;huana, coca&iacute;na, LSD etc.)" required>{{resume.liquor_and_drug_preferences}}</textarea>
+                        <textarea class="form-control w-auto p-0 px-2" name="liquor_and_drug_preferences" rows="2" cols="60"
+                        placeholder="¿Qu&eacute; licor o sustancias alucin&oacute;genas? (Mar&iacute;huana, coca&iacute;na, LSD etc.)">{{resume.liquor_and_drug_preferences}}</textarea>
                     </div>
                 </div>
 

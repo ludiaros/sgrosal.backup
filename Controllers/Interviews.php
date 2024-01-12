@@ -96,8 +96,12 @@ class Controller {
                         }
 
                         if($_POST['action'] == 'CREATE') {
-                            $status = InterviewsModel::make_interview($_POST, $paths[3]);
+                            $laboral_experiences = isset($_SESSION[$appname][$path]['interviews']['laboral_experiences']) ? $_SESSION[$appname][$path]['interviews']['laboral_experiences'] : [];
+            
+                            $status = InterviewsModel::make_interview($_POST, $laboral_experiences, $paths[3]);
                             if($status) {
+                                unset($_SESSION[$appname][$path]['interviews']['laboral_experiences']);
+                                unset($_SESSION[$appname][$path]['interviews']['resume']);
                                 echo "<script>window.location.href = '$path';</script>";
                             }
                         }
@@ -121,6 +125,7 @@ class Controller {
                 
                 case 'view':
                     $interview = InterviewsModel::get_interview($paths[3])[0];
+                    InterviewsViews::pre($interview);
                     InterviewsViews::open_container($home, $path, $group, $title);
                     InterviewsViews::view_interview($path, $interview);
                     InterviewsViews::close_container();
