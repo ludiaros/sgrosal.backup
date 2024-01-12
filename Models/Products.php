@@ -407,7 +407,7 @@ class ProductsModel {
     public static function get_products($filter=null, $mode=null) {
 
         $where = self::get_filter_query($filter);
-        $order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
+        $order = (isset($filter['order']) ? $filter['order'] : "products.status DESC, products.product_id ASC");
 
         return DB::select(
             "
