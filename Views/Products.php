@@ -8,6 +8,21 @@ use Twig\Loader\FilesystemLoader;
 
 class ProductsViews extends View {
 
+    public static function form_add_product($path, $lines, $plants) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_product.html',
+            [
+                'path' => $path,
+                'lines' => $lines,
+                'plants' => $plants
+            ]
+        );
+    }
+
     public static function form_edit_product($path, $product, $prices, $existences, $images) {
 
         $loader = new FilesystemLoader(__DIR__ . '/products');
@@ -21,70 +36,6 @@ class ProductsViews extends View {
                 'prices' => $prices,
                 'existences' => $existences,
                 'images' => $images
-            ]
-        );
-    }
-
-    public static function form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $status, $controls) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/products');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_add_inventory_control.html',
-            [
-                'path' => $path,
-                'warehouses' => $warehouses,
-                'workers' => $workers,
-                'products' => $products,
-                'lines' => $lines,
-                'resume' => $resume,
-                'items' => $items,
-                'status' => $status,
-                'controls' => $controls
-            ]
-        );
-    }
-
-    public static function form_update_inventory_control($path, $control_items) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/products');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_update_inventory_control.html',
-            [
-                'path' => $path,
-                'control_items' => $control_items
-            ]
-        );
-    }
-
-    public static function form_view_inventory_control($path, $control_items) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/products');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_view_inventory_control.html',
-            [
-                'path' => $path,
-                'control_items' => $control_items
-            ]
-        );
-    }
-
-    public static function form_print_inventory_control($path, $control_items, $full) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/products');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'form_print_inventory_control.html',
-            [
-                'path' => $path,
-                'control_items' => $control_items,
-                'full' => $full
             ]
         );
     }

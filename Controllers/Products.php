@@ -44,7 +44,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'section':
+                /*case 'section':
                     ProductsModel::update_section($_POST['product_id'], $_POST['section']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -57,6 +57,38 @@ class Controller {
                 case 'packing':
                     ProductsModel::update_packing($_POST['product_id'], $_POST['packing']);
                     echo "<script>window.location.href = '$path';</script>";
+                    break;*/
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='ADD') {
+                            header('Access-Control-Allow-Origin: *');
+                            $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
+                            if ($photo_status!='') {
+                                ProductsModel::add_image(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['product_id'],
+                                    $photo_status,
+                                    $_POST['comments']
+                                );
+                            }
+                        }
+                        if ($_POST['action']=='DELETE') {
+                            ProductsModel::remove_image($_POST['image_id']);
+                        }
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $lines = ProductsModel::get_pg_lines();
+                        $plants = PlantsModel::get_plants();
+
+                        ProductsViews::open_container($home, $path, $group, $title);
+                        ProductsViews::form_add_product($path, $lines, $plants);
+                        ProductsViews::close_container();
+                    }
                     break;
 
                 case 'edit':
@@ -101,6 +133,7 @@ class Controller {
 
                 case 'prices':
                     ProductsModel::update_prices();
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'transfer':

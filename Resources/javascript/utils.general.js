@@ -416,6 +416,10 @@ window.addEvent(
             if ($('requests')!=null) { add_select('request', 'li', '', null, null, null); }
         }
 
+        if($('form_add_product') != null) {
+            if ($('plants')!=null) { add_select('plant', 'li', '', null, null, null); }
+        }
+
         if($('form_edit_delivery') != null) {
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
         }
