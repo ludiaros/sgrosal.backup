@@ -98,6 +98,7 @@ window.addEvent(
             document.querySelectorAll('button[name=action]').forEach((input) => {
                 input.addEventListener('click', (click) => {
                     setTimeout(function () { click.target.disabled = true; }, 50);
+                    setTimeout(function () { click.target.disabled = false; }, 1000);
                 })
             })
         }
