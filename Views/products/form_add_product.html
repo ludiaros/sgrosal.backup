@@ -6,7 +6,7 @@
 
     <div class="card-body grid m-0 p-0">
         <form id="form_add_product" class="row m-0 p-0" method="POST" action="{{path}}/add">
-            <div class="col-sm-6 border">
+            <div class="col-sm-12 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -16,12 +16,17 @@
                     </div>
                 </div>
 
+                <br/>
+
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text text-secondary"><i class="fas fa-signature"></i></label>
-                        <input class="form-control p-0 ps-2 pe-1" type="text" size="30" name="shortname" placeholder="Nombre corto..." />
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="30" name="shortname" placeholder="Nombre corto..." required />
                     </div>
                 </div>
+
+                <br/>
+
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-table"></i></label>
@@ -29,19 +34,28 @@
                     </div>
                 </div>
 
+                <br/>
+
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-seedling"></i></label>
-                        <span class="form-control p-0 px-2 select search" id="plants">
+                        <span class="form-control p-0 select search" id="plants">
                             <input type="hidden" id="plant_id" name="plant_id" />
-                            <input class="border-0" type="text" id="plant_id_visible" name="plant_name" size="50" placeholder="Tipo de planta..." autocomplete="off" />
+                            <input class="border-0 rounded px-2" type="text" id="plant_id_visible" name="plant_name" size="30" placeholder="Tipo de planta..." autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for plant in plants %}
-                                <li class="plant_ids list-group-item" data-value="{{plant.plant_id}}">[{{plant.common_name}}]<br/>{{plant.scientific_name}}</li>
+                                <li class="plant_ids list-group-item" data-value="{{plant.plant_id}}">[{{plant.common_name|raw}}]<br/>{{plant.scientific_name}}</li>
                                 {% endfor %}
                             </ul>
                         </span>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-box-open"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="10" name="packing" placeholder="Empaque..." />
                     </div>
                 </div>
 
@@ -52,9 +66,7 @@
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-timeline"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="line_id">
                             {% for line in lines %}
-                            {% if (line.line_id != '.') %}
-                            <option value="{{line.line_id}}">{{line.line_id}} - {{line.line_name}}</option>
-                            {% endif %}
+                            <option value="{{line.line_id}}" {{line.line_id == 33 ? 'selected' : ''}}>[{{line.line_id}}] {{line.line_name}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -72,61 +84,7 @@
                 <br/>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
-                </div>
-            </div>
-
-            <div class="col-sm-6 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Tareas asignadas</h2>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-eye"></i></label>
-                        <a class="form-control w-auto py-1 px-2 link-{{status == 2 ? 'secondary' : 'success'}} link-underline-opacity-0" href="{{path}}/control/filter/3"><i class='fas fa-exclamation-triangle'></i> Pendientes</a>
-                        <a class="form-control w-auto  py-1 px-2 link-{{status == 3 ? 'secondary' : 'success'}} link-underline-opacity-0" href="{{path}}/control/filter/2"><i class='fas fa-check-circle'></i> Revisados</a>
-                    </div>
-                </div>
-
-                <div style="height:31em; overflow-y:scroll;">
-                    <table class="table table-hover">
-                        <thead class="text-uppercase">
-                            <tr class="sticky-top z-3">
-                                <th>Solicit&oacute;<br/>Report&oacute;</th>
-                                <th>Fecha<br/>Bodega</th>
-                                <th>Responsable<br/>Observaciones</th>
-                                <th class="quantity">Reportado</th>
-                                <th class="actions"></th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {% for control in controls %}
-                            <tr>
-                                <td>
-                                    <p class="m-0 p-0" title="Ingresado: {{control.creation_date}}">{{control.created_by}}</p>
-                                    <p class="m-0 p-0" title="Aprobado: {{control.update_date}}">{{control.updated_by}}</p>
-                                </td>
-                                <td class="text-nowrap">
-                                    <p class="m-0 p-0"><em>{{control.control_date}}</em></p>
-                                    <p class="m-0 p-0">{{control.line_name|raw}}</p>
-                                <td>
-                                    <p class="description description-xs m-0 p-0" title="{{control.assigned_to|raw}}"><em>{{control.assigned_to|raw}}</em></p>
-                                    <p class="description description-xs m-0 p-0" title="{{control.control_observations|raw}}">{{control.control_observations|raw}}</p>
-                                </td>
-                                <td class="quantity">
-                                    {{control.reported}} / {{control.expected}}
-                                    <i class="fas fa-{{control.difference > 0 ? 'exclamation-circle text-danger' : 'check-circle text-success'}}" title="{{control.errors}} Errores"></i>
-                                </td>
-                                <td class="actions text-nowrap">
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/view/{{control.control_id}}"><i class="fas fa-eye"></i></a>
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/control/print/{{control.control_id}}"><i class="fas fa-print"></i></a>
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/control/copy/{{control.control_id}}"><i class="fas fa-clone"></i></a>
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action edit" href="{{path}}/control/review/{{control.control_id}}"><i class="fas fa-folder-open"></i></a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                    <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
             </div>
         </form>

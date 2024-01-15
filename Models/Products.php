@@ -4,6 +4,38 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class ProductsModel {
 
+    public static function add_product($created_by, $product_description, $shortname, $section, $plant_id, $packing, $line_id, $observations) {
+
+        DB::insert(
+            "
+                INSERT INTO products (
+                    product_id,
+                    product_description,
+                    shortname,
+                    section,
+                    packing,
+                    line_id,
+                    plant_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    CONCAT('T', FLOOR(RAND()*(9999-1000)+1000)),
+                    '".htmlentities($product_description)."',
+                    '".htmlentities($shortname)."',
+                    '$section',
+                    '$packing',
+                    '$line_id',
+                    ".($plant_id != '' ? $plant_id : 0).",
+                    $created_by,
+                    NOW(),
+                    3
+                )
+            "
+        );
+    }
+
     public static function add_image($created_by, $product_id, $path, $comments) {
 
         DB::insert(
@@ -168,7 +200,7 @@ class ProductsModel {
         );
     }
 
-    public static function sync_pg_products() {
+    public static function sync_pg_products($user_id) {
 
         $products = PG::query(
             "
@@ -199,6 +231,8 @@ class ProductsModel {
                     '',
                     '".trim($product['prolinea'])."',
                     0,
+                    $user_id,
+                    NOW(),
                     2
                 )
             ";
@@ -206,7 +240,7 @@ class ProductsModel {
         if (count($inserts)>0) {
             foreach (array_chunk($inserts, 1000) as $chunk) {
                 DB::update(
-                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, status)
+                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, created_by, creation_date, status)
                     VALUES ".implode(',', $chunk)
                 );
             }
@@ -220,7 +254,8 @@ class ProductsModel {
                     product_description='".$product['product_description']."',
                     shortname='".trim($product['shortname'])."',
                     section='".trim($product['section'])."',
-                    line_id='".trim($product['prolinea'])."'
+                    line_id='".trim($product['prolinea'])."',
+                    status=2
                 WHERE product_id='".trim($product['product_id'])."'
             ";
         }
@@ -412,7 +447,7 @@ class ProductsModel {
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.price, products.section, products.quantity, products.packing,
+                    products.product_id, products.product_description, products.shortname, products.section, products.packing,
                     product_lines.line_id, product_lines.line_name,
                     GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants,
 

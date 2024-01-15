@@ -8,7 +8,7 @@
             <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
                 {% for line in filter.line_options %}
                 <li class="p-2 border-bottom">
-                    <input type="checkbox" name="lines[]" value="{{line.line_id}}" {{(line.line_id in filter.lines ? 'checked' : '')}} />
+                    <input type="checkbox" name="lines[]" value="'{{line.line_id}}'" {{("'"~line.line_id~"'" in filter.lines ? 'checked' : '')}} />
                     {{line.line_name}}
                 </li>
                 {% endfor %}

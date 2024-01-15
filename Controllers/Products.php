@@ -62,21 +62,18 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='ADD') {
-                            header('Access-Control-Allow-Origin: *');
-                            $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
-                            if ($photo_status!='') {
-                                ProductsModel::add_image(
-                                    $_SESSION[$appname]['profile']['id'],
-                                    $_POST['product_id'],
-                                    $photo_status,
-                                    $_POST['comments']
-                                );
-                            }
+                            ProductsModel::add_product(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['product_description'],
+                                $_POST['shortname'],
+                                $_POST['section'],
+                                $_POST['plant_id'],
+                                $_POST['packing'],
+                                $_POST['line_id'],
+                                $_POST['observations']
+                            );
                         }
-                        if ($_POST['action']=='DELETE') {
-                            ProductsModel::remove_image($_POST['image_id']);
-                        }
-                        echo "<script>window.history.go(-1);</script>";
+                        //echo "<script>window.history.go(-1);</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -127,7 +124,7 @@ class Controller {
                     break;
 
                 case 'sync':
-                    ProductsModel::sync_pg_products();
+                    ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -174,7 +171,7 @@ class Controller {
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ['12', '16', '18', '20', '27', '29', '33', '40'];
+            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ["'12'", "'16'", "'18'", "'20'", "'27'", "'29'", "'33'", "'40'"];
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [2, 3];
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
