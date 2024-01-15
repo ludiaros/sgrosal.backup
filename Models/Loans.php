@@ -296,11 +296,7 @@ class LoansModel {
 
     public static function get_projection($loan) {
 
-        $due_date = $loan['loan_date'];
         $period = explode(' ', $loan['period']);
-        $balance = $loan['quantity'];
-        $interest = $loan['interest'];
-        $fee = $loan['fee'];
 
         $projection = [
             'loan_date' => $loan['loan_date'],
@@ -312,6 +308,29 @@ class LoansModel {
             'fees' => ceil($loan['fees']),
             'fee' => $loan['fee']
         ];
+
+        return self::calculate_projection($loan['loan_date'], $period, $loan['quantity'], $loan['interest'], $loan['fee'], $projection);
+    }
+
+    public static function get_manual_projection($document_type, $document_number, $name, $due_date, $period, $quantity, $interest, $fees, $fee) {
+
+        $period = explode(' ', $period);
+
+        $projection = [
+            'loan_date' => $due_date,
+            'document_type' => $document_type,
+            'document_number' => $document_number,
+            'name' => $name,
+            'balance' => $quantity,
+            'interest' => $interest,
+            'fees' => ceil($fees),
+            'fee' => $fee
+        ];
+
+        return self::calculate_projection($due_date, $period, $quantity, $interest, $fee, $projection);
+    }
+
+    private static function calculate_projection($due_date, $period, $balance, $interest, $fee, $projection) {
 
         while ($balance>0) {
 

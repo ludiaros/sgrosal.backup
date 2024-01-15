@@ -244,6 +244,50 @@ window.addEvent(
             if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
         }
 
+        if ($('form_simulate_loan') != null) {
+            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+
+            var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+            $('fees').value = fees;
+
+            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+            render_payments(payments, $('payments').getElement('tbody'));
+
+            $$('input').each(
+                function(input) {
+                    input.addEvent(
+                        'click',
+                        function(click) {
+                            click.target.select();
+                        }
+                    );
+                    input.addEvent(
+                        'keyup',
+                        function(keyup) {
+                            if (keyup.target.id=='fee') {
+                                var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                            else {
+                                var fee = calculate_fee($('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                $('fee').value = fee;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                        }
+                    );
+                }
+            );
+            $('period').addEvent(
+                'change',
+                function() {
+                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                    render_payments(payments, $('payments').getElement('tbody'));
+                }
+            );
+        }
         if ($('form_add_loan') != null) {
             if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
 

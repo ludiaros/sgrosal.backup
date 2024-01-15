@@ -135,6 +135,52 @@ class Controller {
                     }
                     break;
 
+                case 'simulate':
+                        if (isset($_POST['action'])) {
+                            $worker = WorkersModel::get_worker($_POST['worker_id'])[0];
+                            $projection = LoansModel::get_manual_projection(
+                                $worker['document_type'],
+                                $worker['document_number'],
+                                $worker['name'],
+                                $_POST['loan_date'],
+                                $_POST['period'],
+                                $_POST['quantity'],
+                                $_POST['interest'],
+                                $_POST['fees'],
+                                $_POST['fee']
+                            );
+
+                            LoansViews::open_container($home, $path, $group, $title);
+                            LoansViews::form_view_projection($path, $projection);
+                            LoansViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                        }
+                        else {
+                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                            $filter['status'] = [2];
+                            $workers = WorkersModel::get_workers($filter);
+                            $periods = LoansModel::get_periods();
+                            $accounts = CashboxModel::get_accounts($filter);
+
+                            LoansViews::open_container($home, $path, $group, $title);
+                            LoansViews::render(
+                                'loans',
+                                'form_simulate_loan.html',
+                                [
+                                    'path' => $path,
+                                    'workers' => $workers,
+                                    'periods' => $periods,
+                                    'accounts' => $accounts
+                                ]
+                            );
+                            LoansViews::close_container();
+                        }
+                    break;
+
                 case 'payment':
                     if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
                         if ($_POST['received']>0) {

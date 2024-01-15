@@ -1,0 +1,112 @@
+<div id="form_simulate_loan" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Simular pr&eacute;stamo
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/simulate">
+            <input type="hidden" name="account_id" value="8" />
+
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" id="loan_date" name="loan_date" max="{{'now'|date_modify('+15 DAY')|date('Y-m-d')}}" value="{{'now'|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name|raw}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <input class="form-control p-0 ps-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="1000000" required />
+                        <span class="input-group-text p-0 px-2"> al </span>
+                        <input class="form-control p-0 ps-2" type="number" id="interest" name="interest" min="0.1" max="100" step="0.01" placeholder="interés..." value="1.5" required />
+                        <span class="input-group-text p-0 px-2">%</span>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-days"></i></label>
+                        <select class="form-control p-0 px-2" id="period" name="period">
+                            {% for period in periods %}
+                            <option value="{{period.period_id}}">{{period.period_description}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-list-ol"></i></label>
+                        <input class="form-control p-0 ps-2" type="number" id="fees" name="fees" min="1" step="0.0001" placeholder="Cuotas..." required />
+                        <span class="input-group-text p-0 px-2"> de </span>
+                        <input class="form-control p-0 ps-2" type="currency" id="fee" name="fee" size="10" placeholder="Valor..." value="50000" required />
+                        <span class="input-group-text p-0 px-2">$</span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones adicionales..." cols="50"></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Proyecci&oacute;n de pagos</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="printable table table-striped table-hover m-0 p-2" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha pago<br/>Fecha límite</th>
+                                <th class="quantity">Cuota</th>
+                                <th class="quantity">Interés</th>
+                                <th class="quantity">Capital</th>
+                                <th class="quantity">Saldo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
