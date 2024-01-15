@@ -6,6 +6,7 @@ class Controller {
 
     public function start($home, $module, $paths, $appname) {
 
+        include_once('./Models/Utilities.php');
         include_once('./Models/Products.php');
         include_once('./Models/SalesGoals.php');
         include_once('./Views/SalesGoals.php');
@@ -64,6 +65,18 @@ class Controller {
                         SalesGoalsViews::form_add_sale_goal($path, $products, $salesmen);
                         SalesGoalsViews::close_container();
                     }
+
+                    break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                    } else {
+                        $sale_goal = SalesGoalsModel::get_sale_goal($paths[3])[0];
+
+                        SalesGoalsViews::open_container($home, $path, $group, $title);
+                        SalesGoalsViews::form_upadte_sale_goal($path, $sale_goal);
+                        SalesGoalsViews::close_container();
+                    }
             }
         }
         else {
@@ -72,8 +85,21 @@ class Controller {
                 echo "<script>window.history.go(-1);</script>";
             }
 
+            $session = $_SESSION[$appname];
+            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+
+            $sales_goals = SalesGoalsModel::get_sale_goals($filter);
+            
+            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $paginator = Utilities::get_pagination($page, $pages, $sales_goals);
+
+            $sales_goals = $paginator['slice'];
+
             SalesGoalsViews::open_container($home, $path, $group, $title);
             SalesGoalsViews::form_actions($path, $actions);
+            SalesGoalsViews::form_filter($path, $filter);
+            SalesGoalsViews::list_sales_goals($path, $sales_goals, $actions);
+            SalesGoalsViews::form_pagination($path, $paginator);
             SalesGoalsViews::close_container();
         }
 

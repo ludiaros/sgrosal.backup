@@ -35,6 +35,51 @@ class SalesGoalsModel {
 
         return $status;
     }
+
+    public static function get_sale_goals($filter = null) {
+        $where = self::get_filter_query($filter);
+        return DB::select(
+            "
+                SELECT
+                    sale_goals.sale_goal_id, sale_goals.product_id, products.product_description,
+                    sale_goals.salesman_id, salesmen.salesman_name, sale_goals.min_stock, sale_goals.max_stock
+                FROM sale_goals
+                LEFT JOIN products ON products.product_id = sale_goals.product_id
+                LEFT JOIN salesmen ON salesmen.salesman_id = sale_goals.salesman_id
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_sale_goal($sale_goal_id) {
+        return DB::select(
+            "
+                SELECT
+                    sale_goals.sale_goal_id, sale_goals.product_id, products.product_description,
+                    sale_goals.salesman_id, salesmen.salesman_name, sale_goals.min_stock, sale_goals.max_stock
+                FROM sale_goals
+                LEFT JOIN products ON products.product_id = sale_goals.product_id
+                LEFT JOIN salesmen ON salesmen.salesman_id = sale_goals.salesman_id
+                WHERE sale_goals.sale_goal_id = $sale_goal_id
+            "
+        );
+    }
+
+    public static function get_filter_query($filter) {
+
+        $where = "1";
+        if (isset($filter['keyword']) && $filter['keyword'] != '') {
+            $where .= "
+                AND (
+                    LOWER(products.product_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                    OR
+                    LOWER(salesmen.salesman_name) LIKE '%".strtolower($filter['keyword'])."%'
+                )
+            ";
+        }
+
+        return $where;
+    }
 }
 
 

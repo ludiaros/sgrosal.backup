@@ -24,6 +24,48 @@ class SalesGoalsViews extends View {
             ]
         );
     }
+
+    public static function form_upadte_sale_goal($path, $sale_goal) {
+        
+        $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_edit_sale_goal.html',
+            [
+                'path' => $path,
+                'sale_goal' => $sale_goal,
+            ]
+        );
+    }
+
+    public static function list_sales_goals($path, $sales_goals, $actions) {
+        
+        $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_sales_goals.html',
+            [
+                'path' => $path,
+                'sales_goals' => $sales_goals,
+                'actions' => $actions
+            ]
+        );
+    }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
+        $twig = new Environment($loader);
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+            ]
+        );
+    }
 }
 
 
