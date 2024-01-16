@@ -61,6 +61,10 @@
                                 <input class="form-check-input" type="radio" name="marital_status" id="married" value="Casado">
                                 <label class="form-check-label" for="married">Casado</label>
                             </div>
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="marital_status" id="law_marriage" value="Unión libre">
+                                <label class="form-check-label" for="law_marriage">Uni&oacute;n libre</label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -468,6 +472,45 @@
                         <label class="input-group-text"><i class="fa-solid fa-person-circle-question"></i></label>
                         <textarea class="form-control w-auto p-0 px-2" name="job_concerns" rows="3" cols="60"
                         placeholder="¿Qu&eacute; inquietudes tiene?">{{resume.job_concerns}}</textarea>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="fs-6 border-bottom fw-semibold">Selecciona</h2>
+                    <div class="form-check">
+                        <label class="form-check-label" for="current_studying">
+                          Estudia actualmente.
+                        </label>
+                        <input class="form-check-input" type="checkbox" value="1" id="current_studying">
+                    </div>
+                    <div class="form-check">
+                        <label class="form-check-label" for="biochemical_manipulation">
+                          Tiene disposici&oacute;n para el manejo de bioqu&iacute;micos.
+                        </label>
+                        <input class="form-check-input" type="checkbox" value="1" id="biochemical_manipulation">
+                    </div>
+                    <div class="form-check">
+                        <label class="form-check-label" for="weekend_disponibility">
+                          Disponibilidad de laborar los fines de semana cuando se requiera.
+                        </label>
+                        <input class="form-check-input" type="checkbox" value="1" id="weekend_disponibility">
+                    </div>
+                    <div class="form-check">
+                        <label class="form-check-label" for="truck_unloading">
+                          Disponibilidad para descargue de camiones en horas de la madrugada cuando se requiera.
+                        </label>
+                        <input class="form-check-input" type="checkbox" value="1" id="truck_unloading">
+                    </div>
+                    <div class="form-check">
+                        <label class="form-check-label" for="extra_hours_disponibility">
+                          Disponibilidad para laborar despu&eacute;s de las 5:00pm cuando aumente la producci&oacute;n o en la madrugada.
+                        </label>
+                        <input class="form-check-input" type="checkbox" value="1" id="extra_hours_disponibility">
+                    </div>
+                    <div class="form-check">
+                        <label class="form-check-label" for="travel_disponibility">
+                          Disponibilidad de viajar a los viveros de Cali o Pereira a realizar reemplazos cuando se requiera.
+                        </label>
+                        <input class="form-check-input" type="checkbox" value="1" id="travel_disponibility">
                     </div>
                 </div>
             </div>

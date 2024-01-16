@@ -66,7 +66,13 @@ class InterviewsModel {
                     employment_reason,
                     hobbies,
                     job_concerns,
-                    hiring_reason
+                    hiring_reason,
+                    current_studying,
+                    biochemical_manipulation,
+                    weekend_disponibility,
+                    truck_unloading,
+                    extra_hours_disponibility,
+                    travel_disponibility
                 )
                 VALUES (
                     $interview_id,
@@ -74,7 +80,7 @@ class InterviewsModel {
                     '". htmlentities(trim($interview_answers['age']))."',
                     '". htmlentities(trim($interview_answers['city']))."',
                     '". htmlentities(trim($interview_answers['housemates']))."',
-                    '". $interview_answers['marital_status'] ."',
+                    '". htmlentities($interview_answers['marital_status']) ."',
                     '". htmlentities(trim($interview_answers['children']))."',
                     '". htmlentities(trim($interview_answers['age_children']))."',
                     '". htmlentities(trim($interview_answers['qualities']))."',
@@ -101,11 +107,17 @@ class InterviewsModel {
                     '". htmlentities(trim($interview_answers['employment_reason']))."',
                     '". htmlentities(trim($interview_answers['hobbies']))."',
                     '". htmlentities(trim($interview_answers['job_concerns']))."',
-                    '". htmlentities(trim($interview_answers['hiring_reason']))."'
+                    '". htmlentities(trim($interview_answers['hiring_reason']))."',
+                    '". (isset($interview_answers['current_studying']) ?  $interview_answers['current_studying'] : "0" )."',
+                    '". (isset($interview_answers['biochemical_manipulation']) ?  $interview_answers['biochemical_manipulation'] : "0" )."',
+                    '". (isset($interview_answers['weekend_disponibility']) ?  $interview_answers['weekend_disponibility'] : "0" )."',
+                    '". (isset($interview_answers['truck_unloading']) ?  $interview_answers['truck_unloading'] : "0" )."',
+                    '". (isset($interview_answers['extra_hours_disponibility']) ?  $interview_answers['extra_hours_disponibility'] : "0" )."',
+                    '". (isset($interview_answers['travel_disponibility']) ?  $interview_answers['travel_disponibility'] : "0" )."',
                 )
             "
         );
-        $request = DB::select("SELECT MAX(id) as interview_question_id from interview_questions");
+        $request = DB::select("SELECT MAX(interview_question_id) as interview_question_id from interview_questions");
         $status = self::save_interview_labor_experiences($request[0]['interview_question_id'], $labor_experiences);
         return $status;
     }
@@ -163,6 +175,7 @@ class InterviewsModel {
                     interview_questions.knowledge_of_nursery, interview_questions.employment_reason,
                     interview_questions.hobbies, interview_questions.job_concerns,interview_questions.hiring_reason,
                     interview_questions.field_labor,
+                    interview_questions.current_studying, interview_questions.biochemical_manipulation, interview_questions.weekend_disponibility, interview_questions.truck_unloading, interview_questions.extra_hours_disponibility, interview_questions.travel_disponibility,
                     GROUP_CONCAT(
                         CONCAT(
                             interview_labor_experience.company, '|',
@@ -176,7 +189,7 @@ class InterviewsModel {
                 
                 FROM interview_questions
                 LEFT JOIN interviews ON interviews.interview_id = interview_questions.interview_id
-                LEFT JOIN interview_labor_experience ON interview_labor_experience.interview_question_id = interview_questions.id
+                LEFT JOIN interview_labor_experience ON interview_labor_experience.interview_question_id = interview_questions.interview_question_id
                 WHERE interviews.job_applicant_id = $job_applicant_id
             "
         );

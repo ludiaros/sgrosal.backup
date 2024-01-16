@@ -21,17 +21,12 @@
                     <span style="text-decoration: underline;">&nbsp;&nbsp;{{interview.housemates}}&nbsp;&nbsp;</span>
                 </li>
                 <li>
-                    {% if interview.marital_status == 0 %}
                     <span>Casad@</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    <span style="text-decoration: underline;"> {{interview.marital_status == "Casado" ? "&nbsp;&nbsp;X&nbsp;&nbsp;" : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}}</span>
                     <span>Solter@</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;X&nbsp;&nbsp;</span>
-                    {% else %}
-                    <span>Casad@</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;X&nbsp;&nbsp;</span>
-                    <span>Solter@</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    {% endif %}
+                    <span style="text-decoration: underline;">{{interview.marital_status == "Soltero" ? "&nbsp;&nbsp;X&nbsp;&nbsp;" : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}}</span>
+                    <span>Uni&oacute;n libre</span>
+                    <span style="text-decoration: underline;">{{interview.marital_status|raw == "Unión libre" ? "&nbsp;&nbsp;X&nbsp;&nbsp;" : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}}</span>
                 </li>
                 <li>
                     <span>Hijos:</span>
@@ -66,7 +61,7 @@
                     {% if interview.labor_experiences == "" %}
                     <p style="text-decoration: underline;">Sin experiencia laboral.</p>
                     {% else %}
-                    {% set labor_experiences = interview.labor_experiences|split('&') %}
+                    {% set labor_experiences = interview.labor_experiences|split('!') %}
                     <div class="row mx-0">
                         <table class="col-sm-12 table table-bordered border-dark">
                             <caption class="text-start text-dark fw-bold">Experiencia laboral</caption>
@@ -85,7 +80,7 @@
                                     <td>{{experience_detail[1]}}</td>
                                     <td>{{experience_detail[2]}}</td>
                                     <td>{{experience_detail[3]}}</td>
-                                    <td>{{experience_detail[4]|replace({'-' : '<br/>-'})|raw}}</td>
+                                    <td>{{experience_detail[4]}}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -111,28 +106,28 @@
                 </li>
                 <li>
                     <span>¿Padece alguna enfermedad?</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{interview.has_disease == "0" ? "No" : "Si". interview.diseases|raw}}&nbsp;&nbsp;</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{interview.has_disease == "0" ? "No" : "Si, #{interview.diseases|raw}"}}&nbsp;&nbsp;</span>
                 </li>
                 <li>
                     <span>Es al&eacute;rgico a alg&uacute;n veneno o pesticida</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{ interview.is_allergic_to == "0" ? "No" : "Si". interview.allergic_to|raw}}&nbsp;&nbsp;</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{ interview.is_allergic_to == "0" ? "No" : "Si, #{interview.allergic_to|raw}"}}&nbsp;&nbsp;</span>
                 </li>
                 <li>
                     <span>¿Ha sufrido alg&uacute;n accidente de tr&aacute;nsito?</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{ interview.has_accidents == "0" ? "No" : "Si". interview.accidents|raw}}&nbsp;&nbsp;</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{ interview.has_accidents == "0" ? "No" : "Si, #{interview.accidents|raw}"}}&nbsp;&nbsp;</span>
                 </li>
                 <li>
                     <span>¿Ha tenido cirug&iacute;as? ¿Cu&aacute;les?</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{ interview.has_surgeries == "0" ? "No" : "Si". interview.surgeries|raw}}&nbsp;&nbsp;</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{ interview.has_surgeries == "0" ? "No" : "Si, #{interview.surgeries|raw}"}}&nbsp;&nbsp;</span>
 
                 </li>
                 <li>
                     <span>¿Ha sufrido alguna hernia?</span>
-                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{interview.has_hernia == 0 ? "No": "Si" . interview.hernias|raw}}&nbsp;&nbsp;</span>
+                    <span style="text-decoration: underline;">&nbsp;&nbsp;{{interview.has_hernia == 0 ? "No": "Si, #{interview.hernias|raw}"}}&nbsp;&nbsp;</span>
                 </li>
                 <li>
                     <p class="m-0">¿Tiene preferencia por el licor o sustancias alucin&oacute;genas? (Marihuana, coca&iacute;na, LSD etc.)</p>
-                    <p style="text-decoration: underline;">&nbsp;&nbsp;{{interview.has_ld_preferences == "0" ? "No" : "Si". interview.liquor_and_drug_preferences|raw}}&nbsp;&nbsp;</p>
+                    <p style="text-decoration: underline;">&nbsp;&nbsp;{{interview.has_ld_preferences == "0" ? "No" : "Si, #{interview.liquor_and_drug_preferences|raw}"}}&nbsp;&nbsp;</p>
                 </li>
                 <li>
                     <p class="m-0">¿Qu&eacute; sabe del vivero el rosal?</p>
@@ -153,6 +148,30 @@
                 <li>
                     <p class="m-0">¿Qu&eacute; inquietudes tiene?</p>
                     <p style="text-decoration: underline;">&nbsp;&nbsp;{{interview.job_concerns == "" ? "No responde" : interview.job_concerns|raw}}&nbsp;&nbsp;</p>
+                </li>
+                <li>
+                    <span>Estudia actualmente.</span>
+                    <span style="text-decoration: underline;">{{interview.current_studying == "0"? "&nbsp;&nbsp;X&nbsp;&nbsp" : "&nbsp;&nbsp;&#10003;&nbsp;&nbsp"}}</span>
+                </li>
+                <li>
+                    <span>Tiene disposici&oacute;n para el manejo de bioqu&iacute;micos.</span>
+                    <span style="text-decoration: underline;">{{interview.biochemical_manipulation == "0"? "&nbsp;&nbsp;X&nbsp;&nbsp" : "&nbsp;&nbsp;&#10003;&nbsp;&nbsp"}}</span>
+                </li>
+                <li>
+                    <span>Disponibilidad de laborar los fines de semana cuando se requiera.</span>
+                    <span style="text-decoration: underline;">{{interview.weekend_disponibility == "0"? "&nbsp;&nbsp;X&nbsp;&nbsp" : "&nbsp;&nbsp;&#10003;&nbsp;&nbsp"}}</span>
+                </li>
+                <li>
+                    <span>Disponibilidad para descargue de camiones en horas de la madrugada cuando se requiera.</span>
+                    <span style="text-decoration: underline;">{{interview.truck_unloading == "0"? "&nbsp;&nbsp;X&nbsp;&nbsp" : "&nbsp;&nbsp;&#10003;&nbsp;&nbsp"}}</span>
+                </li>
+                <li>
+                    <span>Disponibilidad para laborar despu&eacute;s de las 5:00pm cuando aumente la producci&oacute;n o en la madrugada.</span>
+                    <span style="text-decoration: underline;">{{interview.extra_hours_disponibility == "0"? "&nbsp;&nbsp;X&nbsp;&nbsp" : "&nbsp;&#10003;&nbsp;&nbsp"}}</span>
+                </li>
+                <li>
+                    <span>Disponibilidad de viajar a los viveros de Cali o Pereira a realizar reemplazos cuando se requiera.</span>
+                    <span style="text-decoration: underline;">{{interview.travel_disponibility == "0"? "&nbsp;&nbsp;X&nbsp;&nbsp" : "&nbsp;&nbsp;&#10003;&nbsp;&nbsp"}}</span>
                 </li>
             </ol>
             <p><span style="text-decoration: underline;">HORARIOS HOMBRES: </span> 7:00 AM - 12:00 Y DE 1:00 PM - 5:00 PM DE LUNES A VIERNES Y S&Aacute;BADO MEDIO TIEMPO</p>
