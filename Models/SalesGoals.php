@@ -36,6 +36,27 @@ class SalesGoalsModel {
         return $status;
     }
 
+    public static function edit_sale_goal($sale_goal_id, $min_stock, $max_stock) {
+        DB::update(
+            "
+                UPDATE sale_goals
+                SET
+                    min_stock = $min_stock,
+                    max_stock = $max_stock
+                WHERE sale_goal_id = $sale_goal_id
+            "
+        );
+    }
+
+    public static function delete_sale_goal($sale_goal_id) {
+        DB::delete(
+            "
+                DELETE FROM sale_goals
+                WHERE sale_goal_id = $sale_goal_id
+            "
+        );
+    }
+
     public static function get_sale_goals($filter = null) {
         $where = self::get_filter_query($filter);
         return DB::select(

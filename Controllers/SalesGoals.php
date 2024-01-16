@@ -70,6 +70,12 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
+                        SalesGoalsModel::edit_sale_goal(
+                            $paths[3],
+                            $_POST['min_stock'],
+                            $_POST['max_stock']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
                     } else {
                         $sale_goal = SalesGoalsModel::get_sale_goal($paths[3])[0];
 
@@ -77,6 +83,11 @@ class Controller {
                         SalesGoalsViews::form_upadte_sale_goal($path, $sale_goal);
                         SalesGoalsViews::close_container();
                     }
+                    break;
+                case 'delete':
+                    SalesGoalsModel::delete_sale_goal($paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
             }
         }
         else {
