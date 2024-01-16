@@ -113,7 +113,7 @@ class InterviewsModel {
                     '". (isset($interview_answers['weekend_disponibility']) ?  $interview_answers['weekend_disponibility'] : "0" )."',
                     '". (isset($interview_answers['truck_unloading']) ?  $interview_answers['truck_unloading'] : "0" )."',
                     '". (isset($interview_answers['extra_hours_disponibility']) ?  $interview_answers['extra_hours_disponibility'] : "0" )."',
-                    '". (isset($interview_answers['travel_disponibility']) ?  $interview_answers['travel_disponibility'] : "0" )."',
+                    '". (isset($interview_answers['travel_disponibility']) ?  $interview_answers['travel_disponibility'] : "0" )."'
                 )
             "
         );
