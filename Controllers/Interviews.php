@@ -125,7 +125,7 @@ class Controller {
                 
                 case 'view':
                     $interview = InterviewsModel::get_interview($paths[3])[0];
-                    InterviewsViews::pre($interview);
+                    
                     InterviewsViews::open_container($home, $path, $group, $title);
                     InterviewsViews::view_interview($path, $interview);
                     InterviewsViews::close_container();
