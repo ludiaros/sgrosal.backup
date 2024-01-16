@@ -976,10 +976,11 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
                         $(identifier + 's').getElement('.select-content').setStyle('display', 'block');
                     }
                 }
+                let regexp = new RegExp(".*" + $(identifier + '_id_visible').value.toLowerCase().replaceAll('%', '.*') + ".*");
                 $$(container + '.' + identifier + '_ids').each(
                     function(e) {
                         e.setStyle('display', 'none');
-                        if (e.innerHTML.toLowerCase().contains($(identifier + '_id_visible').value.toLowerCase())) {
+                        if (regexp.test(e.innerHTML.toLowerCase())) {
                             e.setStyle('display', 'block');
                         }
                     }
