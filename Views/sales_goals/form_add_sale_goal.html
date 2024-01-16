@@ -1,4 +1,4 @@
-<div class="card">
+<div id="form_load_referrals" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Nuevo objetivo de venta
@@ -6,9 +6,10 @@
 
     <div class="card-body grid m-0 p-0">
         <form id="form_add_sale_goal" class="row m-0 p-0" method="POST" action="{{path}}/add">
+
+            <input type="hidden" name="sale_goal_date" value="{{'now'|date('Y-m-d')}}" />
+
             <div class="col-sm-12 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
-                
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
@@ -23,48 +24,66 @@
                     </div>
                 </div>
 
-                <br/>
+                <div style="height:30.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-end">C&oacute;digo</th>
+                                <th class="text-end">Nombre</th>
+                                <th class="text-end"></th>
+                                <th></th>
+                                <th class="text-end">S. MIN</th>
+                                <th class="text-end">S. MAX</th>
+                                <th class="text-end">Meta venta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% for product in products %}
+                            <tr>
+                                <td class="text-end"><strong>{{product.product_id}}</strong></td>
+                                <td class="text-end">{{product.product_description}}</td>
+                                <td class="text-end"></td>
+                                <td class="text-end"></td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
+                                            <input class="form-control p-0 ps-2" type="number" name="min_stock[]" min="1" max="9999" placeholder="MIN" />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
+                                            <input class="form-control p-0 ps-2" type="number" name="max_stock[]" min="1" max="9999" placeholder="MAX" />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
+                                            <input class="form-control p-0 ps-2" type="number" name="goals[]" min="1" max="9999" placeholder="Meta"/>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
-                        <span class="form-control w-auto p-0 px-1 select search" id="products">
-                            <input type="hidden" id="product_id" name="product_id" value="" />
-                            <input class="border-0" id="product_id_visible" type="text" size="50" placeholder="Seleccione producto..." autocomplete="off" required/>
-    
-                            <ul class="select-content list-group list-group-flush">
-                                {% for product in products %}
-                                <li class="product_ids list-group-item m-0 p-1" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
-                                {% endfor %}
-                            </ul>
-                        </span>
+                <div class="d-flex flex-row gap-2 actions justify-content-between border-top p-2">
+                    <div>
+                        <button class="btn btn-sm btn-success" name="action" value="NEXT"><i class="fa-solid fa-arrow-left"></i></button>
+                        <button class="btn btn-sm btn-success" name="action" value="NEXT"><i class="fa-solid fa-arrow-right"></i></button>
                     </div>
+                    <button class="btn btn-sm btn-primary" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
                 </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" name="min_stock" min="1" max="9999" placeholder="MIN" required />
-                    </div>
-                </div>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" name="max_stock" min="1" max="9999" placeholder="MAX" required />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
-                </div>
-
             </div>
-
         </form>
     </div>
 </div>

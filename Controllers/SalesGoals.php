@@ -44,23 +44,29 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
 
-                        if($_POST['salesman_id'] != "Seleccione un vendedor") {
-
-                            SalesGoalsModel::add_sale_goal(
-                                $_POST['product_id'],
-                                $_POST['salesman_id'],
-                                $_POST['min_stock'],
-                                $_POST['max_stock']
-                            );
-                            echo "<script>window.location.href = '$path';</script>";
-                        }
-
-                        echo "<script>window.location.href = '$path/add';</script>";
+                        SalesGoalsViews::pre($_POST);
                         
                     } else {
+
+
+                        $filter['lines'] = ['20', '27', '29', '33', '40'];
+                        $filter['status'] = 2;
+
                         $products = ProductsModel::get_products();
                         $salesmen = SalesGoalsModel::get_selasmen();
-                
+                        $warehouses = ProductsModel::get_warehouses();
+
+                        $_SESSION[$appname][$path]['add_pages']['total'] = ceil(count($products)/100);
+                        $_SESSION[$appname][$path]['add_pages']['current_page'] = 1;
+
+                        $total_pages = isset($_SESSION[$appname][$path]['add_pages']['total']) ? $_SESSION[$appname][$path]['add_pages']['total'] : 0;
+                        $current_page = isset($_SESSION[$appname][$path]['add_pages']['current_page']) ? $_SESSION[$appname][$path]['add_pages']['current_page'] : 0;
+                        SalesGoalsViews::pre($total_pages);
+                        SalesGoalsViews::pre($current_page);
+                        $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+                        $paginator = Utilities::get_pagination($page, 100, $products);
+
+                        $products = $paginator['slice'];
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_add_sale_goal($path, $products, $salesmen);
                         SalesGoalsViews::close_container();
