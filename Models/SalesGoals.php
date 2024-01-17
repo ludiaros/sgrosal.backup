@@ -15,76 +15,63 @@ class SalesGoalsModel {
         );
     }
 
-    public static function add_sale_goal($product_id, $salesman_id, $min_stock, $max_stock) {
+    public static function add_sales_goals($salesman_id, $warehouse_id, $created_by, $sales_goals) {
         $status = DB::insert(
             "
-                INSERT INTO sale_goals(
-                    product_id,
+                INSERT INTO sales_goals(
                     salesman_id,
-                    min_stock,
-                    max_stock
+                    warehouse_id,
+                    created_by,
+                    created_at
                 )
                 VALUES(
-                    $product_id,
                     $salesman_id,
-                    $min_stock,
-                    $max_stock
+                    $warehouse_id,
+                    $created_by,
+                    NOW()
                 )
             "
         );
+        if ($status == true) {
+            $request = DB::select("SELECT MAX(sales_goals_id) as sales_goals_id from sales_goals");
+            $inserts = [];
+
+            foreach($sales_goals['min_stock'] as $product_id => $min_stock) {
+                $max_stock = $sales_goals['max_stock'][$product_id];
+                $goal = $sales_goals['goals'][$product_id];
+                $inserts[] = "
+                (
+                    ". $request[0]['sales_goals_id'].",
+                    '" . $product_id . "',
+                    $min_stock,
+                    $max_stock,
+                    $goal
+                )
+                ";
+            }
+
+            if (count($inserts)>0) {
+                $status = DB::insert(
+                    "
+                        INSERT INTO sales_goals_products (
+                            sales_goals_id,
+                            product_id,
+                            min_stock,
+                            max_stock,
+                            goal
+                        )
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+        }
 
         return $status;
     }
 
-    public static function edit_sale_goal($sale_goal_id, $min_stock, $max_stock) {
-        DB::update(
-            "
-                UPDATE sale_goals
-                SET
-                    min_stock = $min_stock,
-                    max_stock = $max_stock
-                WHERE sale_goal_id = $sale_goal_id
-            "
-        );
+    public static function edit_sales_goals($sale_goal_id, $min_stock, $max_stock) {
     }
 
-    public static function delete_sale_goal($sale_goal_id) {
-        DB::delete(
-            "
-                DELETE FROM sale_goals
-                WHERE sale_goal_id = $sale_goal_id
-            "
-        );
-    }
-
-    public static function get_sale_goals($filter = null) {
-        $where = self::get_filter_query($filter);
-        return DB::select(
-            "
-                SELECT
-                    sale_goals.sale_goal_id, sale_goals.product_id, products.product_description,
-                    sale_goals.salesman_id, salesmen.salesman_name, sale_goals.min_stock, sale_goals.max_stock
-                FROM sale_goals
-                LEFT JOIN products ON products.product_id = sale_goals.product_id
-                LEFT JOIN salesmen ON salesmen.salesman_id = sale_goals.salesman_id
-                WHERE $where
-            "
-        );
-    }
-
-    public static function get_sale_goal($sale_goal_id) {
-        return DB::select(
-            "
-                SELECT
-                    sale_goals.sale_goal_id, sale_goals.product_id, products.product_description,
-                    sale_goals.salesman_id, salesmen.salesman_name, sale_goals.min_stock, sale_goals.max_stock
-                FROM sale_goals
-                LEFT JOIN products ON products.product_id = sale_goals.product_id
-                LEFT JOIN salesmen ON salesmen.salesman_id = sale_goals.salesman_id
-                WHERE sale_goals.sale_goal_id = $sale_goal_id
-            "
-        );
-    }
 
     public static function get_filter_query($filter) {
 

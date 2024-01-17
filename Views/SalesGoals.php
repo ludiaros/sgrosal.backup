@@ -10,7 +10,7 @@ use Twig\Loader\FilesystemLoader;
 class SalesGoalsViews extends View {
 
 
-    public static function form_add_sale_goal($path, $products, $salesmen) {
+    public static function form_add_sale_goal($path, $products, $salesmen, $warehouses, $resume, $sales_goals, $current_page) {
         
         $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
         $twig = new Environment($loader);
@@ -20,7 +20,11 @@ class SalesGoalsViews extends View {
             [
                 'path' => $path,
                 'products' => $products,
-                'salesmen' => $salesmen
+                'salesmen' => $salesmen,
+                'warehouses' => $warehouses,
+                'resume' => $resume,
+                'sales_goals' => $sales_goals,
+                'current_page' => $current_page,
             ]
         );
     }
