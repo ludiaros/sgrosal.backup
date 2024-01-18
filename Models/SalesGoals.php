@@ -19,8 +19,8 @@ class SalesGoalsModel {
         return DB::select(
             "
                 SELECT
-                    sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name, warehouses.warehouse_name, sales_goals.warehouse_id,
-                    sales_goals.created_at
+                    sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name, 
+                    warehouses.warehouse_name, sales_goals.warehouse_id, sales_goals.created_at
                 FROM sales_goals
                 LEFT JOIN warehouses ON warehouses.warehouse_id = sales_goals.warehouse_id
                 LEFT JOIN salesmen ON salesmen.salesman_id = sales_goals.salesman_id
@@ -39,6 +39,21 @@ class SalesGoalsModel {
                 FROM sales_goals_products
                 LEFT JOIN products ON products.product_id = sales_goals_products.product_id
                 WHERE sales_goals_products.sales_goals_id = $sales_goals_id
+            "
+        );
+    }
+
+    public static function gel_sales_goals_by_id($sales_goals_id) {
+        return DB::select(
+            "
+                SELECT
+                    sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name,
+                    warehouses.warehouse_id, warehouses.warehouse_name,  sales_goals.created_by, 
+                    sales_goals.created_at, sales_goals.updated_at
+                FROM sales_goals
+                LEFT JOIN warehouses ON warehouses.warehouse_id = sales_goals.warehouse_id
+                LEFT JOIN salesmen ON salesmen.salesman_id = sales_goals.salesman_id
+                WHERE sales_goals_id = $sales_goals_id
             "
         );
     }
@@ -97,7 +112,39 @@ class SalesGoalsModel {
         return $status;
     }
 
-    public static function edit_sales_goals($sale_goal_id, $min_stock, $max_stock) {
+    public static function update_sales_goals_products($sales_goals_products) {
+        
+        $updates = [];
+
+        foreach($sales_goals_products as $product) {
+
+            $min_stock = $product['min_stock'] == "" ? "NULL" : $product['min_stock'];
+            $max_stock = $product['max_stock'] == "" ? "NULL" : $product['max_stock'];
+            $goal = $product['goal'] == "" ? "NULL" : $product['goal'];
+
+            $updates[] = 
+                "
+                    UPDATE sales_goals_products
+                    SET
+                        min_stock = $min_stock,
+                        max_stock = $max_stock,
+                        goal = $goal
+                    WHERE sales_goals_product_id = " . $product['sales_goals_product_id'] . "
+                ";
+        }
+
+        if (count($updates) > 0) {
+            DB::update(implode(';', $updates), $multi=true);
+        }
+    }
+
+    public static function remove_sales_goals($sales_goals_id) {
+        DB::delete(
+            "
+                DELETE FROM sales_goals
+                WHERE sales_goals_id = $sales_goals_id
+            "
+        );
     }
 
 

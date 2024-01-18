@@ -29,7 +29,7 @@ class SalesGoalsViews extends View {
         );
     }
 
-    public static function form_upadte_sale_goal($path, $sales_goals_product, $current_page) {
+    public static function form_upadte_sale_goal($path, $sales_goals_id, $sales_goals, $sales_goals_product, $current_page) {
         
         $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
         $twig = new Environment($loader);
@@ -38,6 +38,8 @@ class SalesGoalsViews extends View {
             'form_edit_sales_goals.html',
             [
                 'path' => $path,
+                'sales_goals_id' => $sales_goals_id,
+                'sales_goals' => $sales_goals,
                 'sales_goals_products' => $sales_goals_product,
                 'current_page' => $current_page,
             ]

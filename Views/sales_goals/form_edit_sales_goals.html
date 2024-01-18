@@ -5,33 +5,19 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_sale_goal" class="row m-0 p-0" method="POST" action="{{path}}/edit">
+        <form id="form_add_sale_goal" class="row m-0 p-0" method="POST" action="{{path}}/edit/{{sales_goals_id}}">
 
             <div class="col-sm-12 border">
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="salesman_id">
-                            <option value="Seleccione un vendedor">Seleccione un vendedor</option>
-                            {% for salesman in salesmen %}
-                            <option value="{{salesman.salesman_id}}" {{resume.salesman_id == salesman.salesman_id ? 'selected' : ''}}>
-                                {{salesman.salesman_name}}
-                            </option>
-                            {% endfor %}
-                        </select>
+                        <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.salesman_name}}" readonly>
                     </div>
                 </div>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
-                            <option value="Seleccione una bodega">Seleccione una bodega</option>
-                            {% for warehouse in warehouses %}
-                            <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
-                                {{warehouse.warehouse_name}}
-                            </option>
-                            {% endfor %}
-                        </select>
+                        <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.warehouse_name}}" readonly>
                     </div>
                 </div>
                 <div style="height:30.85em; overflow-y:scroll;">
@@ -50,6 +36,9 @@
                         <tbody>
                             {% set i = 0 %}
                             {% for product in sales_goals_products %}
+                            <input class="form-control p-0 ps-2" type="hidden" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][sales_goals_product_id]" value="{{product.sales_goals_product_id}}" />
+                            <input class="form-control p-0 ps-2" type="hidden" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][product_id]" value="{{product.product_id}}" />
+                            <input class="form-control p-0 ps-2" type="hidden" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][product_description]" value="{{product.product_description}}" />
                             <tr>
                                 <td class="text-end"><strong>{{product.product_id}}</strong></td>
                                 <td class="text-end">{{product.product_description}}</td>
@@ -59,7 +48,7 @@
                                     <div class="d-inline-flex flex-row gap-2">
                                         <div class="input-group my-2">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.product_id|trim}}][min_stock]" min="1" max="9999" placeholder="MIN" value="{{product.min_stock}}" />
+                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][min_stock]" min="1" max="9999" placeholder="MIN" value="{{product.min_stock}}" />
                                         </div>
                                     </div>
                                 </td>
@@ -67,7 +56,7 @@
                                     <div class="d-inline-flex flex-row gap-2">
                                         <div class="input-group my-2">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.product_id|trim}}][max_stock]" min="1" max="9999" placeholder="MAX" value="{{product.max_stock}}"/>
+                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][max_stock]" min="1" max="9999" placeholder="MAX" value="{{product.max_stock}}"/>
                                         </div>
                                     </div>
                                 </td>
@@ -75,7 +64,7 @@
                                     <div class="d-inline-flex flex-row gap-2">
                                         <div class="input-group my-2">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.product_id|trim}}][goal]" min="1" max="9999" placeholder="Meta" value="{{product.goal}}"/>
+                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][goal]" min="1" max="9999" placeholder="Meta" value="{{product.goal}}"/>
                                         </div>
                                     </div>
                                 </td>
@@ -93,7 +82,7 @@
                         {% endif %}
                         <button class="btn btn-sm btn-success" name="action" value="NEXT"><i class="fa-solid fa-arrow-right"></i></button>
                     </div>
-                    <button class="btn btn-sm btn-primary" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                    <button class="btn btn-sm btn-primary" name="action" value="UPDATE"><i class="fas fa-save button save"></i> GUARDAR</button>
                 </div>
             </div>
         </form>

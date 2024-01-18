@@ -83,7 +83,8 @@ class Controller {
                             
                         }
                         
-                    } else {
+                    } 
+                    else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['lines'] = ['20', '27', '29', '33', '40'];
@@ -112,9 +113,31 @@ class Controller {
 
                 case 'edit':
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
+
                     if (isset($_POST['action'])) {
-                        SalesGoalsViews::pre($_POST);
-                    } else {
+                        if ($_POST['action'] == "NEXT") {
+                            $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = $current_page + 1;
+                            self::modify_sales_goals("UPDATE", $appname, $path);
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "BACK") {
+                            $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = $current_page - 1;
+                            self::modify_sales_goals("UPDATE", $appname, $path);
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "UPDATE") {
+                            self::modify_sales_goals("UPDATE", $appname, $path);
+                            $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
+                            SalesGoalsViews::pre($sales_goals_products);
+                            SalesGoalsModel::update_sales_goals_products($sales_goals_products);
+                            unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
+
+                    } 
+                    else {
                         
                         $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : SalesGoalsModel::get_sales_products($paths[3]);;
 
@@ -124,10 +147,10 @@ class Controller {
 
                         $index_slice = ($current_page - 1) * 100;
                         $sales_goals_products = array_slice($sales_goals_products, $index_slice, 100);
+                        $sales_goals = SalesGoalsModel::gel_sales_goals_by_id($paths[3])[0];
 
-                        SalesGoalsViews::pre($sales_goals_products);
                         SalesGoalsViews::open_container($home, $path, $group, $title);
-                        SalesGoalsViews::form_upadte_sale_goal($path, $sales_goals_products, $current_page);
+                        SalesGoalsViews::form_upadte_sale_goal($path,$paths[3], $sales_goals, $sales_goals_products, $current_page);
                         SalesGoalsViews::close_container();
                     }
                     break;
@@ -189,11 +212,16 @@ class Controller {
                     "max_stock" => $_POST['max_stock'], 
                     "goals" => $_POST['goals'])
             );
+        } else if ($type == "UPDATE") {
+            $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = self::modify_array(
+                $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] ,
+                $_POST['sales_goals_products']
+            );
         }
     }
 
-    private function modify_array($sales_goals , $modified_sales_goals) {
-        return array_replace_recursive($sales_goals, $modified_sales_goals);
+    private function modify_array($original_array , $modified_array) {
+        return array_replace_recursive($original_array, $modified_array);
     }
 
 }
