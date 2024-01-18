@@ -171,7 +171,7 @@ class SalesGoalsModel {
 
         $where = "1";
         if ($filter != null) {
-            if (isset($filter['salemen']) && count($filter['salesmen']) > 0) {
+            if (isset($filter['salesmen']) && count($filter['salesmen']) > 0) {
                 $where .= " AND salesmen.salesman_id IN ('".implode("','", $filter['salesmen'])."')";
             }
 
@@ -181,6 +181,16 @@ class SalesGoalsModel {
 
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND sales_goals.status IN (".implode(',', $filter['status']).")";
+            }
+
+            if (isset($filter['keyword']) && $filter['keyword'] != "") {
+                $where = "AND 
+                (
+                    LOWER(products.product_id) LIKE '%".strtolower($filter['keyword'])."%'
+                    OR
+                    LOWER(products.product_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
+                )
+                ";
             }
         }
         return $where;

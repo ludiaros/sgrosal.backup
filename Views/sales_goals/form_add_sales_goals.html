@@ -10,30 +10,34 @@
             <input type="hidden" name="sale_goal_date" value="{{'now'|date('Y-m-d')}}" />
 
             <div class="col-sm-12 border">
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="salesman_id">
-                            <option value="Seleccione un vendedor">Seleccione un vendedor</option>
-                            {% for salesman in salesmen %}
-                            <option value="{{salesman.salesman_id}}" {{resume.salesman_id == salesman.salesman_id ? 'selected' : ''}}>
-                                {{salesman.salesman_name}}
-                            </option>
-                            {% endfor %}
-                        </select>
+                <div class="d-flex justify-content-between align-items-center my-2">
+                    <div style="width: 60%;">
+                        <div class="d-inline-flex flex-row gap-2">
+                            <div class="input-group my-2">
+                                <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                                <select class="form-select p-0 ps-2 pe-5" name="salesman_id">
+                                    <option value="Seleccione un vendedor">Seleccione un vendedor</option>
+                                    {% for salesman in salesmen %}
+                                    <option value="{{salesman.salesman_id}}" {{resume.salesman_id == salesman.salesman_id ? 'selected' : ''}}>
+                                        {{salesman.salesman_name}}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
+                                    <option value="Seleccione una bodega">Seleccione una bodega</option>
+                                    {% for warehouse in warehouses %}
+                                    <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
+                                        {{warehouse.warehouse_name}}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                        <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
-                            <option value="Seleccione una bodega">Seleccione una bodega</option>
-                            {% for warehouse in warehouses %}
-                            <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
-                                {{warehouse.warehouse_name}}
-                            </option>
-                            {% endfor %}
-                        </select>
+                    <div class="input-group" style="width: 30%;">
+                        <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
                     </div>
                 </div>
                 <div style="height:30.85em; overflow-y:scroll;">
@@ -93,7 +97,9 @@
                         {% if current_page > 1 %}
                         <button class="btn btn-sm btn-success" name="action" value="BACK"><i class="fa-solid fa-arrow-left"></i></button>
                         {% endif %}
+                        {% if current_page < total_pages %}
                         <button class="btn btn-sm btn-success" name="action" value="NEXT"><i class="fa-solid fa-arrow-right"></i></button>
+                        {% endif %}
                     </div>
                     <button class="btn btn-sm btn-primary" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
                 </div>
