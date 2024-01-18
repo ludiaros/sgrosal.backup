@@ -3,9 +3,8 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th>Vendedor</th>
-                <th>Producto</th>
-                <th>Stock <br/>m&iacute;nimo</th>
-                <th>Stock <br/>m&aacute;ximo</th>
+                <th>Bodega</th>
+                <th>Fecha <br/>creaci&oacute;n</th>
                 <th class="actions"></th>
             </tr>
         </thead>
@@ -19,20 +18,17 @@
                     </p>
                 </td>
                 <td>
-                    <p class="m-0 p-0" title="Producto: {{sale_goal.product_description}}">
-                        {{sale_goal.product_description}}
+                    <p class="m-0 p-0" title="Bodega: {{sale_goal.warehouse_name}}">
+                        {{sale_goal.warehouse_name}}
                     </p>
                 </td>
                 <td>
-                    <p class="income m-0 p-0">{{sale_goal.min_stock}}</p>
-                </td>
-                <td>
-                    <p class="income m-0 p-0">{{sale_goal.max_stock}}</p>
+                    <p class="m-0 p-0">{{sale_goal.created_at|date('Y-m-d')}}</p>
                 </td>
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if action.type == 'table' %}
-                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": sale_goal.sale_goal_id})}}" title="{{action.action_title|raw}}">
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": sale_goal.sales_goals_id})}}" title="{{action.action_title|raw}}">
                         <i class="fas {{action.action_icon}}"></i>
                     </a>
                     {% endif %}

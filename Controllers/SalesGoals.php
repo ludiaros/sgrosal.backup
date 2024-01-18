@@ -48,13 +48,8 @@ class Controller {
 
                         if ($_POST['action'] == "NEXT") {
                             $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = $current_page + 1;
-                            $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = self::modify_sale_goals(
-                                $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'],
-                                array(
-                                    "min_stock" => $_POST['min_stock'], 
-                                    "max_stock" => $_POST['max_stock'], 
-                                    "goals" => $_POST['goals'])
-                            );
+                            self::modify_sales_goals("ADD", $appname, $path);
+
                             $_SESSION[$appname][$path]['sales_goals']['resume']['salesman_id'] = $_POST['salesman_id'];
                             $_SESSION[$appname][$path]['sales_goals']['resume']['warehouse_id'] = $_POST['warehouse_id'];
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -62,26 +57,15 @@ class Controller {
 
                         if ($_POST['action'] == "BACK") {
                             $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = $current_page - 1;
-                            $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = self::modify_sale_goals(
-                                $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'],
-                                array(
-                                    "min_stock" => $_POST['min_stock'], 
-                                    "max_stock" => $_POST['max_stock'], 
-                                    "goals" => $_POST['goals'])
-                            );
+                            self::modify_sales_goals("ADD", $appname, $path);
+
                             $_SESSION[$appname][$path]['sales_goals']['resume']['salesman_id'] = $_POST['salesman_id'];
                             $_SESSION[$appname][$path]['sales_goals']['resume']['warehouse_id'] = $_POST['warehouse_id'];
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
 
                         if ($_POST['action'] == "SAVE") {
-                            $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = self::modify_sale_goals(
-                                $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'],
-                                array(
-                                    "min_stock" => $_POST['min_stock'], 
-                                    "max_stock" => $_POST['max_stock'], 
-                                    "goals" => $_POST['goals'])
-                            );
+                            self::modify_sales_goals("ADD", $appname, $path);
                             $sales_goals = $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'];
                             
                             if ($_POST['salesman_id'] != "Seleccione un vendedor" && $_POST['warehouse_id'] != "Seleccione una bodega") {
@@ -127,13 +111,27 @@ class Controller {
                     break;
 
                 case 'edit':
+                    $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
                     if (isset($_POST['action'])) {
-                        
+                        SalesGoalsViews::pre($_POST);
                     } else {
+                        
+                        $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : SalesGoalsModel::get_sales_products($paths[3]);;
+
+                        $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
+                        $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($sales_goals_products)/100);
+                    
+
+                        $index_slice = ($current_page - 1) * 100;
+                        $sales_goals_products = array_slice($sales_goals_products, $index_slice, 100);
+
+                        SalesGoalsViews::pre($sales_goals_products);
                         SalesGoalsViews::open_container($home, $path, $group, $title);
+                        SalesGoalsViews::form_upadte_sale_goal($path, $sales_goals_products, $current_page);
                         SalesGoalsViews::close_container();
                     }
                     break;
+
                 case 'delete':
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -148,7 +146,7 @@ class Controller {
             $session = $_SESSION[$appname];
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
 
-            $sales_goals = [];
+            $sales_goals = SalesGoalsModel::get_sales_goals();
             
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $sales_goals);
@@ -182,7 +180,19 @@ class Controller {
         return $sales_goals;
     }
 
-    private function modify_sale_goals($sales_goals , $modified_sales_goals) {
+    private function modify_sales_goals($type, $appname, $path) {
+        if ($type == "ADD") {
+            $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = self::modify_array(
+                $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'],
+                array(
+                    "min_stock" => $_POST['min_stock'], 
+                    "max_stock" => $_POST['max_stock'], 
+                    "goals" => $_POST['goals'])
+            );
+        }
+    }
+
+    private function modify_array($sales_goals , $modified_sales_goals) {
         return array_replace_recursive($sales_goals, $modified_sales_goals);
     }
 
