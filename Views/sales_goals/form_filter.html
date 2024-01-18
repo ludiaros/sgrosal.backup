@@ -1,7 +1,39 @@
 <form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
     <span>
-        <div class="input-group input-group-sm">
-            <input class="form-control w-auto" type="text" name="keyword" size="25" placeholder="Vendedor/Producto..." value="{{filter.keyword}}"/>
+        <div class="input-group input-group-sm"> 
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Vendedores</button>
+            <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
+                {% for salesman in filter.salesmen_options %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="salesmen[]" value="{{salesman.salesman_id}}" {{(salesman.salesman_id in filter.salesmen ? 'checked' : '')}} />
+                    {{salesman.salesman_name}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Bodegas</button>
+            <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
+                {% for warehouse in filter.warehouses_options %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="warehouses[]" value="{{warehouse.warehouse_id}}" {{(warehouse.warehouse_id in filter.warehouse ? 'checked' : '')}} />
+                    {{warehouse.warehouse_name}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
+            <ul class="dropdown-menu p-0">
+                {% for option in filter.status_options %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="status[]" value="{{option.status}}" {{(option.status in filter.status ? 'checked' : '')}} />
+                    <i class="fas {{option.icon}}"></i>
+                    {{option.description}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
             <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"> <i class="fas fa-search"></i> </button>
             <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
         </div>

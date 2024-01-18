@@ -15,15 +15,19 @@ class SalesGoalsModel {
         );
     }
 
-    public static function get_sales_goals() {
+    public static function get_sales_goals($filter = null) {
+        $where = self::get_filter_query($filter);
         return DB::select(
             "
                 SELECT
                     sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name, 
-                    warehouses.warehouse_name, sales_goals.warehouse_id, sales_goals.created_at
+                    warehouses.warehouse_name, sales_goals.warehouse_id, sales_goals.created_at, sales_goals.updated_at,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM sales_goals
                 LEFT JOIN warehouses ON warehouses.warehouse_id = sales_goals.warehouse_id
                 LEFT JOIN salesmen ON salesmen.salesman_id = sales_goals.salesman_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = sales_goals.status
+                WHERE $where
             "
         );
     }
@@ -33,9 +37,7 @@ class SalesGoalsModel {
             "
                 SELECT 
                    sales_goals_products.sales_goals_product_id, products.product_id, products.product_description,
-                   sales_goals_products.min_stock,
-                   sales_goals_products.max_stock,
-                   sales_goals_products.goal
+                   sales_goals_products.min_stock, sales_goals_products.max_stock, sales_goals_products.goal
                 FROM sales_goals_products
                 LEFT JOIN products ON products.product_id = sales_goals_products.product_id
                 WHERE sales_goals_products.sales_goals_id = $sales_goals_id
@@ -114,6 +116,7 @@ class SalesGoalsModel {
 
     public static function update_sales_goals_products($sales_goals_products) {
         
+        $status = false;
         $updates = [];
 
         foreach($sales_goals_products as $product) {
@@ -134,33 +137,52 @@ class SalesGoalsModel {
         }
 
         if (count($updates) > 0) {
-            DB::update(implode(';', $updates), $multi=true);
+           $status = DB::update(implode(';', $updates), $multi=true);
         }
+        return $status;
     }
 
-    public static function remove_sales_goals($sales_goals_id) {
-        DB::delete(
+    public static function edit_sales_goals_update_stamps($sales_goals_id, $updated_by) {
+        DB::update(
             "
-                DELETE FROM sales_goals
+                UPDATE sales_goals
+                SET
+                    updated_by = $updated_by,
+                    updated_at = NOW()
                 WHERE sales_goals_id = $sales_goals_id
             "
         );
     }
 
+    public static function edit_sales_goals_delete_stamps($sales_goals_id, $deleted_by) {
+        DB::update(
+            "
+                UPDATE sales_goals
+                SET
+                    deleted_by = $deleted_by,
+                    deleted_at = NOW(),
+                    status = 1
+                WHERE sales_goals_id = $sales_goals_id
+            "
+        );
+    }
 
     public static function get_filter_query($filter) {
 
         $where = "1";
-        if (isset($filter['keyword']) && $filter['keyword'] != '') {
-            $where .= "
-                AND (
-                    LOWER(products.product_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
-                    OR
-                    LOWER(salesmen.salesman_name) LIKE '%".strtolower($filter['keyword'])."%'
-                )
-            ";
-        }
+        if ($filter != null) {
+            if (isset($filter['salemen']) && count($filter['salesmen']) > 0) {
+                $where .= " AND salesmen.salesman_id IN ('".implode("','", $filter['salesmen'])."')";
+            }
 
+            if (isset($filter['warehouses']) && count($filter['warehouses']) > 0) {
+                $where .= " AND warehouses.warehouse_id IN (".implode(',', $filter['warehouses']).")";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null) {
+                $where .= " AND sales_goals.status IN (".implode(',', $filter['status']).")";
+            }
+        }
         return $where;
     }
 }
