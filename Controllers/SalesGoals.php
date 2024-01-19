@@ -66,13 +66,15 @@ class Controller {
 
                         if ($_POST['action'] == "SEARCH") {
                             self::modify_sales_goals("ADD", $appname, $path);
-                            $_SESSION[$appname][$path]['filter']['keyword'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = 1;
+                            $_SESSION[$appname][$path]['filter']['keyword_add'] = $_POST['keyword'];
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
 
                         if ($_POST['action'] == "CLEAR") {
                             self::modify_sales_goals("ADD", $appname, $path);
-                            unset($_SESSION[$appname][$path]['filter']['keyword']);
+                            $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = 1;
+                            unset($_SESSION[$appname][$path]['filter']['keyword_add']);
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
 
@@ -91,6 +93,7 @@ class Controller {
 
                             unset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']);
                             unset($_SESSION[$appname][$path]['sales_goals']['resume']);
+                            unset($_SESSION[$appname][$path]['filter']['keyword_add']);
                             echo "<script>window.location.href = '$path';</script>";
                             
                         }
@@ -101,7 +104,7 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['lines'] = ['20', '27', '29', '33', '40'];
                         $filter['status'] = [2];
-                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword']) ? $_SESSION[$appname][$path]['filter']['keyword'] : '';
+                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_add']) ? $_SESSION[$appname][$path]['filter']['keyword_add'] : '';
 
                         $products = ProductsModel::get_products($filter);
                         $products = is_array($products) ? $products : array();
@@ -117,7 +120,7 @@ class Controller {
 
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
-                        
+                     
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_add_sale_goal($path, $products, $salesmen, $warehouses, $resume, $sales_goals, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
@@ -141,10 +144,24 @@ class Controller {
                             echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
+                        if ($_POST['action'] == "SEARCH") {
+                            self::modify_sales_goals("UPDATE", $appname, $path);
+                            $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
+                            $_SESSION[$appname][$path]['filter']['keyword_update'] = $_POST['keyword'];
+                            #echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "CLEAR") {
+                            self::modify_sales_goals("UPDATE", $appname, $path);
+                            $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
+                            unset($_SESSION[$appname][$path]['filter']['keyword_update']);
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                        }
+
                         if ($_POST['action'] == "UPDATE") {
                             self::modify_sales_goals("UPDATE", $appname, $path);
                             $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
-                            SalesGoalsViews::pre($sales_goals_products);
+                            
                             $status = SalesGoalsModel::update_sales_goals_products($sales_goals_products);
                             if ($status) {
                                 SalesGoalsModel::edit_sales_goals_update_stamps(
@@ -153,14 +170,17 @@ class Controller {
                                 );
                             }
                             unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
+                            unset($_SESSION[$appname][$path]['filter']['keyword_update']);
                             echo "<script>window.location.href = '$path';</script>";
                         }
 
                     } 
                     else {
+
+                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_update']) ? $_SESSION[$appname][$path]['filter']['keyword_update'] : '';
+                        $sales_goals_products = SalesGoalsModel::get_sales_products($paths[3], $filter);
                         
-                        $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : SalesGoalsModel::get_sales_products($paths[3]);
-                        $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];    
+                        $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : SalesGoalsModel::get_sales_products($paths[3]);  
 
                         $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($sales_goals_products)/100);
 

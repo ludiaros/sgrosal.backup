@@ -32,7 +32,8 @@ class SalesGoalsModel {
         );
     }
 
-    public static function get_sales_products($sales_goals_id) {
+    public static function get_sales_products($sales_goals_id, $filter = null) {
+        $where = self::get_filter_query($filter);
         return DB::select(
             "
                 SELECT 
@@ -40,7 +41,7 @@ class SalesGoalsModel {
                    sales_goals_products.min_stock, sales_goals_products.max_stock, sales_goals_products.goal
                 FROM sales_goals_products
                 LEFT JOIN products ON products.product_id = sales_goals_products.product_id
-                WHERE sales_goals_products.sales_goals_id = $sales_goals_id
+                WHERE sales_goals_products.sales_goals_id = $sales_goals_id AND $where
             "
         );
     }
@@ -184,12 +185,12 @@ class SalesGoalsModel {
             }
 
             if (isset($filter['keyword']) && $filter['keyword'] != "") {
-                $where = "AND 
-                (
-                    LOWER(products.product_id) LIKE '%".strtolower($filter['keyword'])."%'
-                    OR
-                    LOWER(products.product_description) LIKE '%".strtolower(htmlentities($filter['keyword']))."%'
-                )
+                $where .= "
+                    AND (
+                        products.product_id LIKE '%".strtoupper($filter['keyword'])."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                    )
                 ";
             }
         }
