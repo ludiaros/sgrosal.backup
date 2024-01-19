@@ -31,7 +31,7 @@ class SalesGoalsViews extends View {
         );
     }
 
-    public static function form_upadte_sale_goal($path, $sales_goals_id, $sales_goals, $sales_goals_product, $current_page, $total_pages) {
+    public static function form_update_sale_goal($path, $sales_goals_id, $products, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter) {
         
         $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
         $twig = new Environment($loader);
@@ -41,10 +41,31 @@ class SalesGoalsViews extends View {
             [
                 'path' => $path,
                 'sales_goals_id' => $sales_goals_id,
+                'products' => $products,
                 'sales_goals' => $sales_goals,
-                'sales_goals_products' => $sales_goals_product,
+                'sales_goals_products' => $sales_goals_products,
                 'current_page' => $current_page,
-                'total_pages' => $total_pages
+                'total_pages' => $total_pages,
+                'filter' => $filter
+            ]
+        );
+    }
+
+    public static function form_view_sale_goal($path, $sales_goals_id, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter) {
+        
+        $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_sales_goals.html',
+            [
+                'path' => $path,
+                'sales_goals_id' => $sales_goals_id,
+                'sales_goals' => $sales_goals,
+                'sales_goals_products' => $sales_goals_products,
+                'current_page' => $current_page,
+                'total_pages' => $total_pages,
+                'filter' => $filter
             ]
         );
     }

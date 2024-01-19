@@ -91,6 +91,7 @@ class Controller {
                                 );
                             }
 
+                            $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']);
                             unset($_SESSION[$appname][$path]['sales_goals']['resume']);
                             unset($_SESSION[$appname][$path]['filter']['keyword_add']);
@@ -112,7 +113,7 @@ class Controller {
                         $warehouses = ProductsModel::get_warehouses();
 
                         $_SESSION[$appname][$path]['sales_goals']['add_pages']['total'] = ceil(count($products)/100);
-                        $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = isset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']) ? $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] : self::init_sale_goals($products);
+                        $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = isset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']) ? $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] : self::init_sales_goals($products);
 
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['add_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['add_pages']['total'] : 0;
                         $sales_goals = $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'];
@@ -148,7 +149,7 @@ class Controller {
                             self::modify_sales_goals("UPDATE", $appname, $path);
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             $_SESSION[$appname][$path]['filter']['keyword_update'] = $_POST['keyword'];
-                            #echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
                         if ($_POST['action'] == "CLEAR") {
@@ -169,6 +170,8 @@ class Controller {
                                     $_SESSION[$appname]['profile']['id']
                                 );
                             }
+
+                            $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
                             unset($_SESSION[$appname][$path]['filter']['keyword_update']);
                             echo "<script>window.location.href = '$path';</script>";
@@ -178,20 +181,70 @@ class Controller {
                     else {
 
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_update']) ? $_SESSION[$appname][$path]['filter']['keyword_update'] : '';
-                        $sales_goals_products = SalesGoalsModel::get_sales_products($paths[3], $filter);
+                        $products = SalesGoalsModel::get_sales_products($paths[3], $filter);
+                        $products = is_array($products) ? $products : array();
                         
-                        $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : SalesGoalsModel::get_sales_products($paths[3]);  
+                        $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : self::init_sales_goals_products($products);  
 
-                        $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($sales_goals_products)/100);
+                        $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($products)/100);
 
                         $sales_goals = SalesGoalsModel::gel_sales_goals_by_id($paths[3])[0];
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] : 0;
+                        $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];   
+
+                        $index_slice = ($current_page - 1) * 100;
+                        $products = array_slice($products, $index_slice, 100);
+            
+                        SalesGoalsViews::open_container($home, $path, $group, $title);
+                        SalesGoalsViews::form_update_sale_goal($path,$paths[3], $products, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
+                        SalesGoalsViews::close_container();
+                    }
+                    break;
+                
+                case 'view':
+                    $current_page = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] : 1;
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action'] == "NEXT") {
+                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = $current_page + 1;
+                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "BACK") {
+                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = $current_page - 1;
+                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "SEARCH") {
+                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
+                            $_SESSION[$appname][$path]['filter']['keyword_view'] = $_POST['keyword'];
+                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "CLEAR") {
+                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
+                            unset($_SESSION[$appname][$path]['filter']['keyword_update']);
+                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
+                        }
+                    } 
+                    else {
+
+                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_view']) ? $_SESSION[$appname][$path]['filter']['keyword_view'] : '';
+                        $sales_goals_products = SalesGoalsModel::get_sales_products($paths[3], $filter);
+                        $sales_goals_products = is_array($sales_goals_products) ? $sales_goals_products : array();
+                        
+
+                        $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] = ceil(count($sales_goals_products)/100);
+
+                        $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] : 0;
+                      
 
                         $index_slice = ($current_page - 1) * 100;
                         $sales_goals_products = array_slice($sales_goals_products, $index_slice, 100);
-                        
+                        $sales_goals = SalesGoalsModel::gel_sales_goals_by_id($paths[3])[0];
+            
                         SalesGoalsViews::open_container($home, $path, $group, $title);
-                        SalesGoalsViews::form_upadte_sale_goal($path,$paths[3], $sales_goals, $sales_goals_products, $current_page, $total_pages);
+                        SalesGoalsViews::form_view_sale_goal($path,$paths[3], $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
                     }
                     break;
@@ -238,7 +291,7 @@ class Controller {
         return SalesGoalsViews::output(true);
     }
 
-    private function init_sale_goals($products) {
+    private function init_sales_goals($products) {
         $sales_goals = array(
             'min_stock' => [],
             'max_stock' => [],
@@ -254,6 +307,15 @@ class Controller {
         return $sales_goals;
     }
 
+    private function init_sales_goals_products($products) {
+        $sales_goals_products = array();
+
+        foreach($products as $product) {
+            $sales_goals_products[$product['sales_goals_product_id']] = $product;
+        }
+        return $sales_goals_products;
+    }
+
     private function modify_sales_goals($type, $appname, $path) {
         if ($type == "ADD") {
 
@@ -267,10 +329,13 @@ class Controller {
                 );
             }
         } else if ($type == "UPDATE") {
-            $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = self::modify_array(
-                $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] ,
-                $_POST['sales_goals_products']
-            );
+
+            if (isset($_POST['sales_goals_products'])) {
+                $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = self::modify_array(
+                    $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] ,
+                    $_POST['sales_goals_products']
+                );
+            }
         }
     }
 
