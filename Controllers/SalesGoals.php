@@ -223,7 +223,7 @@ class Controller {
 
                         if ($_POST['action'] == "CLEAR") {
                             $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
-                            unset($_SESSION[$appname][$path]['filter']['keyword_update']);
+                            unset($_SESSION[$appname][$path]['filter']['keyword_view']);
                             echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
                         }
                     } 

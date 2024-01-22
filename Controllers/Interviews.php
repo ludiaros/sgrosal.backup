@@ -123,6 +123,11 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
                 
+                case 'observation':
+                    JobApplicantsModel::edit_observations($_POST['observations'], $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+                
                 case 'view':
                     $interview = InterviewsModel::get_interview($paths[3])[0];
                     
@@ -135,6 +140,7 @@ class Controller {
                     JobApplicantsModel::edit_status(234, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                
             }
         }
         else {

@@ -94,7 +94,6 @@ class Controller {
                         }
 
                         if($_POST['action'] == 'CREATE') {
-                            InductionViews::pre($_POST);
                             if(!empty($_POST['title']) && !empty($_POST['description']) && isset($_SESSION[$appname][$path]['survey-generator']['parts'])) {
                                 $status = InductionModel::save_survey_parts(
                                     $_POST['title'],

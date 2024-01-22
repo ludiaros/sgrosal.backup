@@ -7,6 +7,7 @@
                 <th>Candidato</th>
                 <th>Posici&oacute;n</th>
                 <th>Contacto</th>
+                <th>Observaciones</th>
                 <th class='actions'></th>
             </tr>
         </thead>
@@ -28,6 +29,14 @@
                 <td>
                     <p class="m-0 p-0" title="Número: {{to_interview.phones}}">{{to_interview.phones}}</p>
                     <p class="m-0 p-0" title="Correo electrónico: {{to_interview.email}}">{{to_interview.email}}</p>
+                </td>
+                <td>
+                    <form class="d-inline-flex" method="POST" action="{{path}}/observation/{{to_interview.job_applicant_id}}">
+                        <div class="input-group">
+                            <input class="form-control w-auto m-0 p-0 px-2" type="text" min="0" name="observations" size="10" value="{{to_interview.observations}}"/>
+                            <button class="btn btn-sm btn-outline-success p-0 px-2 z-0"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
                 </td>
                 <td class="actions text-nowrap" style="padding-right: 8px;">
                     {% for action in actions %}

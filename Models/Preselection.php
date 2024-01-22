@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PreselectionModel {
 
-    public static function add_application($document_number, $names, $surnames, $address, $city, $phone, $email, $position,$application_date, $preselected) {
+    public static function add_application($document_number, $names, $surnames, $address, $city, $phone, $email, $position,$application_date, $preselected, $no_preselected_reason) {
 
         $status = false;
 
@@ -11,7 +11,7 @@ class PreselectionModel {
 
         if (!empty($applicant)) {
 
-            $status = self::create_application($applicant[0]['applicant_id'], $position, $application_date, $preselected);
+            $status = self::create_application($applicant[0]['applicant_id'], $position, $application_date, $preselected, $no_preselected_reason);
 
         } else {
 
@@ -20,7 +20,7 @@ class PreselectionModel {
             if ($status) {
 
                 $request = DB::select("SELECT MAX(applicant_id) as applicant_id from applicants");
-                $status = self::create_application($request[0]['applicant_id'], $position, $application_date, $preselected);
+                $status = self::create_application($request[0]['applicant_id'], $position, $application_date, $preselected, $no_preselected_reason);
             }
         }
 
@@ -71,7 +71,7 @@ class PreselectionModel {
 
     }
 
-    private static function create_application($applicant_id, $position, $application_date, $preselected) {
+    private static function create_application($applicant_id, $position, $application_date, $preselected, $no_preselected_reason) {
         
         $status = DB::insert(
             "
@@ -80,6 +80,7 @@ class PreselectionModel {
                     position_id,
                     application_date,
                     is_preselected,
+                    no_preselected_reason,
                     status
                 )
                 VALUES(
@@ -87,6 +88,7 @@ class PreselectionModel {
                     $position,
                     '$application_date',
                     $preselected,
+                    '$no_preselected_reason',
                     " . ($preselected === '0' ? '231' : '230') . "
                 )
             "

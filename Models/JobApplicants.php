@@ -12,7 +12,8 @@ class JobApplicantsModel {
                     applicants.applicant_id,
                     applicants.document_number, applicants.names, applicants.surnames, applicants.name, applicants.address, applicants.city, applicants.phone as phones, applicants.email,
                     job_applicants.job_applicant_id, job_applicants.application_date, department_positions.position_name,
-                    job_applicants.is_preselected, job_applicants.is_interviewed, job_applicants.is_tested, job_applicants.is_inducted, job_applicants.status, status_descriptions.class, status_descriptions.title, status_descriptions.icon,
+                    job_applicants.is_preselected, job_applicants.no_preselected_reason,
+                    job_applicants.is_interviewed, job_applicants.observations, job_applicants.is_tested, job_applicants.is_inducted, job_applicants.status, status_descriptions.class, status_descriptions.title, status_descriptions.icon,
                     CASE
                         WHEN job_applicants.status BETWEEN 230 AND 231 THEN 'Preselección'
                         WHEN job_applicants.status BETWEEN 232 AND 233 THEN 'Entrevista'
@@ -61,6 +62,17 @@ class JobApplicantsModel {
                 UPDATE job_applicants
                 SET
                     status = $new_status
+                WHERE job_applicant_id = $job_applicant_id
+            "
+        );
+    }
+
+    public static function edit_observations($observations, $job_applicant_id) {
+        DB::update(
+            "
+                UPDATE job_applicants
+                SET
+                    observations = '$observations'
                 WHERE job_applicant_id = $job_applicant_id
             "
         );

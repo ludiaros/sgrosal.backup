@@ -450,6 +450,18 @@ window.addEvent(
 
         if($('form_add_applicant') != null) {
             if ($('applicants')!=null) { add_select('applicant', 'li', 'form_add_applicant', null, null, null); }
+
+            let options = document.querySelectorAll('input[name="preselected"]');
+
+            if(options != null) {
+                options.forEach(function (opt) {
+                    opt.addEventListener('change', function (e) {
+                        $('form_add_applicant').submit();
+                    });
+                });
+            }
+
+            
         }
 
         if ($('form_update_inventory_control')!=null) {
