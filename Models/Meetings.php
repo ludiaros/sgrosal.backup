@@ -276,6 +276,7 @@ class MeetingModel {
                 LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
                 LEFT JOIN meeting_assistants ON meeting_assistants.meeting_id=meetings.meeting_id
+                LEFT JOIN user_data AS assistants ON assistants.user_data_id=meeting_assistants.worker_id
                 WHERE $where
                 GROUP BY meetings.meeting_id
                 ORDER BY $order
@@ -527,6 +528,10 @@ class MeetingModel {
                         LOWER(user_data.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
                         OR
                         user_data.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
+                        OR
+                        LOWER(assistants.name) LIKE '%".strtolower(trim(htmlentities($filter['worker'])))."%'
+                        OR
+                        assistants.document_number LIKE '%".strtolower(trim($filter['worker']))."%'
                     )
                 ";
             }
