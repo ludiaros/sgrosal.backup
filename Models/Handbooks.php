@@ -359,7 +359,7 @@ class HandbooksModel {
                 $where .= " AND handbooks.status IN (".implode(',', $filter['status']).")";
             }
         }
-DB::set_debug(true);
+
         return DB::select(
             "
                 SELECT
