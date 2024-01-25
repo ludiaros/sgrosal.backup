@@ -328,6 +328,12 @@ class HandbooksModel {
                     ";
                 break;
 
+                case 'PR06':
+                    $where .= "
+                        AND departments.department_code IN ('".implode("','", $filter['groups'])."')
+                    ";
+                break;
+
                 default:
                     $where .= "
                         AND handbooks.created_by=".$filter['user_id']."
@@ -353,7 +359,7 @@ class HandbooksModel {
                 $where .= " AND handbooks.status IN (".implode(',', $filter['status']).")";
             }
         }
-
+DB::set_debug(true);
         return DB::select(
             "
                 SELECT
