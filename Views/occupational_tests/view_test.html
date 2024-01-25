@@ -1,0 +1,30 @@
+<div class="card">
+    <div class="card-little text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Resultado test
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_test" class="row m-0 p-0" method="POST" action="{{path}}/view">
+            <div class="col-sm-12 border">
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <input class="form-control p-0 px-2" type="text" value="{{test.result}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <textarea class="form-control w-auto p-0 px-2" name="comment" rows="4" cols="40"
+                        readonly>{{test.comment ? test.comment: "Sin comentarios adicionales"}}</textarea>
+                    </div>
+                </div>
+            
+            </div>
+        </form>
+    </div>
+</div>

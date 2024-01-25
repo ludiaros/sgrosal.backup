@@ -1,0 +1,32 @@
+<div id="form_add_candidate" class="card" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/surveys/view/{{survey_id}}">
+
+            <h2 class="fs-4 fw-semibold text-center my-4">{{survey.survey_name|raw}}</h2>
+            {% if survey.description != "" %}
+            <p class="text-left pb-4">
+                {{survey.description|raw}}
+            </p>
+            {% endif %}
+            {% if answers|length > 15 %}
+                {% set mid_index = (answers|length / 2)|round %}
+                {% set first_half = answers[:mid_index] %}
+                {% set second_half = answers[mid_index:] %}
+                <div class="col-sm-6 fs-6 border">
+                    {% include 'render_part.html' with {'answers': first_half} %}
+                </div>
+                <div class="col-sm-6 fs-6 border">
+                    {% include 'render_part.html' with {'answers': second_half} %}
+                </div>
+            {% else %}
+                <div class="col-sm-12 fs-6 border">
+                    {% include 'render_part.html' with {'answers': answers} %}
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>

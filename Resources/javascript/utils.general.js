@@ -103,6 +103,7 @@ window.addEvent(
             })
         }
 
+
         if (document.querySelector('input[name=showall]') != null) {
             document.querySelector('input[name=showall]').addEvent(
                 'change',
@@ -440,6 +441,10 @@ window.addEvent(
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
         }
 
+        if($('form_add_sale_goal') != null) {
+            if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
+        }
+
         if ($('form_add_schedule') != null) {
             if ($('employees') != null) { add_select('employee', 'li', '', null, null, null);}
         }
@@ -452,6 +457,29 @@ window.addEvent(
         if ($('form_edit_project') != null) {
             if ($('workers') != null) { add_select('worker', 'li', '', null, null, null);}
             if ($('associates') != null) { add_select('associate', 'li', 'form_edit_project', null, null, null);}
+        }
+
+        if ($('form_add_interview') != null) {
+            const addButton = document.getElementById('addBtn');
+            addButton.addEventListener('click', () => {
+                unabled_required_and_submit('form_add_interview');
+            })
+
+            const deletesButton = document.querySelectorAll('#deleteBtn');
+            deletesButton.forEach((btn) => {
+                btn.addEventListener('click', 
+                () => {
+                    unabled_required_and_submit('form_add_interview');
+                })
+                }
+            )
+        }   
+
+        if ($('form_survey_generator') != null) {
+            const types = document.getElementById('types');
+            types.addEventListener("change", () => {
+                $('form_survey_generator').submit()
+            });
         }
 
         if($('form_add_production') != null) {
@@ -471,6 +499,18 @@ window.addEvent(
 
         if($('form_add_applicant') != null) {
             if ($('applicants')!=null) { add_select('applicant', 'li', 'form_add_applicant', null, null, null); }
+
+            let options = document.querySelectorAll('input[name="preselected"]');
+
+            if(options != null) {
+                options.forEach(function (opt) {
+                    opt.addEventListener('change', function (e) {
+                        $('form_add_applicant').submit();
+                    });
+                });
+            }
+
+            
         }
 
         if ($('form_update_inventory_control')!=null) {
@@ -929,6 +969,13 @@ function list_workers_based_day(list_workers) {
         `;
         schedule_tbody.appendChild(newRow);
     });
+}
+
+function unabled_required_and_submit(form_identifier) {
+    document.querySelectorAll('input[required], textarea[required]').forEach((input) => {
+        input.removeAttribute('required')
+    })
+    $(`${form_identifier}`).submit()
 }
 
 function add_toggle_inventory(identifier) {
