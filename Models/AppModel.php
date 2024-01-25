@@ -30,6 +30,7 @@ class AppModel {
                     user_accounts.user_id, user_accounts.username, user_accounts.password,
                     user_data.name,
                     user_accounts.client_id, user_accounts.zone_id,
+                    user_accounts.departments,
                     roles.role_name, roles.role_description, roles.group_path, roles.default_path, roles.role_icon
                 FROM user_accounts
                 INNER JOIN user_data ON user_data.user_data_id = user_accounts.user_data_id

@@ -93,7 +93,7 @@ window.addEvent(
                 }
             );
         }
-        /*
+
         if (document.querySelectorAll('button[name=action]') != null) {
             document.querySelectorAll('button[name=action]').forEach((input) => {
                 input.addEventListener('click', (click) => {
@@ -101,7 +101,7 @@ window.addEvent(
                 })
             })
         }
-        */
+
 
         if (document.querySelector('input[name=showall]') != null) {
             document.querySelector('input[name=showall]').addEvent(
