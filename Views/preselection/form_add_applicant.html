@@ -96,6 +96,24 @@
 
                 <div class="d-inline-flex justify-text-center flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text">Sexo</label>
+                        <div class="border rounded-right d-flex align-items-center gap-2 p-2">
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="gender" id="female" value="F" {{resume.gender == 'F' ? 'checked':''}} required> 
+                                <label class="form-check-label" for="woman">Mujer</label>
+                            </div>
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="gender" id="man" value="M" {{resume.gender == 'M' ? 'checked':''}} required>
+                                <label class="form-check-label" for="man">Hombre</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex justify-text-center flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text">Entrevista?</label>
                         <div class="border rounded-right d-flex align-items-center gap-2 p-2">
                             <div class="form-check d-flex align-items-center gap-2">
