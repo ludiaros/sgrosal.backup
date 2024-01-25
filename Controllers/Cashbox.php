@@ -44,8 +44,30 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
+                        if ($_POST['action']=='ADD') {
+                            if ($_POST['type_id']!=0 && $_POST['category_id']!=0 && $_POST['quantity']>0) {
+                                $_SESSION[$appname][$path]['resume']['movement_date'] = $_POST['movement_date'];
+                                $_SESSION[$appname][$path]['resume']['worker_id'] = $_POST['worker_id'];
+                                $_SESSION[$appname][$path]['resume']['worker_name'] = $_POST['worker_name'];
+                                $_SESSION[$appname][$path]['resume']['cashbox_id'] = $_POST['cashbox_id'];
+                                $_SESSION[$appname][$path]['resume']['department_id'] = $_POST['department_id'];
+                                $_SESSION[$appname][$path]['resume']['cash_reg_id'] = $_POST['cash_reg_id']??0;
+                                $_SESSION[$appname][$path]['resume']['as_note'] = $_POST['as_note']??'off';
+                                $_SESSION[$appname][$path]['resume']['details'] = $_POST['details'];
+
+                                $_SESSION[$appname][$path]['breakdown']['last_type'] = $_POST['type_id'];
+                                $_SESSION[$appname][$path]['breakdown']['last_category'] = $_POST['category_id'];
+                                $_SESSION[$appname][$path]['breakdown'][] = [
+                                    $_POST['type_id'],
+                                    $_POST['category_id'],
+                                    $_POST['quantity']
+                                ];
+                            }
+                            echo "<script>window.history.go(-1);</script>";
+                        }
                         if ($_POST['department_id']!=0) {
-                            $movement = CashboxModel::add_movement(
+                            CashboxViews::post();
+                            /*$movement = CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['movement_date'],
                                 null,
@@ -70,7 +92,7 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.location.href = '$path';</script>";*/
                         }
                         else {
                             //ERROR MESSAGE
@@ -87,15 +109,20 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
 
                         $departments = WorkersModel::get_departments();
+                        $cash_regs = CashboxModel::get_cash_regs();
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories($filter);
                         $accounts = CashboxModel::get_accounts($filter);
                         $banks = CashboxModel::get_banks($filter);
 
+                        $resume = $_SESSION[$appname][$path]['resume'] ?? [];
+                        $breakdowns = $_SESSION[$appname][$path]['breakdown'] ?? [];
+
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $types, $categories);
+                        CashboxViews::form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $breakdowns);
                         CashboxViews::close_container();
                     }
+                    //CashboxViews::pre($_SESSION[$appname][$path]['resume']??[]);
                     break;
 
                 case 'users':

@@ -8,10 +8,11 @@ use Twig\Loader\FilesystemLoader;
 
 class CashboxViews extends View {
 
-    public static function form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $types, $categories) {
+    public static function form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $breakdowns) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
-        $twig = new Environment($loader);
+        $twig = new Environment($loader, ['debug' => true]);
+        $twig->addExtension(new \Twig\Extension\DebugExtension());
 
         parent::$html .= $twig->render(
             'form_add_initial_movement.html',
@@ -21,9 +22,12 @@ class CashboxViews extends View {
                 'accounts' => $accounts,
                 'banks' => $banks,
                 'departments' => $departments,
+                'cash_regs' => $cash_regs,
                 'types' => $types,
-                'categories' => $categories
-            ]
+                'categories' => $categories,
+                'resume' => $resume,
+                'breakdowns' => $breakdowns
+            ],
         );
     }
 
