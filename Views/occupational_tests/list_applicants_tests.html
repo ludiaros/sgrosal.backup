@@ -12,7 +12,7 @@
         </thead>
 
         <tbody>
-            {% for applicant in applicants_post_interview %}
+            {% for applicant in applicants_tests %}
             <tr class="table-{{applicant.class|replace({'enabled':'success', 'disabled':'danger'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{applicant.class}}" title="{{applicant.title|raw}}"><i class="fas {{applicant.icon}}"></i></span></td>
                 <td>{{ applicant.application_date}}</td> 

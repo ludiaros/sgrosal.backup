@@ -8,9 +8,11 @@ class Controller {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/JobApplicants.php');
-        include_once('./Models/Posinterview.php');
-        include_once('./Models/Interviews.php');
-        include_once('./Views/Posinterview.php');
+        include_once('./Models/Induction.php');
+        include_once('./Models/OccupationalTests.php');
+        include_once('./Models/JobApplicants.php');
+        include_once('./Views/OccupationalTests.php');
+        include_once('./Views/Applicants.php');
 
         $path = $module['path'];
         $group = $module['group'];
@@ -43,22 +45,27 @@ class Controller {
                     break;
 
                 case 'test':
-                    InterviewsModel::edit_status(236, $paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
+                    if (isset($_POST['action'])) {
+                        
+                        if ($_POST['result'] == "Elegir") return;
+
+                        InductionModel::start_induction($paths[3]);
+                        OccupationalTestsModel::confirm_test(
+                            $paths[3],
+                            $_POST['result'],
+                            $_POST['comment']
+                        );
+                        echo "<script>window.location.href = '$path';</script>";
+                        
+                    } else {
+                        OccupationalTestsViews::open_container($home, $path, $group, $title);
+                        OccupationalTestsViews::form_test($path, $paths[3]);
+                        OccupationalTestsViews::close_container();
+                    }
                     break;
                 
                 case 'no-test':
-                    InterviewsModel::edit_status(235, $paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-                
-                case 'induction':
-                    InterviewsModel::edit_status(237, $paths[3]);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-                
-                case 'no-induction':
-                    InterviewsModel::edit_status(238, $paths[3]);
+                    JobApplicantsModel::edit_status(235, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }
@@ -76,24 +83,24 @@ class Controller {
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [234,236,237];
 
-            $filter['status_options'] = Utilities::get_status_descriptions('posinterview');
+            $filter['status_options'] = Utilities::get_status_descriptions('tests');
 
-            $filter['stage'] = "post-interview";
-            $applicants_post_interview = JobApplicantsModel::get_applicants($filter);
+            $filter['stage'] = "occupational-tests";
+            $applicants_tests = JobApplicantsModel::get_applicants($filter);
             
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $applicants_post_interview);
-            $applicants_post_interview = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $applicants_tests);
+            $applicants_tests = $paginator['slice'];
 
-            PosinterviewViews::open_container($home, $path, $group, $title);
-            PosinterviewViews::form_actions($path, $actions);
-            PosinterviewViews::form_filter($path, $filter);
-            PosinterviewViews::list_applicants_post_interviews($path, $applicants_post_interview, $actions);
-            PosinterviewViews::form_pagination($path, $paginator);
-            PosinterviewViews::close_container();
+            OccupationalTestsViews::open_container($home, $path, $group, $title);
+            OccupationalTestsViews::form_actions($path, $actions);
+            ApplicantsViews::form_filter($path, $filter);
+            OccupationalTestsViews::list_applicants_tests($path,$applicants_tests, $actions);
+            OccupationalTestsViews::form_pagination($path, $paginator);
+            OccupationalTestsViews::close_container();
         }
 
-        return PosinterviewViews::output(true);
+        return OccupationalTestsViews::output(true);
     }
 }
 ?>

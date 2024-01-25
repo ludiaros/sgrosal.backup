@@ -1,0 +1,192 @@
+<?php
+require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+
+class InductionModel {
+
+    public static function start_induction($job_applicant_id) {
+        $surveys_type = self::get_surveys_type();
+        foreach ($surveys_type as $survey_type) {
+
+            DB::insert(
+                "
+                    INSERT INTO surveys (
+                        survey_type_id,
+                        job_applicant_id
+                    )
+                    VALUES (
+                        '". $survey_type['survey_type_id'] ." ',
+                        $job_applicant_id
+                    )
+                "
+            );
+        }
+    }
+
+    public static function confirm_induction($job_applicant_id) {
+        DB::update(
+            "
+                UPDATE job_applicants
+                SET is_inducted = 1
+                WHERE job_applicant_id = $job_applicant_id
+            "
+        );
+    }
+
+    public static function get_surveys($job_applicant_id) {
+        return DB::select(
+            "
+                SELECT 
+                    surveys.survey_id, surveys.survey_type_id,
+                    surveys_type.survey_name,
+                    surveys.job_applicant_id, surveys.date_survey,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title 
+                FROM surveys
+                LEFT JOIN surveys_type ON surveys_type.survey_type_id = surveys.survey_type_id
+                LEFT JOIN status_descriptions ON status_descriptions.status = surveys.status
+                WHERE surveys.job_applicant_id = $job_applicant_id
+            "
+        );
+    }
+
+    public static function get_survey_parts($survey_type_id) {
+         return DB::select(
+            "
+                SELECT surveys_parts.survey_part_id, surveys_parts.text, surveys_parts.type, surveys_parts.options, 
+                surveys_parts.placeholder, surveys_parts.order_by
+                FROM surveys_parts
+                WHERE surveys_parts.survey_type_id = $survey_type_id
+            "
+         );
+    }
+
+    public static function save_survey_parts($survey_name,$description, $parts) {
+        $status = DB::insert(
+            "   
+                INSERT INTO surveys_type (
+                    survey_name,
+                    description
+                )
+                VALUES (
+                    '". htmlentities(trim($survey_name)) ." ',
+                    '". htmlentities(trim($description)) ." '
+                )
+            "
+        );
+        if ($status == true) {
+            $request=DB::select("SELECT MAX(survey_type_id) as survey_type_id from surveys_type");
+            $inserts=[];
+
+            foreach($parts as $part) {
+                $inserts[] = "
+                    (
+                        ".$request[0]['survey_type_id'].",
+                        '". htmlentities(trim($part['text'])) ." ',
+                        '". htmlentities($part['type']) ." ',
+                        '". (!empty($part['options']) ? implode("|", array_column($part['options'], 'text')) : "NULL") ." ',
+                        '". ($part['placeholder'] != "" ? htmlentities(trim($part['placeholder'])) : "NULL") ." ',
+                        '". $part['part_id'] ."'
+                    )
+                ";
+            }
+
+            if(count($inserts) > 0) {
+                $status = DB::insert(
+                    "
+                        INSERT INTO surveys_parts(
+                            survey_type_id,
+                            text,
+                            type,
+                            options,
+                            placeholder,
+                            order_by
+                        )
+                        VALUES ".implode(',', $inserts)."
+                    "
+                );
+            }
+        }
+
+        return $status;
+    }
+
+    public static function answer_survey($survey_id, $answers) {
+        foreach($answers as $key => $answer) {
+            $survey_part_id = substr($key, 9);
+            $answer = is_array($answer) ? implode('|', $answer): $answer;
+            $status = DB::insert(
+                "
+                    INSERT INTO answers_survey(
+                        survey_id,
+                        survey_part_id,
+                        answer
+                    )
+                    VALUES(
+                        $survey_id,
+                        $survey_part_id,
+                        '". htmlentities($answer) ."'
+                    )                    
+                "
+            );
+        }
+
+        if ($status) {
+            self::edit_survey_answer_state($survey_id);
+        }
+    }
+
+    public static function edit_survey_answer_state($survey_id) {
+        $status = DB::update(
+            "
+                UPDATE surveys
+                SET status = 243, date_survey = NOW()
+                WHERE survey_id = $survey_id
+            "
+        );
+        return $status;
+    }
+
+    public static function get_survey_answers($survey_id) {
+        return DB::select(
+            "
+                SELECT
+                    answers_survey.answer, surveys_parts.text, surveys_parts.survey_part_id,
+                    surveys_parts.type, surveys_parts.options, surveys_parts.placeholder, surveys_parts.order_by
+                FROM answers_survey
+                LEFT JOIN surveys_parts ON surveys_parts.survey_part_id = answers_survey.survey_part_id
+                WHERE answers_survey.survey_id = $survey_id
+            "
+        );
+    }
+
+    public static function get_surveys_type () {
+        return DB::select(
+            "
+                SELECT
+                    survey_type_id,
+                    survey_name
+                FROM surveys_type
+            "
+        );
+    }
+
+    public static function get_survey_type($survey_id) {
+        return DB::select(
+            "
+                SELECT
+                surveys_type.survey_type_id, surveys_type.survey_name, surveys_type.description
+                FROM surveys_type
+                LEFT JOIN surveys ON surveys.survey_type_id = surveys_type.survey_type_id
+                WHERE surveys.survey_id = $survey_id
+            "
+        );
+    }
+
+    public static function get_type_generator() {
+        $types = ['Select', "Radio button", "Checkbox", "Input text", "Input date", "Input number", "Textarea", "Encabezado", "Párrafo"];
+
+        return $types;
+    }
+    
+}
+
+?>
