@@ -391,12 +391,21 @@ class UsersModel {
             if (isset($filter['department']) && $filter['department']!='') {
                 $where .= " AND user_accounts.departments LIKE '%".$filter['department']."%'";
             }
+
+            /*if (isset($filter['departments']) && count($filter['departments'])>0) {
+                $departments = [];
+                foreach ($filter['departments'] as $department) {
+                    $departments[] = "user_accounts.departments LIKE '%$department%'";
+                }
+                $where .= " OR (".implode(' OR ', $departments).")";
+            }*/
         }
 
         return DB::select(
             "
                 SELECT
                     user_accounts.user_id, user_accounts.username,
+                    user_accounts.departments,
                     user_data.user_data_id, user_data.name, user_data.photo,
                     roles.role_name, roles.role_description, roles.status
                 FROM user_accounts

@@ -4,6 +4,38 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class ProductsModel {
 
+    public static function add_product($created_by, $product_description, $shortname, $section, $plant_id, $packing, $line_id, $observations) {
+
+        DB::insert(
+            "
+                INSERT INTO products (
+                    product_id,
+                    product_description,
+                    shortname,
+                    section,
+                    packing,
+                    line_id,
+                    plant_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    CONCAT('T', FLOOR(RAND()*(9999-1000)+1000)),
+                    '".htmlentities($product_description)."',
+                    '".htmlentities($shortname)."',
+                    '$section',
+                    '$packing',
+                    '$line_id',
+                    ".($plant_id != '' ? $plant_id : 0).",
+                    $created_by,
+                    NOW(),
+                    3
+                )
+            "
+        );
+    }
+
     public static function add_image($created_by, $product_id, $path, $comments) {
 
         DB::insert(
@@ -30,7 +62,7 @@ class ProductsModel {
 
     public static function update_prices() {
 
-        /*$catalogs = PG::query(
+        $catalogs = PG::query(
             "
                 SELECT catcodigo, catnombre
                 FROM manager_rosal.cataventa
@@ -50,7 +82,7 @@ class ProductsModel {
                     VALUES ".implode(',', $inserts)."
                 "
             );
-        }*/
+        }
 
         $prices = PG::query(
             "
@@ -61,13 +93,21 @@ class ProductsModel {
             "
         );
 
-        //$inserts = [];
+        DB::update(
+            "
+                UPDATE product_prices
+                SET status=1
+                WHERE 1
+            "
+        );
+
+        $inserts = [];
         $updates = [];
         foreach ($prices as $price) {
-            //$inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
-            $updates[] = "UPDATE product_prices SET price=".htmlentities($price['cvpvalor'])." WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
+            $inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
+            $updates[] = "UPDATE product_prices SET price=".htmlentities($price['cvpvalor']).", status=2 WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
         }
-        /*foreach (array_chunk($inserts, 1000) as $chunk) {
+        foreach (array_chunk($inserts, 1000) as $chunk) {
             if (count($chunk)>0) {
                 DB::insert(
                     "
@@ -76,7 +116,7 @@ class ProductsModel {
                     "
                 );
             }
-        }*/
+        }
         foreach (array_chunk($updates, 1000) as $chunk) {
             if (count($chunk)>0) {
                 DB::update(
@@ -85,13 +125,6 @@ class ProductsModel {
                 );
             }
         }
-
-        /*DB::update(
-            "
-                ".implode(';', $prices)."
-            ",
-            $multi=true
-        );*/
     }
 
     public static function update_section($product_id, $section) {
@@ -167,7 +200,7 @@ class ProductsModel {
         );
     }
 
-    public static function sync_pg_products() {
+    public static function sync_pg_products($user_id) {
 
         $products = PG::query(
             "
@@ -198,6 +231,8 @@ class ProductsModel {
                     '',
                     '".trim($product['prolinea'])."',
                     0,
+                    $user_id,
+                    NOW(),
                     2
                 )
             ";
@@ -205,7 +240,7 @@ class ProductsModel {
         if (count($inserts)>0) {
             foreach (array_chunk($inserts, 1000) as $chunk) {
                 DB::update(
-                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, status)
+                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, created_by, creation_date, status)
                     VALUES ".implode(',', $chunk)
                 );
             }
@@ -219,7 +254,8 @@ class ProductsModel {
                     product_description='".$product['product_description']."',
                     shortname='".trim($product['shortname'])."',
                     section='".trim($product['section'])."',
-                    line_id='".trim($product['prolinea'])."'
+                    line_id='".trim($product['prolinea'])."',
+                    status=2
                 WHERE product_id='".trim($product['product_id'])."'
             ";
         }
@@ -406,12 +442,12 @@ class ProductsModel {
     public static function get_products($filter=null, $mode=null) {
 
         $where = self::get_filter_query($filter);
-        $order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
+        $order = (isset($filter['order']) ? $filter['order'] : "products.status DESC, products.product_id ASC");
 
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.price, products.section, products.quantity, products.packing,
+                    products.product_id, products.product_description, products.shortname, products.section, products.packing,
                     product_lines.line_id, product_lines.line_name,
                     GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants,
 

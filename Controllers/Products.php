@@ -49,7 +49,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'category':
+                /*case 'category':
                     ProductsModel::update_category($_POST['product_id'], $_POST['category_id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
@@ -57,6 +57,35 @@ class Controller {
                 case 'packing':
                     ProductsModel::update_packing($_POST['product_id'], $_POST['packing']);
                     echo "<script>window.location.href = '$path';</script>";
+                    break;*/
+
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='ADD') {
+                            ProductsModel::add_product(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['product_description'],
+                                $_POST['shortname'],
+                                $_POST['section'],
+                                $_POST['plant_id'],
+                                $_POST['packing'],
+                                $_POST['line_id'],
+                                $_POST['observations']
+                            );
+                        }
+                        //echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $lines = ProductsModel::get_pg_lines();
+                        $plants = PlantsModel::get_plants();
+
+                        ProductsViews::open_container($home, $path, $group, $title);
+                        ProductsViews::form_add_product($path, $lines, $plants);
+                        ProductsViews::close_container();
+                    }
                     break;
 
                 case 'edit':
@@ -95,12 +124,13 @@ class Controller {
                     break;
 
                 case 'sync':
-                    ProductsModel::sync_pg_products();
+                    ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'prices':
                     ProductsModel::update_prices();
+                    echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'transfer':
@@ -136,17 +166,18 @@ class Controller {
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter['order'] = "plants.common_name ASC";
-            $filter['status'] = array(2);
+            $filter['status'] = [2];
             $plants = PlantsModel::get_plants($filter);
 
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
             $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ['12', '16', '18', '20', '27', '29', '33', '40'];
-            $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
+            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ["'12'", "'16'", "'18'", "'20'", "'27'", "'29'", "'33'", "'40'"];
+            $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [2, 3];
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
             $filter['line_options'] = ProductsModel::get_lines();
 
+            $filter['order'] = "products.status DESC, products.product_id ASC";
             $products = ProductsModel::get_products($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;

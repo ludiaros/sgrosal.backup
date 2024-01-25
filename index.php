@@ -12,7 +12,7 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <title>Vivero El Rosal - SG</title>
         <!--<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.4.2/css/all.css' integrity='sha384-/rXc/GQVaYpyDdyxK+ecHPVYJSN9bmVFBvjA/9eOB+pb3F2w2N6fc5qB9Ew5yIns' crossorigin='anonymous'>-->
 
-        <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/6.4.2/css/all.css' />
+        <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/6.5.1/css/all.css' />
 
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/style.css' />
         <link rel='stylesheet' type='text/css' media='print' href='<?php echo $_INFO['css-path']; ?>/print.css' />
@@ -20,10 +20,10 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
 
         <!-- Quill.js library -->
         <script src="//cdn.quilljs.com/1.3.7/quill.js"></script>
-        <link href="//cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+        <link href="//cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
 
         <!-- Bootstrap library -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 
         <!--<script src='https://cdn.jsdelivr.net/npm/@shopify/draggable@1.0.0-beta.8/lib/draggable.bundle.js'></script>-->

@@ -10,9 +10,9 @@ class Controller {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Plants.php");
-        include_once("./Models/Products.php");
+        include_once("./Models/Catalogs.php");
         include_once("./Models/Workers.php");
-        include_once("./Views/Products.php");
+        include_once("./Views/Catalogs.php");
 
         $path = $module['path'];
         $group = $module['group'];
@@ -44,34 +44,12 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'section':
-                    ProductsModel::update_section($_POST['product_id'], $_POST['section']);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'category':
-                    ProductsModel::update_category($_POST['product_id'], $_POST['category_id']);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'packing':
-                    ProductsModel::update_packing($_POST['product_id'], $_POST['packing']);
-                    echo "<script>window.location.href = '$path';</script>";
-                    break;
-
-                case 'edit':
-                    if (isset($paths[4]) && $paths[4]=='remove') {
-                        ProductsModel::remove_image($paths[5]);
-                        echo "<script>window.history.go(-1);</script>";
-                    }
-
+                case 'add':
                     if (isset($_POST['action'])) {
-                        header('Access-Control-Allow-Origin: *');
-                        $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
-                        if ($photo_status!='') {
-                            ProductsModel::add_image(
+                        if ($_POST['catalog_id']!='') {
+                            CatalogsModel::add_image(
                                 $_SESSION[$appname]['profile']['id'],
-                                $_POST['product_id'],
+                                $_POST['catalog_id'],
                                 $photo_status,
                                 $_POST['comments']
                             );
@@ -83,24 +61,56 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $product = ProductsModel::get_product($paths[3]);
-                        $prices = ProductsModel::get_product_prices($paths[3]);
-                        $existences = ProductsModel::get_product_existences($paths[3]);
-                        $images = ProductsModel::get_product_images($paths[3]);
+                        //$catalog = CatalogsModel::get_catalog($paths[3]);
 
-                        ProductsViews::open_container($home, $path, $group, $title);
-                        ProductsViews::form_edit_product($path, $product[0], $prices, $existences, $images);
-                        ProductsViews::close_container();
+                        CatalogsViews::open_container($home, $path, $group, $title);
+                        CatalogsViews::form_add_catalog($path);
+                        CatalogsViews::close_container();
+                    }
+                    break;
+
+                case 'edit':
+                    if (isset($paths[4]) && $paths[4]=='remove') {
+                        CatalogsModel::remove_image($paths[5]);
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+
+                    if (isset($_POST['action'])) {
+                        header('Access-Control-Allow-Origin: *');
+                        $photo_status = ($_FILES['photo']['error']==0 ? Utilities::save_photo($_FILES['photo']) : "");
+                        if ($photo_status!='') {
+                            CatalogsModel::add_image(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['catalog_id'],
+                                $photo_status,
+                                $_POST['comments']
+                            );
+                        }
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+                    else {
+
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $catalog = CatalogsModel::get_catalog($paths[3]);
+                        $prices = CatalogsModel::get_catalog_prices($paths[3]);
+                        $existences = CatalogsModel::get_catalog_existences($paths[3]);
+                        $images = CatalogsModel::get_catalog_images($paths[3]);
+
+                        CatalogsViews::open_container($home, $path, $group, $title);
+                        CatalogsViews::form_edit_catalog($path, $catalog[0], $prices, $existences, $images);
+                        CatalogsViews::close_container();
                     }
                     break;
 
                 case 'sync':
-                    ProductsModel::sync_pg_products();
+                    CatalogsModel::sync_pg_catalogs();
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'prices':
-                    ProductsModel::update_prices();
+                    CatalogsModel::update_prices();
                     break;
 
                 case 'transfer':
@@ -112,11 +122,11 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['status'] = array(2);
-                        $products = ProductsModel::get_products($filter);
+                        $catalogs = CatalogsModel::get_catalogs($filter);
 
-                        ProductsViews::open_container($home, $path, $group, $title);
-                        ProductsViews::form_inventory_transfer($path, $products);
-                        ProductsViews::close_container();
+                        CatalogsViews::open_container($home, $path, $group, $title);
+                        CatalogsViews::form_inventory_transfer($path, $catalogs);
+                        CatalogsViews::close_container();
                     }
                     break;
 
@@ -145,23 +155,23 @@ class Controller {
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
-            $filter['line_options'] = ProductsModel::get_lines();
+            $filter['line_options'] = CatalogsModel::get_lines();
 
-            $products = ProductsModel::get_products($filter);
+            $catalogs = CatalogsModel::get_catalogs($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $products);
-            $products = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $catalogs);
+            $catalogs = $paginator['slice'];
 
-            ProductsViews::open_container($home, $path, $group, $title);
-            ProductsViews::form_actions($path, $actions);
-            ProductsViews::form_filter($path, $filter);
-            ProductsViews::list_products($path, $products, $plants, $actions);
-            ProductsViews::form_pagination($path, $paginator);
-            ProductsViews::close_container();
+            CatalogsViews::open_container($home, $path, $group, $title);
+            CatalogsViews::form_actions($path, $actions);
+            CatalogsViews::form_filter($path, $filter);
+            CatalogsViews::list_catalogs($path, $catalogs, $plants, $actions);
+            CatalogsViews::form_pagination($path, $paginator);
+            CatalogsViews::close_container();
         }
 
-        return ProductsViews::output(true);
+        return CatalogsViews::output(true);
     }
 }
 ?>

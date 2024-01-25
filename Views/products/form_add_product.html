@@ -1,0 +1,92 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar producto
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_product" class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-12 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Agregar</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="50" name="product_description" placeholder="Descripci&oacute;n..." required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="30" name="shortname" placeholder="Nombre corto..." required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-table"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="5" name="section" placeholder="Secci&oacute;n" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-seedling"></i></label>
+                        <span class="form-control p-0 select search" id="plants">
+                            <input type="hidden" id="plant_id" name="plant_id" />
+                            <input class="border-0 rounded px-2" type="text" id="plant_id_visible" name="plant_name" size="30" placeholder="Tipo de planta..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for plant in plants %}
+                                <li class="plant_ids list-group-item" data-value="{{plant.plant_id}}">[{{plant.common_name|raw}}]<br/>{{plant.scientific_name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-box-open"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="10" name="packing" placeholder="Empaque..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-timeline"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="line_id">
+                            {% for line in lines %}
+                            <option value="{{line.line_id}}" {{line.line_id == 33 ? 'selected' : ''}}>[{{line.line_id}}] {{line.line_name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" rows="2" cols="50" placeholder="Observaciones..."></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

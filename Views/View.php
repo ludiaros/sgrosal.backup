@@ -1,6 +1,11 @@
 <?php
 error_reporting(-1);
 
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
 class View {
 
     public static $html;
@@ -8,6 +13,14 @@ class View {
     public static function add($html) {
 
         self::$html .= $html;
+    }
+
+    public static function render($dir, $template, $args) {
+
+        $loader = new FilesystemLoader(__DIR__ . "/$dir");
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render($template, $args);
     }
 
     public static function pre($html) {
