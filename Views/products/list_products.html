@@ -4,7 +4,6 @@
             <tr class="sticky-top z-3">
                 <th></th>
                 <th>C&oacute;digo<br/>Descripci&oacute;n</th>
-                <!--<th>Precio</th>-->
                 <th>L&iacute;nea</th>
                 <th>Secci&oacute;n</th>
                 <th>Empaque</th>
@@ -20,10 +19,11 @@
                 <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
                 <td>
                     <p class="m-0 p-0">{{product.product_id}}</p>
-                    <p class="m-0 p-0">{{product.product_description}}</p>
+                    <p class="m-0 p-0">{{product.product_description}} <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
                 </td>
-                <!--<td>$ {{product.price|number_format(0, ',', '.')}}</td>-->
-                <td>{{product.line_name|raw}}</td>
+                <td>
+                    <p class="m-0 p-0">{{product.line_id}} - {{product.line_name|raw}}</p>
+                </td>
                 <td>
                     <form class="d-inline-flex flex-row" method="POST" action="{{path}}/section">
                         <input type="hidden" name="product_id" value="{{product.product_id}}" />

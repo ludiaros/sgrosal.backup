@@ -97,7 +97,8 @@ window.addEvent(
         if (document.querySelectorAll('button[name=action]') != null) {
             document.querySelectorAll('button[name=action]').forEach((input) => {
                 input.addEventListener('click', (click) => {
-                    setTimeout(function () { click.target.disabled = true; }, 10);
+                    setTimeout(function () { click.target.disabled = true; }, 50);
+                    setTimeout(function () { click.target.disabled = false; }, 1000);
                 })
             })
         }
@@ -244,6 +245,50 @@ window.addEvent(
             if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
         }
 
+        if ($('form_simulate_loan') != null) {
+            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+
+            var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+            $('fees').value = fees;
+
+            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+            render_payments(payments, $('payments').getElement('tbody'));
+
+            $$('input').each(
+                function(input) {
+                    input.addEvent(
+                        'click',
+                        function(click) {
+                            click.target.select();
+                        }
+                    );
+                    input.addEvent(
+                        'keyup',
+                        function(keyup) {
+                            if (keyup.target.id=='fee') {
+                                var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                            else {
+                                var fee = calculate_fee($('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                $('fee').value = fee;
+                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                        }
+                    );
+                }
+            );
+            $('period').addEvent(
+                'change',
+                function() {
+                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                    render_payments(payments, $('payments').getElement('tbody'));
+                }
+            );
+        }
         if ($('form_add_loan') != null) {
             if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
 
@@ -442,6 +487,10 @@ window.addEvent(
             if ($('products')!=null) { add_select('product', 'li', '', null, null, null); }
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             if ($('requests')!=null) { add_select('request', 'li', '', null, null, null); }
+        }
+
+        if($('form_add_product') != null) {
+            if ($('plants')!=null) { add_select('plant', 'li', '', null, null, null); }
         }
 
         if($('form_edit_delivery') != null) {
@@ -974,10 +1023,11 @@ function add_select(identifier, container, form_id, chains, fields, istaglist) {
                         $(identifier + 's').getElement('.select-content').setStyle('display', 'block');
                     }
                 }
+                let regexp = new RegExp(".*" + $(identifier + '_id_visible').value.toLowerCase().replaceAll('%', '.*') + ".*");
                 $$(container + '.' + identifier + '_ids').each(
                     function(e) {
                         e.setStyle('display', 'none');
-                        if (e.innerHTML.toLowerCase().contains($(identifier + '_id_visible').value.toLowerCase())) {
+                        if (regexp.test(e.innerHTML.toLowerCase())) {
                             e.setStyle('display', 'block');
                         }
                     }

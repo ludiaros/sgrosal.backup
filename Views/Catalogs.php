@@ -6,18 +6,18 @@ require __DIR__ . '/../vendor/autoload.php';
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
-class ProductsViews extends View {
+class CatalogsViews extends View {
 
-    public static function form_edit_product($path, $product, $prices, $existences, $images) {
+    public static function form_edit_catalog($path, $catalog, $prices, $existences, $images) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'form_edit_product.html',
+            'form_edit_catalog.html',
             [
                 'path' => $path,
-                'product' => $product,
+                'catalog' => $catalog,
                 'prices' => $prices,
                 'existences' => $existences,
                 'images' => $images
@@ -25,9 +25,9 @@ class ProductsViews extends View {
         );
     }
 
-    public static function form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $status, $controls) {
+    public static function form_add_inventory_control($path, $warehouses, $workers, $catalogs, $lines, $resume, $items, $status, $controls) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -36,7 +36,7 @@ class ProductsViews extends View {
                 'path' => $path,
                 'warehouses' => $warehouses,
                 'workers' => $workers,
-                'products' => $products,
+                'catalogs' => $catalogs,
                 'lines' => $lines,
                 'resume' => $resume,
                 'items' => $items,
@@ -48,7 +48,7 @@ class ProductsViews extends View {
 
     public static function form_update_inventory_control($path, $control_items) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -62,7 +62,7 @@ class ProductsViews extends View {
 
     public static function form_view_inventory_control($path, $control_items) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -76,7 +76,7 @@ class ProductsViews extends View {
 
     public static function form_print_inventory_control($path, $control_items, $full) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -89,7 +89,7 @@ class ProductsViews extends View {
         );
     }
 
-    public static function form_inventory_transfer($path, $products) {
+    public static function form_inventory_transfer($path, $catalogs) {
         parent::$html .= "
                 <div class='form-action'>
                     <form id='form_inventory_transfer' method='POST' action='$path/add'>
@@ -98,18 +98,18 @@ class ProductsViews extends View {
                             Transferir inventario
                         </span>
                         <span class='message obligatory'>Los campos marcados con (*) son obligatorios</span>
-                        <br /><label class='obligatory'>Producto</label>
+                        <br /><label class='obligatory'>Catalogo</label>
 
-                        <span class='select search' id='products'>
+                        <span class='select search' id='catalogs'>
                             <div class='select-title'>
-                                <input type='hidden' id='product_id' name='product_id' value='1' />
-                                <input id='product_id_visible' type='text' size='75' />
+                                <input type='hidden' id='catalog_id' name='catalog_id' value='1' />
+                                <input id='catalog_id_visible' type='text' size='75' />
                             </div>
                             <div class='select-content'>
         ";
-        foreach ($products as $products) {
+        foreach ($catalogs as $catalogs) {
             parent::$html .= "
-                                <option class='product_ids' value='".$products['product_id']."'>[".$products['product_id']."] ".$products['product_description']."</option>
+                                <option class='catalog_ids' value='".$catalogs['catalog_id']."'>[".$catalogs['catalog_id']."] ".$catalogs['catalog_description']."</option>
             ";
         }
         parent::$html .= "
@@ -145,7 +145,7 @@ class ProductsViews extends View {
 
     public static function form_filter($path, $filter) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -157,16 +157,16 @@ class ProductsViews extends View {
         );
     }
 
-    public static function list_products($path, $products, $plants, $actions) {
+    public static function list_catalogs($path, $catalogs, $plants, $actions) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/products');
+        $loader = new FilesystemLoader(__DIR__ . '/catalogs');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'list_products.html',
+            'list_catalogs.html',
             [
                 'path' => $path,
-                'products' => $products,
+                'catalogs' => $catalogs,
                 'plants' => $plants,
                 'actions' => $actions
             ]

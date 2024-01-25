@@ -639,6 +639,10 @@ class CashboxModel {
             if (isset($filter['validate']) && $filter['validate']===true) {
                 $where .= " AND cashbox_accounts.validate=TRUE";
             }
+
+            if (isset($filter['fund']) && $filter['fund']===true) {
+                $where .= " AND cashbox_accounts.fund=TRUE";
+            }
         }
 
         return DB::select(

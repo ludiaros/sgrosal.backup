@@ -28,6 +28,7 @@ class LoansModel {
                     fee,
                     period,
                     observations,
+                    last_extension,
                     created_by,
                     creation_date,
                     status
@@ -43,6 +44,7 @@ class LoansModel {
                     $fee,
                     '$period',
                     '".htmlentities($observations)."',
+                    '$loan_date',
                     $created_by,
                     '$creation_date',
                     160
@@ -227,7 +229,8 @@ class LoansModel {
                     loan_payments.last_payment='$extension_date',
                     loan_payments.due_date=DATE_ADD(DATE(NOW()), INTERVAL $period),
                     loan_payments.debt=debt+$extension,
-                    loan_payments.balance=balance+$extension
+                    loan_payments.balance=balance+$extension,
+                    loans.last_extension='$extension_date'
                 WHERE loans.loan_id=$loan_id AND loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
             "
         );
@@ -235,7 +238,7 @@ class LoansModel {
         $loan = DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.account_id, loans.loan_date,
+                    loans.loan_id, loans.account_id, loans.last_extension AS loan_date,
                     user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
@@ -296,22 +299,42 @@ class LoansModel {
 
     public static function get_projection($loan) {
 
-        $due_date = $loan['loan_date'];
         $period = explode(' ', $loan['period']);
-        $balance = $loan['quantity'];
-        $interest = $loan['interest'];
-        $fee = $loan['fee'];
 
         $projection = [
-            'loan_date' => $loan['loan_date'],
+            'loan_date' => $loan['last_extension'],
             'document_type' => $loan['document_type'],
             'document_number' => $loan['document_number'],
             'name' => $loan['name'],
-            'balance' => $loan['quantity'],
+            'balance' => $loan['quantity']-$loan['paid'],
             'interest' => $loan['interest'],
             'fees' => ceil($loan['fees']),
             'fee' => $loan['fee']
         ];
+
+        return self::calculate_projection($loan['last_extension'], $period, $loan['quantity'], $loan['interest'], $loan['fee'], $projection);
+    }
+
+    public static function get_manual_projection($document_type, $document_number, $name, $due_date, $period, $quantity, $interest, $fees, $fee) {
+
+        $period = explode(' ', $period);
+
+        $projection = [
+            'loan_date' => $due_date,
+            'last_payment' => $due_date,
+            'document_type' => $document_type,
+            'document_number' => $document_number,
+            'name' => $name,
+            'balance' => $quantity,
+            'interest' => $interest,
+            'fees' => ceil($fees),
+            'fee' => $fee
+        ];
+
+        return self::calculate_projection($due_date, $period, $quantity, $interest, $fee, $projection);
+    }
+
+    private static function calculate_projection($due_date, $period, $balance, $interest, $fee, $projection) {
 
         while ($balance>0) {
 
@@ -342,7 +365,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date,
+                    loans.loan_id, loans.loan_date, loans.last_extension, loans.last_payment,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
@@ -410,7 +433,7 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date,
+                    loans.loan_id, loans.loan_date, loans.last_extension,
                     user_data.document_type, user_data.document_number, user_data.name,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period, loans.last_payment,
                     last.payment_date, last.expected, last.received,
@@ -578,6 +601,10 @@ class LoansModel {
                         LOWER(user_data.name) LIKE'%".strtolower($filter['worker'])."%'
                     )
                 ";
+            }
+
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND loans.account_id=".$filter['account'];
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
