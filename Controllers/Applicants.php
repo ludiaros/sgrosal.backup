@@ -1,7 +1,7 @@
 <?php
 class Controller {
+
     public function __construct() {
-        
     }
 
     public function start($home, $module, $paths, $appname) {
@@ -43,14 +43,14 @@ class Controller {
                     $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                
+
                 case 'view-interview':
                     $interview = InterviewsModel::get_interview($paths[3])[0];
                     ApplicantsViews::open_container($home, $path, $group, $title);
                     InterviewsViews::view_interview($path, $interview);
                     ApplicantsViews::close_container();
                     break;
-                
+
                 case 'view-test':
                     $test = OccupationalTestsModel::get_test($paths[3])[0];
                     ApplicantsViews::open_container($home, $path, $group, $title);
@@ -73,17 +73,18 @@ class Controller {
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 243, 244];
 
             $filter['status_options'] = array_merge(
-                Utilities::get_status_descriptions('preselection'), 
-                array_slice(Utilities::get_status_descriptions('interviews'), 1),
-                Utilities::get_status_descriptions('tests'), 
-                array_slice(Utilities::get_status_descriptions('induction'), 0, 3));
+                Utilities::get_status_descriptions('preselection')??[],
+                array_slice(Utilities::get_status_descriptions('interviews')??[], 1),
+                Utilities::get_status_descriptions('tests')??[],
+                array_slice(Utilities::get_status_descriptions('induction')??[], 0, 3)
+            );
 
             $applicants = JobApplicantsModel::get_applicants($filter);
-      
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $applicants);
             $applicants = $paginator['slice'];
-            
+
             ApplicantsViews::open_container($home, $path, $group, $title);
             ApplicantsViews::form_actions($path, $actions);
             ApplicantsViews::form_filter($path, $filter);

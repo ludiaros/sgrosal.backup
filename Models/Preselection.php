@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PreselectionModel {
 
-    public static function add_application($document_number, $names, $surnames, $address, $city, $phone, $email, $position,$application_date, $preselected, $no_preselected_reason) {
+    public static function add_application($document_number, $names, $surnames, $address, $city, $phone, $email, $position, $gender, $application_date, $preselected, $no_preselected_reason) {
 
         $status = false;
 
@@ -15,7 +15,7 @@ class PreselectionModel {
 
         } else {
 
-            $status = self::add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email);
+            $status = self::add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email, $gender);
 
             if ($status) {
 
@@ -27,7 +27,7 @@ class PreselectionModel {
         return $status;
     }
 
-    public static function add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email) {
+    public static function add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email, $gender) {
 
         $address = isset($address) ? htmlentities(trim($address)) : NULL;
         $city = isset($city) ? htmlentities(trim($city)) : NULL;
@@ -41,7 +41,8 @@ class PreselectionModel {
                     address,
                     city,
                     phone,
-                    email
+                    email,
+                    gender
                 )
                 VALUES (
                     '$document_number',
@@ -51,7 +52,8 @@ class PreselectionModel {
                     '".htmlentities($address)."',
                     '".htmlentities($city)."',
                     '$phone',
-                    '$email'
+                    '$email',
+                    '$gender'
                 )
             "
         );
@@ -72,7 +74,7 @@ class PreselectionModel {
     }
 
     private static function create_application($applicant_id, $position, $application_date, $preselected, $no_preselected_reason) {
-        
+
         $status = DB::insert(
             "
                 INSERT INTO job_applicants (
@@ -96,6 +98,5 @@ class PreselectionModel {
 
         return $status;
     }
-
 }
 ?>
