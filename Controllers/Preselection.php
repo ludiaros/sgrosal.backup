@@ -83,6 +83,7 @@ class Controller {
                             $session[$path]['preselection']['resume']['position'] = $_POST['position'];
                             $session[$path]['preselection']['resume']['gender'] = $_POST['gender'];
                             $session[$path]['preselection']['resume']['preselected'] = $_POST['preselected'];
+                            $session[$path]['preselection']['resume']['application_date'] = $_POST['application_date'];
                             
                         }
 
@@ -100,7 +101,7 @@ class Controller {
                             $session[$path]['preselection']['resume']['gender'] = $applicant['gender'];
                             $session[$path]['preselection']['resume']['position'] = $_POST['position'];
                             $session[$path]['preselection']['resume']['preselected'] = isset($_POST['preselected']) ? $_POST['preselected'] : '';
-
+                            $session[$path]['preselection']['resume']['application_date'] = $_POST['application_date'];
                         }
 
                         $applicants = JobApplicantsModel::get_applicants(null, $mode = 'FIRSTCOLUMNASKEY');
@@ -130,9 +131,6 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('preselection');
             $filter['gender_options'] = ['Mujer', 'Hombre'];
-
-            PreselectionViews::pre($filter['gender']);
-            PreselectionViews::pre($filter['gender_options']);
 
             $filter['stage'] = "preselection";
             $preselected_applicants = JobApplicantsModel::get_applicants($filter);
