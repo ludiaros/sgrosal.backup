@@ -76,15 +76,6 @@
                         </div>
                     </div>
                 </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="details" placeholder="Detalles adicionales..." cols="50"></textarea>
-                    </div>
-                </div>
             </div>
 
             <div class="col-sm-7 border">
@@ -99,6 +90,11 @@
                             <option value="{{type.type_id}}" {{type.type_id == breakdowns.last_type ? 'selected' : ''}}>{{type.type_description|raw}}</option>
                             {% endfor %}
                         </select>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-list"></i></label>
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="category_id" name="category_id">
                             <option value="">- Categoría -</option>
@@ -106,16 +102,38 @@
                             <option value="{{category.category_id}}" {{category.category_id == breakdowns.last_category ? 'selected' : ''}}>{{category.category_description|raw}}</option>
                             {% endfor %}
                         </select>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="bank_id" name="bank_id" style="display:none;">
                             <option value="">- Banco -</option>
                             {% for bank in banks %}
                             <option value="{{bank.bank_id}}">{{bank.bank_name|raw}}</option>
                             {% endfor %}
                         </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="details" size="40" placeholder="Detalles adicionales..." />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
                         <input class="form-control w-auto  p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." required />
-                        <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i></button>
                     </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
 
                 <div style="height:28.85em; overflow-y:scroll;">
@@ -139,7 +157,7 @@
                             {% if item[0] in [1] %}
                             {% set type = types|filter(t => t.type_id == item[0]) %}
                             {% set category = categories|filter(c => c.category_id == item[1]) %}
-                            {% set value = (category|first).modifier * item[2] %}
+                            {% set value = (category|first).modifier * item[3] %}
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
@@ -147,12 +165,13 @@
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
                                     <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
+                                    <p class="description-md m-0 p-0">{{item[2]}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
                                 <td class="quantity {{value > 0 ? 'income' : 'outcome'}}">{{value|number_format(0, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/add/remove/0/{{key}}"><i class="fas fa-trash"></i></a>
+                                    <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{key}}"><i class="fas fa-times"></i></button>
                                 </td>
                             </tr>
                             {% endif %}
@@ -172,7 +191,7 @@
                             {% if item[0] in [2,3] %}
                             {% set type = types|filter(t => t.type_id == item[0]) %}
                             {% set category = categories|filter(c => c.category_id == item[1]) %}
-                            {% set value = (category|first).modifier * item[2] %}
+                            {% set value = (category|first).modifier * item[3] %}
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
@@ -180,12 +199,13 @@
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
                                     <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
+                                    <p class="description-md m-0 p-0">{{item[2]}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
                                 <td class="quantity {{value > 0 ? 'income' : 'outcome'}}">{{value|number_format(0, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
-                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/add/remove/1/{{key}}"><i class="fas fa-trash"></i></a>
+                                    <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{key}}"><i class="fas fa-times"></i></button>
                                 </td>
                             </tr>
                             {% endif %}
