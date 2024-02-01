@@ -87,7 +87,7 @@
                         <select class="form-select w-auto p-0 ps-1 pe-5" id="type_id" name="type_id">
                             <option value="">- Tipo -</option>
                             {% for type in types %}
-                            <option value="{{type.type_id}}" {{type.type_id == breakdowns.last_type ? 'selected' : ''}}>{{type.type_description|raw}}</option>
+                            <option value="{{type.type_id}}" {{type.type_id == resume.last_type ? 'selected' : ''}}>{{type.type_description|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -99,7 +99,7 @@
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="category_id" name="category_id">
                             <option value="">- Categoría -</option>
                             {% for category in categories %}
-                            <option value="{{category.category_id}}" {{category.category_id == breakdowns.last_category ? 'selected' : ''}}>{{category.category_description|raw}}</option>
+                            <option value="{{category.category_id}}" {{category.category_id == resume.last_category ? 'selected' : ''}}>{{category.category_description|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -136,7 +136,7 @@
                     <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
 
-                <div style="height:28.85em; overflow-y:scroll;">
+                <div style="height:25.65em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
@@ -153,11 +153,11 @@
                             {% set income = 0 %}
                             {% set outcome = 0 %}
                             {% set total = 0 %}
-                            {% for key, item in breakdowns %}
-                            {% if item[0] in [1] %}
-                            {% set type = types|filter(t => t.type_id == item[0]) %}
-                            {% set category = categories|filter(c => c.category_id == item[1]) %}
-                            {% set value = (category|first).modifier * item[3] %}
+                            {% for key, item in movements %}
+                            {% if item.type_id in [1] %}
+                            {% set type = types|filter(t => t.type_id == item.type_id) %}
+                            {% set category = categories|filter(c => c.category_id == item.category_id) %}
+                            {% set value = (category|first).modifier * item.quantity %}
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
@@ -165,7 +165,7 @@
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
                                     <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
-                                    <p class="description-md m-0 p-0">{{item[2]}}</p>
+                                    <p class="description-md m-0 p-0">{{item.details}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
@@ -187,11 +187,11 @@
                             {% set income = 0 %}
                             {% set outcome = 0 %}
                             {% set total = 0 %}
-                            {% for key, item in breakdowns %}
-                            {% if item[0] in [2,3] %}
-                            {% set type = types|filter(t => t.type_id == item[0]) %}
-                            {% set category = categories|filter(c => c.category_id == item[1]) %}
-                            {% set value = (category|first).modifier * item[3] %}
+                            {% for key, item in movements %}
+                            {% if item.type_id in [2,3] %}
+                            {% set type = types|filter(t => t.type_id == item.type_id) %}
+                            {% set category = categories|filter(c => c.category_id == item.category_id) %}
+                            {% set value = (category|first).modifier * item.quantity %}
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
@@ -199,7 +199,7 @@
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
                                     <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
-                                    <p class="description-md m-0 p-0">{{item[2]}}</p>
+                                    <p class="description-md m-0 p-0">{{item.details}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
