@@ -60,7 +60,29 @@ class Controller {
                                 $_POST['observations']
                             );
                             if ($loan!=null) {
-                                CashboxModel::add_movement(
+                                $movement = CashboxModel::add_movement(
+                                    $_SESSION[$appname]['profile']['id'],   //created_by
+                                    null,                                   //parent_id
+                                    $loan['loan_date'],                     //movement_date
+                                    $loan['user_data_id'],                  //worker_id
+                                    $loan['account_id'],                    //cashbox_id
+                                    null,                                   //bank_id
+                                    'CEPR',                                 //reference_type
+                                    $loan['loan_id'],                       //reference_id
+                                    1,                                      //department_id
+                                    null,                                   //cash_reg_id
+                                    null,                                   //as_note
+                                    $movements = [                          //movements
+                                        [
+                                            'type_id'=>3,
+                                            'category_id'=>39,
+                                            'details'=>$loan['observations'],
+                                            'quantity'=>$loan['quantity']
+                                        ]
+                                    ]
+                                );
+
+                                /*CashboxModel::add_movement(
                                     $_SESSION[$appname]['profile']['id'],
                                     $loan['loan_date'],
                                     null,
@@ -76,7 +98,7 @@ class Controller {
                                     1,
                                     null,
                                     $loan['observations']
-                                );
+                                );*/
                                 if (isset($_POST['projection'])) {
                                     $path = $path.'/projection/loan/'.$loan['loan_id'];
                                 }
@@ -195,7 +217,28 @@ class Controller {
                                 $_POST['observations']
                             );
                             if ($payment!=null) {
-                                CashboxModel::add_movement(
+                                $movement = CashboxModel::add_movement(
+                                    $_SESSION[$appname]['profile']['id'],   //created_by
+                                    null,                                   //parent_id
+                                    $payment['payment_date'],               //movement_date
+                                    $payment['user_data_id'],               //worker_id
+                                    $payment['account_id'],                 //cashbox_id
+                                    null,                                   //bank_id
+                                    'RCPR',                                 //reference_type
+                                    $payment['payment_id'],                 //reference_id
+                                    1,                                      //department_id
+                                    null,                                   //cash_reg_id
+                                    null,                                   //as_note
+                                    $movements = [                          //movements
+                                        [
+                                            'type_id'=>3,
+                                            'category_id'=>38,
+                                            'details'=>$payment['observations'],
+                                            'quantity'=>$payment['received']
+                                        ]
+                                    ]
+                                );
+                                /*CashboxModel::add_movement(
                                     $_SESSION[$appname]['profile']['id'],
                                     $payment['payment_date'],
                                     null,
@@ -211,7 +254,7 @@ class Controller {
                                     1,
                                     null,
                                     $payment['observations']
-                                );
+                                );*/
                                 if ($_POST['action']=='PRINT') {
                                     LoansViews::open_container($home, $path, $group, $title);
                                     LoansViews::form_view_ticket(
@@ -283,8 +326,28 @@ class Controller {
                                 $_POST['observations']
                             );
                             if ($loan!=null) {
-
-                                CashboxModel::add_movement(
+                                $movement = CashboxModel::add_movement(
+                                    $_SESSION[$appname]['profile']['id'],   //created_by
+                                    null,                                   //parent_id
+                                    $_POST['loan_date'],                    //movement_date
+                                    $loan['user_data_id'],                  //worker_id
+                                    $loan['account_id'],                    //cashbox_id
+                                    null,                                   //bank_id
+                                    'RCPR',                                 //reference_type
+                                    $_POST['loan_id'],                      //reference_id
+                                    1,                                      //department_id
+                                    null,                                   //cash_reg_id
+                                    null,                                   //as_note
+                                    $movements = [                          //movements
+                                        [
+                                            'type_id'=>3,
+                                            'category_id'=>39,
+                                            'details'=>$loan['observations'],
+                                            'quantity'=>$_POST['extension']
+                                        ]
+                                    ]
+                                );
+                                /*CashboxModel::add_movement(
                                     $_SESSION[$appname]['profile']['id'],
                                     $_POST['loan_date'],
                                     null,
@@ -300,7 +363,7 @@ class Controller {
                                     1,
                                     null,
                                     $loan['observations']
-                                );
+                                );*/
                                 if (isset($_POST['projection'])) {
                                     $path = $path.'/projection/loan/'.$loan['loan_id'];
                                 }
