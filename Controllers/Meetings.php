@@ -51,6 +51,25 @@ class Controller {
                         unset($_SESSION[$appname][$path]['meeting']['topics'][$_POST['delete_topic']]);
                     }
 
+                    if (isset($_POST['meeting_description']) && $_POST['meeting_description']!='') {
+                        $_SESSION[$appname][$path]['meeting']['resume'] = [
+                            'meeting_date' => $_POST['meeting_date'],
+                            'start_hour' => $_POST['start_hour'],
+                            'caller_id' => $_POST['caller_id'],
+                            'caller_name' => $_POST['caller_name'],
+                            'placement' => $_POST['placement'],
+                            'department_id' => $_POST['department_id'],
+                            'meeting_description' => $_POST['meeting_description']
+                        ];
+                    }
+
+                    if (isset($_POST['assistant_id']) && $_POST['assistant_id']!='') {
+                        $_SESSION[$appname][$path]['meeting']['assistants'][$_POST['assistant_id']] = [
+                            'assistant_id'=>$_POST['assistant_id'],
+                            'assistant_name'=>$_POST['assistant_name']
+                        ];
+                    }
+
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='CREATE') {
                             if ($_POST['caller_id']!='' && $_POST['meeting_description']!='') {
@@ -80,33 +99,13 @@ class Controller {
                             }
                         }
                         if ($_POST['action']=='SEND') {
-                            $_SESSION[$appname][$path]['meeting']['resume'] = [
-                                'meeting_date' => $_POST['meeting_date'],
-                                'start_hour' => $_POST['start_hour'],
-                                'caller_id' => $_POST['caller_id'],
-                                'caller_name' => $_POST['caller_name'],
-                                'placement' => $_POST['placement'],
-                                'department_id' => $_POST['department_id'],
-                                'meeting_description' => $_POST['meeting_description']
-                            ];
-
-                            if (isset($_POST['assistant_id']) && $_POST['assistant_id']!='') {
-                                $_SESSION[$appname][$path]['meeting']['assistants'][$_POST['assistant_id']] = [
-                                    'assistant_id'=>$_POST['assistant_id'],
-                                    'assistant_name'=>$_POST['assistant_name']
-                                ];
-                            }
-
                             if ($_POST['comment']!='') {
                                 $_SESSION[$appname][$path]['meeting']['topics'][] = [
                                     'topic_type'=>$_POST['topic_type'],
                                     'comment'=>$_POST['comment']
                                 ];
                             }
-                            MeetingViews::open_container($home, $path, $group, $title);
-                            MeetingViews::pre($_SESSION[$appname][$path]['meeting']);
-                            MeetingViews::close_container();
-                            //echo "<script>window.history.go(-1);</script>";
+                            echo "<script>window.location.href = '$path/add';</script>";
                         }
                     }
                     else {

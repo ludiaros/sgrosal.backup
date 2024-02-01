@@ -123,7 +123,7 @@
                     {% for key,topic in topics %}
                     <span class="alert alert-info d-inline-flex text-wrap align-items-top m-0 me-2 p-1 gap-1">
                         <button class="btn-close btn-sm m-0 p-0" name="delete_topic" value="{{key}}" aria-label="Close"></button>
-                        <span class="align-middle text-wrap m-0 p-0"></span>{{topic.comment|raw}}</span>
+                        <span class="align-middle text-wrap m-0 p-0"></span>{{topic.topic_type|raw}}: {{topic.comment|raw}}</span>
                     </span>
                     {% endfor %}
                 </div>
