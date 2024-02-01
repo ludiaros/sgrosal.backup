@@ -1,0 +1,34 @@
+<form id="form_add_candidate" class="card" method="POST" action="{{path}}/surveys/{{application_id}}/{{survey_id}}" style="height:calc(100% - 3.5em);">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Realizar encuesta
+    </div>
+    <div class="card-body grid m-0 p-0" style="overflow-y:scroll;">
+        <div class="row m-0 p-0">
+            <h2 class="fs-4 fw-semibold text-center my-4">{{survey.survey_name|raw}}</h2>
+            {% if survey.description != "" %}
+            <p class="text-left pb-4">
+                {{survey.description|raw}}
+            </p>
+            {% endif %}
+            {% if survey_parts|length > 15 %}
+                {% set mid_index = (survey_parts|length / 2)|round %}
+                {% set first_half = survey_parts[:mid_index] %}
+                {% set second_half = survey_parts[mid_index:] %}
+                <div class="col-sm-6 fs-6 border">
+                    {% include 'render_part.html' with {'survey_parts': first_half} %}
+                </div>
+                <div class="col-sm-6 fs-6 border">
+                    {% include 'render_part.html' with {'survey_parts': second_half} %}
+                </div>
+            {% else %}
+                <div class="col-sm-12 fs-6 border">
+                    {% include 'render_part.html' with {'survey_parts': survey_parts} %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+        <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> GUARDAR</button>
+    </div>
+</form>

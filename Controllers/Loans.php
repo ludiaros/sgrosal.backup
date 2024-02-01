@@ -78,7 +78,7 @@ class Controller {
                                     $loan['observations']
                                 );
                                 if (isset($_POST['projection'])) {
-                                    $path = $path.'/projection/'.$loan['loan_id'];
+                                    $path = $path.'/projection/loan/'.$loan['loan_id'];
                                 }
                                 if ($_POST['action']=='PRINT') {
                                     LoansViews::open_container($home, $path, $group, $title);
@@ -123,10 +123,12 @@ class Controller {
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        //$filter['fund'] = 1;
+
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
                         $periods = LoansModel::get_periods();
+
+                        $filter['fund'] = true;
                         $accounts = CashboxModel::get_accounts($filter);
 
                         LoansViews::open_container($home, $path, $group, $title);
@@ -300,7 +302,7 @@ class Controller {
                                     $loan['observations']
                                 );
                                 if (isset($_POST['projection'])) {
-                                    $path = $path.'/projection/'.$loan['loan_id'];
+                                    $path = $path.'/projection/loan/'.$loan['loan_id'];
                                 }
                                 if ($_POST['action']=='PRINT') {
                                     LoansViews::open_container($home, $path, $group, $title);
@@ -435,18 +437,35 @@ class Controller {
                     break;
 
                 case 'projection':
-                    $loan = LoansModel::get_loan($paths[3]);
-                    if ($loan!=null) {
-                        $projection = LoansModel::get_projection($loan[0]);
+                    if ($paths[3]=='loan') {
+                        $loan = LoansModel::get_loan($paths[4]);
+                        if ($loan!=null) {
+                            $projection = LoansModel::get_projection($loan[0]);
 
-                        LoansViews::open_container($home, $path, $group, $title);
-                        LoansViews::form_view_projection($path, $projection);
-                        LoansViews::close_container();
+                            LoansViews::open_container($home, $path, $group, $title);
+                            LoansViews::form_view_projection($path, $projection);
+                            LoansViews::close_container();
 
-                        echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                        }
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
-                    else {
-                        echo "<script>window.location.href = '$path';</script>";
+                    if ($paths[3]=='extension') {
+                        $loan = LoansModel::get_loan($paths[4]);
+                        if ($loan!=null) {
+                            $projection = LoansModel::get_projection($loan[0]);
+
+                            LoansViews::open_container($home, $path, $group, $title);
+                            LoansViews::form_view_projection($path, $projection);
+                            LoansViews::close_container();
+
+                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                        }
+                        else {
+                            echo "<script>window.location.href = '$path';</script>";
+                        }
                     }
                     break;
 
@@ -495,6 +514,8 @@ class Controller {
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [160, 161];
 
             $filter['status_options'] = Utilities::get_status_descriptions('loans');
+            $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
             $loans = LoansModel::get_loans($filter);
             $periods = LoansModel::get_periods();

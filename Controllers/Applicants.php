@@ -9,8 +9,10 @@ class Controller {
         include_once('./Models/Utilities.php');
         include_once('./Models/JobApplicants.php');
         include_once('./Models/Interviews.php');
+        include_once('./Models/OccupationalTests.php');
         include_once('./Views/Applicants.php');
         include_once('./Views/Interviews.php');
+        include_once('./Views/OccupationalTests.php');
 
         $path = $module['path'];
         $group = $module['group'];
@@ -42,11 +44,19 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
                 
-                case 'view':
+                case 'view-interview':
                     $interview = InterviewsModel::get_interview($paths[3])[0];
                     ApplicantsViews::open_container($home, $path, $group, $title);
                     InterviewsViews::view_interview($path, $interview);
                     ApplicantsViews::close_container();
+                    break;
+                
+                case 'view-test':
+                    $test = OccupationalTestsModel::get_test($paths[3])[0];
+                    ApplicantsViews::open_container($home, $path, $group, $title);
+                    OccupationalTestsViews::view_test($path, $test);
+                    ApplicantsViews::close_container();
+                    break;
             }
         }
         else {
@@ -60,9 +70,15 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 237, 238];
+            $filter['gender'] = isset($session[$path]['filter']['gender'])    ? $session[$path]['filter']['gender']   : ['F', 'M', ''];
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 243, 244];
 
-            $filter['status_options'] = array_merge(Utilities::get_status_descriptions('preselection'), Utilities::get_status_descriptions('interviews'), Utilities::get_status_descriptions('posinterview'));
+            $filter['status_options'] = array_merge(
+                Utilities::get_status_descriptions('preselection'), 
+                array_slice(Utilities::get_status_descriptions('interviews'), 1),
+                Utilities::get_status_descriptions('tests'), 
+                array_slice(Utilities::get_status_descriptions('induction'), 0, 3));
+            $filter['gender_options'] = ['Mujer', 'Hombre'];
 
             $applicants = JobApplicantsModel::get_applicants($filter);
       

@@ -44,12 +44,12 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                /*case 'section':
+                case 'section':
                     ProductsModel::update_section($_POST['product_id'], $_POST['section']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'category':
+                /*case 'category':
                     ProductsModel::update_category($_POST['product_id'], $_POST['category_id']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;

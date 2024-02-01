@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class PreselectionModel {
 
-    public static function add_application($document_number, $names, $surnames, $address, $city, $phone, $email, $position,$application_date, $preselected) {
+    public static function add_application($document_number, $names, $surnames, $address, $city, $phone, $email, $position, $gender, $application_date, $preselected, $no_preselected_reason) {
 
         $status = false;
 
@@ -11,23 +11,23 @@ class PreselectionModel {
 
         if (!empty($applicant)) {
 
-            $status = self::create_application($applicant[0]['applicant_id'], $position, $application_date, $preselected);
+            $status = self::create_application($applicant[0]['applicant_id'], $position, $application_date, $preselected, $no_preselected_reason);
 
         } else {
 
-            $status = self::add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email);
+            $status = self::add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email, $gender);
 
             if ($status) {
 
                 $request = DB::select("SELECT MAX(applicant_id) as applicant_id from applicants");
-                $status = self::create_application($request[0]['applicant_id'], $position, $application_date, $preselected);
+                $status = self::create_application($request[0]['applicant_id'], $position, $application_date, $preselected, $no_preselected_reason);
             }
         }
 
         return $status;
     }
 
-    public static function add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email) {
+    public static function add_applicant($document_number, $names, $surnames, $address, $city, $phone, $email, $gender) {
 
         $address = isset($address) ? htmlentities(trim($address)) : NULL;
         $city = isset($city) ? htmlentities(trim($city)) : NULL;
@@ -41,7 +41,8 @@ class PreselectionModel {
                     address,
                     city,
                     phone,
-                    email
+                    email,
+                    gender
                 )
                 VALUES (
                     '$document_number',
@@ -51,7 +52,8 @@ class PreselectionModel {
                     '".htmlentities($address)."',
                     '".htmlentities($city)."',
                     '$phone',
-                    '$email'
+                    '$email',
+                    '$gender'
                 )
             "
         );
@@ -71,7 +73,7 @@ class PreselectionModel {
 
     }
 
-    private static function create_application($applicant_id, $position, $application_date, $preselected) {
+    private static function create_application($applicant_id, $position, $application_date, $preselected, $no_preselected_reason) {
         
         $status = DB::insert(
             "
@@ -80,6 +82,7 @@ class PreselectionModel {
                     position_id,
                     application_date,
                     is_preselected,
+                    no_preselected_reason,
                     status
                 )
                 VALUES(
@@ -87,6 +90,7 @@ class PreselectionModel {
                     $position,
                     '$application_date',
                     $preselected,
+                    '$no_preselected_reason',
                     " . ($preselected === '0' ? '231' : '230') . "
                 )
             "

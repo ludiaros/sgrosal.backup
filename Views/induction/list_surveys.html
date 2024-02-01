@@ -1,0 +1,48 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Listado encuestas
+    </div>
+
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Encuesta</th>
+                <th class="text-center">Fecha realizaci&oacute;n</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for survey in surveys %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{survey.class}}" title="{{survey.title}}"><i class="fas {{survey.icon}}"></i></span></td>
+                <td>{{ survey.survey_name|raw}}</td> 
+                <td> 
+                    <p class="text-center m-0 p-0" >
+                        {{ survey.date_survey ? survey.date_survey: "Sin fecha" }}
+                    </p>
+                </td>
+                <td class="actions text-nowrap" style="padding-right: 8px;">
+                    {% if survey.status == 244 %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local action table survey" href="{{path}}/surveys/{{survey.job_applicant_id}}/{{survey.survey_id}}" title="Contestar encuesta" style="width: 27.5px;">
+                        <i class="fas fa-align-left"></i>
+                    </a>
+                    {% else %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local action table survey" href="{{path}}/surveys/view/{{survey.survey_id}}" title="Ver encuesta" style="width: 27.5px;">
+                        <i class="fas fa-eye"></i>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if status == "237"%}
+    <form id="form_complete_induction" method="POST" action="{{path}}/surveys/{{application_id}}">
+        <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+            <button class="btn btn-sm btn-success" name="action" value="COMPLETE"><i class="fas fa-list-check button complete"></i> COMPLETAR </button>
+        </div>
+    </form>
+    {% endif %}
+</div>

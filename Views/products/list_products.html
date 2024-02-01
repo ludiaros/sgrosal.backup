@@ -3,9 +3,9 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
-                <th>C&oacute;digo</th>
-                <th>Descripci&oacute;n<br/>Nombre corto</th>
-                <th>L&iacute;nea<br/>[Secci&oacute;n]</th>
+                <th>C&oacute;digo<br/>Descripci&oacute;n</th>
+                <th>L&iacute;nea</th>
+                <th>Secci&oacute;n</th>
                 <th>Empaque</th>
                 <th>Unidades</th>
                 <th>Precios</th>
@@ -19,14 +19,20 @@
                 <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
                 <td>
                     <p class="m-0 p-0">{{product.product_id}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{product.product_description}}</p>
-                    <p class="m-0 p-0 fst-italic text-secondary">{{product.shortname}}</p>
+                    <p class="m-0 p-0">{{product.product_description}} <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
                 </td>
                 <td>
                     <p class="m-0 p-0">{{product.line_id}} - {{product.line_name|raw}}</p>
-                    <p class="m-0 p-0 fw-semibold">[{{product.section}}]</p>
+                </td>
+                <td>
+                    <form class="d-inline-flex flex-row" method="POST" action="{{path}}/section">
+                        <input type="hidden" name="product_id" value="{{product.product_id}}" />
+                        <div class="input-group">
+                            <label class="input-group-text"><i class="fas fa-table-cells"></i></label>
+                            <input class="form-control w-auto m-0 p-0 px-1" type="text" name="section" size="4" value="{{product.section}}" />
+                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
+                        </div>
+                    </form>
                 </td>
                 <td>
                     <form class="d-inline-flex flex-row" method="POST" action="{{path}}/packing">

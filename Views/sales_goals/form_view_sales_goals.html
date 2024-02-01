@@ -1,0 +1,91 @@
+<div id="form_load_referrals" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver objetivos de venta
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_sale_goal" class="row m-0 p-0" method="POST" action="{{path}}/view/{{sales_goals_id}}">
+
+            <div class="col-sm-12 border">
+                <div class="d-flex justify-content-between align-items-center my-2">
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                            <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.salesman_name}}" readonly>
+                            <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.warehouse_name}}" readonly>
+                        </div>
+                    </div>
+                    <div class="input-group" style="width: 30%;">
+                        <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
+                    </div>
+                </div>
+                <div style="height:30.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-end">C&oacute;digo</th>
+                                <th class="text-end">Nombre</th>
+                                <th class="text-end"></th>
+                                <th></th>
+                                <th class="text-end">S. MIN</th>
+                                <th class="text-end">S. MAX</th>
+                                <th class="text-end">Meta venta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% for product in sales_goals_products %}
+                            <tr>
+                                <td class="text-end"><strong>{{product.product_id}}</strong></td>
+                                <td class="text-end">{{product.product_description}}</td>
+                                <td class="text-end"></td>
+                                <td class="text-end"></td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
+                                            <input class="form-control p-0 ps-2" type="number" value="{{product.min_stock}}" readonly/>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
+                                            <input class="form-control p-0 ps-2" type="number" value="{{product.max_stock}}" readonly/>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-2">
+                                        <div class="input-group my-2">
+                                            <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
+                                            <input class="form-control p-0 ps-2" type="number" value="{{product.min_stock}}" readonly/>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-between border-top p-2">
+                    <div class="d-flex gap-1 align-items-center">
+                        {% if current_page > 1 %}
+                        <button class="btn btn-sm btn-success" name="action" value="BACK"><i class="fa-solid fa-arrow-left"></i></button>
+                        {% endif %}
+                        {% if current_page < total_pages %}
+                        <button class="btn btn-sm btn-success" name="action" value="NEXT"><i class="fa-solid fa-arrow-right"></i></button>
+                        {% endif %}
+                        <p class="m-0 p-0 fw-semibold">{{current_page}} de {{total_pages}} pág</p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

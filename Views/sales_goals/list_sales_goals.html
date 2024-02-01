@@ -1,0 +1,47 @@
+<div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
+    <table class="table table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Vendedor</th>
+                <th>Bodega</th>
+                <th>Fecha <br/>creaci&oacute;n</th>
+                <th>Fecha <br>actualizaci&oacute;n</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for sale_goal in sales_goals %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{sale_goal.class}}" title="{{sale_goal.title}}"><i class="fas {{sale_goal.icon}}"></i></span></td>
+                <td>
+                    <p class="m-0 p-0" title="Vendedor: {{sale_goal.salesman_name}}">
+                        {{sale_goal.salesman_name}}
+                    </p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Bodega: {{sale_goal.warehouse_name}}">
+                        {{sale_goal.warehouse_name}}
+                    </p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Fecha creación: {{sale_goal.created_at}}">{{sale_goal.created_at|date('Y-m-d')}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0" title="Fecha actualización: {{sale_goal.updated_at}}">{{sale_goal.updated_at|date('Y-m-d')}}</p>
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((sale_goal.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": sale_goal.sales_goals_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
