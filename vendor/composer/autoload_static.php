@@ -21,6 +21,7 @@ class ComposerStaticInitfa84eebc14d0a6a1a33a32fa7720fdc0
         'T' => 
         array (
             'Twig\\' => 5,
+            'Tests\\PhpOffice\\Math\\' => 21,
         ),
         'S' => 
         array (
@@ -35,15 +36,11 @@ class ComposerStaticInitfa84eebc14d0a6a1a33a32fa7720fdc0
             'Psr\\Http\\Client\\' => 16,
             'PhpOffice\\PhpWord\\' => 18,
             'PhpOffice\\PhpSpreadsheet\\' => 25,
+            'PhpOffice\\Math\\' => 15,
         ),
         'M' => 
         array (
-            'MyCLabs\\Enum\\' => 13,
             'Matrix\\' => 7,
-        ),
-        'L' => 
-        array (
-            'Laminas\\Escaper\\' => 16,
         ),
         'C' => 
         array (
@@ -59,6 +56,10 @@ class ComposerStaticInitfa84eebc14d0a6a1a33a32fa7720fdc0
         'Twig\\' => 
         array (
             0 => __DIR__ . '/..' . '/twig/twig/src',
+        ),
+        'Tests\\PhpOffice\\Math\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/phpoffice/math/tests/Math',
         ),
         'Symfony\\Polyfill\\Php80\\' => 
         array (
@@ -93,17 +94,13 @@ class ComposerStaticInitfa84eebc14d0a6a1a33a32fa7720fdc0
         array (
             0 => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet',
         ),
-        'MyCLabs\\Enum\\' => 
+        'PhpOffice\\Math\\' => 
         array (
-            0 => __DIR__ . '/..' . '/myclabs/php-enum/src',
+            0 => __DIR__ . '/..' . '/phpoffice/math/src/Math',
         ),
         'Matrix\\' => 
         array (
             0 => __DIR__ . '/..' . '/markbaker/matrix/classes/src',
-        ),
-        'Laminas\\Escaper\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-escaper/src',
         ),
         'Complex\\' => 
         array (

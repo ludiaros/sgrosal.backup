@@ -1,0 +1,130 @@
+<div id="form_add_record" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Devoluci&oacute;n de equipo
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/return/{{record_resume.equipment_record_id}}">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" size="50" value="[{{record_resume.document_number}}] {{record_resume.name}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week text-secondary"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="date"  value="{{record_resume.creation_date}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="department_id" disabled>
+                            <option>{{record_resume.department_name|raw}}</option>
+                        </select>
+                    </div>
+                </div>
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment text-secondary"></i></label>
+                        <textarea class="form-control p-0 px-2" name="observations" cols="50" readonly>{{record_resume.observations}}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <input class="form-control w-auto p-0 ps-2" type="hidden" name="equipment_id" size="50" value="{{equipment_resume[0]}}" readonly/>
+
+            <div class="col-sm-7 border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-desktop text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="brand" size="50" value="{{equipment_resume[1]}}" readonly/>
+                    </div>
+                </div>
+                <br/>
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-computer text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="model" size="50" value="{{equipment_resume[2]}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-barcode text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="serial" size="50" value="{{equipment_resume[3]}}" readonly/>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-circle-info text-secondary"></i></label>
+                        <textarea class="form-control p-0 px-2" name="details" placeholder="Detalles..." cols="50">{{equipment_resume[4]}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="UPDATE"><i class="fas fa-rotate-right button update"></i> ACTUALIZAR</button>
+                </div>
+
+                <div class="input-group my-2">
+                    <div style="height:18.15em; overflow-y:scroll;" class="form-control w-auto m-0 p-0">
+                        <table class="table table-hover w-100 m-0 p-0" id="item-list">
+                            <thead class="text-uppercase">
+                                <tr class="sticky-top z-3">
+                                    <th>Marca</th>
+                                    <th>Modelo</th>
+                                    <th>Serial</th>
+                                    <th>Detalles</th>
+                                    <th class="actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for equipment in equipments %}
+                                <tr>
+                                    <td class="py-1">{{equipment[1]|raw}}</td>
+                                    <td class="text-nowrap">
+                                        <p class="m-0 p-0">{{equipment[2]|raw}}</p>
+                                    </td>
+                                    <td>
+                                        <p class="m-0 p-0">{{equipment[3]|raw}}</p>
+                                    </td>
+                                    <td>
+                                        <p class="m-0 p-0">{{equipment[4]|raw}}</p>
+                                    </td>
+                                    <td class="py-1">
+                                        <button class="btn btn-sm btn-outline-success m-0 p-0 px-1" name="edit" value="{{equipment[0]}}"><i class="fas fa-pen-to-square"></i></button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save"></i> GUARDAR </button>
+            </div>
+        </form>
+    </div>
+</div>

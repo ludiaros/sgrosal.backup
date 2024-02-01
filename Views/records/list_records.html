@@ -1,0 +1,66 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Fecha<br />Expedici&oacute;n</th>
+                <th>Empleado</th>
+                <th>&Aacute;rea</th>
+                <th>Equipos</th>
+                <th>Fecha<br />Devoluci&oacute;n</th>
+                <th>Observaci&oacute;n</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{record.class}}"
+                        title="{{record.title}}"><i class="fas {{record.icon}}"></i></span></td>
+                <td>{{record.creation_date}}</td>
+                <td>
+                    <p class="m-0 p-0" title="C.C: {{record.document_number}}">{{record.document_number}}</p>
+                    <p class="m-0 p-0" title="Nombre: {{record.name}}">{{record.name|raw}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{record.department_name}}</p>
+                </td>
+                <td>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Informaci&oacute;n
+                        </button>
+                        <ul class="dropdown-menu m-0 p-0 px-2 overflow-scroll" style="height:calc(15em);">
+                            {% set equipments = record.equipments|split('!')%}
+                            {% for equipment in equipments %}
+                                {% set equipment_details = equipment|split('|') %}
+                                <li><span class="fw-bold">Marca: </span><span>{{equipment_details[2]}}</span></li>
+                                <li><span class="fw-bold">Modelo: </span><span>{{equipment_details[3]}}</span></li>
+                                <li><span class="fw-bold">Serial: </span><span>{{equipment_details[4]}}</span></li>
+                                <li><span class="fw-bold">Detalles: </span><span>{{equipment_details[5]}}</span></li>
+                                <hr/>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </td>
+                
+                <td>
+                    <p class="m-0 p-0">{{record.delivery_date}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{record.observations}}</p>
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((record.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%' : path, '%1%' : record.equipment_record_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+                {% endfor %}
+        </tbody>
+    </table>
+</div>
