@@ -93,7 +93,7 @@
                                 {% for assistant in assistants %}
                                 <span class="badge text-bg-light border border-secondary d-inline-flex align-items-center justify-content-between m-0 p-1 gap-1">
                                     <span class="align-middle m-0 p-0">{{assistant.assistant_name}}</span>
-                                    <button class="btn-close btn-sm m-0 p-0" name="delete" value="{{assistant.assistant_id}}" aria-label="Close"></button>
+                                    <button class="btn-close btn-sm m-0 p-0" name="delete_assistant" value="{{assistant.assistant_id}}" aria-label="Close"></button>
                                 </span>
                                 {% endfor %}
                             </div>
@@ -106,9 +106,32 @@
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Orden del d&iacute;a</h2>
 
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group input-group-sm my-1">
+                        <label class="input-group-text"><i class="fas fa-comment-dots"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="topic_type">
+                            <option>Orden del dia</option>
+                            <option>Desarrollo</option>
+                            <option>Pendiente</option>
+                        </select>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="comment" size="50" placeholder="Anotaciones..." />
+                        <button class="btn btn-sm btn-success" name="action" value="SEND" title="Enviar"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div style="height:29.45em; overflow-y:scroll;" class="d-flex flex-column gap-2">
+                    {% for key,topic in topics %}
+                    <span class="alert alert-info d-inline-flex text-wrap align-items-top m-0 me-2 p-1 gap-1">
+                        <button class="btn-close btn-sm m-0 p-0" name="delete_topic" value="{{key}}" aria-label="Close"></button>
+                        <span class="align-middle text-wrap m-0 p-0"></span>{{topic.topic_type|raw}}: {{topic.comment|raw}}</span>
+                    </span>
+                    {% endfor %}
+                </div>
+                <!--
                 <div style="height:32.2em; overflow-y:scroll;">
                     <textarea class="form-control" name="topics" placeholder="{{'Invitados (Opcional)...\r\nOrden del d&iacute;a...'|raw}}" rows="15" cols="70">{{meeting!=null ? meeting.topics : ''}}</textarea>
                 </div>
+                -->
             </div>
 
             <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">

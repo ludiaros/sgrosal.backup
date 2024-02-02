@@ -11,6 +11,9 @@ div.printable.printable-sm * { font:normal 9pt Consolas, monospace !important; }
 div.printable.printable-md { font-size:8.5pt !important; left:0; top:0; width:100%; }
 div.printable.printable-md * { font-size:8.5pt !important; }
 div.printable.printable-md label { width:5em !important; }
+div.printable.printable-lg { font-size:11pt !important; }
+div.printable.printable-lg * { font-size:11pt !important; }
+div.printable.printable-lg table * { font-size:10pt !important; }
 
 img { max-width:80% !important; }
 

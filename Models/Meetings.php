@@ -26,7 +26,7 @@ class MeetingModel {
                     $called_by,
                     '".htmlentities($placement)."',
                     '".htmlentities($meeting_description)."',
-                    '".htmlentities($topics)."',
+                    '',
                     $created_by,
                     NOW(),
                     131
@@ -46,15 +46,13 @@ class MeetingModel {
 
 
             $inserts = [];
-            foreach (explode('\n', $topics) as $topic) {
-                if (strlen($topic)>1) {
-                    $inserts[] = "(".$meeting[0]['meeting_id'].", '".htmlentities($topic)."', $called_by, NOW(), 2)";
-                }
+            foreach ($topics as $topic) {
+                $inserts[] = "(".$meeting[0]['meeting_id'].", '".$topic['topic_type']."', '".htmlentities($topic['comment'])."', $called_by, NOW(), 2)";
             }
             if (count($inserts)>0) {
                 DB::insert(
                     "
-                        INSERT INTO meeting_topics (meeting_id, topic, created_by, creation_date, status)
+                        INSERT INTO meeting_topics (meeting_id, type, topic, created_by, creation_date, status)
                         VALUES ".implode(',', $inserts)."
                     "
                 );

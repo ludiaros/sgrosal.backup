@@ -8,10 +8,11 @@ use Twig\Loader\FilesystemLoader;
 
 class CashboxViews extends View {
 
-    public static function form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $types, $categories) {
+    public static function form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
-        $twig = new Environment($loader);
+        $twig = new Environment($loader, ['debug' => true]);
+        $twig->addExtension(new \Twig\Extension\DebugExtension());
 
         parent::$html .= $twig->render(
             'form_add_initial_movement.html',
@@ -21,9 +22,12 @@ class CashboxViews extends View {
                 'accounts' => $accounts,
                 'banks' => $banks,
                 'departments' => $departments,
+                'cash_regs' => $cash_regs,
                 'types' => $types,
-                'categories' => $categories
-            ]
+                'categories' => $categories,
+                'resume' => $resume,
+                'movements' => $movements
+            ],
         );
     }
 
@@ -64,7 +68,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_add_movement($path, $reference, $workers, $accounts, $banks, $departments, $types, $categories) {
+    public static function form_add_movement($path, $reference, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -78,8 +82,11 @@ class CashboxViews extends View {
                 'accounts' => $accounts,
                 'banks' => $banks,
                 'departments' => $departments,
+                'cash_regs' => $cash_regs,
                 'types' => $types,
-                'categories' => $categories
+                'categories' => $categories,
+                'resume' => $resume,
+                'movements' => $movements
             ]
         );
     }
@@ -289,8 +296,21 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_view_ticket($path, $movement) {
-        parent::$html .= "
+    public static function form_view_ticket($path, $movements) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader, ['debug' => true]);
+        $twig->addExtension(new \Twig\Extension\DebugExtension());
+
+        parent::$html .= $twig->render(
+            'form_view_ticket.html',
+            [
+                'path' => $path,
+                'resume' => $movements[0],
+                'movements' => $movements
+            ]
+        );
+        /*parent::$html .= "
                 <div class='form-action'>
                     <form id='form_view_ticket' method='POST' action='$path/add'>
                         <span class='form-title'>
@@ -341,7 +361,7 @@ class CashboxViews extends View {
                         </div>
                     </form>
                 </div>
-        ";
+        ";*/
     }
 
     public static function form_filter($path, $filter) {

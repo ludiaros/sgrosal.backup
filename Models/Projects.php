@@ -185,13 +185,14 @@ class ProjectsModel {
     }
 
     public static function update_project($project_id, $title, $start_date, $estimated_time, $units, $department_id, $solicited_by, $scope, $goals, $updated_by) {
+
         DB::update(
             "
                 UPDATE projects
                 SET
                     title = '".htmlentities($title)."',
                     start_date = '$start_date',
-                    estimated_time = $estimated_time,
+                    estimated_time = ".($estimated_time ? $estimated_time : 'NULL').",
                     units = '".htmlentities($units)."',
                     department_id = $department_id,
                     solicited_by = $solicited_by,

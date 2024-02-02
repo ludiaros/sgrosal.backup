@@ -56,7 +56,28 @@ class Controller {
                             $_POST['mng_reference']
                         );
                         if ($investment!=null) {
-                            CashboxModel::add_movement(
+                            $movement = CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],   //created_by
+                                null,                                   //parent_id
+                                $investment['investment_date'],         //movement_date
+                                $investment['user_data_id'],            //worker_id
+                                $investment['account_id'],              //cashbox_id
+                                null,                                   //bank_id
+                                'RCAH',                                 //reference_type
+                                $investment['investment_id'],           //reference_id
+                                1,                                      //department_id
+                                null,                                   //cash_reg_id
+                                null,                                   //as_note
+                                $movements = [                          //movements
+                                    [
+                                        'type_id'=>3,
+                                        'category_id'=>26,
+                                        'details'=>$investment['observations'],
+                                        'quantity'=>$investment['income']
+                                    ]
+                                ]
+                            );
+                            /*CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $investment['investment_date'],
                                 null,
@@ -72,7 +93,7 @@ class Controller {
                                 1,
                                 null,
                                 $investment['observations']
-                            );
+                            );*/
 
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
@@ -180,7 +201,28 @@ class Controller {
                         );
 
                         if ($investment!=null) {
-                            CashboxModel::add_movement(
+                            $movement = CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],   //created_by
+                                null,                                   //parent_id
+                                $investment['investment_date'],         //movement_date
+                                $investment['user_data_id'],            //worker_id
+                                $investment['account_id'],              //cashbox_id
+                                null,                                   //bank_id
+                                'RCAH',                                 //reference_type
+                                $investment['investment_id'],           //reference_id
+                                1,                                      //department_id
+                                null,                                   //cash_reg_id
+                                null,                                   //as_note
+                                $movements = [                          //movements
+                                    [
+                                        'type_id'=>3,
+                                        'category_id'=>26,
+                                        'details'=>$investment['observations'],
+                                        'quantity'=>$investment['income']
+                                    ]
+                                ]
+                            );
+                            /*CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $investment['investment_date'],
                                 null,
@@ -196,7 +238,7 @@ class Controller {
                                 1,
                                 null,
                                 $investment['observations']
-                            );
+                            );*/
 
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
@@ -259,8 +301,28 @@ class Controller {
                         );
 
                         if ($withdraw!=null) {
-
-                            CashboxModel::add_movement(
+                            $movement = CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],   //created_by
+                                null,                                   //parent_id
+                                $withdraw['withdraw_date'],             //movement_date
+                                $withdraw['user_data_id'],              //worker_id
+                                $withdraw['account_id'],                //cashbox_id
+                                null,                                   //bank_id
+                                'CEAH',                                 //reference_type
+                                $withdraw['withdraw_id'],               //reference_id
+                                1,                                      //department_id
+                                null,                                   //cash_reg_id
+                                null,                                   //as_note
+                                $movements = [                          //movements
+                                    [
+                                        'type_id'=>3,
+                                        'category_id'=>27,
+                                        'details'=>$withdraw['observations'],
+                                        'quantity'=>$withdraw['quantity']
+                                    ]
+                                ]
+                            );
+                            /*CashboxModel::add_movement(
                                 $_SESSION[$appname]['profile']['id'],
                                 $withdraw['withdraw_date'],
                                 null,
@@ -276,7 +338,7 @@ class Controller {
                                 1,
                                 null,
                                 $withdraw['observations']
-                            );
+                            );*/
 
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);

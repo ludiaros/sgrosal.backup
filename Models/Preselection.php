@@ -74,7 +74,7 @@ class PreselectionModel {
     }
 
     private static function create_application($applicant_id, $position, $application_date, $preselected, $no_preselected_reason) {
-        
+
         $status = DB::insert(
             "
                 INSERT INTO job_applicants (
@@ -98,6 +98,5 @@ class PreselectionModel {
 
         return $status;
     }
-
 }
 ?>
