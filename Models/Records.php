@@ -4,8 +4,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class RecordModel
 {
 
-    public static function add_record($creation_date, $worker_id, $department_id, $observations, $equipments)
-    {
+    public static function add_record($creation_date, $worker_id, $department_id, $observations, $equipments) {
         $status = DB::insert(
 
             "
@@ -42,8 +41,7 @@ class RecordModel
         }
     }
 
-    public static function get_records($filter = null)
-    {
+    public static function get_records($filter = null) {
         $where = self::get_filter_query($filter);
         return DB::select(
             "
@@ -78,12 +76,7 @@ class RecordModel
         );
     }
 
-    public static function update_records($equipments) {
-        
-    }
-
-    public static function get_record($equipment_record_id)
-    {
+    public static function get_record($equipment_record_id) {
         return DB::select(
             "
                 SELECT 
@@ -91,6 +84,18 @@ class RecordModel
                     equipment_records.worker_id, user_data.name, user_data.document_number,
                     equipment_records.department_id,departments.department_name,
                     equipment_records.observations,
+                    GROUP_CONCAT(
+                        CONCAT(
+                            equipments.equipment_id, '|',
+                            equipments.equipment_record_id, '|',
+                            equipments.brand, '|',
+                            equipments.model, '|',
+                            equipments.serial, '|',
+                            equipments.details, '|'
+                        )
+                        ORDER BY equipments.brand
+                        SEPARATOR '!'
+                    ) As equipments,
                     equipment_records.delivery_date
                 FROM equipment_records 
                 LEFT JOIN user_data ON user_data.user_data_id = equipment_records.worker_id
@@ -115,8 +120,30 @@ class RecordModel
         );
     }
 
-    public static function edit_status($new_status, $equipment_record_id)
-    {
+    public static function update_equipments_details($equipments) {
+        
+        $status = false;
+        $updates = [];
+
+        foreach($equipments as $equipment) {
+            
+            $updates[] = 
+                "
+                    UPDATE equipments
+                    SET 
+                        details =  '" . htmlentities(trim($equipment[4])) . "'
+                    WHERE equipment_id = '" . $equipment[0] . "'
+                ";
+        }
+
+        if (count($updates) > 0) {
+           $status = DB::update(implode(';', $updates), $multi=true);
+        }
+        return $status;
+    }
+
+
+    public static function edit_status($new_status, $equipment_record_id) {
         DB::update(
             "
                 UPDATE equipment_records
@@ -137,8 +164,7 @@ class RecordModel
         );
     }
 
-    public static function get_filter_query($filter)
-    {
+    public static function get_filter_query($filter) {
         $where = "1";
         if ($filter != null) {
 

@@ -56,7 +56,9 @@
                     <p>Por medio de la presente se hace entrega del equipo</p>
                 </div>
             </div>
+
             <br />
+
             <div class="row mx-0">
                 <table class="col-sm-12 table table-bordered border-dark">
                     <tbody>
@@ -66,7 +68,7 @@
                         </tr>
                         <tr>
                             <td>NOMBRE</td>
-                            <td style="width:80%;">{{record.name}}</td>
+                            <td style="width:80%;">{{record.name|raw}}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -83,11 +85,11 @@
                     <tbody>
                         <tr>
                             <td >MARCA</td>
-                            <td style="width:80%;">{{equipment_details[2]}}</td>
+                            <td style="width:80%;">{{equipment_details[2]|raw}}</td>
                         </tr>
                         <tr>
                             <td>MODELO</td>
-                            <td style="width:80%;">{{equipment_details[3]}}</td>
+                            <td style="width:80%;">{{equipment_details[3]|raw}}</td>
                         </tr>
                         <tr>
                             <td>SERIAL</td>
@@ -95,7 +97,7 @@
                         </tr>
                         <tr>
                             <td>DETALLES</td>
-                            <td style="width:80%;">{{equipment_details[5]}}</td>
+                            <td style="width:80%;">{{equipment_details[5]|raw}}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -109,7 +111,7 @@
                     <tbody>
                         <tr>
                             <td>OBSERVACIONES</td>
-                            <td style="width:80%;">{{record.observations}}</td>
+                            <td style="width:80%;">{{record.observations|raw}}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -120,9 +122,11 @@
                     <p>La persona que firma será responsable de los bienes entregados y se compromete a cuidar y hacer buen uso de estos </p>
                 </div>
             </div>
+
             <br/>
             <br/>
             <br/>
+            
             <div class="d-flex justify-content-center text-center gap-4 mt-5">
                 <div class="border-top border-dark" style="flex-basis: 30%;">
                     <p class="m-0">ENTREGA</p>

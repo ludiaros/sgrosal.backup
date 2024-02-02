@@ -46,7 +46,6 @@ class Controller
                     break;
 
                 case 'add':
-
                     if (isset($_POST['delete'])) {
                         unset($_SESSION[$appname][$path]['request']['equipments'][$_POST['delete']]);
                     }
@@ -99,7 +98,6 @@ class Controller
                     break;
 
                 case 'view':
-
                     $record = RecordModel::get_record($paths[3])[0];
 
                     RecordsViews::open_container($home, $path, $group, $title);
@@ -113,7 +111,6 @@ class Controller
                     break;
 
                 case 'return':
-
                     $_SESSION[$appname][$path]['request']['equipments'] = isset($_SESSION[$appname][$path]['request']['equipments']) ? $_SESSION[$appname][$path]['request']['equipments'] : RecordModel::get_equipments_by_record($paths[3], 'FIRSTCOLUMNASKEY');
                     $equipments = $_SESSION[$appname][$path]['request']['equipments'];
                     
@@ -124,9 +121,20 @@ class Controller
                     if (isset($_POST['action'])) {
                         if ($_POST['action'] == "UPDATE") {
                             $_SESSION[$appname][$path]['request']['equipments'][$_POST['equipment_id']][4] = $_POST['details'];
-                        #RecordModel::edit_status(252, $paths[3]);
-                        #RecordModel::set_return_date($paths[3]);
+                            unset($_SESSION[$appname][$path]['request']['equipment_resume']);
                             echo "<script>window.location.href = '$path/return/$paths[3]';</script>";
+                        }
+
+                        if ($_POST['action'] == "SAVE") { 
+                            $equipments = $_SESSION[$appname][$path]['request']['equipments'];
+                            $status = RecordModel::update_equipments_details($equipments);
+                            if ($status) {
+                                 RecordModel::edit_status(252, $paths[3]);
+                                 RecordModel::set_return_date($paths[3]);
+                                 unset($_SESSION[$appname][$path]['request']['equipments']);
+                                 unset($_SESSION[$appname][$path]['request']['equipment_resume']);
+                                 echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                     }
                     else {
@@ -147,8 +155,8 @@ class Controller
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }
-        } else {
-
+        } 
+        else {
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
@@ -161,7 +169,6 @@ class Controller
             $filter['status_options'] = Utilities::get_status_descriptions('records');
 
             $records = RecordModel::get_records($filter);
-
             
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $records);

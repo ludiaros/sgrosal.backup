@@ -35,10 +35,10 @@
                             {% set equipments = record.equipments|split('!')%}
                             {% for equipment in equipments %}
                                 {% set equipment_details = equipment|split('|') %}
-                                <li><span class="fw-bold">Marca: </span><span>{{equipment_details[2]}}</span></li>
-                                <li><span class="fw-bold">Modelo: </span><span>{{equipment_details[3]}}</span></li>
-                                <li><span class="fw-bold">Serial: </span><span>{{equipment_details[4]}}</span></li>
-                                <li><span class="fw-bold">Detalles: </span><span>{{equipment_details[5]}}</span></li>
+                                <li><span class="fw-bold">Marca: </span><span>{{equipment_details[2]|raw}}</span></li>
+                                <li><span class="fw-bold">Modelo: </span><span>{{equipment_details[3]|raw}}</span></li>
+                                <li><span class="fw-bold">Serial: </span><span>{{equipment_details[4]|raw}}</span></li>
+                                <li><span class="fw-bold">Detalles: </span><span>{{equipment_details[5]|raw}}</span></li>
                                 <hr/>
                             {% endfor %}
                         </ul>

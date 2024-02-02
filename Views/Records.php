@@ -21,7 +21,7 @@ class RecordsViews extends View {
                 'workers' => $workers,
                 'departments' => $departments,
                 'resume' => $resume,
-                'equipments' => $equipments,
+                'equipments' => $equipments
             ]
         );
     }
@@ -64,7 +64,7 @@ class RecordsViews extends View {
             [
                 'path' => $path,
                 'records' => $records,
-                'actions' => $actions,
+                'actions' => $actions
             ]
         );
     }
@@ -77,7 +77,7 @@ class RecordsViews extends View {
             'form_filter.html',
             [
                 'path' => $path,
-                'filter' => $filter,
+                'filter' => $filter
             ]
         );
     }
