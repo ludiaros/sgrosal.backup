@@ -11,46 +11,46 @@
 
             <div class="col-sm-12 border">
                 <div class="d-flex justify-content-between align-items-center my-2">
-                    <div style="width: 60%;">
-                        <div class="d-inline-flex flex-row gap-2">
-                            <div class="input-group my-2">
-                                <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                                <select class="form-select p-0 ps-2 pe-5" name="salesman_id">
-                                    <option value="Seleccione un vendedor">Seleccione un vendedor</option>
-                                    {% for salesman in salesmen %}
-                                    <option value="{{salesman.salesman_id}}" {{resume.salesman_id == salesman.salesman_id ? 'selected' : ''}}>
-                                        {{salesman.salesman_name}}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                                <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
-                                    <option value="Seleccione una bodega">Seleccione una bodega</option>
-                                    {% for warehouse in warehouses %}
-                                    <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
-                                        {{warehouse.warehouse_name}}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                            <select class="form-select p-0 ps-2 pe-5" name="salesman_id">
+                                <option value="Seleccione un vendedor">Seleccione un vendedor</option>
+                                {% for salesman in salesmen %}
+                                <option value="{{salesman.salesman_id}}" {{resume.salesman_id == salesman.salesman_id ? 'selected' : ''}}>
+                                    {{salesman.salesman_name}}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
+                                <option value="Seleccione una bodega">Seleccione una bodega</option>
+                                {% for warehouse in warehouses %}
+                                <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
+                                    {{warehouse.warehouse_name}}
+                                </option>
+                                {% endfor %}
+                            </select>
                         </div>
                     </div>
-                    <div class="input-group" style="width: 30%;">
-                        <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
-                        <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
-                        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
+                        </div>
                     </div>
                 </div>
-                <div style="height:30.85em; overflow-y:scroll;">
+                <div style="height:29.85em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th class="text-end">C&oacute;digo</th>
-                                <th class="text-end">Nombre</th>
-                                <th class="text-end"></th>
+                                <th>Nombre</th>
                                 <th></th>
-                                <th class="text-end">S. MIN</th>
-                                <th class="text-end">S. MAX</th>
-                                <th class="text-end">Meta venta</th>
+                                <th></th>
+                                <th>Stock Mínimo</th>
+                                <th>Stock Máximo</th>
+                                <th>Objetivo</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -58,30 +58,30 @@
                             {% for product in products %}
                             <tr>
                                 <td class="text-end"><strong>{{product.product_id}}</strong></td>
-                                <td class="text-end">{{product.product_description}}</td>
-                                <td class="text-end"></td>
-                                <td class="text-end"></td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex flex-row gap-2">
-                                        <div class="input-group my-2">
+                                <td>{{product.product_description}}</td>
+                                <td></td>
+                                <td></td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="min_stock[{{product.product_id|trim}}]" min="1" max="9999" placeholder="MIN" value="{{sales_goals['min_stock'][product.product_id|trim]}}" />
+                                            <input class="form-control p-0 px-1" type="number" name="min_stock[{{product.product_id|trim}}]" min="1" max="9999" placeholder="MIN" value="{{sales_goals['min_stock'][product.product_id|trim]}}" />
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex flex-row gap-2">
-                                        <div class="input-group my-2">
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="max_stock[{{product.product_id|trim}}]" min="1" max="9999" placeholder="MAX" value="{{sales_goals['max_stock'][product.product_id|trim]}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="max_stock[{{product.product_id|trim}}]" min="1" max="9999" placeholder="MAX" value="{{sales_goals['max_stock'][product.product_id|trim]}}"/>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex flex-row gap-2">
-                                        <div class="input-group my-2">
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="goals[{{product.product_id|trim}}]" min="1" max="9999" placeholder="Meta" value="{{sales_goals['goals'][product.product_id|trim]}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="goals[{{product.product_id|trim}}]" min="1" max="9999" placeholder="Meta" value="{{sales_goals['goals'][product.product_id|trim]}}"/>
                                         </div>
                                     </div>
                                 </td>
