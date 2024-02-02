@@ -364,7 +364,7 @@ class Controller {
                                     ];
                                 }
                             }
-                            echo "<script>window.location.href = '$path/add';</script>";
+                            echo "<script>window.history.go(-1);</script>";
                         }
                         if (in_array($_POST['action'],  ['SAVE', 'PRINT'])) {
                             if ($_POST['department_id']!=0) {
@@ -395,8 +395,11 @@ class Controller {
                                         echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                                     }
                                     else {
-                                        echo "<script>window.location.href = '$path/add';</script>";
+                                        echo "<script>window.history.go(-1);</script>";
                                     }
+                                }
+                                else {
+                                    echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                             //echo "<script>window.location.href = '$path';</script>";
