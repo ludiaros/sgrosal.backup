@@ -38,7 +38,7 @@ class SalesGoalsModel {
             "
                 SELECT 
                    sales_goals_products.sales_goals_product_id, products.product_id, products.product_description,
-                   sales_goals_products.min_stock, sales_goals_products.max_stock, sales_goals_products.goal
+                   IFNULL(sales_goals_products.min_stock, 0) AS min_stock, IFNULL(sales_goals_products.max_stock, 0) AS max_stock, IFNULL(sales_goals_products.goal, 0) AS goal
                 FROM sales_goals_products
                 LEFT JOIN products ON products.product_id = sales_goals_products.product_id
                 WHERE sales_goals_products.sales_goals_id = $sales_goals_id AND $where
@@ -83,18 +83,21 @@ class SalesGoalsModel {
             $inserts = [];
 
             foreach($sales_goals['min_stock'] as $product_id => $min_stock) {
-                $min_stock = $min_stock == "" ? "NULL" : $min_stock;
-                $max_stock = $sales_goals['max_stock'][$product_id] == "" ? "NULL": $sales_goals['max_stock'][$product_id];
-                $goal = $sales_goals['goals'][$product_id] == "" ? "NULL" : $sales_goals['goals'][$product_id];
-                $inserts[] = "
-                (
-                    ". $request[0]['sales_goals_id'].",
-                    '" . $product_id . "',
-                    $min_stock,
-                    $max_stock,
-                    $goal
-                )
-                ";
+
+                $max_stock = $sales_goals['max_stock'][$product_id];
+                $goal = $sales_goals['goals'][$product_id];
+
+                if($min_stock != 0 || $max_stock != 0 || $goal != 0) {
+                    $inserts[] = "
+                        (
+                            ". $request[0]['sales_goals_id'].",
+                            '" . $product_id . "',
+                            $min_stock,
+                            $max_stock,
+                            $goal
+                        )
+                        ";
+                }
             }
             if (count($inserts)>0) {
                 $status = DB::insert(
@@ -178,10 +181,6 @@ class SalesGoalsModel {
 
             if (isset($filter['warehouses']) && count($filter['warehouses']) > 0) {
                 $where .= " AND warehouses.warehouse_id IN (".implode(',', $filter['warehouses']).")";
-            }
-
-            if (isset($filter['lines']) && count($filter['lines'])>0) {
-                $where .= " AND products.line_id IN (".implode(',', $filter['lines']).")";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {

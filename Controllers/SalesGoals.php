@@ -83,6 +83,8 @@ class Controller {
                             $sales_goals = $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'];
 
                             if ($_POST['salesman_id'] != "Seleccione un vendedor" && $_POST['warehouse_id'] != "Seleccione una bodega") {
+                                SalesGoalsViews::pre($sales_goals);
+                                
                                 SalesGoalsModel::add_sales_goals(
                                     $_POST['salesman_id'],
                                     $_POST['warehouse_id'],
@@ -90,13 +92,12 @@ class Controller {
                                     $sales_goals
                                 );
                             }
-
+                            
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']);
                             unset($_SESSION[$appname][$path]['sales_goals']['resume']);
                             unset($_SESSION[$appname][$path]['filter_add']);
                             echo "<script>window.location.href = '$path';</script>";
-
                         }
 
                     }
@@ -312,9 +313,9 @@ class Controller {
         );
 
         foreach($products as $product) {
-            $sales_goals['min_stock'][trim($product['product_id'])] = null;
-            $sales_goals['max_stock'][trim($product['product_id'])] = null;
-            $sales_goals['goals'][trim($product['product_id'])] = null;
+            $sales_goals['min_stock'][trim($product['product_id'])] = 0;
+            $sales_goals['max_stock'][trim($product['product_id'])] = 0;
+            $sales_goals['goals'][trim($product['product_id'])] = 0;
         }
 
         return $sales_goals;

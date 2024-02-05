@@ -75,7 +75,7 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" name="min_stock[{{product.product_id|trim}}]" min="1" max="9999" placeholder="MIN" value="{{sales_goals['min_stock'][product.product_id|trim]}}" />
+                                            <input class="form-control p-0 px-1" type="number" name="min_stock[{{product.product_id|trim}}]" min="0" max="9999" placeholder="MIN" value="{{sales_goals['min_stock'][product.product_id|trim]}}" />
                                         </div>
                                     </div>
                                 </td>
@@ -83,7 +83,7 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" name="max_stock[{{product.product_id|trim}}]" min="1" max="9999" placeholder="MAX" value="{{sales_goals['max_stock'][product.product_id|trim]}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="max_stock[{{product.product_id|trim}}]" min="0" max="9999" placeholder="MAX" value="{{sales_goals['max_stock'][product.product_id|trim]}}"/>
                                         </div>
                                     </div>
                                 </td>
@@ -91,7 +91,7 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" name="goals[{{product.product_id|trim}}]" min="1" max="9999" placeholder="Meta" value="{{sales_goals['goals'][product.product_id|trim]}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="goals[{{product.product_id|trim}}]" min="0" max="9999" placeholder="Meta" value="{{sales_goals['goals'][product.product_id|trim]}}"/>
                                         </div>
                                     </div>
                                 </td>
