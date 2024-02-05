@@ -180,6 +180,10 @@ class SalesGoalsModel {
                 $where .= " AND warehouses.warehouse_id IN (".implode(',', $filter['warehouses']).")";
             }
 
+            if (isset($filter['lines']) && count($filter['lines'])>0) {
+                $where .= " AND products.line_id IN (".implode(',', $filter['lines']).")";
+            }
+
             if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND sales_goals.status IN (".implode(',', $filter['status']).")";
             }

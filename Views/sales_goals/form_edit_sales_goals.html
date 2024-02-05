@@ -16,23 +16,35 @@
                             <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.warehouse_name}}" readonly>
                         </div>
                     </div>
-                    <div class="input-group" style="width: 30%;">
-                        <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
-                        <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
-                        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Línea</button>
+                            <ul style="max-height:25em; overflow:auto;" class="dropdown-menu p-0">
+                                {% for line in filter.line_options %}
+                                <li class="p-2 border-bottom">
+                                    <input type="checkbox" name="lines[]" value="'{{line.line_id}}'" {{("'"~line.line_id~"'" in filter.lines ? 'checked' : '')}} />
+                                    {{line.line_name}}
+                                </li>
+                                {% endfor %}
+                                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+                            </ul>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
+                        </div>
                     </div>
                 </div>
-                <div style="height:30.85em; overflow-y:scroll;">
+                <div style="height:29.85em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
-                                <th class="text-end">C&oacute;digo</th>
-                                <th class="text-end">Nombre</th>
-                                <th class="text-end"></th>
+                                <th>C&oacute;digo</th>
+                                <th>Nombre</th>
                                 <th></th>
-                                <th class="text-end">S. MIN</th>
-                                <th class="text-end">S. MAX</th>
-                                <th class="text-end">Meta venta</th>
+                                <th></th>
+                                <th>S. MIN</th>
+                                <th>S. MAX</th>
+                                <th>Meta venta</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -43,30 +55,30 @@
                             <input class="form-control p-0 ps-2" type="hidden" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][product_description]" value="{{product.product_description}}" />
                             <tr>
                                 <td class="text-end"><strong>{{product.product_id}}</strong></td>
-                                <td class="text-end">{{product.product_description}}</td>
-                                <td class="text-end"></td>
-                                <td class="text-end"></td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex flex-row gap-2">
-                                        <div class="input-group my-2">
+                                <td>{{product.product_description}}</td>
+                                <td></td>
+                                <td></td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][min_stock]" min="1" max="9999" placeholder="MIN" value="{{sales_goals_products[product.sales_goals_product_id|trim]['min_stock']}}" />
+                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][min_stock]" min="1" max="9999" placeholder="MIN" value="{{sales_goals_products[product.sales_goals_product_id|trim]['min_stock']}}" />
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex flex-row gap-2">
-                                        <div class="input-group my-2">
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][max_stock]" min="1" max="9999" placeholder="MAX" value="{{sales_goals_products[product.sales_goals_product_id|trim]['max_stock']}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][max_stock]" min="1" max="9999" placeholder="MAX" value="{{sales_goals_products[product.sales_goals_product_id|trim]['max_stock']}}"/>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex flex-row gap-2">
-                                        <div class="input-group my-2">
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][goal]" min="1" max="9999" placeholder="Meta" value="{{sales_goals_products[product.sales_goals_product_id|trim]['goal']}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][goal]" min="1" max="9999" placeholder="Meta" value="{{sales_goals_products[product.sales_goals_product_id|trim]['goal']}}"/>
                                         </div>
                                     </div>
                                 </td>

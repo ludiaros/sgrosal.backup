@@ -66,14 +66,15 @@ class Controller {
                         if ($_POST['action'] == "SEARCH") {
                             self::modify_sales_goals("ADD", $appname, $path);
                             $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = 1;
-                            $_SESSION[$appname][$path]['filter']['keyword_add'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter_add']['keyword'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter_add']['lines'] = $_POST['lines'];
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
 
                         if ($_POST['action'] == "CLEAR") {
                             self::modify_sales_goals("ADD", $appname, $path);
                             $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = 1;
-                            unset($_SESSION[$appname][$path]['filter']['keyword_add']);
+                            unset($_SESSION[$appname][$path]['filter_add']);
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
 
@@ -93,7 +94,7 @@ class Controller {
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']);
                             unset($_SESSION[$appname][$path]['sales_goals']['resume']);
-                            unset($_SESSION[$appname][$path]['filter']['keyword_add']);
+                            unset($_SESSION[$appname][$path]['filter_add']);
                             echo "<script>window.location.href = '$path';</script>";
 
                         }
@@ -102,9 +103,11 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                        $filter['lines'] = ['20', '27', '29', '33', '40'];
+                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_add']['lines'])   ? $_SESSION[$appname][$path]['filter_add']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['status'] = [2];
-                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_add']) ? $_SESSION[$appname][$path]['filter']['keyword_add'] : '';
+                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_add']['keyword']) ? $_SESSION[$appname][$path]['filter_add']['keyword'] : '';
+
+                        $filter['line_options'] = ProductsModel::get_lines();
 
                         $products = ProductsModel::get_products($filter);
                         $products = is_array($products) ? $products : array();
@@ -117,10 +120,10 @@ class Controller {
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['add_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['add_pages']['total'] : 0;
                         $sales_goals = $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'];
                         $resume = isset($_SESSION[$appname][$path]['sales_goals']['resume']) ? $_SESSION[$appname][$path]['sales_goals']['resume']: null;
-
+                        
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
-
+       
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_add_sale_goal($path, $products, $salesmen, $warehouses, $resume, $sales_goals, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
@@ -147,14 +150,15 @@ class Controller {
                         if ($_POST['action'] == "SEARCH") {
                             self::modify_sales_goals("UPDATE", $appname, $path);
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
-                            $_SESSION[$appname][$path]['filter']['keyword_update'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter_update']['keyword'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter_update']['lines'] = $_POST['lines'];
                             echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
                         if ($_POST['action'] == "CLEAR") {
                             self::modify_sales_goals("UPDATE", $appname, $path);
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
-                            unset($_SESSION[$appname][$path]['filter']['keyword_update']);
+                            unset($_SESSION[$appname][$path]['filter_update']);
                             echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
@@ -172,14 +176,18 @@ class Controller {
 
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
-                            unset($_SESSION[$appname][$path]['filter']['keyword_update']);
+                            unset($_SESSION[$appname][$path]['filter_update']);
                             echo "<script>window.location.href = '$path';</script>";
                         }
 
                     }
                     else {
 
-                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_update']) ? $_SESSION[$appname][$path]['filter']['keyword_update'] : '';
+                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_update']['keyword']) ? $_SESSION[$appname][$path]['filter_update']['keyword'] : '';
+                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_update']['lines'])   ? $_SESSION[$appname][$path]['filter_update']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
+
+                        $filter['line_options'] = ProductsModel::get_lines();
+
                         $products = SalesGoalsModel::get_sales_products($paths[3], $filter);
                         $products = is_array($products) ? $products : array();
 
@@ -217,18 +225,24 @@ class Controller {
                         if ($_POST['action'] == "SEARCH") {
                             $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
                             $_SESSION[$appname][$path]['filter']['keyword_view'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter_view']['keyword'] = $_POST['keyword'];
+                            $_SESSION[$appname][$path]['filter_view']['lines'] = $_POST['lines'];
                             echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
                         }
 
                         if ($_POST['action'] == "CLEAR") {
                             $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
-                            unset($_SESSION[$appname][$path]['filter']['keyword_view']);
+                            unset($_SESSION[$appname][$path]['filter_view']);
                             echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
                         }
                     }
                     else {
 
-                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_view']) ? $_SESSION[$appname][$path]['filter']['keyword_view'] : '';
+                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_view']['keyword']) ? $_SESSION[$appname][$path]['filter_view']['keyword'] : '';
+                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_view']['lines'])   ? $_SESSION[$appname][$path]['filter_view']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
+
+                        $filter['line_options'] = ProductsModel::get_lines();
+
                         $sales_goals_products = SalesGoalsModel::get_sales_products($paths[3], $filter);
                         $sales_goals_products = is_array($sales_goals_products) ? $sales_goals_products : array();
 

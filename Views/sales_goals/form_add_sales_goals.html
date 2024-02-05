@@ -35,6 +35,16 @@
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Línea</button>
+                            <ul style="max-height:25em; overflow:auto;" class="dropdown-menu p-0">
+                                {% for line in filter.line_options %}
+                                <li class="p-2 border-bottom">
+                                    <input type="checkbox" name="lines[]" value="'{{line.line_id}}'" {{("'"~line.line_id~"'" in filter.lines ? 'checked' : '')}} />
+                                    {{line.line_name}}
+                                </li>
+                                {% endfor %}
+                                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+                            </ul>
                             <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
                             <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
                         </div>
