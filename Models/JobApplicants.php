@@ -4,6 +4,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class JobApplicantsModel {
 
     public static function get_applicants($filter = null,$mode=null) {
+
         $where = self::get_filter_query($filter);
 
         return DB::select(
@@ -93,7 +94,7 @@ class JobApplicantsModel {
                     case 'interview':
                         $where .= " AND job_applicants.is_preselected = 1";
                         break;
-                    
+
                     case 'occupational-tests':
                         $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 0) ";
                         break;
@@ -101,7 +102,7 @@ class JobApplicantsModel {
                     case 'induction':
                         $where .= " AND (job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1)";
                         break;
-                    
+
                     case 'hired':
                         $where .= " AND job_applicants.is_preselected = 1 AND job_applicants.is_interviewed = 1 AND job_applicants.is_tested = 1 AND job_applicants.is_inducted = 1";
                 }
@@ -124,11 +125,11 @@ class JobApplicantsModel {
                     )
                 ";
             }
-            
+
             if (isset($filter['gender']) && $filter['gender'] !== null && count($filter['gender'])>0) {
                 $where .= " AND applicants.gender IN ('".implode("','", $filter['gender'])."')";
             }
-        
+
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
                 $where .= " AND job_applicants.status IN (".implode(',', $filter['status']).")";
             }

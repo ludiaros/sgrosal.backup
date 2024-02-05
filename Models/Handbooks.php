@@ -328,6 +328,18 @@ class HandbooksModel {
                     ";
                 break;
 
+                case 'PR06':
+                    $where .= "
+                        AND departments.department_code IN ('".implode("','", $filter['groups'])."')
+                    ";
+                break;
+
+                case 'PR07':
+                    $where .= "
+                        AND departments.department_code IN ('".implode("','", $filter['groups'])."')
+                    ";
+                break;
+
                 default:
                     $where .= "
                         AND handbooks.created_by=".$filter['user_id']."

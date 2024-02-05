@@ -467,13 +467,13 @@ window.addEvent(
 
             const deletesButton = document.querySelectorAll('#deleteBtn');
             deletesButton.forEach((btn) => {
-                btn.addEventListener('click', 
+                btn.addEventListener('click',
                 () => {
                     unabled_required_and_submit('form_add_interview');
                 })
                 }
             )
-        }   
+        }
 
         if ($('form_survey_generator') != null) {
             const types = document.getElementById('types');
@@ -510,7 +510,7 @@ window.addEvent(
                 });
             }
 
-            
+
         }
 
         if ($('form_update_inventory_control')!=null) {
@@ -550,6 +550,8 @@ window.addEvent(
         }
 
         if ($('form_add_movement')!=null) {
+            document.querySelector("input[name=details]").focus();
+            document.querySelector("input[name=details]").select();
             if ($('workers')!=null) { add_select('worker', 'li', '', null, null, null); }
             $('department_id').addEvent(
                 'change',

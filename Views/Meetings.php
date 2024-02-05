@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class MeetingViews extends View {
 
-    public static function form_add_meeting($path, $meeting, $workers, $departments, $assistants) {
+    public static function form_add_meeting($path, $meeting, $workers, $departments, $assistants, $topics) {
 
         $loader = new FilesystemLoader(__DIR__ . '/meetings');
         $twig = new Environment($loader);
@@ -20,7 +20,8 @@ class MeetingViews extends View {
                 'meeting' => $meeting,
                 'workers' => $workers,
                 'departments' => $departments,
-                'assistants' => $assistants
+                'assistants' => $assistants,
+                'topics' => $topics
             ]
         );
     }

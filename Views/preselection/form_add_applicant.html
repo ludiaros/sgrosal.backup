@@ -1,7 +1,7 @@
 <div class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Agregar nueva aplicante
+        Agregar nuevo aplicante
     </div>
 
     <div class="card-body grid m-0 p-0">
@@ -86,7 +86,7 @@
                         <label class="input-group-text">Cargo aplica:</label>
                         <select class="form-select p-0 px-2" name="position">
                             {% for position in positions %}
-                            <option value="{{position.position_id}}" {{resume.position == position.position_id ? 'selected':''}}>{{position.position_name}}</option>
+                            <option value="{{position.position_id}}" {{resume.position == position.position_id ? 'selected' : ''}}>{{position.position_name}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -99,11 +99,11 @@
                         <label class="input-group-text">Sexo</label>
                         <div class="border rounded-right d-flex align-items-center gap-2 p-2">
                             <div class="form-check d-flex align-items-center gap-2">
-                                <input class="form-check-input" type="radio" name="gender" id="female" value="F" {{resume.gender == 'F' ? 'checked':''}} required> 
+                                <input class="form-check-input" type="radio" name="gender" id="female" value="F" {{resume.gender == 'F' ? 'checked' : ''}} required>
                                 <label class="form-check-label" for="woman">Mujer</label>
                             </div>
                             <div class="form-check d-flex align-items-center gap-2">
-                                <input class="form-check-input" type="radio" name="gender" id="man" value="M" {{resume.gender == 'M' ? 'checked':''}} required>
+                                <input class="form-check-input" type="radio" name="gender" id="man" value="M" {{resume.gender == 'M' ? 'checked' : ''}} required>
                                 <label class="form-check-label" for="man">Hombre</label>
                             </div>
                         </div>
@@ -117,11 +117,11 @@
                         <label class="input-group-text">Entrevista?</label>
                         <div class="border rounded-right d-flex align-items-center gap-2 p-2">
                             <div class="form-check d-flex align-items-center gap-2">
-                                <input class="form-check-input" type="radio" name="preselected" id="preselected" value="1" {{resume.preselected == '1' ? 'checked':''}}> 
+                                <input class="form-check-input" type="radio" name="preselected" id="preselected" value="1" {{resume.preselected == '1' ? 'checked' : ''}}>
                                 <label class="form-check-label" for="preselected">S&iacute;</label>
                             </div>
                             <div class="form-check d-flex align-items-center gap-2">
-                                <input class="form-check-input" type="radio" name="preselected" id="no_preselected" value="0" {{resume.preselected == '0' ? 'checked':''}}>
+                                <input class="form-check-input" type="radio" name="preselected" id="no_preselected" value="0" {{resume.preselected == '0' ? 'checked' : ''}}>
                                 <label class="form-check-label" for="no_preselected">No</label>
                             </div>
                         </div>

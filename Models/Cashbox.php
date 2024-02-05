@@ -3,64 +3,67 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class CashboxModel {
 
-    public static function add_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details) {
+    public static function add_movement($created_by, $parent_id, $movement_date, $worker_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $department_id, $cash_reg_id, $as_note, $movements) {
 
         $creation_date = date("Y-m-d H:i:s");
 
-        if ($category_id==1 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details, $creation_date);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
-            //$category_id = 28;
-        }
-        elseif ($category_id==35 && $parent_id==null) {
-            $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 42, $department_id, $cash_reg_id, $details, $creation_date);
-            self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
-            //$category_id = 28;
-        }
-        else {
-            self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
+        $results = [];
+
+        foreach ($movements as $movement) {
+
+            $type_id = $movement['type_id'];
+            $category_id = $movement['category_id'];
+            $quantity = $movement['quantity'];
+            $details = $movement['details'];
+
+            if ($category_id==1 && $parent_id==null) {
+                $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details, $creation_date);
+                self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
+                //$category_id = 28;
+            }
+            elseif ($category_id==35 && $parent_id==null) {
+                $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 42, $department_id, $cash_reg_id, $details, $creation_date);
+                self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
+                //$category_id = 28;
+            }
+            else {
+                self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
+            }
+
+            if ($parent_id!=null) {
+                //self::update_movement_status($parent_id);
+            }
+            $results[] = DB::select(
+                "
+                    SELECT
+                        movements.movement_id, movements.movement_date,
+                        cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
+                        bank_accounts.bank_id, bank_accounts.bank_name,
+                        movement_types.type_id, movement_types.type_description,
+                        movement_categories.category_id, movement_categories.category_description,
+                        movements.details,
+                        user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
+                        departments.department_id, departments.department_name,
+                        movements.reference_type, movements.reference_id, movements.income, movements.outcome,
+                        created.username AS created_by, movements.creation_date,
+                        updated.username AS updated_by, movements.update_date
+                    FROM
+                        movements
+                    LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
+                    LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
+                    LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                    LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                    LEFT JOIN departments ON departments.department_id=movements.department_id
+                    LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                    LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                    LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
+                    WHERE
+                        movements.movement_id=(SELECT MAX(movement_id) FROM movements WHERE creation_date='$creation_date')
+                "
+            )[0] ?? [];
         }
 
-        if ($parent_id!=null) {
-            //self::update_movement_status($parent_id);
-        }
-
-        $movement = DB::select(
-            "
-                SELECT
-                    movements.movement_id, movements.movement_date,
-                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
-                    bank_accounts.bank_id, bank_accounts.bank_name,
-                    movement_types.type_id, movement_types.type_description,
-                    movement_categories.category_id, movement_categories.category_description,
-                    movements.details,
-                    user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
-                    departments.department_id, departments.department_name,
-                    movements.reference_type, movements.reference_id, movements.income, movements.outcome,
-                    created.username AS created_by, movements.creation_date,
-                    updated.username AS updated_by, movements.update_date
-                FROM
-                    movements
-                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
-                LEFT JOIN bank_accounts ON bank_accounts.bank_id=movements.bank_id
-                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
-                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                LEFT JOIN departments ON departments.department_id=movements.department_id
-                LEFT JOIN user_data ON user_data.document_number=movements.requested_by
-                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
-                LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
-                WHERE
-                    movements.movement_date='$movement_date' AND
-                    movements.requested_by=$worker_id AND
-                    movement_types.type_id=$type_id AND
-                    movement_categories.category_id=$category_id AND
-                    departments.department_id=$department_id AND
-                    movements.details='".htmlentities($details)."' AND
-                    movements.creation_date='$creation_date'
-            "
-        );
-
-        return (isset($movement[0]) ? $movement[0] : null);
+        return $results;
     }
 
     private static function insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date) {
@@ -349,83 +352,97 @@ class CashboxModel {
                         $movement['mcntipodoc'],
                         $movement['mcnnumedoc']
                     );
-                    //self::insert_movement($updated_by, $movement['fecha'], null, $cashbox_id, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 40, 1, null, $movement['docdetalle'], $creation_date);
-                    //self::insert_movement($updated_by, $movement['fecha'], null, 3, null, $movement['mcntipodoc'], $movement['mcnnumedoc'], $movement['mcnvaldebi']-$movement['mcnvalcred'], null, 0, 2, 41, 2, null, $movement['docdetalle'], $creation_date);
                     break;
                 case 'DATAFONOS':
                     self::add_movement(
-                        $updated_by,
-                        $movement['fecha'],
-                        null,
-                        $cashbox_id,
-                        null,
-                        $movement['mcntipodoc'],
-                        $movement['mcnnumedoc'],
-                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
-                        null,
-                        0,
-                        3,
-                        43,
-                        1,
-                        null,
-                        $movement['docdetalle']
+                        $updated_by,                //created_by
+                        null,                       //parent_id
+                        $movement['fecha'],         //movement_date
+                        0,                          //worker_id
+                        $cashbox_id,                //cashbox_id
+                        null,                       //bank_id
+                        $movement['mcntipodoc'],    //reference_type
+                        $movement['mcnnumedoc'],    //reference_id
+                        1,                          //department_id
+                        null,                       //cash_reg_id
+                        null,                       //as_note
+                        [                           //movements
+                            [
+                                'type_id'=>3,
+                                'category_id'=>43,
+                                'details'=>$movement['docdetalle'],
+                                'quantity'=>$movement['mcnvaldebi']-$movement['mcnvalcred']
+                            ]
+                        ]
                     );
                     break;
                 case 'GASTOS NO FISCALES':
                     self::add_movement(
-                        $updated_by,
-                        $movement['fecha'],
-                        null,
-                        $cashbox_id,
-                        null,
-                        $movement['mcntipodoc'],
-                        $movement['mcnnumedoc'],
-                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
-                        null,
-                        0,
-                        3,
-                        3,
-                        1,
-                        null,
-                        $movement['docdetalle']
+                        $updated_by,                //created_by
+                        null,                       //parent_id
+                        $movement['fecha'],         //movement_date
+                        0,                          //worker_id
+                        $cashbox_id,                //cashbox_id
+                        null,                       //bank_id
+                        $movement['mcntipodoc'],    //reference_type
+                        $movement['mcnnumedoc'],    //reference_id
+                        1,                          //department_id
+                        null,                       //cash_reg_id
+                        null,                       //as_note
+                        [                           //movements
+                            [
+                                'type_id'=>3,
+                                'category_id'=>3,
+                                'details'=>$movement['docdetalle'],
+                                'quantity'=>$movement['mcnvaldebi']-$movement['mcnvalcred']
+                            ]
+                        ]
                     );
                     break;
                 case 'INGRESOS TOTALES':
                     self::add_movement(
-                        $updated_by,
-                        $movement['fecha'],
-                        null,
-                        $cashbox_id,
-                        null,
-                        $movement['mcntipodoc'],
-                        $movement['mcnnumedoc'],
-                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
-                        null,
-                        0,
-                        3,
-                        5,
-                        1,
-                        null,
-                        $movement['docdetalle']
+                        $updated_by,                //created_by
+                        null,                       //parent_id
+                        $movement['fecha'],         //movement_date
+                        0,                          //worker_id
+                        $cashbox_id,                //cashbox_id
+                        null,                       //bank_id
+                        $movement['mcntipodoc'],    //reference_type
+                        $movement['mcnnumedoc'],    //reference_id
+                        1,                          //department_id
+                        null,                       //cash_reg_id
+                        null,                       //as_note
+                        [                           //movements
+                            [
+                                'type_id'=>3,
+                                'category_id'=>5,
+                                'details'=>$movement['docdetalle'],
+                                'quantity'=>$movement['mcnvaldebi']-$movement['mcnvalcred']
+                            ]
+                        ]
                     );
                     break;
                 case 'GASTOS FISCALES':
                     self::add_movement(
-                        $updated_by,
-                        $movement['fecha'],
-                        null,
-                        $cashbox_id,
-                        null,
-                        $movement['mcntipodoc'],
-                        $movement['mcnnumedoc'],
-                        $movement['mcnvaldebi']-$movement['mcnvalcred'],
-                        null,
-                        0,
-                        3,
-                        3,
-                        1,
-                        null,
-                        $movement['docdetalle']
+                        $updated_by,                //created_by
+                        null,                       //parent_id
+                        $movement['fecha'],         //movement_date
+                        0,                          //worker_id
+                        $cashbox_id,                //cashbox_id
+                        null,                       //bank_id
+                        $movement['mcntipodoc'],    //reference_type
+                        $movement['mcnnumedoc'],    //reference_id
+                        1,                          //department_id
+                        null,                       //cash_reg_id
+                        null,                       //as_note
+                        [                           //movements
+                            [
+                                'type_id'=>3,
+                                'category_id'=>3,
+                                'details'=>$movement['docdetalle'],
+                                'quantity'=>$movement['mcnvaldebi']-$movement['mcnvalcred']
+                            ]
+                        ]
                     );
                     break;
             }
@@ -766,6 +783,19 @@ class CashboxModel {
                 ORDER BY $order
             "
         );
+    }
+
+    public static function get_cash_regs() {
+
+        return [
+            ['cash_reg_id'=>'0', 'cash_reg_name'=>'GENERAL'],
+            ['cash_reg_id'=>'1', 'cash_reg_name'=>'1'],
+            ['cash_reg_id'=>'2', 'cash_reg_name'=>'2'],
+            ['cash_reg_id'=>'3', 'cash_reg_name'=>'3'],
+            ['cash_reg_id'=>'5', 'cash_reg_name'=>'5'],
+            ['cash_reg_id'=>'PECES', 'cash_reg_name'=>'PECES'],
+            ['cash_reg_id'=>'REDES', 'cash_reg_name'=>'REDES']
+        ];
     }
 
     public static function get_invoices($movement_id) {
