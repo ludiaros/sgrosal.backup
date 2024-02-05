@@ -115,7 +115,7 @@ class JobApplicantsModel {
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
                 $where .= " AND job_applicants.application_date <= '".$filter['date_end']."'";
             }
-
+            
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (

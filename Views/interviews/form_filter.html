@@ -5,6 +5,20 @@
             <input class="form-control w-auto"  type="date" name="date_end" value="{{filter.date_end}}"/>
             <input class="form-control w-auto" type="text" name="keyword" size="25" placeholder="Candidato..." value="{{filter.keyword}}"/>
 
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Sexo</button>
+            <ul class="dropdown-menu p-0">
+                {% for gender_option in filter.gender_options %}
+                {% set gender = gender_option == "Mujer" ? "F" : "M" %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="gender[]" value="{{ gender }}" {{ gender in filter.gender ? 'checked' : '' }}>
+                        {{ gender_option }}
+                </li>                
+                {% endfor %}
+                <li class="p-2 border-bottom text-center">
+                    <button class="btn btn-secondary" type="submit" name="action" value="SEARCH"> <i class="fas fa-search"></i> BUSCAR </button>
+                </li>
+            </ul>
+
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
             <ul class="dropdown-menu p-0">
                 {% for option in filter.status_options %}

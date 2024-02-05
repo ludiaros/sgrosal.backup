@@ -100,7 +100,7 @@ class Controller {
                             $session[$path]['preselection']['resume']['gender'] = $applicant['gender'];
                             $session[$path]['preselection']['resume']['position'] = $_POST['position'];
                             $session[$path]['preselection']['resume']['preselected'] = isset($_POST['preselected']) ? $_POST['preselected'] : '';
-
+                            $session[$path]['preselection']['resume']['application_date'] = $_POST['application_date'];
                         }
 
                         $applicants = JobApplicantsModel::get_applicants(null, $mode = 'FIRSTCOLUMNASKEY');

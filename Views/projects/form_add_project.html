@@ -11,7 +11,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-signature"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="title" value="{{project != null ? project.title : ''}}" size="45" placeholder="Nombre proyecto..."/>
                     </div>
                 </div>
@@ -20,14 +20,14 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-calendar"></i></label>
                         <input class="form-control p-0 px-2" type="date" name="start_date" value="{{project != null ? project.start_date : 'now'|date('Y-m-d')}}" />
                     </div>
                 </div>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-stopwatch"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-stopwatch"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="number" name="estimated_time" value ="{{project != null ? project.estimated_time : ''}}" min="0" max="9999" placeholder="Tiempo..." />
                         <select class="form-select w-auto p-0 ps-2 pe-5" name="units">
                             <option selected>Sin definir</option>
@@ -42,7 +42,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select p-0 ps-2 pe-5" name="department_id">
                             {% for department in departments %}
                             <option value="{{department.department_id}}" {{project.department_id == department.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
@@ -55,10 +55,10 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-helmet-safety"></i></label>
                         <span class="form-control w-auto p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="{{project != null ? project.worker_id : ''}}"/>
-                            <input class="border-0" id="worker_id_visible" name="worker_name" value="{{project != null ? project.worker_name : ''}}" type="text" size="50" placeholder="Seleccione quién solicitó..." autocomplete="off" />
+                            <input class="border-0" id="worker_id_visible" name="worker_name" value="{{project != null ? project.worker_name : ''}}" type="text" size="50" placeholder="Seleccione quién solicitó..." autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -92,7 +92,7 @@
                 <h2 class="fs-6 border-bottom fw-semibold">Personal</h2>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-users"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-users"></i></label>
                         <div class="form-control">
                             <span class="form-control p-0 px-1 select search" id="associates">
                                 <input type="hidden" id="associate_id" name="associate_id" />
@@ -120,16 +120,16 @@
                 <h2 class="fs-6 border-bottom fw-semibold">Presupuesto</h2>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-box"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-box"></i></label>
                         <input class="form-control w-auto p-0 px-2" type="text" name="item" size="45" placeholder="Item..."/>
                     </div>
                 </div>
                 <br>
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-boxes-stacked"></i></label>
                         <input class="form-control p-0 px-2" type="number" name="quantity" min="0" max="9999" placeholder="Cantidad...">
-                        <label class="input-group-text"><i class="fas fa-money-check-dollar"></i></label>
+                        <label class="input-group-text text-secondary"><i class="fas fa-money-check-dollar"></i></label>
                         <input class="form-control p-0 px-2" type="number" name="price" min="0" placeholder="Precio..."/>
                     </div>
                 </div>
