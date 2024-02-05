@@ -81,9 +81,11 @@ class Controller {
             $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
             $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
             $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+            $filter['gender'] = isset($session[$path]['filter']['gender'])    ? $session[$path]['filter']['gender']   : ['F', 'M', ''];
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [234,236,237];
 
             $filter['status_options'] = Utilities::get_status_descriptions('tests');
+            $filter['gender_options'] = ['Mujer', 'Hombre'];
 
             $filter['stage'] = "occupational-tests";
             $applicants_tests = JobApplicantsModel::get_applicants($filter);

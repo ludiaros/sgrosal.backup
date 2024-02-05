@@ -1,0 +1,140 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver acta de reuni&oacute;n
+    </div>
+
+    <div style="height:37.55em; overflow-y:scroll;">
+        <div class="printable card-body p-4">
+            <div class="row mx-0">
+                <table class="col-sm-12 table table-bordered border-secondary align-middle">
+                    <thead>
+                        <tr class="d-flex">
+                            <th class="col-3 text-center align-middle">
+                                <img src='{{home}}/Resources/img/logo.png' alt="Logo vivero"
+                                    style="height:5em; opacity:0.8;">
+                            </th>
+
+                            <th class="col-6 text-center">
+                                <p class="m-0 p-0">ARTESANÍAS Y VIVERO EL ROSAL S.A.S.</p>
+                                <p class="m-0 p-0">NIT.900.485.012-4</P>
+                                <br>
+                                <p class="m-0 p-0">ACTA ENTREGA DE EQUIPOS</p>
+                            </th>
+
+                            <th class="col-3 text-start">
+                                <p class="m-0 px-2 pt-1">VERSIÓN: </p>
+                                <p class="m-0 px-2">FECHA: {{meeting.delivery_date|date("d/m/Y")}}</p>
+                                <p class="m-0 px-2">CÓDIGO: TH-SST-F06</p>
+                            </th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+
+            <div class="row mx-0">
+                <p class="col-sm-12 text-end fw-bolder">ACTA No. {{record.equipment_record_id}}</p>
+            </div>
+
+            <div class="row mx-0">
+                <table class="col-sm-12 table table-bordered border-dark">
+                    <tbody>
+                        {% for type in types %}
+                        <tr>
+                            <td>{{type.type_description|raw}}</td>
+                            <td style="width: 10%;"></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <br />
+
+            <div class="row mx-0">
+                <div class="col-sm-12 p-0">
+                    <p>Por medio de la presente se hace entrega del equipo</p>
+                </div>
+            </div>
+
+            <br />
+
+            <div class="row mx-0">
+                <table class="col-sm-12 table table-bordered border-dark">
+                    <tbody>
+                        <tr>
+                            <td>FECHA</td>
+                            <td style="width:80%;">{{record.creation_date}}</td>
+                        </tr>
+                        <tr>
+                            <td>NOMBRE</td>
+                            <td style="width:80%;">{{record.name|raw}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <br/>
+            <br/>
+
+            <div class="row mx-0">
+                {% set equipments = record.equipments|split('!')%}
+                {% for equipment in equipments %}
+                {% set equipment_details = equipment|split('|') %}
+                <table class="col-sm-12 table table-bordered border-dark">
+                    <tbody>
+                        <tr>
+                            <td >MARCA</td>
+                            <td style="width:80%;">{{equipment_details[2]|raw}}</td>
+                        </tr>
+                        <tr>
+                            <td>MODELO</td>
+                            <td style="width:80%;">{{equipment_details[3]|raw}}</td>
+                        </tr>
+                        <tr>
+                            <td>SERIAL</td>
+                            <td style="width:80%;">{{equipment_details[4]}}</td>
+                        </tr>
+                        <tr>
+                            <td>DETALLES</td>
+                            <td style="width:80%;">{{equipment_details[5]|raw}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                {% endfor %}
+            </div>
+
+            <br/>
+
+            <div class="row mx-0">
+                <table class="col-sm-12 table table-bordered border-dark">
+                    <tbody>
+                        <tr>
+                            <td>OBSERVACIONES</td>
+                            <td style="width:80%;">{{record.observations|raw}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mx-0">
+                <div class="col-sm-12 p-0">
+                    <p>La persona que firma será responsable de los bienes entregados y se compromete a cuidar y hacer buen uso de estos </p>
+                </div>
+            </div>
+
+            <br/>
+            <br/>
+            <br/>
+            
+            <div class="d-flex justify-content-center text-center gap-4 mt-5">
+                <div class="border-top border-dark" style="flex-basis: 30%;">
+                    <p class="m-0">ENTREGA</p>
+                </div>
+                <div class="border-top border-dark" style="flex-basis: 30%;">
+                    <p class="m-0">RECIBE</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
