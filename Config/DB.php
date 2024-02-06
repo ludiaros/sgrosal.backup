@@ -1,9 +1,9 @@
 <?php
 class DB {
 
-    private static $host = "192.168.2.3";
-    private static $user = "sgrosal";
-    private static $pass = "SGR.devel";
+    private static $host = "localhost";
+    private static $user = "root";
+    private static $pass = "";
     private static $db = "sgrosal";
     private static $debug = false;
     private static $log_file = __DIR__."/db.log";

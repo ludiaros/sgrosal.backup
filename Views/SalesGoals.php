@@ -13,7 +13,7 @@ class SalesGoalsViews extends View {
     public static function form_add_sale_goal($path, $products, $salesmen, $warehouses, $resume, $sales_goals, $current_page, $total_pages, $filter) {
         
         $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
-        $twig = new Environment($loader);
+        $twig = new Environment($loader, ['debug' => true]);
 
         parent::$html .= $twig->render(
             'form_add_sales_goals.html',
