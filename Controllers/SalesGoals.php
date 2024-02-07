@@ -187,11 +187,11 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_update']['keyword']) ? $_SESSION[$appname][$path]['filter_update']['keyword'] : '';
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_update']['lines'])   ? $_SESSION[$appname][$path]['filter_update']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
+                        $filter['roles'] = ['devel','AD01', 'AX01'];
                         $filter['status_product'] = [2];
 
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
-
                         $products = SalesGoalsModel::get_sales_products($filter);
                  
                         $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : self::init_sales_goals_products($products);

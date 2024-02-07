@@ -45,6 +45,7 @@
                                 <th>Stock Mínimo</th>
                                 <th>Stock Máximo</th>
                                 <th>Objetivo</th>
+                                <th>Propuesta</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -78,7 +79,18 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.product_id|trim}}][goal]" min="0" max="9999" placeholder="Meta" value="{{sales_goals_products[product.product_id|trim]['goal']}}"/>
+                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.product_id|trim}}][goal]" min="0" max="9999" placeholder="Meta" value="{{sales_goals_products[product.product_id|trim]['goal']}}" readonly/>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
+                                            <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
+                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.product_id|trim}}][suggested_goal]" min="0" max="9999" placeholder="Meta" value="{{sales_goals_products[product.product_id|trim]['suggested_goal']}}"/>
+                                            {% if filter.user_role in filter.roles %}
+                                            <button class="btn btn-sm btn-outline-success p-0 px-1" name="action" value="ACCEPT"><i class="fas fa-check"></i></button>
+                                            {% endif %}
                                         </div>
                                     </div>
                                 </td>

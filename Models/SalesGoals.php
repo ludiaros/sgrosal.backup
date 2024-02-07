@@ -115,6 +115,17 @@ class SalesGoalsModel {
         return $status;
     }
 
+    public static function edit_goal_product($sales_goals_product_id, $goal) {
+        DB::update(
+            "
+                UPDATE sales_goals_products
+                SET
+                    goal = $goal
+                WHERE sales_goals_product_id = $sales_goals_product_id
+            "
+        );
+    }
+
     public static function update_stamps($sales_goals_id, $updated_by) {
         DB::update(
             "
@@ -175,7 +186,7 @@ class SalesGoalsModel {
             "
                 SELECT 
                    sales_goals_products.sales_goals_product_id, products.product_id, products.product_description,
-                   IFNULL(sales_goals_products.min_stock, 0) AS min_stock, IFNULL(sales_goals_products.max_stock, 0) AS max_stock, IFNULL(sales_goals_products.goal, 0) AS goal
+                   IFNULL(sales_goals_products.min_stock, 0) AS min_stock, IFNULL(sales_goals_products.max_stock, 0) AS max_stock, IFNULL(sales_goals_products.goal, 0) AS goal, IFNULL(sales_goals_products.suggested_goal, 0) AS suggested_goal
                 FROM products
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id = products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id = sales_goals_products.sales_goals_id
