@@ -242,7 +242,8 @@ class Controller {
 
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_view']['keyword']) ? $_SESSION[$appname][$path]['filter_view']['keyword'] : '';
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_view']['lines'])   ? $_SESSION[$appname][$path]['filter_view']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
-
+                        $filter['status_product'] = [2];
+                        
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
 
