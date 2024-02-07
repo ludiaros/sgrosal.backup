@@ -67,7 +67,7 @@ class CashboxModel {
     }
 
     private static function insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date) {
-
+DB::set_debug(true);
         $return = DB::insert(
             "
                 INSERT INTO movements (
@@ -110,7 +110,7 @@ class CashboxModel {
                     ".($as_note!=null ? 'TRUE' : 'FALSE').",
                     $created_by,
                     '$creation_date',
-                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
+                    (SELECT IF(".($as_note!=null ? 'TRUE' : 'FALSE').", 121, IFNULL(default_status, 120)) FROM movement_categories WHERE category_id=$category_id)
                 )
             "
         );

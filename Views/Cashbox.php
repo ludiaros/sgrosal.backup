@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class CashboxViews extends View {
 
-    public static function form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
+    public static function form_add_initial_movement($path, $role, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -17,6 +17,7 @@ class CashboxViews extends View {
             'form_add_initial_movement.html',
             [
                 'path' => $path,
+                'role' => $role,
                 'workers' => $workers,
                 'accounts' => $accounts,
                 'banks' => $banks,
@@ -67,7 +68,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_add_movement($path, $reference, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
+    public static function form_add_movement($path, $role, $reference, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader, ['debug' => true]);
@@ -77,6 +78,7 @@ class CashboxViews extends View {
             'form_add_movement.html',
             [
                 'path' => $path,
+                'role' => $role,
                 'reference' => $reference,
                 'workers' => $workers,
                 'accounts' => $accounts,

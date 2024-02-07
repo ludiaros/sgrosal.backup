@@ -89,8 +89,6 @@ class Controller {
                                     $_SESSION[$appname][$path]['movements'] //movements
                                 );
 
-                                unset($_SESSION[$appname][$path]['resume']);
-                                unset($_SESSION[$appname][$path]['movements']);
 
                                 if ($_POST['action']=='PRINT') {
                                     if (count($movements)>0) {
@@ -98,11 +96,18 @@ class Controller {
                                         CashboxViews::form_view_ticket($path, $movements);
                                         CashboxViews::close_container();
 
+                                        unset($_SESSION[$appname][$path]['resume']);
+                                        unset($_SESSION[$appname][$path]['movements']);
                                         echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                                     }
                                     else {
-                                        echo "<script>window.location.href = '$path/add';</script>";
+                                        echo "<script>window.history.go(-1);</script>";
                                     }
+                                }
+                                else {
+                                    unset($_SESSION[$appname][$path]['resume']);
+                                    unset($_SESSION[$appname][$path]['movements']);
+                                    echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                             //echo "<script>window.location.href = '$path';</script>";
@@ -133,7 +138,7 @@ class Controller {
                         $movements = $_SESSION[$appname][$path]['movements'] ?? [];
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements);
+                        CashboxViews::form_add_initial_movement($path, $filter['user_role'], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements);
                         CashboxViews::close_container();
                     }
                     break;
@@ -432,7 +437,7 @@ class Controller {
                         $movements = $_SESSION[$appname][$path]['movements'] ?? [];
 
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_add_movement($path, $reference[0], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements);
+                        CashboxViews::form_add_movement($path, $filter['user_role'], $reference[0], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements);
                         CashboxViews::close_container();
                     }
                     break;
