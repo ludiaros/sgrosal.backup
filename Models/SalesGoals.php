@@ -65,10 +65,9 @@ class SalesGoalsModel {
 
     public static function edit_sales_goals_products($sales_goals_id, $sales_goals_products) {
         $status = false;
+        $inserts = [];
+        $updates = [];
         foreach($sales_goals_products as $product) {
-            $inserts = [];
-            $updates = [];
-            echo print_r($product);
             if (isset($product['sales_goals_product_id']) && $product['sales_goals_product_id'] != "") {
                 $updates[] = 
                 "
@@ -76,7 +75,7 @@ class SalesGoalsModel {
                     SET
                         min_stock = " . $product['min_stock'] . ",
                         max_stock = " . $product['max_stock'] . ",
-                        goal = " . $product['goal'] . ",
+                        goal = " . $product['goal'] . "
                     WHERE sales_goals_product_id = " . $product['sales_goals_product_id'] . "
                 ";
             } 
@@ -96,7 +95,6 @@ class SalesGoalsModel {
         }
 
         if (count($updates) > 0) {
-            DB::set_debug(true);
             $status = DB::update(implode(';', $updates), $multi=true);
         }
 

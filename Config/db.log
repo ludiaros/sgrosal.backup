@@ -1,0 +1,18 @@
+************************************************************
+  Date: 2024-02-07 07:01:34
+ Query: 
+                    UPDATE sales_goals_products
+                    SET
+                        min_stock = 50,
+                        max_stock = 10,
+                        goal = 0,
+                    WHERE sales_goals_product_id = 1
+                ;
+                    UPDATE sales_goals_products
+                    SET
+                        min_stock = 0,
+                        max_stock = 30,
+                        goal = 0,
+                    WHERE sales_goals_product_id = 2
+                
+Result: 
