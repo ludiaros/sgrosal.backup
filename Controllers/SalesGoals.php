@@ -100,8 +100,11 @@ class Controller {
 
                     }
                     else {
+                        $session = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         $filter['lines'] = ['20', '27', '29', '33', '40'];
                         $filter['status'] = [2];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter']['keyword_add']) ? $_SESSION[$appname][$path]['filter']['keyword_add'] : '';
@@ -129,6 +132,11 @@ class Controller {
                     break;
 
                 case 'edit':
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -194,6 +202,8 @@ class Controller {
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
 
+                        //$data = SalesGoalsModel::sync_stocks($sales_goals);
+
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_update_sale_goal($path,$paths[3], $products, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
@@ -201,6 +211,11 @@ class Controller {
                     break;
 
                 case 'view':
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -264,6 +279,10 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['salesmen'] = isset($session[$path]['filter']['salesmen']) ? $session[$path]['filter']['salesmen'] : array();
             $filter['warehouses'] = isset($session[$path]['filter']['warehouses']) ? $session[$path]['filter']['warehouses'] : array();
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
@@ -341,5 +360,4 @@ class Controller {
     private function modify_array($original_array , $modified_array) {
         return array_replace_recursive($original_array, $modified_array);
     }
-
 }

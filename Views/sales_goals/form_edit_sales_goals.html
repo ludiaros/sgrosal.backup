@@ -47,10 +47,12 @@
                                 <td class="text-end"></td>
                                 <td class="text-end"></td>
                                 <td class="text-end">
+                                    {% set min_stock = sales_goals_products[product.sales_goals_product_id|trim]['min_stock'] %}
+                                    {% set max_stock = sales_goals_products[product.sales_goals_product_id|trim]['max_stock'] %}
                                     <div class="d-inline-flex flex-row gap-2">
                                         <div class="input-group my-2">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][min_stock]" min="1" max="9999" placeholder="MIN" value="{{sales_goals_products[product.sales_goals_product_id|trim]['min_stock']}}" />
+                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][min_stock]" min="0" max="9999" placeholder="MIN" value="{{min_stock != '' ? min_stock : product.min_stock}}" />
                                         </div>
                                     </div>
                                 </td>
@@ -58,7 +60,7 @@
                                     <div class="d-inline-flex flex-row gap-2">
                                         <div class="input-group my-2">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][max_stock]" min="1" max="9999" placeholder="MAX" value="{{sales_goals_products[product.sales_goals_product_id|trim]['max_stock']}}"/>
+                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][max_stock]" min="0" max="9999" placeholder="MAX" value="{{max_stock != '' ? max_stock : product.max_stock}}"/>
                                         </div>
                                     </div>
                                 </td>
@@ -66,7 +68,7 @@
                                     <div class="d-inline-flex flex-row gap-2">
                                         <div class="input-group my-2">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][goal]" min="1" max="9999" placeholder="Meta" value="{{sales_goals_products[product.sales_goals_product_id|trim]['goal']}}"/>
+                                            <input class="form-control p-0 ps-2" type="number" name="sales_goals_products[{{product.sales_goals_product_id|trim}}][goal]" min="0" max="9999" placeholder="Meta" value="{{sales_goals_products[product.sales_goals_product_id|trim]['goal']}}"/>
                                         </div>
                                     </div>
                                 </td>
