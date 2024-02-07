@@ -15,6 +15,7 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
+        
 
         if (isset($paths[2])) {
 
@@ -192,7 +193,7 @@ class Controller {
                         $filter['sales_goals_id'] = $paths[3];
 
                         $products = SalesGoalsModel::get_sales_products($filter);
-
+                 
                         $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : self::init_sales_goals_products($products);
                         
                         $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($products)/100);
@@ -200,7 +201,7 @@ class Controller {
                         $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0];
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] : 0;
                         $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
-        
+       
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
                 
@@ -277,7 +278,7 @@ class Controller {
             }
         }
         else {
-
+            unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
