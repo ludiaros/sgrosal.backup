@@ -205,7 +205,7 @@ class Controller {
                         $products = array_slice($products, $index_slice, 100);
                 
                         SalesGoalsViews::open_container($home, $path, $group, $title);
-                        SalesGoalsViews::form_update_sale_goal($path,$paths[3], $products, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
+                        SalesGoalsViews::form_edit_sales_goals($path,$paths[3], $products, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
                     }
                     break;
@@ -239,11 +239,12 @@ class Controller {
                         }
                     }
                     else {
-
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_view']['keyword']) ? $_SESSION[$appname][$path]['filter_view']['keyword'] : '';
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_view']['lines'])   ? $_SESSION[$appname][$path]['filter_view']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['status_product'] = [2];
-                        
+
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
 
