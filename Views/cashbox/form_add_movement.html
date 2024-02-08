@@ -159,7 +159,9 @@
                                 <th class="actions"></th>
                             </tr>
                         </thead>
-
+                        {% set global_income = 0 %}
+                        {% set global_outcome = 0 %}
+                        {% set global_total = 0 %}
                         <tbody>
                             {% set income = 0 %}
                             {% set outcome = 0 %}
@@ -172,6 +174,9 @@
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
+                            {% set global_income = global_income + (value > 0 ? value : 0) %}
+                            {% set global_outcome = global_outcome + (value > 0 ? 0 : value) %}
+                            {% set global_total = global_total + value %}
                             <tr>
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
@@ -206,6 +211,9 @@
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
+                            {% set global_income = global_income + (value > 0 ? value : 0) %}
+                            {% set global_outcome = global_outcome + (value > 0 ? 0 : value) %}
+                            {% set global_total = global_total + value %}
                             <tr>
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
@@ -230,6 +238,16 @@
                                 <td></td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td class="text-end fw-bold">TOTAL</td>
+                                <td class="quantity fw-bold income">{{global_income > 0 ? '$ ' ~ global_income|abs|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity fw-bold outcome">{{global_outcome > 0 ? '' : '$ ' ~ global_outcome|abs|number_format(0, ',', '.')}}</td>
+                                <td class="quantity fw-bold {{global_total > 0 ? 'income' : 'outcome'}}">{{global_total|number_format(0, ',', '.')}}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
