@@ -501,16 +501,18 @@ class ScheduleModel {
         );
     }
 
-    public static function get_scheduled_worker_schedule($worker_id, $day) {
+    public static function get_scheduled_worker_schedule($schedule_id, $worker_id, $day) {
 
         return DB::select(
             "
                 SELECT scheduled_workers.scheduled_workers_id
                 FROM scheduled_workers
-                WHERE scheduled_workers.worker_id=$worker_id AND scheduled_workers.day='".$day."'
+                WHERE
+                    scheduled_workers.schedule_id=$schedule_id AND
+                    scheduled_workers.worker_id=$worker_id AND
+                    scheduled_workers.day='".$day."'
             "
         );
-
     }
 
     public static function get_schedule_days($schedule_id) {
@@ -524,7 +526,6 @@ class ScheduleModel {
             "
         );
     }
-
 
     public static function get_filter_query($filter) {
 
