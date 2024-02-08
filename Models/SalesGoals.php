@@ -2,10 +2,10 @@
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
-
 class SalesGoalsModel {
 
     public static function add_sales_goals($salesman_id, $warehouse_id, $created_by, $sales_goals) {
+
         $status = DB::insert(
             "
                 INSERT INTO sales_goals(
@@ -22,7 +22,9 @@ class SalesGoalsModel {
                 )
             "
         );
+
         if ($status == true) {
+
             $request = DB::select("SELECT MAX(sales_goals_id) as sales_goals_id from sales_goals");
             $inserts = [];
 
@@ -64,9 +66,11 @@ class SalesGoalsModel {
     }
 
     public static function edit_sales_goals_products($sales_goals_id, $sales_goals_products) {
+
         $status = false;
         $inserts = [];
         $updates = [];
+
         foreach($sales_goals_products as $product) {
             if (isset($product['sales_goals_product_id']) && $product['sales_goals_product_id'] != "") {
                 $updates[] =
@@ -116,6 +120,7 @@ class SalesGoalsModel {
     }
 
     public static function update_stamps($sales_goals_id, $updated_by) {
+
         DB::update(
             "
                 UPDATE sales_goals
@@ -128,6 +133,7 @@ class SalesGoalsModel {
     }
 
     public static function update_delete_stamps($sales_goals_id, $deleted_by) {
+
         DB::update(
             "
                 UPDATE sales_goals
@@ -141,6 +147,7 @@ class SalesGoalsModel {
     }
 
     public static function get_salesmen() {
+
         return DB::select(
             "
                 SELECT
@@ -151,7 +158,9 @@ class SalesGoalsModel {
     }
 
     public static function get_sales_goals($filter = null) {
+
         $where = self::get_filter_query($filter);
+
         return DB::select(
             "
                 SELECT
@@ -174,14 +183,15 @@ class SalesGoalsModel {
         return DB::select(
             "
                 SELECT
-                   sales_goals_products.sales_goals_product_id, products.product_id, products.product_description,
+                   sales_goals_products.sales_goals_product_id,
+                   products.product_id, products.product_description,
                    IFNULL(sales_goals_products.min_stock, 0) AS min_stock, IFNULL(sales_goals_products.max_stock, 0) AS max_stock, IFNULL(sales_goals_products.goal, 0) AS goal
                 FROM products
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id = products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id = sales_goals_products.sales_goals_id
                 WHERE $where
                 GROUP BY products.product_id
-                ORDER BY products.product_id
+                ORDER BY sales_goals_products.max_stock DESC
             "
         );
     }
@@ -191,7 +201,7 @@ class SalesGoalsModel {
             "
                 SELECT
                     sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name,
-                    warehouses.warehouse_id, warehouses.warehouse_name,  sales_goals.created_by,
+                    warehouses.warehouse_id, warehouses.warehouse_reference, warehouses.warehouse_name, sales_goals.created_by,
                     sales_goals.creation_date, sales_goals.update_date
                 FROM sales_goals
                 LEFT JOIN warehouses ON warehouses.warehouse_id = sales_goals.warehouse_id
@@ -243,6 +253,4 @@ class SalesGoalsModel {
         return $where;
     }
 }
-
-
 ?>
