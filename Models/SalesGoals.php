@@ -234,6 +234,8 @@ class SalesGoalsModel {
                 FROM products
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id = products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id = sales_goals_products.sales_goals_id
+                LEFT JOIN warehouses ON warehouses.manager = sales_goals.salesman_id
+                LEFT JOIN salesmen ON salesmen.salesman_id = sales_goals.salesman_id
                 WHERE $where
                 GROUP BY products.product_id
                 ORDER BY products.product_id
@@ -261,6 +263,31 @@ class SalesGoalsModel {
         $where = "1";
 
         if ($filter != null) {
+
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                    break;
+            }
+            
             if (isset($filter['sales_goals_id']) && $filter['sales_goals_id']!='') {
                 $where .= " AND (sales_goals_products.sales_goals_id=".$filter['sales_goals_id']." OR sales_goals_products.sales_goals_id IS NULL)";
             }
@@ -298,6 +325,4 @@ class SalesGoalsModel {
         return $where;
     }
 }
-
-
 ?>

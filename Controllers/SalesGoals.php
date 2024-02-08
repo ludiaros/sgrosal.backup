@@ -42,6 +42,10 @@ class Controller {
                     break;
 
                 case 'add':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -102,8 +106,6 @@ class Controller {
 
                     }
                     else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_add']['lines'])   ? $_SESSION[$appname][$path]['filter_add']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['status'] = [2];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_add']['keyword']) ? $_SESSION[$appname][$path]['filter_add']['keyword'] : '';
@@ -133,6 +135,10 @@ class Controller {
                     break;
 
                 case 'edit':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
 
                     if (isset($_POST['ACCEPT'])) {
@@ -198,8 +204,6 @@ class Controller {
 
                     }
                     else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_update']['keyword']) ? $_SESSION[$appname][$path]['filter_update']['keyword'] : '';
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_update']['lines'])   ? $_SESSION[$appname][$path]['filter_update']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['roles'] = ['devel','AD01', 'AX01'];
@@ -227,6 +231,10 @@ class Controller {
                     break;
 
                 case 'view':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                    
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -255,8 +263,6 @@ class Controller {
                         }
                     }
                     else {
-                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_view']['keyword']) ? $_SESSION[$appname][$path]['filter_view']['keyword'] : '';
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_view']['lines'])   ? $_SESSION[$appname][$path]['filter_view']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['status_product'] = [2];
@@ -292,6 +298,10 @@ class Controller {
             }
         }
         else {
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
@@ -374,5 +384,4 @@ class Controller {
     private function modify_array($original_array , $modified_array) {
         return array_replace_recursive($original_array, $modified_array);
     }
-
 }
