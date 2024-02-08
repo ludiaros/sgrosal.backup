@@ -135,6 +135,17 @@ class Controller {
                 case 'edit':
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
 
+                    if (isset($_POST['ACCEPT'])) {
+                        $_POST['sales_goals_products'][$_POST['ACCEPT']]['goal'] = $_POST['sales_goals_products'][$_POST['ACCEPT']]['suggested_goal'];
+                        self::modify_sales_goals("UPDATE", $appname, $path);
+                        SalesGoalsModel::edit_goal_product(
+                            $paths[3],
+                            $_POST['sales_goals_products'][$_POST['ACCEPT']]
+                        );
+
+                        echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
+                    }
+
                     if (isset($_POST['action'])) {
                         if ($_POST['action'] == "NEXT") {
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = $current_page + 1;
@@ -251,7 +262,6 @@ class Controller {
 
                         $sales_goals_products = SalesGoalsModel::get_sales_products($filter);
                         $sales_goals_products = is_array($sales_goals_products) ? $sales_goals_products : array();
-
 
                         $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] = ceil(count($sales_goals_products)/100);
 

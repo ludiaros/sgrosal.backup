@@ -30,15 +30,17 @@ class SalesGoalsModel {
 
                 $max_stock = $sales_goals['max_stock'][$product_id];
                 $goal = $sales_goals['goals'][$product_id];
+                $suggested_goal = $sales_goals['suggested_goal'][$product_id];
 
-                if($min_stock != 0 || $max_stock != 0 || $goal != 0) {
+                if($min_stock != 0 || $max_stock != 0 || $goal != 0 || $suggested_goal != 0) {
                     $inserts[] = "
                         (
                             ". $request[0]['sales_goals_id'].",
                             '" . $product_id . "',
                             $min_stock,
                             $max_stock,
-                            $goal
+                            $goal,
+                            $suggested_goal
                         )
                         ";
                 }
@@ -52,7 +54,8 @@ class SalesGoalsModel {
                             product_id,
                             min_stock,
                             max_stock,
-                            goal
+                            goal,
+                            suggested_goal
                         )
                         VALUES ".implode(',', $inserts)."
                     "
@@ -61,6 +64,29 @@ class SalesGoalsModel {
         }
 
         return $status;
+    }
+
+    public static function add_sales_goals_product($sales_goals_id, $product_id, $min_stock, $max_stock, $goal, $suggested_goal) {
+        DB::insert(
+            "
+                INSERT INTO sales_goals_products (
+                    sales_goals_id,
+                    product_id,
+                    min_stock,
+                    max_stock,
+                    goal,
+                    suggested_goal
+                )
+                VALUES (
+                    $sales_goals_id,
+                    '" . $product_id . "',
+                    $min_stock,
+                    $max_stock,
+                    $goal,
+                    $suggested_goal
+                )
+            "
+        );
     }
 
     public static function edit_sales_goals_products($sales_goals_id, $sales_goals_products) {
@@ -75,19 +101,21 @@ class SalesGoalsModel {
                     SET
                         min_stock = " . $product['min_stock'] . ",
                         max_stock = " . $product['max_stock'] . ",
-                        goal = " . $product['goal'] . "
+                        goal = " . $product['goal'] . ",
+                        suggested_goal = " . $product['suggested_goal'] ."
                     WHERE sales_goals_product_id = " . $product['sales_goals_product_id'] . "
                 ";
             } 
             else {
-                if($product['min_stock'] != 0 || $product['max_stock']  != 0 || $product['goal'] != 0) {
+                if($product['min_stock'] != 0 || $product['max_stock']  != 0 || $product['goal'] != 0 || $product['suggested_goal']) {
                     $inserts[] = "
                         (
                             $sales_goals_id,
                             '" . $product['product_id'] . "',
                             '" . $product['min_stock'] . "',
                             '" . $product['max_stock'] . "',
-                            '" . $product['goal'] . "'
+                            '" . $product['goal'] . "',
+                            '" . $product['suggested_goal'] . "'
                         )
                         ";
                 }
@@ -106,7 +134,8 @@ class SalesGoalsModel {
                         product_id,
                         min_stock,
                         max_stock,
-                        goal
+                        goal,
+                        suggested_goal
                     )
                     VALUES ".implode(',', $inserts)."
                 "
@@ -115,15 +144,30 @@ class SalesGoalsModel {
         return $status;
     }
 
-    public static function edit_goal_product($sales_goals_product_id, $goal) {
-        DB::update(
-            "
-                UPDATE sales_goals_products
-                SET
-                    goal = $goal
-                WHERE sales_goals_product_id = $sales_goals_product_id
-            "
-        );
+    public static function edit_goal_product($sales_goals_id , $sales_goals_product) {
+        $sales_goals_product_id = $sales_goals_product['sales_goals_product_id'];
+        if ($sales_goals_product_id != "") {
+            DB::update(
+                "
+                    UPDATE sales_goals_products
+                    SET
+                        goal = " . $sales_goals_product['suggested_goal'] . ",
+                        suggested_goal = " . $sales_goals_product['suggested_goal'] . "
+                    WHERE sales_goals_product_id = $sales_goals_product_id
+                "
+            );
+        } else {
+            if ($sales_goals_product['suggested_goal'] != 0) {
+                self::add_sales_goals_product(
+                    $sales_goals_id,
+                    $sales_goals_product['product_id'],
+                    $sales_goals_product['min_stock'],
+                    $sales_goals_product['max_stock'],
+                    $sales_goals_product['goal'],
+                    $sales_goals_product['suggested_goal']
+                );
+            }
+        }
     }
 
     public static function update_stamps($sales_goals_id, $updated_by) {
