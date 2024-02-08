@@ -67,7 +67,7 @@ class CashboxModel {
     }
 
     private static function insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date) {
-DB::set_debug(true);
+
         $return = DB::insert(
             "
                 INSERT INTO movements (
@@ -1006,7 +1006,8 @@ DB::set_debug(true);
     public static function get_movements($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
+
+        $order = $filter['order'] ?? "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
 
         return DB::select(
             "
