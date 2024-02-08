@@ -45,6 +45,7 @@
                                 <th>Stock Mínimo</th>
                                 <th>Stock Máximo</th>
                                 <th>Objetivo</th>
+                                <th>Propuesta</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -75,7 +76,15 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" min="1" max="9999" value="{{product.min_stock}}" readonly/>
+                                            <input class="form-control p-0 px-1" type="number" min="1" max="9999" value="{{product.goal}}" readonly/>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
+                                            <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
+                                            <input class="form-control p-0 px-1" type="number" min="1" max="9999" value="{{product.suggested_goal}}" readonly/>
                                         </div>
                                     </div>
                                 </td>
