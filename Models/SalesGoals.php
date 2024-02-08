@@ -152,7 +152,7 @@ class SalesGoalsModel {
                     UPDATE sales_goals_products
                     SET
                         goal = " . $sales_goals_product['suggested_goal'] . ",
-                        suggested_goal = " . $sales_goals_product['suggested_goal'] . "
+                        suggested_goal = 0
                     WHERE sales_goals_product_id = $sales_goals_product_id
                 "
             );
@@ -164,7 +164,7 @@ class SalesGoalsModel {
                     $sales_goals_product['min_stock'],
                     $sales_goals_product['max_stock'],
                     $sales_goals_product['goal'],
-                    $sales_goals_product['suggested_goal']
+                    0
                 );
             }
         }

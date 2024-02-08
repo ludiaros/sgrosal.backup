@@ -136,7 +136,11 @@ class Controller {
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
 
                     if (isset($_POST['ACCEPT'])) {
-                        $_POST['sales_goals_products'][$_POST['ACCEPT']]['goal'] = $_POST['sales_goals_products'][$_POST['ACCEPT']]['suggested_goal'];
+
+                        if ($_POST['sales_goals_products'][$_POST['ACCEPT']]['suggested_goal'] != 0) {
+                            $_POST['sales_goals_products'][$_POST['ACCEPT']]['goal'] = $_POST['sales_goals_products'][$_POST['ACCEPT']]['suggested_goal'];
+                            $_POST['sales_goals_products'][$_POST['ACCEPT']]['suggested_goal'] = 0;
+                        }
                         self::modify_sales_goals("UPDATE", $appname, $path);
                         SalesGoalsModel::edit_goal_product(
                             $paths[3],
