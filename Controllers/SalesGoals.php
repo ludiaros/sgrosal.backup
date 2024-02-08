@@ -42,6 +42,10 @@ class Controller {
                     break;
 
                 case 'add':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -133,6 +137,10 @@ class Controller {
                     break;
 
                 case 'edit':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -284,6 +292,10 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['salesmen'] = isset($session[$path]['filter']['salesmen']) ? $session[$path]['filter']['salesmen'] : array();
             $filter['warehouses'] = isset($session[$path]['filter']['warehouses']) ? $session[$path]['filter']['warehouses'] : array();
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
@@ -360,5 +372,4 @@ class Controller {
     private function modify_array($original_array , $modified_array) {
         return array_replace_recursive($original_array, $modified_array);
     }
-
 }
