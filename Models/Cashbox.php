@@ -110,7 +110,7 @@ class CashboxModel {
                     ".($as_note!=null ? 'TRUE' : 'FALSE').",
                     $created_by,
                     '$creation_date',
-                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
+                    (SELECT IF(".($as_note!=null ? 'TRUE' : 'FALSE').", 121, IFNULL(default_status, 120)) FROM movement_categories WHERE category_id=$category_id)
                 )
             "
         );
@@ -1006,7 +1006,8 @@ class CashboxModel {
     public static function get_movements($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
+
+        $order = $filter['order'] ?? "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
 
         return DB::select(
             "

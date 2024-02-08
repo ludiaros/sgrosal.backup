@@ -15,7 +15,7 @@ class Controller {
         $title = $module['name'];
         $actions = $module['actions'];
         $pages = $module['pages'];
-        
+
 
         if (isset($paths[2])) {
 
@@ -88,7 +88,7 @@ class Controller {
                             $sales_goals = $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'];
 
                             if ($_POST['salesman_id'] != "Seleccione un vendedor" && $_POST['warehouse_id'] != "Seleccione una bodega") {
-                                
+
                                 SalesGoalsModel::add_sales_goals(
                                     $_POST['salesman_id'],
                                     $_POST['warehouse_id'],
@@ -96,7 +96,7 @@ class Controller {
                                     $sales_goals
                                 );
                             }
-                            
+
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']);
                             unset($_SESSION[$appname][$path]['sales_goals']['resume']);
@@ -123,10 +123,10 @@ class Controller {
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['add_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['add_pages']['total'] : 0;
                         $sales_goals = $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'];
                         $resume = isset($_SESSION[$appname][$path]['sales_goals']['resume']) ? $_SESSION[$appname][$path]['sales_goals']['resume']: null;
-                        
+
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
-       
+
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_add_sale_goal($path, $products, $salesmen, $warehouses, $resume, $sales_goals, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
@@ -187,7 +187,7 @@ class Controller {
                         if ($_POST['action'] == "UPDATE") {
                             self::modify_sales_goals("UPDATE", $appname, $path);
                             $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
-                        
+
                             $status = SalesGoalsModel::edit_sales_goals_products($paths[3],$sales_goals_products);
                             if ($status) {
                                 SalesGoalsModel::update_stamps(
@@ -212,18 +212,18 @@ class Controller {
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
                         $products = SalesGoalsModel::get_sales_products($filter);
-                 
+
                         $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : self::init_sales_goals_products($products);
-                        
+
                         $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($products)/100);
 
                         $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0];
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] : 0;
                         $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
-       
+
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
-                
+
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_edit_sales_goals($path,$paths[3], $products, $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
@@ -308,6 +308,10 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
             $filter['salesmen'] = isset($session[$path]['filter']['salesmen']) ? $session[$path]['filter']['salesmen'] : array();
             $filter['warehouses'] = isset($session[$path]['filter']['warehouses']) ? $session[$path]['filter']['warehouses'] : array();
             $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
@@ -317,7 +321,7 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('all');
 
             $sales_goals = SalesGoalsModel::get_sales_goals($filter);
-   
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $sales_goals);
 
