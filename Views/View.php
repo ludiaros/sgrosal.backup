@@ -170,5 +170,28 @@ class View {
             </footer>
         ";
     }
+
+    public static function alerts($alerts) {
+        self::$html .= "
+            <div class='toast-container bg-opacity-100 top-0 start-50 translate-middle-x'>
+        ";
+        foreach ($alerts as $alert) {
+            self::$html .= "
+                <div class='toast role='alert' aria-live='assertive' aria-atomic='true'>
+                    <div class='toast-header bg-opacity-50 text-bg-".$alert['type']."'>
+                        <strong class='me-auto'>".$alert['title']."</strong>
+                        <small>".date('h:i a')."</small>
+                        <button type='button' class='btn-close' data-bs-dismiss='toast' aria-label='Close'></button>
+                    </div>
+                    <div class='toast-body bg-opacity-75 text-bg-".$alert['type']."'>
+                        ".$alert['message']."
+                    </div>
+                </div>
+            ";
+        }
+        self::$html .= "
+            </div>
+        ";
+    }
 }
 ?>

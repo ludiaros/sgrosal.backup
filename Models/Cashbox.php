@@ -328,6 +328,11 @@ class CashboxModel {
         }
     }
 
+    public static function json_to_array($movements) {
+
+        return array_map(function($movement) { return json_decode($movement, true); }, $movements);
+    }
+
     public static function sync_movements($updated_by, $date_end, $cashbox_id, $movements) {
 
         DB::update(
@@ -1020,7 +1025,7 @@ class CashboxModel {
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
                     movements.details,
-                    user_data.name AS requested_by,
+                    user_data.document_type, user_data.document_number, user_data.name AS requested_by, user_data.phone,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
                     IF(movements.category_id IN (28, 42), SUM(linked.income), movements.income) AS income,
                     IF(movements.category_id IN (28, 42), SUM(linked.outcome), movements.outcome) AS outcome,

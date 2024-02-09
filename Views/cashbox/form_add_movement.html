@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/movement">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/movement/{{reference.movement_id}}">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
                 <input type="hidden" name="parent_id" value="{{reference.movement_id}}" />
