@@ -1,20 +1,15 @@
 <?php
 class Controller
 {
-
-    public function _construct()
-    {
-    }
+    public function _construct(){}
 
     public function start($home, $module, $paths, $appname)
     {
-
         include_once("./Models/Utilities.php");
         include_once("./Models/Phones.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Phones.php");
         include_once("./Models/Users.php");
-
 
         $path = $module['path'];
         $group = $module['group'];
@@ -82,7 +77,7 @@ class Controller
                     case 'edit':                        
                         if (isset($_POST['action'])) {
                             if ($_POST['action'] == "UPDATE") {
-                                
+
                                 PhoneModel::update_phone(
                                     $_POST['phone'],
                                     $_POST['extension'],
@@ -90,7 +85,7 @@ class Controller
                                 );
                                 echo "<script>window.location.href = '$path';</script>";
                             }
-                            }
+                        }
                         else {
                             $phone = PhoneModel::get_phone_by_id($paths[3])[0];
                          

@@ -12,7 +12,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label> 
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="worker_name" size="50" value="{{phone.worker_name}}" readonly/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="worker_name" size="50" value="{{phone.worker_name|raw}}" readonly/>
                     </div>
                 </div>
 
@@ -21,7 +21,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{phone.role_description}}" readonly/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{phone.role_description|raw}}" readonly/>
                     </div>
                 </div>
 
@@ -29,7 +29,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-desktop text-success-emphasis"></i></label>
+                        <label class="input-group-text"><i class="fas fa-phone text-success-emphasis"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="number" name="phone" size="50" value="{{phone.phone}}"/>
                     </div>
                 </div>
@@ -38,7 +38,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-computer text-success-emphasis"></i></label>
+                        <label class="input-group-text"><i class="fas fa-tty text-success-emphasis"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="number" name="extension" size="50" value="{{phone.extension}}"/>
                     </div>
                 </div>
