@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/movement">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/movement/{{reference.movement_id}}">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
                 <input type="hidden" name="parent_id" value="{{reference.movement_id}}" />
@@ -33,8 +33,8 @@
                     <div class="input-group my-2">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
-                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id ?? ''}}" />
-                            <input class="border-0" id="worker_id_visible" type="text" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{resume.worker_name ?? ''}}" autocomplete="off" required />
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id ?? reference.requested_id}}" />
+                            <input class="border-0" id="worker_id_visible" type="text" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{resume.worker_name ?? reference.requested_by}}" autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -65,12 +65,12 @@
                         <label class="input-group-text text-secondary"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select form-select-sm w-auto p-0 ps-2 pe-5" id="department_id" name="department_id">
                             {% for department in departments %}
-                            <option value="{{department.department_id}}" {{department.department_id == resume.department_id ? 'selected' : ''}}>{{department.department_name|raw}}</option>
+                            <option value="{{department.department_id}}" {{(department.department_id == resume.department_id or department.department_id == reference.department_id) ? 'selected' : ''}}>{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
                         <select class="form-select form-select-sm w-auto p-0 ps-2 pe-5" id='cash_reg_id' name='cash_reg_id' style='display:none;'>
                             {% for cash_reg in cash_regs %}
-                            <option value="{{cash_reg.cash_reg_id}}" {{cash_reg.cash_reg_id == resume.cash_reg_id ? 'selected' : ''}}>{{cash_reg.cash_reg_name|raw}}</option>
+                            <option value="{{cash_reg.cash_reg_id}}" {{(cash_reg.cash_reg_id == resume.cash_reg_id or cash_reg.cash_reg_id == reference.cash_reg_id) ? 'selected' : ''}}>{{cash_reg.cash_reg_name|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -82,7 +82,7 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-receipt"></i></label>
                         <div class="form-control p-0 px-2">
-                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' ? 'checked' : ''}} />
+                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02'])? 'checked' : ''}} />
                             <label class="form-check-label align-middle" for="as_note">Agregar como nota contable</label>
                         </div>
                     </div>
@@ -159,7 +159,9 @@
                                 <th class="actions"></th>
                             </tr>
                         </thead>
-
+                        {% set global_income = 0 %}
+                        {% set global_outcome = 0 %}
+                        {% set global_total = 0 %}
                         <tbody>
                             {% set income = 0 %}
                             {% set outcome = 0 %}
@@ -172,6 +174,9 @@
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
+                            {% set global_income = global_income + (value > 0 ? value : 0) %}
+                            {% set global_outcome = global_outcome + (value > 0 ? 0 : value) %}
+                            {% set global_total = global_total + value %}
                             <tr>
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
@@ -206,6 +211,9 @@
                             {% set income = income + (value > 0 ? value : 0) %}
                             {% set outcome = outcome + (value > 0 ? 0 : value) %}
                             {% set total = total + value %}
+                            {% set global_income = global_income + (value > 0 ? value : 0) %}
+                            {% set global_outcome = global_outcome + (value > 0 ? 0 : value) %}
+                            {% set global_total = global_total + value %}
                             <tr>
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
@@ -230,6 +238,16 @@
                                 <td></td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td class="text-end fw-bold">TOTAL</td>
+                                <td class="quantity fw-bold income">{{global_income > 0 ? '$ ' ~ global_income|abs|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity fw-bold outcome">{{global_outcome > 0 ? '' : '$ ' ~ global_outcome|abs|number_format(0, ',', '.')}}</td>
+                                <td class="quantity fw-bold {{global_total > 0 ? 'income' : 'outcome'}}">{{global_total|number_format(0, ',', '.')}}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

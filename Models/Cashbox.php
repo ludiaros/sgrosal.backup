@@ -110,7 +110,7 @@ class CashboxModel {
                     ".($as_note!=null ? 'TRUE' : 'FALSE').",
                     $created_by,
                     '$creation_date',
-                    (SELECT IFNULL(default_status, 120) FROM movement_categories WHERE category_id=$category_id)
+                    (SELECT IF(".($as_note!=null ? 'TRUE' : 'FALSE').", 121, IFNULL(default_status, 120)) FROM movement_categories WHERE category_id=$category_id)
                 )
             "
         );
@@ -326,6 +326,11 @@ class CashboxModel {
         if (count($inserts)>0) {
             DB::insert(implode(';', $inserts));
         }
+    }
+
+    public static function json_to_array($movements) {
+
+        return array_map(function($movement) { return json_decode($movement, true); }, $movements);
     }
 
     public static function sync_movements($updated_by, $date_end, $cashbox_id, $movements) {
@@ -1006,7 +1011,8 @@ class CashboxModel {
     public static function get_movements($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
+
+        $order = $filter['order'] ?? "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
 
         return DB::select(
             "
@@ -1019,7 +1025,7 @@ class CashboxModel {
                     movement_types.type_id, movement_types.type_description,
                     movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
                     movements.details,
-                    user_data.name AS requested_by,
+                    user_data.document_type, user_data.document_number, user_data.name AS requested_by, user_data.phone,
                     departments.department_id, departments.department_name, movements.cash_reg_id,
                     IF(movements.category_id IN (28, 42), SUM(linked.income), movements.income) AS income,
                     IF(movements.category_id IN (28, 42), SUM(linked.outcome), movements.outcome) AS outcome,

@@ -203,7 +203,7 @@ class Controller {
                 case 'edit':
                     if(isset($_POST['action'])) {
                         if($_POST['action'] == 'ADD') {
-                            $worker_exist = ScheduleModel::get_scheduled_worker_schedule($_POST['worker_id'], $_POST['work_day']);
+                            $worker_exist = ScheduleModel::get_scheduled_worker_schedule($paths[3], $_POST['worker_id'], $_POST['work_day']);
                             if(!empty($_POST['hour_ini1']) && !empty($_POST['hour_end1']) && !empty($_POST['worker_id']) && $worker_exist == null) {
                                 ScheduleModel::add_scheduled_worker(
                                     $paths[3],

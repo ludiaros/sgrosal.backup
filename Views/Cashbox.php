@@ -8,16 +8,16 @@ use Twig\Loader\FilesystemLoader;
 
 class CashboxViews extends View {
 
-    public static function form_add_initial_movement($path, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
+    public static function form_add_initial_movement($path, $role, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
-        $twig = new Environment($loader, ['debug' => true]);
-        $twig->addExtension(new \Twig\Extension\DebugExtension());
+        $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
             'form_add_initial_movement.html',
             [
                 'path' => $path,
+                'role' => $role,
                 'workers' => $workers,
                 'accounts' => $accounts,
                 'banks' => $banks,
@@ -68,15 +68,17 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_add_movement($path, $reference, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
+    public static function form_add_movement($path, $role, $reference, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $resume, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
-        $twig = new Environment($loader);
+        $twig = new Environment($loader, ['debug' => true]);
+        $twig->addExtension(new \Twig\Extension\DebugExtension());
 
         parent::$html .= $twig->render(
             'form_add_movement.html',
             [
                 'path' => $path,
+                'role' => $role,
                 'reference' => $reference,
                 'workers' => $workers,
                 'accounts' => $accounts,
@@ -296,11 +298,25 @@ class CashboxViews extends View {
         );
     }
 
+    public static function form_print_movements($path, $movements) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_print_movements.html',
+            [
+                'path' => $path,
+                'resume' => $movements[0],
+                'movements' => $movements
+            ]
+        );
+    }
+
     public static function form_view_ticket($path, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
-        $twig = new Environment($loader, ['debug' => true]);
-        $twig->addExtension(new \Twig\Extension\DebugExtension());
+        $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
             'form_view_ticket.html',
@@ -310,58 +326,6 @@ class CashboxViews extends View {
                 'movements' => $movements
             ]
         );
-        /*parent::$html .= "
-                <div class='form-action'>
-                    <form id='form_view_ticket' method='POST' action='$path/add'>
-                        <span class='form-title'>
-                            <a class='back' title='Ir atras'><i class='fas fa-chevron-left action back'></i></a>
-                            Ver ticket
-                        </span>
-                        <div class='printable printable-sm'>
-                            <p class='text-center m-0 p-0'>ARTESANÍAS Y VIVERO EL ROSAL S.A.S</p>
-                            <p class='text-center m-0 p-0'>CL 27 3 OESTE 54 VIA RIOFRÍO</p>
-                            <p class='text-center m-0 p-0'>TÉL: 2257151</p>
-                            <p class='text-center m-0 p-0'>TULUÁ - VALLE</p>
-                            <p class='text-center m-0 p-0'>NIT. 900485012</p>
-                            <br/>
-                            <br/>".($movement['income']>0 ? 'RECIBO DE CAJA' : 'COMPROBANTE DE EGRESO')." Nro. ".$movement['movement_id']."
-                            <br/><label class='small'>Fecha: </label>".$movement['movement_date']."
-                            <br/>
-                            <br/>".($movement['income']>0 ? 'RECIBIMOS DE:' : 'ENTREGAMOS A:')."
-                            <br/><label class='small'>Nro. Doc.: </label>".$movement['document_type']." ".$movement['document_number']."
-                            <br/><label class='small'>Nombre: </label>".$movement['requested_by']."
-                            <br/><label class='small'>Tel&eacute;fono: </label>".$movement['phone']."
-                            <br/><label class='small'>C. Costos: </label>".$movement['department_name']."
-                            <br/>
-                            <br/>
-                            <table class='data'>
-                                <thead>
-                                    <tr>
-                                        <th>Desc.</th>
-                                        <th class='quantity'>Valor</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            ".$movement['category_description']."
-                                            ".($movement['details']!='' ? '<br/>'.$movement['details'] : '')."
-                                        </td>
-                                        <td class='quantity'>$ ".number_format($movement['income']>0 ? $movement['income'] : $movement['outcome'], 0, ',', '.')."</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <br/>
-                            <br/>
-                            <br/>
-                            <br/>
-                            <hr/>
-                            Recibi&oacute;
-
-                        </div>
-                    </form>
-                </div>
-        ";*/
     }
 
     public static function form_filter($path, $filter) {

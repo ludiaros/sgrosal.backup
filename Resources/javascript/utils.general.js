@@ -4,6 +4,12 @@ window.addEvent(
     'domready',
     function () {
 
+        if (document.querySelectorAll('.toast')) {
+            document.querySelectorAll('.toast').forEach((toast) => {
+                bootstrap.Toast.getOrCreateInstance(toast).show();
+            });
+        }
+
         document.querySelectorAll('input[type=currency]').forEach((input) => {
 
             let value = input.value.replaceAll('.', '');
@@ -556,7 +562,6 @@ window.addEvent(
             $('department_id').addEvent(
                 'change',
                 function(e) {
-                    console.log(e.target.value);
                     if (e.target.value=='11') {
                         $('cash_reg_id').setStyle('display', 'inline');
                     }
@@ -568,7 +573,6 @@ window.addEvent(
             $('category_id').addEvent(
                 'change',
                 function(e) {
-                    console.log(e.target.value);
                     if (e.target.value=='37') {
                         $('bank_id').setStyle('display', 'inline');
                     }
@@ -584,7 +588,6 @@ window.addEvent(
             $('department_id').addEvent(
                 'change',
                 function(e) {
-                    console.log(e.target.value);
                     if (e.target.value=='11') {
                         $('cash_reg_id').setStyle('display', 'inline');
                     }
@@ -596,7 +599,6 @@ window.addEvent(
             $('category_id').addEvent(
                 'change',
                 function(e) {
-                    console.log(e.target.value);
                     if (e.target.value=='37') {
                         $('bank_id').setStyle('display', 'inline');
                     }
@@ -671,6 +673,19 @@ window.addEvent(
                     $$('input[name="referrals[]"]').each(
                         function(cb) {
                             cb.checked = $('check_referrals').checked;
+                        }
+                    );
+                }
+            );
+        }
+
+        if ($('check_movements')!=null) {
+            $('check_movements').addEvent(
+                'change',
+                function(ce) {
+                    $$('input[name="movements[]"]').each(
+                        function(cb) {
+                            cb.checked = $('check_movements').checked;
                         }
                     );
                 }

@@ -23,7 +23,7 @@
             {% for movement in movements %}
             <tr>
                 <td>
-                    {{movement.category_description}}
+                    {{movement.category_description|raw}}
                     {{movement.details != '' ? ('<br/>[' ~ movement.details ~ ']')|raw : ''}}
                 </td>
                 <td class='quantity'>{{movement.income > 0 ? '$ ' ~ movement.income|number_format(0, ',', '.') : ''}}</td>
