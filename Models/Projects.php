@@ -186,7 +186,7 @@ class ProjectsModel {
 
     public static function update_project($project_id, $title, $start_date, $estimated_time, $units, $department_id, $solicited_by, $scope, $goals, $updated_by) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE projects
                 SET
@@ -224,7 +224,7 @@ class ProjectsModel {
     }
 
     public static function reject_project($project_id) {
-        DB::update(
+        return DB::update(
             "
                 UPDATE projects
                 SET status = 242

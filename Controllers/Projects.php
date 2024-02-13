@@ -18,6 +18,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        ProjectsViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset ($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -84,6 +87,12 @@ class Controller {
                                 $_SESSION[$appname][$path]['project']['budget_items'][$_POST['item']]['item'] = $_POST['item'];
                                 $_SESSION[$appname][$path]['project']['budget_items'][$_POST['item']]['quantity'] = $_POST['quantity'];
                                 $_SESSION[$appname][$path]['project']['budget_items'][$_POST['item']]['price'] = $_POST['price'];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"No se pudo agregar.",
+                                    "message"=>"Ítem, cantidad y precio son campos necesarios."
+                                ];
                             }
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
@@ -112,7 +121,18 @@ class Controller {
 
                                 if ($status) {
                                     unset($_SESSION[$appname][$path]['project']); 
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Guardado",
+                                        "message"=>"Guardado correctamente."
+                                    ];
                                 }
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error al guardar",
+                                    "message"=>"Título, descripción y objetivos del proyecto son campos necesarios. Intente nuevamente."
+                                ];
                             }
                             echo "<script>window.location.href = '$path';</script>";
                         }
@@ -165,6 +185,12 @@ class Controller {
                                     $_POST['quantity'],
                                     $_POST['price']
                                 );
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"No se pudo agregar.",
+                                    "message"=>"Ítem, cantidad y precio son campos necesarios."
+                                ];
                             }
                             echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
 
@@ -172,7 +198,7 @@ class Controller {
 
                         if ($_POST['action'] == 'UPDATE') {
 
-                            ProjectsModel::update_project(
+                            $status = ProjectsModel::update_project(
                                 $paths[3],
                                 $_POST['title'],
                                 $_POST['start_date'],
@@ -184,6 +210,14 @@ class Controller {
                                 $_POST['goals'],
                                 $_SESSION[$appname]['profile']['id']
                             );
+                            if ($status) {
+                                unset($_SESSION[$appname][$path]['project']); 
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Actualizado",
+                                        "message"=>"Actualizado correctamente."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                     }
@@ -215,7 +249,14 @@ class Controller {
                     break;
                 
                 case 'reject':
-                    ProjectsModel::reject_project($paths[3]);
+                    $status = ProjectsModel::reject_project($paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Rechazado",
+                            "message"=>"Rechazado correctamente."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }

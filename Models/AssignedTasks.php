@@ -5,7 +5,7 @@ class AssignedTaskModel {
 
     public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $type_id, $worker_id, $department_id, $observations, $score, $priority) {
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT INTO assigned_tasks (
                     meeting_id,
@@ -73,7 +73,7 @@ class AssignedTaskModel {
 
     public static function edit_assigned_task($task_id, $start_date, $estimated_time, $units, $task_description, $type_id, $worker_id, $department_id, $observations, $score, $priority) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE assigned_tasks
                 SET
@@ -133,7 +133,7 @@ class AssignedTaskModel {
 
     public static function complete_assigned_task($reviewed_by, $task_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE assigned_tasks
                 SET reviewed_by=$reviewed_by, review_date=NOW(), status=142
@@ -144,7 +144,7 @@ class AssignedTaskModel {
 
     public static function reject_assigned_task($reviewed_by, $task_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE assigned_tasks
                 SET reviewed_by=$reviewed_by, review_date=NOW(), status=143

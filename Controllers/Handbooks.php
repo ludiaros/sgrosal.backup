@@ -17,6 +17,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        HandbooksViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset ($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -44,13 +47,21 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['department_id']!=0) {
-                            HandbooksModel::add_handbook(
+                            $status = HandbooksModel::add_handbook(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['department_id'],
                                 $_POST['position_name'],
                                 $_POST['handbook_title'],
                                 $_POST['handbook_description']
                             );
+                            
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Guardado",
+                                    "message"=>"Guardado correctamente."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
@@ -120,7 +131,14 @@ class Controller {
                     break;
 
                 case 'delete':
-                    HandbooksModel::delete_handbook($paths[3]);
+                    $status = HandbooksModel::delete_handbook($paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Eliminado.",
+                            "message"=>"Eliminado correctamente."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

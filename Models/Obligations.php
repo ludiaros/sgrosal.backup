@@ -5,7 +5,7 @@ class ObligationsModel {
 
     public static function add_obligation($created_by, $obligation_description, $type_id, $category_id, $quantity, $period, $alert_time, $department_id, $observations) {
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT INTO obligations (obligation_description, type_id, category_id, quantity, period, alert_time, department_id, created_by, observations, status)
                 VALUES ('".htmlentities($obligation_description)."', $type_id, $category_id, $quantity, '$period', $alert_time, $department_id, $created_by, '".htmlentities($observations)."', 35)

@@ -21,6 +21,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        ObligationsViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -43,7 +46,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['obligation_description']!='') {
-                            ObligationsModel::add_obligation(
+                            $status = ObligationsModel::add_obligation(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['obligation_description'],
                                 $_POST['type_id'],
@@ -54,10 +57,28 @@ class Controller {
                                 $_POST['department_id'],
                                 $_POST['observations']
                             );
+
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Agregado",
+                                    "message"=>"Agregado correctamente."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Verifique los datos e intente nuevamente."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            //ERROR MESSAGE
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"warning",
+                                "title"=>"Error",
+                                "message"=>"La descripción es un campo obligatorio."
+                            ];
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
