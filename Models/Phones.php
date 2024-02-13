@@ -5,25 +5,23 @@ class PhoneModel
 {
 
     public static function add_phone($worker_name, $role, $phone, $extension) {
-        $status = DB::insert(
 
+        return DB::insert(
             "
-            INSERT INTO telephone_lines(
-                worker_name,
-                role,
-                phone,
-                extension
-            )
-            VALUES (
-                '$worker_name',
-                '$role',
-                '$phone',
-                '$extension'
-            )
+                INSERT INTO telephone_lines(
+                    worker_name,
+                    role,
+                    phone,
+                    extension
+                )
+                VALUES (
+                    '$worker_name',
+                    '$role',
+                    '$phone',
+                    '$extension'
+                )
             "
         );
-
-        return $status;
     }
 
     public static function get_phones($filter = null) {
@@ -60,8 +58,7 @@ class PhoneModel
     }
 
     public static function update_phone($phone, $extension, $line_id) {
-        DB::set_debug(true);
-        DB::update(
+       return DB::update(
             "
                 UPDATE telephone_lines
                 SET 

@@ -17,6 +17,9 @@ class Controller
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        PhonesViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset ($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2] != 'filter' && $paths[2] != 'page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -50,12 +53,28 @@ class Controller
 
                         if ($_POST['action'] == 'CREATE') {
 
-                            PhoneModel::add_phone(
+                            $status = PhoneModel::add_phone(
                                 $_POST['worker_name'],
                                 $_POST['role'],
                                 $_POST['phone'],
                                 $_POST['extension'],
                             );
+
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Guardado",
+                                    "message"=>"Guardado correctamente"
+                                ];
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error al guardar",
+                                    "message"=>"Verifique los datos e intente nuevamente"
+                                ];
+                            }
+
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         
@@ -78,11 +97,20 @@ class Controller
                         if (isset($_POST['action'])) {
                             if ($_POST['action'] == "UPDATE") {
 
-                                PhoneModel::update_phone(
+                                $status = PhoneModel::update_phone(
+                                    
                                     $_POST['phone'],
                                     $_POST['extension'],
                                     $paths[3]
                                 );
+   
+                                if ($status) {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"warning",
+                                        "title"=>"Modificado",
+                                        "message"=>"Modificado correctamente"
+                                    ];
+                                }
                                 echo "<script>window.location.href = '$path';</script>";
                             }
                         }
@@ -97,6 +125,11 @@ class Controller
     
                 case 'delete':
                     PhoneModel::edit_status(1, $paths[3]);
+                    $_SESSION[$appname][$path]['alerts'][] = [
+                        "type"=>"danger",
+                        "title"=>"Eliminado",
+                        "message"=>"Eliminado correctamente"
+                    ];
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
