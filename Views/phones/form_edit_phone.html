@@ -1,0 +1,55 @@
+<div id="form_add_line" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Editar teléfono
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/edit/{{phone.line_id}}">
+            <div class="col-sm-12 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label> 
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="worker_name" size="50" value="{{phone.worker_name|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{phone.role_description|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-phone text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="phone" size="50" value="{{phone.phone}}"/>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-tty text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="extension" size="50" value="{{phone.extension}}"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-save"></i>
+                    GUARDAR</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- prueba -->

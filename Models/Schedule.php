@@ -206,7 +206,7 @@ class ScheduleModel {
 
     public static function edit_scheduled_worker($scheduled_worker_id, $day, $hour_ini1, $hour_end1, $hour_ini2, $hour_end2, $normal, $extra) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE scheduled_workers
                 SET
@@ -224,7 +224,7 @@ class ScheduleModel {
 
     public static function edit_schedule($schedule_id, $title, $department_id, $date_ini, $date_end, $time_ini, $time_end) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE schedule
                 SET
@@ -264,7 +264,7 @@ class ScheduleModel {
 
     public static function delete_scheduled_worker($scheduled_worker_id) {
 
-        DB::delete(
+        return DB::delete(
             "
                 DELETE FROM scheduled_workers
                 WHERE scheduled_workers.scheduled_workers_id=$scheduled_worker_id

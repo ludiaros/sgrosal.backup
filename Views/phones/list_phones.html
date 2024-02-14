@@ -1,0 +1,45 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Empleado</th>
+                <th>Cargo</th>
+                <th>Tel&eacute;fono</th>
+                <th>Extensi&oacute;n</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for phone in phones %}
+                <tr>
+                    <td class="text-center"><span class="badge rounded-circle status {{phone.class}}" title="{{phone.title}}"><i class="fas {{phone.icon}}"></i></span></td>
+                    <td>                        
+                        <p class="m-0 p-0" title="Nombre: {{phone.worker_name}}">{{phone.worker_name|raw}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{phone.role_description|raw}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{phone.phone}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{phone.extension}}</p>
+                    </td>
+                    <td class="actions text-nowrap">
+                        {% for action in actions %}
+                        {% if ((phone.status in action.if_status) and action.type=='table') %}
+                            <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}"
+                                href="{{action.action_path|replace({'%0%' : path, '%1%' : phone.line_id})}}"
+                                title="{{action.action_title|raw}}">
+                                <i class="fas {{action.action_icon}}"></i>
+                            </a>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
