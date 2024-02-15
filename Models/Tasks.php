@@ -64,7 +64,7 @@ class TasksModel {
         }
         if ($cantidad_usada=='') { $cantidad_usada_formateada = '0'; }
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT INTO tasks (
                     day,
@@ -148,7 +148,7 @@ class TasksModel {
             $cantidad_formateada = str_replace("+", ")+", $cantidad_formateada);
         }
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE tasks
                 SET
@@ -168,7 +168,7 @@ class TasksModel {
 
     public static function approve_task($updated_by, $task_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE tasks
                 SET status=4, updated_by=$updated_by, update_date=NOW()

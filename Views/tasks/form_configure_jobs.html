@@ -16,7 +16,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
                         <input class="form-control p-0 px-2" type="number" name="job_id" min="0" max="999999" value="{{job != null ? job.job_id : '0'}}" readonly />
                         <a class="btn btn-sm btn-outline-danger" href="{{path}}/jobs"><i class="fas fa-eraser"></i></a>
                     </div>
@@ -26,8 +26,8 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="internal_code" size="4" value="{{job != null ? job.internal_code : ''}}" />
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="internal_code" size="4" value="{{job != null ? job.internal_code : ''}}" required/>
                     </div>
                 </div>
 
@@ -45,7 +45,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" name="price" min="0.01" max="9999999" step="0.01" value="{{job != null ? job.price : ''}}" />
+                        <input class="form-control p-0 ps-2" type="number" name="price" min="0" max="9999999" step="0.01" value="{{job != null ? job.price : '0'}}"/>
                     </div>
                 </div>
 

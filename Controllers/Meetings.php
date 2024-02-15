@@ -19,6 +19,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        MeetingViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset ($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -86,10 +89,19 @@ class Controller {
                                 );
                                 if ($status===true) {
                                     unset($_SESSION[$appname][$path]['meeting']);
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Guardado",
+                                        "message"=>"Guardado correctamente."
+                                    ];
                                     echo "<script>window.location.href = '$path';</script>";
                                 }
                                 else {
-                                    //ERROR MESSAGE
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"danger",
+                                        "title"=>"Error",
+                                        "message"=>"No se pudo guardar, verifique su información."
+                                    ];
                                     echo "<script>window.history.go(-1);</script>";
                                 }
                             }
@@ -103,6 +115,12 @@ class Controller {
                                 $_SESSION[$appname][$path]['meeting']['topics'][] = [
                                     'topic_type'=>$_POST['topic_type'],
                                     'comment'=>$_POST['comment']
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"Error al agregar.",
+                                    "message"=>"Agrega una anotación."
                                 ];
                             }
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -149,7 +167,11 @@ class Controller {
                                 );
                             }
                             else {
-                                //ERROR MESSAGE
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"Error al agregar.",
+                                    "message"=>"Agrega una anotación."
+                                ];
                             }
                             echo "<script>window.history.go(-1);</script>";
                         }
@@ -165,11 +187,20 @@ class Controller {
                                     $_POST['meeting_description'],
                                     $_POST['topics']
                                 );
-                                if ($status===true) {
+                                if ($status) {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Actualizado",
+                                        "message"=>"Actualizado correctamente."
+                                    ];
                                     echo "<script>window.location.href = '$path';</script>";
                                 }
                                 else {
-                                    //ERROR MESSAGE
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"danger",
+                                        "title"=>"Error.",
+                                        "message"=>"Error al actualizar."
+                                    ];
                                     echo "<script>window.history.go(-1);</script>";
                                 }
                             }
@@ -211,11 +242,20 @@ class Controller {
                                 $_POST['meeting_description'],
                                 $_POST['topics']
                             );
-                            if ($status===true) {
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Actualizado",
+                                    "message"=>"Actualizado correctamente."
+                                ];
                                 echo "<script>window.location.href = '$path';</script>";
                             }
                             else {
-                                //ERROR MESSAGE
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al actualizar."
+                                ];
                                 echo "<script>window.history.go(-1);</script>";
                             }
                         }

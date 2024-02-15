@@ -21,6 +21,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        ObligationsViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -43,7 +46,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['obligation_description']!='') {
-                            ObligationsModel::add_obligation(
+                            $status = ObligationsModel::add_obligation(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['obligation_description'],
                                 $_POST['type_id'],
@@ -54,10 +57,28 @@ class Controller {
                                 $_POST['department_id'],
                                 $_POST['observations']
                             );
+
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Agregado",
+                                    "message"=>"Agregado correctamente."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Verifique los datos e intente nuevamente."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            //ERROR MESSAGE
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"warning",
+                                "title"=>"Error",
+                                "message"=>"La descripción es un campo obligatorio."
+                            ];
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
@@ -87,7 +108,7 @@ class Controller {
 
                     if (isset($_POST['action'])) {
                         if ($_POST['obligation_description']!='') {
-                            ObligationsModel::update_obligation(
+                            $status = ObligationsModel::update_obligation(
                                 $_POST['obligation_id'],
                                 $_POST['obligation_description'],
                                 $_POST['type_id'],
@@ -98,10 +119,27 @@ class Controller {
                                 $_POST['department_id'],
                                 $_POST['observations']
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Actualizado",
+                                    "message"=>"Actualizado correctamente."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al actualizar."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            //ERROR MESSAGE
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"warning",
+                                "title"=>"Error",
+                                "message"=>"La descripción es un campo obligatorio."
+                            ];
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
@@ -145,7 +183,7 @@ class Controller {
                 case 'report':
                     if (isset($_POST['action'])) {
                         if ($_POST['date_ini']!='') {
-                            ObligationsModel::add_payment(
+                            $status = ObligationsModel::add_payment(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['obligation_id'],
                                 $_POST['date_ini'],
@@ -157,6 +195,20 @@ class Controller {
                                 $_POST['observations'],
                                 $_POST['internal_reference']
                             );
+
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Agregado",
+                                    "message"=>"Reporte agregado correctamente."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al agregar reporte."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         echo "<script>window.history.go(-1);</script>";
@@ -172,12 +224,32 @@ class Controller {
                     break;
 
                 case 'approve':
-                    ObligationsModel::approve_obligation($paths[3], $_SESSION[$appname]['profile']['id']);
+                    $status = ObligationsModel::approve_obligation($paths[3], $_SESSION[$appname]['profile']['id']);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Aprobado",
+                            "message"=>"Obligación aprobada."
+                        ];
+                    } else {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Error",
+                            "message"=>"Error al aprobar obligación."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'delete':
-                    ObligationsModel::delete_obligation($paths[3], $_SESSION[$appname]['profile']['id']);
+                    $status = ObligationsModel::delete_obligation($paths[3], $_SESSION[$appname]['profile']['id']);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Eliminado.",
+                            "message"=>"Eliminado correctamente."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

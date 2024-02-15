@@ -17,6 +17,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        AssignedTaskViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset ($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -43,7 +46,7 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        AssignedTaskModel::add_assigned_task(
+                        $status = AssignedTaskModel::add_assigned_task(
                             $_SESSION[$appname]['profile']['id'],
                             $meeting_id='NULL',
                             $_POST['start_date'],
@@ -58,6 +61,13 @@ class Controller {
                             $_POST['priority']
 
                         );
+                        if ($status) {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"success",
+                                "title"=>"Guardado.",
+                                "message"=>"Guardado correctamente."
+                            ];
+                        }
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
@@ -80,7 +90,7 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        AssignedTaskModel::edit_assigned_task(
+                        $status = AssignedTaskModel::edit_assigned_task(
                             $_POST['task_id'],
                             $_POST['start_date'],
                             $_POST['estimated_time'],
@@ -93,6 +103,14 @@ class Controller {
                             $_POST['score'],
                             $_POST['priority']
                         );
+
+                        if ($status) {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"success",
+                                "title"=>"Editado.",
+                                "message"=>"Editado correctamente."
+                            ];
+                        }
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
@@ -181,12 +199,38 @@ class Controller {
                     break;
 
                 case 'complete':
-                    AssignedTaskModel::complete_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    $status = AssignedTaskModel::complete_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Finalizado",
+                            "message"=>"Tarea finalizada."
+                        ];
+                    } else {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Error",
+                            "message"=>"Error al finalizar tarea."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'reject':
-                    AssignedTaskModel::reject_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    $status = AssignedTaskModel::reject_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Rechazado",
+                            "message"=>"Rechazado correctamente."
+                        ];
+                    } else {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Error",
+                            "message"=>"Error al rechazar tarea."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
