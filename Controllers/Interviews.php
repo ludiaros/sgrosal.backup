@@ -140,6 +140,10 @@ class Controller {
                     JobApplicantsModel::edit_status(234, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
+                case 'reject':
+                    JobApplicantsModel::edit_status(245, $paths[3]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
                 
             }
         }

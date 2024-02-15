@@ -23,7 +23,7 @@
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione empleado..." autocomplete="off" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione empleado..." autocomplete="off" required/>
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -41,7 +41,7 @@
                         <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
                         <span class="form-control p-0 px-2 select search" id="jobs">
                             <input type="hidden" id="job_id" name="job_id" />
-                            <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." autocomplete="off" />
+                            <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." autocomplete="off" required/>
 
                             <ul class="select-content list-group">
                                 {% for job in jobs %}
@@ -64,7 +64,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-seedling"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_ingresada" size="10" placeholder="Fil*Col+Uni" />
+                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_ingresada" size="10" placeholder="Fil*Col+Uni" required/>
                         <span class="form-control w-auto p-0 px-2 select search" id="plants">
                             <input type="hidden" id="plant_id" name="plant_id" value="1" />
                             <input class="border-0" id="plant_id_visible" type="text" size="45" value="- Sin definir -" autocomplete="off" />

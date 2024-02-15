@@ -15,7 +15,7 @@ class ObligationsModel {
 
     public static function add_payment($created_by, $obligation_id, $date_ini, $date_end, $paid, $provider, $contact_name, $contact_phone, $observations, $internal_reference) {
 
-        DB::insert(
+        $status = DB::insert(
             "
                 INSERT INTO obligation_payments (
                     obligation_id,
@@ -48,13 +48,14 @@ class ObligationsModel {
             "
         );
 
-        DB::update(
+        $status &= DB::update(
             "
                 UPDATE obligations
                 SET expiration_date='".($date_end!='' ? "$date_end" : date('Y-m-d'))."', last_payment=$paid, status=IF(period!='UNDEFINED', 33, status)
                 WHERE obligation_id=$obligation_id
             "
         );
+        return $status;
     }
 
     public static function add_observation($obligation_id, $observations) {
@@ -141,7 +142,7 @@ class ObligationsModel {
 
     public static function approve_obligation($obligation_id, $user_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE
                     obligations
@@ -157,7 +158,7 @@ class ObligationsModel {
 
     public static function delete_obligation($obligation_id, $user_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE
                     obligations
@@ -173,7 +174,7 @@ class ObligationsModel {
 
     public static function update_obligation($obligation_id, $obligation_description, $type_id, $category_id, $quantity, $period, $alert_time, $department_id, $observations) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE
                     obligations
