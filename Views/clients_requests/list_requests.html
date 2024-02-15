@@ -37,11 +37,11 @@
                     <p class="m-0 p-0"><em>{{client_request.end_date}}</em></p>
                 </td>
                 <td>
-                    <p class="m-0 p-0">{{client_request.product_description}}</p>
+                    <p class="m-0 p-0">{{client_request.product_description|raw}}</p>
                     <p class="income m-0 p-0">{{client_request.quantity}}</p>
                 </td>
                 <td>
-                    <p class="m-0 p-0">{{client_request.details}}</p>
+                    <p class="m-0 p-0">{{client_request.details|raw}}</p>
                 </td>
                 <td class="actions text-nowrap">
                     {% if client_request.status == 200 %}

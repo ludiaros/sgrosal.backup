@@ -16,7 +16,8 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
-
+        SalesGoalsViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -89,12 +90,31 @@ class Controller {
 
                             if ($_POST['salesman_id'] != "Seleccione un vendedor" && $_POST['warehouse_id'] != "Seleccione una bodega") {
 
-                                SalesGoalsModel::add_sales_goals(
+                                $status = SalesGoalsModel::add_sales_goals(
                                     $_POST['salesman_id'],
                                     $_POST['warehouse_id'],
                                     $_SESSION[$appname]['profile']['id'],
                                     $sales_goals
                                 );
+                                if ($status) {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Guardado",
+                                        "message"=>"Guardado correctamente."
+                                    ];
+                                } else {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"danger",
+                                        "title"=>"Error",
+                                        "message"=>"Error al guardar. Intente nuevamente."
+                                    ];
+                                }
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al guardar. Seleccione un vendedor y una bodega. "
+                                ];
                             }
 
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
@@ -190,10 +210,21 @@ class Controller {
 
                             $status = SalesGoalsModel::edit_sales_goals_products($paths[3],$sales_goals_products);
                             if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Actualizado",
+                                    "message"=>"Objetivos de venta actualizados."
+                                ];
                                 SalesGoalsModel::update_stamps(
                                     $paths[3],
                                     $_SESSION[$appname]['profile']['id']
                                 );
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al actualizar objetivos de venta."
+                                ];
                             }
 
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
@@ -289,10 +320,23 @@ class Controller {
                     break;
 
                 case 'delete':
-                    SalesGoalsModel::update_delete_stamps(
+                    $status = SalesGoalsModel::update_delete_stamps(
                         $paths[3],
                         $_SESSION[$appname]['profile']['id']
                     );
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Eliminado",
+                            "message"=>"Objetivo de venta eliminado."
+                        ];
+                    } else {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Error",
+                            "message"=>"Error al eliminar objetivo de venta."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }

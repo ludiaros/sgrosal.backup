@@ -21,6 +21,8 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        PotProductionViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -53,9 +55,9 @@ class Controller {
                     if (isset($_POST['action'])) {
                         if ($_POST['action'] == 'CREATE') {
                             $items = isset($_SESSION[$appname][$path]['pot_production']['items']) ? $_SESSION[$appname][$path]['pot_production']['items'] : null;
-                            
+                            $status = true;
                             foreach($items as $item) {
-                                PotProductionModel::add_production_order(
+                                $status &= PotProductionModel::add_production_order(
                                     $_SESSION[$appname]['profile']['id'],
                                     $item['cast_id'],
                                     $item['product_id'],
@@ -63,6 +65,20 @@ class Controller {
                                     $item['request_id'],
                                     $item['quantity']
                                 );
+                            }
+
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Guardado",
+                                    "message"=>"Órdenes de producción guardadas."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al guardar. Intente nuevamente."
+                                ];
                             }
                             unset($_SESSION[$appname][$path]['pot_production']['items']);
                             echo "<script>window.location.href = '$path';</script>";
@@ -77,6 +93,12 @@ class Controller {
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']] = $_POST;
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['worker_name'] = $worker['name'];
                                 $_SESSION[$appname][$path]['pot_production']['items'][$_POST['cast_id']]['product'] = $product['product_description'];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"Error",
+                                    "message"=>"Error al agregar orden. Seleccione un molde y un producto."
+                                ];
                             }
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
@@ -117,7 +139,20 @@ class Controller {
 
                 case 'finalize':
                     if (isset($paths[3])) {
-                        PotProductionModel::finalize_production_order($paths[3]);
+                        $status = PotProductionModel::finalize_production_order($paths[3]);
+                        if ($status) {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"success",
+                                "title"=>"Finalizado",
+                                "message"=>"Orden finalizada."
+                            ];
+                        } else {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"danger",
+                                "title"=>"Error",
+                                "message"=>"Error al finalizar orden."
+                            ];
+                        }
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;

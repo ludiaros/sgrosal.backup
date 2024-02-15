@@ -20,6 +20,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        PotRequestsViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -55,13 +58,27 @@ class Controller {
                             $items = isset($_SESSION[$appname][$path]['pot_requests']['items']) ? $_SESSION[$appname][$path]['pot_requests']['items'] : null;
 
                             foreach($items as $item) {
-                                PotRequestsModel::add_pot_request(
+                                $status = PotRequestsModel::add_pot_request(
                                     $_SESSION[$appname]['profile']['id'],
                                     $item['product_id'],
                                     $item['zone_id'],
                                     $item['observations'],
                                     $item['quantity']
                                 );
+                                if ($status) {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Guardado",
+                                        "message"=>"Guardado correctamente"
+                                    ];
+                                }
+                                else {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"danger",
+                                        "title"=>"Error al guardar",
+                                        "message"=>"Verifica los datos e intenta nuevamente"
+                                    ];
+                                }
                             }
                             unset($_SESSION[$appname][$path]['pot_requests']['items']);
                             echo "<script>window.location.href = '$path';</script>";
@@ -99,14 +116,34 @@ class Controller {
                     if (isset($_POST['action'])) {
 
                         if ($_POST['quantity']>0) {
-                            PotRequestsModel::update_pot_request(
+                            $status = PotRequestsModel::update_pot_request(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['product_id'],
                                 $_POST['zone_id'],
                                 $_POST['observations'],
                                 $_POST['quantity']
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Guardado",
+                                    "message"=>"Guardado correctamente"
+                                ];
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error al guardar",
+                                    "message"=>"Verifica los datos e intenta nuevamente"
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
+                        } else {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"danger",
+                                "title"=>"Error",
+                                "message"=>"Error al actualizar. Agrega una cantidad superior a 1."
+                            ];
                         }
                         echo "<script>window.history.go(-1);</script>";
                     } 

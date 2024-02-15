@@ -189,7 +189,7 @@ class SalesGoalsModel {
 
     public static function update_delete_stamps($sales_goals_id, $deleted_by) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE sales_goals
                 SET

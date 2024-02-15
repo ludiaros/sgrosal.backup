@@ -4,10 +4,10 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class PotProductionModel {
 
     public static function add_production_order($created_by, $cast_id, $product_id, $worker_id, $request_id, $quantity) {
-
+        $status = true;
         if ($request_id=='') {
             $creation_date = date('Y-m-d H:i:s');
-            DB::insert(
+            $status = DB::insert(
                 "
                     INSERT INTO pots_requests (zone_id, product_id, observations, price, quantity, making, completed, created_by, creation_date, status)
                     VALUES (99, '$product_id', '', 0, $quantity, 0, 0, $created_by, '$creation_date', 100)
@@ -23,7 +23,7 @@ class PotProductionModel {
             $request_id = $request[0]['request_id'];
         }
 
-        DB::update(
+        $status &= DB::update(
             "
                 UPDATE pots_requests
                 SET making=making+$quantity, status=101
@@ -31,20 +31,21 @@ class PotProductionModel {
             "
         );
 
-        DB::update(
+        $status &= DB::update(
             "
                 UPDATE pots_casts
                 SET available=available-$quantity
                 WHERE cast_id=$cast_id
             "
         );
-        DB::insert(
+        $status &= DB::insert(
             "
                 INSERT INTO pots_production_orders (request_id, worker_id, cast_id, quantity, start_date, status)
                 VALUES ($request_id, $worker_id, $cast_id, $quantity, NOW(), 2)
             ",
             $multi=true
         );
+        return $status;
     }
 
     /*public static function add_production_order($created_by, $casts) {
@@ -98,6 +99,7 @@ class PotProductionModel {
 
     public static function finalize_production_order($order_id) {
 
+        $status = true;
         $order = DB::select(
             "
                 SELECT order_id, request_id, worker_id, cast_id, quantity
@@ -108,7 +110,7 @@ class PotProductionModel {
 
         if ($order!==null) {
 
-            DB::update(
+            $status &= DB::update(
                 "
                     UPDATE pots_production_orders
                     SET end_date=NOW(), status=3
@@ -116,7 +118,7 @@ class PotProductionModel {
                 "
             );
 
-            DB::update(
+            $status &= DB::update(
                 "
                     UPDATE pots_requests
                     SET making=making-".$order[0]['quantity'].", completed=completed+".$order[0]['quantity']."
@@ -124,7 +126,7 @@ class PotProductionModel {
                 "
             );
 
-            DB::update(
+            $status &= DB::update(
                 "
                     UPDATE pots_requests
                     SET status=102
@@ -132,7 +134,7 @@ class PotProductionModel {
                 "
             );
 
-            DB::update(
+            $status &= DB::update(
                 "
                     UPDATE pots_casts
                     SET available=available+".$order[0]['quantity']."
@@ -140,6 +142,8 @@ class PotProductionModel {
                 "
             );
         }
+
+        return $status;
     }
 
     public static function get_workers() {

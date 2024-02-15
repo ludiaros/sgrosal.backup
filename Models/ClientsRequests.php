@@ -48,7 +48,7 @@ class ClientsRequestsModel {
 
     public static function edit_client_request($request_id, $product_id, $name, $phone, $quantity, $details, $end_date) {
 
-        DB::update(
+        $status = DB::update(
             "
                 UPDATE request_products
                 SET
@@ -59,7 +59,7 @@ class ClientsRequestsModel {
             "
         );
 
-        DB::update(
+        $status &= DB::update(
             "
                 UPDATE client_requests
                 SET
@@ -69,10 +69,11 @@ class ClientsRequestsModel {
             "
         );
 
+        return $status;
     }
 
     public static function complete_request($request_id, $product_id, $details) {
-        DB::update(
+        return DB::update(
             "
                 UPDATE request_products
                 SET
@@ -84,7 +85,7 @@ class ClientsRequestsModel {
     }
 
     public static function delete_request($request_id, $product_id) {
-        DB::update(
+        return DB::update(
             "
                 UPDATE request_products
                 SET
