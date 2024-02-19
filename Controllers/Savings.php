@@ -77,24 +77,6 @@ class Controller {
                                     ]
                                 ]
                             );
-                            /*CashboxModel::add_movement(
-                                $_SESSION[$appname]['profile']['id'],
-                                $investment['investment_date'],
-                                null,
-                                $investment['account_id'],
-                                null,
-                                'RCAH',
-                                $investment['investment_id'],
-                                $income = $investment['income'],
-                                null,
-                                $document_number = $investment['user_data_id'],
-                                3,
-                                26,
-                                1,
-                                null,
-                                $investment['observations']
-                            );*/
-
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
@@ -222,24 +204,6 @@ class Controller {
                                     ]
                                 ]
                             );
-                            /*CashboxModel::add_movement(
-                                $_SESSION[$appname]['profile']['id'],
-                                $investment['investment_date'],
-                                null,
-                                $investment['account_id'],
-                                null,
-                                'RCAH',
-                                $investment['investment_id'],
-                                $income = $investment['income'],
-                                null,
-                                $document_number = $investment['user_data_id'],
-                                3,
-                                26,
-                                1,
-                                null,
-                                $investment['observations']
-                            );*/
-
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
