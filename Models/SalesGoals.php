@@ -237,17 +237,17 @@ class SalesGoalsModel {
 
         return DB::select(
             "
-                SELECT 
-                   sales_goals_products.sales_goals_product_id, 
+                SELECT
+                   sales_goals_products.sales_goals_product_id,
                    products.product_id, products.product_description,
-                   IFNULL(sales_goals_products.min_stock, 0) AS min_stock, 
-                   IFNULL(sales_goals_products.max_stock, 0) AS max_stock, 
-                   IFNULL(sales_goals_products.goal, 0) AS goal, 
+                   IFNULL(sales_goals_products.min_stock, 0) AS min_stock,
+                   IFNULL(sales_goals_products.max_stock, 0) AS max_stock,
+                   IFNULL(sales_goals_products.goal, 0) AS goal,
                    IFNULL(sales_goals_products.suggested_goal, 0) AS suggested_goal
                 FROM products
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id = products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id = sales_goals_products.sales_goals_id
-                LEFT JOIN warehouses ON warehouses.manager = sales_goals.salesman_id
+                LEFT JOIN warehouses ON warehouses.warehouse_id = sales_goals.warehouse_id
                 LEFT JOIN salesmen ON salesmen.salesman_id = sales_goals.salesman_id
                 WHERE $where
                 GROUP BY products.product_id
@@ -257,6 +257,7 @@ class SalesGoalsModel {
     }
 
     public static function get_sales_goals_by_id($sales_goals_id) {
+
         return DB::select(
             "
                 SELECT
@@ -300,7 +301,7 @@ class SalesGoalsModel {
                     ";
                     break;
             }
-          
+
             if (isset($filter['sales_goals_id']) && $filter['sales_goals_id']!='') {
                 $where .= " AND (sales_goals_products.sales_goals_id=".$filter['sales_goals_id']." OR sales_goals_products.sales_goals_id IS NULL)";
             }
