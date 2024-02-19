@@ -1042,7 +1042,10 @@ class CashboxModel {
                         IF(movement_categories.sum_as_income=-1, (movements.income+movements.outcome), 0) AS outcome
                     FROM movements
                     LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
-                    WHERE movements.parent_id IS NOT NULL AND /*movement_categories.accountable=TRUE AND */movements.status NOT IN (123)
+                    WHERE
+                        movements.parent_id IS NOT NULL AND
+                        /*movement_categories.accountable=TRUE AND */
+                        movements.status NOT IN (121,123)
                     GROUP BY movements.movement_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
