@@ -76,52 +76,81 @@ if (isset($paths[1])) {
         }
 
         if ($paths[1]=="pedidos_JA") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_pedidos_JAZMIN(null));
-    }
-    if ($paths[1]=="Informe_Ventas_JA") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_Informe_Ventas_JA(null));
-    }
-    if ($paths[1]=="Informe_Ventas_SA") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_Informe_Ventas_SA(null));
-    }
-    if ($paths[1]=="ventasagrupadas2023") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_ventas_agrupadas_2023(null));
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_pedidos_JAZMIN(null));
+        }
 
-    }
-    if ($paths[1]=="personalnomina") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_personal_nomina(null));
-    }
-    if ($paths[1]=="personalnominaJA") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_personal_nominaJA(null));
-    }
-    if ($paths[1]=="ventas_linea") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_ventas_linea(null));
-    }
-    if ($paths[1]=="bonsais") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_stocks_bonsais(null));
-    }
-    if ($paths[1]=="precioszonas") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_products_precios(null));
-    }
-    if ($paths[1]=="informebigfertil") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_facturas_bigfertil(null));
-    }
-    if ($paths[1]=="hora_ventas") {
-        include "./Models/PGModel.php";
-        echo json_encode(PGModel::get_hora_ventas(null));
-    }
-    }
-    }
+        if ($paths[1]=="Informe_Ventas_JA") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Informe_Ventas_JA(null));
+        }
+        if ($paths[1]=="Informe_Ventas_SA") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Informe_Ventas_SA(null));
+        }
+        if ($paths[1]=="ventasagrupadas2023") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_ventas_agrupadas_2023(null));
 
+        }
+        if ($paths[1]=="personalnomina") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_personal_nomina(null));
+        }
+        if ($paths[1]=="personalnominaJA") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_personal_nominaJA(null));
+        }
+        if ($paths[1]=="ventas_linea") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_ventas_linea(null));
+        }
+        if ($paths[1]=="listado_productos") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_stocks_products(null));
+        }
+        if ($paths[1]=="precioszonas") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_products_precios(null));
+        }
+        if ($paths[1]=="informebigfertil") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_facturas_bigfertil(null));
+        }
+        if ($paths[1]=="hora_ventas") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_hora_ventas(null));
+        }
 
+        if ($paths[1]=="proveedores") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_proveedores_precios(null));
+        }
+
+        if ($paths[1]=="Metas") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Metas_Ventas(null));
+        }
+        if ($paths[1]=="Metas_Jazmin") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Metas_Jazmin(null));
+        }
+        if ($paths[1]=="Cartera") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Cartera(null));
+        }
+        if ($paths[1]=="Productos_metas") {
+            include "./Models/MYModel.php";
+            echo json_encode(MYModel::get_goals_products());
+        }
+        if ($paths[1]=="Bodegas") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_bodegas_Metas(null));
+        }
+        if ($paths[1]=="Lista_Precios") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_Lista_Precios(null));
+        }
+    }
+}
 ?>
