@@ -9,6 +9,37 @@ class LoansModel {
         '15 DAY'=>15
     ];
 
+    public static function load_from_file() {
+
+        $data = [];
+        ini_set('memory_limit', '1024M');
+        ini_set('max_execution_time ', '240');
+        $file = "files/PRESTAMOS.xlsx";
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        $spreadsheet = $reader->load($file);
+        $worksheet = $spreadsheet->getActiveSheet();
+
+        $highestRow = $worksheet->getHighestRow();
+
+        for ($row=2; $row<=$highestRow; ++$row) {
+
+            $id = $worksheet->getCellByColumnAndRow(4, $row)->getValue();
+            $type = $worksheet->getCellByColumnAndRow(1, $row)->getValue();
+
+            $data[$row]['id'] = $id;
+            $data[$row]['type'] = $type;
+            $data[$row]['date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(2, $row)->getValue())->format('Y-m-d');
+            $data[$row]['tdoc'] = $worksheet->getCellByColumnAndRow(3, $row)->getValue();
+            $data[$row]['tnum'] = $worksheet->getCellByColumnAndRow(4, $row)->getFormattedValue();
+            $data[$row]['worker_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+            $data[$row]['debi'] = $worksheet->getCellByColumnAndRow(7, $row)->getValue();
+            $data[$row]['cred'] = $worksheet->getCellByColumnAndRow(8, $row)->getValue();
+            $data[$row]['details'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+        }
+
+        return $data;
+    }
+
     public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period, $observations) {
 
         $creation_date = date('Y-m-d H:i:s');
