@@ -19,6 +19,9 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        TasksViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -51,7 +54,7 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['worker_id']!=0 && $_POST['job_id']!=0 && $_POST['precio_unidad']!="0") {
-                            TasksModel::add_task(
+                            $status = TasksModel::add_task(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['day'],
                                 $_POST['worker_id'],
@@ -67,6 +70,19 @@ class Controller {
                                 $_POST['observations'],
                                 $_POST['calification']
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Guardado",
+                                    "message"=>"Guardado correctamente."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al guardar."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
@@ -110,7 +126,7 @@ class Controller {
                 case 'edit':
                     if (isset($_POST['action'])) {
                         if ($_POST['cantidad_ingresada']!=='') {
-                            TasksModel::edit_task(
+                            $status = TasksModel::edit_task(
                                 $_POST['task_id'],
                                 $_POST['seccion'],
                                 $_POST['seccion_origen'],
@@ -121,6 +137,19 @@ class Controller {
                                 $_POST['calification'],
                                 isset($_POST['status']) ? $_POST['status'] : null
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Editado",
+                                    "message"=>"Editado correctamente."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al editar."
+                                ];
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
@@ -200,7 +229,20 @@ class Controller {
                 break;
 
                 case 'approve':
-                    TasksModel::approve_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    $status = TasksModel::approve_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Aprobado",
+                            "message"=>"Registro aprobado."
+                        ];
+                    } else {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Error",
+                            "message"=>"Error al aprobar registro."
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                 break;
 
