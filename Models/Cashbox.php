@@ -1285,7 +1285,7 @@ class CashboxModel {
             }
 
             if (isset($filter['showall']) && $filter['showall']==false) {
-                $where .= " AND movements.paid=TRUE";
+                $where .= " AND (movements.paid=TRUE OR movements.category_id=29)";
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
