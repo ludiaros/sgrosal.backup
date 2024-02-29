@@ -1017,6 +1017,9 @@ class CashboxModel {
 
         $where = self::get_filter_query($filter);
 
+        $date_ini = $filter['date_ini'] ?? '';
+        $date_end = $filter['date_end'] ?? '';
+
         $order = $filter['order'] ?? "movements.movement_date DESC, movements.status ASC, movements.movement_id DESC";
 
         return DB::select(
@@ -1050,6 +1053,8 @@ class CashboxModel {
                     WHERE
                         movements.parent_id IS NOT NULL AND
                         /*movement_categories.accountable=TRUE AND */
+                        ".($date_ini!='' ? "movements.movement_date>='$date_ini' AND " : '')."
+                        ".($date_end!='' ? "movements.movement_date<='$date_end' AND " : '')."
                         movements.status NOT IN (121,123)
                     GROUP BY movements.movement_id
                 ) AS linked ON linked.parent_id=movements.movement_id
