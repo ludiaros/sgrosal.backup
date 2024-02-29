@@ -62,7 +62,7 @@ class RoutesModel {
         DB::update(
             "
                 UPDATE routes
-                SET plate='$plate', driver='".htmlentities($driver)."'
+                SET plate='$plate', driver='$driver'
                 WHERE routes.route_id=$route_id
             "
         );
