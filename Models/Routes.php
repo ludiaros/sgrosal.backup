@@ -7,10 +7,6 @@ class RoutesModel {
 
         $start_time = date('Y-m-d H:i:s');
 
-        if ($created_by==9) {
-            DB::set_debug(true);
-        }
-
         $status = DB::insert(
             "
                 INSERT INTO routes (route_name, dispatch_date, creation_date, created_by, status)
