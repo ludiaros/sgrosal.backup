@@ -571,7 +571,9 @@ DB::set_debug(true);
             if (isset($filter['date_end']) && $filter['date_end']!=='') {
                 $where_right .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
             }
-
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where_right .= " AND fund_investments.account_id=".$filter['account'];
+            }
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
                 $where_right .= " AND fund_investments.status IN (".implode(',', $filter['status']).")";
             }
@@ -675,6 +677,10 @@ DB::set_debug(true);
                             LOWER(user_data.name) LIKE'%".strtolower($filter['worker'])."%'
                     )
                 ";
+            }
+
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND fund_investments.account_id=".$filter['account'];
             }
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {

@@ -1,4 +1,14 @@
-<form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
+<form id="filter" class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
+    <span>
+        <div class="input-group input-group-sm">
+            <select class="form-select" name="account">
+                {% for account in filter.accounts %}
+                <option value="{{account.cashbox_id}}" {{(account.cashbox_id == filter.account ? 'selected' : '')}}>{{account.account_name}}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </span>
+
     <span>
         <div class="input-group input-group-sm">
             <input class="form-control w-auto" type="date" name="date_ini" value="{{filter.date_ini}}" />

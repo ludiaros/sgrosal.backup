@@ -458,6 +458,8 @@ class Controller {
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170, 171, 172];
 
             $filter['status_options'] = Utilities::get_status_descriptions('fund');
+            $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
             $savings = SavingsModel::get_savings($filter);
             $totals = SavingsModel::get_totals($filter);
