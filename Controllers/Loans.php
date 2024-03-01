@@ -610,7 +610,7 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('loans');
             $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));
-            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
             $loans = LoansModel::get_loans($filter);
             $periods = LoansModel::get_periods();
