@@ -72,7 +72,7 @@ class Controller {
                                     [
                                         'type_id'=>3,
                                         'category_id'=>26,
-                                        'details'=>$investment['observations'],
+                                        'details'=>html_entity_decode($investment['observations']),
                                         'quantity'=>$investment['income']
                                     ]
                                 ]
@@ -118,6 +118,9 @@ class Controller {
                         $filter['exemployee'] = 1;
                         $workers = WorkersModel::get_workers($filter);
                         $categories = CashboxModel::get_movement_categories($filter);
+
+                        $filter['fund'] = true;
+                        $filter['order'] = 'cashbox_accounts.account_name';
                         $accounts = CashboxModel::get_accounts($filter);
 
                         SavingsViews::open_container($home, $path, $group, $title);
@@ -199,7 +202,7 @@ class Controller {
                                     [
                                         'type_id'=>3,
                                         'category_id'=>26,
-                                        'details'=>$investment['observations'],
+                                        'details'=>html_entity_decode($investment['observations']),
                                         'quantity'=>$investment['income']
                                     ]
                                 ]
@@ -243,6 +246,9 @@ class Controller {
 
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
+
+                        $filter['fund'] = true;
+                        $filter['order'] = 'cashbox_accounts.account_name';
                         $accounts = CashboxModel::get_accounts($filter);
 
                         SavingsViews::open_container($home, $path, $group, $title);
@@ -281,7 +287,7 @@ class Controller {
                                     [
                                         'type_id'=>3,
                                         'category_id'=>27,
-                                        'details'=>$withdraw['observations'],
+                                        'details'=>html_entity_decode($withdraw['observations']),
                                         'quantity'=>$withdraw['quantity']
                                     ]
                                 ]

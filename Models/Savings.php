@@ -88,7 +88,7 @@ class SavingsModel {
                         fund_investments.investment_date='$investment_date' AND
                         fund_investments.worker_id='$worker_id' AND
                         fund_investments.category_id=$category_id AND
-                        fund_investments.observations='$observations' AND
+                        fund_investments.observations='".htmlentities($observations)."' AND
                         fund_investments.creation_date='$creation_date'
                 "
             )[0];
