@@ -670,6 +670,10 @@ class CashboxModel {
             if (isset($filter['fund']) && $filter['fund']===true) {
                 $where .= " AND cashbox_accounts.fund=TRUE";
             }
+
+            if (isset($filter['order']) && $filter['order']!='') {
+                $order = $filter['order'];
+            }
         }
 
         return DB::select(
