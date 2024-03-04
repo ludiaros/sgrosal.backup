@@ -71,7 +71,7 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-receipt"></i></label>
                         <div class="form-control p-0 px-2">
-                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02']) ? 'checked' : ''}} />
+                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02', 'IV01']) ? 'checked' : ''}} />
                             <label class="form-check-label align-middle" for="as_note">Agregar como nota contable</label>
                         </div>
                     </div>

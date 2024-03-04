@@ -34,7 +34,7 @@
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id ?? reference.requested_id}}" />
-                            <input class="border-0" id="worker_id_visible" type="text" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{resume.worker_name ?? reference.requested_by}}" autocomplete="off" required />
+                            <input class="border-0" id="worker_id_visible" type="text" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{(resume.worker_name ?? reference.requested_by)|raw}}" autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -82,7 +82,7 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-receipt"></i></label>
                         <div class="form-control p-0 px-2">
-                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02'])? 'checked' : ''}} />
+                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02', 'IV01'])? 'checked' : ''}} />
                             <label class="form-check-label align-middle" for="as_note">Agregar como nota contable</label>
                         </div>
                     </div>
@@ -181,7 +181,7 @@
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
                                     <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
-                                    <p class="description-md m-0 p-0">{{item.details}}</p>
+                                    <p class="description-md m-0 p-0">{{item.details|raw}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
