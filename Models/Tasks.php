@@ -264,9 +264,9 @@ class TasksModel {
                     $where .= " AND false";
             }
 
-            /*if (isset($filter['status']) && $filter['status']!=null) {
+            if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND jobs.status IN (".implode(',', $filter['status']).")";
-            }*/
+            }
         }
 
         return DB::select(
