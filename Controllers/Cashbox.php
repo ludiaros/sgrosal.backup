@@ -564,13 +564,14 @@ class Controller {
                     $filter['status']       = [120, 121, 122];
                     $filter['showall']      = false;
 
-                    $filter['order'] = "movements.movement_date, movements.creation_date";
-
+                    $filter['order'] = "cashbox_accounts.priority";
                     $filter['accounts'] = CashboxModel::get_accounts($filter);
                     $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
                     $cashbox = CashboxModel::get_cashbox($filter['account'])[0];
                     $balance = CashboxModel::get_cashbox_balance($filter['account'], $filter['date_ini']);
+
+                    $filter['order'] = "movements.movement_date, movements.creation_date";
                     $movements = CashboxModel::get_movements($filter);
 
                     CashboxViews::open_container($home, $path, $group, $title);
