@@ -24,7 +24,7 @@ class SavingsViews extends View {
         );
     }
 
-    public static function form_add_revenue($path, $period, $total, $nettotal, $collected, $investments, $distributions) {
+    public static function form_add_revenue($path, $filter, $period, $total, $nettotal, $collected, $investments, $distributions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -33,6 +33,7 @@ class SavingsViews extends View {
             'form_add_revenue.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'period' => $period,
                 'total' => $total,
                 'nettotal' => $nettotal,

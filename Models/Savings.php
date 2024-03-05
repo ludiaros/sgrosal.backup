@@ -270,6 +270,9 @@ DB::set_debug(true);
             if (isset($filter['date_end']) && $filter['date_end']!='') {
                 $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
             }
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND fund_investments.account_id='".trim($filter['account'])."'";
+            }
         }
 
         //FONDOS SIN RESTRICCIÓN DE DÍAS DEL AHORRO
@@ -323,6 +326,9 @@ DB::set_debug(true);
             if (isset($filter['date_end']) && $filter['date_end']!='') {
                 $where .= " AND loan_payments.payment_date<='".$filter['date_end']."'";
             }
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND loans.account_id='".trim($filter['account'])."'";
+            }
         }
 
         $collected = DB::select(
@@ -331,6 +337,7 @@ DB::set_debug(true);
                     IFNULL($utilities_factor*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS total,
                     IFNULL($guarantee_factor*SUM(IFNULL(loan_payments.received-loan_payments.capital, 0)), 0) AS insurance
                 FROM loan_payments
+                LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                 WHERE $where
             "
         );
@@ -399,6 +406,9 @@ DB::set_debug(true);
 
             if (isset($filter['date_end']) && $filter['date_end']!='') {
                 $where .= " AND fund_investments.investment_date<='".$filter['date_end']."'";
+            }
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND fund_investments.account_id='".trim($filter['account'])."'";
             }
         }
 

@@ -152,15 +152,18 @@ class Controller {
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
+                    $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $date_end = (isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
+                    $date_end = (isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
                     $period = SavingsModel::get_current_period($date_end);//date('Y-m-d', strtotime("-1 MONTHS")));
                     $filter['date_ini'] = $period['date_start'];
                     $filter['date_end'] = $period['date_end'];
                     $filter['status'] = 170;
+
+                    $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : 8;
 
                     $funds = SavingsModel::get_active_funds($filter);
                     $collected = SavingsModel::get_collected_funds($filter);
@@ -168,7 +171,7 @@ class Controller {
                     $distributions = SavingsModel::get_distributions($filter);
 
                     SavingsViews::open_container($home, $path, $group, $title);
-                    SavingsViews::form_add_revenue($path, $period, $funds['total'], $funds['nettotal'], $collected, $revenue, $distributions);
+                    SavingsViews::form_add_revenue($path, $filter, $period, $funds['total'], $funds['nettotal'], $collected, $revenue, $distributions);
                     SavingsViews::close_container();
                     break;
 
