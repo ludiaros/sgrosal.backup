@@ -3,6 +3,31 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class SavingsModel {
 
+    public static function load_from_file() {
+
+        $data = [];
+        ini_set('memory_limit', '1024M');
+        ini_set('max_execution_time ', '240');
+        $file = "files/AGG.xls";
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xls');
+        $spreadsheet = $reader->load($file);
+        $worksheet = $spreadsheet->getActiveSheet();
+
+        $highestRow = $worksheet->getHighestRow();
+
+        for ($row=2; $row<=$highestRow; ++$row) {
+            $data[$row]['date'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(2, $row)->getValue())->format('Y-m-d');
+            $data[$row]['tdoc'] = $worksheet->getCellByColumnAndRow(3, $row)->getValue();
+            $data[$row]['tnum'] = $worksheet->getCellByColumnAndRow(4, $row)->getFormattedValue();
+            $data[$row]['worker_id'] = $worksheet->getCellByColumnAndRow(5, $row)->getFormattedValue();
+            $data[$row]['debi'] = $worksheet->getCellByColumnAndRow(7, $row)->getValue();
+            $data[$row]['cred'] = $worksheet->getCellByColumnAndRow(8, $row)->getValue();
+            $data[$row]['details'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+        }
+
+        return $data;
+    }
+
     public static function add_revenue($updated_by, $distribution_id, $date_ini, $date_end, $total, $collected, $insurance) {
 
         DB::update(
@@ -153,7 +178,7 @@ class SavingsModel {
     }
 
     public static function withdraw_savings($created_by, $account_id, $withdraw_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
-DB::set_debug(true);
+
         $q = $quantity;
         $update_date = date('Y-m-d H:i:s');
 
@@ -239,7 +264,7 @@ DB::set_debug(true);
                 WHERE
                     fund_withdraws.withdraw_date='$withdraw_date' AND
                     fund_withdraws.worker_id='$worker_id' AND
-                    fund_withdraws.observations='$observations' AND
+                    fund_withdraws.observations='".htmlentities($observations)."' AND
                     fund_withdraws.creation_date='$update_date'
             "
         )[0];
@@ -536,12 +561,14 @@ DB::set_debug(true);
                     movement_categories.category_id, movement_categories.category_description,
                     created.username AS created_by, fund_investments.creation_date,
                     updated.username AS updated_by, fund_investments.update_date,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM fund_investments
                 INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
                 INNER JOIN movement_categories ON movement_categories.category_id=fund_investments.category_id
                 LEFT JOIN user_accounts AS created ON created.user_id=fund_investments.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=fund_investments.updated_by
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_investments.account_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=fund_investments.status
                 WHERE $where
                 ORDER BY $order

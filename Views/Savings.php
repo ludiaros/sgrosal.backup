@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class SavingsViews extends View {
 
-    public static function form_add_fund($path, $workers, $categories, $accounts) {
+    public static function form_add_fund($path, $filter, $workers, $categories) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -17,9 +17,9 @@ class SavingsViews extends View {
             'form_add_fund.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'workers' => $workers,
-                'categories' => $categories,
-                'accounts' => $accounts
+                'categories' => $categories
             ]
         );
     }
@@ -45,7 +45,7 @@ class SavingsViews extends View {
         );
     }
 
-    public static function form_invest_savings($path, $worker_id, $investments, $accounts) {
+    public static function form_invest_savings($path, $filter, $worker_id, $investments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -54,14 +54,14 @@ class SavingsViews extends View {
             'form_invest_savings.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'worker_id' => $worker_id,
-                'investments' => $investments,
-                'accounts' => $accounts
+                'investments' => $investments
             ]
         );
     }
 
-    public static function form_withdraw_savings($path, $worker_id, $income, $outcome, $revenue, $investments, $accounts) {
+    public static function form_withdraw_savings($path, $filter, $worker_id, $income, $outcome, $revenue, $investments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -70,12 +70,12 @@ class SavingsViews extends View {
             'form_withdraw_savings.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'worker_id' => $worker_id,
                 'income' => $income,
                 'outcome' => $outcome,
                 'revenue' => $revenue,
-                'investments' => $investments,
-                'accounts' => $accounts
+                'investments' => $investments
             ]
         );
     }
