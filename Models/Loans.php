@@ -9,7 +9,7 @@ class LoansModel {
         '15 DAY'=>15
     ];
 
-    public static function load_from_file() {
+    public static function load_loans_from_file() {
 
         $data = [];
         ini_set('memory_limit', '1024M');
@@ -35,6 +35,36 @@ class LoansModel {
             $data[$row]['debi'] = $worksheet->getCellByColumnAndRow(7, $row)->getValue();
             $data[$row]['cred'] = $worksheet->getCellByColumnAndRow(8, $row)->getValue();
             $data[$row]['details'] = $worksheet->getCellByColumnAndRow(9, $row)->getFormattedValue();
+        }
+
+        return $data;
+    }
+    public static function load_payments_from_file() {
+
+        $data = [];
+        ini_set('memory_limit', '1024M');
+        ini_set('max_execution_time ', '240');
+        $file = "files/PAGOS.xlsx";
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        $spreadsheet = $reader->load($file);
+        $worksheet = $spreadsheet->getActiveSheet();
+
+        $highestRow = $worksheet->getHighestRow();
+
+        for ($row=2; $row<=$highestRow; ++$row) {
+
+            $data[$row]['fecha'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(1, $row)->getValue())->format('Y-m-d');
+            $data[$row]['ultpago'] = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($worksheet->getCellByColumnAndRow(2, $row)->getValue())->format('Y-m-d');
+            $data[$row]['ref'] = $worksheet->getCellByColumnAndRow(3, $row)->getFormattedValue();
+            $data[$row]['tdoc'] = $worksheet->getCellByColumnAndRow(4, $row)->getValue();
+            $data[$row]['ndoc'] = $worksheet->getCellByColumnAndRow(5, $row)->getValue();
+            $data[$row]['worker_id'] = $worksheet->getCellByColumnAndRow(6, $row)->getValue();
+            $data[$row]['debi'] = $worksheet->getCellByColumnAndRow(8, $row)->getValue();
+            $data[$row]['cred'] = $worksheet->getCellByColumnAndRow(9, $row)->getValue();
+            $data[$row]['interes'] = $worksheet->getCellByColumnAndRow(10, $row)->getValue();
+            $data[$row]['capital'] = $worksheet->getCellByColumnAndRow(11, $row)->getValue();
+            $data[$row]['saldo'] = $worksheet->getCellByColumnAndRow(12, $row)->getValue();
+            $data[$row]['detalle'] = $worksheet->getCellByColumnAndRow(13, $row)->getValue();
         }
 
         return $data;
@@ -108,6 +138,101 @@ class LoansModel {
         return null;
     }
 
+    public static function auto_insert_payment($loan_id) {
+        $loan = DB::select(
+            "
+                SELECT *
+                FROM loans
+                WHERE loan_id=$loan_id
+            "
+        )[0]??null;
+
+        $payment = DB::select(
+            "
+                SELECT *
+                FROM loan_payments
+                WHERE loan_id=$loan_id
+                ORDER BY due_date DESC, balance ASC
+                LIMIT 1
+            "
+        )[0]??null;
+
+        if ($loan!=null && $payment!=null) {
+            if ($payment['balance']>0) {
+                self::add_payment($loan_id, $payment['payment_date'], $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
+            }
+            else {
+                DB::update("UPDATE loans SET status=162 WHERE loan_id=$loan_id");
+            }
+        }
+    }
+
+    public static function add_manual_payment($loan_id, $mng_reference, $last_payment, $due_date, $payment_date, $debt, $expected, $received, $capital, $interest, $balance, $observations) {
+
+        $uuid = uniqid('RO');
+
+        DB::insert(
+            "
+                INSERT INTO loan_payments (
+                    loan_id,
+                    mng_reference,
+                    last_payment,
+                    due_date,
+                    payment_date,
+                    debt,
+                    penalty,
+                    expected,
+                    received,
+                    capital,
+                    interest,
+                    balance,
+                    observations,
+                    uuid,
+                    updated_by,
+                    update_date,
+                    status
+                )
+                VALUES (
+                    $loan_id,
+                    ".($mng_reference!='' ? $mng_reference : 'NULL').",
+                    '$last_payment',
+                    '$due_date',
+                    '$payment_date',
+                    $debt,
+                    0,
+                    $expected,
+                    $received,
+                    $capital,
+                    $interest,
+                    $balance,
+                    '$observations',
+                    '$uuid',
+                    1,
+                    NOW(),
+                    167
+                )
+            "
+        );
+
+        $payment = DB::select(
+            "
+                SELECT
+                    loan_payments.payment_id,
+                    loans.account_id, loans.loan_id,
+                    loan_payments.payment_date, loan_payments.due_date,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.address, user_data.phone,
+                    loan_payments.received, IFNULL(loan_payments.penalty, 0) AS penalty, loan_payments.interest, loan_payments.balance,
+                    IFNULL(loan_payments.observations, '') AS observations
+                FROM loan_payments
+                LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                WHERE loan_payments.uuid='$uuid'
+            "
+        );
+
+        return $payment[0] ?? null;
+    }
     public static function add_payment($loan_id, $payment_date, $due_date, $period, $fee, $quantity, $penalty, $interest, $i) {
 
         $expected = min(ceil(($quantity*(1+$i))/50) * 50, $fee);
@@ -461,7 +586,7 @@ class LoansModel {
         $where = self::get_filter_query($filter);
         $order = "loans.loan_date DESC, loans.loan_id DESC";
 
-        return DB::select(
+        $loans = DB::select(
             "
                 SELECT
                     loans.loan_id, loans.loan_date, loans.last_extension,
@@ -496,6 +621,13 @@ class LoansModel {
             "
         );
 
+        foreach ($loans as $loan) {
+            if ($loan['quantity']-$loan['paid']<=0) {
+                DB::update("UPDATE loans SET status=162 WHERE loan_id=".$loan['loan_id']);
+            }
+        }
+        return $loans;
+
         /*$updates = [];
         foreach ($loans as $loan) {
             $id = $loan['loan_id'];
@@ -514,7 +646,7 @@ class LoansModel {
         self::update_payment_status($date_end);
 
         $where = "loan_id=$loan_id";
-        $order = "loan_payments.payment_id DESC";
+        $order = "loan_payments.due_date DESC, loan_payments.balance ASC";
 
         return DB::select(
             "

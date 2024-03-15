@@ -109,7 +109,7 @@ class LoansViews extends View {
                 'path' => $path,
                 'loan' => $loan,
                 'date_end' => $date_end,
-                'payment' => $payments[0],
+                'payment' => $payments[0]??[],
                 'payments' => $payments,
                 'periods' => $periods
             ]

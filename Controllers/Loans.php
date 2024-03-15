@@ -46,7 +46,7 @@ class Controller {
 
                 case 'add':
                     if (isset($paths[3]) && $paths[3]=='xls') {
-                        $cosos = LoansModel::load_from_file();
+                        $cosos = LoansModel::load_loans_from_file();
                         $last_reference = null;
                         foreach ($cosos as $cosito) {
                             if ($cosito['type']=='P') {
@@ -272,6 +272,57 @@ class Controller {
                     break;
 
                 case 'payment':
+                    if (isset($paths[3]) && $paths[3]=='xls') {
+                        $cosos = LoansModel::load_payments_from_file();
+                        DB::set_debug(true);
+                        $loans = [];
+                        foreach ($cosos as $cosito) {
+                            $loans[$cosito['ref']] = $cosito['ref'];
+                            if ($cosito['debi']>0) {
+                                $loan = LoansModel::get_loan($cosito['ref']);
+                                $payment = LoansModel::add_manual_payment(
+                                    $cosito['ref'],
+                                    $cosito['ndoc'],
+                                    $cosito['ultpago'],
+                                    $cosito['fecha'],
+                                    $cosito['fecha'],
+                                    (int)$cosito['saldo']+(int)$cosito['capital'],
+                                    0,
+                                    $cosito['debi'],
+                                    $cosito['capital'],
+                                    $cosito['interes'],
+                                    $cosito['saldo'],
+                                    $cosito['detalle'],
+                                );
+                                if ($payment!=null) {
+                                    $movement = CashboxModel::add_movement(
+                                        $_SESSION[$appname]['profile']['id'],   //created_by
+                                        null,                                   //parent_id
+                                        $payment['payment_date'],               //movement_date
+                                        $payment['user_data_id'],               //worker_id
+                                        $payment['account_id'],                 //cashbox_id
+                                        null,                                   //bank_id
+                                        'RCPR',                                 //reference_type
+                                        $payment['payment_id'],                 //reference_id
+                                        1,                                      //department_id
+                                        null,                                   //cash_reg_id
+                                        null,                                   //as_note
+                                        $movements = [                          //movements
+                                            [
+                                                'type_id'=>3,
+                                                'category_id'=>38,
+                                                'details'=>$payment['observations'],
+                                                'quantity'=>$payment['received']
+                                            ]
+                                        ]
+                                    );
+                                }
+                            }
+                        }
+                        foreach ($loans as $loan) {
+                            LoansModel::auto_insert_payment($loan);
+                        }
+                    }
                     if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
                         if ($_POST['received']>0) {
                             $payment = LoansModel::update_payment(
@@ -354,7 +405,7 @@ class Controller {
                         $periods = LoansModel::get_periods();
 
                         LoansViews::open_container($home, $path, $group, $title);
-                        LoansViews::form_update_payment($path, $loan[0], $date_end, $payments, $periods);
+                        LoansViews::form_update_payment($path, $loan[0]??[], $date_end, $payments, $periods);
                         LoansViews::close_container();
                     }
                     break;
