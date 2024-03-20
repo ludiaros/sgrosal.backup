@@ -172,6 +172,7 @@ class Controller {
                                     LoansViews::open_container($home, $path, $group, $title);
                                     LoansViews::form_view_ticket(
                                         $path,
+                                        $account = str_replace('CAJA ', '', $loan['account_name']),
                                         $type_name = 'COMPROBANTE DE EGRESO',
                                         $type = 'CEPR',
                                         $id = $loan['loan_id'],
@@ -184,7 +185,7 @@ class Controller {
                                         $document_number = $loan['document_number'],
                                         $name = $loan['name'],
                                         $phone = $loan['phone'],
-                                        $center = 'FONDO DE EMPLEADOS',
+                                        $center = str_replace('CAJA ', '', $loan['account_name']),
                                         $category_description = 'PRÉSTAMO',
                                         $details = $loan['observations']
                                     );
@@ -274,7 +275,6 @@ class Controller {
                 case 'payment':
                     if (isset($paths[3]) && $paths[3]=='xls') {
                         $cosos = LoansModel::load_payments_from_file();
-                        DB::set_debug(true);
                         $loans = [];
                         foreach ($cosos as $cosito) {
                             $loans[$cosito['ref']] = $cosito['ref'];
@@ -359,6 +359,7 @@ class Controller {
                                     LoansViews::open_container($home, $path, $group, $title);
                                     LoansViews::form_view_ticket(
                                         $path,
+                                        $account = str_replace('CAJA ', '', $payment['account_name']),
                                         $type_name = 'RECIBO DE CAJA',
                                         $type = 'RCPR',
                                         $id = $payment['payment_id'],
@@ -371,26 +372,26 @@ class Controller {
                                         $document_number = $payment['document_number'],
                                         $name = $payment['name'],
                                         $phone = $payment['phone'],
-                                        $center = 'FONDO DE EMPLEADOS',
+                                        $center = str_replace('CAJA ', '', $payment['account_name']),
                                         $category_description = 'ABONO',
                                         $details = $payment['observations']
                                     );
                                     LoansViews::close_container();
 
-                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                    //echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                                 }
                                 else {
-                                    echo "<script>window.location.href = '$path';</script>";
+                                    //echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                             else {
                                 //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
+                                //echo "<script>window.history.go(-1);</script>";
                             }
                         }
                         else {
                             //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
+                            //echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -454,6 +455,7 @@ class Controller {
                                     LoansViews::open_container($home, $path, $group, $title);
                                     LoansViews::form_view_ticket(
                                         $path,
+                                        $account = str_replace('CAJA ', '', $loan['account_name']),
                                         $type_name = 'COMPROBANTE DE EGRESO',
                                         $type = 'CEPR',
                                         $id = $_POST['loan_id'],
@@ -466,7 +468,7 @@ class Controller {
                                         $document_number = $loan['document_number'],
                                         $name = $loan['name'],
                                         $phone = $loan['phone'],
-                                        $center = 'FONDO DE EMPLEADOS',
+                                        $center = str_replace('CAJA ', '', $loan['account_name']),
                                         $category_description = 'PRÉSTAMO',
                                         $details = $_POST['observations']
                                     );
@@ -512,6 +514,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $loan['account_name']),
                             $type_name = 'COMPROBANTE DE EGRESO',
                             $type = 'CEPR',
                             $id = $loan[0]['loan_id'],
@@ -524,7 +527,7 @@ class Controller {
                             $document_number = $loan[0]['document_number'],
                             $name = $loan[0]['name'],
                             $phone = $loan[0]['phone'],
-                            $center = 'FONDO DE EMPLEADOS',
+                            $center = str_replace('CAJA ', '', $loan['account_name']),
                             $category_description = 'PRÉSTAMO',
                             $details = $loan[0]['observations']
                         );
@@ -536,6 +539,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $payment['account_name']),
                             $type_name = 'RECIBO DE CAJA',
                             $type = 'RCPR',
                             $id = $payment['payment_id'],
@@ -548,7 +552,7 @@ class Controller {
                             $document_number = $payment['document_number'],
                             $name = $payment['name'],
                             $phone = $payment['phone'],
-                            $center = 'FONDO DE EMPLEADOS',
+                            $center = str_replace('CAJA ', '', $payment['account_name']),
                             $category_description = 'ABONO',
                             $details = $payment['observations']
                         );
@@ -560,6 +564,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $extension['account_name']),
                             $type_name = 'RECIBO DE CAJA',
                             $type = 'RCPR',
                             $id = $extension['loan_id'],
@@ -572,7 +577,7 @@ class Controller {
                             $document_number = $extension['document_number'],
                             $name = $extension['name'],
                             $phone = $extension['phone'],
-                            $center = 'FONDO DE EMPLEADOS',
+                            $center = str_replace('CAJA ', '', $extension['account_name']),
                             $category_description = 'PRÉSTAMO',
                             $details = $extension['observations']
                         );

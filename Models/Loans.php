@@ -123,9 +123,11 @@ class LoansModel {
                         user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                         user_data.address, user_data.phone,
                         loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
-                        IFNULL(loans.observations, '') AS observations
+                        IFNULL(loans.observations, '') AS observations,
+                        cashbox_accounts.account_id, cashbox_accounts.account_name
                     FROM loans
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                    LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                     WHERE loans.loan_date='$loan_date' AND loans.creation_date='$creation_date' AND loans.worker_id=$worker_id AND loans.status=160
                 "
             )[0];
@@ -315,10 +317,12 @@ class LoansModel {
                         user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                         user_data.address, user_data.phone,
                         loan_payments.received, IFNULL(loan_payments.penalty, 0) AS penalty, loan_payments.interest, loan_payments.balance,
-                        IFNULL(loan_payments.observations, '') AS observations
+                        IFNULL(loan_payments.observations, '') AS observations,
+                        cashbox_accounts.account_id, cashbox_accounts.account_name
                     FROM loan_payments
                     LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                    LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                     WHERE loan_payments.payment_id=$payment_id
                 "
             )[0];
@@ -526,10 +530,12 @@ class LoansModel {
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     SUM(loan_payments.capital) AS paid,
-                    loans.observations
+                    loans.observations,
+                    cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loans
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                 LEFT JOIN (
                     SELECT loan_id, MAX(extension_date) AS extension_date
                     FROM loan_extensions
@@ -551,10 +557,12 @@ class LoansModel {
                     loan_payments.received, loan_payments.penalty, loan_payments.interest, loan_payments.balance,
                     loan_payments.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
-                    user_data.address, user_data.phone
+                    user_data.address, user_data.phone,
+                    cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loan_payments
                 LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                 WHERE loan_payments.payment_id=$payment_id
             "
         );
@@ -570,10 +578,12 @@ class LoansModel {
                     loan_extensions.extra_quantity, loan_extensions.balance,
                     loan_extensions.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
-                    user_data.address, user_data.phone
+                    user_data.address, user_data.phone,
+                    cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loan_extensions
                 LEFT JOIN loans ON loans.loan_id=loan_extensions.loan_id
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                 WHERE loan_extensions.extension_id=$extension_id
             "
         );
