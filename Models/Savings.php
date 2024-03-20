@@ -100,9 +100,11 @@ class SavingsModel {
                         fund_investments.income,
                         total.balance,
                         user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
+                        cashbox_accounts.account_id, cashbox_accounts.account_name,
                         user_data.address, user_data.phone
                     FROM fund_investments
                     INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                    LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_investments.account_id
                     LEFT JOIN (
                         SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
                         FROM fund_investments
@@ -251,10 +253,12 @@ class SavingsModel {
                     fund_withdraws.account_id, fund_withdraws.withdraw_date, fund_withdraws.observations,
                     fund_withdraws.quantity,
                     total.balance,
+                    cashbox_accounts.account_id, cashbox_accounts.account_name,
                     user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_withdraws
                 INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_withdraws.account_id
                 LEFT JOIN (
                     SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
                     FROM fund_investments
@@ -393,35 +397,6 @@ class SavingsModel {
         );
     }
 
-    public static function get_withdraws($filter) {
-
-        $where = "1";
-        $order = "fund_withdraws.withdraw_date DESC";
-
-        if ($filter!=null) {
-
-            if (isset($filter['worker_id']) && $filter['worker_id']!='') {
-
-                $where .= " AND fund_withdraws.worker_id='".$filter['worker_id']."'";
-            }
-        }
-
-        return DB::select(
-            "
-                SELECT
-                    fund_withdraws.withdraw_id,
-                    fund_withdraws.withdraw_date, fund_withdraws.observations, fund_withdraws.quantity,
-                    user_accounts.username, fund_withdraws.creation_date,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM fund_withdraws
-                LEFT JOIN user_accounts ON user_accounts.user_id=fund_withdraws.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=fund_withdraws.status
-                WHERE $where
-                ORDER BY $order
-            "
-        );
-    }
-
     public static function get_revenue($filter, $total, $collected) {
 
         $where = "fund_investments.worker_id!='01' AND (fund_investments.income+fund_investments.revenue-fund_investments.outcome)>0";
@@ -499,16 +474,18 @@ class SavingsModel {
                     fund_investments.investment_date, fund_investments.observations,
                     fund_investments.income,
                     total.balance,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_name,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_investments
                 INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_investments.account_id
                 LEFT JOIN (
-                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                    SELECT worker_id, account_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
                     FROM fund_investments
                     WHERE investment_date<=(SELECT investment_date FROM fund_investments WHERE investment_id=$investment_id)
-                    GROUP BY worker_id
-                ) AS total ON total.worker_id=user_data.document_number
+                    GROUP BY worker_id, account_id
+                ) AS total ON total.worker_id=user_data.document_number AND total.account_id=cashbox_accounts.cashbox_id
                 WHERE fund_investments.investment_id=$investment_id
             "
         );
@@ -523,16 +500,18 @@ class SavingsModel {
                     fund_withdraws.withdraw_date, fund_withdraws.observations,
                     fund_withdraws.quantity,
                     total.balance,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_name,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_withdraws
                 INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_withdraws.account_id
                 LEFT JOIN (
-                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
+                    SELECT worker_id, account_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
                     FROM fund_investments
                     WHERE investment_date<=(SELECT withdraw_date FROM fund_withdraws WHERE withdraw_id=$withdraw_id)
-                    GROUP BY worker_id
-                ) AS total ON total.worker_id=user_data.document_number
+                    GROUP BY worker_id, account_id
+                ) AS total ON total.worker_id=user_data.document_number AND total.account_id=cashbox_accounts.cashbox_id
                 WHERE fund_withdraws.withdraw_id=$withdraw_id
             "
         );
@@ -546,8 +525,11 @@ class SavingsModel {
         if ($filter!=null) {
 
             if (isset($filter['worker_id']) && $filter['worker_id']!='') {
-
                 $where .= " AND fund_investments.worker_id='".$filter['worker_id']."'";
+            }
+
+            if (isset($filter['account']) && $filter['account']!=null) {
+                $where .= " AND fund_investments.account_id=".$filter['account'];
             }
         }
 
@@ -575,6 +557,41 @@ class SavingsModel {
             "
         );
     }
+
+    public static function get_withdraws($filter) {
+
+        $where = "1";
+        $order = "fund_withdraws.withdraw_date DESC";
+
+        if ($filter!=null) {
+
+            if (isset($filter['worker_id']) && $filter['worker_id']!='') {
+                $where .= " AND fund_withdraws.worker_id='".$filter['worker_id']."'";
+            }
+
+            if (isset($filter['account']) && $filter['account']!=null) {
+                $where .= " AND fund_withdraws.account_id=".$filter['account'];
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    fund_withdraws.withdraw_id,
+                    fund_withdraws.withdraw_date, fund_withdraws.observations, fund_withdraws.quantity,
+                    user_accounts.username, fund_withdraws.creation_date,
+                    cashbox_accounts.account_id, cashbox_accounts.account_name,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM fund_withdraws
+                LEFT JOIN user_accounts ON user_accounts.user_id=fund_withdraws.created_by
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_withdraws.account_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=fund_withdraws.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_savings($filter) {
 
         $where_left = "1";

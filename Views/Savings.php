@@ -98,7 +98,7 @@ class SavingsViews extends View {
         );
     }
 
-    public static function form_view_ticket($path, $type_name, $type, $id, $date, $income, $outcome, $balance, $document_type, $document_number, $name, $phone, $center, $category_description, $details) {
+    public static function form_view_ticket($path, $account, $type_name, $type, $id, $date, $income, $outcome, $balance, $document_type, $document_number, $name, $phone, $center, $category_description, $details) {
 
         $loader = new FilesystemLoader(__DIR__ . '/savings');
         $twig = new Environment($loader);
@@ -107,6 +107,7 @@ class SavingsViews extends View {
             'form_view_ticket.html',
             [
                 'path' => $path,
+                'account' => $account,
                 'type_name' => $type_name,
                 'type' => $type,
                 'id' => $id,

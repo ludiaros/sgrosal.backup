@@ -160,6 +160,7 @@ class Controller {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
                                     $path,
+                                    $account = str_replace('CAJA ', '', $investment['account_name']),
                                     $type_name = 'RECIBO DE CAJA',
                                     $type = 'RCAH',
                                     $id = $investment['investment_id'],
@@ -171,7 +172,7 @@ class Controller {
                                     $document_number = $investment['document_number'],
                                     $name = $investment['name'],
                                     $phone = $investment['phone'],
-                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $center = 'AHORRADORES',
                                     $category_description = 'AHORRO',
                                     $details = $investment['observations']
                                 );
@@ -294,6 +295,7 @@ class Controller {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
                                     $path,
+                                    $account = str_replace('CAJA ', '', $investment['account_name']),
                                     $type_name = 'RECIBO DE CAJA',
                                     $type = 'RCAH',
                                     $id = $investment['investment_id'],
@@ -305,7 +307,7 @@ class Controller {
                                     $document_number = $investment['document_number'],
                                     $name = $investment['name'],
                                     $phone = $investment['phone'],
-                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $center = 'AHORRADORES',
                                     $category_description = 'AHORRO',
                                     $details = $investment['observations']
                                 );
@@ -327,6 +329,8 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['account'] = $_SESSION[$appname][$path]['filter']['account'] ?? null;
 
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
@@ -380,6 +384,7 @@ class Controller {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
                                     $path,
+                                    $account = str_replace('CAJA ', '', $withdraw['account_name']),
                                     $type_name = 'COMPROBANTE DE EGRESO',
                                     $type = 'CEAH',
                                     $id = $withdraw['withdraw_id'],
@@ -391,7 +396,7 @@ class Controller {
                                     $document_number = $withdraw['document_number'],
                                     $name = $withdraw['name'],
                                     $phone = $withdraw['phone'],
-                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $center = 'AHORRADORES',
                                     $category_description = 'REINTEGRO',
                                     $details = $withdraw['observations']
                                 );
@@ -413,6 +418,8 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['account'] = $_SESSION[$appname][$path]['filter']['account'] ?? null;
 
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
@@ -444,6 +451,7 @@ class Controller {
                         SavingsViews::open_container($home, $path, $group, $title);
                         SavingsViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $investment['account_name']),
                             $type_name = 'RECIBO DE CAJA',
                             $type = 'RCAH',
                             $id = $investment['investment_id'],
@@ -455,7 +463,7 @@ class Controller {
                             $document_number = $investment['document_number'],
                             $name = $investment['name'],
                             $phone = $investment['phone'],
-                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $center = 'AHORRADORES',
                             $category_description = 'AHORRO',
                             $details = $investment['observations']
                         );
@@ -467,6 +475,7 @@ class Controller {
                         SavingsViews::open_container($home, $path, $group, $title);
                         SavingsViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $withdraw['account_name']),
                             $type_name = 'COMPROBANTE DE EGRESO',
                             $type = 'CEAH',
                             $id = $withdraw['withdraw_id'],
@@ -478,7 +487,7 @@ class Controller {
                             $document_number = $withdraw['document_number'],
                             $name = $withdraw['name'],
                             $phone = $withdraw['phone'],
-                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $center = 'AHORRADORES',
                             $category_description = 'REINTEGRO',
                             $details = $withdraw['observations']
                         );
@@ -492,6 +501,8 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['account'] = $_SESSION[$appname][$path]['filter']['account'] ?? null;
 
                     $filter['worker_id'] = $paths[3];
                     $investments = SavingsModel::get_investments($filter);
