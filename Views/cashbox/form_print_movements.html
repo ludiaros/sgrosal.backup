@@ -20,7 +20,11 @@
             </tr>
         </thead>
         <tbody>
+            {% set income = 0 %}
+            {% set outcome = 0 %}
             {% for movement in movements %}
+            {% set income = income + movement.income %}
+            {% set outcome = outcome + movement.outcome %}
             <tr>
                 <td>
                     {{movement.category_description|raw}}
@@ -31,6 +35,11 @@
             </tr>
             {% endfor %}
         </tbody>
+        <tfoot>
+            <th class="text-end">TOTAL</th>
+            <th class="text-end">{{income > 0 ? '$ ' ~ income|number_format(0, ',', '.') : ''}}</th>
+            <th class="text-end">{{outcome > 0 ? '$ ' ~ outcome|number_format(0, ',', '.') : ''}}</th>
+        </tfoot>
     </table>
     <br/>
     <br/>

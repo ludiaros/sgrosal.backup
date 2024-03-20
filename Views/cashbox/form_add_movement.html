@@ -180,7 +180,7 @@
                             <tr>
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
-                                    <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
+                                    <p class="description-md m-0 p-0">{{((category|first).category_description)|raw}}</p>
                                     <p class="description-md m-0 p-0">{{item.details|raw}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
