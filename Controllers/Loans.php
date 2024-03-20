@@ -185,7 +185,7 @@ class Controller {
                                         $document_number = $loan['document_number'],
                                         $name = $loan['name'],
                                         $phone = $loan['phone'],
-                                        $center = str_replace('CAJA ', '', $loan['account_name']),
+                                        $center = 'DEUDORES',
                                         $category_description = 'PRÉSTAMO',
                                         $details = $loan['observations']
                                     );
@@ -372,7 +372,7 @@ class Controller {
                                         $document_number = $payment['document_number'],
                                         $name = $payment['name'],
                                         $phone = $payment['phone'],
-                                        $center = str_replace('CAJA ', '', $payment['account_name']),
+                                        $center = 'DEUDORES',
                                         $category_description = 'ABONO',
                                         $details = $payment['observations']
                                     );
@@ -468,7 +468,7 @@ class Controller {
                                         $document_number = $loan['document_number'],
                                         $name = $loan['name'],
                                         $phone = $loan['phone'],
-                                        $center = str_replace('CAJA ', '', $loan['account_name']),
+                                        $center = 'DEUDORES',
                                         $category_description = 'PRÉSTAMO',
                                         $details = $_POST['observations']
                                     );
@@ -527,7 +527,7 @@ class Controller {
                             $document_number = $loan[0]['document_number'],
                             $name = $loan[0]['name'],
                             $phone = $loan[0]['phone'],
-                            $center = str_replace('CAJA ', '', $loan['account_name']),
+                            $center = 'DEUDORES',
                             $category_description = 'PRÉSTAMO',
                             $details = $loan[0]['observations']
                         );
@@ -552,7 +552,7 @@ class Controller {
                             $document_number = $payment['document_number'],
                             $name = $payment['name'],
                             $phone = $payment['phone'],
-                            $center = str_replace('CAJA ', '', $payment['account_name']),
+                            $center = 'DEUDORES',
                             $category_description = 'ABONO',
                             $details = $payment['observations']
                         );
@@ -577,7 +577,7 @@ class Controller {
                             $document_number = $extension['document_number'],
                             $name = $extension['name'],
                             $phone = $extension['phone'],
-                            $center = str_replace('CAJA ', '', $extension['account_name']),
+                            $center = 'DEUDORES',
                             $category_description = 'PRÉSTAMO',
                             $details = $extension['observations']
                         );
