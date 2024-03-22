@@ -100,7 +100,7 @@ class SavingsModel {
                         fund_investments.income,
                         total.balance,
                         user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
-                        cashbox_accounts.account_id, cashbox_accounts.account_name,
+                        cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                         user_data.address, user_data.phone
                     FROM fund_investments
                     INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
@@ -253,7 +253,7 @@ class SavingsModel {
                     fund_withdraws.account_id, fund_withdraws.withdraw_date, fund_withdraws.observations,
                     fund_withdraws.quantity,
                     total.balance,
-                    cashbox_accounts.account_id, cashbox_accounts.account_name,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_withdraws
@@ -580,7 +580,7 @@ class SavingsModel {
                     fund_withdraws.withdraw_id,
                     fund_withdraws.withdraw_date, fund_withdraws.observations, fund_withdraws.quantity,
                     user_accounts.username, fund_withdraws.creation_date,
-                    cashbox_accounts.account_id, cashbox_accounts.account_name,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM fund_withdraws
                 LEFT JOIN user_accounts ON user_accounts.user_id=fund_withdraws.created_by

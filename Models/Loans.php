@@ -124,7 +124,7 @@ class LoansModel {
                         user_data.address, user_data.phone,
                         loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                         IFNULL(loans.observations, '') AS observations,
-                        cashbox_accounts.account_id, cashbox_accounts.account_name
+                        cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                     FROM loans
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                     LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
@@ -318,7 +318,7 @@ class LoansModel {
                         user_data.address, user_data.phone,
                         loan_payments.received, IFNULL(loan_payments.penalty, 0) AS penalty, loan_payments.interest, loan_payments.balance,
                         IFNULL(loan_payments.observations, '') AS observations,
-                        cashbox_accounts.account_id, cashbox_accounts.account_name
+                        cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                     FROM loan_payments
                     LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                     LEFT JOIN user_data ON user_data.document_number=loans.worker_id
@@ -531,7 +531,7 @@ class LoansModel {
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     SUM(loan_payments.capital) AS paid,
                     loans.observations,
-                    cashbox_accounts.account_id, cashbox_accounts.account_name
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loans
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
@@ -558,7 +558,7 @@ class LoansModel {
                     loan_payments.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
-                    cashbox_accounts.account_id, cashbox_accounts.account_name
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loan_payments
                 LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
@@ -579,7 +579,7 @@ class LoansModel {
                     loan_extensions.observations,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
-                    cashbox_accounts.account_id, cashbox_accounts.account_name
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loan_extensions
                 LEFT JOIN loans ON loans.loan_id=loan_extensions.loan_id
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id

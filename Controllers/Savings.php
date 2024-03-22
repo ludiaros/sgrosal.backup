@@ -64,7 +64,7 @@ class Controller {
                                         null,                                   //parent_id
                                         $investment['investment_date'],         //movement_date
                                         $investment['user_data_id'],            //worker_id
-                                        $investment['account_id'],              //cashbox_id
+                                        $investment['cashbox_id'],              //cashbox_id
                                         null,                                   //bank_id
                                         'RCAH',                                 //reference_type
                                         $investment['investment_id'],           //reference_id
@@ -102,7 +102,7 @@ class Controller {
                                         null,                                   //parent_id
                                         $withdraw['withdraw_date'],             //movement_date
                                         $withdraw['user_data_id'],              //worker_id
-                                        $withdraw['account_id'],                //cashbox_id
+                                        $withdraw['cashbox_id'],                //cashbox_id
                                         null,                                   //bank_id
                                         'CEAH',                                 //reference_type
                                         $withdraw['withdraw_id'],               //reference_id
@@ -140,7 +140,7 @@ class Controller {
                                 null,                                   //parent_id
                                 $investment['investment_date'],         //movement_date
                                 $investment['user_data_id'],            //worker_id
-                                $investment['account_id'],              //cashbox_id
+                                $investment['cashbox_id'],              //cashbox_id
                                 null,                                   //bank_id
                                 'RCAH',                                 //reference_type
                                 $investment['investment_id'],           //reference_id
@@ -275,7 +275,7 @@ class Controller {
                                 null,                                   //parent_id
                                 $investment['investment_date'],         //movement_date
                                 $investment['user_data_id'],            //worker_id
-                                $investment['account_id'],              //cashbox_id
+                                $investment['cashbox_id'],              //cashbox_id
                                 null,                                   //bank_id
                                 'RCAH',                                 //reference_type
                                 $investment['investment_id'],           //reference_id
@@ -364,7 +364,7 @@ class Controller {
                                 null,                                   //parent_id
                                 $withdraw['withdraw_date'],             //movement_date
                                 $withdraw['user_data_id'],              //worker_id
-                                $withdraw['account_id'],                //cashbox_id
+                                $withdraw['cashbox_id'],                //cashbox_id
                                 null,                                   //bank_id
                                 'CEAH',                                 //reference_type
                                 $withdraw['withdraw_id'],               //reference_id

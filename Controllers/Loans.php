@@ -69,7 +69,7 @@ class Controller {
                                         null,                                   //parent_id
                                         $loan['loan_date'],                     //movement_date
                                         $loan['user_data_id'],                  //worker_id
-                                        $loan['account_id'],                    //cashbox_id
+                                        $loan['cashbox_id'],                    //cashbox_id
                                         null,                                   //bank_id
                                         'CEPR',                                 //reference_type
                                         $loan['loan_id'],                       //reference_id
@@ -108,7 +108,7 @@ class Controller {
                                             null,                                   //parent_id
                                             $cosito['date'],                        //movement_date
                                             $extension['user_data_id'],             //worker_id
-                                            $extension['account_id'],               //cashbox_id
+                                            $extension['cashbox_id'],               //cashbox_id
                                             null,                                   //bank_id
                                             'RCPR',                                 //reference_type
                                             $last_reference,                        //reference_id
@@ -149,7 +149,7 @@ class Controller {
                                     null,                                   //parent_id
                                     $loan['loan_date'],                     //movement_date
                                     $loan['user_data_id'],                  //worker_id
-                                    $loan['account_id'],                    //cashbox_id
+                                    $loan['cashbox_id'],                    //cashbox_id
                                     null,                                   //bank_id
                                     'CEPR',                                 //reference_type
                                     $loan['loan_id'],                       //reference_id
@@ -300,7 +300,7 @@ class Controller {
                                         null,                                   //parent_id
                                         $payment['payment_date'],               //movement_date
                                         $payment['user_data_id'],               //worker_id
-                                        $payment['account_id'],                 //cashbox_id
+                                        $payment['cashbox_id'],                 //cashbox_id
                                         null,                                   //bank_id
                                         'RCPR',                                 //reference_type
                                         $payment['payment_id'],                 //reference_id
@@ -339,7 +339,7 @@ class Controller {
                                     null,                                   //parent_id
                                     $payment['payment_date'],               //movement_date
                                     $payment['user_data_id'],               //worker_id
-                                    $payment['account_id'],                 //cashbox_id
+                                    $payment['cashbox_id'],                 //cashbox_id
                                     null,                                   //bank_id
                                     'RCPR',                                 //reference_type
                                     $payment['payment_id'],                 //reference_id
@@ -378,20 +378,20 @@ class Controller {
                                     );
                                     LoansViews::close_container();
 
-                                    //echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                                 }
                                 else {
-                                    //echo "<script>window.location.href = '$path';</script>";
+                                    echo "<script>window.location.href = '$path';</script>";
                                 }
                             }
                             else {
                                 //ERROR MESSAGE
-                                //echo "<script>window.history.go(-1);</script>";
+                                echo "<script>window.history.go(-1);</script>";
                             }
                         }
                         else {
                             //ERROR MESSAGE
-                            //echo "<script>window.history.go(-1);</script>";
+                            echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -432,7 +432,7 @@ class Controller {
                                     null,                                   //parent_id
                                     $_POST['loan_date'],                    //movement_date
                                     $loan['user_data_id'],                  //worker_id
-                                    $loan['account_id'],                    //cashbox_id
+                                    $loan['cashbox_id'],                    //cashbox_id
                                     null,                                   //bank_id
                                     'RCPR',                                 //reference_type
                                     $_POST['loan_id'],                      //reference_id
