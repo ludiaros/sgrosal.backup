@@ -403,10 +403,12 @@ class LoansModel {
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
                     loans.quantity-SUM(loan_payments.capital) AS balance,
-                    loans.observations
+                    loans.observations,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loans
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                 WHERE loans.loan_id=$loan_id
             "
         )[0];
