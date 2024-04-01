@@ -207,6 +207,54 @@ class Controller {
                     }
                     break;
 
+                case 'query':
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    if (isset($_POST['account'])) {
+                        $_SESSION[$appname][$path]['filter']['account'] = $_POST['account'];
+                    }
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SEARCH') {
+                            if ($_POST['quantity']>0) {
+                                $balance = CashboxModel::pg_get_cashbox_balance(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['account'],
+                                    $_POST['date_end'],
+                                    $_POST['quantity']
+                                );
+
+                                $cashboxes = CashboxModel::get_accounts($filter);
+                                $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
+
+                                $queries = CashboxModel::get_queries($filter);
+
+                                CashboxViews::open_container($home, $path, $group, $title);
+                                CashboxViews::form_query($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $_POST['date_end'], $balance);
+                                CashboxViews::close_container();
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path/query';</script>";
+                            }
+                        }
+                    }
+                    else {
+                        $cashboxes = CashboxModel::get_accounts($filter);
+
+                        $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
+                        $date_end = date('Y-m-d', strtotime("-1 DAYS"));
+
+                        $queries = CashboxModel::get_queries($filter);
+
+                        CashboxViews::open_container($home, $path, $group, $title);
+                        CashboxViews::form_query($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $date_end, $query=null);
+                        CashboxViews::close_container();
+                    }
+                    break;
+
                 case 'transfer':
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
