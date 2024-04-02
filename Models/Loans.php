@@ -85,6 +85,7 @@ class LoansModel {
                     quantity,
                     interest,
                     interest_daily,
+                    weeks,
                     fees,
                     fee,
                     period,
@@ -101,6 +102,7 @@ class LoansModel {
                     $quantity,
                     $interest,
                     $interest/".self::$days[$period].",
+                    ".self::$days[$period] / 7.5.",
                     $fees,
                     $fee,
                     '$period',
@@ -345,11 +347,17 @@ class LoansModel {
 
     public static function update_payment_status($date_end) {
 
-        return DB::update(
+        DB::update(
             "
                 UPDATE loan_payments, loans
                 SET
-                    loan_payments.interest=GREATEST(CEIL((DATEDIFF(LEAST('$date_end', due_date), loan_payments.last_payment))*IFNULL(balance,0)*loans.interest_daily/100), 0),
+                    loan_payments.interest=GREATEST(
+                        CEIL(
+                            CEIL((DATEDIFF(LEAST('$date_end', loan_payments.due_date), loan_payments.last_payment) - 5) / 7.5)
+                            / loans.weeks * IFNULL(balance,0) * loans.interest/100
+                        ),
+                        0
+                    ),
                     loan_payments.penalty=CEIL(IF(DATEDIFF('$date_end', due_date)>5, (DATEDIFF('$date_end', due_date))*IFNULL(balance,0)*loans.interest_daily/100, 0)),
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status),
