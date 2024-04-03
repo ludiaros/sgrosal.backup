@@ -181,7 +181,7 @@ class ControlsModel {
                     ";
                 break;
 
-                case 'PR05':
+                case 'PR06':
                     $where .= "
                     ";
                 break;
@@ -249,7 +249,7 @@ class ControlsModel {
                     ";
                 break;
 
-                case 'PR05':
+                case 'PR06':
                     $where .= "
                     ";
                 break;
