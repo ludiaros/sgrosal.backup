@@ -281,6 +281,7 @@ class Controller {
                             if ($cosito['debi']>0) {
                                 $loan = LoansModel::get_loan($cosito['ref']);
                                 $payment = LoansModel::add_manual_payment(
+                                    $_SESSION[$appname]['profile']['id'],
                                     $cosito['ref'],
                                     $cosito['ndoc'],
                                     $cosito['ultpago'],
@@ -324,65 +325,23 @@ class Controller {
                         }
                     }
                     if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
-                        if ($_POST['received']>0) {
-                            $payment = LoansModel::update_payment(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['payment_id'],
-                                $_POST['loan_id'],
-                                $_POST['payment_date'],
-                                $_POST['received'],
-                                $_POST['observations']
-                            );
-                            if ($payment!=null) {
-                                $movement = CashboxModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],   //created_by
-                                    null,                                   //parent_id
-                                    $payment['payment_date'],               //movement_date
-                                    $payment['user_data_id'],               //worker_id
-                                    $payment['cashbox_id'],                 //cashbox_id
-                                    null,                                   //bank_id
-                                    'RCPR',                                 //reference_type
-                                    $payment['payment_id'],                 //reference_id
-                                    1,                                      //department_id
-                                    null,                                   //cash_reg_id
-                                    null,                                   //as_note
-                                    $movements = [                          //movements
-                                        [
-                                            'type_id'=>3,
-                                            'category_id'=>38,
-                                            'details'=>$payment['observations'],
-                                            'quantity'=>$payment['received']
-                                        ]
-                                    ]
+                        if (isset($_POST['mode']) && $_POST['mode']=='manual') {
+                            if ($_POST['manual_received']>0) {
+                                $payment = LoansModel::add_manual_payment(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['loan_id'],
+                                    null,
+                                    $_POST['last_payment'],
+                                    $_POST['due_date'],
+                                    $_POST['payment_date'],
+                                    $_POST['debt'],
+                                    0,
+                                    $_POST['manual_received'],
+                                    $_POST['manual_capital'],
+                                    $_POST['manual_interest'],
+                                    $_POST['debt'] - $_POST['manual_capital'],
+                                    $_POST['observations']
                                 );
-                                if ($_POST['action']=='PRINT') {
-                                    LoansViews::open_container($home, $path, $group, $title);
-                                    LoansViews::form_view_ticket(
-                                        $path,
-                                        $account = str_replace('CAJA ', '', $payment['account_name']),
-                                        $type_name = 'RECIBO DE CAJA',
-                                        $type = 'RCPR',
-                                        $id = $payment['payment_id'],
-                                        $reff = $payment['loan_id'],
-                                        $date = $payment['payment_date'],
-                                        $income = $payment['received'],
-                                        $outcome = 0,
-                                        $balance = $payment['balance'],
-                                        $document_type = $payment['document_type'],
-                                        $document_number = $payment['document_number'],
-                                        $name = $payment['name'],
-                                        $phone = $payment['phone'],
-                                        $center = 'DEUDORES',
-                                        $category_description = 'ABONO',
-                                        $details = $payment['observations']
-                                    );
-                                    LoansViews::close_container();
-
-                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
-                                }
-                                else {
-                                    echo "<script>window.location.href = '$path';</script>";
-                                }
                             }
                             else {
                                 //ERROR MESSAGE
@@ -390,8 +349,75 @@ class Controller {
                             }
                         }
                         else {
+                            if ($_POST['received']>0) {
+                                $payment = LoansModel::update_payment(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['payment_id'],
+                                    $_POST['loan_id'],
+                                    $_POST['payment_date'],
+                                    $_POST['received'],
+                                    $_POST['observations']
+                                );
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        if ($payment!=null) {
+                            $movement = CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],   //created_by
+                                null,                                   //parent_id
+                                $payment['payment_date'],               //movement_date
+                                $payment['user_data_id'],               //worker_id
+                                $payment['cashbox_id'],                 //cashbox_id
+                                null,                                   //bank_id
+                                'RCPR',                                 //reference_type
+                                $payment['payment_id'],                 //reference_id
+                                1,                                      //department_id
+                                null,                                   //cash_reg_id
+                                null,                                   //as_note
+                                $movements = [                          //movements
+                                    [
+                                        'type_id'=>3,
+                                        'category_id'=>38,
+                                        'details'=>$payment['observations'],
+                                        'quantity'=>$payment['received']
+                                    ]
+                                ]
+                            );
+                            if ($_POST['action']=='PRINT') {
+                                LoansViews::open_container($home, $path, $group, $title);
+                                LoansViews::form_view_ticket(
+                                    $path,
+                                    $account = str_replace('CAJA ', '', $payment['account_name']),
+                                    $type_name = 'RECIBO DE CAJA',
+                                    $type = 'RCPR',
+                                    $id = $payment['payment_id'],
+                                    $reff = $payment['loan_id'],
+                                    $date = $payment['payment_date'],
+                                    $income = $payment['received'],
+                                    $outcome = 0,
+                                    $balance = $payment['balance'],
+                                    $document_type = $payment['document_type'],
+                                    $document_number = $payment['document_number'],
+                                    $name = $payment['name'],
+                                    $phone = $payment['phone'],
+                                    $center = 'DEUDORES',
+                                    $category_description = 'ABONO',
+                                    $details = $payment['observations']
+                                );
+                                LoansViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                        }
+                        else {
                             //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
+                            //echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {

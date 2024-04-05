@@ -129,6 +129,25 @@ window.addEvent(
                 }
             );
         }
+        if (document.querySelector('#manual-payment') != null) {
+            console.log(document.querySelector('input[name=manual_received]'));
+            document.querySelector('input[name=manual_capital]').addEvent(
+                'keyup',
+                function (e) {
+                    const capital = Number(document.querySelector('input[name=manual_capital]').value.replace('.', ''));
+                    const interest = Number(document.querySelector('input[name=manual_interest]').value.replace('.', ''));
+                    document.querySelector('input[name=manual_received]').value = formatNumber(capital + interest).toString();
+                }
+            );
+            document.querySelector('input[name=manual_interest]').addEvent(
+                'keyup',
+                function (e) {
+                    const capital = Number(document.querySelector('input[name=manual_capital]').value.replace('.', ''));
+                    const interest = Number(document.querySelector('input[name=manual_interest]').value.replace('.', ''));
+                    document.querySelector('input[name=manual_received]').value = formatNumber(capital + interest).toString();
+                }
+            );
+        }
 
         if ($('button-preview') != null) {
             $('button-preview').set(

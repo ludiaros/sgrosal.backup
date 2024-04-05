@@ -171,7 +171,7 @@ class LoansModel {
         }
     }
 
-    public static function add_manual_payment($loan_id, $mng_reference, $last_payment, $due_date, $payment_date, $debt, $expected, $received, $capital, $interest, $balance, $observations) {
+    public static function add_manual_payment($updated_by, $loan_id, $mng_reference, $last_payment, $due_date, $payment_date, $debt, $expected, $received, $capital, $interest, $balance, $observations) {
 
         $uuid = uniqid('RO');
 
@@ -211,7 +211,7 @@ class LoansModel {
                     $balance,
                     '$observations',
                     '$uuid',
-                    1,
+                    $updated_by,
                     NOW(),
                     167
                 )
@@ -227,10 +227,12 @@ class LoansModel {
                     user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loan_payments.received, IFNULL(loan_payments.penalty, 0) AS penalty, loan_payments.interest, loan_payments.balance,
-                    IFNULL(loan_payments.observations, '') AS observations
+                    IFNULL(loan_payments.observations, '') AS observations,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name
                 FROM loan_payments
                 LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=loans.account_id
                 WHERE loan_payments.uuid='$uuid'
             "
         );
@@ -665,18 +667,21 @@ class LoansModel {
 
         self::update_payment_status($date_end);
 
-        $where = "loan_id=$loan_id";
-        $order = "loan_payments.due_date DESC, loan_payments.balance ASC";
+        $where = "loan_payments.loan_id=$loan_id";
+        $order = "loan_payments.status ASC, loan_payments.due_date DESC, loan_payments.balance ASC";
 
         return DB::select(
             "
                 SELECT
-                    payment_id,
-                    due_date, payment_date,
-                    expected, received, capital, interest, balance, penalty,
+                    loan_payments.payment_id,
+                    loan_payments.last_payment, loan_payments.due_date, loan_payments.payment_date,
+                    loan_payments.expected, loan_payments.received,
+                    loan_payments.capital, loan_payments.interest, loan_payments.penalty, loan_payments.balance,
+                    CONCAT('+', loans.period) AS period,
                     updated.username AS updated_by, loan_payments.update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM loan_payments
+                LEFT JOIN loans ON loans.loan_id=loan_payments.loan_id
                 LEFT JOIN user_accounts AS updated ON updated.user_id=loan_payments.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=loan_payments.status
                 WHERE $where
