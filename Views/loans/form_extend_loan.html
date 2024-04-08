@@ -40,6 +40,15 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day me-1"></i> Primer pago</label>
+                        <input class="form-control p-0 px-2" type="date" id="start_date" name="start_date" max="{{'now'|date_modify('+29 DAY')|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name|raw}}" readonly />
                     </div>
@@ -127,6 +136,7 @@
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>Fecha pago<br/>Fecha límite</th>
+                                <th class="text-center">Días</th>
                                 <th class="quantity">Cuota</th>
                                 <th class="quantity">Interés</th>
                                 <th class="quantity">Capital</th>

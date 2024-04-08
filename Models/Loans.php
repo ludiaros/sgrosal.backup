@@ -469,12 +469,13 @@ class LoansModel {
         ];
     }
 
-    public static function get_projection($loan) {
+    public static function get_projection($loan, $start_date) {
 
         $period = explode(' ', $loan['period']);
 
         $projection = [
             'loan_date' => $loan['last_extension'],
+            'start_date' => $start_date,
             'document_type' => $loan['document_type'],
             'document_number' => $loan['document_number'],
             'name' => $loan['name'],
@@ -487,13 +488,13 @@ class LoansModel {
         return self::calculate_projection($loan['last_extension'], $period, $loan['quantity'], $loan['interest'], $loan['fee'], $projection);
     }
 
-    public static function get_manual_projection($document_type, $document_number, $name, $due_date, $period, $quantity, $interest, $fees, $fee) {
+    public static function get_manual_projection($document_type, $document_number, $name, $due_date, $start_date, $period, $quantity, $interest, $fees, $fee) {
 
         $period = explode(' ', $period);
 
         $projection = [
             'loan_date' => $due_date,
-            'last_payment' => $due_date,
+            'start_date' => $start_date,
             'document_type' => $document_type,
             'document_number' => $document_number,
             'name' => $name,
@@ -508,12 +509,45 @@ class LoansModel {
 
     private static function calculate_projection($due_date, $period, $balance, $interest, $fee, $projection) {
 
-        while ($balance>0) {
+        if ($projection['start_date']!='') {
+            $weeks = ($period[0]." ".$period[1] == '1 MONTH' ? 4 : 2);
 
             $fee = min($fee, ceil($balance*(1+($interest/100))/50)*50);
 
+            $due_date = $projection['start_date'];
+            $max_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string("5 DAYS")), 'Y-m-d');
+
+            $days = date_create($projection['loan_date'])->diff(date_create($due_date))->format('%a');
+            $months = floor($days / 7.5) / $weeks;
+
+            $interests = $months * $balance * $interest/100;
+            $capital = $fee - $interests;
+            $balance = $balance - $capital;
+
+            $projection['payments'][] = [
+                'due_date'=>$due_date,
+                'max_date'=>$max_date,
+                'days'=>$days,
+                'interests'=>$interests,
+                'capital'=>$capital,
+                'balance'=>$balance,
+                'fee'=>$fee
+            ];
+        }
+
+        while ($balance>0) {
+            $weeks = ($period[0]." ".$period[1] == '1 MONTH' ? 4 : 2);
+
+            $fee = min($fee, ceil($balance*(1+($interest/100))/50)*50);
+
+            $date_ini = date_create($due_date);
+
             $due_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string($period[0]." ".$period[1]."S")), 'Y-m-d');
             $max_date = date_format(date_add(date_create($due_date), date_interval_create_from_date_string("5 DAYS")), 'Y-m-d');
+
+            $date_end = date_create($due_date);
+            $days = (int) $date_end->diff($date_ini)->format('%a') + 2;
+            $days = floor($days / 7.5) / $weeks * 30;
 
             $interests = $balance * $interest/100;
             $capital = $fee - $interests;
@@ -522,6 +556,7 @@ class LoansModel {
             $projection['payments'][] = [
                 'due_date'=>$due_date,
                 'max_date'=>$max_date,
+                'days'=>$days,
                 'interests'=>$interests,
                 'capital'=>$capital,
                 'balance'=>$balance,

@@ -234,6 +234,7 @@ class Controller {
                                 $worker['document_number'],
                                 $worker['name'],
                                 $_POST['loan_date'],
+                                $_POST['start_date'],
                                 $_POST['period'],
                                 $_POST['quantity'],
                                 $_POST['interest'],
@@ -245,7 +246,7 @@ class Controller {
                             LoansViews::form_view_projection($path, $projection);
                             LoansViews::close_container();
 
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                            //echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                         }
                         else {
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -617,7 +618,7 @@ class Controller {
                     if ($paths[3]=='loan') {
                         $loan = LoansModel::get_loan($paths[4]);
                         if ($loan!=null) {
-                            $projection = LoansModel::get_projection($loan[0]);
+                            $projection = LoansModel::get_projection($loan[0], '');
 
                             LoansViews::open_container($home, $path, $group, $title);
                             LoansViews::form_view_projection($path, $projection);
@@ -632,7 +633,7 @@ class Controller {
                     if ($paths[3]=='extension') {
                         $loan = LoansModel::get_loan($paths[4]);
                         if ($loan!=null) {
-                            $projection = LoansModel::get_projection($loan[0]);
+                            $projection = LoansModel::get_projection($loan[0], $_POST['start_date']);
 
                             LoansViews::open_container($home, $path, $group, $title);
                             LoansViews::form_view_projection($path, $projection);

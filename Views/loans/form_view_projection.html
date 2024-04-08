@@ -12,6 +12,7 @@
             <tr>
                 <th class="text-end">Cuota</th>
                 <th class="text-center">Fecha</th>
+                <th class="text-center">Días</th>
                 <th class="text-end">Abono</th>
                 <th class="text-end">Inter&eacute;s</th>
                 <th class="text-end">Capital</th>
@@ -22,6 +23,7 @@
             <tr>
                 <td></td>
                 <td class="text-center">{{projection.loan_date|date('d/M/Y')}}</td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -37,6 +39,7 @@
             <tr>
                 <td class="text-end">{{i + 1}}</td>
                 <td class="text-center">{{payment.due_date|date('d/M/Y')}}</td>
+                <td class="text-center">{{payment.days}}</td>
                 <td class="text-end">$ {{payment.fee|number_format(0, ',', '.')}}</td>
                 <td class="text-end">$ {{payment.interests|number_format(0, ',', '.')}}</td>
                 <td class="text-end">$ {{payment.capital|number_format(0, ',', '.')}}</td>
