@@ -276,7 +276,7 @@ window.addEvent(
             var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
             $('fees').value = fees;
 
-            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+            var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
             render_payments(payments, $('payments').getElement('tbody'));
 
             $$('input').each(
@@ -293,13 +293,24 @@ window.addEvent(
                             if (keyup.target.id=='fee') {
                                 var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
                                 $('fees').value = fees;
-                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 render_payments(payments, $('payments').getElement('tbody'));
                             }
                             else {
                                 var fee = calculate_fee($('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 $('fee').value = fee;
-                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                        }
+                    );
+                    input.addEvent(
+                        'change',
+                        function(keyup) {
+                            if (keyup.target.id=='start_date') {
+                                var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 render_payments(payments, $('payments').getElement('tbody'));
                             }
                         }
@@ -309,7 +320,7 @@ window.addEvent(
             $('period').addEvent(
                 'change',
                 function() {
-                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                    var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                     render_payments(payments, $('payments').getElement('tbody'));
                 }
             );
@@ -320,7 +331,7 @@ window.addEvent(
             var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
             $('fees').value = fees;
 
-            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+            var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
             render_payments(payments, $('payments').getElement('tbody'));
 
             $$('input').each(
@@ -337,13 +348,24 @@ window.addEvent(
                             if (keyup.target.id=='fee') {
                                 var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
                                 $('fees').value = fees;
-                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 render_payments(payments, $('payments').getElement('tbody'));
                             }
                             else {
                                 var fee = calculate_fee($('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 $('fee').value = fee;
-                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                        }
+                    );
+                    input.addEvent(
+                        'change',
+                        function(keyup) {
+                            if (keyup.target.id=='start_date') {
+                                var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 render_payments(payments, $('payments').getElement('tbody'));
                             }
                         }
@@ -353,7 +375,7 @@ window.addEvent(
             $('period').addEvent(
                 'change',
                 function() {
-                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                    var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                     render_payments(payments, $('payments').getElement('tbody'));
                 }
             );
@@ -366,7 +388,7 @@ window.addEvent(
             var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
             $('fees').value = fees;
 
-            var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+            var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
             render_payments(payments, $('payments').getElement('tbody'));
 
             $$('input').each(
@@ -386,13 +408,24 @@ window.addEvent(
                             if (keyup.target.id=='fees') {
                                 var fee = calculate_fee($('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 $('fee').value = fee;
-                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 render_payments(payments, $('payments').getElement('tbody'));
                             }
                             else {
                                 var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
                                 $('fees').value = fees;
-                                var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                                render_payments(payments, $('payments').getElement('tbody'));
+                            }
+                        }
+                    );
+                    input.addEvent(
+                        'change',
+                        function(keyup) {
+                            if (keyup.target.id=='start_date') {
+                                var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
+                                $('fees').value = fees;
+                                var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                                 render_payments(payments, $('payments').getElement('tbody'));
                             }
                         }
@@ -402,7 +435,7 @@ window.addEvent(
             $('period').addEvent(
                 'change',
                 function() {
-                    var payments = calculate_payments($('loan_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
+                    var payments = calculate_payments($('loan_date').value, $('start_date').value, $('period').value, $('quantity').value.replaceAll('.', ''), $('interest').value, $('fees').value);
                     render_payments(payments, $('payments').getElement('tbody'));
                 }
             );
@@ -1175,18 +1208,48 @@ function calculate_fees(quantity, interest, fee) {
     return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.001) * 0.001;
 }
 
-function calculate_payments(due_date, period, balance, interest, fees) {
+function calculate_payments(due_date, start_date, period, balance, interest, fees) {
+    const weeks = (period == '1 MONTH' ? 4 : 2);
     period = period.split(" ");
     var fee = calculate_fee(balance, interest, fees);
     var payments = [];
+
+    if (start_date) {
+        fee = Math.min(Math.ceil(fee/50)*50, Math.ceil(balance*(1+(interest/100))/50)*50);
+
+        const loan_date = moment(due_date, "YYYY-MM-DD");
+        start_date = moment(start_date, "YYYY-MM-DD");
+
+        due_date = start_date.format('YYYY-MM-DD');
+        max_date = moment(start_date).add(5, 'DAY').format('YYYY-MM-DD');
+
+        const days = moment.duration(start_date.diff(loan_date)).asDays();
+        const months = Math.floor(days / 7.5) / weeks;
+
+        var interests = months * balance * interest/100;
+        var capital = fee - interests;
+
+        balance = balance - capital;
+        payments.push({due_date: due_date, max_date: max_date, days: days, interests: interests, capital: capital, balance: balance, fee: fee});
+    }
+
     while (balance>0) {
         fee = Math.min(Math.ceil(fee/50)*50, Math.ceil(balance*(1+(interest/100))/50)*50);
+
+        const date_ini = moment(due_date, 'YYYY-MM-DD');
+
         due_date = moment(due_date).add(period[0], period[1]).format('YYYY-MM-DD');
         max_date = moment(due_date).add(5, 'DAY').format('YYYY-MM-DD');
+        const date_end = moment(due_date, 'YYYY-MM-DD');
+
+        let days = moment.duration(date_end.diff(date_ini)).asDays() + 2; //El +2 es para corregir los dias de febrero
+        days = Math.floor(days / 7.5) / weeks * 30;
+
         var interests = balance * interest/100;
         var capital = fee - interests;
+
         balance = balance - capital;
-        payments.push({due_date: due_date, max_date: max_date, interests: interests, capital: capital, balance: balance, fee: fee});
+        payments.push({due_date: due_date, max_date: max_date, days: days, interests: interests, capital: capital, balance: balance, fee: fee});
     }
 
     return payments;
@@ -1197,6 +1260,7 @@ function render_payments(payments, tbody) {
     payments.forEach(payment => {
         rows += "<tr>";
         rows += "<td>" + payment.due_date + "<br/>" + payment.max_date + "</td>";
+        rows += "<td class='text-center'>" + payment.days + "</td>";
         rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.fee.toFixed(2)) + "</td>";
         rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.interests.toFixed(2)) + "</td>";
         rows += "<td class='quantity'>$ " + Intl.NumberFormat('es-CO').format(payment.capital.toFixed(2)) + "</td>";
