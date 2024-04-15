@@ -202,6 +202,9 @@ class ControlsModel {
             if (isset($filter['control_id'])) {
                 $where .= " AND inventory_control_items.control_id=".$filter['control_id'];
             }
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND inventory_controls.control_date<='".$filter['date_end']."'";
+            }
         }
 
         return DB::select(
