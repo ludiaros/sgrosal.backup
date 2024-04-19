@@ -70,9 +70,10 @@ class LoansModel {
         return $data;
     }
 
-    public static function add_loan($created_by, $account_id, $loan_date, $worker_id, $quantity, $interest, $fees, $fee, $period, $observations) {
+    public static function add_loan($created_by, $account_id, $loan_date, $start_date, $worker_id, $quantity, $interest, $fees, $fee, $period, $observations) {
 
         $creation_date = date('Y-m-d H:i:s');
+        $start_date = ($start_date!='' ? $start_date : date('Y-m-d', strtotime($period, strtotime($loan_date))));
 
         $i = (float) $interest / 100;
 
@@ -81,6 +82,7 @@ class LoansModel {
                 INSERT INTO loans(
                     account_id,
                     loan_date,
+                    start_date,
                     worker_id,
                     quantity,
                     interest,
@@ -98,6 +100,7 @@ class LoansModel {
                 VALUES (
                     '$account_id',
                     '$loan_date',
+                    '$start_date',
                     $worker_id,
                     $quantity,
                     $interest,
@@ -121,7 +124,7 @@ class LoansModel {
                 "
                     SELECT
                         loans.loan_id,
-                        loans.account_id, loans.loan_date,
+                        loans.account_id, loans.loan_date, loans.start_date,
                         user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                         user_data.address, user_data.phone,
                         loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,
@@ -134,7 +137,7 @@ class LoansModel {
                 "
             )[0];
 
-            self::add_payment($loan['loan_id'], $loan['loan_date'], $loan['loan_date'], $loan['period'], $loan['fee'], $loan['quantity'], 0, $i*$loan['quantity'], $i);
+            self::add_payment($loan['loan_id'], $loan['loan_date'], $loan['start_date'], $loan['period'], $loan['fee'], $loan['quantity'], 0, $i*$loan['quantity'], $i);
 
             return $loan;
         }
@@ -163,7 +166,8 @@ class LoansModel {
 
         if ($loan!=null && $payment!=null) {
             if ($payment['balance']>0) {
-                self::add_payment($loan_id, $payment['payment_date'], $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
+                $due_date = date('Y-m-d', strtotime($loan['period'], strtotime($payment['due_date'])));
+                self::add_payment($loan_id, $payment['payment_date'], $due_date, $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
             }
             else {
                 DB::update("UPDATE loans SET status=162 WHERE loan_id=$loan_id");
@@ -261,7 +265,7 @@ class LoansModel {
                     VALUES (
                         $loan_id,
                         '$payment_date',
-                        IF($penalty>0, DATE_ADD('$payment_date', INTERVAL $period), DATE_ADD('$due_date', INTERVAL $period)),
+                        IF($penalty>0, DATE_ADD('$payment_date', INTERVAL $period), '$due_date'),
                         $expected,
                         0,
                         0,
@@ -339,7 +343,8 @@ class LoansModel {
                 "
             )[0];
 
-            self::add_payment($loan_id, $payment['payment_date'], $payment['due_date'], $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
+            $due_date = date('Y-m-d', strtotime($loan['period'], strtotime($payment['due_date'])));
+            self::add_payment($loan_id, $payment['payment_date'], $due_date, $loan['period'], $loan['fee'], $payment['balance'], $payment['penalty'], $payment['interest'], $loan['interest']/100);
 
             return $payment;
         }
@@ -469,13 +474,13 @@ class LoansModel {
         ];
     }
 
-    public static function get_projection($loan, $start_date) {
+    public static function get_projection($loan) {
 
         $period = explode(' ', $loan['period']);
 
         $projection = [
             'loan_date' => $loan['last_extension'],
-            'start_date' => $start_date,
+            'start_date' => $loan['start_date'],
             'document_type' => $loan['document_type'],
             'document_number' => $loan['document_number'],
             'name' => $loan['name'],
@@ -572,7 +577,8 @@ class LoansModel {
         return DB::select(
             "
                 SELECT
-                    loans.loan_id, loans.loan_date, loans.last_extension, loans.last_payment,
+                    loans.loan_id, loans.loan_date, loans.start_date,
+                    loans.last_extension, loans.last_payment,
                     user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period,

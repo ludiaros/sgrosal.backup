@@ -54,6 +54,7 @@ class Controller {
                                     $_SESSION[$appname]['profile']['id'],
                                     9,
                                     $cosito['date'],
+                                    $cosito['date'],
                                     $cosito['worker_id'],
                                     $cosito['debi'],
                                     0,
@@ -135,6 +136,7 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['account_id'],
                                 $_POST['loan_date'],
+                                $_POST['start_date'],
                                 $_POST['worker_id'],
                                 $_POST['quantity'],
                                 $_POST['interest'],
@@ -541,7 +543,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
-                            $account = str_replace('CAJA ', '', $loan['account_name']),
+                            $account = str_replace('CAJA ', '', $loan[0]['account_name']),
                             $type_name = 'COMPROBANTE DE EGRESO',
                             $type = 'CEPR',
                             $id = $loan[0]['loan_id'],
@@ -618,7 +620,7 @@ class Controller {
                     if ($paths[3]=='loan') {
                         $loan = LoansModel::get_loan($paths[4]);
                         if ($loan!=null) {
-                            $projection = LoansModel::get_projection($loan[0], '');
+                            $projection = LoansModel::get_projection($loan[0]);
 
                             LoansViews::open_container($home, $path, $group, $title);
                             LoansViews::form_view_projection($path, $projection);
@@ -633,7 +635,7 @@ class Controller {
                     if ($paths[3]=='extension') {
                         $loan = LoansModel::get_loan($paths[4]);
                         if ($loan!=null) {
-                            $projection = LoansModel::get_projection($loan[0], $_POST['start_date']);
+                            $projection = LoansModel::get_projection($loan[0]);
 
                             LoansViews::open_container($home, $path, $group, $title);
                             LoansViews::form_view_projection($path, $projection);
