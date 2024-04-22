@@ -6,7 +6,7 @@ class HandbooksModel {
 
     public static function add_handbook($created_by, $department_id, $position_name, $handbook_title, $handbook_description) {
 
-        $status = DB::insert(
+        DB::insert(
             "
                 INSERT INTO handbooks (
                     department_id,
@@ -28,8 +28,6 @@ class HandbooksModel {
                 )
             "
         );
-
-        return $status;
     }
 
     public static function edit_handbook($user_id, $handbook_id, $content) {
@@ -45,7 +43,7 @@ class HandbooksModel {
 
     public static function delete_handbook($handbook_id) {
 
-        return DB::update(
+        DB::update(
             "
                 UPDATE handbooks
                 SET status=114
@@ -197,54 +195,6 @@ class HandbooksModel {
             self::update_handbook_section($home, $user_id, $section['hb_section_id'], html_entity_decode($section['section_content']));
         }
     }
-
-    public static function export_handbook($home, $handbook, $chapters) {
-
-        require_once __DIR__ . '/../vendor/autoload.php';
-
-        $phpWord = new \PhpOffice\PhpWord\PhpWord();
-
-        $section = $phpWord->addSection();
-
-        $header = $section->addHeader();
-        $table = $header->addTable(['borderColor'=>'C0C0C0', 'borderSize'=>5]);
-        $table->addRow();
-        $table->addCell(1500, ['valign'=>'center'])->addImage(
-            "$home/Resources/img/logo.png",
-            ['height'=>52, 'align'=>'center']
-        );
-        $table->addCell(5000, ['valign'=>'center'])->addText(
-            "ARTESANÍAS Y VIVERO EL ROSAL S.A.S.<w:br/>NIT.900.485.012-4<w:br/><w:br/>".strtoupper(html_entity_decode($handbook['handbook_title'])),
-            ['bold'=>TRUE],
-            ['align'=>'center']
-        );
-        $table->addCell(2500, ['valign'=>'center'])->addText(
-            "CÓDIGO: VR-ADM-A00<w:br/>VERSIÓN: 1.0<w:br/><w:br/>FECHA: ".date("d/m/Y", strtotime($handbook['creation_date'])),
-            ['bold'=>TRUE]
-        );
-
-        $section->addText(
-            "MANUAL No. ".$handbook['handbook_id'].": ".strtoupper(html_entity_decode($handbook['handbook_description'])),
-            ['bold'=>TRUE],
-            ['align'=>'start']
-        );
-
-        $section->addTextBreak();
-
-        foreach ($chapters as $chapter) {
-
-            $section->addText($chapter['section_index']." ".$chapter['section_title'], ['bold'=>TRUE]);
-            $section->addText($chapter['section_content']!="" ? str_replace(file_get_contents($chapter['section_content']), '<img ', '<img referrerpolicy="no-referrer" ') : "");
-        }
-
-        $filename = "files/MANUAL_".$handbook['handbook_id'].".docx";
-        // Saving the document as OOXML file...
-        $writer = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'Word2007');
-        $writer->save($filename);
-
-        return $filename;
-    }
-
     public static function get_handbook_sections($handbook_id) {
 
         $where = "handbook_sections.handbook_id=$handbook_id AND handbook_sections.status=113";
@@ -368,7 +318,11 @@ class HandbooksModel {
 
                 case 'IV01':
                     $where .= "
-                        AND handbooks.position_name='AUXILIAR DE INVENTARIO'
+                        AND (
+                            handbooks.position_name='AUXILIAR DE INVENTARIO'
+                            OR
+                            handbooks.position_name='AUXILIAR DE TESORERIA'
+                        )
                     ";
                 break;
 
