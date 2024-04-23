@@ -21,11 +21,6 @@ class CashboxModel {
                 self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
                 //$category_id = 28;
             }
-            if ($category_id==45 && $parent_id==null) {
-                $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 28, $department_id, $cash_reg_id, $details, $creation_date);
-                self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
-                //$category_id = 28;
-            }
             elseif ($category_id==35 && $parent_id==null) {
                 $parent = self::insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, 42, $department_id, $cash_reg_id, $details, $creation_date);
                 self::insert_movement($created_by, $movement_date, $parent[0]['movement_id'], $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date);
@@ -41,11 +36,11 @@ class CashboxModel {
             $results[] = DB::select(
                 "
                     SELECT
-                        movements.movement_id, movements.movement_date,
+                        movements.movement_id, movements.movement_date, movements.uuid,
                         cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                         bank_accounts.bank_id, bank_accounts.bank_name,
                         movement_types.type_id, movement_types.type_description,
-                        movement_categories.category_id, movement_categories.category_description,
+                        movement_categories.category_id, movement_categories.category_description, movement_categories.accounts,
                         movements.details,
                         user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
                         departments.department_id, departments.department_name,
@@ -67,11 +62,12 @@ class CashboxModel {
                 "
             )[0] ?? [];
         }
-
         return $results;
     }
 
     private static function insert_movement($created_by, $movement_date, $parent_id, $cashbox_id, $bank_id, $reference_type, $reference_id, $quantity, $as_note, $worker_id, $type_id, $category_id, $department_id, $cash_reg_id, $details, $creation_date) {
+
+        $uuid = uniqid('RO');
 
         $return = DB::insert(
             "
@@ -92,6 +88,7 @@ class CashboxModel {
                     outcome,
                     paid,
                     as_note,
+                    uuid,
                     created_by,
                     creation_date,
                     status
@@ -113,6 +110,7 @@ class CashboxModel {
                     (SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     ".($as_note!=null ? "0" : "(SELECT accountable FROM movement_categories WHERE category_id=$category_id)").",
                     ".($as_note!=null ? 'TRUE' : 'FALSE').",
+                    '$uuid',
                     $created_by,
                     '$creation_date',
                     (SELECT IF(".($as_note!=null ? 'TRUE' : 'FALSE').", 121, IFNULL(default_status, 120)) FROM movement_categories WHERE category_id=$category_id)
@@ -210,7 +208,7 @@ class CashboxModel {
         $movement = DB::select(
             "
                 SELECT
-                    movements.movement_id, movements.movement_date,
+                    movements.movement_id, movements.movement_date, movements.uuid,
                     movement_types.type_id, movement_types.type_description,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
@@ -988,11 +986,11 @@ class CashboxModel {
         return DB::select(
             "
                 SELECT
-                    movements.movement_id, movements.movement_date,
+                    movements.movement_id, movements.movement_date, movements.uuid,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
                     bank_accounts.bank_id, bank_accounts.bank_name,
                     movement_types.type_id, movement_types.type_description,
-                    movement_categories.category_id, movement_categories.category_description,
+                    movement_categories.category_id, movement_categories.category_description, movement_categories.accounts,
                     movements.reference_type, movements.reference_id,
                     movements.details,
                     user_data.user_data_id, user_data.user_data_id AS requested_id, user_data.document_type, user_data.document_number, user_data.phone, user_data.name AS requested_by,
@@ -1029,7 +1027,7 @@ class CashboxModel {
         return DB::select(
             "
                 SELECT
-                    movements.movement_id, movements.movement_date, movements.paid,
+                    movements.movement_id, movements.movement_date, movements.uuid, movements.paid,
                     movements.parent_id,
                     movements.reference_type, movements.reference_id,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,

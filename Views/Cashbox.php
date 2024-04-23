@@ -128,7 +128,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_edit_movement($path, $movement, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories) {
+    public static function form_edit_movement($path, $movement, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $transactions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -144,7 +144,8 @@ class CashboxViews extends View {
                 'departments' => $departments,
                 'cash_regs' => $cash_regs,
                 'types' => $types,
-                'categories' => $categories
+                'categories' => $categories,
+                'transactions' => $transactions
             ]
         );
     }

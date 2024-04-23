@@ -9,6 +9,7 @@ class Controller {
         include_once("./Models/Utilities.php");
         include_once("./Models/Cashbox.php");
         include_once("./Models/Workers.php");
+        include_once("./Models/Accounts.php");
         include_once("./Models/Users.php");
         include_once("./Views/Cashbox.php");
 
@@ -52,7 +53,7 @@ class Controller {
                     }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='ADD') {
-                            if ($_POST['type_id']!=0 && $_POST['category_id']!=0 && $_POST['quantity']!=0) {
+                            if ($_POST['type_id']!=0 && $_POST['category_id']!=0) {
                                 $_SESSION[$appname][$path]['resume']['movement_date'] = $_POST['movement_date'];
                                 $_SESSION[$appname][$path]['resume']['worker_id'] = $_POST['worker_id'];
                                 $_SESSION[$appname][$path]['resume']['worker_name'] = $_POST['worker_name'];
@@ -64,14 +65,19 @@ class Controller {
                                 $_SESSION[$appname][$path]['resume']['last_type'] = $_POST['type_id'];
                                 $_SESSION[$appname][$path]['resume']['last_category'] = $_POST['category_id'];
 
-                                if ($_POST['quantity']!=0) {
-                                    $_SESSION[$appname][$path]['movements'][] = [
-                                        'type_id'=>$_POST['type_id'],
-                                        'category_id'=>$_POST['category_id'],
-                                        'details'=>$_POST['details'],
-                                        'quantity'=>$_POST['quantity']
-                                    ];
-                                }
+                                $_SESSION[$appname][$path]['movements'][] = [
+                                    'type_id'=>$_POST['type_id'],
+                                    'category_id'=>$_POST['category_id'],
+                                    'details'=>$_POST['details'],
+                                    'quantity'=>$_POST['quantity']
+                                ];
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error al guardar",
+                                    "message"=>"Verifique los datos e intente nuevamente"
+                                ];
                             }
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
@@ -98,6 +104,12 @@ class Controller {
                                         "title"=>"Guardado",
                                         "message"=>"Guardado correctamente"
                                     ];
+
+                                    AccountsModel::add_from_movements(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $movements
+                                    );
+
                                     if ($_POST['action']=='PRINT') {
                                         if (count($movements)>0) {
                                             CashboxViews::open_container($home, $path, $group, $title);
@@ -349,32 +361,51 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        $movement = CashboxModel::edit_movement(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['movement_id'],
-                            $_POST['movement_date'],
-                            $_POST['cashbox_id'],
-                            $_POST['bank_id'],
-                            $_POST['reference_type'],
-                            $_POST['reference_id'],
-                            $_POST['quantity'],
-                            (isset($_POST['as_note']) ? $_POST['as_note'] : null),
-                            $_POST['worker_id'],
-                            $_POST['type_id'],
-                            $_POST['category_id'],
-                            $_POST['department_id'],
-                            $_POST['cash_reg_id'],
-                            $_POST['details']
-                        );
-                        if ($_POST['action']=='PRINT') {
+                        if (in_array($_POST['action'], ['SAVE', 'PRINT'])) {
+                            $movement = CashboxModel::edit_movement(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['movement_id'],
+                                $_POST['movement_date'],
+                                $_POST['cashbox_id'],
+                                $_POST['bank_id'],
+                                $_POST['reference_type'],
+                                $_POST['reference_id'],
+                                $_POST['quantity'],
+                                (isset($_POST['as_note']) ? $_POST['as_note'] : null),
+                                $_POST['worker_id'],
+                                $_POST['type_id'],
+                                $_POST['category_id'],
+                                $_POST['department_id'],
+                                $_POST['cash_reg_id'],
+                                $_POST['details']
+                            );
+                            if ($_POST['action']=='PRINT') {
+
+                                CashboxViews::open_container($home, $path, $group, $title);
+                                CashboxViews::form_view_ticket($path, $movement);
+                                CashboxViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                        }
+                        if (in_array($_POST['action'], ['ADD'])) {
+
+                            AccountsModel::add_transaction(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['transaction_date'],
+                                $_POST['account_id'],
+                                $_POST['reference_uuid'],
+                                $_POST['department_id'],
+                                $_POST['document_number'],
+                                $_POST['debit'],
+                                $_POST['credit']
+                            );
 
                             CashboxViews::open_container($home, $path, $group, $title);
-                            CashboxViews::form_view_ticket($path, $movement);
+                            CashboxViews::post();
                             CashboxViews::close_container();
-
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                         }
-                        echo "<script>window.location.href = '$path';</script>";
+                        //echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -396,8 +427,12 @@ class Controller {
                         $filter['status'] = [1, 2];
                         $categories = CashboxModel::get_movement_categories($filter);
 
+                        $filter['reference_uuid'] = $movement[0]['uuid'];
+                        $filter['order'] = "transactions.account_id";
+                        $transactions = AccountsModel::get_transactions($filter);
+
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_edit_movement($path, $movement[0], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories);
+                        CashboxViews::form_edit_movement($path, $movement[0], $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $transactions);
                         CashboxViews::close_container();
                     }
                     break;
@@ -455,6 +490,12 @@ class Controller {
                                         "title"=>"Guardado",
                                         "message"=>"Guardado correctamente"
                                     ];
+
+                                    AccountsModel::add_from_movements(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $movements
+                                    );
+
                                     if ($_POST['action']=='PRINT') {
                                         if (count($movements)>0) {
                                             CashboxViews::open_container($home, $path, $group, $title);
@@ -557,6 +598,12 @@ class Controller {
                         CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_invoice($path, $paths[3], $invoices, null);
                         CashboxViews::close_container();
+
+                        $movement = CashboxModel::get_movement($paths[3]);
+                        AccountsModel::add_from_movements(
+                            $_SESSION[$appname]['profile']['id'],
+                            $movement
+                        );
                     }
                     break;
 

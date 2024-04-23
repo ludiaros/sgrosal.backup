@@ -5,11 +5,10 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/edit">
-
+        <div class="row m-0 p-0">
             <input type="hidden" name="movement_id" value="{{movement.movement_id}}" />
 
-            <div class="col-sm-6 border">
+            <form class="col-sm-5 border" method="POST" action="{{path}}/edit">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -143,7 +142,111 @@
                     <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
                     <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
                 </div>
-            </div>
-        </form>
+            </form>
+
+            <form class="col-sm-7 border" method="POST" action="{{path}}/edit">
+                <h2 class="fs-6 border-bottom fw-semibold">Transacciones</h2>
+
+                <input type="hidden" name="reference_uuid" value="{{movement.uuid}}" />
+                <input type="hidden" name="document_number" value="{{movement.document_number}}" />
+                <input type="hidden" name="department_id" value="{{movement.department_id}}" />
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" name="transaction_date" value="{{'now'|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-secondary"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="account_id" size="6" placeholder="Cuenta..." required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="details" size="25" placeholder="Detalles adicionales..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-download"></i></label>
+                        <input class="form-control w-auto  p-0 px-2" type="currency" id="debit" name="debit" size="10" placeholder="Débito..." required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-danger-emphasis"><i class="fas fa-upload"></i></label>
+                        <input class="form-control w-auto  p-0 px-2" type="currency" id="credit" name="credit" size="10" placeholder="Crédito..." required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i></button>
+                </div>
+
+                <div style="height:25.65em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha</th>
+                                <th>Cuenta</th>
+                                <th class="text-end">Débito</th>
+                                <th class="text-end">Crédito</th>
+                                <th class="text-end">Balance</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
+                            {% set subtotal = 0 %}
+                            {% set last_account = '' %}
+                            {% for transaction in transactions %}
+                            {% set income = income + transaction.debit %}
+                            {% set outcome = outcome + transaction.credit %}
+                            {% set subtotal = subtotal + transaction.balance %}
+                            {% if (transaction.account_id != last_account) %}
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
+                            {% set subtotal = 0 %}
+                            <tr>
+                                <td>{{transaction.transaction_date}}</td>
+                                <td>{{transaction.account_id}}</td>
+                                <td class="quantity income">{{transaction.debit > 0 ? '$ ' ~ transaction.debit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome">{{transaction.credit > 0 ? '$ ' ~ transaction.credit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity {{transaction.balance > 0 ? 'income' : 'outcome'}}">{{transaction.balance|number_format(0, ',', '.')}}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td></td>
+                                <td class="text-end">TOTAL</td>
+                                <td class="quantity income">{{income > 0 ? '$ ' ~ income|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome">{{outcome > 0 ? '$ ' ~ outcome|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity {{subtotal > 0 ? 'income' : 'outcome'}}">{{subtotal|number_format(0, ',', '.')}}</td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom">
+                                <td></td>
+                                <td class="text-end fw-bold">TOTAL</td>
+                                <td class="quantity fw-bold income">{{global_income > 0 ? '$ ' ~ global_income|abs|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity fw-bold outcome">{{global_outcome > 0 ? '' : '$ ' ~ global_outcome|abs|number_format(0, ',', '.')}}</td>
+                                <td class="quantity fw-bold {{global_total > 0 ? 'income' : 'outcome'}}">{{global_total|number_format(0, ',', '.')}}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+            </form>
+        </div>
     </div>
 </div>
