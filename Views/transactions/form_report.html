@@ -1,0 +1,85 @@
+<div id="form_report" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Reporte de movimientos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/report">
+
+            <div class="col-sm-12 border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-vault"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" size="50" value="{{cashbox.account_id}} - {{cashbox.account_name}}" readonly />
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_ini" value="{{filter.date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{filter.date_end}}" />
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                    </div>
+                </div>
+
+                <div style="height:30.85em; overflow-y:scroll;">
+                <div class="printable printable-md">
+                    <table class="table table-sm">
+                        <thead class="text-uppercase">
+                            <tr>
+                                <th>ID<br/>Fecha</th>
+                                <th>Tipo - Motivo<br/>Detalles</th>
+                                <th>&Aacute;rea<br/>Vinculado</th>
+                                <th class="text-end">Ingreso</th>
+                                <th class="text-end">Egreso</th>
+                                <th class="text-end">Saldo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-nowrap text-end fw-semibold">Saldo inicial</td>
+                                <td class="text-nowrap text-end fw-semibold">$ {{balance.total|number_format(0, ',', '.')}}</td>
+                            </tr>
+                            {% set balance = balance.total %}
+                            {% for movement in movements %}
+                            {% set balance = balance + ((movement.income - movement.outcome) * movement.paid) %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{movement.movement_id}}</p>
+                                    <p class="m-0 p-0">{{movement.movement_date}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{movement.type_description}} - {{movement.category_description|raw}}</p>
+                                    <p class="description description-md m-0 p-0" title="{{movement.details|raw}}">{% if (movement.reference_id != '') %} [{{movement.reference_type}} {{movement.reference_id}}] {% endif %}{{movement.details|raw}}</p>
+                                </td>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{movement.department_name|raw}}{{movement.cash_reg_id!='' ? ' CAJA '~movement.cash_reg_id : ''}}</p>
+                                    <p class="description description-sm m-0 p-0" title="{{movement.requested_by}}">{{movement.requested_by|raw}}</p>
+                                </td>
+                                <td class="text-nowrap text-end">$ {{movement.income|number_format(0, ",", ".")}}</td>
+                                <td class="text-nowrap text-end">$ {{movement.outcome|number_format(0, ",", ".")}}</td>
+                                <td class="text-nowrap text-end">$ {{balance|number_format(0, ",", ".")}}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="text-nowrap text-end fw-semibold">Saldo final</td>
+                                <td class="text-nowrap text-end fw-semibold">$ {{balance|number_format(0, ',', '.')}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

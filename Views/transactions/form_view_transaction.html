@@ -1,0 +1,218 @@
+<div id="form_view_movement" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver movimiento de caja
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/view/{{movement.movement_id}}">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                {% if (reference != null) %}
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
+                        <label class="input-group-text p-0 px-2"><em>{{reference.movement_id}}</em></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{reference.movement_date}}] {{reference.category_description|raw}}" readonly />
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" value="{{movement.movement_date}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="50" value="{{movement.document_type}} {{movement.document_number}} - {{movement.requested_by|raw}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-folder-open"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="10" value="{{movement.type_description|raw}}" readonly />
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-list"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="50" value="{{movement.category_description|raw}} {{movement.bank_id != '' ? '[' ~ movement.bank_name ~ ']' : ''}}" readonly />
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="25" value="{{movement.department_name|raw}} {{movement.cash_reg_id != '' ? 'CAJA '~movement.cash_reg_id : ''}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="text" size="4" placeholder="CE/RC/..." value="{{movement.reference_type}}" readonly />
+                        <input class="form-control w-auto p-0 px-2" type="text" size="6" placeholder="ID..." value="{{movement.reference_id}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                {% if (movement.income-movement.outcome != 0) %}
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <label class="input-group-text bg-transparent p-0 px-2"><span class="quantity {{(movement.income-movement.outcome)<0 ? 'outcome' : 'income'}}">$ {{(movement.income-movement.outcome)|number_format(0, ',', '.')}}</span></label>
+                    </div>
+                </div>
+
+                <br/>
+                {% endif %}
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" cols="40" readonly>{{movement.details|raw}}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                {% if (linked!=null) %}
+                {% set total = 0 %}
+                {% set income = 0 %}
+                {% set outcome = 0 %}
+                <h2 class="fs-6 border-bottom fw-semibold">Detalles</h2>
+
+                <div style="height:32.25em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-center"><input id='check_movements' type='checkbox' checked /></th>
+                                <th class="text-nowrap">Fecha</th>
+                                <th>[ID] Descripci&oacute;n<br>Detalles</th>
+                                <th class='quantity'>Ingreso</th>
+                                <th class='quantity'>Egreso</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set i = 0 %}
+                            {% for movement in linked %}
+                            {% set total = total + (movement.income - movement.outcome)|abs %}
+                            {% set income = income + movement.income %}
+                            {% set outcome = outcome + movement.outcome %}
+                            <tr>
+                                <td class="text-center"><input type="checkbox" name="movements[]" value="{{movement|json_encode()}}" checked /></td>
+                                <td class="text-nowrap">
+                                    <p class="m-0 p-0">{{movement.movement_date}}</p>
+                                    <p class="m-0 p-0">{{movement.created_by}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">[{{movement.movement_id}}] {{movement.category_description|raw}}</p>
+                                    <p class="m-0 p-0">{{movement.details|raw}}</p>
+                                </td>
+                                <td class="quantity income">
+                                    <span class="{{movement.paid == 0 or movement.income == 0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.income|number_format(2, ',', '.')}}</span>
+                                </td>
+                                <td class="quantity outcome">
+                                    <span class="{{movement.paid == 0 or movement.outcome == 0 ? 'text-decoration-line-through opacity-50' : ''}}">$ {{movement.outcome|number_format(2, ',', '.')}}</span>
+                                </td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local edit" href="{{path}}/edit/{{movement.movement_id}}">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local print" href="{{path}}/print/{{movement.movement_id}}">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local view" href="{{path}}/view/{{movement.movement_id}}">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                {% if (invoices != null) %}
+                <h2 class="fs-6 border-bottom fw-semibold">Facturas</h2>
+
+                <table class='table table-sm table-hover'>
+                    <thead>
+                        <tr>
+                            <th>Nro. Factura<br/>Fecha</th>
+                            <th>Proveedor</th>
+                            <th class='quantity'>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for invoice in invoices %}
+                        {% if (invoice.invoice_id!='') %}
+                        <tr>
+                            <td>{{invoice.invoice_id}}<br/>{{invoice.invoice_date}}</td>
+                            <td>
+                                NIT. {{invoice.supplier_id}}<br/>{{invoice.supplier_name}}
+                                <i class="fas fa-circle-info" title="Tel&eacute;fono: {{invoice.phone}}\nEmail: {{invoice.email}}\nCiudad: {{invoice.city|raw}}"></i>
+                            </td>
+                            <td class='quantity'>
+                                <div class="dropdown">
+                                    <a class="btn btn-sm btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        $ {{invoice.total|number_format(0, ',', '.')}}
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li class="dropdown-item d-flex flex-row justify-content-between border-bottom">
+                                            <span class="description description-sm">Base grabable</span>
+                                            <span class="quantity">$ {{invoice.base_value|number_format(2, ',', '.')}}</span>
+                                        </li>
+                                        {% for tax in invoice.tax_list|split('!') %}
+                                        {% set tax = tax|split('|') %}
+                                        <li class="dropdown-item d-flex flex-row justify-content-between border-bottom">
+                                            <span class="description description-sm">{{tax[0]}}</span>
+                                            <span class="quantity">$ {{tax[1]|number_format(2, ',', '.')}}</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </td>
+                            <td></td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+            {% if (reference != null) %}
+            <a class="btn btn-sm btn-primary" href="{{path}}/print/{{movement.movement_id}}"><i class="fas fa-print"></i> IMPRIMIR</a>
+            {% else %}
+            <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
