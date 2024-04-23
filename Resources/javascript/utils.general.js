@@ -1001,6 +1001,13 @@ window.addEvent(
                 document.querySelector('button[value=SEARCH]').click();
             });
         }
+
+
+        if (document.querySelector('select[name=group]')!=null) {
+            document.querySelector('select[name=group]').addEventListener('change', (select)=>{
+                document.querySelector('button[value=SEARCH]').click();
+            });
+        }
     }
 );
 
