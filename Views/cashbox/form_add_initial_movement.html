@@ -79,10 +79,10 @@
             </div>
 
             <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Desglose</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Movimientos</h2>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-folder-open"></i></label>
                         <select class="form-select w-auto p-0 ps-1 pe-5" id="type_id" name="type_id">
                             <option value="">- Tipo -</option>
@@ -93,8 +93,8 @@
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-list"></i></label>
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="category_id" name="category_id">
                             <option value="">- Categoría -</option>
@@ -105,8 +105,8 @@
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="bank_id" name="bank_id" style="display:none;">
                             <option value="">- Banco -</option>
                             {% for bank in banks %}
@@ -116,23 +116,37 @@
                     </div>
                 </div>
 
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1" style="opacity:0.5;">
+                        <label class="input-group-text"><i class="fas fa-receipt"></i></label>
+                        <div class="form-control w-auto p-0 px-1">
+                            <input class="form-check-input align-middle" type="checkbox" id="with_account" name="with_account" />
+                        </div>
+                        <input class="form-control w-auto p-0 px-1" type="text" name="account_id" size="15" placeholder="Agregar a cuenta..." />
+                        <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="value_type" name="value_type">
+                            <option value="C">CRED</option>
+                            <option value="D">DEBI</option>
+                        </select>
+                    </div>
+                </div>
+
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="details" size="40" placeholder="Detalles adicionales..." />
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
                         <input class="form-control w-auto  p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." required />
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
+                <div class="d-inline-flex flex-row gap-1">
                     <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
 

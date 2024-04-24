@@ -994,7 +994,7 @@ window.addEvent(
         }
 
         if (document.querySelector('select[name=account]')!=null) {
-            document.querySelector('select[name=account]').addEventListener('change', (select)=>{
+            document.querySelector('select[name=account]').addEventListener('change', (event)=>{
                 if (document.querySelector('input[name=quantity]')!=null) {
                     document.querySelector('input[name=quantity]').value = 0;
                 }
@@ -1002,10 +1002,19 @@ window.addEvent(
             });
         }
 
-
         if (document.querySelector('select[name=group]')!=null) {
-            document.querySelector('select[name=group]').addEventListener('change', (select)=>{
+            document.querySelector('select[name=group]').addEventListener('change', (event)=>{
                 document.querySelector('button[value=SEARCH]').click();
+            });
+        }
+        if (document.querySelector('input#with_account')!=null) {
+            document.querySelector('input#with_account').addEventListener('change', (event)=>{
+                if (event.target.checked) {
+                    event.target.parentElement.parentElement.setStyle('opacity', '1.0');
+                }
+                else {
+                    event.target.parentElement.parentElement.setStyle('opacity', '0.5');
+                }
             });
         }
     }

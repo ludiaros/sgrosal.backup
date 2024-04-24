@@ -69,7 +69,8 @@ class Controller {
                                     'type_id'=>$_POST['type_id'],
                                     'category_id'=>$_POST['category_id'],
                                     'details'=>$_POST['details'],
-                                    'quantity'=>$_POST['quantity']
+                                    'quantity'=>$_POST['quantity'],
+                                    'accounts'=>($_POST['with_account'] ? $_POST['value_type'].":".$_POST['account_id'] : '')
                                 ];
                             }
                             else {
@@ -97,14 +98,12 @@ class Controller {
                                     isset($_POST['as_note']) ?? null,       //as_note
                                     $_SESSION[$appname][$path]['movements'] //movements
                                 );
-
                                 if ($movements!=null && count($movements)>0) {
                                     $_SESSION[$appname][$path]['alerts'][] = [
                                         "type"=>"success",
                                         "title"=>"Guardado",
                                         "message"=>"Guardado correctamente"
                                     ];
-
                                     AccountsModel::add_from_movements(
                                         $_SESSION[$appname]['profile']['id'],
                                         $movements
