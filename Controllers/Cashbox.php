@@ -386,6 +386,9 @@ class Controller {
 
                                 echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                             }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
                         }
                         if (in_array($_POST['action'], ['ADD'])) {
 
