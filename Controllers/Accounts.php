@@ -47,29 +47,23 @@ class Controller {
                     break;
 
                 case 'add':
-                    /*if (isset($_POST['delete'])) {
-                        unset($_SESSION[$appname][$path]['movements'][$_POST['delete']]);
+                    if (isset($_POST['delete'])) {
+                        unset($_SESSION[$appname][$path]['transactions'][$_POST['delete']]);
                         echo "<script>window.history.go(-1);</script>";
                     }
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='ADD') {
-                            if ($_POST['type_id']!=0 && $_POST['category_id']!=0) {
-                                $_SESSION[$appname][$path]['resume']['movement_date'] = $_POST['movement_date'];
+                            if ($_POST['account_id']!='' && ($_POST['debit']>0 || $_POST['credit']>0)) {
+                                $_SESSION[$appname][$path]['resume']['transaction_date'] = $_POST['transaction_date'];
                                 $_SESSION[$appname][$path]['resume']['worker_id'] = $_POST['worker_id'];
                                 $_SESSION[$appname][$path]['resume']['worker_name'] = $_POST['worker_name'];
-                                $_SESSION[$appname][$path]['resume']['cashbox_id'] = $_POST['cashbox_id'];
                                 $_SESSION[$appname][$path]['resume']['department_id'] = $_POST['department_id'];
-                                $_SESSION[$appname][$path]['resume']['cash_reg_id'] = $_POST['cash_reg_id']??0;
-                                $_SESSION[$appname][$path]['resume']['as_note'] = $_POST['as_note']??'off';
 
-                                $_SESSION[$appname][$path]['resume']['last_type'] = $_POST['type_id'];
-                                $_SESSION[$appname][$path]['resume']['last_category'] = $_POST['category_id'];
-
-                                $_SESSION[$appname][$path]['movements'][] = [
-                                    'type_id'=>$_POST['type_id'],
-                                    'category_id'=>$_POST['category_id'],
+                                $_SESSION[$appname][$path]['transactions'][] = [
+                                    'account_id'=>$_POST['account_id'],
                                     'details'=>$_POST['details'],
-                                    'quantity'=>$_POST['quantity']
+                                    'debit'=>$_POST['debit'],
+                                    'credit'=>$_POST['credit']
                                 ];
                             }
                             else {
@@ -83,52 +77,23 @@ class Controller {
                         }
                         if (in_array($_POST['action'],  ['SAVE', 'PRINT'])) {
                             if ($_POST['department_id']!=0) {
-                                $movements = AccountsModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],   //created_by
-                                    null,                                   //parent_id
-                                    $_POST['movement_date'],                //movement_date
-                                    $_POST['worker_id'],                    //worker_id
-                                    $_POST['cashbox_id'],                   //cashbox_id
-                                    $_POST['bank_id'],                      //bank_id
-                                    '',                                     //reference_type
-                                    '',                                     //reference_id
-                                    $_POST['department_id'],                //department_id
-                                    $_POST['cash_reg_id'],                  //cash_reg_id
-                                    isset($_POST['as_note']) ?? null,       //as_note
-                                    $_SESSION[$appname][$path]['movements'] //movements
+                                $transactions = AccountsModel::add_transactions(
+                                    $_SESSION[$appname]['profile']['id'],       //created_by
+                                    $_POST['transaction_date'],                 //transaction_date
+                                    $_POST['worker_id'],                        //worker_id
+                                    $_POST['reference_uuid'],                   //reference_uuid
+                                    $_POST['department_id'],                    //department_id
+                                    $_SESSION[$appname][$path]['transactions']  //transactions
                                 );
-
-                                if ($movements!=null && count($movements)>0) {
+                                if ($transactions!=null) {
                                     $_SESSION[$appname][$path]['alerts'][] = [
                                         "type"=>"success",
                                         "title"=>"Guardado",
                                         "message"=>"Guardado correctamente"
                                     ];
-
-                                    AccountsModel::add_from_movements(
-                                        $_SESSION[$appname]['profile']['id'],
-                                        $movements
-                                    );
-
-                                    if ($_POST['action']=='PRINT') {
-                                        if (count($movements)>0) {
-                                            AccountsViews::open_container($home, $path, $group, $title);
-                                            AccountsViews::form_view_ticket($path, $movements);
-                                            AccountsViews::close_container();
-
-                                            unset($_SESSION[$appname][$path]['resume']);
-                                            unset($_SESSION[$appname][$path]['movements']);
-                                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
-                                        }
-                                        else {
-                                            echo "<script>window.history.go(-1);</script>";
-                                        }
-                                    }
-                                    else {
-                                        unset($_SESSION[$appname][$path]['resume']);
-                                        unset($_SESSION[$appname][$path]['movements']);
-                                        echo "<script>window.location.href = '$path';</script>";
-                                    }
+                                    unset($_SESSION[$appname][$path]['resume']);
+                                    unset($_SESSION[$appname][$path]['movements']);
+                                    echo "<script>window.location.href = '$path';</script>";
                                 }
                                 else {
                                     $_SESSION[$appname][$path]['alerts'][] = [
@@ -136,13 +101,31 @@ class Controller {
                                         "title"=>"Error al guardar",
                                         "message"=>"Verifique los datos e intente nuevamente"
                                     ];
+                                    echo "<script>window.location.href = '$path/add';</script>";
                                 }
                             }
                         }
                         else {
                             echo "<script>window.history.go(-1);</script>";
                         }
-                    }*/
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = [2];
+                        $workers = WorkersModel::get_workers($filter);
+
+                        $departments = WorkersModel::get_departments();
+
+                        $resume = $_SESSION[$appname][$path]['resume'] ?? [];
+                        $transactions = $_SESSION[$appname][$path]['transactions'] ?? [];
+
+                        AccountsViews::open_container($home, $path, $group, $title);
+                        AccountsViews::form_add_transaction($path, $workers, $departments, $resume, $transactions);
+                        AccountsViews::close_container();
+                    }
                     break;
 
                 case 'view':

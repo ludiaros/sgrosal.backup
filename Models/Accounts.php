@@ -38,25 +38,37 @@ class AccountsModel {
             "
         );
     }
-    public static function add_from_movements($created_by, $movements) {
+
+    public static function add_transactions($created_by, $transaction_date, $worker_id, $reference_uuid, $department_id, $transactions) {
 
         $inserts = [];
 
-        foreach ($movements as $movement) {
+        foreach ($transactions as $transaction) {
+            $account_id = $transaction['account_id'];
+            $debit = $transaction['debit'];
+            $credit = $transaction['credit'];
 
-            $reference_uuid = $movement['uuid'];
-            $movement_date = $movement['movement_date'];
-            $department_id = $movement['department_id'];
-            $document_number = $movement['document_number'];
-            $quantity = abs($movement['income']-$movement['outcome']);
-            $accounts = explode(';', $movement['accounts']);
+            $inserts[] = "
+                (
+                    '$transaction_date',
+                    1,
+                    '$account_id',
+                    '$reference_uuid',
+                    $department_id,
+                    '$worker_id',
+                    $debit,
+                    $credit,
+                    ".($debit - $credit).",
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            ";
+        }
 
-            $inserts = [];
-
-            foreach ($accounts as $account) {
-                $account = explode(':', $account);
-
-                $inserts[] = "
+        if (count($inserts)>0) {
+            DB::insert(
+                "
                     INSERT INTO transactions (
                         transaction_date,
                         business_id,
@@ -71,21 +83,65 @@ class AccountsModel {
                         creation_date,
                         status
                     )
-                    VALUES (
-                        '$movement_date',
-                        1,
-                        '".$account[1]."',
-                        '$reference_uuid',
-                        $department_id,
-                        '$document_number',
-                        '".($account[0]=='D' ? $quantity : 0)."',
-                        '".($account[0]=='C' ? $quantity : 0)."',
-                        '".($account[0]=='D' ? $quantity : -$quantity)."',
-                        $created_by,
-                        NOW(),
-                        2
-                    )
-                ";
+                    VALUES ".implode(',', $inserts)."
+                "
+            );
+            return true;
+        }
+
+        return null;
+    }
+
+    public static function add_from_movements($created_by, $movements) {
+
+        $inserts = [];
+
+        foreach ($movements as $movement) {
+
+            $reference_uuid = $movement['uuid'] ?? '';
+            $movement_date = $movement['movement_date'];
+            $department_id = $movement['department_id'];
+            $document_number = $movement['document_number'];
+            $quantity = abs($movement['income']-$movement['outcome']);
+            $accounts = explode(';', $movement['accounts']);
+
+            $inserts = [];
+
+            foreach ($accounts as $account) {
+                if (str_contains($account, ':')) {
+                    $account = explode(':', $account);
+
+                    $inserts[] = "
+                        INSERT INTO transactions (
+                            transaction_date,
+                            business_id,
+                            account_id,
+                            reference_uuid,
+                            department_id,
+                            document_number,
+                            debit,
+                            credit,
+                            balance,
+                            created_by,
+                            creation_date,
+                            status
+                        )
+                        VALUES (
+                            '$movement_date',
+                            1,
+                            '".$account[1]."',
+                            '$reference_uuid',
+                            $department_id,
+                            '$document_number',
+                            '".($account[0]=='D' ? $quantity : 0)."',
+                            '".($account[0]=='C' ? $quantity : 0)."',
+                            '".($account[0]=='D' ? $quantity : -$quantity)."',
+                            $created_by,
+                            NOW(),
+                            2
+                        )
+                    ";
+                }
             }
 
             if (count($inserts)>0) {

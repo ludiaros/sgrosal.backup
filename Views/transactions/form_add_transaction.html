@@ -1,20 +1,18 @@
-<div id="form_add_movement" class="card">
+<div id="form_add_transaction" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Registrar movimiento de caja
+        Registrar transacciones
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/movement/{{reference.movement_id}}">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
-                <input type="hidden" name="parent_id" value="{{reference.movement_id}}" />
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
-                        <label class="input-group-text bg-transparent p-0 px-2"><em>{{reference.movement_id}}</em></label>
-                        <input class="form-control p-0 px-2" type="text" size="50" value="[{{reference.movement_date}}] {{reference.category_description|raw}}" readonly />
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" id="transaction_date" name="transaction_date" value="{{resume.transaction_date ?? 'now'|date('Y-m-d')}}" required />
                     </div>
                 </div>
 
@@ -22,8 +20,8 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="date" id="movement_date" name="movement_date" value="{{resume.movement_date ?? 'now'|date('Y-m-d')}}" required />
+                        <label class="input-group-text text-secondary"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="reference_uuid" size="15" placeholder="UUID (opcional)..." />
                     </div>
                 </div>
 
@@ -33,28 +31,15 @@
                     <div class="input-group my-2">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
-                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id ?? reference.requested_id}}" />
-                            <input class="border-0" id="worker_id_visible" type="text" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{(resume.worker_name ?? reference.requested_by)|raw}}" autocomplete="off" required />
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id}}" />
+                            <input class="border-0" id="worker_id_visible" type="text" name="worker_name" size="50" placeholder="Seleccione vinculado..." value="{{resume.worker_name}}" autocomplete="off" required />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name|raw}}</li>
+                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name|raw}}</li>
                                 {% endfor %}
                             </ul>
                         </span>
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-vault"></i></label>
-                        <select class="form-select w-auto p-0 ps-1 pe-5" id="cashbox_id" name="cashbox_id">
-                            {% for account in accounts %}
-                            <option value="{{account.cashbox_id}}" {{account.cashbox_id == resume.cashbox_id ? 'selected' : ''}}>{{account.account_name|raw}}</option>
-                            {% endfor %}
-                        </select>
                     </div>
                 </div>
 
@@ -68,11 +53,24 @@
                             <option value="{{department.department_id}}" {{(department.department_id == resume.department_id or department.department_id == reference.department_id) ? 'selected' : ''}}>{{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
-                        <select class="form-select form-select-sm w-auto p-0 ps-2 pe-5" id='cash_reg_id' name='cash_reg_id' style='display:none;'>
-                            {% for cash_reg in cash_regs %}
-                            <option value="{{cash_reg.cash_reg_id}}" {{(cash_reg.cash_reg_id == resume.cash_reg_id or cash_reg.cash_reg_id == reference.cash_reg_id) ? 'selected' : ''}}>{{cash_reg.cash_reg_name|raw}}</option>
-                            {% endfor %}
-                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Transacciones</h2>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="account_id" size="6" placeholder="Cuenta..." />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="details" size="35" placeholder="Detalles adicionales..." />
                     </div>
                 </div>
 
@@ -80,171 +78,64 @@
 
                 <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
-                        <label class="input-group-text"><i class="fas fa-receipt"></i></label>
-                        <div class="form-control p-0 px-2">
-                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02', 'IV01'])? 'checked' : ''}} />
-                            <label class="form-check-label align-middle" for="as_note">Agregar como nota contable</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Desglose</h2>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-folder-open"></i></label>
-                        <select class="form-select w-auto p-0 ps-1 pe-5" id="type_id" name="type_id">
-                            <option value="">- Tipo -</option>
-                            {% for type in types %}
-                            <option value="{{type.type_id}}" {{type.type_id == resume.last_type ? 'selected' : ''}}>{{type.type_description|raw}}</option>
-                            {% endfor %}
-                        </select>
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-download"></i></label>
+                        <input class="form-control w-auto  p-0 px-2" type="currency" id="debit" name="debit" size="10" placeholder="Débito..." />
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-list"></i></label>
-                        <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="category_id" name="category_id">
-                            <option value="">- Categoría -</option>
-                            {% for category in categories %}
-                            <option value="{{category.category_id}}" {{category.category_id == resume.last_category ? 'selected' : ''}}>{{category.category_description|raw}}</option>
-                            {% endfor %}
-                        </select>
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text text-danger-emphasis"><i class="fas fa-upload"></i></label>
+                        <input class="form-control w-auto  p-0 px-2" type="currency" id="credit" name="credit" size="10" placeholder="Crédito..." />
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="bank_id" name="bank_id" style="display:none;">
-                            <option value="">- Banco -</option>
-                            {% for bank in banks %}
-                            <option value="{{bank.bank_id}}">{{bank.bank_name|raw}}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="details" size="40" placeholder="Detalles adicionales..." />
-                    </div>
-                </div>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control w-auto  p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." required />
-                    </div>
-                </div>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
+                <div class="d-inline-flex flex-row gap-1">
+                    <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i></button>
                 </div>
 
                 <div style="height:25.65em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
-                                <th>Tipo</th>
-                                <th>Categoría</th>
-                                <th class="text-end">Ingreso</th>
-                                <th class="text-end">Egreso</th>
+                                <th>Cuenta<br/>Detalles</th>
+                                <th class="text-end">Débito</th>
+                                <th class="text-end">Crédito</th>
                                 <th class="text-end">Balance</th>
                                 <th class="actions"></th>
                             </tr>
                         </thead>
-                        {% set global_income = 0 %}
-                        {% set global_outcome = 0 %}
-                        {% set global_total = 0 %}
+
                         <tbody>
-                            {% set income = 0 %}
-                            {% set outcome = 0 %}
+                            {% set debit = 0 %}
+                            {% set credit = 0 %}
                             {% set total = 0 %}
-                            {% for key, item in movements %}
-                            {% if item.type_id in [1] %}
-                            {% set type = types|filter(t => t.type_id == item.type_id) %}
-                            {% set category = categories|filter(c => c.category_id == item.category_id) %}
-                            {% set value = (category|first).modifier * item.quantity %}
-                            {% set income = income + (value > 0 ? value : 0) %}
-                            {% set outcome = outcome + (value > 0 ? 0 : value) %}
-                            {% set total = total + value %}
-                            {% set global_income = global_income + (value > 0 ? value : 0) %}
-                            {% set global_outcome = global_outcome + (value > 0 ? 0 : value) %}
-                            {% set global_total = global_total + value %}
+                            {% for key, item in transactions %}
+                            {% set debit = debit + item.debit %}
+                            {% set credit = credit + item.credit %}
+                            {% set balance = item.debit - item.credit %}
+                            {% set total = total + balance %}
                             <tr>
-                                <td>{{(type|first).type_description}}</td>
                                 <td>
-                                    <p class="description-md m-0 p-0">{{((category|first).category_description)|raw}}</p>
+                                    <p class="description-md m-0 p-0">{{item.account_id}}</p>
                                     <p class="description-md m-0 p-0">{{item.details|raw}}</p>
                                 </td>
-                                <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
-                                <td class="quantity {{value > 0 ? 'income' : 'outcome'}}">{{value|number_format(0, ',', '.')}}</td>
+                                <td class="quantity income">{{item.debit > 0 ? '$ ' ~ item.debit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome">{{item.credit > 0 ? '$ ' ~ item.credit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity {{balance > 0 ? 'income' : 'outcome'}}">{{balance|number_format(0, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
                                     <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{key}}"><i class="fas fa-times"></i></button>
                                 </td>
                             </tr>
-                            {% endif %}
                             {% endfor %}
-                            <tr class="table-secondary">
-                                <td></td>
-                                <td class="text-end">TOTAL FISCALES</td>
-                                <td class="quantity income">{{income > 0 ? '$ ' ~ income|abs|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{outcome > 0 ? '' : '$ ' ~ outcome|abs|number_format(0, ',', '.')}}</td>
-                                <td class="quantity {{total > 0 ? 'income' : 'outcome'}}">{{total|number_format(0, ',', '.')}}</td>
-                                <td></td>
-                            </tr>
-                            {% set income = 0 %}
-                            {% set outcome = 0 %}
-                            {% set total = 0 %}
-                            {% for key, item in movements %}
-                            {% if item.type_id in [2,3] %}
-                            {% set type = types|filter(t => t.type_id == item.type_id) %}
-                            {% set category = categories|filter(c => c.category_id == item.category_id) %}
-                            {% set value = (category|first).modifier * item.quantity %}
-                            {% set income = income + (value > 0 ? value : 0) %}
-                            {% set outcome = outcome + (value > 0 ? 0 : value) %}
-                            {% set total = total + value %}
-                            {% set global_income = global_income + (value > 0 ? value : 0) %}
-                            {% set global_outcome = global_outcome + (value > 0 ? 0 : value) %}
-                            {% set global_total = global_total + value %}
-                            <tr>
-                                <td>{{(type|first).type_description}}</td>
-                                <td>
-                                    <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
-                                    <p class="description-md m-0 p-0">{{item.details}}</p>
-                                </td>
-                                <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>
-                                <td class="quantity {{value > 0 ? 'income' : 'outcome'}}">{{value|number_format(0, ',', '.')}}</td>
-                                <td class="actions text-nowrap">
-                                    <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{key}}"><i class="fas fa-times"></i></button>
-                                </td>
-                            </tr>
-                            {% endif %}
-                            {% endfor %}
-                            <tr class="sticky-bottom table-secondary">
-                                <td></td>
-                                <td class="text-end">TOTAL NO FISCALES</td>
-                                <td class="quantity income">{{income > 0 ? '$ ' ~ income|abs|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{outcome > 0 ? '' : '$ ' ~ outcome|abs|number_format(0, ',', '.')}}</td>
-                                <td class="quantity {{total > 0 ? 'income' : 'outcome'}}">{{total|number_format(0, ',', '.')}}</td>
-                                <td></td>
-                            </tr>
                         </tbody>
+
                         <tfoot>
                             <tr class="sticky-bottom">
-                                <td></td>
                                 <td class="text-end fw-bold">TOTAL</td>
-                                <td class="quantity fw-bold income">{{global_income > 0 ? '$ ' ~ global_income|abs|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity fw-bold outcome">{{global_outcome > 0 ? '' : '$ ' ~ global_outcome|abs|number_format(0, ',', '.')}}</td>
-                                <td class="quantity fw-bold {{global_total > 0 ? 'income' : 'outcome'}}">{{global_total|number_format(0, ',', '.')}}</td>
+                                <td class="quantity fw-bold income">{{debit > 0 ? '$ ' ~ debit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity fw-bold outcome">{{credit > 0 ? '$ ' ~ credit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity fw-bold {{total > 0 ? 'income' : 'outcome'}}">{{total|number_format(0, ',', '.')}}</td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -254,7 +145,6 @@
 
             <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                 <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
-                <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
             </div>
         </form>
     </div>
