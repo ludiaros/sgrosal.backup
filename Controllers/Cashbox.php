@@ -70,7 +70,7 @@ class Controller {
                                     'category_id'=>$_POST['category_id'],
                                     'details'=>$_POST['details'],
                                     'quantity'=>$_POST['quantity'],
-                                    'accounts'=>($_POST['with_account'] ? $_POST['value_type'].":".$_POST['account_id'] : '')
+                                    'accounts'=>(isset($_POST['with_account']) ? $_POST['value_type'].":".$_POST['account_id'] : '')
                                 ];
                             }
                             else {

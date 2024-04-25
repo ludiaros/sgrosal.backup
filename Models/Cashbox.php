@@ -60,7 +60,7 @@ class CashboxModel {
                     LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
                     LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
                     LEFT JOIN user_accounts AS updated ON updated.user_id=movements.updated_by
-                    WHERE movements.uuid='$uuid'
+                    WHERE movements.uuid='$uuid' AND movement_categories.category_id=$category_id
                 "
             )[0] ?? [];
         }
