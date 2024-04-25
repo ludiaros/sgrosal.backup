@@ -92,7 +92,7 @@ class Controller {
                                         "message"=>"Guardado correctamente"
                                     ];
                                     unset($_SESSION[$appname][$path]['resume']);
-                                    unset($_SESSION[$appname][$path]['movements']);
+                                    unset($_SESSION[$appname][$path]['transactions']);
                                     echo "<script>window.location.href = '$path';</script>";
                                 }
                                 else {
