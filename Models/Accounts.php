@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class AccountsModel {
 
-    public static function add_transaction($created_by, $transaction_date, $account_id, $reference_uuid, $department_id, $document_number, $debit, $credit) {
+    public static function add_transaction($created_by, $transaction_date, $account_id, $reference_uuid, $department_id, $document_number, $debit, $credit, $details) {
 
         DB::insert(
             "
@@ -17,6 +17,7 @@ class AccountsModel {
                     debit,
                     credit,
                     balance,
+                    details,
                     created_by,
                     creation_date,
                     status
@@ -31,6 +32,7 @@ class AccountsModel {
                     $debit,
                     $credit,
                     ".($debit - $credit).",
+                    '".htmlentities($details)."',
                     $created_by,
                     NOW(),
                     2
@@ -39,14 +41,16 @@ class AccountsModel {
         );
     }
 
-    public static function add_transactions($created_by, $transaction_date, $worker_id, $reference_uuid, $department_id, $transactions) {
+    public static function add_transactions($created_by, $worker_id, $reference_uuid, $department_id, $transactions) {
 
         $inserts = [];
 
         foreach ($transactions as $transaction) {
+            $transaction_date = $transaction['transaction_date'];
             $account_id = $transaction['account_id'];
             $debit = $transaction['debit'];
             $credit = $transaction['credit'];
+            $details = $transaction['details'];
 
             $inserts[] = "
                 (
@@ -59,6 +63,7 @@ class AccountsModel {
                     $debit,
                     $credit,
                     ".($debit - $credit).",
+                    '".htmlentities($details)."',
                     $created_by,
                     NOW(),
                     2
@@ -79,6 +84,7 @@ class AccountsModel {
                         debit,
                         credit,
                         balance,
+                        details,
                         created_by,
                         creation_date,
                         status
@@ -103,6 +109,7 @@ class AccountsModel {
             $department_id = $movement['department_id'];
             $document_number = $movement['document_number'];
             $quantity = abs($movement['income']-$movement['outcome']);
+            $details = $movement['details'];
             $accounts = explode(';', $movement['accounts']);
 
             $inserts = [];
@@ -122,6 +129,7 @@ class AccountsModel {
                             debit,
                             credit,
                             balance,
+                            details,
                             created_by,
                             creation_date,
                             status
@@ -136,6 +144,7 @@ class AccountsModel {
                             '".($account[0]=='D' ? $quantity : 0)."',
                             '".($account[0]=='C' ? $quantity : 0)."',
                             '".($account[0]=='D' ? $quantity : -$quantity)."',
+                            '".htmlentities($details)."',
                             $created_by,
                             NOW(),
                             2
@@ -164,6 +173,7 @@ class AccountsModel {
             "
                 SELECT
                     transactions.transaction_id, transactions.transaction_date,
+                    transactions.details,
                     transactions.created_by, transactions.creation_date
                 FROM transactions
                 LEFT JOIN user_accounts AS user_accounts.user_id=transactions.created_by
@@ -186,6 +196,7 @@ class AccountsModel {
                     SUM(transactions.debit) AS debit, SUM(transactions.credit) AS credit, SUM(transactions.balance) AS balance,
                     user_data.document_number, user_data.name AS requested_by,
                     departments.department_id, departments.department_name,
+                    transactions.details,
                     user_accounts.username AS created_by, transactions.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM transactions

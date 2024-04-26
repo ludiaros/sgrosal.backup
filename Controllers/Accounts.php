@@ -54,12 +54,12 @@ class Controller {
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='ADD') {
                             if ($_POST['account_id']!='' && ($_POST['debit']>0 || $_POST['credit']>0)) {
-                                $_SESSION[$appname][$path]['resume']['transaction_date'] = $_POST['transaction_date'];
                                 $_SESSION[$appname][$path]['resume']['worker_id'] = $_POST['worker_id'];
                                 $_SESSION[$appname][$path]['resume']['worker_name'] = $_POST['worker_name'];
                                 $_SESSION[$appname][$path]['resume']['department_id'] = $_POST['department_id'];
 
                                 $_SESSION[$appname][$path]['transactions'][] = [
+                                    'transaction_date'=>$_POST['transaction_date'],
                                     'account_id'=>$_POST['account_id'],
                                     'details'=>$_POST['details'],
                                     'debit'=>$_POST['debit'],
@@ -78,12 +78,11 @@ class Controller {
                         if (in_array($_POST['action'],  ['SAVE', 'PRINT'])) {
                             if ($_POST['department_id']!=0) {
                                 $transactions = AccountsModel::add_transactions(
-                                    $_SESSION[$appname]['profile']['id'],       //created_by
-                                    $_POST['transaction_date'],                 //transaction_date
-                                    $_POST['worker_id'],                        //worker_id
-                                    $_POST['reference_uuid'],                   //reference_uuid
-                                    $_POST['department_id'],                    //department_id
-                                    $_SESSION[$appname][$path]['transactions']  //transactions
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['worker_id'],
+                                    $_POST['reference_uuid'],
+                                    $_POST['department_id'],
+                                    $_SESSION[$appname][$path]['transactions']
                                 );
                                 if ($transactions!=null) {
                                     $_SESSION[$appname][$path]['alerts'][] = [

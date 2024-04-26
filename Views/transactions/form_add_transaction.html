@@ -11,15 +11,6 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
-                        <input class="form-control p-0 px-2" type="date" id="transaction_date" name="transaction_date" value="{{resume.transaction_date ?? 'now'|date('Y-m-d')}}" required />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-barcode"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="reference_uuid" size="15" placeholder="UUID (opcional)..." />
                     </div>
@@ -62,6 +53,13 @@
 
                 <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 px-2" type="date" name="transaction_date" value="{{'now'|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-barcode"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="account_id" size="6" placeholder="Cuenta..." />
                     </div>
@@ -70,7 +68,7 @@
                 <div class="d-inline-flex flex-row gap-1">
                     <div class="input-group my-1">
                         <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="details" size="35" placeholder="Detalles adicionales..." />
+                        <input class="form-control p-0 px-2" type="text" name="details" size="35" placeholder="Detalles..." />
                     </div>
                 </div>
 
@@ -98,6 +96,7 @@
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
+                                <th>Fecha</th>
                                 <th>Cuenta<br/>Detalles</th>
                                 <th class="text-end">Débito</th>
                                 <th class="text-end">Crédito</th>
@@ -110,18 +109,19 @@
                             {% set debit = 0 %}
                             {% set credit = 0 %}
                             {% set total = 0 %}
-                            {% for key, item in transactions %}
-                            {% set debit = debit + item.debit %}
-                            {% set credit = credit + item.credit %}
-                            {% set balance = item.debit - item.credit %}
+                            {% for key, transaction in transactions %}
+                            {% set debit = debit + transaction.debit %}
+                            {% set credit = credit + transaction.credit %}
+                            {% set balance = transaction.debit - transaction.credit %}
                             {% set total = total + balance %}
                             <tr>
+                                <td>{{transaction.transaction_date}}</td>
                                 <td>
-                                    <p class="description-md m-0 p-0">{{item.account_id}}</p>
-                                    <p class="description-md m-0 p-0">{{item.details|raw}}</p>
+                                    <p class="description-md m-0 p-0">{{transaction.account_id}}</p>
+                                    <p class="description-md m-0 p-0">{{transaction.details|raw}}</p>
                                 </td>
-                                <td class="quantity income">{{item.debit > 0 ? '$ ' ~ item.debit|number_format(0, ',', '.') : ''}}</td>
-                                <td class="quantity outcome">{{item.credit > 0 ? '$ ' ~ item.credit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity income">{{transaction.debit > 0 ? '$ ' ~ transaction.debit|number_format(0, ',', '.') : ''}}</td>
+                                <td class="quantity outcome">{{transaction.credit > 0 ? '$ ' ~ transaction.credit|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity {{balance > 0 ? 'income' : 'outcome'}}">{{balance|number_format(0, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
                                     <button class="btn btn-sm btn-outline-danger m-0 p-0 px-1" name="delete" value="{{key}}"><i class="fas fa-times"></i></button>
@@ -132,6 +132,7 @@
 
                         <tfoot>
                             <tr class="sticky-bottom">
+                                <td></td>
                                 <td class="text-end fw-bold">TOTAL</td>
                                 <td class="quantity fw-bold income">{{debit > 0 ? '$ ' ~ debit|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity fw-bold outcome">{{credit > 0 ? '$ ' ~ credit|number_format(0, ',', '.') : ''}}</td>
