@@ -201,6 +201,50 @@ class SalesGoalsModel {
         );
     }
 
+    public static function sync_manager_goals($sales_goal) {
+
+        $goal_id = $sales_goal['sales_goals_id'];
+        $warehouse_reference = $sales_goal['warehouse_reference'];
+
+        $goals = PG::query(
+            "
+                SELECT
+                    pbdproduct AS product_id,
+                    pbdbodega AS warehouse_reference,
+                    pbdstokmin AS min_stock,
+                    pbdstokmax AS max_stock,
+                    pbdrsvdo_e AS suggested_goal,
+                    pbdrsvdo_s AS goal
+                FROM manager_rosal.probodega
+                WHERE pbdbodega='$warehouse_reference'
+            "
+        );
+
+        $inserts = [];
+        foreach ($goals as $goal) {
+            $inserts[] = "
+                ($goal_id, '".trim($goal['product_id'])."', ".$goal['min_stock'].", ".$goal['max_stock'].", ".$goal['goal'].", ".$goal['suggested_goal'].")
+            ";
+        }
+        if (count($inserts)>0) {
+            DB::insert(
+                "
+                    INSERT INTO sales_goals_products (
+                        sales_goals_id,
+                        product_id,
+                        min_stock,
+                        max_stock,
+                        goal,
+                        suggested_goal
+                    )
+                    VALUES ".implode(',', $inserts)."
+                "
+            );
+        }
+
+        return $goals;
+    }
+
     public static function get_salesmen() {
 
         return DB::select(
@@ -231,9 +275,10 @@ class SalesGoalsModel {
         );
     }
 
-    public static function get_sales_products($filter = null) {
+    public static function get_sales_products($filter=null) {
 
         $where = self::get_filter_query($filter);
+        $order = $filter['order'] ?? "sales_goals_products.max_stock DESC";
 
         return DB::select(
             "
@@ -245,13 +290,13 @@ class SalesGoalsModel {
                    IFNULL(sales_goals_products.goal, 0) AS goal,
                    IFNULL(sales_goals_products.suggested_goal, 0) AS suggested_goal
                 FROM products
-                LEFT JOIN sales_goals_products ON sales_goals_products.product_id = products.product_id
-                LEFT JOIN sales_goals ON sales_goals.sales_goals_id = sales_goals_products.sales_goals_id
-                LEFT JOIN warehouses ON warehouses.warehouse_id = sales_goals.warehouse_id
-                LEFT JOIN salesmen ON salesmen.salesman_id = sales_goals.salesman_id
+                LEFT JOIN sales_goals_products ON TRIM(sales_goals_products.product_id)=TRIM(products.product_id)
+                LEFT JOIN sales_goals ON sales_goals.sales_goals_id=sales_goals_products.sales_goals_id
+                LEFT JOIN warehouses ON warehouses.warehouse_id=sales_goals.warehouse_id
+                LEFT JOIN salesmen ON salesmen.salesman_id=sales_goals.salesman_id
                 WHERE $where
                 GROUP BY products.product_id
-                ORDER BY sales_goals_products.max_stock DESC
+                ORDER BY $order
             "
         );
     }

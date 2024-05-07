@@ -217,9 +217,11 @@ class Controller {
 
                         $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] = ceil(count($products)/100);
 
-                        $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0];
+                        $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0] ?? [];
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['update_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['update_pages']['total'] : 0;
                         $sales_goals_products = $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'];
+
+                        //$mng_goals = SalesGoalsModel::sync_manager_goals($sales_goals);
 
                         $index_slice = ($current_page - 1) * 100;
                         $products = array_slice($products, $index_slice, 100);
@@ -234,7 +236,7 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                    
+
                     $current_page = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] : 1;
 
                     if (isset($_POST['action'])) {
@@ -269,18 +271,20 @@ class Controller {
 
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
+                        $filter['order'] = 'sales_goals_products.goal DESC';
 
-                        $sales_goals_products = SalesGoalsModel::get_sales_products($filter);
-                        $sales_goals_products = is_array($sales_goals_products) ? $sales_goals_products : array();
+                        $sales_goals_products = SalesGoalsModel::get_sales_products($filter) ?? [];
 
                         $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] = ceil(count($sales_goals_products)/100);
 
+                        $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0] ?? [];
                         $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] : 0;
 
+                        //ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
+                        //$mng_goals = SalesGoalsModel::sync_manager_goals($sales_goals);
 
                         $index_slice = ($current_page - 1) * 100;
                         $sales_goals_products = array_slice($sales_goals_products, $index_slice, 100);
-                        $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0];
 
                         SalesGoalsViews::open_container($home, $path, $group, $title);
                         SalesGoalsViews::form_view_sale_goal($path,$paths[3], $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);

@@ -11,9 +11,10 @@
                 <div class="d-flex justify-content-between align-items-center my-2">
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-briefcase"></i></label>
+                            <label class="form-control w-auto p-1 px-2">{{sales_goals.salesman_name}}</label>
                             <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                            <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.salesman_name}}" readonly>
-                            <input class="form-control p-0 ps-2" type="text" value="{{sales_goals.warehouse_name}}" readonly>
+                            <label class="form-control w-auto p-1 px-2">{{sales_goals.warehouse_reference}} - {{sales_goals.warehouse_name}}</label>
                         </div>
                     </div>
                     <div class="d-inline-flex flex-row gap-2">
