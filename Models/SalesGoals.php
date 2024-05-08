@@ -278,7 +278,7 @@ class SalesGoalsModel {
     public static function get_sales_products($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = $filter['order'] ?? "sales_goals_products.max_stock DESC";
+        $order = $filter['order'] ?? "sales_goals_products.suggested_goal DESC";
 
         return DB::select(
             "
@@ -351,9 +351,9 @@ class SalesGoalsModel {
                 $where .= " AND (sales_goals_products.sales_goals_id=".$filter['sales_goals_id']." OR sales_goals_products.sales_goals_id IS NULL)";
             }
 
-            if (isset($filter['salesmen']) && count($filter['salesmen']) > 0) {
+            /*if (isset($filter['salesmen']) && count($filter['salesmen']) > 0) {
                 $where .= " AND salesmen.salesman_id IN ('".implode("','", $filter['salesmen'])."')";
-            }
+            }*/
 
             if (isset($filter['warehouses']) && count($filter['warehouses']) > 0) {
                 $where .= " AND warehouses.warehouse_id IN (".implode(',', $filter['warehouses']).")";
