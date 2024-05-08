@@ -105,7 +105,7 @@ class LoansModel {
                     $quantity,
                     $interest,
                     $interest/".self::$days[$period].",
-                    ".self::$days[$period] / 7.5.",
+                    " . self::$days[$period] / 7.5 . ",
                     $fees,
                     $fee,
                     '$period',
@@ -159,7 +159,7 @@ class LoansModel {
                 SELECT *
                 FROM loan_payments
                 WHERE loan_id=$loan_id
-                ORDER BY due_date DESC, balance ASC
+                ORDER BY payment_id DESC, balance ASC
                 LIMIT 1
             "
         )[0]??null;
