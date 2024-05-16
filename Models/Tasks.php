@@ -255,6 +255,12 @@ class TasksModel {
                     ";
                 break;
 
+                case 'PR08':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
                 case 'AX01':
                     $where .= "
                     ";
