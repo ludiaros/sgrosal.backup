@@ -63,7 +63,7 @@ class PG {
         }
     }
 
-    public static function query($sql, $server='ROSAL') {
+    public static function query($sql, $server='ROSAL', $mode=null) {
 
         self::$command = $sql;
 
@@ -80,12 +80,29 @@ class PG {
             throw(new PostgresException($error.": ".$sql));
         }
 
-        $result = [];
-        $i=0;
-        while ( ($row = pg_fetch_assoc($return)) !== FALSE) {
-            $result[$i] = $row;
-            $result[$i]["index"] = $i;
-            $i++;
+        self::$result = [];
+
+        switch ($mode) {
+            case 'INDEXED':
+                while (($row = pg_fetch_assoc($return)) !== FALSE) {
+                    self::$result["'".$row['id']."'"] = $row;
+                }
+                break;
+
+            case 'DUALINDEXED':
+                while (($row = pg_fetch_assoc($return)) !== FALSE) {
+                    self::$result["'".$row['id1']."'"]["'".$row['id2']."'"] = $row;
+                }
+                break;
+
+            default:
+                $i=0;
+                while (($row = pg_fetch_assoc($return)) !== FALSE) {
+                    self::$result[$i] = $row;
+                    self::$result[$i]["index"] = $i;
+                    $i++;
+                }
+                break;
         }
 
         @pg_close(self::$connection);
@@ -99,7 +116,7 @@ class PG {
             file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
         }
 
-        return $result;
+        return self::$result;
     }
 
     public static function multi_query($queries, $server='ROSAL') {

@@ -2,39 +2,49 @@
     <table class="table table-hover">
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
-                <th></th>
-                <th>Responsable</th>
-                <th>Bodega</th>
-                <th>Fecha <br/>creaci&oacute;n</th>
-                <th>Fecha <br>actualizaci&oacute;n</th>
+                <th>Creó<br>Actualizó</th>
+                <th>Producto</th>
+                {% if 'sales_goals_id' in group %}
+                <th>Bodega<br/>Responsable</th>
+                {% endif %}
+                <th class="text-end">Stock<br/>mínimo</th>
+                <th class="text-end">Stock<br/>máximo</th>
+                <th class="text-end">Stock<br/>actual</th>
+                <th class="text-end">Objetivo<br/>previo</th>
+                <th class="text-end">Objetivo<br/>actual</th>
+                <th class="text-end">Objetivo<br/>nuevo</th>
                 <th class="actions"></th>
             </tr>
         </thead>
 
         <tbody>
-            {% for sale_goal in sales_goals %}
+            {% for sale_goal in goals %}
+            {% set stock = stocks["'" ~ sale_goal.product_id ~ "'"]["'" ~ sale_goal.warehouse_reference ~ "'"].saldo ?? (stocks["'" ~ sale_goal.product_id ~ "'"].saldo is iterable ? stocks["'" ~ sale_goal.product_id ~ "'"].saldo | reduce((c, v) => c + v) : stocks["'" ~ sale_goal.product_id ~ "'"].saldo) %}
             <tr>
-                <td class="text-center"><span class="badge rounded-circle status {{sale_goal.class}}" title="{{sale_goal.title}}"><i class="fas {{sale_goal.icon}}"></i></span></td>
                 <td>
-                    <p class="m-0 p-0" title="Vendedor: {{sale_goal.salesman_name}}">
-                        {{sale_goal.salesman_name}}
-                    </p>
+                    <p class="m-0 p-0" title="Creado: {{sale_goal.creation_date}}">{{sale_goal.created_by}}</p>
+                    <p class="m-0 p-0" title="Actualizado: {{sale_goal.update_date}}">{{sale_goal.updated_by}}</p>
                 </td>
+                <td title="{{sale_goal.product_id}} - {{sale_goal.product_description}}">
+                    <p class="m-0 p-0">[{{sale_goal.product_id}}]</p>
+                    <p class="m-0 p-0">{{sale_goal.product_description}}</p>
+                </td>
+                {% if 'sales_goals_id' in group %}
                 <td>
-                    <p class="m-0 p-0" title="Bodega: {{sale_goal.warehouse_name}}">
-                        {{sale_goal.warehouse_name}}
-                    </p>
+                    <p class="m-0 p-0">{{sale_goal.warehouse_reference}} - {{sale_goal.warehouse_name}}</p>
+                    <p class="m-0 p-0">{{sale_goal.salesman_name}}</p>
                 </td>
-                <td>
-                    <p class="m-0 p-0" title="Fecha creación: {{sale_goal.created_at}}">{{sale_goal.created_at|date('Y-m-d')}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0" title="Fecha actualización: {{sale_goal.updated_at}}">{{sale_goal.updated_at|date('Y-m-d')}}</p>
-                </td>
+                {% endif %}
+                <td class="quantity income">{{sale_goal.min_stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity income">{{sale_goal.max_stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity {{stock < sale_goal.min_stock ? 'outcome' : 'income'}}">{{stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity income">{{sale_goal.previous_goal|number_format(0, ',', '.')}}</td>
+                <td class="quantity income">{{sale_goal.goal|number_format(0, ',', '.')}}</td>
+                <td class="quantity income">{{sale_goal.suggested_goal|number_format(0, ',', '.')}}</td>
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((sale_goal.status in action.if_status) and action.type=='table') %}
-                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": sale_goal.sales_goals_id})}}" title="{{action.action_title|raw}}">
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": sale_goal.product_id})}}" title="{{action.action_title|raw}}">
                         <i class="fas {{action.action_icon}}"></i>
                     </a>
                     {% endif %}

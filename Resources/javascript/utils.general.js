@@ -993,6 +993,12 @@ window.addEvent(
             add_notifications();
         }
 
+        if (document.querySelector('select[name=warehouse_id]')!=null) {
+            document.querySelector('select[name=warehouse_id]').addEventListener('change', (event)=>{
+                document.querySelector('button[value=SEARCH]').click();
+            });
+        }
+
         if (document.querySelector('select[name=account]')!=null) {
             document.querySelector('select[name=account]').addEventListener('change', (event)=>{
                 if (document.querySelector('input[name=quantity]')!=null) {
