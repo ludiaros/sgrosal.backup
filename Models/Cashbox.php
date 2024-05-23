@@ -808,6 +808,7 @@ class CashboxModel {
             ['cash_reg_id'=>'1', 'cash_reg_name'=>'1'],
             ['cash_reg_id'=>'2', 'cash_reg_name'=>'2'],
             ['cash_reg_id'=>'3', 'cash_reg_name'=>'3'],
+            ['cash_reg_id'=>'4', 'cash_reg_name'=>'4'],
             ['cash_reg_id'=>'5', 'cash_reg_name'=>'5'],
             ['cash_reg_id'=>'PECES', 'cash_reg_name'=>'PECES'],
             ['cash_reg_id'=>'REDES', 'cash_reg_name'=>'REDES']

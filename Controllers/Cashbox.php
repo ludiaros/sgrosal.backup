@@ -400,7 +400,8 @@ class Controller {
                                 $_POST['department_id'],
                                 $_POST['document_number'],
                                 $_POST['debit'],
-                                $_POST['credit']
+                                $_POST['credit'],
+                                $_POST['details']??''
                             );
 
                             CashboxViews::open_container($home, $path, $group, $title);
@@ -421,7 +422,7 @@ class Controller {
                         $workers = WorkersModel::get_workers($filter);
 
                         $departments = WorkersModel::get_departments();
-                        $cash_regs = ['0'=>'GENERAL', '1'=>'1', '2'=>'2', '3'=>'3', 'PECES'=>'PECES', 'REDES'=>'REDES'];
+                        $cash_regs = CashboxModel::get_cash_regs();
                         $types = CashboxModel::get_movement_types();
                         $accounts = CashboxModel::get_accounts($filter);
                         $banks = CashboxModel::get_banks($filter);

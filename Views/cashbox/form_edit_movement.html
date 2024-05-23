@@ -89,8 +89,8 @@
                             {% endfor %}
                         </select>
                         <select class="form-select form-select-sm w-auto p-0 px-2 pe-5" id='cash_reg_id' name='cash_reg_id' {{movement.department_id != 11 ? 'style="display:none;"' : ''}}>
-                            {% for key,option in cash_regs %}
-                            <option value="{{key}}" {{key == movement.cash_reg_id ? 'selected': ''}}>{{option}}</option>
+                            {% for cash_reg in cash_regs %}
+                            <option value="{{cash_reg.cash_reg_id}}" {{cash_reg.cash_reg_id == movement.cash_reg_id ? 'selected' : ''}}>{{cash_reg.cash_reg_name|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
