@@ -749,7 +749,7 @@ DB::set_debug(true);
             }
 
             if (isset($filter['employee']) && $filter['employee']!==null) {
-                $where .= " AND user_data.is_employee=1";
+                $where .= " AND user_data.is_employee=TRUE";
             }
 
             if (isset($filter['client']) && $filter['client']!==null) {
