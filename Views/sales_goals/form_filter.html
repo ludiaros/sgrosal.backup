@@ -1,18 +1,30 @@
-<form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
+<form class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
     <span>
-        <div class="input-group input-group-sm"> 
-            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Vendedores</button>
+        <div class="input-group input-group-sm">
+            <select class="form-select" name="group">
+                {% for group in filter.groups %}
+                <option value="{{group.id}}" {{(group.id == filter.group ? 'selected' : '')}}>{{group.name}}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </span>
+    <span>
+        <div class="input-group input-group-sm">
+            <input class="form-control w-auto" type='text' name='salesman' size='30' placeholder='Vendedor...' value='{{filter.salesman}}' />
+            <input class="form-control w-auto" type='text' name='product' size='30' placeholder='ID/Nombre producto...' value='{{filter.product}}' />
+
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Línea</button>
             <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
-                {% for salesman in filter.salesmen_options %}
+                {% for line in filter.line_options %}
                 <li class="p-2 border-bottom">
-                    <input type="checkbox" name="salesmen[]" value="{{salesman.salesman_id}}" {{(salesman.salesman_id in filter.salesmen ? 'checked' : '')}} />
-                    {{salesman.salesman_name}}
+                    <input type="checkbox" name="lines[]" value="'{{line.line_id}}'" {{("'"~line.line_id~"'" in filter.lines ? 'checked' : '')}} />
+                    {{line.line_name}}
                 </li>
                 {% endfor %}
                 <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
             </ul>
 
-            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Bodegas</button>
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Bodega</button>
             <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
                 {% for warehouse in filter.warehouses_options %}
                 <li class="p-2 border-bottom">

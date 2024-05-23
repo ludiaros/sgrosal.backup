@@ -6,14 +6,20 @@
 
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/order/add">
-            <div class="col-sm-12 border">
-                <div class="d-flex flex-row gap-1">
-                    <div class="input-group my-1">
+            <div class="col-sm-4 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Nuevo pedido</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control w-auto p-0 px-1" type="date" name="order_date" value="{{resume.order_date ?? 'now'|date('Y-m-d')}}" />
                     </div>
+                </div>
 
-                    <div class="input-group my-1">
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-warehouse"></i></label>
                         <select class="form-select w-auto p-0 ps-1 pe-5" name="warehouse_id">
                             {% for warehouse in warehouses %}
@@ -21,17 +27,24 @@
                             {% endfor %}
                         </select>
                     </div>
+                </div>
 
-                    <div class="input-group my-1">
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-comments"></i></label>
-                        <input class="form-control w-auto p-0 px-1" type="text" name="details" size="30" placeholder="Detalles..." value="{{resume.details ?? ''}}" />
-                    </div>
-
-                    <div class="input-group my-1">
-                        <button class="btn btn-sm btn-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                        <textarea class="form-control w-auto p-0 px-1" name="details" rows="2" cols="30" placeholder="Detalles...">{{resume.details ?? ''}}</textarea>
                     </div>
                 </div>
 
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-8 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Items</h2>
                 <div style="height:34.45em; overflow-y:scroll;">
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">

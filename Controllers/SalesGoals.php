@@ -181,7 +181,7 @@ class Controller {
                     else {
                         if (isset($paths[3])) {
                             if ($paths[3]=='add') {
-                                $resume = $_SESSION[$appname][$path]['resume'];
+                                $resume = $_SESSION[$appname][$path]['resume'] ?? [];
                                 $warehouses = ProductsModel::get_warehouses();
                                 $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
 
