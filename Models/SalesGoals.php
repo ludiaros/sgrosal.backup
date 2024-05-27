@@ -555,6 +555,15 @@ class SalesGoalsModel {
                     )
                 ";
             }
+            if (isset($filter['keyword']) && $filter['keyword'] != "") {
+                $where .= "
+                    AND (
+                        products.product_id LIKE '%".strtoupper($filter['keyword'])."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".strtolower($filter['keyword'])."%'
+                    )
+                ";
+            }
         }
         return $where;
     }

@@ -279,7 +279,7 @@ class Controller {
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
                             unset($_SESSION[$appname][$path]['filter_update']);
-                            echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
                     }
