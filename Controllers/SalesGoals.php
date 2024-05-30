@@ -291,7 +291,7 @@ class Controller {
 
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
-                        $products = SalesGoalsModel::get_sales_goals_products($filter);
+                        $products = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
 
                         $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : self::init_sales_goals_products($products);
 
