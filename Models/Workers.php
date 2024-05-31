@@ -432,7 +432,7 @@ DB::set_debug(true);
         );
     }
 
-    public static function get_contracts($filter=null) {
+    public static function get_contracts($filter) {
 
         $where = "contracts.status=2";
         $order = "contracts.status DESC, contracts.end_date DESC, user_data.name ASC";
@@ -466,8 +466,8 @@ DB::set_debug(true);
             if (isset($filter['position']) && $filter['position']!==null) {
                 $where .= " AND contracts.position_id IN (".implode(',', $filter['position']).")";
             }*/
-            if (isset($filter['worker']) && $filter['worker']!=='') {
-                $where .= " AND contracts.document_number='".$filter['worker']."'";
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND contracts.document_number='".$filter['worker_id']."'";
             }
         }
 

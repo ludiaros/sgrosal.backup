@@ -1,1 +1,739 @@
 
+************************************************************
+  Date: 2024-05-31 13:35:48
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'Ingenieeeeeero',
+                    1200000,
+                    '2024-05-31',
+                    '2024-09-01',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 13:37:20
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'Auxiliar',
+                    1200002,
+                    '2024-05-31',
+                    '2024-06-07',
+                    2,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 13:46:43
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'El todo poderoso didier inge',
+                    1200002,
+                    '2024-05-31',
+                    '2024-06-14',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 13:48:32
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '1006464136',
+                    13,
+                    'Inge todo poderoso',
+                    1160002,
+                    '2024-05-31',
+                    '2024-06-07',
+                    1,
+                    'Cosmitet',
+                    'Porvenir',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 13:57:06
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'El inge,nioso',
+                    1200002,
+                    '2024-05-31',
+                    '2024-06-21',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 2',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:10:32
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'da',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-07',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:11:19
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'da',
+                    1200000,
+                    '',
+                    NULL,
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:12:48
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'dan',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-07',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:16:18
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    1,
+                    '',
+                    1200000,
+                    '',
+                    NULL,
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:25:46
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'dada',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-14',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:31:00
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'dand',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-07',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:31:15
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'dadd',
+                    1200000,
+                    '',
+                    NULL,
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:33:55
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'dacc',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-07',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:36:09
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'dada',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-06',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:50:49
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '',
+                    13,
+                    'Mister ingeniero!!!!',
+                    1160000,
+                    '',
+                    NULL,
+                    1,
+                    'da',
+                    'da',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 14:58:52
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '1006464136',
+                    13,
+                    'ddadad',
+                    1160000,
+                    '2024-05-31',
+                    '2024-06-14',
+                    1,
+                    'dad',
+                    'ada',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 15:00:59
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '1',
+                    13,
+                    'dadada',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-06',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-05-31 15:02:25
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '1115068427',
+                    13,
+                    'didier don inge',
+                    1200000,
+                    '2024-05-31',
+                    '2024-06-13',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1

@@ -1,0 +1,106 @@
+<div class="col-sm-6 border">
+    <h2 class="fs-6 border-bottom fw-semibold">Hoja de vida</h2>
+
+    <div style="height:35.75em; overflow-y:scroll;" class="d-flex flex-column p-1">
+        <div class=" mt-2">
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group input-group-sm mb-1">
+                    <label class="input-group-text"><i class="fas fa-file-lines"></i></label>
+                    <label class="form-control p-0 px-2">{{worker.profile|replace({'-':'<br/>-'})|raw}}</label>
+                </div>
+            </div>
+            <br/>
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group input-group-sm mb-1">
+                    <label class="input-group-text"><i class="fas fa-people-arrows"></i></label>
+                    <label class="form-control p-0 px-2">{{worker.marital_status}}</label>
+                </div>
+            </div>
+            <br/>
+            <div class="d-inline-flex flex-row gap-2">
+                <div class="input-group input-group-sm mb-1">
+                    <label class="input-group-text"><i class="fas fa-address-card"></i></label>
+                    <label class="form-control p-0 px-2">{{worker.driver_license}}</label>
+                </div>
+            </div>
+        </div>
+
+        <div class=" mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">FORMACIÓN ACADÉMICA</h3>
+
+            <div class="d-flex flex-column">
+                {% for study in data['studies'] %}
+                <div class="card my-2">
+                    <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                        <em class="fw-semibold text-uppercase">{{study.obtained_title|raw}}</em>
+                    </div>
+                    <div class="card-body p-1">{{study.institution_name}} | {{study.city}}, {{study.graduation_year}}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class=" mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">EXPERIENCIA LABORAL</h3>
+
+            <div class="d-flex flex-column">
+                {% for work in data['experience'] %}
+                <div class="card my-2">
+                    <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                        <em class="fw-semibold text-uppercase">{{work.company_name|raw}}</em>
+                    </div>
+                    <div class="card-body p-1">
+                        <p class="m-0 p-0">
+                            {% if (work.time_desc!='') %}
+                            ({{work.time_desc}})
+                            {% else %}
+                            {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
+                            {% endif %}
+                        </p>
+                        <p class="m-0 p-0">{{work.position_name}}</p>
+                        <p class="m-0 p-0 pt-1"><em>Tareas: </em>{{work.work_description|replace({'-':'<br/>-'})|raw}}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class=" mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">REFERENCIAS</h3>
+
+            <div class="d-flex flex-column">
+                {% for reference in data['references'] %}
+                <div class="card my-2">
+                    <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                        <em class="fw-semibold text-uppercase">{{reference.reference_name|raw}}</em>
+                    </div>
+                    <div class="card-body p-1">
+                        <p class="m-0 p-0">REFERENCIA {{reference.reference_type}}</p>
+                        <p class="m-0 p-0"><em>Ocupación:</em> {{reference.reference_occupation|raw}}</p>
+                        <p class="m-0 p-0"><em>Teléfono:</em> {{reference.reference_phone}} {% if (reference.reference_address!='') %} Dir: {{reference.reference_address}} {% endif %}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class=" mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">FAMILIARES</h3>
+
+            <div class="d-flex flex-column">
+                {% for relative in data['relatives'] %}
+                <div class="card my-2">
+                    <div class="card-header d-flex flex-row align-items-center justify-content-between p-1">
+                        <em class="fw-semibold text-uppercase">{{relative.rel_name|raw}}</em>
+                    </div>
+                    <div class="card-body p-1">
+                        <p class="m-0 p-0">{{relative.rel_type}}</p>
+                        <p class="m-0 p-0"><em>Ocupación:</em> {{relative.rel_occupation|raw}}</p>
+                        <p class="m-0 p-0"><em>Fecha de nacimiento:</em> {{relative.birthdate}}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
