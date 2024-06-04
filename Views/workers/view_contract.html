@@ -1,6 +1,9 @@
 <div class="col-sm-6 border">
     <h2 class="fs-6 border-bottom fw-semibold">Contratos</h2>
 
+    {% if mode == 'contract' %}
+    {% include 'form_contract_view.html' %}
+    {% endif %}
     <div style="height:34em; overflow-y:scroll;">
         <table class="table table-sm table-hover" id="payments">
             <thead class="text-uppercase">
