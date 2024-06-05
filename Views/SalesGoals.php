@@ -31,7 +31,7 @@ class SalesGoalsViews extends View {
         );
     }
 
-    public static function form_stock_orders($path, $orders, $products=null) {
+    public static function form_stock_orders($path, $orders, $order=null, $products=null) {
 
         $loader = new FilesystemLoader(__DIR__ . '/sales_goals');
         $twig = new Environment($loader);
@@ -41,6 +41,7 @@ class SalesGoalsViews extends View {
             [
                 'path' => $path,
                 'orders' => $orders,
+                'order' => $order,
                 'products' => $products
             ]
         );

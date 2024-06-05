@@ -197,11 +197,17 @@ class Controller {
                             }
                             else {
                                 $orders = SalesGoalsModel::get_stock_orders();
+
+                                $order = SalesGoalsModel::get_stock_order($paths[3])[0] ?? [];
                                 $products = SalesGoalsModel::get_stock_products($paths[3]);
 
                                 SalesGoalsViews::open_container($home, $path, $group, $title);
-                                SalesGoalsViews::form_stock_orders($path, $orders, $products);
+                                SalesGoalsViews::form_stock_orders($path, $orders, $order, $products);
                                 SalesGoalsViews::close_container();
+
+                                if (isset($paths[4]) && $paths[4]=='print') {
+                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                                }
                             }
                         }
                         else {

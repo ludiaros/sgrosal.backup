@@ -380,6 +380,28 @@ class SalesGoalsModel {
         );
     }
 
+    public static function get_stock_order($order_id) {
+
+        $where = "stock_orders.order_id=$order_id";
+
+        return DB::select(
+            "
+                SELECT
+                    stock_orders.order_id,
+                    stock_orders.order_date,
+                    stock_orders.details,
+                    warehouses.warehouse_id, warehouses.warehouse_reference, warehouses.warehouse_name,
+                    user_accounts.username AS created_by, stock_orders.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM stock_orders
+                LEFT JOIN warehouses ON warehouses.warehouse_id=stock_orders.warehouse_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=stock_orders.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=stock_orders.status
+                WHERE $where
+            "
+        );
+    }
+
     public static function get_stock_orders() {
 
         $where = "stock_orders.status=3";
@@ -400,6 +422,7 @@ class SalesGoalsModel {
             "
         );
     }
+
     public static function get_stock_products($order_id) {
 
         $where = "stock_order_products.order_id=$order_id";
