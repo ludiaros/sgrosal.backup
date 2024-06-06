@@ -372,10 +372,7 @@ class Controller
                             $data['relatives'] = WorkersModel::get_worker_relatives($filter);
                             $data['contracts'] = WorkersModel::get_contracts($filter);
 
-                            break;
-
-                        case 'payroll':
-                            
+                            break;                            
 
                         case 'contract':
 
@@ -395,6 +392,9 @@ class Controller
                         case 'vacations':
 
                             $data['vacations'] = WorkersModel::get_vacations($paths[3]);
+                            break;
+
+                        case 'payroll':
                             break;
                     }
 

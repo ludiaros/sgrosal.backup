@@ -1,19 +1,19 @@
 <div id="form_edit_worker" class="card">
-    <div
-        class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2 d-flex">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2 d-flex">
         <div class="d-flex align-items-center">
             <a class="btn btn-sm btn-dark back py-0 me-2" title="Ir atrás">
                 <i class="fas fa-chevron-left action back"></i>
             </a>
             <span>Ver datos del trabajador</span>
+
         </div>
 
     </div>
 
-    <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method='POST' action='{{path}}/view'>
+    <div class="card-body m-0 p-0 d-flex ">
+        <form class="row m-0 p-0 col-6" method='POST' action='{{path}}/view'>
 
-            <div class="col-sm-6 border">
+            <div class="col-sm-12 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos personales</h2>
 
                 <div class="row ps-1">
@@ -72,7 +72,8 @@
                             href="/sgrosal/workers/workers/edit/{{worker.user_data_id}}"><i
                                 class="fas fa-edit fs-3"></i><br />Editar</a>
 
-                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/payroll"><i
+                        <a class="btn btn-outline-success btn-sm text-center"
+                            href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/payroll"><i
                                 class="fas fa-file-invoice fs-3"></i><br />Nómina</a>
                         <a class="btn btn-outline-success btn-sm text-center"
                             href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/contract"><i
@@ -113,15 +114,7 @@
             </div>
 
 
-            {% if mode =='' %}
-            {% include 'view_worker_information.html' %}
-            {% elseif mode =='payroll' %}
-            {% include 'view_payroll.html' %}
-            {% elseif mode =='contract' %}
-            {% include 'view_contract.html' %}
-            {% elseif mode =='vacations' %}
-            {% include 'form_vacations.html' %}
-            {% endif %}
+
 
             <!--<div class="col-sm-5 d-flex flex-column border">
                 <div class="d-flex flex-column">
@@ -151,5 +144,14 @@
                 </div>
             </div>-->
         </form>
+        {% if mode =='' %}
+            {% include 'view_worker_information.html' %}
+        {% elseif mode =='payroll' %}
+            {% include 'view_payroll.html' %}
+        {% elseif mode =='contract' %}
+            {% include 'view_contract.html' %}
+        {% elseif mode =='vacations' %}
+            {% include 'form_vacations.html' %}
+        {% endif %}
     </div>
 </div>

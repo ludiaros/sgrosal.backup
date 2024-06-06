@@ -737,3 +737,85 @@ Result: 1
                 )
             
 Result: 1
+************************************************************
+  Date: 2024-06-06 15:52:52
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '1115068427',
+                    13,
+                    'dadad',
+                    1160000,
+                    '2024-06-06',
+                    '2024-06-13',
+                    1,
+                    'SALUD TOTAL',
+                    'PORVENIR',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
+************************************************************
+  Date: 2024-06-06 16:05:48
+ Query: 
+                INSERT INTO contracts (
+                    document_number,
+                    department_id,
+                    position_name,
+                    wage,
+                    start_date,
+                    end_date,
+                    contract_type_id,
+                    eps,
+                    afp,
+                    ccf,
+                    arp,
+                    risk_level,
+                    company_id,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '1006464136',
+                    13,
+                    'PRACTICANTE SISTEMAS',
+                    1300000,
+                    '2024-03-20',
+                    '2024-08-20',
+                    1,
+                    'COSMITET',
+                    'NN',
+                    'COMFANDI',
+                    'SURA',
+                    'NIVEL 1',
+                    101,
+                    1,
+                    NOW(),
+                    2
+                )
+            
+Result: 1
