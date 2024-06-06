@@ -72,7 +72,7 @@
                             href="/sgrosal/workers/workers/edit/{{worker.user_data_id}}"><i
                                 class="fas fa-edit fs-3"></i><br />Editar</a>
 
-                        <a class="btn btn-outline-success btn-sm text-center"><i
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/payroll"><i
                                 class="fas fa-file-invoice fs-3"></i><br />Nómina</a>
                         <a class="btn btn-outline-success btn-sm text-center"
                             href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/contract"><i
@@ -115,6 +115,8 @@
 
             {% if mode =='' %}
             {% include 'view_worker_information.html' %}
+            {% elseif mode =='payroll' %}
+            {% include 'view_payroll.html' %}
             {% elseif mode =='contract' %}
             {% include 'view_contract.html' %}
             {% elseif mode =='vacations' %}

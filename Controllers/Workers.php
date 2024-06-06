@@ -374,6 +374,9 @@ class Controller
 
                             break;
 
+                        case 'payroll':
+                            
+
                         case 'contract':
 
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
