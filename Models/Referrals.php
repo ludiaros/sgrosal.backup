@@ -772,6 +772,8 @@ class ReferralsModel {
 
         self::update_referral_status($filter);
 
+        DB::set_debug(true);
+
         return DB::select(
             "
                 SELECT
@@ -1233,6 +1235,13 @@ class ReferralsModel {
             if (isset($filter['zone']) && $filter['zone']!=='') {
                 $where .= " AND LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'";
             }
+            if (isset($filter['client']) && $filter['client']!=='') {
+                $where .= "
+                    clients.client_id LIKE '%".$filter['client']."%'
+                    OR
+                    LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                ";
+            }
             if (isset($filter['status']) && $filter['status']!==null) {
                 $where .= " AND referrals.status IN (".implode(',', $filter['status']).")";
             }
@@ -1248,11 +1257,9 @@ class ReferralsModel {
             }
 
             //Prioritary
-            if (isset($filter['client']) && $filter['client']!=='') {
+            if (isset($filter['referral']) && $filter['referral']!=='') {
                 $where = "
-                    referrals.referral_id LIKE '%".$filter['client']."%'
-                    OR
-                    LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                    referrals.referral_id LIKE '".trim($filter['referral'])."'
                 ";
             }
 
