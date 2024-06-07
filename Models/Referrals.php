@@ -772,8 +772,6 @@ class ReferralsModel {
 
         self::update_referral_status($filter);
 
-        DB::set_debug(true);
-
         return DB::select(
             "
                 SELECT
