@@ -645,6 +645,20 @@ DB::set_debug(true);
         );
     }
 
+    public static function get_worker_by_document($document_number) {
+
+        return DB::select(
+            "
+                SELECT
+                    user_data.user_data_id,
+                    user_data.user_data_id AS worker_id,
+                    user_data.document_type, user_data.document_number, user_data.name
+                FROM user_data
+                WHERE user_data.document_number='$document_number'
+            "
+        );
+    }
+
     public static function get_worker($worker_id) {
 
         return DB::select(
