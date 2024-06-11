@@ -360,13 +360,32 @@ DB::set_debug(true);
         );
     }
 
-    public static function get_vacations($worker_id) {
+    public static function pg_get_vacation_periods($document_number) {
 
-        return DB::select(
+        return PG::query(
             "
-                SELECT date_ini, period, days, status
-                FROM vacations
-                WHERE worker_id=$worker_id
+                SELECT
+                    nvrfecini, nvrfecfin,
+                    nvrdias, nvrdiasdsf, nvrdiassus, nvrdiasadl, nvrdiasdnr, nvrdiassln
+                FROM manager_rosal.nmvcres
+                WHERE nvrvincula='$document_number'
+                ORDER BY nvrfecini
+            "
+        );
+    }
+
+    public static function pg_get_vacation_liquidations($document_number) {
+
+        return PG::query(
+            "
+                SELECT
+                    nvdtipo, nvdnumero,
+                    nvdfecha, nvdfecsal, nvdfecent,
+                    nvddiastmp, nvddiasdnr, nvddiascal, nvddiasadl, nvddiassus,
+                    nvdvacaval, nvdtotal
+                FROM manager_rosal.nmvcdoc
+                WHERE nvdvincula='$document_number'
+                ORDER BY nvdfecha
             "
         );
     }

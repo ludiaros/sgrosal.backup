@@ -303,48 +303,18 @@ class Controller
                     break;
 
                 case 'vacations':
-                    if (isset($_POST['action'])) {
-                        WorkersModel::add_vacation(
-                            $_POST['worker_id'],
-                            $_POST['date_ini'],
-                            $_POST['period'],
-                            $_POST['days'],
-                            $_POST['status']
-                        );
-                        echo "<script>window.history.go(-1);</script>";
-                    } else {
-                        $worker = WorkersModel::get_worker($paths[3]);
-                        $filter['worker_id'] = $worker[0]['user_data_id'];
-                        $filter['worker'] = $worker[0]['user_data_id'];
-                        $observations = WorkersModel::get_observations($filter);
-                        $vacations = WorkersModel::get_vacations($paths[3]);
-                        WorkersViews::open_container($home, $path, $group, $title);
-                        WorkersViews::form_vacations($path, $worker[0], $observations, $vacations);
-                        WorkersViews::close_container();
-                    }
+                    $worker = WorkersModel::get_worker($paths[3]);
+
+                    $filter['worker_id'] = $worker[0]['user_data_id'];
+                    $filter['worker'] = $worker[0]['user_data_id'];
+
+                    $observations = WorkersModel::get_observations($filter);
+                    $vacations = WorkersModel::pg_get_vacation_periods($worker[0]['document_number']);
+
+                    WorkersViews::open_container($home, $path, $group, $title);
+                    WorkersViews::form_vacations($path, $worker[0], $observations, $vacations);
+                    WorkersViews::close_container();
                     break;
-
-                    /*case 'references':
-                    if (isset($_POST['action'])) {
-                        WorkersModel::add_reference(
-                            $_POST['worker_id'],
-                            $_POST['ref_name'],
-                            $_POST['ref_address'],
-                            $_POST['ref_phone'],
-                            $_POST['type'],
-                            $_POST['details']
-                        );
-                        echo "<script>window.history.go(-1);</script>";
-                    }
-                    else {
-                        $worker = WorkersModel::get_worker($paths[3]);
-                        $references = WorkersModel::get_references($paths[3]);
-
-                        WorkersViews::open_container($home, $path, $group, $title);
-                        WorkersViews::form_references($path, $worker[0], $references);
-                        WorkersViews::close_container();
-                    }
-                    break;*/
 
                 case 'view':
                     $worker = WorkersModel::get_worker($paths[3]);
@@ -372,26 +342,28 @@ class Controller
                             $data['relatives'] = WorkersModel::get_worker_relatives($filter);
                             $data['contracts'] = WorkersModel::get_contracts($filter);
 
-                            break;                            
+                            break;
 
-                        case 'contract':
+                        case 'contracts':
 
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                             $filter['employee'] = true;
                             $filter['worker_id'] = $worker[0]['document_number'];
+
                             $data['contracts'] = WorkersModel::get_contracts($filter);
+
                             $filter['worker_id'] = $worker[0]['user_data_id'];
                             $filter['worker'] = $worker[0]['user_data_id'];
+
                             $data['observations'] = WorkersModel::get_observations($filter);
                             $data['contract_types'] = WorkersModel::get_contract_types();
                             $data['departments'] = WorkersModel::get_departments();
-
                             break;
 
                         case 'vacations':
-
-                            $data['vacations'] = WorkersModel::get_vacations($paths[3]);
+                            $data['periods'] = WorkersModel::pg_get_vacation_periods($worker[0]['document_number']);
+                            $data['liquidations'] = WorkersModel::pg_get_vacation_liquidations($worker[0]['document_number']);
                             break;
 
                         case 'payroll':
