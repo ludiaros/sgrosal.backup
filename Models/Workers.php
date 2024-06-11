@@ -379,7 +379,7 @@ DB::set_debug(true);
         return PG::query(
             "
                 SELECT
-                    nvdtipo, nvdnumero,
+                    nvdtipo, nvdnumero::INTEGER,
                     nvdfecha, nvdfecsal, nvdfecent,
                     nvddiastmp, nvddiasdnr, nvddiascal, nvddiasadl, nvddiassus,
                     nvdvacaval, nvdtotal
