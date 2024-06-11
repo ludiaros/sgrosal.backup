@@ -52,6 +52,26 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SEARCH') {
+                            $movement = CashboxModel::pg_get_movement($_POST['reference_type'], $_POST['reference_id']);
+
+                            if ($movement!=null) {
+                                $worker = WorkersModel::get_worker_by_document($movement[0]['document_number']);
+                                $worker_name = "[".($worker[0]['document_type'] ?? '')." ".($worker[0]['document_number'] ?? '')."] ".($worker[0]['name'] ?? '');
+
+                                $_SESSION[$appname][$path]['resume']['movement_date'] = $movement[0]['movement_date'];
+                                $_SESSION[$appname][$path]['resume']['worker_id'] = $worker[0]['worker_id'] ?? null;
+                                $_SESSION[$appname][$path]['resume']['worker_name'] = $worker_name;
+                                $_SESSION[$appname][$path]['resume']['cashbox_id'] = $movement[0]['cashbox_id'];
+                                $_SESSION[$appname][$path]['resume']['cash_reg_id'] = 0;
+                                $_SESSION[$appname][$path]['resume']['as_note'] = 'off';
+
+                                $_SESSION[$appname][$path]['resume']['last_type'] = 1;
+
+                                var_dump($_SESSION[$appname][$path]['resume']);
+                            }
+                            echo "<script>window.location.href = '$path/add';</script>";
+                        }
                         if ($_POST['action']=='ADD') {
                             if ($_POST['type_id']!=0 && $_POST['category_id']!=0) {
                                 $_SESSION[$appname][$path]['resume']['movement_date'] = $_POST['movement_date'];

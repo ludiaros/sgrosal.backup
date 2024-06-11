@@ -461,6 +461,26 @@ class CashboxModel {
         }
     }
 
+    public static function pg_get_movement($reference_type, $reference_id) {
+
+        return PG::query(
+            "
+                SELECT
+                    DATE(mcnfecha) AS movement_date, 3 AS cashbox_id, mcncuenta AS account_id,
+                    docvincula AS document_number,
+                    ABS(mcnvaldebi-mcnvalcred) AS quantity,
+                    mcndetalle AS details
+                FROM manager_rosal.mngmcn
+                LEFT JOIN manager_rosal.mngdoc ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
+                WHERE
+                    mcntipodoc='$reference_type' AND
+                    mcnnumedoc=$reference_id AND
+                    mcncuenta='11050522'
+            ",
+            'ROSAL'
+        );
+    }
+
     public static function pg_get_movements($cashbox_id, $date_end) {
 
         $account = DB::select(

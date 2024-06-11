@@ -4,10 +4,38 @@
         Registrar movimiento de caja
     </div>
 
+    <div class="modal modal-sm fade" id="addfrommng-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" method="POST" action="{{path}}/add">
+                <div class="modal-header">
+                    <h5 class="modal-title">Buscar documento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-barcode"></i></label>
+                            <input class="form-control w-auto p-0 px-2" type="text" size="5" name="reference_type" placeholder="Tipo..." />
+                            <input class="form-control w-auto p-0 px-2" type="text" size="10" name="reference_id" placeholder="Número..." />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#addfrommng-modal">
+                    Agregar desde Manager
+                </button>
+
+                <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
