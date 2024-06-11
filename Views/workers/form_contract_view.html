@@ -5,7 +5,7 @@
     </button>
 </span>
 <form class="row m-0 p-0" method="POST" action="{{path}}/contracts" enctype="multipart/form-data">
-    <div class="modal fade" id="modalContract" tabindex="-1" aria-labelledby="modalContractLabel" aria-hidden="true"
+    <div class="modal modal-lg fade" id="modalContract" tabindex="-1" aria-labelledby="modalContractLabel" aria-hidden="true"
         class="modal fade col-sm-5 border">
         <div class="modal-dialog modal-md">
             <div class="modal-content">
@@ -14,10 +14,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-
                 <div class="modal-body">
-
-
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-user"></i></label>
@@ -32,48 +29,44 @@
                         </div>
                     </div>
 
+                    <br/>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
                             <label class="input-group-text">Desde</label>
-                            <input class="form-control p-0 px-2" type="date" name="start_date"
-                                value="{{(contract!=null ? contract.start_date : "")}}" />
+                            <input class="form-control p-0 px-2" type="date" name="start_date" value="{{(contract!=null ? contract.start_date : "")}}" />
                             <label class="input-group-text">Hasta</label>
-                            <input class="form-control p-0 px-2" type="date" name="end_date"
-                                value="{{(contract!=null ? contract.end_date : "")}}" />
+                            <input class="form-control p-0 px-2" type="date" name="end_date" value="{{(contract!=null ? contract.end_date : "")}}" />
                         </div>
                     </div>
 
                     <br />
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
-                            <select class="form-select p-0 px-2" name="department_id">
+                            <select class="form-select form-select-sm p-0 ps-2 pe-5" name="department_id">
                                 {% for department in data.departments %}
-                                <option value="{{department.department_id}}"
-                                    {{contract.department_id==department.department_id ? 'selected' : '' }}>
-                                    {{department.department_name|raw}}</option>
+                                <option value="{{department.department_id}}"{{contract.department_id == department.department_id ? 'selected' : '' }}>{{department.department_name|raw}}</option>
                                 {% endfor %}
                             </select>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
-                            <input class="form-control p-0 px-2" type="text" name="position_name" size="50"
-                                placeholder="Cargo..." value="{{(contract!=null ? contract.position_name : "")}}" />
+                            <input class="form-control p-0 px-2" type="text" name="position_name" size="50" placeholder="Cargo..." value="{{(contract!=null ? contract.position_name : "")}}" />
                         </div>
                     </div>
 
                     <br />
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-file-contract"></i></label>
-                            <select class="form-select p-0 px-2" name="contract_type">
+                            <select class="form-select form-select-sm p-0 ps-2 pe-5" name="contract_type">
                                 {% for contract_type in data.contract_types %}
                                 {% if (contract!=null and contract.contract_type_id==contract_type.type_id) %}
                                 <option value="{{contract_type.type_id}}" selected>{{contract_type.contract_type}}
@@ -87,53 +80,45 @@
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-money-check-dollar"></i></label>
-                            <input class="form-control p-0 px-2" type="number" name="wage" min="0" max="99999999"
-                                value="{{(contract_information!=null ? contract_information.wage : 1160000)}}" />
+                            <input class="form-control p-0 px-2" type="number" name="wage" min="0" max="99999999" value="{{(contract!=null ? contract.wage : 1160000)}}" />
                             <span class="input-group-text p-0 px-2">$</span>
                         </div>
                     </div>
 
                     <br />
                     {% if data.contracts is empty %}
-                    
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text">EPS</label>
-                            <input class="form-control p-0 px-2" type="text" name="eps" size="15"
-                                placeholder="Promotora de salud..."
-                                value="{{(contract_information!=null ? contract_information.eps : '')}}" />
+                            <input class="form-control p-0 px-2" type="text" name="eps" size="15" placeholder="Promotora de salud..." value="{{(contract!=null ? contract.eps : '')}}" />
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text">AFP</label>
                             <input class="form-control p-0 px-2" type="text" name="afp" size="15"
                                 placeholder="Fondo de pensiones..."
-                                value="{{(contract_information!=null ? contract_information.afp : '')}}" />
+                                value="{{(contract!=null ? contract.afp : '')}}" />
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text">CCF</label>
-                            <input class="form-control p-0 px-2" type="text" name="ccf" size="15"
-                                placeholder="Caja de compensación..."
-                                value="{{(contract_information!=null ? contract_information.ccf : 'COMFANDI')}}" />
+                            <input class="form-control p-0 px-2" type="text" name="ccf" size="15" placeholder="Caja de compensación..." value="{{(contract!=null ? contract.ccf : 'COMFANDI')}}" />
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text">ARP</label>
-                            <input class="form-control p-0 px-2" type="text" name="arp" size="15"
-                                placeholder="Riesgos laborales..." value="{{contract!=null ? contract.arp : 'SURA'}}" />
-                            <select class="form-select p-0 px-2" name="risk_level">
-                                {% if (contract_information!=null) %}
-                                <option value="{{contract_information.risk_level}}">{{contract_information.risk_level}}
-                                </option>
+                            <input class="form-control p-0 px-2" type="text" name="arp" size="15" placeholder="Riesgos laborales..." value="{{contract!=null ? contract.arp : 'SURA'}}" />
+                            <select class="form-select form-select-sm p-0 ps-2 pe-5" name="risk_level">
+                                {% if (contract!=null) %}
+                                <option value="{{contract.risk_level}}">{{contract.risk_level}}</option>
                                 {% endif %}
                                 {% for i in range(1, 5) %}
                                 <option value="NIVEL {{i}}">NIVEL {{i}}</option>
@@ -143,25 +128,19 @@
                     </div>
                     {% endif %}
 
-                    {% for contract_information in data.contracts %}´
-                    
+                    {% for contract in data.contracts %}´
                     {% if loop.first %}
-                    
                     <div class="d-inline-flex flex-row gap-2">
-                        <div class="col-auto input-group my-2">
+                        <div class="input-group my-2">
                             <label class="input-group-text">EPS</label>
-                            <input class="form-control p-0 px-2" type="text" name="eps" size="15"
-                                placeholder="Promotora de salud..."
-                                value="{{(contract_information!=null ? contract_information.eps : '')}}" />
+                            <input class="form-control p-0 px-2" type="text" name="eps" size="15" placeholder="Promotora de salud..." value="{{(contract!=null ? contract.eps : '')}}" />
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="col-auto input-group my-2">
                             <label class="input-group-text">AFP</label>
-                            <input class="form-control p-0 px-2" type="text" name="afp" size="15"
-                                placeholder="Fondo de pensiones..."
-                                value="{{(contract_information!=null ? contract_information.afp : '')}}" />
+                            <input class="form-control p-0 px-2" type="text" name="afp" size="15" placeholder="Fondo de pensiones..." value="{{(contract!=null ? contract.afp : '')}}" />
                         </div>
                     </div>
 
@@ -170,7 +149,7 @@
                             <label class="input-group-text">CCF</label>
                             <input class="form-control p-0 px-2" type="text" name="ccf" size="15"
                                 placeholder="Caja de compensación..."
-                                value="{{(contract_information!=null ? contract_information.ccf : 'COMFANDI')}}" />
+                                value="{{(contract!=null ? contract.ccf : 'COMFANDI')}}" />
                         </div>
                     </div>
 
@@ -180,8 +159,8 @@
                             <input class="form-control p-0 px-2" type="text" name="arp" size="15"
                                 placeholder="Riesgos laborales..." value="{{contract!=null ? contract.arp : 'SURA'}}" />
                             <select class="form-select p-0 px-2" name="risk_level">
-                                {% if (contract_information!=null) %}
-                                <option value="{{contract_information.risk_level}}">{{contract_information.risk_level}}
+                                {% if (contract!=null) %}
+                                <option value="{{contract.risk_level}}">{{contract.risk_level}}
                                 </option>
                                 {% endif %}
                                 {% for i in range(1, 5) %}
@@ -190,23 +169,14 @@
                             </select>
                         </div>
                     </div>
-
-
                     {% endif %}
-
                     {% endfor %}
-
-
                 </div>
 
                 <div class="modal-footer">
-                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i>
-                        GUARDAR
-                    </button>
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
                 </div>
-
             </div>
-
         </div>
     </div>
 </form>
