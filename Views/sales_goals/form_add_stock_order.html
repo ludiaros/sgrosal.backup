@@ -1,0 +1,94 @@
+<div id="form_add_stock_order" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Generar pedido
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/order/add">
+            <div class="col-sm-4 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Nuevo pedido</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control w-auto p-0 px-1" type="date" name="order_date" value="{{resume.order_date ?? 'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select w-auto p-0 ps-1 pe-5" name="warehouse_id">
+                            {% for warehouse in warehouses %}
+                            <option value="{{warehouse.warehouse_id}}" {{(warehouse.warehouse_id == resume.warehouse_id ? 'selected' : '')}}>{{warehouse.warehouse_reference}} - {{warehouse.warehouse_name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comments"></i></label>
+                        <textarea class="form-control w-auto p-0 px-1" name="details" rows="2" cols="30" placeholder="Detalles...">{{resume.details ?? ''}}</textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-8 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Items</h2>
+                <div style="height:34.45em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Producto</th>
+                                <th class="text-end">Stock<br/>mínimo</th>
+                                <th class="text-end">Stock<br/>máximo</th>
+                                <th class="text-end">Stock<br/>actual</th>
+                                <th class="text-end">Pedido</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for product in products %}
+                            {% set stock = stocks["'" ~ product.product_id ~ "'"]["'" ~ product.warehouse_reference ~ "'"].saldo ?? (stocks["'" ~ product.product_id ~ "'"].saldo is iterable ? stocks["'" ~ product.product_id ~ "'"].saldo | reduce((c, v) => c + v) : stocks["'" ~ product.product_id ~ "'"].saldo) %}
+                            <tr>
+                                <td title="{{product.product_id}} - {{product.product_description}}">
+                                    <p class="m-0 p-0">[{{product.product_id}}]</p>
+                                    <p class="m-0 p-0">{{product.product_description}}</p>
+                                </td>
+                                <td class="quantity income">{{product.min_stock|number_format(0, ',', '.')}}</td>
+                                <td class="quantity income">{{product.max_stock|number_format(0, ',', '.')}}</td>
+                                <td class="quantity {{stock < product.min_stock ? 'outcome' : 'income'}}">{{stock|number_format(0, ',', '.')}}</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
+                                            <label class="input-group-text"><i class="fas fa-bullseye"></i></label>
+                                            <input class="form-control text-end p-0 px-1" type="number" name="requested[{{product.product_id}}]" max="9999" value="{{stock < product.min_stock ? product.max_stock - stock : 0}}" />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td></td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -4,10 +4,38 @@
         Registrar movimiento de caja
     </div>
 
+    <div class="modal modal-sm fade" id="addfrommng-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" method="POST" action="{{path}}/add">
+                <div class="modal-header">
+                    <h5 class="modal-title">Buscar documento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text text-success-emphasis"><i class="fas fa-barcode"></i></label>
+                            <input class="form-control w-auto p-0 px-2" type="text" size="5" name="reference_type" placeholder="Tipo..." />
+                            <input class="form-control w-auto p-0 px-2" type="text" size="10" name="reference_id" placeholder="Número..." />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="card-body grid m-0 p-0">
         <form class="row m-0 p-0" method="POST" action="{{path}}/add">
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#addfrommng-modal">
+                    Agregar desde Manager
+                </button>
+
+                <br/>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
@@ -71,7 +99,7 @@
                     <div class="input-group my-1">
                         <label class="input-group-text"><i class="fas fa-receipt"></i></label>
                         <div class="form-control p-0 px-2">
-                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02']) ? 'checked' : ''}} />
+                            <input class="form-check-input align-middle" type="checkbox" id="as_note" name="as_note" {{resume.as_note=='on' or (role in ['AX02', 'IV01']) ? 'checked' : ''}} />
                             <label class="form-check-label align-middle" for="as_note">Agregar como nota contable</label>
                         </div>
                     </div>
@@ -79,10 +107,10 @@
             </div>
 
             <div class="col-sm-7 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Desglose</h2>
+                <h2 class="fs-6 border-bottom fw-semibold">Movimientos</h2>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-folder-open"></i></label>
                         <select class="form-select w-auto p-0 ps-1 pe-5" id="type_id" name="type_id">
                             <option value="">- Tipo -</option>
@@ -93,8 +121,8 @@
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-list"></i></label>
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="category_id" name="category_id">
                             <option value="">- Categoría -</option>
@@ -105,8 +133,8 @@
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="bank_id" name="bank_id" style="display:none;">
                             <option value="">- Banco -</option>
                             {% for bank in banks %}
@@ -116,23 +144,37 @@
                     </div>
                 </div>
 
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1" style="opacity:0.5;">
+                        <label class="input-group-text"><i class="fas fa-receipt"></i></label>
+                        <div class="form-control w-auto p-0 px-1">
+                            <input class="form-check-input align-middle" type="checkbox" id="with_account" name="with_account" />
+                        </div>
+                        <input class="form-control w-auto p-0 px-1" type="text" name="account_id" size="15" placeholder="Agregar a cuenta..." />
+                        <select class="form-select form-select-sm w-auto p-0 ps-1 pe-5" id="value_type" name="value_type">
+                            <option value="C">CRED</option>
+                            <option value="D">DEBI</option>
+                        </select>
+                    </div>
+                </div>
+
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
                         <input class="form-control p-0 px-2" type="text" name="details" size="40" placeholder="Detalles adicionales..." />
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
                         <label class="input-group-text text-success-emphasis"><i class="fas fa-money-bills"></i></label>
                         <input class="form-control w-auto  p-0 px-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." required />
                     </div>
                 </div>
 
-                <div class="d-inline-flex flex-row gap-2">
+                <div class="d-inline-flex flex-row gap-1">
                     <button class="btn btn-sm btn-outline-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
 
@@ -169,8 +211,8 @@
                             <tr>
                                 <td>{{(type|first).type_description}}</td>
                                 <td>
-                                    <p class="description-md m-0 p-0">{{(category|first).category_description}}</p>
-                                    <p class="description-md m-0 p-0">{{item.details}}</p>
+                                    <p class="description-md m-0 p-0">{{((category|first).category_description)|raw}}</p>
+                                    <p class="description-md m-0 p-0">{{item.details|raw}}</p>
                                 </td>
                                 <td class="quantity income">{{value > 0 ? '$ ' ~ value|abs|number_format(0, ',', '.') : ''}}</td>
                                 <td class="quantity outcome">{{value > 0 ? '' : '$ ' ~ value|abs|number_format(0, ',', '.')}}</td>

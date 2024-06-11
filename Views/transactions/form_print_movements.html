@@ -1,0 +1,50 @@
+<div class='printable printable-sm'>
+    <br/>SISTEMA GENERAL EL ROSAL
+    <br/>
+    <br/>RESUMEN DE MOVIMIENTOS
+    <br/><label class='small'>Fecha: </label>{{'now'|date('Y-m-d')}}
+    <br/>
+    <br/>VINCULADO:
+    <br/><label class='small'>Nro. Doc.: </label>{{resume.document_type}} {{resume.document_number}}
+    <br/><label class='small'>Nombre: </label>{{resume.requested_by|raw}}
+    <br/><label class='small'>Tel&eacute;fono: </label>{{resume.phone}}
+    <br/><label class='small'>C. Costos: </label>{{resume.department_name}}
+    <br/>
+    <br/>
+    <table class='data'>
+        <thead>
+            <tr>
+                <th>Desc.</th>
+                <th class='quantity'>Deb.</th>
+                <th class='quantity'>Cred.</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set income = 0 %}
+            {% set outcome = 0 %}
+            {% for movement in movements %}
+            {% set income = income + movement.income %}
+            {% set outcome = outcome + movement.outcome %}
+            <tr>
+                <td>
+                    {{movement.category_description|raw}}
+                    {{movement.details != '' ? ('<br/>[' ~ movement.details ~ ']')|raw : ''}}
+                </td>
+                <td class='quantity'>{{movement.income > 0 ? '$ ' ~ movement.income|number_format(0, ',', '.') : ''}}</td>
+                <td class='quantity'>{{movement.outcome > 0 ? '$ ' ~ movement.outcome|number_format(0, ',', '.') : ''}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <th class="text-end">TOTAL</th>
+            <th class="text-end">{{income > 0 ? '$ ' ~ income|number_format(0, ',', '.') : ''}}</th>
+            <th class="text-end">{{outcome > 0 ? '$ ' ~ outcome|number_format(0, ',', '.') : ''}}</th>
+        </tfoot>
+    </table>
+    <br/>
+    <br/>
+    <br/>
+    <br/>
+    <hr/>
+    Recibi&oacute;
+</div>

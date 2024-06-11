@@ -249,6 +249,34 @@ class ProjectsModel {
 
         if ($filter != null) {
 
+            switch ($filter['user_role']) {
+
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AX01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'AD01':
+                    $where .= "
+                    ";
+                break;
+
+                default:
+                    $where .= "
+                        AND (
+                            projects.created_by=".$filter['user_id']."
+                            OR
+                            projects.solicited_by=".$filter['user_id']."
+                        )
+                    ";
+                break;
+            }
+
             if (isset($filter['date_ini']) && $filter['date_ini'] != '') {
                 $where .= " AND projects.start_date >= '".$filter['date_ini']."'";
             }

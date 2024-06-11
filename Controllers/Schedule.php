@@ -19,6 +19,10 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
+        ScheduleViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset ($_SESSION[$appname][$path]['alerts']);
+
+
         if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
@@ -65,13 +69,24 @@ class Controller {
                                 if ($status) {
                                     unset($_SESSION[$appname][$path]['request']['resume']);
                                     unset($_SESSION[$appname][$path]['request']['items']);
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Guardado",
+                                        "message"=>"Guardado correctamente"
+                                    ];    
                                     echo "<script>window.location.href = '$path';</script>";
+                                    
                                 }
                             }
                         }
 
                         if($_POST['action'] == 'CLEAR') {
                             unset($_SESSION[$appname][$path]['schedule']);
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"danger",
+                                "title"=>"Eliminado",
+                                "message"=>"Eliminado correctamente"
+                            ];    
                             echo "<script>window.location.href = '$path/add';</script>";
 
                         }
@@ -221,7 +236,7 @@ class Controller {
                         }
 
                         if($_POST['action'] == 'UPDATE') {
-                            ScheduleModel::edit_scheduled_worker(
+                            $status = ScheduleModel::edit_scheduled_worker(
                                 $_POST['scheduled_workers_id'],
                                 $_POST['work_day'],
                                 $_POST['hour_ini1'],
@@ -231,11 +246,25 @@ class Controller {
                                 $_POST['normal'],
                                 $_POST['extra']
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"Actualizado",
+                                    "message"=>"Actualizado correctamente"
+                                ];
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Verifica los datos e intenta nuevamente"
+                                ];    
+                            }
                             echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
                         if($_POST['action'] == 'CREATE') {
-                            ScheduleModel::edit_schedule(
+                            $status = ScheduleModel::edit_schedule(
                                 $_POST['schedule_id'],
                                 $_POST['title'],
                                 $_POST['department_id'],
@@ -244,7 +273,20 @@ class Controller {
                                 $_POST['time_ini'],
                                 $_POST['time_end']
                             );
-
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Guardado",
+                                    "message"=>"Guardado correctamente"
+                                ];
+                            }
+                            else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Verifica los datos e intenta nuevamente"
+                                ];    
+                            }
                             echo "<script>window.location.href = '$path';</script>";
                         }
                     }
@@ -274,7 +316,14 @@ class Controller {
                     break;
 
                 case 'delete':
-                    ScheduleModel::delete_scheduled_worker($paths[4]);
+                    $status = ScheduleModel::delete_scheduled_worker($paths[4]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Eliminado",
+                            "message"=>"Eliminado correctamente"
+                        ];
+                    }
                     echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                     break;
 

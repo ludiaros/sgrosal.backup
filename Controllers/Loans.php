@@ -45,12 +45,98 @@ class Controller {
                     break;
 
                 case 'add':
+                    if (isset($paths[3]) && $paths[3]=='xls') {
+                        $cosos = LoansModel::load_loans_from_file();
+                        $last_reference = null;
+                        foreach ($cosos as $cosito) {
+                            if ($cosito['type']=='P') {
+                                $loan = LoansModel::add_loan(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    9,
+                                    $cosito['date'],
+                                    $cosito['date'],
+                                    $cosito['worker_id'],
+                                    $cosito['debi'],
+                                    0,
+                                    0,
+                                    0,
+                                    '1 MONTH',
+                                    $cosito['details']
+                                );
+                                if ($loan!=null) {
+                                    $last_reference = $loan['loan_id'];
+                                    $movement = CashboxModel::add_movement(
+                                        $_SESSION[$appname]['profile']['id'],   //created_by
+                                        null,                                   //parent_id
+                                        $loan['loan_date'],                     //movement_date
+                                        $loan['user_data_id'],                  //worker_id
+                                        $loan['cashbox_id'],                    //cashbox_id
+                                        null,                                   //bank_id
+                                        'CEPR',                                 //reference_type
+                                        $loan['loan_id'],                       //reference_id
+                                        1,                                      //department_id
+                                        null,                                   //cash_reg_id
+                                        null,                                   //as_note
+                                        $movements = [                          //movements
+                                            [
+                                                'type_id'=>3,
+                                                'category_id'=>39,
+                                                'details'=>$cosito['details'],
+                                                'quantity'=>$cosito['debi']
+                                            ]
+                                        ]
+                                    );
+                                }
+                            }
+                            else {
+                                $loan = LoansModel::get_loan($last_reference)[0] ?? null;
+                                if ($loan!=null) {
+                                    $extension = LoansModel::update_loan(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $last_reference,
+                                        $cosito['date'],
+                                        $loan['quantity']-$loan['paid'],
+                                        $cosito['debi'],
+                                        0,
+                                        0,
+                                        0,
+                                        '1 MONTH',
+                                        $cosito['details']
+                                    );
+                                    if ($extension!=null) {
+                                        $movement = CashboxModel::add_movement(
+                                            $_SESSION[$appname]['profile']['id'],   //created_by
+                                            null,                                   //parent_id
+                                            $cosito['date'],                        //movement_date
+                                            $extension['user_data_id'],             //worker_id
+                                            $extension['cashbox_id'],               //cashbox_id
+                                            null,                                   //bank_id
+                                            'RCPR',                                 //reference_type
+                                            $last_reference,                        //reference_id
+                                            1,                                      //department_id
+                                            null,                                   //cash_reg_id
+                                            null,                                   //as_note
+                                            $movements = [                          //movements
+                                                [
+                                                    'type_id'=>3,
+                                                    'category_id'=>39,
+                                                    'details'=>$cosito['details'],
+                                                    'quantity'=>$cosito['debi']
+                                                ]
+                                            ]
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if (isset($_POST['action']) && in_array($_POST['action'], ['CREATE', 'PRINT'])) {
                         if ($_POST['quantity']>0) {
                             $loan = LoansModel::add_loan(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['account_id'],
                                 $_POST['loan_date'],
+                                $_POST['start_date'],
                                 $_POST['worker_id'],
                                 $_POST['quantity'],
                                 $_POST['interest'],
@@ -65,7 +151,7 @@ class Controller {
                                     null,                                   //parent_id
                                     $loan['loan_date'],                     //movement_date
                                     $loan['user_data_id'],                  //worker_id
-                                    $loan['account_id'],                    //cashbox_id
+                                    $loan['cashbox_id'],                    //cashbox_id
                                     null,                                   //bank_id
                                     'CEPR',                                 //reference_type
                                     $loan['loan_id'],                       //reference_id
@@ -81,24 +167,6 @@ class Controller {
                                         ]
                                     ]
                                 );
-
-                                /*CashboxModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],
-                                    $loan['loan_date'],
-                                    null,
-                                    $loan['account_id'],
-                                    null,
-                                    'CEPR',
-                                    $loan['loan_id'],
-                                    $loan['quantity'],
-                                    null,
-                                    $loan['user_data_id'],
-                                    3,
-                                    39,
-                                    1,
-                                    null,
-                                    $loan['observations']
-                                );*/
                                 if (isset($_POST['projection'])) {
                                     $path = $path.'/projection/loan/'.$loan['loan_id'];
                                 }
@@ -106,6 +174,7 @@ class Controller {
                                     LoansViews::open_container($home, $path, $group, $title);
                                     LoansViews::form_view_ticket(
                                         $path,
+                                        $account = str_replace('CAJA ', '', $loan['account_name']),
                                         $type_name = 'COMPROBANTE DE EGRESO',
                                         $type = 'CEPR',
                                         $id = $loan['loan_id'],
@@ -118,7 +187,7 @@ class Controller {
                                         $document_number = $loan['document_number'],
                                         $name = $loan['name'],
                                         $phone = $loan['phone'],
-                                        $center = 'FONDO DE EMPLEADOS',
+                                        $center = 'DEUDORES',
                                         $category_description = 'PRÉSTAMO',
                                         $details = $loan['observations']
                                     );
@@ -167,6 +236,7 @@ class Controller {
                                 $worker['document_number'],
                                 $worker['name'],
                                 $_POST['loan_date'],
+                                $_POST['start_date'],
                                 $_POST['period'],
                                 $_POST['quantity'],
                                 $_POST['interest'],
@@ -178,7 +248,7 @@ class Controller {
                             LoansViews::form_view_projection($path, $projection);
                             LoansViews::close_container();
 
-                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                            //echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                         }
                         else {
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -206,82 +276,75 @@ class Controller {
                     break;
 
                 case 'payment':
-                    if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
-                        if ($_POST['received']>0) {
-                            $payment = LoansModel::update_payment(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['payment_id'],
-                                $_POST['loan_id'],
-                                $_POST['payment_date'],
-                                $_POST['received'],
-                                $_POST['observations']
-                            );
-                            if ($payment!=null) {
-                                $movement = CashboxModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],   //created_by
-                                    null,                                   //parent_id
-                                    $payment['payment_date'],               //movement_date
-                                    $payment['user_data_id'],               //worker_id
-                                    $payment['account_id'],                 //cashbox_id
-                                    null,                                   //bank_id
-                                    'RCPR',                                 //reference_type
-                                    $payment['payment_id'],                 //reference_id
-                                    1,                                      //department_id
-                                    null,                                   //cash_reg_id
-                                    null,                                   //as_note
-                                    $movements = [                          //movements
-                                        [
-                                            'type_id'=>3,
-                                            'category_id'=>38,
-                                            'details'=>$payment['observations'],
-                                            'quantity'=>$payment['received']
-                                        ]
-                                    ]
-                                );
-                                /*CashboxModel::add_movement(
+                    if (isset($paths[3]) && $paths[3]=='xls') {
+                        $cosos = LoansModel::load_payments_from_file();
+                        $loans = [];
+                        foreach ($cosos as $cosito) {
+                            $loans[$cosito['ref']] = $cosito['ref'];
+                            if ($cosito['debi']>0) {
+                                $loan = LoansModel::get_loan($cosito['ref']);
+                                $payment = LoansModel::add_manual_payment(
                                     $_SESSION[$appname]['profile']['id'],
-                                    $payment['payment_date'],
-                                    null,
-                                    $payment['account_id'],
-                                    null,
-                                    'RCPR',
-                                    $payment['payment_id'],
-                                    $payment['received'],
-                                    null,
-                                    $payment['user_data_id'],
-                                    3,
-                                    38,
-                                    1,
-                                    null,
-                                    $payment['observations']
-                                );*/
-                                if ($_POST['action']=='PRINT') {
-                                    LoansViews::open_container($home, $path, $group, $title);
-                                    LoansViews::form_view_ticket(
-                                        $path,
-                                        $type_name = 'RECIBO DE CAJA',
-                                        $type = 'RCPR',
-                                        $id = $payment['payment_id'],
-                                        $reff = $payment['loan_id'],
-                                        $date = $payment['payment_date'],
-                                        $income = $payment['received'],
-                                        $outcome = 0,
-                                        $balance = $payment['balance'],
-                                        $document_type = $payment['document_type'],
-                                        $document_number = $payment['document_number'],
-                                        $name = $payment['name'],
-                                        $phone = $payment['phone'],
-                                        $center = 'FONDO DE EMPLEADOS',
-                                        $category_description = 'ABONO',
-                                        $details = $payment['observations']
+                                    $cosito['ref'],
+                                    $cosito['ndoc'],
+                                    $cosito['ultpago'],
+                                    $cosito['fecha'],
+                                    $cosito['fecha'],
+                                    (int)$cosito['saldo']+(int)$cosito['capital'],
+                                    0,
+                                    $cosito['debi'],
+                                    $cosito['capital'],
+                                    $cosito['interes'],
+                                    $cosito['saldo'],
+                                    $cosito['detalle'],
+                                );
+                                if ($payment!=null) {
+                                    $movement = CashboxModel::add_movement(
+                                        $_SESSION[$appname]['profile']['id'],   //created_by
+                                        null,                                   //parent_id
+                                        $payment['payment_date'],               //movement_date
+                                        $payment['user_data_id'],               //worker_id
+                                        $payment['cashbox_id'],                 //cashbox_id
+                                        null,                                   //bank_id
+                                        'RCPR',                                 //reference_type
+                                        $payment['payment_id'],                 //reference_id
+                                        1,                                      //department_id
+                                        null,                                   //cash_reg_id
+                                        null,                                   //as_note
+                                        $movements = [                          //movements
+                                            [
+                                                'type_id'=>3,
+                                                'category_id'=>38,
+                                                'details'=>$payment['observations'],
+                                                'quantity'=>$payment['received']
+                                            ]
+                                        ]
                                     );
-                                    LoansViews::close_container();
-
-                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
                                 }
-                                else {
-                                    echo "<script>window.location.href = '$path';</script>";
-                                }
+                            }
+                        }
+                        foreach ($loans as $loan) {
+                            LoansModel::auto_insert_payment($loan);
+                        }
+                    }
+                    if (isset($_POST['action']) && in_array($_POST['action'], ['SAVE', 'PRINT'])) {
+                        if (isset($_POST['mode']) && $_POST['mode']=='manual') {
+                            if ($_POST['manual_received']>0) {
+                                $payment = LoansModel::add_manual_payment(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['loan_id'],
+                                    null,
+                                    $_POST['last_payment'],
+                                    $_POST['due_date'],
+                                    $_POST['payment_date'],
+                                    $_POST['debt'],
+                                    0,
+                                    $_POST['manual_received'],
+                                    $_POST['manual_capital'],
+                                    $_POST['manual_interest'],
+                                    $_POST['debt'] - $_POST['manual_capital'],
+                                    $_POST['observations']
+                                );
                             }
                             else {
                                 //ERROR MESSAGE
@@ -289,8 +352,75 @@ class Controller {
                             }
                         }
                         else {
+                            if ($_POST['received']>0) {
+                                $payment = LoansModel::update_payment(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['payment_id'],
+                                    $_POST['loan_id'],
+                                    $_POST['payment_date'],
+                                    $_POST['received'],
+                                    $_POST['observations']
+                                );
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }
+                        if ($payment!=null) {
+                            $movement = CashboxModel::add_movement(
+                                $_SESSION[$appname]['profile']['id'],   //created_by
+                                null,                                   //parent_id
+                                $payment['payment_date'],               //movement_date
+                                $payment['user_data_id'],               //worker_id
+                                $payment['cashbox_id'],                 //cashbox_id
+                                null,                                   //bank_id
+                                'RCPR',                                 //reference_type
+                                $payment['payment_id'],                 //reference_id
+                                1,                                      //department_id
+                                null,                                   //cash_reg_id
+                                null,                                   //as_note
+                                $movements = [                          //movements
+                                    [
+                                        'type_id'=>3,
+                                        'category_id'=>38,
+                                        'details'=>$payment['observations'],
+                                        'quantity'=>$payment['received']
+                                    ]
+                                ]
+                            );
+                            if ($_POST['action']=='PRINT') {
+                                LoansViews::open_container($home, $path, $group, $title);
+                                LoansViews::form_view_ticket(
+                                    $path,
+                                    $account = str_replace('CAJA ', '', $payment['account_name']),
+                                    $type_name = 'RECIBO DE CAJA',
+                                    $type = 'RCPR',
+                                    $id = $payment['payment_id'],
+                                    $reff = $payment['loan_id'],
+                                    $date = $payment['payment_date'],
+                                    $income = $payment['received'],
+                                    $outcome = 0,
+                                    $balance = $payment['balance'],
+                                    $document_type = $payment['document_type'],
+                                    $document_number = $payment['document_number'],
+                                    $name = $payment['name'],
+                                    $phone = $payment['phone'],
+                                    $center = 'DEUDORES',
+                                    $category_description = 'ABONO',
+                                    $details = $payment['observations']
+                                );
+                                LoansViews::close_container();
+
+                                echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; }</script>";
+                            }
+                            else {
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                        }
+                        else {
                             //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
+                            //echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
@@ -305,7 +435,7 @@ class Controller {
                         $periods = LoansModel::get_periods();
 
                         LoansViews::open_container($home, $path, $group, $title);
-                        LoansViews::form_update_payment($path, $loan[0], $date_end, $payments, $periods);
+                        LoansViews::form_update_payment($path, $loan[0]??[], $date_end, $payments, $periods);
                         LoansViews::close_container();
                     }
                     break;
@@ -331,7 +461,7 @@ class Controller {
                                     null,                                   //parent_id
                                     $_POST['loan_date'],                    //movement_date
                                     $loan['user_data_id'],                  //worker_id
-                                    $loan['account_id'],                    //cashbox_id
+                                    $loan['cashbox_id'],                    //cashbox_id
                                     null,                                   //bank_id
                                     'RCPR',                                 //reference_type
                                     $_POST['loan_id'],                      //reference_id
@@ -347,23 +477,6 @@ class Controller {
                                         ]
                                     ]
                                 );
-                                /*CashboxModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],
-                                    $_POST['loan_date'],
-                                    null,
-                                    $loan['account_id'],
-                                    null,
-                                    'CEPR',
-                                    $_POST['loan_id'],
-                                    $_POST['extension'],
-                                    null,
-                                    $loan['user_data_id'],
-                                    3,
-                                    39,
-                                    1,
-                                    null,
-                                    $loan['observations']
-                                );*/
                                 if (isset($_POST['projection'])) {
                                     $path = $path.'/projection/loan/'.$loan['loan_id'];
                                 }
@@ -371,6 +484,7 @@ class Controller {
                                     LoansViews::open_container($home, $path, $group, $title);
                                     LoansViews::form_view_ticket(
                                         $path,
+                                        $account = str_replace('CAJA ', '', $loan['account_name']),
                                         $type_name = 'COMPROBANTE DE EGRESO',
                                         $type = 'CEPR',
                                         $id = $_POST['loan_id'],
@@ -383,7 +497,7 @@ class Controller {
                                         $document_number = $loan['document_number'],
                                         $name = $loan['name'],
                                         $phone = $loan['phone'],
-                                        $center = 'FONDO DE EMPLEADOS',
+                                        $center = 'DEUDORES',
                                         $category_description = 'PRÉSTAMO',
                                         $details = $_POST['observations']
                                     );
@@ -429,6 +543,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $loan[0]['account_name']),
                             $type_name = 'COMPROBANTE DE EGRESO',
                             $type = 'CEPR',
                             $id = $loan[0]['loan_id'],
@@ -441,7 +556,7 @@ class Controller {
                             $document_number = $loan[0]['document_number'],
                             $name = $loan[0]['name'],
                             $phone = $loan[0]['phone'],
-                            $center = 'FONDO DE EMPLEADOS',
+                            $center = 'DEUDORES',
                             $category_description = 'PRÉSTAMO',
                             $details = $loan[0]['observations']
                         );
@@ -453,6 +568,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $payment['account_name']),
                             $type_name = 'RECIBO DE CAJA',
                             $type = 'RCPR',
                             $id = $payment['payment_id'],
@@ -465,7 +581,7 @@ class Controller {
                             $document_number = $payment['document_number'],
                             $name = $payment['name'],
                             $phone = $payment['phone'],
-                            $center = 'FONDO DE EMPLEADOS',
+                            $center = 'DEUDORES',
                             $category_description = 'ABONO',
                             $details = $payment['observations']
                         );
@@ -477,6 +593,7 @@ class Controller {
                         LoansViews::open_container($home, $path, $group, $title);
                         LoansViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $extension['account_name']),
                             $type_name = 'RECIBO DE CAJA',
                             $type = 'RCPR',
                             $id = $extension['loan_id'],
@@ -489,7 +606,7 @@ class Controller {
                             $document_number = $extension['document_number'],
                             $name = $extension['name'],
                             $phone = $extension['phone'],
-                            $center = 'FONDO DE EMPLEADOS',
+                            $center = 'DEUDORES',
                             $category_description = 'PRÉSTAMO',
                             $details = $extension['observations']
                         );
@@ -578,7 +695,7 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('loans');
             $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));
-            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
             $loans = LoansModel::get_loans($filter);
             $periods = LoansModel::get_periods();

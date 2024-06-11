@@ -151,7 +151,93 @@ class Controller {
                         SalesGoalsViews::form_add_sale_goal($path, $products, $salesmen, $warehouses, $resume, $sales_goals, $current_page, $total_pages, $filter);
                         SalesGoalsViews::close_container();
                     }
+                    break;
 
+                case 'list':
+                    $session = $_SESSION[$appname];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['salesmen'] = isset($session[$path]['filter']['salesmen']) ? $session[$path]['filter']['salesmen'] : array();
+                    $filter['warehouses'] = isset($session[$path]['filter']['warehouses']) ? $session[$path]['filter']['warehouses'] : array();
+                    $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
+
+                    $filter['salesmen_options'] = SalesGoalsModel::get_salesmen();
+                    $filter['warehouses_options'] = ProductsModel::get_warehouses();
+                    $filter['status_options'] = Utilities::get_status_descriptions('all');
+
+                    $sales_goals = SalesGoalsModel::get_sales_goals($filter);
+
+                    SalesGoalsViews::open_container($home, $path, $group, $title);
+                    SalesGoalsViews::form_list_goals($path, $sales_goals, $actions);
+                    SalesGoalsViews::close_container();
+                    break;
+
+                case 'order':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SAVE') {
+                            SalesGoalsModel::add_stock_order(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['warehouse_id'],
+                                $_POST['order_date'],
+                                $_POST['details'],
+                                $_POST['requested']
+                            );
+                            unset($_SESSION[$appname][$path]['resume']);
+                            echo "<script>window.location.href = '$path/order';</script>";
+                        }
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['resume']['warehouse_id'] = $_POST['warehouse_id'];
+                            $_SESSION[$appname][$path]['resume']['order_date'] = $_POST['order_date'];
+                            $_SESSION[$appname][$path]['resume']['details'] = $_POST['details'];
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        if (isset($paths[3])) {
+                            if ($paths[3]=='add') {
+                                $resume = $_SESSION[$appname][$path]['resume'] ?? [];
+                                $warehouses = ProductsModel::get_warehouses();
+                                $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
+
+                                $filter['warehouses'] = [$resume['warehouse_id']];
+                                $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
+                                $products = SalesGoalsModel::get_sales_goals_products($filter);
+                                $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
+                                $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
+
+                                SalesGoalsViews::open_container($home, $path, $group, $title);
+                                SalesGoalsViews::form_add_stock_order($path, $resume, $warehouses, $products, $stocks);
+                                SalesGoalsViews::close_container();
+                            }
+                            else {
+                                $orders = SalesGoalsModel::get_stock_orders();
+
+                                $order = SalesGoalsModel::get_stock_order($paths[3])[0] ?? [];
+                                $products = SalesGoalsModel::get_stock_products($paths[3]);
+
+                                SalesGoalsViews::open_container($home, $path, $group, $title);
+                                SalesGoalsViews::form_stock_orders($path, $orders, $order, $products);
+                                SalesGoalsViews::close_container();
+
+                                if (isset($paths[4]) && $paths[4]=='print') {
+                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                                }
+                            }
+                        }
+                        else {
+                            $orders = SalesGoalsModel::get_stock_orders();
+
+                            SalesGoalsViews::open_container($home, $path, $group, $title);
+                            SalesGoalsViews::form_stock_orders($path, $orders);
+                            SalesGoalsViews::close_container();
+                        }
+                    }
                     break;
 
                 case 'edit':
@@ -230,7 +316,7 @@ class Controller {
                             $_SESSION[$appname][$path]['sales_goals']['update_pages']['current_page'] = 1;
                             unset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']);
                             unset($_SESSION[$appname][$path]['filter_update']);
-                            echo "<script>window.location.href = '$path';</script>";
+                            echo "<script>window.location.href = '$path/edit/$paths[3]';</script>";
                         }
 
                     }
@@ -242,7 +328,7 @@ class Controller {
 
                         $filter['line_options'] = ProductsModel::get_lines();
                         $filter['sales_goals_id'] = $paths[3];
-                        $products = SalesGoalsModel::get_sales_products($filter);
+                        $products = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
 
                         $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] = isset($_SESSION[$appname][$path]['sales_goals']['sales_goals_products']) ? $_SESSION[$appname][$path]['sales_goals']['sales_goals_products'] : self::init_sales_goals_products($products);
 
@@ -261,65 +347,24 @@ class Controller {
                     }
                     break;
 
+
                 case 'view':
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                    
-                    $current_page = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] : 1;
 
-                    if (isset($_POST['action'])) {
-                        if ($_POST['action'] == "NEXT") {
-                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = $current_page + 1;
-                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
-                        }
+                    $filter['product_id'] = $paths[3];
+                    $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
 
-                        if ($_POST['action'] == "BACK") {
-                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = $current_page - 1;
-                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
-                        }
+                    $products = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
 
-                        if ($_POST['action'] == "SEARCH") {
-                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
-                            $_SESSION[$appname][$path]['filter']['keyword_view'] = $_POST['keyword'];
-                            $_SESSION[$appname][$path]['filter_view']['keyword'] = $_POST['keyword'];
-                            $_SESSION[$appname][$path]['filter_view']['lines'] = $_POST['lines'];
-                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
-                        }
-
-                        if ($_POST['action'] == "CLEAR") {
-                            $_SESSION[$appname][$path]['sales_goals']['view_pages']['current_page'] = 1;
-                            unset($_SESSION[$appname][$path]['filter_view']);
-                            echo "<script>window.location.href = '$path/view/$paths[3]';</script>";
-                        }
-                    }
-                    else {
-                        $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_view']['keyword']) ? $_SESSION[$appname][$path]['filter_view']['keyword'] : '';
-                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_view']['lines'])   ? $_SESSION[$appname][$path]['filter_view']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
-                        $filter['status_product'] = [2];
-
-                        $filter['line_options'] = ProductsModel::get_lines();
-                        $filter['sales_goals_id'] = $paths[3];
-
-                        $sales_goals_products = SalesGoalsModel::get_sales_products($filter);
-                        $sales_goals_products = is_array($sales_goals_products) ? $sales_goals_products : array();
-
-                        $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] = ceil(count($sales_goals_products)/100);
-
-                        $total_pages = isset($_SESSION[$appname][$path]['sales_goals']['view_pages']['total']) ? $_SESSION[$appname][$path]['sales_goals']['view_pages']['total'] : 0;
-
-
-                        $index_slice = ($current_page - 1) * 100;
-                        $sales_goals_products = array_slice($sales_goals_products, $index_slice, 100);
-                        $sales_goals = SalesGoalsModel::get_sales_goals_by_id($paths[3])[0];
-
-                        SalesGoalsViews::open_container($home, $path, $group, $title);
-                        SalesGoalsViews::form_view_sale_goal($path,$paths[3], $sales_goals, $sales_goals_products, $current_page, $total_pages, $filter);
-                        SalesGoalsViews::close_container();
-                    }
+                    SalesGoalsViews::open_container($home, $path, $group, $title);
+                    SalesGoalsViews::form_view_sale_goal($path, $filter, $products);
+                    SalesGoalsViews::close_container();
                     break;
 
                 case 'delete':
+                    /*SalesGoalsModel::update_delete_stamps(
                     $status = SalesGoalsModel::update_delete_stamps(
                         $paths[3],
                         $_SESSION[$appname]['profile']['id']
@@ -356,25 +401,30 @@ class Controller {
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['salesmen'] = isset($session[$path]['filter']['salesmen']) ? $session[$path]['filter']['salesmen'] : array();
-            $filter['warehouses'] = isset($session[$path]['filter']['warehouses']) ? $session[$path]['filter']['warehouses'] : array();
-            $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
+            $filter['salesman']     = isset($session[$path]['filter']['salesman'])      ? $session[$path]['filter']['salesman']     : '';
+            $filter['product']      = isset($session[$path]['filter']['product'])       ? $session[$path]['filter']['product']      : '';
+            $filter['lines']        = isset($session[$path]['filter']['lines'])         ? $session[$path]['filter']['lines']        : [];
+            $filter['warehouses']   = isset($session[$path]['filter']['warehouses'])    ? $session[$path]['filter']['warehouses']   : [];
+            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [1, 2];
+            $filter['group']        = isset($session[$path]['filter']['group'])         ? $session[$path]['filter']['group']        : 'products.product_id';
 
-            $filter['salesmen_options'] = SalesGoalsModel::get_salesmen();
+            $filter['line_options'] = ProductsModel::get_lines();
             $filter['warehouses_options'] = ProductsModel::get_warehouses();
             $filter['status_options'] = Utilities::get_status_descriptions('all');
+            $filter['groups'] = SalesGoalsModel::get_group_filter();
 
-            $sales_goals = SalesGoalsModel::get_sales_goals($filter);
+            $goals = SalesGoalsModel::get_sales_goals_products($filter);
+            $warehouses = SalesGoalsModel::get_warehouses_used($filter);
+            $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
-            $paginator = Utilities::get_pagination($page, $pages, $sales_goals);
-
-            $sales_goals = $paginator['slice'];
+            $paginator = Utilities::get_pagination($page, $pages, $goals);
+            $goals = $paginator['slice'];
 
             SalesGoalsViews::open_container($home, $path, $group, $title);
             SalesGoalsViews::form_actions($path, $actions);
             SalesGoalsViews::form_filter($path, $filter);
-            SalesGoalsViews::list_sales_goals($path, $sales_goals, $actions);
+            SalesGoalsViews::list_sales_goals($path, $filter['group'], $goals, $stocks, $actions);
             SalesGoalsViews::form_pagination($path, $paginator);
             SalesGoalsViews::close_container();
         }

@@ -228,6 +228,7 @@ class Controller {
 
             $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d');
             $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
+            $filter['referral'] = isset($session[$path]['filter']['referral']) ? $session[$path]['filter']['referral'] : '';
             $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
             $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
             $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(13,14,15,16);

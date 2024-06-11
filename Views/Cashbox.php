@@ -31,6 +31,25 @@ class CashboxViews extends View {
         );
     }
 
+    public static function form_query($path, $role, $cashboxes, $queries, $cashbox_id, $date_end, $balance) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_query.html',
+            [
+                'path' => $path,
+                'role' => $role,
+                'cashboxes' => $cashboxes,
+                'queries' => $queries,
+                'cashbox_id' => $cashbox_id,
+                'date_end' => $date_end,
+                'balance' => $balance
+            ]
+        );
+    }
+
     public static function form_transfer($path, $role, $cashboxes, $queries, $cashbox_id, $date_end, $transfers, $balance) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
@@ -109,7 +128,7 @@ class CashboxViews extends View {
         );
     }
 
-    public static function form_edit_movement($path, $movement, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories) {
+    public static function form_edit_movement($path, $movement, $workers, $accounts, $banks, $departments, $cash_regs, $types, $categories, $transactions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
         $twig = new Environment($loader);
@@ -125,7 +144,8 @@ class CashboxViews extends View {
                 'departments' => $departments,
                 'cash_regs' => $cash_regs,
                 'types' => $types,
-                'categories' => $categories
+                'categories' => $categories,
+                'transactions' => $transactions
             ]
         );
     }

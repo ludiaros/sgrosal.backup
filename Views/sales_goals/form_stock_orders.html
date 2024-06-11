@@ -1,0 +1,100 @@
+<div id="form_stock_order" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Listar pedidos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <div class="d-flex flex-row gap-1">
+                <div class="input-group my-1">
+                    <a class="btn btn-sm btn-success" href="{{path}}/order/add"><i class="fas fa-plus"></i> NUEVO PEDIDO</a>
+                </div>
+            </div>
+
+            <div class="col-sm-6 border">
+                <div style="height:34.45em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Reportó</th>
+                                <th>Fecha</th>
+                                <th>Bodega</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td class="text-center"><span class="badge rounded-circle status {{order.class}}" title="{{order.title}}"><i class="fas {{order.icon}}"></i></span></td>
+                                <td>
+                                    <p class="m-0 p-0" title="Ingresado: {{order.creation_date}}">{{order.created_by}}</p>
+                                </td>
+                                <td>{{order.order_date}}</td>
+                                <td>{{order.warehouse_reference}} - {{order.warehouse_name}}</td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/order/{{order.order_id}}/print">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/order/{{order.order_id}}">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-sm-6 border">
+                {% if (products) %}
+                <h2 class="fs-6 border-bottom fw-semibold">Pedido Nro. {{order.order_id}}</h2>
+
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-1">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <span class="form-control w-auto p-0 px-2">{{order.order_date}}</span>
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <span class="form-control w-auto p-0 px-2">{{order.warehouse_name}}</span>
+                    </div>
+                </div>
+
+                <div class='printable printable-sm' style="height:30.15em; overflow-y:scroll;">
+
+                    <div class="hide-on-screen">
+                        Pedido Nro. {{order.order_id}}
+                        <br/><label class='compact'>Fecha: </label>{{order.order_date}}
+                        <br/><label class='compact'>Bodega: </label>{{order.warehouse_name}}
+                        <br/><label class='compact'>Detalles: </label>{{order.details}}
+                        <br/>
+                        <br/>
+                    </div>
+
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Producto</th>
+                                <th class="text-end">Solicitado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0">{{product.product_id}}</p>
+                                    <p class="m-0 p-0">{{product.product_description}}</p>
+                                </td>
+                                <td class="quantity income">{{product.requested}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

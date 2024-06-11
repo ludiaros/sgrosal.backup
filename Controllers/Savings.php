@@ -44,6 +44,85 @@ class Controller {
                     break;
 
                 case 'add':
+                    if (isset($paths[3]) && $paths[3]=='xls') {
+                        $cosos = SavingsModel::load_from_file();
+                        foreach ($cosos as $cosito) {
+                            if ($cosito['cred']>0) {
+                                $investment = SavingsModel::add_savings(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    3,
+                                    $cosito['date'],
+                                    $cosito['worker_id'],
+                                    26,
+                                    $cosito['cred'],
+                                    $cosito['details'],
+                                    $cosito['tnum']
+                                );
+                                if ($investment!=null) {
+                                    $movement = CashboxModel::add_movement(
+                                        $_SESSION[$appname]['profile']['id'],   //created_by
+                                        null,                                   //parent_id
+                                        $investment['investment_date'],         //movement_date
+                                        $investment['user_data_id'],            //worker_id
+                                        $investment['cashbox_id'],              //cashbox_id
+                                        null,                                   //bank_id
+                                        'RCAH',                                 //reference_type
+                                        $investment['investment_id'],           //reference_id
+                                        1,                                      //department_id
+                                        null,                                   //cash_reg_id
+                                        null,                                   //as_note
+                                        $movements = [                          //movements
+                                            [
+                                                'type_id'=>3,
+                                                'category_id'=>26,
+                                                'details'=>html_entity_decode($investment['observations']),
+                                                'quantity'=>$investment['income']
+                                            ]
+                                        ]
+                                    );
+                                }
+                            }
+                        }
+                        foreach ($cosos as $cosito) {
+                            if ($cosito['debi']>0) {
+                                $withdraw = SavingsModel::withdraw_savings(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    3,
+                                    $cosito['date'],
+                                    $cosito['worker_id'],
+                                    27,
+                                    $cosito['debi'],
+                                    $cosito['details'],
+                                    $cosito['tnum']
+                                );
+
+                                if ($withdraw!=null) {
+                                    $movement = CashboxModel::add_movement(
+                                        $_SESSION[$appname]['profile']['id'],   //created_by
+                                        null,                                   //parent_id
+                                        $withdraw['withdraw_date'],             //movement_date
+                                        $withdraw['user_data_id'],              //worker_id
+                                        $withdraw['cashbox_id'],                //cashbox_id
+                                        null,                                   //bank_id
+                                        'CEAH',                                 //reference_type
+                                        $withdraw['withdraw_id'],               //reference_id
+                                        1,                                      //department_id
+                                        null,                                   //cash_reg_id
+                                        null,                                   //as_note
+                                        $movements = [                          //movements
+                                            [
+                                                'type_id'=>3,
+                                                'category_id'=>27,
+                                                'details'=>html_entity_decode($withdraw['observations']),
+                                                'quantity'=>$withdraw['quantity']
+                                            ]
+                                        ]
+                                    );
+                                }
+                            }
+                        }
+                    }
+
                     if (isset($_POST['action'])) {
                         $investment = SavingsModel::add_savings(
                             $_SESSION[$appname]['profile']['id'],
@@ -61,7 +140,7 @@ class Controller {
                                 null,                                   //parent_id
                                 $investment['investment_date'],         //movement_date
                                 $investment['user_data_id'],            //worker_id
-                                $investment['account_id'],              //cashbox_id
+                                $investment['cashbox_id'],              //cashbox_id
                                 null,                                   //bank_id
                                 'RCAH',                                 //reference_type
                                 $investment['investment_id'],           //reference_id
@@ -72,33 +151,16 @@ class Controller {
                                     [
                                         'type_id'=>3,
                                         'category_id'=>26,
-                                        'details'=>$investment['observations'],
+                                        'details'=>html_entity_decode($investment['observations']),
                                         'quantity'=>$investment['income']
                                     ]
                                 ]
                             );
-                            /*CashboxModel::add_movement(
-                                $_SESSION[$appname]['profile']['id'],
-                                $investment['investment_date'],
-                                null,
-                                $investment['account_id'],
-                                null,
-                                'RCAH',
-                                $investment['investment_id'],
-                                $income = $investment['income'],
-                                null,
-                                $document_number = $investment['user_data_id'],
-                                3,
-                                26,
-                                1,
-                                null,
-                                $investment['observations']
-                            );*/
-
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
                                     $path,
+                                    $account = str_replace('CAJA ', '', $investment['account_name']),
                                     $type_name = 'RECIBO DE CAJA',
                                     $type = 'RCAH',
                                     $id = $investment['investment_id'],
@@ -110,7 +172,7 @@ class Controller {
                                     $document_number = $investment['document_number'],
                                     $name = $investment['name'],
                                     $phone = $investment['phone'],
-                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $center = 'AHORRADORES',
                                     $category_description = 'AHORRO',
                                     $details = $investment['observations']
                                 );
@@ -128,6 +190,7 @@ class Controller {
                         }
                     }
                     else {
+                        $session = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
@@ -136,10 +199,13 @@ class Controller {
                         $filter['exemployee'] = 1;
                         $workers = WorkersModel::get_workers($filter);
                         $categories = CashboxModel::get_movement_categories($filter);
-                        $accounts = CashboxModel::get_accounts($filter);
+
+                        $filter['fund'] = true;
+                        $filter['accounts'] = CashboxModel::get_accounts($filter);
+                        $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_add_fund($path, $workers, $categories, $accounts);
+                        SavingsViews::form_add_fund($path, $filter, $workers, $categories);
                         SavingsViews::close_container();
                     }
                     break;
@@ -167,15 +233,18 @@ class Controller {
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
+                    $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    $date_end = (isset($_SESSION[$appname][$path]['filter']['date_end'])  ? $_SESSION[$appname][$path]['filter']['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
+                    $date_end = (isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d', strtotime("-1 DAYS")));
                     $period = SavingsModel::get_current_period($date_end);//date('Y-m-d', strtotime("-1 MONTHS")));
                     $filter['date_ini'] = $period['date_start'];
                     $filter['date_end'] = $period['date_end'];
                     $filter['status'] = 170;
+
+                    $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : 8;
 
                     $funds = SavingsModel::get_active_funds($filter);
                     $collected = SavingsModel::get_collected_funds($filter);
@@ -183,7 +252,7 @@ class Controller {
                     $distributions = SavingsModel::get_distributions($filter);
 
                     SavingsViews::open_container($home, $path, $group, $title);
-                    SavingsViews::form_add_revenue($path, $period, $funds['total'], $funds['nettotal'], $collected, $revenue, $distributions);
+                    SavingsViews::form_add_revenue($path, $filter, $period, $funds['total'], $funds['nettotal'], $collected, $revenue, $distributions);
                     SavingsViews::close_container();
                     break;
 
@@ -206,7 +275,7 @@ class Controller {
                                 null,                                   //parent_id
                                 $investment['investment_date'],         //movement_date
                                 $investment['user_data_id'],            //worker_id
-                                $investment['account_id'],              //cashbox_id
+                                $investment['cashbox_id'],              //cashbox_id
                                 null,                                   //bank_id
                                 'RCAH',                                 //reference_type
                                 $investment['investment_id'],           //reference_id
@@ -217,33 +286,16 @@ class Controller {
                                     [
                                         'type_id'=>3,
                                         'category_id'=>26,
-                                        'details'=>$investment['observations'],
+                                        'details'=>html_entity_decode($investment['observations']),
                                         'quantity'=>$investment['income']
                                     ]
                                 ]
                             );
-                            /*CashboxModel::add_movement(
-                                $_SESSION[$appname]['profile']['id'],
-                                $investment['investment_date'],
-                                null,
-                                $investment['account_id'],
-                                null,
-                                'RCAH',
-                                $investment['investment_id'],
-                                $income = $investment['income'],
-                                null,
-                                $document_number = $investment['user_data_id'],
-                                3,
-                                26,
-                                1,
-                                null,
-                                $investment['observations']
-                            );*/
-
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
                                     $path,
+                                    $account = str_replace('CAJA ', '', $investment['account_name']),
                                     $type_name = 'RECIBO DE CAJA',
                                     $type = 'RCAH',
                                     $id = $investment['investment_id'],
@@ -255,7 +307,7 @@ class Controller {
                                     $document_number = $investment['document_number'],
                                     $name = $investment['name'],
                                     $phone = $investment['phone'],
-                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $center = 'AHORRADORES',
                                     $category_description = 'AHORRO',
                                     $details = $investment['observations']
                                 );
@@ -273,16 +325,22 @@ class Controller {
                         }
                     }
                     else {
+                        $session = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $filter['account'] = $_SESSION[$appname][$path]['filter']['account'] ?? null;
+
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
-                        $accounts = CashboxModel::get_accounts($filter);
+
+                        $filter['fund'] = true;
+                        $filter['accounts'] = CashboxModel::get_accounts($filter);
+                        $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_invest_savings($path, $paths[3], $investments, $accounts);
+                        SavingsViews::form_invest_savings($path, $filter, $paths[3], $investments);
                         SavingsViews::close_container();
                     }
                     break;
@@ -306,7 +364,7 @@ class Controller {
                                 null,                                   //parent_id
                                 $withdraw['withdraw_date'],             //movement_date
                                 $withdraw['user_data_id'],              //worker_id
-                                $withdraw['account_id'],                //cashbox_id
+                                $withdraw['cashbox_id'],                //cashbox_id
                                 null,                                   //bank_id
                                 'CEAH',                                 //reference_type
                                 $withdraw['withdraw_id'],               //reference_id
@@ -317,33 +375,16 @@ class Controller {
                                     [
                                         'type_id'=>3,
                                         'category_id'=>27,
-                                        'details'=>$withdraw['observations'],
+                                        'details'=>html_entity_decode($withdraw['observations']),
                                         'quantity'=>$withdraw['quantity']
                                     ]
                                 ]
                             );
-                            /*CashboxModel::add_movement(
-                                $_SESSION[$appname]['profile']['id'],
-                                $withdraw['withdraw_date'],
-                                null,
-                                $withdraw['account_id'],
-                                null,
-                                'CEAH',
-                                $withdraw['withdraw_id'],
-                                $withdraw['quantity'],
-                                null,
-                                $withdraw['user_data_id'],
-                                3,
-                                27,
-                                1,
-                                null,
-                                $withdraw['observations']
-                            );*/
-
                             if ($_POST['action']=='PRINT') {
                                 SavingsViews::open_container($home, $path, $group, $title);
                                 SavingsViews::form_view_ticket(
                                     $path,
+                                    $account = str_replace('CAJA ', '', $withdraw['account_name']),
                                     $type_name = 'COMPROBANTE DE EGRESO',
                                     $type = 'CEAH',
                                     $id = $withdraw['withdraw_id'],
@@ -355,7 +396,7 @@ class Controller {
                                     $document_number = $withdraw['document_number'],
                                     $name = $withdraw['name'],
                                     $phone = $withdraw['phone'],
-                                    $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                                    $center = 'AHORRADORES',
                                     $category_description = 'REINTEGRO',
                                     $details = $withdraw['observations']
                                 );
@@ -373,13 +414,19 @@ class Controller {
                         }
                     }
                     else {
+                        $session = $_SESSION[$appname];
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
+                        $filter['account'] = $_SESSION[$appname][$path]['filter']['account'] ?? null;
+
                         $filter['worker_id'] = $paths[3];
                         $investments = SavingsModel::get_investments($filter);
-                        $accounts = CashboxModel::get_accounts($filter);
+
+                        $filter['fund'] = true;
+                        $filter['accounts'] = CashboxModel::get_accounts($filter);
+                        $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
                         $income = 0;
                         $outcome = 0;
@@ -392,7 +439,7 @@ class Controller {
                         }
 
                         SavingsViews::open_container($home, $path, $group, $title);
-                        SavingsViews::form_withdraw_savings($path, $paths[3], $income, $outcome, $revenue, $investments, $accounts);
+                        SavingsViews::form_withdraw_savings($path, $filter, $paths[3], $income, $outcome, $revenue, $investments);
                         SavingsViews::close_container();
                     }
                     break;
@@ -404,6 +451,7 @@ class Controller {
                         SavingsViews::open_container($home, $path, $group, $title);
                         SavingsViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $investment['account_name']),
                             $type_name = 'RECIBO DE CAJA',
                             $type = 'RCAH',
                             $id = $investment['investment_id'],
@@ -415,7 +463,7 @@ class Controller {
                             $document_number = $investment['document_number'],
                             $name = $investment['name'],
                             $phone = $investment['phone'],
-                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $center = 'AHORRADORES',
                             $category_description = 'AHORRO',
                             $details = $investment['observations']
                         );
@@ -427,6 +475,7 @@ class Controller {
                         SavingsViews::open_container($home, $path, $group, $title);
                         SavingsViews::form_view_ticket(
                             $path,
+                            $account = str_replace('CAJA ', '', $withdraw['account_name']),
                             $type_name = 'COMPROBANTE DE EGRESO',
                             $type = 'CEAH',
                             $id = $withdraw['withdraw_id'],
@@ -438,7 +487,7 @@ class Controller {
                             $document_number = $withdraw['document_number'],
                             $name = $withdraw['name'],
                             $phone = $withdraw['phone'],
-                            $center = 'FONDO DE EMPLEADOS - AHORRADORES',
+                            $center = 'AHORRADORES',
                             $category_description = 'REINTEGRO',
                             $details = $withdraw['observations']
                         );
@@ -452,6 +501,8 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $filter['account'] = $_SESSION[$appname][$path]['filter']['account'] ?? null;
 
                     $filter['worker_id'] = $paths[3];
                     $investments = SavingsModel::get_investments($filter);
@@ -494,6 +545,8 @@ class Controller {
             $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [170, 171, 172];
 
             $filter['status_options'] = Utilities::get_status_descriptions('fund');
+            $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
 
             $savings = SavingsModel::get_savings($filter);
             $totals = SavingsModel::get_totals($filter);

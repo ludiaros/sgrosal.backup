@@ -22,8 +22,26 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                        <input class="form-control p-0 px-2" type="text" size="35" value="$ {{loan.quantity|number_format(0, ',', '.')}} al {{loan.interest}} % {{periods[loan.period].period_description}}, {{loan.fees}} cuotas" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
                         <input class="form-control p-0 px-2" type="date" id="loan_date" name="loan_date" max="{{'now'|date_modify('+15 DAY')|date('Y-m-d')}}" value="{{'now'|date('Y-m-d')}}" required />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day me-1"></i> Primer pago</label>
+                        <input class="form-control p-0 px-2" type="date" id="start_date" name="start_date" max="{{'now'|date_modify('+29 DAY')|date('Y-m-d')}}" />
                     </div>
                 </div>
 
@@ -41,18 +59,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control p-0 px-2" type="text" size="50" value="$ {{loan.quantity|number_format(0, ',', '.')}} al {{loan.interest}} % {{periods[loan.period].period_description}}, {{loan.fees}} cuotas" readonly />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-scale-unbalanced"></i></label>
-                        <span class="quantity outcome input-group-text p-0 px-2 bg-white">$ {{(loan.quantity - loan.paid)|number_format(0, ',', '.')}}</span>
-                        <span class="input-group-text p-0 px-2"> + </span>
-                        <input class="form-control w-auto p-0 ps-2" type="currency" id="extension" name="extension" size="10" placeholder="Valor..." value="{{loan.quantity}}" required />
+                        <input class="form-control w-auto p-0 px-2" type="currency" id="extension" name="extension" size="10" placeholder="Valor..." required />
                         <span class="input-group-text p-0 px-2">$</span>
                     </div>
                 </div>
@@ -61,10 +68,10 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{loan.quantity}}" required />
+                        <label class="input-group-text"><i class="fas fa-scale-unbalanced"></i></label>
+                        <input class="form-control w-auto text-danger p-0 ps-2" type="currency" id="quantity" name="quantity" size="10" placeholder="Valor..." value="{{loan.quantity}}" required />
                         <span class="input-group-text p-0 px-2"> al </span>
-                        <input class="form-control w-auto p-0 ps-2" type="number" id="interest" name="interest" min="0.1" max="100" step="0.01" placeholder="interés..." value="{{loan.interest}}" required />
+                        <input class="form-control w-auto p-0 ps-2" type="number" id="interest" name="interest" min="0" max="100" step="0.01" placeholder="interés..." value="{{loan.interest ?? '0'}}" required />
                         <span class="input-group-text p-0 px-2">%</span>
                     </div>
                 </div>
@@ -85,9 +92,9 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-list-ol"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" id="fees" name="fees" min="1" step="0.0001" placeholder="Cuotas..." value="{{loan.fees}}" required />
+                        <input class="form-control p-0 ps-2" type="number" id="fees" name="fees" step="0.0001" placeholder="Cuotas..." value="{{loan.fees ?? '0'}}" />
                         <span class="input-group-text p-0 px-2"> de </span>
-                        <input class="form-control p-0 ps-2" type="currency" id="fee" name="fee" size="10" placeholder="Valor..." value="{{loan.fee}}" required />
+                        <input class="form-control p-0 ps-2" type="currency" id="fee" name="fee" size="10" placeholder="Valor..." value="{{loan.fee}}" />
                         <span class="input-group-text p-0 px-2">$</span>
                     </div>
                 </div>
@@ -129,6 +136,7 @@
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>Fecha pago<br/>Fecha límite</th>
+                                <th class="text-center">Días</th>
                                 <th class="quantity">Cuota</th>
                                 <th class="quantity">Interés</th>
                                 <th class="quantity">Capital</th>

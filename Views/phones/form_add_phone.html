@@ -1,0 +1,75 @@
+<div id="form_add_line" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Nuevo teléfono
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/add">
+            <div class="col-sm-12 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{resume.worker_id}}" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" name="worker_name"
+                                placeholder="Seleccione vinculado..." value="{{resume.worker_name|raw}}"
+                                autocomplete="off" required />
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">
+                                    [{{worker.document_type}} {{worker.document_number}}]<br />{{worker.name|raw}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="role">
+                            {% for role in roles %}
+                            <option value="{{role.role_id}}"
+                                {{role.role_id==resume.role_id ? 'selected' : '' }}>
+                                {{role.role_description|raw}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-phone text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="phone" size="50"
+                            placeholder="Teléfono..." />
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-tty text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="extension" size="50"
+                            placeholder="Extensión..." />
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                <button class="btn btn-sm btn-danger" name="action" value="CLEAR"><i class="fas fa-eraser"></i>
+                    BORRAR</button>
+                <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-save"></i>
+                    GUARDAR</button>
+            </div>
+        </form>
+    </div>
+</div>

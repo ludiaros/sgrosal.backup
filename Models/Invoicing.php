@@ -130,6 +130,8 @@ class InvoicingModel {
                             '".trim($product['product_description'])."',
                             ".($product['total_value']/$product['quantity']).",
                             '".$product['section']."',
+                            $user_id,
+                            NOW(),
                             2
                         )
                     ";
@@ -192,25 +194,30 @@ class InvoicingModel {
             "
         );
 
-        DB::update(
-            "
-                ".implode(';', $invoices)."
-            ",
-            $multi=true
-        );
+        foreach (array_chunk($invoices, 1000, true) as $slice) {
+            DB::update(
+                "
+                    ".implode(';', $slice)."
+                ",
+                $multi=true
+            );
+        }
 
         DB::insert(
             "
-                INSERT IGNORE INTO products (product_id, product_description, price, section, status)
+                INSERT IGNORE INTO products (product_id, product_description, price, section, created_by, creation_date, status)
                 VALUES ".implode(', ', $new_products)."
             "
         );
-        DB::update(
-            "
-                ".implode(';', $products)."
-            ",
-            $multi=true
-        );
+
+        foreach (array_chunk($products, 1000, true) as $slice) {
+            DB::update(
+                "
+                    ".implode(';', $slice)."
+                ",
+                $multi=true
+            );
+        }
 
         foreach (array_chunk($new_invoice_items, 1000, true) as $slice) {
             DB::insert(

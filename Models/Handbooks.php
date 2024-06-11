@@ -6,7 +6,7 @@ class HandbooksModel {
 
     public static function add_handbook($created_by, $department_id, $position_name, $handbook_title, $handbook_description) {
 
-        $status = DB::insert(
+        DB::insert(
             "
                 INSERT INTO handbooks (
                     department_id,
@@ -28,8 +28,6 @@ class HandbooksModel {
                 )
             "
         );
-
-        return $status;
     }
 
     public static function edit_handbook($user_id, $handbook_id, $content) {
@@ -45,7 +43,7 @@ class HandbooksModel {
 
     public static function delete_handbook($handbook_id) {
 
-        return DB::update(
+        DB::update(
             "
                 UPDATE handbooks
                 SET status=114
@@ -320,7 +318,11 @@ class HandbooksModel {
 
                 case 'IV01':
                     $where .= "
-                        AND handbooks.position_name='AUXILIAR DE INVENTARIO'
+                        AND (
+                            handbooks.position_name='AUXILIAR DE INVENTARIO'
+                            OR
+                            handbooks.position_name='AUXILIAR DE TESORERIA'
+                        )
                     ";
                 break;
 

@@ -255,6 +255,12 @@ class TasksModel {
                     ";
                 break;
 
+                case 'PR08':
+                    $where .= "
+                        AND jobs.department_id=5
+                    ";
+                break;
+
                 case 'AX01':
                     $where .= "
                     ";
@@ -264,9 +270,9 @@ class TasksModel {
                     $where .= " AND false";
             }
 
-            /*if (isset($filter['status']) && $filter['status']!=null) {
+            if (isset($filter['status']) && $filter['status']!=null) {
                 $where .= " AND jobs.status IN (".implode(',', $filter['status']).")";
-            }*/
+            }
         }
 
         return DB::select(

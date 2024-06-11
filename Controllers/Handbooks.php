@@ -54,7 +54,7 @@ class Controller {
                                 $_POST['handbook_title'],
                                 $_POST['handbook_description']
                             );
-                            
+
                             if ($status) {
                                 $_SESSION[$appname][$path]['alerts'][] = [
                                     "type"=>"success",
@@ -122,12 +122,29 @@ class Controller {
                     break;
 
                 case 'view':
-                    $handbook = HandbooksModel::get_handbook($paths[3])[0];
-                    $chapters = HandbooksModel::get_handbook_sections($paths[3]);
+                    if (isset($_POST['action'])) {
+                        switch ($_POST['action']) {
+                            case 'EXPORT':
+                                $handbook = HandbooksModel::get_handbook($paths[3])[0] ?? null;
+                                if ($handbook!=null) {
+                                    $chapters = HandbooksModel::get_handbook_sections($handbook['handbook_id']);
 
-                    HandbooksViews::open_container($home, $path, $group, $title);
-                    HandbooksViews::form_view_handbook($path, $handbook, $chapters);
-                    HandbooksViews::close_container();
+                                    $file = HandbooksModel::export_handbook($home, $handbook, $chapters);
+                                    echo "<script>setTimeout(function() { window.history.go(-1); }, 500); window.location.href = '$home/$file';</script>";
+                                }
+                                break;
+                            default:
+                                echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $handbook = HandbooksModel::get_handbook($paths[3])[0];
+                        $chapters = HandbooksModel::get_handbook_sections($paths[3]);
+
+                        HandbooksViews::open_container($home, $path, $group, $title);
+                        HandbooksViews::form_view_handbook($path, $handbook, $chapters);
+                        HandbooksViews::close_container();
+                    }
                     break;
 
                 case 'delete':

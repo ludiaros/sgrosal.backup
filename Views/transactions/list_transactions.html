@@ -1,0 +1,72 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>ID</th>
+                <th>Fecha<br/>Report&oacute;</th>
+                <th>Cuenta<br/>Detalles</th>
+                <th>Vinculado<br/>&Aacute;rea</th>
+                <th class="quantity">Débito</th>
+                <th class="quantity">Crédito</th>
+                <th class="quantity">Balance</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for transaction in transactions %}
+            <tr class="table-{{transaction.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                <td class="text-center"><span class="badge rounded-circle status {{transaction.class}}" title="{{transaction.title}}"><i class="fas {{transaction.icon}}"></i></span></td>
+                <td class="text-nowrap">{{transaction.transaction_id}}</td>
+                <td class="text-nowrap">
+                    <p class="m-0 p-0">{{transaction.transaction_date}}</p>
+                    <p class="m-0 p-0" title="Ingresado: {{transaction.creation_date}}">{{transaction.created_by}}</p>
+                </td>
+                <td>
+                    <p class="m-0 p-0">{{transaction.account_id}}</p>
+                    <p class="description description-md m-0 p-0" title="{{transaction.details|raw}}">{% if (transaction.reference_id != '') %} [{{transaction.reference_type}} {{transaction.reference_id}}] {% endif %}{{transaction.details|raw}}</p>
+                </td>
+                <td class="text-nowrap">
+                    <p class="description description-md m-0 p-0" title="[{{transaction.document_number}}] {{transaction.name|raw}}">[{{transaction.document_number}}] {{transaction.requested_by|raw}}</p>
+                    <p class="m-0 p-0">{{transaction.department_name|raw}}</p>
+                </td>
+                <td class="quantity income">
+                    <span class="">{{transaction.debit == 0 ? '' : '$ ' ~ transaction.debit|number_format(0, ",", ".")}}</span>
+                </td>
+                <td class="quantity outcome">
+                    <span class="">{{transaction.credit == 0 ? '' : '$ ' ~ transaction.credit|number_format(0, ",", ".")}}</span>
+                </td>
+                <td class="quantity bold {{(transaction.debit - transaction.credit) >= 0 ? 'income' : 'outcome'}}">
+                    $ {{(transaction.debit - transaction.credit)|number_format(0, ",", ".")}}
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((transaction.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': transaction.transaction_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+        <tfoot>
+            <tr class="sticky-bottom z-3">
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="quantity">TOTAL</td>
+                <td class="quantity income">$ {{totals.debit|number_format(0, ",", ".")}}</td>
+                <td class="quantity outcome">$ {{totals.credit|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{totals.balance > 0 ? 'income' : 'outcome'}}">
+                    $ {{totals.balance|number_format(0, ",", ".")}}
+                </td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

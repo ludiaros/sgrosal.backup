@@ -5,132 +5,221 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/payment">
+        <div class="row m-0 p-0">
+            <div class="col-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Nuevo pago</h2>
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="auto-payment-tab" data-bs-toggle="pill" data-bs-target="#auto-payment" type="button" role="tab" aria-controls="auto-payment" aria-selected="true">Pago automático</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="manual-payment-tab" data-bs-toggle="pill" data-bs-target="#manual-payment" type="button" role="tab" aria-controls="manual-payment" aria-selected="false">Pago manual</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="auto-payment" role="tabpanel" aria-labelledby="auto-payment-tab" tabindex="0">
+                        <form method="POST" action="{{path}}/payment">
+                            <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
+                            <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />
+                            <input type="hidden" name="mode" value="auto" />
 
-        <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
-        <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                                    <input class="form-control p-0 px-2" type="text" size="6" value="{{loan.loan_id}}" readonly />
+                                </div>
+                            </div>
 
-        <div class="col-6 border">
-            <h2 class="fs-6 border-bottom fw-semibold">Nuevo pago</h2>
+                            <br/>
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-barcode"></i></label>
-                    <input class="form-control p-0 px-2" type="text" size="6" value="{{loan.loan_id}}" readonly />
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-user"></i></label>
+                                    <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name|raw}}" readonly />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                                    <input class="form-control p-0 px-2" type="text" size="50" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % {{periods[loan.period].period_description}}, {{loan.fees}} cuotas" readonly />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                                    <input class="form-control p-0 px-2" type="date" value="{{payment.due_date}}" readonly />
+                                </div>
+                            </div>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-calendar-check"></i></label>
+                                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-5 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
+                                </div>
+                            </div>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
+                                    <input class="form-control p-0 ps-2" type="currency" name="received" size="10" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
+                                    <span class="input-group-text p-0 px-2"> de </span>
+                                    <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{payment.expected|number_format}}</span>
+                                    {% if (payment.penalty>0) %} <span class="input-group-text bg-white p-0 px-2 quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {% endif %}
+                                    <span class="input-group-text p-0 px-2">$</span>
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            {% if (payment.received==0) %}
+                            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+                                <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
+                            </div>
+                            {%endif%}
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="manual-payment" role="tabpanel" aria-labelledby="manual-payment-tab" tabindex="0">
+                        <form method="POST" action="{{path}}/payment">
+                            <input type="hidden" name="payment_id" value="{{payment.payment_id}}" />
+                            <input type="hidden" name="loan_id" value="{{loan.loan_id}}" />
+                            <input type="hidden" name="last_payment" value="{{payment.last_payment}}" />
+                            <input type="hidden" name="due_date" value="{{payment.due_date}}" />
+                            <input type="hidden" name="debt" value="{{payment.balance}}" />
+                            <input type="hidden" name="mode" value="manual" />
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                                    <input class="form-control p-0 px-2" type="text" size="6" value="{{loan.loan_id}}" readonly />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-user"></i></label>
+                                    <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name|raw}}" readonly />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
+                                    <input class="form-control p-0 px-2" type="text" size="50" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % {{periods[loan.period].period_description}}, {{loan.fees}} cuotas" readonly />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-calendar-check me-1"></i> Fecha de pago</label>
+                                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-5 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-money-bill-transfer me-1"></i> Recibido</label>
+                                    <input class="form-control p-0 ps-2" type="currency" name="manual_received" size="10" value="{{payment.expected|round(-2, 'ceil')}}" required />
+                                    <label class="input-group-text"><i class="fas fa-money-bills me-1"></i> Capital</label>
+                                    <input class="form-control p-0 ps-2" type="currency" name="manual_capital" size="10" value="{{payment.expected - payment.interest}}" required />
+                                    <label class="input-group-text"><i class="fas fa-percentage me-1"></i> Interés</label>
+                                    <input class="form-control p-0 ps-2" type="currency" name="manual_interest" size="10" value="{{payment.interest}}" required />
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            <div class="d-inline-flex flex-row gap-2">
+                                <div class="input-group my-2">
+                                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
+                                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
+                                </div>
+                            </div>
+
+                            <br/>
+
+                            {% if (payment.received==0) %}
+                            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+                                <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
+                            </div>
+                            {%endif%}
+                        </form>
+                    </div>
                 </div>
             </div>
 
-            <br/>
+            <div class="col-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Pagos</h2>
 
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-user"></i></label>
-                    <input class="form-control p-0 px-2" type="text" size="50" value="[{{loan.document_type}} {{loan.document_number}}] {{loan.name|raw}}" readonly />
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="table table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Reportó</th>
+                                <th>Fecha pago<br/>Fecha límite</th>
+                                <th class="quantity">Recibido<br/>Cuota</th>
+                                <th class="quantity">Interés<br/>Mora</th>
+                                <th class="quantity">Saldo<br/>Capital</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr class="table-{{payment.class|replace({'enabled':'success', 'disabled':'danger'})}}">
+                                <td class='text-center'><span class="badge rounded-circle status {{payment.class}}" title="{{payment.title}}"><i class="fas {{payment.icon}}"></i></span></td>
+                                <td class="users">
+                                    <span title="Ingresado: {{payment.update_date}}">{{payment.updated_by}}</span>
+                                </td>
+                                <td>{{payment.payment_date}}<br/>{{payment.due_date}}</td>
+                                <td class="quantity">
+                                    $ {{payment.received|number_format}}
+                                    <br/>
+                                    $ {{payment.expected|number_format}}
+                                </td>
+                                <td class="quantity">
+                                    $ {{payment.interest|number_format(2, ",", ".")}}
+                                    <br/>
+                                    $ {{payment.penalty|number_format(2, ",", ".")}}
+                                </td>
+                                <td class="quantity">
+                                    $ {{payment.balance|number_format(2, ",", ".")}}
+                                    <br/>
+                                    $ {{payment.capital|number_format(2, ",", ".")}}
+                                </td>
+                                <td></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-
-            <br/>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-money-bills"></i></label>
-                    <input class="form-control p-0 px-2" type="text" size="50" value="$ {{loan.quantity|number_format}} al {{loan.interest}} % {{periods[loan.period].period_description}}, {{loan.fees}} cuotas" readonly />
-                </div>
-            </div>
-
-            <br/>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
-                    <input class="form-control p-0 px-2" type="date" value="{{payment.due_date}}" readonly />
-                </div>
-            </div>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-calendar-check"></i></label>
-                    <input class="form-control p-0 px-2" type="date" name="payment_date" min="{{'now'|date_modify('-5 DAY')|date('Y-m-d')}}" max="{{'now'|date("Y-m-d")}}" value="{{date_end}}" />
-                </div>
-            </div>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-money-bill-transfer"></i></label>
-                    <input class="form-control p-0 ps-2" type="currency" name="received" size="10" value="{{(payment.expected + payment.penalty)|round(-2, 'ceil')}}" required />
-                    <span class="input-group-text p-0 px-2"> de </span>
-                    <span class="input-group-text bg-white p-0 px-2 quantity income">$ {{payment.expected|number_format}}</span>
-                    {% if (payment.penalty>0) %} <span class="input-group-text bg-white p-0 px-2 quantity outcome"> (+ $ {{payment.penalty|number_format}})</span> {% endif %}
-                    <span class="input-group-text p-0 px-2">$</span>
-
-                </div>
-            </div>
-
-            <br/>
-
-            <div class="d-inline-flex flex-row gap-2">
-                <div class="input-group my-2">
-                    <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                    <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
-                </div>
-            </div>
-
-            <br/>
-
-            {% if (payment.received==0) %}
-            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
-                <button class="btn btn-sm btn-primary" name="action" value="PRINT"><i class="fas fa-print"></i> IMPRIMIR</button>
-            </div>
-            {%endif%}
         </div>
-
-        <div class="col-6 border">
-            <h2 class="fs-6 border-bottom fw-semibold">Pagos</h2>
-
-            <div style="height:34em; overflow-y:scroll;">
-                <table class="table table-hover">
-                    <thead class="text-uppercase">
-                        <tr class="sticky-top z-3">
-                            <th></th>
-                            <th>Reportó</th>
-                            <th>Fecha pago<br/>Fecha límite</th>
-                            <th class="quantity">Recibido<br/>Cuota</th>
-                            <th class="quantity">Interés<br/>Mora</th>
-                            <th class="quantity">Saldo<br/>Capital</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for payment in payments %}
-                        <tr class="table-{{payment.class|replace({'enabled':'success', 'disabled':'danger'})}}">
-                            <td class='text-center'><span class="badge rounded-circle status {{payment.class}}" title="{{payment.title}}"><i class="fas {{payment.icon}}"></i></span></td>
-                            <td class="users">
-                                <span title="Ingresado: {{payment.update_date}}">{{payment.updated_by}}</span>
-                            </td>
-                            <td>{{payment.payment_date}}<br/>{{payment.due_date}}</td>
-                            <td class="quantity">
-                                $ {{payment.received|number_format}}
-                                <br/>
-                                $ {{payment.expected|number_format}}
-                            </td>
-                            <td class="quantity">
-                                $ {{payment.interest|number_format(2, ",", ".")}}
-                                <br/>
-                                $ {{payment.penalty|number_format(2, ",", ".")}}
-                            </td>
-                            <td class="quantity">
-                                $ {{payment.balance|number_format(2, ",", ".")}}
-                                <br/>
-                                $ {{payment.capital|number_format(2, ",", ".")}}
-                            </td>
-                            <td></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </form>
+    </div>
 </div>
