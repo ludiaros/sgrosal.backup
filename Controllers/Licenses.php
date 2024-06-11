@@ -1,10 +1,13 @@
 ﻿<?php
-class Controller {
+class Controller
+{
 
-    public function _construct() {
+    public function _construct()
+    {
     }
 
-    public function start($home, $module, $paths, $appname) {
+    public function start($home, $module, $paths, $appname)
+    {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Plants.php");
@@ -20,17 +23,17 @@ class Controller {
 
         if (isset($paths[2])) {
 
-            if ($paths[2]!='filter' && $paths[2]!='page' && $paths[2]!='enable' && $paths[2]!='disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+            if ($paths[2] != 'filter' && $paths[2] != 'page' && $paths[2] != 'enable' && $paths[2] != 'disable' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
             switch ($paths[2]) {
                 case 'filter':
                     if (isset($_POST['action'])) {
-                        if ($_POST['action']=="SEARCH") {
+                        if ($_POST['action'] == "SEARCH") {
                             $_SESSION[$appname][$path]['filter'] = $_POST;
                         }
-                        if ($_POST['action']=="CLEAR") {
+                        if ($_POST['action'] == "CLEAR") {
                             unset($_SESSION[$appname][$path]['filter']);
                         }
                     }
@@ -44,25 +47,23 @@ class Controller {
 
                 case 'license':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=0 && $_POST['start_date']<=$_POST['end_date']) {
+                        if ($_POST['worker_id'] != 0 && $_POST['start_date'] <= $_POST['end_date']) {
                             LicensesModel::add_license(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],
                                 $_POST['start_date'],
                                 $_POST['end_date'],
-                                $_POST['type'].($_POST['paid']==0 ? "" : " remunerada"),
+                                $_POST['type'] . ($_POST['paid'] == 0 ? "" : " remunerada"),
                                 htmlentities($_POST['motive']),
                                 $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
                             echo "<script>window.location.href = '$path';</script>";
-                        }
-                        else {
+                        } else {
                             //ERROR MESSAGE
                             echo "<script>window.history.go(-1);</script>";
                         }
-                    }
-                    else {
+                    } else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
@@ -81,25 +82,23 @@ class Controller {
 
                 case 'permit':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=0) {
+                        if ($_POST['worker_id'] != 0) {
                             LicensesModel::add_license(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['worker_id'],
-                                $_POST['start_date']." ".$_POST['start_hour'],
-                                $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
-                                $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
+                                $_POST['start_date'] . " " . $_POST['start_hour'],
+                                $_POST['end_hour'] != '' ? $_POST['start_date'] . " " . $_POST['end_hour'] : '',
+                                $_POST['type'] . ($_POST['paid'] == 0 ? "" : " pagado"),
                                 htmlentities($_POST['motive']),
                                 $_POST['spreadsheet_id'],
                                 $_POST['observations']
                             );
                             echo "<script>window.location.href = '$path';</script>";
-                        }
-                        else {
+                        } else {
                             //ERROR MESSAGE
                             echo "<script>window.history.go(-1);</script>";
                         }
-                    }
-                    else {
+                    } else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
@@ -116,52 +115,52 @@ class Controller {
                     }
                     break;
 
-                    case 'edit':
-                        if (isset($_POST['action'])) {
-                            if ($_POST['worker_id']!=0) {
-                                LicensesModel::add_license(
-                                    $_SESSION[$appname]['profile']['id'],
-                                    $_POST['worker_id'],
-                                    $_POST['start_date']." ".$_POST['start_hour'],
-                                    $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
-                                    $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
-                                    htmlentities($_POST['motive']),
-                                    $_POST['spreadsheet_id'],
-                                    $_POST['observations']
-                                );
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                            else {
-                                //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
-                            }
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id'] != 0) {
+                            LicensesModel::add_license(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['start_date'] . " " . $_POST['start_hour'],
+                                $_POST['end_hour'] != '' ? $_POST['start_date'] . " " . $_POST['end_hour'] : '',
+                                $_POST['type'] . ($_POST['paid'] == 0 ? "" : " pagado"),
+                                htmlentities($_POST['motive']),
+                                $_POST['spreadsheet_id'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
+                        } else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
                         }
-                        else {
-                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-    
-                            $filter['status'] = array(2);
-    
-                            $filter['employee'] = true;
-    
-                            $license = WorkersModel::get_workers($filter);
-                            $permit = WorkersModel::get_workers($filter);
-    
-                            LicensesViews::open_container($home, $path, $group, $title);
-                            LicensesViews::form_edit_license($path, $license, $permit);
-                            LicensesViews::close_container();
-                        }
-                        break;
+                    } else {
+
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+
+                        $filter['employee'] = true;
+
+                        $license = LicensesModel::get_license($paths[3]);
+
+                        $motivesP = LicensesModel::get_license_motives('permit');
+                        $motivesL = LicensesModel::get_license_motives('license');
+                        LicensesViews::open_container($home, $path, $group, $title);
+                        LicensesViews::form_edit_license($path, $motivesP, $motivesL, $license[0]);
+                        LicensesViews::close_container();
+                    }
+                    break;
 
                 case 'register':
-                    if ($_POST['internal_reference']!="") {
+                    if ($_POST['internal_reference'] != "") {
                         LicensesModel::add_internal_reference($_POST['license_id'], $_POST['internal_reference']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'time':
-                    if ($_POST['start_hour']<$_POST['end_hour']) {
+                    if ($_POST['start_hour'] < $_POST['end_hour']) {
                         LicensesModel::add_end_time(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['license_id'],
@@ -174,21 +173,21 @@ class Controller {
                     break;
 
                 case 'type':
-                    if ($_POST['type']!="") {
+                    if ($_POST['type'] != "") {
                         LicensesModel::edit_type($_POST['license_id'], $_POST['type']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'observations':
-                    if ($_POST['observations']!="") {
+                    if ($_POST['observations'] != "") {
                         LicensesModel::add_observations($_POST['license_id'], $_POST['observations']);
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'approve':
-                    if ($_POST['spreadsheet_id']!="") {
+                    if ($_POST['spreadsheet_id'] != "") {
                         LicensesModel::approve_license(
                             $_SESSION[$appname]['profile']['id'],
                             $_POST['license_id'],
@@ -201,13 +200,14 @@ class Controller {
                 case 'view':
                     $license = LicensesModel::get_license($paths[3]);
 
+                    var_dump($license);
                     LicensesViews::open_container($home, $path, $group, $title);
                     LicensesViews::form_view_license($path, $license[0]);
                     LicensesViews::close_container();
                     break;
 
                 case 'liquidate':
-                    if (isset($_POST['action']) && $_POST['action']=='SAVE') {
+                    if (isset($_POST['action']) && $_POST['action'] == 'SAVE') {
                         LicensesViews::open_container($home, $path, $group, $title);
                         LicensesViews::close_container();
                         LicensesModel::liquidate_licenses(
@@ -216,8 +216,7 @@ class Controller {
                             $_POST['internal_references']
                         );
                         echo "<script>window.location.href = '$path';</script>";
-                    }
-                    else {
+                    } else {
                         $period = LicensesModel::get_period();
 
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -247,20 +246,20 @@ class Controller {
                     $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
                     $filter['motive']   = isset($session[$path]['filter']['motive'])    ? $session[$path]['filter']['motive']   : '';
                     $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-                    $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29,30);
+                    $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29, 30);
 
                     $_SESSION['export']['data'] = LicensesModel::get_licenses($filter);
                     $_SESSION['export']['settings']['columns'] = [
-                        ['id'=>'A', 'title'=>'DOCUMENTO', 'field'=>'document_number'],
-                        ['id'=>'B', 'title'=>'TRABAJADOR', 'field'=>'name'],
-                        ['id'=>'C', 'title'=>'DESDE', 'field'=>'start_date'],
-                        ['id'=>'D', 'title'=>'HASTA', 'field'=>'end_date'],
-                        ['id'=>'E', 'title'=>'TIEMPO', 'field'=>'time'],
-                        ['id'=>'F', 'title'=>'DESCUENTO', 'field'=>'value'],
-                        ['id'=>'G', 'title'=>'TIPO', 'field'=>'type'],
-                        ['id'=>'H', 'title'=>'MOTIVO', 'field'=>'motive'],
-                        ['id'=>'I', 'title'=>'DETALLES', 'field'=>'observations'],
-                        ['id'=>'J', 'title'=>'PLANILLA', 'field'=>'spreadsheet_id']
+                        ['id' => 'A', 'title' => 'DOCUMENTO', 'field' => 'document_number'],
+                        ['id' => 'B', 'title' => 'TRABAJADOR', 'field' => 'name'],
+                        ['id' => 'C', 'title' => 'DESDE', 'field' => 'start_date'],
+                        ['id' => 'D', 'title' => 'HASTA', 'field' => 'end_date'],
+                        ['id' => 'E', 'title' => 'TIEMPO', 'field' => 'time'],
+                        ['id' => 'F', 'title' => 'DESCUENTO', 'field' => 'value'],
+                        ['id' => 'G', 'title' => 'TIPO', 'field' => 'type'],
+                        ['id' => 'H', 'title' => 'MOTIVO', 'field' => 'motive'],
+                        ['id' => 'I', 'title' => 'DETALLES', 'field' => 'observations'],
+                        ['id' => 'J', 'title' => 'PLANILLA', 'field' => 'spreadsheet_id']
                     ];
                     $_SESSION['export']['settings']['title'] = "A1:J1";
                     $_SESSION['export']['settings']['money'] = "F";
@@ -272,8 +271,7 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }
-        }
-        else {
+        } else {
             $session = $_SESSION[$appname];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -282,7 +280,7 @@ class Controller {
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
             $filter['motive']   = isset($session[$path]['filter']['motive'])    ? $session[$path]['filter']['motive']   : '';
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29,30);
+            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29, 30);
 
             $filter['status_options'] = Utilities::get_status_descriptions('licenses');
 
@@ -290,7 +288,7 @@ class Controller {
             $types = LicensesModel::get_license_types();
             $totals = LicensesModel::get_totals($filter)[0];
 
-            $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
+            $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
             $paginator = Utilities::get_pagination($page, $pages, $licenses);
             $licenses = $paginator['slice'];
 
@@ -305,4 +303,3 @@ class Controller {
         return LicensesViews::output(true);
     }
 }
-?>

@@ -38,7 +38,7 @@ class LicensesViews extends View {
         );
     }
 
-    public static function form_edit_license($path, $license, $permit) {
+    public static function form_edit_license($path, $motivesP, $motivesL, $license) {
         $loader = new FilesystemLoader(__DIR__ . '/licenses');
         $twig = new Environment($loader);
 
@@ -46,8 +46,9 @@ class LicensesViews extends View {
             'form_edit_license.html',
             [
                 'path' => $path,
-                'license' => $license,
-                'permit' => $permit
+                'motivesP' => $motivesP,
+                'motivesL' => $motivesL,
+                'license' => $license
             ]
         );
     }
