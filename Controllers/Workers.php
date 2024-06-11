@@ -367,6 +367,7 @@ class Controller
                             break;
 
                         case 'payroll':
+                            $data['payrolls'] = WorkersModel::pg_get_payroll($worker[0]['document_number']);
                             break;
                     }
 

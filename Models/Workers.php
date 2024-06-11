@@ -390,6 +390,24 @@ DB::set_debug(true);
         );
     }
 
+    public static function pg_get_payroll($document_number) {
+
+        return PG::query(
+            "
+                SELECT
+                    tdcnombre, nnmnombre,
+                    npgtipo, npgnumero::INTEGER,
+                    nnmfecpago, nnmfecini, nnmfecfin,
+                    npgvalor
+                FROM manager_rosal.nmnomipago
+                LEFT JOIN manager_rosal.nmnomina ON (nnmtipo,nnmnumero)=(npgtipo,npgnumero)
+                LEFT JOIN manager_rosal.mngtdc ON tdctipo=npgtipo AND tdcclase='0000'
+                WHERE npgvincula='$document_number'
+                ORDER BY nnmfecpago DESC
+            "
+        );
+    }
+
     public static function delete_study($study_id) {
 
         DB::delete(
