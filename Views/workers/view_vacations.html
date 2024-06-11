@@ -1,0 +1,86 @@
+<div class="col-sm-6 border">
+    <h2 class="fs-6 border-bottom fw-semibold">Vacaciones empleado</h2>
+
+    <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="periods-tab" data-bs-toggle="pill" data-bs-target="#periods" type="button" role="tab" aria-controls="periods" aria-selected="true">Por periodos</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="liquidations-tab" data-bs-toggle="pill" data-bs-target="#liquidations" type="button" role="tab" aria-controls="liquidations" aria-selected="false">Por liquidaciones</button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" style="height: 34em; overflow-y: scroll" id="periods" role="tabpanel" aria-labelledby="periods-tab" tabindex="0">
+            <table class="table table-striped table-hover">
+                <thead class="text-uppercase">
+                    <tr class="sticky-top z-3">
+                        <th rowspan="2">Periodo</th>
+                        <th class="text-center" colspan="6">Dias</th>
+                    </tr>
+                    <tr>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Disfrutados</th>
+                        <th class="text-end">Suscritos</th>
+                        <th class="text-end">Adelantados</th>
+                        <th class="text-end">En dinero</th>
+                        <th class="text-end">Restante</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for period in data.periods %}
+                    {% set remaining = period.nvrdias - period.nvrdiasdsf - period.nvrdiassus - period.nvrdiasadl - period.nvrdiasdnr %}
+                    <tr>
+                        <td>{{period.nvrfecini}}<br/>{{period.nvrfecfin}}</td>
+                        <td class="quantity income">{{period.nvrdias|number_format(0, ',', '.')}}</td>
+                        <td class="quantity {{period.nvrdiasdsf > 0 ? 'income' : 'outcome'}}">{{period.nvrdiasdsf|number_format(0, ',', '.')}}</td>
+                        <td class="quantity {{period.nvrdiassus > 0 ? 'income' : 'outcome'}}">{{period.nvrdiassus|number_format(0, ',', '.')}}</td>
+                        <td class="quantity {{period.nvrdiasadl > 0 ? 'income' : 'outcome'}}">{{period.nvrdiasadl|number_format(0, ',', '.')}}</td>
+                        <td class="quantity {{period.nvrdiasdnr > 0 ? 'income' : 'outcome'}}">{{period.nvrdiasdnr|number_format(0, ',', '.')}}</td>
+                        <td class="quantity {{remaining > 0 ? 'income' : 'outcome'}}">{{remaining|number_format(0, ',', '.')}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="tab-pane fade show" style="height: 34em; overflow-y: scroll" id="liquidations" role="tabpanel" aria-labelledby="liquidations-tab" tabindex="0">
+            <table class="table table-striped table-hover">
+                <thead class="text-uppercase">
+                    <tr class="sticky-top z-3">
+                        <th rowspan="2">Fecha<br/>Documento</th>
+                        <th rowspan="2">Salida<br/>Entrada</th>
+                        <th class="text-center" colspan="5">Dias</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                    <tr>
+                        <th class="text-end">En tiempo</th>
+                        <th class="text-end">Calendario</th>
+                        <th class="text-end">En dinero</th>
+                        <th class="text-end">Suscritos</th>
+                        <th class="text-end">Adelantados</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for liquidation in data.liquidations %}
+                    <tr>
+                        <td>{{liquidation.nvdfecha}}<br/>{{liquidation.nvdtipo}} {{liquidation.nvdnumero}}</td>
+                        <td>{{liquidation.nvdfecsal}}<br/>{{liquidation.nvdfecent}}</td>
+                        <td class="quantity income">{{liquidation.nvddiastmp|number_format(0, ',', '.')}}</td>
+                        <td class="quantity income">{{liquidation.nvddiasdnr|number_format(0, ',', '.')}}</td>
+                        <td class="quantity income">{{liquidation.nvddiascal|number_format(0, ',', '.')}}</td>
+                        <td class="quantity income">{{liquidation.nvddiasadl|number_format(0, ',', '.')}}</td>
+                        <td class="quantity income">{{liquidation.nvddiassus|number_format(0, ',', '.')}}</td>
+                        <td class="quantity income">{{liquidation.nvdvacaval|number_format(0, ',', '.')}}</td>
+                        <td class="quantity income">{{liquidation.nvdtotal|number_format(0, ',', '.')}}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+, , , , ,
+,
