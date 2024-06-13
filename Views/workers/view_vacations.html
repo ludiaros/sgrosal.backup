@@ -30,7 +30,7 @@
 
                 <tbody>
                     {% for period in data.periods %}
-                    {% set remaining = period.nvrdias - period.nvrdiasdsf - period.nvrdiassus - period.nvrdiasadl - period.nvrdiasdnr %}
+                    {% set remaining = period.nvrdias - period.nvrdiasdsf %}
                     <tr>
                         <td>{{period.nvrfecini}}<br/>{{period.nvrfecfin}}</td>
                         <td class="quantity income">{{period.nvrdias|number_format(0, ',', '.')}}</td>
