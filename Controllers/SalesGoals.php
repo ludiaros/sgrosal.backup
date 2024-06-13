@@ -205,8 +205,23 @@ class Controller {
                                 SalesGoalsViews::form_stock_orders($path, $orders, $order, $products);
                                 SalesGoalsViews::close_container();
 
-                                if (isset($paths[4]) && $paths[4]=='print') {
-                                    echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                                if (isset($paths[4])) {
+                                    if ($paths[4]=='print') {
+                                        echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                                    }
+                                    if ($paths[4]=='xls') {
+                                        $_SESSION['export']['filename'] = 'PEDIDO_'.$order['order_id'];
+                                        $_SESSION['export']['data'] = $products;
+                                        $_SESSION['export']['settings']['columns'] = [
+                                            ['id'=>'A', 'title'=>'ID', 'field'=>'product_id'],
+                                            ['id'=>'B', 'title'=>'NOMBRE', 'field'=>'product_description'],
+                                            ['id'=>'C', 'title'=>'CANTIDAD', 'field'=>'requested']
+                                        ];
+                                        $_SESSION['export']['settings']['title'] = "A1:C1";
+                                        $_SESSION['export']['settings']['number'] = "C";
+
+                                        header("Location: $home/export/index.php?type=export");
+                                    }
                                 }
                             }
                         }
