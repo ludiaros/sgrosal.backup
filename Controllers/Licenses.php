@@ -115,25 +115,45 @@ class Controller
                     }
                     break;
 
-                case 'edit':
-                    if (isset($_POST['action'])) {
-                        if ($_POST['worker_id'] != 0) {
-                            LicensesModel::add_license(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['worker_id'],
-                                $_POST['start_date'] . " " . $_POST['start_hour'],
-                                $_POST['end_hour'] != '' ? $_POST['start_date'] . " " . $_POST['end_hour'] : '',
-                                $_POST['type'] . ($_POST['paid'] == 0 ? "" : " pagado"),
-                                htmlentities($_POST['motive']),
-                                $_POST['spreadsheet_id'],
-                                $_POST['observations']
-                            );
-                            echo "<script>window.location.href = '$path';</script>";
-                        } else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
-                        }
-                    } else {
+                    case 'edit':
+                        if (isset($_POST['action'])) {
+                            if ($_POST['action'] == 'SAVE') {
+                                $type = $_POST['type'];
+                                if ($type == 'Licencia' || $type == 'Licencia remunerada') {
+                                    $paidField = 'paid_license';
+                                    $typePrefix = 'Licencia';
+                                    $paidSuffix = ' remunerada';
+                                    $motive = $_POST['motive_license'];
+                                    $start_date = $_POST['start_date_license'];
+                                    $end_date = $_POST['end_date_license'];
+                                } else {
+                                    $paidField = 'paid_permit';
+                                    $typePrefix = 'Permiso';
+                                    $paidSuffix = ' pagado';
+                                    $motive = $_POST['motive_permit'];
+                                    $start_date = $_POST['start_date_permit'];
+                                    $end_date = $_POST['end_hour'] != '' ? $_POST['start_date_permit'] . " " . $_POST['end_hour'] : '';
+                                }
+                    
+                                // Determinar si la licencia/permiso es remunerada/pagada
+                                $paidStatus = isset($_POST[$paidField]) && $_POST[$paidField] == '1' ? $paidSuffix : '';
+                                $newType = $typePrefix . $paidStatus;
+                    
+                                LicensesModel::edit_license(
+                                    $_POST['license_id'],
+                                    $start_date . " " . $_POST['start_hour'],
+                                    $end_date,
+                                    $newType,
+                                    htmlentities($motive),
+                                    $_POST['spreadsheet_id'],
+                                    $_POST['observations']
+                                );
+                                echo "<script>window.location.href = '$path';</script>";
+                            } else {
+                                // ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                        }else {
 
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];

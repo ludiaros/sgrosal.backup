@@ -8,7 +8,26 @@ class LicensesModel {
         DB::insert(
             "
                 INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '".htmlentities($type)."', '".htmlentities($motive)."', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
+                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '".htmlentities($type)."', '$motive', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
+            "
+        );
+    }
+    
+    public static function edit_license($license_id, $start_date, $end_date, $type, $motive, $spreadsheet_id, $observations) {
+
+        DB::update(
+            "
+                UPDATE licenses
+                SET 
+                    start_date = '$start_date', 
+                    end_date = ".($end_date != '' ? "'$end_date'" : "NULL").", 
+                    type = '".htmlentities($type)."', 
+                    motive = '$motive', 
+                    spreadsheet_id = '$spreadsheet_id', 
+                    observations = '$observations',
+                    status = 29
+                WHERE 
+                    license_id = $license_id
             "
         );
     }

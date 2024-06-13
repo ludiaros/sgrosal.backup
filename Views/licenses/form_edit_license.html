@@ -3,17 +3,17 @@
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Editar permiso/licencia
     </div>
-
+    
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" id="report_form" action="{{path}}/license">
+        <form class="row m-0 p-0" method="POST" id="report_form" action="{{path}}/edit/{{license.license_id}}">
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
-                {{license|json_encode()}}
+                
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-file-alt"></i></label>
-                        <input class="form-control w-auto p-0 px-2" id="report_type" name="type" id="type"
-                            value="{{license.type}}" readonly />
+                        <input type="hidden" id="license_id" name="license_id" value="{{ license.license_id }}" />
+                        <input class="form-control w-auto p-0 px-2" id="report_type" name="type" value="{{license.type}}" readonly />
                     </div>
                 </div>
 
@@ -21,59 +21,52 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
-                            <input type="hidden" id="worker_id" name="worker_id" value="{{license.document_number}}" />
+                            <input type="hidden" id="worker_id" name="worker_id" value="{{ license.document_number }}" />
                             <input class="border-0" id="worker_id_visible" type="text" size="50"
-                                value=" [{{ license.document_type }} {{ license.document_number }}] {{license.name}}"
+                                value=" [{{ license.document_type }} {{ license.document_number }}] {{ license.name }}"
                                 readonly />
-                            <ul class="select-content list-group">
-                                {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">
-                                    [{{worker.document_type}} {{worker.document_number}}]<br />{{worker.name}}</li>
-                                {% endfor %}
-                            </ul>
                         </span>
                     </div>
                 </div>
 
                 <br />
 
-                <!-- Campos específicos para Licencia -->
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2 license_fields" id="license_fields">
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date"
-                            id="start_date_license" required />
-                        <input class="form-control w-auto p-0 ps-2" type="date" name="end_date" id="end_date_license"
-                            required />
+                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date_license" id="start_date_license"
+                            value="{{license.start_date|date('Y-m-d')}}" required />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="end_date_license" id="end_date_license"
+                            value="{{license.end_date|date('Y-m-d')}}" required />
                     </div>
 
                     <div class="input-group my-2 permit_fields" id="permit_fields">
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date" id="start_date_permit"
-                            value="{{'now'|date('Y-m-d')}}" required />
-                        <input class="form-control w-auto p-0 ps-2" type="time" name="start_hour"
-                            id="start_hour_permit" />
-                        <input class="form-control w-auto p-0 ps-2" type="time" name="end_hour" id="end_hour_permit" />
+                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date_permit" id="start_date_permit"
+                            value="{{license.start_date|date('Y-m-d')}}" required />
+                        <input class="form-control w-auto p-0 ps-2" type="time" name="start_hour" id="start_hour_permit"
+                            value="{{license.start_date|date('H:i')}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="time" name="end_hour" id="end_hour_permit"
+                            {% if license.end_date is not empty %} value="{{license.end_date|date('H:i')}}" {% endif %} />
                     </div>
                 </div>
 
                 <br />
-
+                
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2" id="license_fieldsA">
                         <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
-                        <select class="form-select w-auto p-0 ps-2 pe-5" name="motive">
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="motive_license">
                             {% for motive in motivesL %}
-                            <option value="{{motive|raw}}">{{motive|raw}}</option>
+                            <option value="{{motive|raw}}" {% if motive == (license.motive|raw) %}selected{% endif %}>{{motive|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
-
                     <div class="input-group my-2" id="permit_fieldsA">
                         <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
-                        <select class="form-select w-auto p-0 ps-2 pe-5" name="motive">
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="motive_permit">
                             {% for motive in motivesP %}
-                            <option value="{{motive|raw}}">{{motive|raw}}</option>
+                            <option value="{{motive|raw}}" {% if motive == (license.motive|raw) %}selected{% endif %}>{{motive|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -85,25 +78,24 @@
                     <div class="input-group my-2" id="license_fieldsB">
                         <label class="input-group-text"><i class="fas fa-money-check"></i></label>
                         <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                            <input type="radio" class="btn-check" id="btnradio_license_1" name="paid_license"
-                                value="1" />
+                            <input type="radio" class="btn-check" id="btnradio_license_1" name="paid_license" value="1" 
+                                {% if license.type == 'Licencia remunerada' %}checked{% endif %} />
                             <label class="btn btn-sm btn-outline-secondary" for="btnradio_license_1">Remunerada</label>
-                            <input type="radio" class="btn-check" id="btnradio_license_2" name="paid_license" value="0"
-                                checked />
-                            <label class="btn btn-sm btn-outline-secondary" for="btnradio_license_2">No
-                                remunerada</label>
+                            <input type="radio" class="btn-check" id="btnradio_license_2" name="paid_license" value="0" 
+                                {% if license.type != 'Licencia remunerada' %}checked{% endif %} />
+                            <label class="btn btn-sm btn-outline-secondary" for="btnradio_license_2">No remunerada</label>
                         </div>
                     </div>
-
+    
                     <div class="input-group my-2" id="permit_fieldsB">
                         <label class="input-group-text"><i class="fas fa-money-check"></i></label>
                         <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                            <input type="radio" class="btn-check" id="btnradio_permit_1" name="paid_permit" value="1" />
+                            <input type="radio" class="btn-check" id="btnradio_permit_1" name="paid_permit" value="1" 
+                                {% if license.type == 'Permiso pagado' %}checked{% endif %} />
                             <label class="btn btn-sm btn-outline-secondary" for="btnradio_permit_1">Remunerado</label>
-                            <input type="radio" class="btn-check" id="btnradio_permit_2" name="paid_permit" value="0"
-                                checked />
-                            <label class="btn btn-sm btn-outline-secondary" for="btnradio_permit_2">No
-                                remunerado</label>
+                            <input type="radio" class="btn-check" id="btnradio_permit_2" name="paid_permit" value="0" 
+                                {% if license.type != 'Permiso pagado' %}checked{% endif %} />
+                            <label class="btn btn-sm btn-outline-secondary" for="btnradio_permit_2">No remunerado</label>
                         </div>
                     </div>
                 </div>
@@ -124,13 +116,13 @@
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
                         <textarea class="form-control p-0 px-2" name="observations"
-                            cols="50">{{license.observations}}</textarea>
+                            cols="50">{{license.observations|raw}}</textarea>
                     </div>
                 </div>
 
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i
-                            class="fas fa-plus button create"></i> AGREGAR</button>
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i
+                            class="fas fa-save button create"></i> GUARDAR</button>
                 </div>
             </div>
         </form>
@@ -149,14 +141,13 @@
         const form = document.getElementById('report_form');
 
         function toggleForm() {
-            if (reportTypeSelect.value === 'Licencia') {
+            if (reportTypeSelect.value === 'Licencia' || reportTypeSelect.value === 'Licencia remunerada') {
                 licenseFields.style.display = 'inline-flex';
                 permitFields.style.display = 'none';
                 licenseFieldsA.style.display = 'inline-flex';
                 permitFieldsA.style.display = 'none';
                 licenseFieldsB.style.display = 'inline-flex';
                 permitFieldsB.style.display = 'none';
-                form.action = "{{path}}/license";
             } else {
                 licenseFields.style.display = 'none';
                 permitFields.style.display = 'inline-flex';
@@ -164,7 +155,6 @@
                 permitFieldsA.style.display = 'inline-flex';
                 licenseFieldsB.style.display = 'none';
                 permitFieldsB.style.display = 'inline-flex';
-                form.action = "{{path}}/permit";
             }
         }
 
