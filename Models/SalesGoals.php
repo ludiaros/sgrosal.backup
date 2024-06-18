@@ -434,6 +434,7 @@ class SalesGoalsModel {
                     products.product_id, products.product_description,
                     products.section,
                     product_lines.line_id, product_lines.line_name,
+                    CONCAT(product_lines.line_id, ' - ', product_lines.line_name) AS line,
                     stock_order_products.requested,
                     stock_order_products.status
                 FROM stock_order_products

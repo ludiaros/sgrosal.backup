@@ -215,10 +215,12 @@ class Controller {
                                         $_SESSION['export']['settings']['columns'] = [
                                             ['id'=>'A', 'title'=>'ID', 'field'=>'product_id'],
                                             ['id'=>'B', 'title'=>'NOMBRE', 'field'=>'product_description'],
-                                            ['id'=>'C', 'title'=>'CANTIDAD', 'field'=>'requested']
+                                            ['id'=>'C', 'title'=>'SECCIÓN', 'field'=>'section'],
+                                            ['id'=>'D', 'title'=>'LÍNEA', 'field'=>'line'],
+                                            ['id'=>'E', 'title'=>'CANTIDAD', 'field'=>'requested']
                                         ];
-                                        $_SESSION['export']['settings']['title'] = "A1:C1";
-                                        $_SESSION['export']['settings']['number'] = "C";
+                                        $_SESSION['export']['settings']['title'] = "A1:E1";
+                                        $_SESSION['export']['settings']['number'] = "E";
 
                                         header("Location: $home/export/index.php?type=export");
                                     }
