@@ -50,6 +50,7 @@
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th>Producto</th>
+                                <th>Línea<br/>Sección</th>
                                 <th class="text-end">Stock<br/>mínimo</th>
                                 <th class="text-end">Stock<br/>máximo</th>
                                 <th class="text-end">Stock<br/>actual</th>
@@ -65,6 +66,10 @@
                                 <td title="{{product.product_id}} - {{product.product_description}}">
                                     <p class="m-0 p-0">[{{product.product_id}}]</p>
                                     <p class="m-0 p-0">{{product.product_description}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{product.line_id}} - {{product.line_name}}</p>
+                                    <p class="m-0 p-0">{{product.section != '' ? 'SECC. ' ~ product.section : 'ND'}}</p>
                                 </td>
                                 <td class="quantity income">{{product.min_stock|number_format(0, ',', '.')}}</td>
                                 <td class="quantity income">{{product.max_stock|number_format(0, ',', '.')}}</td>

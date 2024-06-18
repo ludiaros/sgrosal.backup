@@ -432,10 +432,13 @@ class SalesGoalsModel {
                 SELECT
                     stock_order_products.order_id,
                     products.product_id, products.product_description,
+                    products.section,
+                    product_lines.line_id, product_lines.line_name,
                     stock_order_products.requested,
                     stock_order_products.status
                 FROM stock_order_products
                 LEFT JOIN products ON products.product_id=stock_order_products.product_id
+                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
                 WHERE $where
             "
         );
@@ -471,6 +474,8 @@ class SalesGoalsModel {
                 SELECT
                    sales_goals_products.sales_goals_product_id,
                    products.product_id, products.product_description,
+                   products.section,
+                   product_lines.line_id, product_lines.line_name,
                    sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name,
                    warehouses.warehouse_id, warehouses.warehouse_reference, warehouses.warehouse_name,
                    created.username AS created_by, sales_goals.creation_date,
@@ -482,6 +487,7 @@ class SalesGoalsModel {
                    IFNULL(SUM(sales_goals_products.suggested_goal), 0) AS suggested_goal,
                    2 AS status
                 FROM products
+                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id=products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id=sales_goals_products.sales_goals_id
                 LEFT JOIN warehouses ON warehouses.warehouse_id=sales_goals.warehouse_id
