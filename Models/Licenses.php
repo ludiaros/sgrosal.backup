@@ -503,7 +503,7 @@ class LicensesModel {
             }
 
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
-                $where .= " AND licenses.end_date<='".$filter['date_end']." 23:59:59'";
+                $where .= " AND licenses.start_date<='".$filter['date_end']." 23:59:59'";
             }
 
             if (isset($filter['motive']) && $filter['motive'] != '') {

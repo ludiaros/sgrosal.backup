@@ -42,12 +42,26 @@ class Controller {
                 break;
 
                 case 'enable':
-                    TasksModel::enable_job($paths[3]);
+                    $status = TasksModel::enable_job($paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Habilitado",
+                            "message"=>"Labor habilitada."
+                        ];
+                    }
                     echo "<script>window.history.go(-1);</script>";
                 break;
 
                 case 'disable':
-                    TasksModel::disable_job($paths[3]);
+                    $status = TasksModel::disable_job($paths[3]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Deshabilitado",
+                            "message"=>"Labor deshabilitada."
+                        ];
+                    }
                     echo "<script>window.history.go(-1);</script>";
                 break;
 
@@ -193,20 +207,40 @@ class Controller {
                 case 'jobs':
                     if (isset($_POST['action'])) {
                         if ($_POST['job_id']>0) {
-                            TasksModel::edit_job(
+                            $status = TasksModel::edit_job(
                                 $_POST['job_id'],
                                 $_POST['internal_code'],
                                 $_POST['job_description'],
                                 $_POST['price']
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Actualizado",
+                                    "message"=>"Labor actualizada."
+                                ];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"danger",
+                                    "title"=>"Error",
+                                    "message"=>"Error al actualizar labor."
+                                ];
+                            }
                             echo "<script>window.history.go(-2);</script>";
                         }
                         else {
-                            TasksModel::add_job(
+                            $status = TasksModel::add_job(
                                 $_POST['internal_code'],
                                 $_POST['job_description'],
                                 $_POST['price']
                             );
+                            if ($status) {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"success",
+                                    "title"=>"Agregado",
+                                    "message"=>"Labor agregada."
+                                ];
+                            }
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }

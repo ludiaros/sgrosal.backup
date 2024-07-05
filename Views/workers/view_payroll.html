@@ -1,0 +1,35 @@
+<div class="col-sm-6 border">
+    <h2 class="fs-6 border-bottom fw-semibold">Nómina</h2>
+
+    <div style="height:34em; overflow-y:scroll;">
+        <table class="table table-sm table-hover">
+            <thead class="text-uppercase">
+                <tr class="sticky-top z-3">
+                    <th>Fecha<br/>Documento</th>
+                    <th>Desde<br/>Hasta</th>
+                    <th>Tipo<br/>Detalle</th>
+                    <th class="text-end">Valor</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payroll in data.payrolls %}
+                <tr>
+                    <td>
+                        <p class="m-0 p-0">{{payroll.nnmfecpago}}</p>
+                        <p class="fw-semibold fst-italic m-0 p-0">{{payroll.npgtipo}} {{payroll.npgnumero}}</p>
+                    </td>
+                    <td>{{payroll.nnmfecini}}<br/>{{payroll.nnmfecfin}}</td>
+                    <td class="text-wrap">
+                        <p class="m-0 p-0">{{payroll.tdcnombre}}</p>
+                        <p class="fst-italic m-0 p-0">{{payroll.nnmnombre}}</p>
+                    </td>
+                    <td class="quantity">$ {{payroll.npgvalor|number_format(2, ',', '.')}}</td>
+                    <td></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

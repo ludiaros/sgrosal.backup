@@ -190,7 +190,7 @@ class TasksModel {
 
     public static function add_job($internal_code, $job_description, $price) {
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT IGNORE INTO jobs (internal_code, job_description, price, department_id, status)
                 VALUES ('$internal_code', '".htmlentities($job_description)."', $price, 5, 2)
@@ -200,7 +200,7 @@ class TasksModel {
 
     public static function edit_job($job_id, $internal_code, $job_description, $price) {
 
-        DB::insert(
+        return DB::insert(
             "
                 UPDATE IGNORE jobs
                 SET
@@ -288,7 +288,7 @@ class TasksModel {
 
     public static function enable_job($job_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE jobs
                 SET status=2
@@ -299,7 +299,7 @@ class TasksModel {
 
     public static function disable_job($job_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE jobs
                 SET status=1

@@ -1,32 +1,57 @@
-<div id="form_edit_medical_report" class="card">
+<div id="form_add_license_permit" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
-        Editar incapacidad
+        Reportar licencia/permiso
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/edit">
-
-            <input type="hidden" name="report_id" value="{{report.report_id}}" />
-
+        <form class="row m-0 p-0" method="POST" id="report_form" action="{{path}}/license">
             <div class="col-sm-6 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-file-alt"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" id="report_type" name="type">
+                            <option value="Licencia">Licencia</option>
+                            <option value="Permiso">Permiso</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" size="50" value="[{{report.document_type}} {{report.document_number}}] {{report.name}}" readonly />
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" value="" />
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
                     </div>
                 </div>
 
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
+                <!-- Campos específicos para Licencia -->
+                <div class="d-inline-flex flex-row gap-2" id="license_fields">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date" value="{{report.start_date}}" required />
-                        <input class="form-control w-auto p-0 ps-2" type="number" name="days" min="1" max="999" value="{{report.days}}" onclick="this.select()" required />
-                        <label class="input-group-text p-0 px-2">Días</label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date" id="start_date_license" required />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="end_date" id="end_date_license" required />
+                    </div>
+                </div>
+
+                <!-- Campos específicos para Permiso -->
+                <div class="d-inline-flex flex-row gap-2" id="permit_fields">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="start_date" id="start_date_permit" value="{{'now'|date('Y-m-d')}}" required />
+                        <input class="form-control w-auto p-0 ps-2" type="time" name="start_hour" id="start_hour_permit" />
+                        <input class="form-control w-auto p-0 ps-2" type="time" name="end_hour" id="end_hour_permit" />
                     </div>
                 </div>
 
@@ -35,9 +60,9 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-folder-tree"></i></label>
-                        <select class="form-select w-auto p-0 ps-2 pe-5" name="event_type">
-                            {% for key,value in event_types %}
-                            <option value="{{key}}" {{report.event_type==key ? 'selected' : ''}}>{{value}}</option>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="motive">
+                            {% for motive in motives %}
+                            <option value="{{motive|raw}}">{{motive|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -47,9 +72,22 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-file-waveform"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="diagnosis_code" size="6" value="{{report.diagnosis_code}}" />
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="diagnosis_description" size="50" value="{{report.diagnosis_description}}" />
+                        <label class="input-group-text"><i class="fas fa-money-check"></i></label>
+                        <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                            <input type="radio" class="btn-check" id="btnradio1" name="paid" value="1" />
+                            <label class="btn btn-sm btn-outline-secondary" for="btnradio1">Remunerado</label>
+                            <input type="radio" class="btn-check" id="btnradio2" name="paid" value="0" checked />
+                            <label class="btn btn-sm btn-outline-secondary" for="btnradio2">No remunerado</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
+                        <input class="form-control p-0 px-2" type="text" name="spreadsheet_id" size="15" placeholder="Consecutivo..." />
                     </div>
                 </div>
 
@@ -58,73 +96,45 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-comment"></i></label>
-                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50">{{report.observations}}</textarea>
+                        <textarea class="form-control p-0 px-2" name="observations" placeholder="Observaciones..." cols="50"></textarea>
                     </div>
                 </div>
 
-                <br/>
-
-                {% if (report.tracking_code == '') %}
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="tracking_code" size="25" placeholder="Número de radicado..." />
-                    </div>
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
                 </div>
-                {% else %}
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
-                        <input class="form-control p-0 px-2" type="text" name="tracking_code" size="25" value="{{report.tracking_code}}" readonly />
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-
-            <div class="col-sm-6 border">
-                <h2 class="fs-6 border-bottom fw-semibold">Documento</h2>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-barcode"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="document_code" size="20" placeholder="Nro. Incapacidad..." value="{{report.document_code}}" />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-house-medical"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="ips" size="20" placeholder="IPS de atención..." value="{{report.ips|raw}}" />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-user-doctor"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="medic_name" size="40" placeholder="Profesional..." value="{{report.medic_name|raw}}" />
-                    </div>
-                </div>
-
-                <br/>
-
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-calendar-plus"></i></label>
-                        <div class="form-control w-auto p-1 px-2">
-                            <input class="form-check-input" type="checkbox" id="extended" name="extended" {{report.extended == 1 ? 'checked' : ''}} />
-                            <label class="form-check-label" for="extended"> Prórroga</label>
-                          </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
-                <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
             </div>
         </form>
     </div>
 </div>
+
+<style>
+    #permit_fields {
+        display: none;
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const reportTypeSelect = document.getElementById('report_type');
+    const licenseFields = document.getElementById('license_fields');
+    const permitFields = document.getElementById('permit_fields');
+    const form = document.getElementById('report_form');
+
+    function toggleForm() {
+        if (reportTypeSelect.value === 'Licencia') {
+            licenseFields.style.display = 'block';
+            permitFields.style.display = 'none';
+            form.action = "{{path}}/license";
+        } else {
+            licenseFields.style.display = 'none';
+            permitFields.style.display = 'block';
+            form.action = "{{path}}/permit";
+        }
+    }
+
+    reportTypeSelect.addEventListener('change', toggleForm);
+
+    toggleForm(); // Initial call to set the correct form
+});
+</script>

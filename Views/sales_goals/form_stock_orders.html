@@ -38,6 +38,9 @@
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/order/{{order.order_id}}/print">
                                         <i class="fas fa-print"></i>
                                     </a>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action plus" href="{{path}}/order/{{order.order_id}}/xls">
+                                        <i class="fas fa-file-excel"></i>
+                                    </a>
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local action view" href="{{path}}/order/{{order.order_id}}">
                                         <i class="fas fa-eye"></i>
                                     </a>
@@ -74,9 +77,10 @@
 
                     <table class="table table-sm table-hover">
                         <thead class="text-uppercase">
-                            <tr class="sticky-top z-3">
+                            <tr class="z-3">
                                 <th>Producto</th>
-                                <th class="text-end">Solicitado</th>
+                                <th>Sec.<br>Lín.</th>
+                                <th class="text-end">Ct.</th>
                             </tr>
                         </thead>
 
@@ -86,6 +90,10 @@
                                 <td>
                                     <p class="m-0 p-0">{{product.product_id}}</p>
                                     <p class="m-0 p-0">{{product.product_description}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{product.section}}</p>
+                                    <p class="m-0 p-0">{{product.line_id}}</p>
                                 </td>
                                 <td class="quantity income">{{product.requested}}</td>
                             </tr>

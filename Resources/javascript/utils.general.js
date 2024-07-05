@@ -10,6 +10,16 @@ window.addEvent(
             });
         }
 
+        if (document.querySelectorAll('input[id=max_stock]')!=null) {
+            document.querySelectorAll('input[id=max_stock]').forEach((input) => {
+                input.addEventListener('keyup', (event) => {
+                    let maxim = event.target.value;
+                    let minim = event.target.parentNode.parentNode.parentNode.parentNode.querySelector('input[id=min_stock]');
+                    minim.value = Math.ceil(0.7 * maxim);
+                });
+            });
+        }
+
         document.querySelectorAll('input[type=currency]').forEach((input) => {
 
             let value = input.value.replaceAll('.', '');

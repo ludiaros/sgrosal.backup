@@ -64,7 +64,7 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.product_id|trim}}][min_stock]" min="0" max="9999" placeholder="MIN" value="{{product.min_stock}}" />
+                                            <input class="form-control p-0 px-1" type="number" id="min_stock" name="sales_goals_products[{{product.product_id|trim}}][min_stock]" min="0" max="9999" placeholder="MIN" value="{{product.min_stock}}" />
                                         </div>
                                     </div>
                                 </td>
@@ -72,7 +72,7 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
-                                            <input class="form-control p-0 px-1" type="number" name="sales_goals_products[{{product.product_id|trim}}][max_stock]" min="0" max="9999" placeholder="MAX" value="{{product.max_stock}}"/>
+                                            <input class="form-control p-0 px-1" type="number" id="max_stock" name="sales_goals_products[{{product.product_id|trim}}][max_stock]" min="0" max="9999" placeholder="MAX" value="{{product.max_stock}}"/>
                                         </div>
                                     </div>
                                 </td>

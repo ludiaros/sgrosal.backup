@@ -17,7 +17,11 @@ class Controller {
         $actions = $module['actions'];
         $pages = $module['pages'];
 
-        if(isset($paths[2])) {
+
+        ClientsRequestsViews::alerts($_SESSION[$appname][$path]['alerts']??[]);
+        unset($_SESSION[$appname][$path]['alerts']);
+
+        if (isset($paths[2])) {
 
             if ($paths[2]!='filter' && $paths[2]!='page' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
@@ -58,10 +62,28 @@ class Controller {
                                     $_SESSION[$appname][$path]['request']['items'],
                                 );
                                 if ($status) {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"success",
+                                        "title"=>"Guardado",
+                                        "message"=>"Guardado correctamente. "
+                                    ];
                                     unset($_SESSION[$appname][$path]['request']['resume']);
                                     unset($_SESSION[$appname][$path]['request']['items']);
                                     echo "<script>window.location.href = '$path';</script>";
+                                } else {
+                                    $_SESSION[$appname][$path]['alerts'][] = [
+                                        "type"=>"danger",
+                                        "title"=>"Error en guardar",
+                                        "message"=>"No se pudo guardar la solicitud."
+                                    ];
                                 }
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"Error en agregar",
+                                    "message"=>"Intente nuevamente. Escriba el nombre, el teléfono y agregue al menos un producto. "
+                                ];
+                                echo "<script>window.location.href = '$path/add';</script>";
                             }
                         }
 
@@ -79,6 +101,12 @@ class Controller {
                                 $_SESSION[$appname][$path]['request']['items'][$_POST['product_id']]['product_id'] = $_POST['product_id'];
                                 $_SESSION[$appname][$path]['request']['items'][$_POST['product_id']]['quantity'] = $_POST['quantity'];
                                 $_SESSION[$appname][$path]['request']['items'][$_POST['product_id']]['details'] = $_POST['details'];
+                            } else {
+                                $_SESSION[$appname][$path]['alerts'][] = [
+                                    "type"=>"warning",
+                                    "title"=>"Error en agregar",
+                                    "message"=>"Agregue los datos para el producto. "
+                                ];
                             }
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
@@ -97,7 +125,7 @@ class Controller {
 
                 case 'edit':
                     if(isset($_POST['action'])) {
-                        ClientsRequestsModel::edit_client_request(
+                        $status = ClientsRequestsModel::edit_client_request(
                             $paths[3],
                             $paths[4],
                             $_POST['name'],
@@ -106,6 +134,13 @@ class Controller {
                             $_POST['details'],
                             $_POST['end_date']
                         );
+                        if ($status) {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"success",
+                                "title"=>"Editado.",
+                                "message"=>"Editado correctamente. "
+                            ];
+                        }
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
@@ -119,7 +154,14 @@ class Controller {
 
                 case 'complete':
                     if(isset($_POST['action'])) {
-                        ClientsRequestsModel::complete_request($paths[3], $paths[4], $_POST['details']);
+                        $status = ClientsRequestsModel::complete_request($paths[3], $paths[4], $_POST['details']);
+                        if ($status) {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"success",
+                                "title"=>"Completado",
+                                "message"=>"Solicitud completada. "
+                            ];
+                        }
                         echo "<script>window.location.href = '$path';</script>";
                     }
                     else {
@@ -132,7 +174,14 @@ class Controller {
                     break;
 
                 case 'delete':
-                    ClientsRequestsModel::delete_request($paths[3], $paths[4]);
+                    $status = ClientsRequestsModel::delete_request($paths[3], $paths[4]);
+                    if ($status) {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"success",
+                            "title"=>"Eliminado",
+                            "message"=>"Solicitud eliminada. "
+                        ];
+                    }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 

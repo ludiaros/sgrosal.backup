@@ -684,9 +684,11 @@ class LoansModel {
             "
         );
 
-        foreach ($loans as $loan) {
-            if ($loan['quantity']-$loan['paid']<=0) {
-                DB::update("UPDATE loans SET status=162 WHERE loan_id=".$loan['loan_id']);
+        if ($loans!=null) {
+            foreach ($loans as $loan) {
+                if ($loan['quantity']-$loan['paid']<=0) {
+                    DB::update("UPDATE loans SET status=162 WHERE loan_id=".$loan['loan_id']);
+                }
             }
         }
         return $loans;

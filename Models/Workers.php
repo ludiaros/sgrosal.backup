@@ -360,13 +360,50 @@ DB::set_debug(true);
         );
     }
 
-    public static function get_vacations($worker_id) {
+    public static function pg_get_vacation_periods($document_number) {
 
-        return DB::select(
+        return PG::query(
             "
-                SELECT date_ini, period, days, status
-                FROM vacations
-                WHERE worker_id=$worker_id
+                SELECT
+                    nvrfecini, nvrfecfin,
+                    nvrdias, nvrdiasdsf, nvrdiassus, nvrdiasadl, nvrdiasdnr, nvrdiassln
+                FROM manager_rosal.nmvcres
+                WHERE nvrvincula='$document_number'
+                ORDER BY nvrfecini
+            "
+        );
+    }
+
+    public static function pg_get_vacation_liquidations($document_number) {
+
+        return PG::query(
+            "
+                SELECT
+                    nvdtipo, nvdnumero::INTEGER,
+                    nvdfecha, nvdfecsal, nvdfecent,
+                    nvddiastmp, nvddiasdnr, nvddiascal, nvddiasadl, nvddiassus,
+                    nvdvacaval, nvdtotal
+                FROM manager_rosal.nmvcdoc
+                WHERE nvdvincula='$document_number'
+                ORDER BY nvdfecha
+            "
+        );
+    }
+
+    public static function pg_get_payroll($document_number) {
+
+        return PG::query(
+            "
+                SELECT
+                    tdcnombre, nnmnombre,
+                    npgtipo, npgnumero::INTEGER,
+                    nnmfecpago, nnmfecini, nnmfecfin,
+                    npgvalor
+                FROM manager_rosal.nmnomipago
+                LEFT JOIN manager_rosal.nmnomina ON (nnmtipo,nnmnumero)=(npgtipo,npgnumero)
+                LEFT JOIN manager_rosal.mngtdc ON tdctipo=npgtipo AND tdcclase='0000'
+                WHERE npgvincula='$document_number'
+                ORDER BY nnmfecpago DESC
             "
         );
     }
@@ -432,7 +469,7 @@ DB::set_debug(true);
         );
     }
 
-    public static function get_contracts($filter=null) {
+    public static function get_contracts($filter) {
 
         $where = "contracts.status=2";
         $order = "contracts.status DESC, contracts.end_date DESC, user_data.name ASC";
@@ -466,8 +503,8 @@ DB::set_debug(true);
             if (isset($filter['position']) && $filter['position']!==null) {
                 $where .= " AND contracts.position_id IN (".implode(',', $filter['position']).")";
             }*/
-            if (isset($filter['worker']) && $filter['worker']!=='') {
-                $where .= " AND contracts.document_number='".$filter['worker']."'";
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND contracts.document_number='".$filter['worker_id']."'";
             }
         }
 

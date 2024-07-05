@@ -54,7 +54,7 @@ class WorkersViews extends View {
         );
     }
 
-    public static function form_view_worker($path, $worker, $contracts, $observations, $studies, $experience, $references, $relatives) {
+    public static function form_view_worker($path, $worker, $observations, $data, $mode) {
 
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
@@ -64,17 +64,14 @@ class WorkersViews extends View {
             [
                 'path' => $path,
                 'worker' => $worker,
-                'contracts' => $contracts,
                 'observations' => $observations,
-                'studies' => $studies,
-                'experience' => $experience,
-                'references' => $references,
-                'relatives' => $relatives
+                'data' => $data,
+                'mode' => $mode
             ]
         );
     }
 
-    public static function form_contracts($path, $contract, $workers, $contracts, $contract_types, $departments) {
+    public static function form_contracts($path, $worker, $workers, $contracts, $observations, $contract_types, $departments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
@@ -83,29 +80,32 @@ class WorkersViews extends View {
             'form_contracts.html',
             [
                 'path' => $path,
-                'contract' => $contract,
+                'worker' => $worker,
                 'workers' => $workers,
                 'contracts' => $contracts,
+                'observations' => $observations,
                 'contract_types' => $contract_types,
                 'departments' => $departments
             ]
         );
     }
 
-    public static function form_vacations($path, $worker, $vacations) {
+    public static function form_vacations($path, $worker, $observations, $vacations) {
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
 
-        $period_init = (date('Y')+0)."-".explode('-', $worker['start_date'])[1]."/".(date('Y')+1)."-".explode('-', $worker['start_date'])[1];
+        $period_init = (date('Y')+0)."-".explode('-', $worker['start_date'] ?? '')[0]."/".(date('Y')+1)."-".explode('-', $worker['start_date']  ?? '')[0];
 
-        $period_end = (date('Y')+1)."-".explode('-', $worker['start_date'])[1]."/".(date('Y')+2)."-".explode('-', $worker['start_date'])[1];
-
+        $period_end = (date('Y')+1)."-".explode('-', $worker['start_date'] ?? '')[0]."/".(date('Y')+2)."-".explode('-', $worker['start_date'] ?? '')[0];
+        
         parent::$html .= $twig->render(
             'form_vacations.html',
             [
                 'path' => $path,
                 'worker' => $worker,
-                'vactions' => $vacations,
+                'observations' => $observations,
+                'vacations' => $vacations,
+
                 'period_init' => $period_init,
                 'period_end' => $period_end
             ]
