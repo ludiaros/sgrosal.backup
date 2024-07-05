@@ -11,7 +11,7 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label> 
+                        <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label>
                         <input class="form-control w-auto p-0 ps-2" type="text" name="worker_name" size="50" value="{{phone.worker_name|raw}}" readonly/>
                     </div>
                 </div>
@@ -21,7 +21,25 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{phone.role_description|raw}}" readonly/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{phone.role|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-building text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="department_id" size="50" value="{{phone.department_name|raw}}" readonly/>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-envelope text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="email" name="email" size="50" value="{{phone.email}}"/>
                     </div>
                 </div>
 
@@ -30,7 +48,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-phone text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="number" name="phone" size="50" value="{{phone.phone}}"/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="phone" size="50" value="{{phone.phone}}"/>
                     </div>
                 </div>
 

@@ -4,21 +4,27 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class PhoneModel
 {
 
-    public static function add_phone($worker_name, $role, $phone, $extension) {
+    public static function add_phone($worker_name, $role, $department_id, $phone, $email, $extension) {
 
         return DB::insert(
             "
                 INSERT INTO telephone_lines(
                     worker_name,
                     role,
+                    department_id,
                     phone,
-                    extension
+                    email,
+                    extension,
+                    status
                 )
                 VALUES (
                     '$worker_name',
                     '$role',
+                    '$department_id',
                     '$phone',
-                    '$extension'
+                    '$email',
+                    '$extension',
+                    '2'
                 )
             "
         );
@@ -28,13 +34,14 @@ class PhoneModel
         $where = self::get_filter_query($filter);
         return DB::select(
             "
-                SELECT 
+                SELECT
                     telephone_lines.line_id, telephone_lines.worker_name,
-                    telephone_lines.role, roles.role_description, telephone_lines.phone, telephone_lines.status,
+                    telephone_lines.role, telephone_lines.phone,
+                    telephone_lines.email, telephone_lines.status, telephone_lines.department_id, departments.department_name,
                     telephone_lines.extension, status_descriptions.class, status_descriptions.title, status_descriptions.icon
                 FROM telephone_lines
-                LEFT JOIN roles ON roles.role_id = telephone_lines.role
                 LEFT JOIN status_descriptions ON status_descriptions.status = telephone_lines.status
+                LEFT JOIN departments ON departments.department_id = telephone_lines.department_id
                 WHERE $where
                 GROUP BY telephone_lines.line_id
                 ORDER BY status_descriptions.status DESC
@@ -45,30 +52,31 @@ class PhoneModel
     public static function get_phone_by_id($line_id) {
         return DB::select(
             "
-                SELECT 
-                    telephone_lines.line_id, telephone_lines.worker_name, telephone_lines.role, roles.role_description, 
-                    telephone_lines.phone, telephone_lines.extension,
+                SELECT
+                    telephone_lines.line_id, telephone_lines.worker_name, telephone_lines.role, telephone_lines.phone,
+                    telephone_lines.email, telephone_lines.extension, telephone_lines.department_id, departments.department_name,
                     status_descriptions.class, status_descriptions.title, status_descriptions.icon
                 FROM telephone_lines
-                LEFT JOIN roles ON roles.role_id = telephone_lines.role
                 LEFT JOIN status_descriptions ON status_descriptions.status = telephone_lines.status
+                LEFT JOIN departments ON departments.department_id = telephone_lines.department_id
                 WHERE telephone_lines.line_id = $line_id
             "
         );
     }
 
-    public static function update_phone($phone, $extension, $line_id) {
+    public static function update_phone($phone, $email, $extension, $line_id) {
        return DB::update(
             "
                 UPDATE telephone_lines
-                SET 
+                SET
                     phone = '$phone',
+                    email = '$email',
                     extension = '$extension'
                 WHERE line_id = $line_id
             "
         );
-    } 
-    
+    }
+
     public static function edit_status($new_status, $line_id) {
         DB::update(
             "

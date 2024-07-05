@@ -33,11 +33,21 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
-                        <select class="form-select w-auto p-0 ps-2 pe-5" name="role">
-                            {% for role in roles %}
-                            <option value="{{role.role_id}}"
-                                {{role.role_id==resume.role_id ? 'selected' : '' }}>
-                                {{role.role_description|raw}}</option>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50"
+                        placeholder="Cargo..." />
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-building text-success-emphasis"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}"
+                                {{department.department_id==resume.department_id ? 'selected' : '' }}>
+                                {{department.department_name|raw}}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -48,8 +58,18 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-phone text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="number" name="phone" size="50"
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="phone" size="50"
                             placeholder="Teléfono..." />
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fa-solid fa-envelope text-success-emphasis"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="email" name="email" size="50"
+                            placeholder="Correo..." />
                     </div>
                 </div>
 

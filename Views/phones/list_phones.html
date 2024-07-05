@@ -5,7 +5,9 @@
                 <th></th>
                 <th>Empleado</th>
                 <th>Cargo</th>
+                <th>&Aacute;rea</th>
                 <th>Tel&eacute;fono</th>
+                <th>Correo</th>
                 <th>Extensi&oacute;n</th>
                 <th></th>
             </tr>
@@ -15,14 +17,20 @@
             {% for phone in phones %}
                 <tr>
                     <td class="text-center"><span class="badge rounded-circle status {{phone.class}}" title="{{phone.title}}"><i class="fas {{phone.icon}}"></i></span></td>
-                    <td>                        
+                    <td>
                         <p class="m-0 p-0" title="Nombre: {{phone.worker_name}}">{{phone.worker_name|raw}}</p>
                     </td>
                     <td>
-                        <p class="m-0 p-0">{{phone.role_description|raw}}</p>
+                        <p class="m-0 p-0">{{phone.role|raw}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{phone.department_name}}</p>
                     </td>
                     <td>
                         <p class="m-0 p-0">{{phone.phone}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{phone.email}}</p>
                     </td>
                     <td>
                         <p class="m-0 p-0">{{phone.extension}}</p>
