@@ -56,7 +56,9 @@ class Controller
                             $status = PhoneModel::add_phone(
                                 $_POST['worker_name'],
                                 $_POST['role'],
+                                $_POST['department_id'],
                                 $_POST['phone'],
+                                $_POST['email'],
                                 $_POST['extension'],
                             );
 
@@ -77,33 +79,35 @@ class Controller
 
                             echo "<script>window.location.href = '$path';</script>";
                         }
-                        
+
                         if ($_POST['action'] == 'CLEAR') {
                             echo "<script>window.location.href = '$path/add';</script>";
                         }
-                    } 
+                    }
                     else {
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers();
+                        $departments = WorkersModel::get_departments();
                         $roles = UsersModel::get_roles($filter);
 
                         PhonesViews::open_container($home, $path, $group, $title);
-                        PhonesViews::form_add_phone($path, $workers, $roles);
+                        PhonesViews::form_add_phone($path, $workers, $roles, $departments);
                         PhonesViews::close_container();
                     }
                     break;
-                    
-                    case 'edit':                        
+
+                    case 'edit':
                         if (isset($_POST['action'])) {
                             if ($_POST['action'] == "UPDATE") {
 
                                 $status = PhoneModel::update_phone(
-                                    
+
                                     $_POST['phone'],
+                                    $_POST['email'],
                                     $_POST['extension'],
                                     $paths[3]
                                 );
-   
+
                                 if ($status) {
                                     $_SESSION[$appname][$path]['alerts'][] = [
                                         "type"=>"warning",
@@ -116,13 +120,13 @@ class Controller
                         }
                         else {
                             $phone = PhoneModel::get_phone_by_id($paths[3])[0];
-                         
+
                             PhonesViews::open_container($home, $path, $group, $title);
                             PhonesViews::form_edit_phone($path, $phone);
                             PhonesViews::close_container();
                         }
                         break;
-    
+
                 case 'delete':
                     PhoneModel::edit_status(1, $paths[3]);
                     $_SESSION[$appname][$path]['alerts'][] = [
@@ -137,19 +141,19 @@ class Controller
                     echo "<script>window.location.href = '$path';</script>";
                     break;
             }
-        } 
+        }
         else {
             if (!in_array($_SESSION[$appname]['profile']['role'], $module['visible_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
             $session = $_SESSION[$appname];
-            
+
             $filter['worker_name'] = isset($session[$path]['filter']['worker_name'])      ? $session[$path]['filter']['worker_name']     : '';
             $filter['phone'] = isset($session[$path]['filter']['phone'])      ? $session[$path]['filter']['phone']     : '';
             $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [1, 2];
             $filter['status_options'] = array_slice(Utilities::get_status_descriptions('all'), 1,2);
-            
+
             $phones = PhoneModel::get_phones($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
