@@ -8,7 +8,7 @@ class PhoneModel
 
         return DB::insert(
             "
-                INSERT INTO telephone_lines(
+                INSERT INTO address_book(
                     worker_name,
                     role,
                     department_id,
@@ -35,15 +35,15 @@ class PhoneModel
         return DB::select(
             "
                 SELECT
-                    telephone_lines.line_id, telephone_lines.worker_name,
-                    telephone_lines.role, telephone_lines.phone,
-                    telephone_lines.email, telephone_lines.status, telephone_lines.department_id, departments.department_name,
-                    telephone_lines.extension, status_descriptions.class, status_descriptions.title, status_descriptions.icon
-                FROM telephone_lines
-                LEFT JOIN status_descriptions ON status_descriptions.status = telephone_lines.status
-                LEFT JOIN departments ON departments.department_id = telephone_lines.department_id
+                    address_book.line_id, address_book.worker_name,
+                    address_book.role, address_book.phone,
+                    address_book.email, address_book.status, address_book.department_id, departments.department_name,
+                    address_book.extension, status_descriptions.class, status_descriptions.title, status_descriptions.icon
+                FROM address_book
+                LEFT JOIN status_descriptions ON status_descriptions.status = address_book.status
+                LEFT JOIN departments ON departments.department_id = address_book.department_id
                 WHERE $where
-                GROUP BY telephone_lines.line_id
+                GROUP BY address_book.line_id
                 ORDER BY status_descriptions.status DESC
                 "
         );
@@ -53,13 +53,13 @@ class PhoneModel
         return DB::select(
             "
                 SELECT
-                    telephone_lines.line_id, telephone_lines.worker_name, telephone_lines.role, telephone_lines.phone,
-                    telephone_lines.email, telephone_lines.extension, telephone_lines.department_id, departments.department_name,
+                    address_book.line_id, address_book.worker_name, address_book.role, address_book.phone,
+                    address_book.email, address_book.extension, address_book.department_id, departments.department_name,
                     status_descriptions.class, status_descriptions.title, status_descriptions.icon
-                FROM telephone_lines
-                LEFT JOIN status_descriptions ON status_descriptions.status = telephone_lines.status
-                LEFT JOIN departments ON departments.department_id = telephone_lines.department_id
-                WHERE telephone_lines.line_id = $line_id
+                FROM address_book
+                LEFT JOIN status_descriptions ON status_descriptions.status = address_book.status
+                LEFT JOIN departments ON departments.department_id = address_book.department_id
+                WHERE address_book.line_id = $line_id
             "
         );
     }
@@ -67,7 +67,7 @@ class PhoneModel
     public static function update_phone($phone, $email, $extension, $line_id) {
        return DB::update(
             "
-                UPDATE telephone_lines
+                UPDATE address_book
                 SET
                     phone = '$phone',
                     email = '$email',
@@ -80,7 +80,7 @@ class PhoneModel
     public static function edit_status($new_status, $line_id) {
         DB::update(
             "
-                UPDATE telephone_lines
+                UPDATE address_book
                     SET status = $new_status
                 WHERE line_id = $line_id
             "
@@ -94,9 +94,9 @@ class PhoneModel
             if (isset($filter['worker_name']) && $filter['worker_name'] !== '') {
                 $where .= "
                     AND (
-                        LOWER(telephone_lines.worker_name) LIKE '%" . strtolower($filter['worker_name']) . "%'
+                        LOWER(address_book.worker_name) LIKE '%" . strtolower($filter['worker_name']) . "%'
                         OR
-                        LOWER(telephone_lines.worker_name) LIKE '%" . strtolower($filter['worker_name']) . "%'
+                        LOWER(address_book.worker_name) LIKE '%" . strtolower($filter['worker_name']) . "%'
                     )
                 ";
             }
@@ -104,18 +104,18 @@ class PhoneModel
             if (isset($filter['phone']) && $filter['phone'] !== '') {
                 $where .= "
                     AND (
-                        LOWER(telephone_lines.role) LIKE '%" . strtolower($filter['phone']) . "%'
+                        LOWER(address_book.role) LIKE '%" . strtolower($filter['phone']) . "%'
                         OR
-                        LOWER(telephone_lines.phone) LIKE '%" . strtolower($filter['phone']) . "%'
+                        LOWER(address_book.phone) LIKE '%" . strtolower($filter['phone']) . "%'
                         OR
-                        LOWER(telephone_lines.extension) LIKE '%" . strtolower($filter['phone']) . "%'
+                        LOWER(address_book.extension) LIKE '%" . strtolower($filter['phone']) . "%'
                     )
                 ";
             }
 
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status']) > 0) {
 
-                $where .= " AND telephone_lines.status IN (" . implode(',', $filter['status']) . ")";
+                $where .= " AND address_book.status IN (" . implode(',', $filter['status']) . ")";
             }
         }
 

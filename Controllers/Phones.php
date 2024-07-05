@@ -62,7 +62,7 @@ class Controller
                                 $_POST['extension'],
                             );
 
-                            if ($status) {
+                            if ($status===true) {
                                 $_SESSION[$appname][$path]['alerts'][] = [
                                     "type"=>"success",
                                     "title"=>"Guardado",
