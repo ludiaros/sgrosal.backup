@@ -218,7 +218,11 @@ class ObligationsModel {
             "
                 UPDATE obligations
                 SET status=33
-                WHERE $where AND obligations.status>32 AND obligations.status!=33 AND CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
+                WHERE
+                    $where AND
+                    obligations.status>32 AND
+                    obligations.status!=33 AND
+                    CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
         );
 
@@ -231,14 +235,10 @@ class ObligationsModel {
                     reviewed_by=NULL,
                     review_date=NULL
                 WHERE
-                    $where
-                    AND
-                    obligations.status>32
-                    AND
-                    obligations.status!=35
-                    AND
-                    obligations.period!='UNDEFINED'
-                    AND
+                    $where AND
+                    obligations.status>32 AND
+                    obligations.status!=35 AND
+                    obligations.period!='UNDEFINED' AND
                     CURDATE()>DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
         );
@@ -252,14 +252,10 @@ class ObligationsModel {
                     reviewed_by=NULL,
                     review_date=NULL
                 WHERE
-                    $where
-                    AND
-                    obligations.status>32
-                    AND
-                    obligations.status!=36
-                    AND
-                    obligations.period!='UNDEFINED'
-                    AND
+                    $where AND
+                    obligations.status>32 AND
+                    obligations.status!=36 AND
+                    obligations.period!='UNDEFINED' AND
                     obligations.expiration_date<CURDATE()
             "
         );
