@@ -552,7 +552,7 @@ class LoansModel {
 
             $date_end = date_create($due_date);
             $days = (int) $date_end->diff($date_ini)->format('%a') + 2;
-            $days = floor($days / 7.5) / $weeks * 30;
+            $days = floor($days / 7.5) *7.5;
 
             $interests = $balance * $interest/100;
             $capital = $fee - $interests;
