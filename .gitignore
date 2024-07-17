@@ -5,3 +5,4 @@ todo.log
 export/
 vendor/
 uploads/
+apitest.php
