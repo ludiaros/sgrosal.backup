@@ -121,16 +121,6 @@ class MessagesModel {
                     ";
                     break;
 
-                case 'AX01':
-                    $where .= "
-                    ";
-                    break;
-
-                case 'AD01':
-                    $where .= "
-                    ";
-                    break;
-
                 default:
                     $where .= "
                         AND (
