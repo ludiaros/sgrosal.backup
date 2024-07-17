@@ -1275,7 +1275,7 @@ function calculate_payments(due_date, start_date, period, balance, interest, fee
         const date_end = moment(due_date, 'YYYY-MM-DD');
 
         let days = moment.duration(date_end.diff(date_ini)).asDays() + 2; //El +2 es para corregir los dias de febrero
-        days = Math.floor(days / 7.5) / weeks * 30;
+        days = Math.floor(days / 7.5) * 7.5;
 
         var interests = balance * interest/100;
         var capital = fee - interests;
