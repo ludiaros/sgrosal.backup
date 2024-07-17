@@ -50,6 +50,7 @@ class Controller {
                                 $_POST['worker_id'],
                                 $_POST['start_date'],
                                 $_POST['end_date'],
+                                isset($_POST['exclude_hours']) ? $_POST['exclude'] : 0,
                                 $_POST['type'].($_POST['paid']==0 ? "" : " remunerada"),
                                 htmlentities($_POST['motive']),
                                 $_POST['spreadsheet_id'],
@@ -87,6 +88,7 @@ class Controller {
                                 $_POST['worker_id'],
                                 $_POST['start_date']." ".$_POST['start_hour'],
                                 $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
+                                isset($_POST['exclude_hours']) ? $_POST['exclude'] : 0,
                                 $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
                                 htmlentities($_POST['motive']),
                                 $_POST['spreadsheet_id'],
@@ -116,42 +118,43 @@ class Controller {
                     }
                     break;
 
-                    case 'edit':
-                        if (isset($_POST['action'])) {
-                            if ($_POST['worker_id']!=0) {
-                                LicensesModel::add_license(
-                                    $_SESSION[$appname]['profile']['id'],
-                                    $_POST['worker_id'],
-                                    $_POST['start_date']." ".$_POST['start_hour'],
-                                    $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
-                                    $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
-                                    htmlentities($_POST['motive']),
-                                    $_POST['spreadsheet_id'],
-                                    $_POST['observations']
-                                );
-                                echo "<script>window.location.href = '$path';</script>";
-                            }
-                            else {
-                                //ERROR MESSAGE
-                                echo "<script>window.history.go(-1);</script>";
-                            }
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!=0) {
+                            LicensesModel::add_license(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['worker_id'],
+                                $_POST['start_date']." ".$_POST['start_hour'],
+                                $_POST['end_hour']!='' ? $_POST['start_date']." ".$_POST['end_hour'] : '',
+                                isset($_POST['exclude_hours']) ? $_POST['exclude'] : 0,
+                                $_POST['type'].($_POST['paid']==0 ? "" : " pagado"),
+                                htmlentities($_POST['motive']),
+                                $_POST['spreadsheet_id'],
+                                $_POST['observations']
+                            );
+                            echo "<script>window.location.href = '$path';</script>";
                         }
                         else {
-                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-    
-                            $filter['status'] = array(2);
-    
-                            $filter['employee'] = true;
-    
-                            $license = WorkersModel::get_workers($filter);
-                            $permit = WorkersModel::get_workers($filter);
-    
-                            LicensesViews::open_container($home, $path, $group, $title);
-                            LicensesViews::form_edit_license($path, $license, $permit);
-                            LicensesViews::close_container();
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
                         }
-                        break;
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = array(2);
+
+                        $filter['employee'] = true;
+
+                        $license = WorkersModel::get_workers($filter);
+                        $permit = WorkersModel::get_workers($filter);
+
+                        LicensesViews::open_container($home, $path, $group, $title);
+                        LicensesViews::form_edit_license($path, $license, $permit);
+                        LicensesViews::close_container();
+                    }
+                    break;
 
                 case 'register':
                     if ($_POST['internal_reference']!="") {

@@ -3,12 +3,12 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class LicensesModel {
 
-    public static function add_license($created_by, $worker_id, $start_date, $end_date, $type, $motive, $spreadsheet_id, $observations) {
+    public static function add_license($created_by, $worker_id, $start_date, $end_date, $exclude, $type, $motive, $spreadsheet_id, $observations) {
 
         DB::insert(
             "
-                INSERT INTO licenses (worker_id, start_date, end_date, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
-                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", '".htmlentities($type)."', '".htmlentities($motive)."', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
+                INSERT INTO licenses (worker_id, start_date, end_date, exclude, type, motive, spreadsheet_id, observations, created_by, creation_date, status)
+                VALUES ($worker_id, '$start_date', ".($end_date!='' ? "'$end_date'" : "NULL").", $exclude, '".htmlentities($type)."', '".htmlentities($motive)."', '$spreadsheet_id', '".htmlentities($observations)."', $created_by, NOW(), 29)
             "
         );
     }
@@ -271,14 +271,16 @@ class LicensesModel {
             "
                 SELECT
                     licenses.license_id,
-                    licenses.start_date, licenses.end_date, DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days, TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
+                    licenses.start_date, licenses.end_date,
+                    DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days,
+                    SEC_TO_TIME(TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date)) - licenses.exclude*3600) AS time,
                     IFNULL(
                         IF(
                             licenses.type='Permiso',
-                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1000000)/30/8,
+                            (TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))  - (licenses.exclude * 3600))/60/60*IFNULL(contract_information.wage, 1400000)/30/8,
                             IF (
                                 licenses.type='Licencia',
-                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1000000)/30,
+                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1400000)/30,
                                 0
                             )
                         ),
@@ -353,14 +355,14 @@ class LicensesModel {
                     licenses.license_id,
                     licenses.start_date, licenses.end_date,
                     DATEDIFF(licenses.end_date, licenses.start_date)+1 AS days,
-                    TIMEDIFF(licenses.end_date, licenses.start_date) AS time,
+                    SEC_TO_TIME(TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date)) - licenses.exclude*3600) AS time,
                     IFNULL(
                         IF(
                             licenses.type='Permiso',
-                            TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1160000)/30/8,
+                            (TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))  - (licenses.exclude * 3600))/60/60*IFNULL(contract_information.wage, 1400000)/30/8,
                             IF (
                                 licenses.type='Licencia',
-                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1160000)/30,
+                                (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1400000)/30,
                                 0
                             )
                         ),
@@ -405,7 +407,7 @@ class LicensesModel {
                         SUM(
                             IF(
                                 licenses.type LIKE 'Permiso%' AND licenses.end_date IS NOT NULL,
-                                TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date)),
+                                TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date)) - (licenses.exclude * 3600),
                                 0
                             )
                         )
@@ -414,10 +416,10 @@ class LicensesModel {
                         IFNULL(
                             IF(
                                 licenses.type LIKE 'Permiso pagado%',
-                                TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date))/60/60*IFNULL(contract_information.wage, 1000000)/30/8,
+                                (TIME_TO_SEC(TIMEDIFF(licenses.end_date, licenses.start_date)) - (licenses.exclude * 3600))/60/60*IFNULL(contract_information.wage, 1400000)/30/8,
                                 IF (
                                     licenses.type LIKE 'Licencia remunerada%',
-                                    (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1000000)/30,
+                                    (DATEDIFF(licenses.end_date, licenses.start_date)+1)*IFNULL(contract_information.wage, 1400000)/30,
                                     0
                                 )
                             ),

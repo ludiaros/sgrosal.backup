@@ -1023,8 +1023,20 @@ window.addEvent(
                 document.querySelector('button[value=SEARCH]').click();
             });
         }
+
         if (document.querySelector('input#with_account')!=null) {
             document.querySelector('input#with_account').addEventListener('change', (event)=>{
+                if (event.target.checked) {
+                    event.target.parentElement.parentElement.setStyle('opacity', '1.0');
+                }
+                else {
+                    event.target.parentElement.parentElement.setStyle('opacity', '0.5');
+                }
+            });
+        }
+
+        if (document.querySelector('input#exclude_hours')!=null) {
+            document.querySelector('input#exclude_hours').addEventListener('change', (event)=>{
                 if (event.target.checked) {
                     event.target.parentElement.parentElement.setStyle('opacity', '1.0');
                 }
