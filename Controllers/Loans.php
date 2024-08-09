@@ -214,16 +214,16 @@ class Controller {
                         $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-
                         $filter['status'] = [2];
                         $workers = WorkersModel::get_workers($filter);
                         $periods = LoansModel::get_periods();
 
                         $filter['fund'] = true;
                         $accounts = CashboxModel::get_accounts($filter);
+                        $filter['account'] = isset($_SESSION[$appname][$path]['filter']['account']) ? $_SESSION[$appname][$path]['filter']['account'] : $accounts[0]['cashbox_id'];
 
                         LoansViews::open_container($home, $path, $group, $title);
-                        LoansViews::form_add_loan($path, $workers, $periods, $accounts);
+                        LoansViews::form_add_loan($path, $filter, $workers, $periods, $accounts);
                         LoansViews::close_container();
                     }
                     break;
@@ -695,7 +695,7 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('loans');
             $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));
-            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][1]['cashbox_id'];
+            $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
             $loans = LoansModel::get_loans($filter);
             $periods = LoansModel::get_periods();
