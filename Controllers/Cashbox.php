@@ -276,7 +276,7 @@ class Controller {
                         $cashboxes = CashboxModel::get_accounts($filter);
 
                         $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
-                        $date_end = date('Y-m-d', strtotime("-1 DAYS"));
+                        $date_end = date('Y-m-d');
 
                         $queries = CashboxModel::get_queries($filter);
 
@@ -340,7 +340,7 @@ class Controller {
                         $transfers = CashboxModel::get_transfers($filter);
 
                         $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
-                        $date_end = date('Y-m-d', strtotime("-1 DAYS"));
+                        $date_end = date('Y-m-d');
 
                         CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_transfer($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $date_end, $transfers, $query=null);
