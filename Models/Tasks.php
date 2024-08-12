@@ -34,8 +34,6 @@ class TasksModel {
             }
 
             DB::update(implode('; ', $updates), $multi=true);
-
-            DB::log_query();
         }
     }
 
