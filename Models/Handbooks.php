@@ -6,7 +6,7 @@ class HandbooksModel {
 
     public static function add_handbook($created_by, $department_id, $position_name, $handbook_title, $handbook_description) {
 
-        DB::insert(
+        return DB::insert(
             "
                 INSERT INTO handbooks (
                     department_id,
@@ -43,7 +43,7 @@ class HandbooksModel {
 
     public static function delete_handbook($handbook_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE handbooks
                 SET status=114

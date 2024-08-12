@@ -125,14 +125,14 @@ class Controller {
                     if (isset($_POST['action'])) {
                         switch ($_POST['action']) {
                             case 'EXPORT':
-                                $handbook = HandbooksModel::get_handbook($paths[3])[0] ?? null;
+                                /*$handbook = HandbooksModel::get_handbook($paths[3])[0] ?? null;
                                 if ($handbook!=null) {
                                     $chapters = HandbooksModel::get_handbook_sections($handbook['handbook_id']);
 
                                     $file = HandbooksModel::export_handbook($home, $handbook, $chapters);
                                     echo "<script>setTimeout(function() { window.history.go(-1); }, 500); window.location.href = '$home/$file';</script>";
                                 }
-                                break;
+                                break;*/
                             default:
                                 echo "<script>window.history.go(-1);</script>";
                         }
