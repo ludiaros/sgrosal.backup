@@ -106,7 +106,7 @@ class Controller {
 
                     }
                     else {
-                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_add']['lines'])   ? $_SESSION[$appname][$path]['filter_add']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
+                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_add']['lines'])   ? $_SESSION[$appname][$path]['filter_add']['lines'] : ["'02'", "'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['status'] = [2];
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_add']['keyword']) ? $_SESSION[$appname][$path]['filter_add']['keyword'] : '';
 
@@ -308,7 +308,7 @@ class Controller {
                     }
                     else {
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_update']['keyword']) ? $_SESSION[$appname][$path]['filter_update']['keyword'] : '';
-                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_update']['lines'])   ? $_SESSION[$appname][$path]['filter_update']['lines'] : ["'20'", "'27'", "'29'", "'33'", "'40'"];
+                        $filter['lines'] = isset($_SESSION[$appname][$path]['filter_update']['lines'])   ? $_SESSION[$appname][$path]['filter_update']['lines'] : ["'02'", "'20'", "'27'", "'29'", "'33'", "'40'"];
                         $filter['roles'] = ['devel','AD01', 'AX01'];
                         $filter['status_product'] = [2];
 
