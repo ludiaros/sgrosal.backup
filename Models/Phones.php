@@ -23,7 +23,7 @@ class PhoneModel
                     '$department_id',
                     '$phone',
                     '$email',
-                    '$extension',
+                    ".($extension!='' ? $extension : 'NULL').",
                     '2'
                 )
             "
@@ -31,7 +31,9 @@ class PhoneModel
     }
 
     public static function get_phones($filter = null) {
+
         $where = self::get_filter_query($filter);
+
         return DB::select(
             "
                 SELECT
