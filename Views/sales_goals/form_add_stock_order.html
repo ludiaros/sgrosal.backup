@@ -33,6 +33,19 @@
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
+                        <label class="input-group-text text-success-emphasis"><i class="fas fa-tag"></i></label>
+                        <select class="form-select w-auto p-0 ps-1 pe-5" name="catalog_id">
+                            {% for catalog in catalogs %}
+                            <option value="{{catalog.catalog_id}}" {{(catalog.catalog_id == resume.catalog_id ? 'selected' : '')}}>{{catalog.catalog_name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
                         <label class="input-group-text text-secondary"><i class="fas fa-comments"></i></label>
                         <textarea class="form-control w-auto p-0 px-1" name="details" rows="2" cols="30" placeholder="Detalles...">{{resume.details ?? ''}}</textarea>
                     </div>
@@ -51,9 +64,10 @@
                             <tr class="sticky-top z-3">
                                 <th>Producto</th>
                                 <th>Línea<br/>Sección</th>
-                                <th class="text-end">Stock<br/>mínimo</th>
-                                <th class="text-end">Stock<br/>máximo</th>
-                                <th class="text-end">Stock<br/>actual</th>
+                                <th class="text-end">Precio<br/>Unidad</th>
+                                <th class="text-end">Stock<br/>mín.</th>
+                                <th class="text-end">Stock<br/>máx.</th>
+                                <th class="text-end">Stock<br/>act.</th>
                                 <th class="text-end">Pedido</th>
                                 <th></th>
                             </tr>
@@ -71,6 +85,7 @@
                                     <p class="m-0 p-0">{{product.line_id}} - {{product.line_name}}</p>
                                     <p class="m-0 p-0">{{product.section != '' ? 'SECC. ' ~ product.section : 'ND'}}</p>
                                 </td>
+                                <td class="quantity">$ {{product.price|number_format(0, ',', '.')}}<br/>{{product.unit}}</td>
                                 <td class="quantity income">{{product.min_stock|number_format(0, ',', '.')}}</td>
                                 <td class="quantity income">{{product.max_stock|number_format(0, ',', '.')}}</td>
                                 <td class="quantity {{stock < product.min_stock ? 'outcome' : 'income'}}">{{stock|number_format(0, ',', '.')}}</td>
@@ -78,7 +93,7 @@
                                     <div class="d-inline-flex flex-row gap-1">
                                         <div class="input-group my-1">
                                             <label class="input-group-text"><i class="fas fa-bullseye"></i></label>
-                                            <input class="form-control text-end p-0 px-1" type="number" name="requested[{{product.product_id}}]" max="9999" value="{{stock < product.min_stock ? product.max_stock - stock : 0}}" />
+                                            <input class="form-control text-end p-0 px-1" type="number" name="requested[{{product.product_id}}]" max="99999" value="{{stock < product.min_stock ? product.max_stock - stock : 0}}" />
                                         </div>
                                     </div>
                                 </td>

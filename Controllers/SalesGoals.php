@@ -164,6 +164,7 @@ class Controller {
                             SalesGoalsModel::add_stock_order(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['warehouse_id'],
+                                $_POST['catalog_id'],
                                 $_POST['order_date'],
                                 $_POST['details'],
                                 $_POST['requested']
@@ -173,6 +174,7 @@ class Controller {
                         }
                         if ($_POST['action']=='SEARCH') {
                             $_SESSION[$appname][$path]['resume']['warehouse_id'] = $_POST['warehouse_id'];
+                            $_SESSION[$appname][$path]['resume']['catalog_id'] = $_POST['catalog_id'];
                             $_SESSION[$appname][$path]['resume']['order_date'] = $_POST['order_date'];
                             $_SESSION[$appname][$path]['resume']['details'] = $_POST['details'];
                             echo "<script>window.history.go(-1);</script>";
@@ -181,24 +183,33 @@ class Controller {
                     else {
                         if (isset($paths[3])) {
                             if ($paths[3]=='add') {
+
                                 $resume = $_SESSION[$appname][$path]['resume'] ?? [];
                                 $warehouses = ProductsModel::get_warehouses();
+                                $catalogs = ProductsModel::get_price_catalogs();
                                 $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
+                                $resume['catalog_id'] = $resume['catalog_id'] ?? $catalogs[19]['catalog_id'];
+
+                                ProductsModel::update_prices($resume['catalog_id']);
+                                ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
 
                                 $filter['warehouses'] = [$resume['warehouse_id']];
+                                $filter['catalog'] = $resume['catalog_id'];
                                 $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
                                 $products = SalesGoalsModel::get_sales_goals_products($filter);
                                 $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
                                 $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
 
                                 SalesGoalsViews::open_container($home, $path, $group, $title);
-                                SalesGoalsViews::form_add_stock_order($path, $resume, $warehouses, $products, $stocks);
+                                SalesGoalsViews::form_add_stock_order($path, $resume, $warehouses, $catalogs, $products, $stocks);
                                 SalesGoalsViews::close_container();
                             }
                             else {
                                 $orders = SalesGoalsModel::get_stock_orders();
 
+                                ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
                                 $order = SalesGoalsModel::get_stock_order($paths[3])[0] ?? [];
+                                ProductsModel::update_prices($order['catalog_id']);
                                 $products = SalesGoalsModel::get_stock_products($paths[3]);
 
                                 SalesGoalsViews::open_container($home, $path, $group, $title);
@@ -210,17 +221,38 @@ class Controller {
                                         echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
                                     }
                                     if ($paths[4]=='xls') {
+
                                         $_SESSION['export']['filename'] = 'PEDIDO_'.$order['order_id'];
                                         $_SESSION['export']['data'] = $products;
                                         $_SESSION['export']['settings']['columns'] = [
-                                            ['id'=>'A', 'title'=>'ID', 'field'=>'product_id'],
-                                            ['id'=>'B', 'title'=>'NOMBRE', 'field'=>'product_description'],
-                                            ['id'=>'C', 'title'=>'SECCIÓN', 'field'=>'section'],
-                                            ['id'=>'D', 'title'=>'LÍNEA', 'field'=>'line'],
-                                            ['id'=>'E', 'title'=>'CANTIDAD', 'field'=>'requested']
+                                            ['id'=>'A', 'title'=>'DOCRESPAL2.N15', 'type'=>'n', 'default'=>'0'],
+                                            ['id'=>'B', 'title'=>'VINCULADO.C15', 'type'=>'s', 'field'=>'client'],
+                                            ['id'=>'C', 'title'=>'SUCVIN.C3', 'type'=>'s', 'default'=>'.'],
+                                            ['id'=>'D', 'title'=>'FORMAPAGO.C10', 'type'=>'s', 'default'=>'0101'],
+                                            ['id'=>'E', 'title'=>'PLAZO.N10', 'type'=>'n', 'default'=>'0'],
+                                            ['id'=>'F', 'title'=>'FECHAENT.C10', 'type'=>'s', 'field'=>'order_date'],
+                                            ['id'=>'G', 'title'=>'VENDEDOR.C5', 'type'=>'s', 'default'=>'.'],
+                                            ['id'=>'H', 'title'=>'CCOSTO.C10', 'type'=>'s', 'default'=>'RO'],
+                                            ['id'=>'I', 'title'=>'SUCURS.C5', 'type'=>'s', 'default'=>'.'],
+                                            ['id'=>'J', 'title'=>'DESTINO.C10', 'type'=>'s', 'default'=>'.'],
+                                            ['id'=>'K', 'title'=>'COBRADOR.C5', 'type'=>'s', 'default'=>'.'],
+                                            ['id'=>'L', 'title'=>'ZONA.C5', 'type'=>'s', 'default'=>'999  '],
+                                            ['id'=>'M', 'title'=>'CATALOGO.C5', 'type'=>'s', 'field'=>'catalog_id'],
+                                            ['id'=>'N', 'title'=>'BODEGA.C5', 'type'=>'s', 'default'=>'RO03'],
+                                            ['id'=>'O', 'title'=>'PRODUCTO.C15', 'type'=>'s', 'field'=>'product_id'],
+                                            ['id'=>'P', 'title'=>'LOTEPRO.C12', 'type'=>'s', 'default'=>'.'],
+                                            ['id'=>'Q', 'title'=>'UNIMED.C4', 'type'=>'s', 'field'=>'unit'],
+                                            ['id'=>'R', 'title'=>'CANTIDAD.N15', 'type'=>'n', 'field'=>'requested'],
+                                            ['id'=>'S', 'title'=>'CANTI2.N16', 'type'=>'n', 'default'=>'0'],
+                                            ['id'=>'T', 'title'=>'PRECIOBASE.N15', 'type'=>'n', 'field'=>'price'],
+                                            ['id'=>'U', 'title'=>'DCTO1.N7', 'type'=>'n', 'default'=>'0'],
+                                            ['id'=>'V', 'title'=>'DCTO2.N7', 'type'=>'n', 'default'=>'0'],
+                                            ['id'=>'W', 'title'=>'DCTO4.N15', 'type'=>'n', 'default'=>'0'],
+                                            ['id'=>'X', 'title'=>'PRECIOVTA.N15', 'type'=>'n', 'field'=>'price'],
+                                            ['id'=>'Y', 'title'=>'DETALLE.C100', 'type'=>'s', 'default'=>'.'],
                                         ];
-                                        $_SESSION['export']['settings']['title'] = "A1:E1";
-                                        $_SESSION['export']['settings']['number'] = "E";
+                                        $_SESSION['export']['settings']['title'] = "A1:Y1";
+                                        $_SESSION['export']['settings']['number'] = "R:X";
 
                                         header("Location: $home/export/index.php?type=export");
                                     }
@@ -309,6 +341,7 @@ class Controller {
                     else {
                         $filter['keyword'] = isset($_SESSION[$appname][$path]['filter_update']['keyword']) ? $_SESSION[$appname][$path]['filter_update']['keyword'] : '';
                         $filter['lines'] = isset($_SESSION[$appname][$path]['filter_update']['lines'])   ? $_SESSION[$appname][$path]['filter_update']['lines'] : ["'02'", "'20'", "'27'", "'29'", "'33'", "'40'"];
+                        $filter['catalog'] = isset($_SESSION[$appname][$path]['filter']['catalog']) ? $_SESSION[$appname][$path]['filter']['catalog'] : '017';
                         $filter['roles'] = ['devel','AD01', 'AX01'];
                         $filter['status_product'] = [2];
 
@@ -375,8 +408,9 @@ class Controller {
 
             $filter['salesman']     = isset($session[$path]['filter']['salesman'])      ? $session[$path]['filter']['salesman']     : '';
             $filter['product']      = isset($session[$path]['filter']['product'])       ? $session[$path]['filter']['product']      : '';
-            $filter['lines']        = isset($session[$path]['filter']['lines'])         ? $session[$path]['filter']['lines']        : [];
+            $filter['lines']        = isset($session[$path]['filter']['lines'])         ? $session[$path]['filter']['lines']        : ["'02'", "'20'", "'27'", "'29'", "'33'", "'40'"];
             $filter['warehouses']   = isset($session[$path]['filter']['warehouses'])    ? $session[$path]['filter']['warehouses']   : [];
+            $filter['catalog']      = isset($session[$path]['filter']['catalog'])       ? $session[$path]['filter']['catalog']      : '017';
             $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [1, 2];
             $filter['group']        = isset($session[$path]['filter']['group'])         ? $session[$path]['filter']['group']        : 'products.product_id';
 

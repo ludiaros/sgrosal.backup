@@ -60,13 +60,21 @@ class ProductsModel {
         );
     }
 
-    public static function update_prices() {
+    public static function update_prices($catalog_id=null) {
+
+        $where1 = "TRUE";
+        $where2 = "TRUE";
+
+        if ($catalog_id!==null) {
+            $where1 .= " AND catcodigo='$catalog_id'";
+            $where2 .= " AND cvpcatalog='$catalog_id'";
+        }
 
         $catalogs = PG::query(
             "
                 SELECT catcodigo, catnombre
                 FROM manager_rosal.cataventa
-                WHERE catactivo>0
+                WHERE $where1 AND catactivo>0
                 ORDER BY catcodigo
             "
         );
@@ -89,7 +97,7 @@ class ProductsModel {
                 SELECT cvpcatalog, cvpproduct, cvpunidad, cvpvalor
                 FROM manager_rosal.catvtapro
                 LEFT JOIN manager_rosal.cataventa ON catcodigo=cvpcatalog
-                WHERE cvpvalor>0 AND catactivo>0 AND cvpactivo>0
+                WHERE $where2 AND cvpvalor>0 AND catactivo>0 AND cvpactivo>0
             "
         );
 
@@ -105,13 +113,13 @@ class ProductsModel {
         $updates = [];
         foreach ($prices as $price) {
             $inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
-            $updates[] = "UPDATE product_prices SET price=".htmlentities($price['cvpvalor']).", status=2 WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
+            $updates[] = "UPDATE IGNORE product_prices SET price=".htmlentities($price['cvpvalor']).", status=2 WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
         }
         foreach (array_chunk($inserts, 1000) as $chunk) {
             if (count($chunk)>0) {
                 DB::insert(
                     "
-                        INSERT INTO product_prices (catalog_id, product_id, unit, price, status)
+                        INSERT IGNORE INTO product_prices (catalog_id, product_id, unit, price, status)
                         VALUES ".implode(',', $chunk)."
                     "
                 );
@@ -131,7 +139,7 @@ class ProductsModel {
 
         DB::update(
             "
-                UPDATE products
+                UPDATE IGNORE products
                 SET section='$section'
                 WHERE product_id='$product_id';
             "
@@ -253,7 +261,7 @@ class ProductsModel {
                 SET
                     product_description='".$product['product_description']."',
                     shortname='".trim($product['shortname'])."',
-                    section='".trim($product['section'])."',
+                    /*section='".trim($product['section'])."',*/
                     line_id='".trim($product['prolinea'])."',
                     status=2
                 WHERE product_id='".trim($product['product_id'])."'
@@ -372,6 +380,21 @@ class ProductsModel {
                 SELECT
                     product_lines.line_id, product_lines.line_name
                 FROM product_lines
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_price_catalogs() {
+
+        $where = "1";
+        $order = "price_catalogs.catalog_name ASC";
+
+        return DB::select(
+            "
+                SELECT price_catalogs.catalog_id, price_catalogs.catalog_name
+                FROM price_catalogs
                 WHERE $where
                 ORDER BY $order
             "

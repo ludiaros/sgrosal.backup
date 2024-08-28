@@ -91,7 +91,7 @@ class SalesGoalsModel {
         );
     }
 
-    public static function add_stock_order($created_by, $warehouse_id, $order_date, $details, $requested) {
+    public static function add_stock_order($created_by, $warehouse_id, $catalog_id, $order_date, $details, $requested) {
 
         $creation_date = date('Y-m-d H:i:s');
 
@@ -99,6 +99,7 @@ class SalesGoalsModel {
             "
                 INSERT INTO stock_orders (
                     warehouse_id,
+                    catalog_id,
                     order_date,
                     details,
                     created_by,
@@ -107,6 +108,7 @@ class SalesGoalsModel {
                 )
                 VALUES (
                     $warehouse_id,
+                    '$catalog_id',
                     '$order_date',
                     '".htmlentities($details)."',
                     $created_by,
@@ -371,7 +373,9 @@ class SalesGoalsModel {
                 FROM products
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id=products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id=sales_goals_products.sales_goals_id
+                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
                 LEFT JOIN warehouses ON warehouses.warehouse_id=sales_goals.warehouse_id
+                LEFT JOIN product_prices ON product_prices.product_id=products.product_id
                 LEFT JOIN salesmen ON salesmen.salesman_id=sales_goals.salesman_id
                 LEFT JOIN user_accounts AS created ON created.user_data_id=sales_goals.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_data_id=sales_goals.updated_by
@@ -388,8 +392,7 @@ class SalesGoalsModel {
             "
                 SELECT
                     stock_orders.order_id,
-                    stock_orders.order_date,
-                    stock_orders.details,
+                    stock_orders.order_date, stock_orders.catalog_id, stock_orders.details,
                     warehouses.warehouse_id, warehouses.warehouse_reference, warehouses.warehouse_name,
                     user_accounts.username AS created_by, stock_orders.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
@@ -431,15 +434,19 @@ class SalesGoalsModel {
             "
                 SELECT
                     stock_order_products.order_id,
+                    stock_orders.order_date, stock_orders.catalog_id, '\'900485012' AS client,
                     products.product_id, products.product_description,
                     products.section,
                     product_lines.line_id, product_lines.line_name,
                     CONCAT(product_lines.line_id, ' - ', product_lines.line_name) AS line,
+                    IFNULL(product_prices.unit, 'UND') AS unit, IFNULL(product_prices.price, 0) AS price,
                     stock_order_products.requested,
                     stock_order_products.status
                 FROM stock_order_products
+                LEFT JOIN stock_orders ON stock_orders.order_id=stock_order_products.order_id
                 LEFT JOIN products ON products.product_id=stock_order_products.product_id
                 LEFT JOIN product_lines ON product_lines.line_id=products.line_id
+                LEFT JOIN product_prices ON (product_prices.catalog_id, product_prices.product_id)=(stock_orders.catalog_id, stock_order_products.product_id)
                 WHERE $where
             "
         );
@@ -467,6 +474,7 @@ class SalesGoalsModel {
     public static function get_sales_goals_products($filter=null) {
 
         $where = self::get_filter_query($filter);
+
         $order = $filter['order'] ?? "products.product_description";
         $group = $filter['group'] ?? "products.product_id, warehouses.warehouse_id";
 
@@ -479,6 +487,7 @@ class SalesGoalsModel {
                    product_lines.line_id, product_lines.line_name,
                    sales_goals.sales_goals_id, sales_goals.salesman_id, salesmen.salesman_name,
                    warehouses.warehouse_id, warehouses.warehouse_reference, warehouses.warehouse_name,
+                   product_prices.price, product_prices.unit,
                    created.username AS created_by, sales_goals.creation_date,
                    updated.username AS updated_by, sales_goals.update_date,
                    IFNULL(SUM(sales_goals_products.min_stock), 0) AS min_stock,
@@ -492,9 +501,10 @@ class SalesGoalsModel {
                 LEFT JOIN sales_goals_products ON sales_goals_products.product_id=products.product_id
                 LEFT JOIN sales_goals ON sales_goals.sales_goals_id=sales_goals_products.sales_goals_id
                 LEFT JOIN warehouses ON warehouses.warehouse_id=sales_goals.warehouse_id
+                LEFT JOIN product_prices ON product_prices.product_id=products.product_id
                 LEFT JOIN salesmen ON salesmen.salesman_id=sales_goals.salesman_id
-                LEFT JOIN user_accounts AS created ON created.user_data_id=sales_goals.created_by
-                LEFT JOIN user_accounts AS updated ON updated.user_data_id=sales_goals.updated_by
+                LEFT JOIN user_accounts AS created ON created.user_id=sales_goals.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=sales_goals.updated_by
                 WHERE $where
                 GROUP BY $group
                 ORDER BY $order
@@ -568,6 +578,10 @@ class SalesGoalsModel {
 
             if (isset($filter['warehouses']) && count($filter['warehouses']) > 0) {
                 $where .= " AND warehouses.warehouse_id IN (".implode(',', $filter['warehouses']).")";
+            }
+
+            if (isset($filter['catalog']) && $filter['catalog']!=null) {
+                $where .= " AND product_prices.catalog_id='".$filter['catalog']."'";
             }
 
             if (isset($filter['lines']) && count($filter['lines'])>0) {
