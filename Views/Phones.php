@@ -9,6 +9,7 @@ use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
 class PhonesViews extends View {
+
     public static function form_add_phone($path, $workers, $roles, $departments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/phones');
@@ -40,7 +41,8 @@ class PhonesViews extends View {
         );
     }
 
-    public static function form_edit_phone($path, $phone) {
+    public static function form_edit_phone($path, $contact, $departments) {
+
         $loader = new FilesystemLoader(__DIR__ . '/phones');
         $twig = new Environment($loader);
 
@@ -48,7 +50,8 @@ class PhonesViews extends View {
             'form_edit_phone.html',
             [
                 'path' => $path,
-                'phone' => $phone,
+                'contact' => $contact,
+                'departments' => $departments
             ]
         );
     }

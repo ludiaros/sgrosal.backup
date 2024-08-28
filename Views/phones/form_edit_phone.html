@@ -5,14 +5,14 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form class="row m-0 p-0" method="POST" action="{{path}}/edit/{{phone.line_id}}">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/edit/{{contact.line_id}}">
             <div class="col-sm-12 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-user text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="worker_name" size="50" value="{{phone.worker_name|raw}}" readonly/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="worker_name" size="50" value="{{contact.worker_name|raw}}" readonly />
                     </div>
                 </div>
 
@@ -21,7 +21,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-warehouse text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{phone.role|raw}}" readonly/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="role" size="50" value="{{contact.role|raw}}" />
                     </div>
                 </div>
 
@@ -30,7 +30,13 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-building text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="department_id" size="50" value="{{phone.department_name|raw}}" readonly/>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="department_id">
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}" {{department.department_id==contact.department_id ? 'selected' : '' }}>
+                                {{department.department_name|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
 
@@ -39,7 +45,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fa-solid fa-envelope text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="email" name="email" size="50" value="{{phone.email}}"/>
+                        <input class="form-control w-auto p-0 ps-2" type="email" name="email" size="50" value="{{contact.email}}"/>
                     </div>
                 </div>
 
@@ -48,7 +54,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-phone text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="text" name="phone" size="50" value="{{phone.phone}}"/>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="phone" size="50" value="{{contact.phone}}"/>
                     </div>
                 </div>
 
@@ -57,7 +63,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-tty text-success-emphasis"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="number" name="extension" size="50" value="{{phone.extension}}"/>
+                        <input class="form-control w-auto p-0 ps-2" type="number" name="extension" size="50" value="{{contact.extension}}"/>
                     </div>
                 </div>
             </div>

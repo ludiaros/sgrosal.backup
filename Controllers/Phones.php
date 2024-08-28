@@ -50,9 +50,7 @@ class Controller
                     }
 
                     if (isset($_POST['action'])) {
-
                         if ($_POST['action'] == 'CREATE') {
-
                             $status = PhoneModel::add_phone(
                                 $_POST['worker_name'],
                                 $_POST['role'],
@@ -101,11 +99,12 @@ class Controller
                             if ($_POST['action'] == "UPDATE") {
 
                                 $status = PhoneModel::update_phone(
-
+                                    $paths[3],
+                                    $_POST['role'],
+                                    $_POST['department_id'],
                                     $_POST['phone'],
-                                    $_POST['email'],
                                     $_POST['extension'],
-                                    $paths[3]
+                                    $_POST['email']
                                 );
 
                                 if ($status) {
@@ -119,16 +118,17 @@ class Controller
                             }
                         }
                         else {
-                            $phone = PhoneModel::get_phone_by_id($paths[3])[0];
+                            $contact = PhoneModel::get_phone_by_id($paths[3])[0];
+                            $departments = WorkersModel::get_departments();
 
                             PhonesViews::open_container($home, $path, $group, $title);
-                            PhonesViews::form_edit_phone($path, $phone);
+                            PhonesViews::form_edit_phone($path, $contact, $departments);
                             PhonesViews::close_container();
                         }
                         break;
 
                 case 'delete':
-                    PhoneModel::edit_status(1, $paths[3]);
+                    PhoneModel::update_status($paths[3], 1);
                     $_SESSION[$appname][$path]['alerts'][] = [
                         "type"=>"danger",
                         "title"=>"Eliminado",

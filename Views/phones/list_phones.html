@@ -7,8 +7,8 @@
                 <th>Cargo</th>
                 <th>&Aacute;rea</th>
                 <th>Tel&eacute;fono</th>
-                <th>Correo</th>
                 <th>Extensi&oacute;n</th>
+                <th>Correo</th>
                 <th></th>
             </tr>
         </thead>
@@ -18,22 +18,22 @@
                 <tr>
                     <td class="text-center"><span class="badge rounded-circle status {{phone.class}}" title="{{phone.title}}"><i class="fas {{phone.icon}}"></i></span></td>
                     <td>
-                        <p class="m-0 p-0" title="Nombre: {{phone.worker_name}}">{{phone.worker_name|raw}}</p>
+                        <p class="m-0 p-0" title="Nombre: {{phone.worker_name}}">{{phone.worker_name|replace({"] ": "]<br/>"})|raw}}</p>
                     </td>
                     <td>
                         <p class="m-0 p-0">{{phone.role|raw}}</p>
                     </td>
                     <td>
-                        <p class="m-0 p-0">{{phone.department_name}}</p>
+                        <p class="m-0 p-0">{{phone.department_name|raw}}</p>
                     </td>
                     <td>
                         <p class="m-0 p-0">{{phone.phone}}</p>
                     </td>
                     <td>
-                        <p class="m-0 p-0">{{phone.email}}</p>
+                        <p class="m-0 p-0">{{phone.extension}}</p>
                     </td>
                     <td>
-                        <p class="m-0 p-0">{{phone.extension}}</p>
+                        <p class="m-0 p-0">{{phone.email}}</p>
                     </td>
                     <td class="actions text-nowrap">
                         {% for action in actions %}
