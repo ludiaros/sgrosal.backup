@@ -308,7 +308,7 @@ class MeetingModel {
         );
 
         $section->addText(
-            "ACTA No. ".$meeting['meeting_id'].": ".strtoupper($meeting['meeting_description']),
+            "ACTA No. ".$meeting['meeting_id'].": ".strtoupper(html_entity_decode($meeting['meeting_description'])),
             ['bold'=>TRUE],
             ['align'=>'end']
         );
