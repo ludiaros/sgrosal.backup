@@ -561,6 +561,12 @@ class SalesGoalsModel {
                     ";
                     break;
 
+                case 'VD03':
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                    break;
+
                 default:
                     $where .= "
                         AND warehouses.manager=".$filter['user_id']."
