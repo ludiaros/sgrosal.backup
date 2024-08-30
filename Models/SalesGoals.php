@@ -434,7 +434,7 @@ class SalesGoalsModel {
             "
                 SELECT
                     stock_order_products.order_id,
-                    stock_orders.order_date, stock_orders.catalog_id, '\'900485012' AS client,
+                    stock_orders.order_date, stock_orders.catalog_id, '900485012' AS client,
                     products.product_id, products.product_description,
                     products.section,
                     product_lines.line_id, product_lines.line_name,
