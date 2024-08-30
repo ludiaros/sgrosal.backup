@@ -151,7 +151,7 @@ class Controller
 
             $filter['worker_name'] = isset($session[$path]['filter']['worker_name'])      ? $session[$path]['filter']['worker_name']     : '';
             $filter['phone'] = isset($session[$path]['filter']['phone'])      ? $session[$path]['filter']['phone']     : '';
-            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [1, 2];
+            $filter['status'] = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [2];
             $filter['status_options'] = array_slice(Utilities::get_status_descriptions('all'), 1,2);
 
             $phones = PhoneModel::get_phones($filter);
