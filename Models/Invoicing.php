@@ -238,7 +238,7 @@ class InvoicingModel {
         }
     }
 
-    public static function update_referral_status($user_id) {
+    public static function update_referral_status($user_id, $where) {
 
         DB::update(
             "
@@ -249,8 +249,7 @@ class InvoicingModel {
                     review_date='".date('Y-m-d H:i:s')."',
                     status=25
                 WHERE
-                    (referrals.status=23 OR referrals.status=24)
-                    AND
+                    $where AND referrals.status>=23 AND
                     (referrals.referral_id, referrals.zone_id) IN (
                         SELECT referral_id, zone_id FROM referral_items
                         GROUP BY referral_id, zone_id
@@ -344,8 +343,7 @@ class InvoicingModel {
         $where = self::get_filter_query($filter);
         $order = "referrals.status ASC, referrals.referral_date DESC";
 
-        self::update_referral_status($filter['user_id']);
-
+        self::update_referral_status($filter['user_id'], $where);
 
         return DB::select(
             "
