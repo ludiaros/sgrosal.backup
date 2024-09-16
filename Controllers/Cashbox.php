@@ -252,11 +252,20 @@ class Controller {
                         if ($_POST['action']=='SEARCH') {
                             if ($_POST['quantity']>0) {
                                 $balance = CashboxModel::pg_get_cashbox_balance(
-                                    $_SESSION[$appname]['profile']['id'],
                                     $_POST['account'],
                                     $_POST['date_end'],
                                     $_POST['quantity']
                                 );
+
+                                if (is_array($balance) && count($balance)>0) {
+                                    CashboxModel::log_balance_query(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $cashbox_id,
+                                        $date_end,
+                                        $quantity,
+                                        $balance[0]['balance']
+                                    );
+                                }
 
                                 $cashboxes = CashboxModel::get_accounts($filter);
                                 $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
@@ -274,14 +283,20 @@ class Controller {
                     }
                     else {
                         $cashboxes = CashboxModel::get_accounts($filter);
-
                         $cashbox_id = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $cashboxes[0]['cashbox_id'];
+
                         $date_end = date('Y-m-d');
 
                         $queries = CashboxModel::get_queries($filter);
 
+                        $balance = CashboxModel::pg_get_cashbox_balance(
+                            $cashbox_id,
+                            $date_end,
+                            0
+                        );
+
                         CashboxViews::open_container($home, $path, $group, $title);
-                        CashboxViews::form_query($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $date_end, $query=null);
+                        CashboxViews::form_query($path, $filter['user_role'], $cashboxes, $queries, $cashbox_id, $date_end, $balance);
                         CashboxViews::close_container();
                     }
                     break;
@@ -313,11 +328,20 @@ class Controller {
                         if ($_POST['action']=='SEARCH') {
                             if ($_POST['quantity']>0) {
                                 $balance = CashboxModel::pg_get_cashbox_balance(
-                                    $_SESSION[$appname]['profile']['id'],
                                     $_POST['account'],
                                     $_POST['date_end'],
                                     $_POST['quantity']
                                 );
+
+                                if (is_array($balance) && count($balance)>0) {
+                                    CashboxModel::log_balance_query(
+                                        $_SESSION[$appname]['profile']['id'],
+                                        $_POST['account'],
+                                        $_POST['date_end'],
+                                        $_POST['quantity'],
+                                        $balance[0]['balance']
+                                    );
+                                }
 
                                 $cashboxes = CashboxModel::get_accounts($filter);
                                 $queries = CashboxModel::get_queries($filter);

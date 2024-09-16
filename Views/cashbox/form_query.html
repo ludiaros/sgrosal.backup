@@ -46,13 +46,18 @@
                     <div class="d-inline-flex flex-row gap-1">
                         <div class="input-group my-1">
                             <label class="input-group-text text-success-emphasis"><i class="fas fa-comments"></i></label>
-                            <textarea class="form-control p-0 px-2" rows="2" cols="40">{{balance[0].quantity}}</textarea>
+                            <textarea class="form-control p-0 px-2" rows="2" cols="40"></textarea>
                         </div>
                     </div>
 
                     <br/>
                     {% if (balance != null) %}
                         {% if (balance is iterable) %}
+                        {% if (role in ['devel', 'AX01', 'AD01', 'TR02'])%}
+                        <span class="form-control fw-bold p-0 px-2">
+                            Saldo en {{balance[0].account}}: <span class=" text-success m-0 p-0"> $ {{balance[0].balance|number_format(0, ',', '.')}}</span>
+                        </span>
+                        {% endif %}
                             {% if (balance[0].diff != 0) %}
                             <span class="form-control fw-bold warning p-0 px-2">
                                 {% if (balance[0].diff|abs < 1000) %}
@@ -96,7 +101,7 @@
                                 <th>Consultó</th>
                                 <th>Fecha Cierre<br/>[Cuenta] Caja</th>
                                 <th class="quantity">Ingresado</th>
-                                {% if (role in ['devel', 'AX01', 'AD01'])%}
+                                {% if (role in ['devel', 'AX01', 'AD01', 'TR02'])%}
                                 <th class="quantity">Esperado</th>
                                 <th class="quantity">Diferencia</th>
                                 {% endif %}
@@ -114,7 +119,7 @@
                                     <p class="m-0 p-0">[{{query.account_id}}] {{query.account_name|raw}}</p>
                                 </td>
                                 <td class="quantity">$ {{query.quantity|number_format(0, ',', '.')}}</td>
-                                {% if (role in ['devel', 'AX01', 'AD01'])%}
+                                {% if (role in ['devel', 'AX01', 'AD01', 'TR02'])%}
                                 <td class="text-end">
                                     <p class="quantity m-0 p-0">$ {{query.expected|number_format(0, ',', '.')}}</p>
                                 </td>

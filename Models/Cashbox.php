@@ -961,7 +961,7 @@ class CashboxModel {
         )[0];
     }
 
-    public static function pg_get_cashbox_balance($queried_by, $cashbox_id, $date_end, $quantity) {
+    public static function pg_get_cashbox_balance($cashbox_id, $date_end, $quantity) {
 
         $account = DB::select(
             "
@@ -982,6 +982,7 @@ class CashboxModel {
                     SELECT
                         $cashbox_id AS cashbox_id,
                         $quantity AS quantity,
+                        $account_id AS account,
                         (SUM(mcnvaldebi)-SUM(mcnvalcred))::INTEGER AS balance,
                         (SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity AS diff,
                         FLOOR(ABS((SUM(mcnvaldebi)-SUM(mcnvalcred))-$quantity)/10000)*10000 AS mindiff,
@@ -992,18 +993,23 @@ class CashboxModel {
                 $server
             );
 
-            DB::insert(
-                "
-                    INSERT INTO cashbox_queries (cashbox_id, date_end, quantity, expected, queried_by, query_date)
-                    VALUES ($cashbox_id, '$date_end', $quantity, ".$balance[0]['balance'].", $queried_by, NOW())
-                "
-            );
-
             return $balance;
         }
         else {
             return "No se puede consultar el estado";
         }
+    }
+
+    public static function log_balance_query($queried_by, $cashbox_id, $date_end, $quantity, $balance) {
+
+        DB::insert(
+            "
+                INSERT INTO cashbox_queries (cashbox_id, date_end, quantity, expected, queried_by, query_date)
+                VALUES ($cashbox_id, '$date_end', $quantity, $balance, $queried_by, NOW())
+            "
+        );
+
+        return $balance;
     }
 
     public static function get_movement($movement_id) {
