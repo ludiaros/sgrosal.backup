@@ -419,6 +419,10 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('all');
             $filter['groups'] = SalesGoalsModel::get_group_filter();
 
+            if (in_array($filter['user_role'], ['CL01'])) {
+                $filter['order'] = 'sales_goals_products.min_stock DESC';
+            }
+
             $goals = SalesGoalsModel::get_sales_goals_products($filter);
             $warehouses = SalesGoalsModel::get_warehouses_used($filter);
             $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter);
