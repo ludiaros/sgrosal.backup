@@ -39,7 +39,7 @@ class Controller {
                         }
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
 
                 case 'enable':
                     $status = TasksModel::enable_job($paths[3]);
@@ -51,7 +51,7 @@ class Controller {
                         ];
                     }
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
 
                 case 'disable':
                     $status = TasksModel::disable_job($paths[3]);
@@ -63,7 +63,7 @@ class Controller {
                         ];
                     }
                     echo "<script>window.history.go(-1);</script>";
-                break;
+                    break;
 
                 case 'add':
                     if (isset($_POST['action'])) {
@@ -90,14 +90,23 @@ class Controller {
                                     "title"=>"Guardado",
                                     "message"=>"Guardado correctamente."
                                 ];
-                            } else {
+                            }
+                            else {
                                 $_SESSION[$appname][$path]['alerts'][] = [
                                     "type"=>"danger",
                                     "title"=>"Error",
                                     "message"=>"Error al guardar."
                                 ];
                             }
-                            echo "<script>window.location.href = '$path';</script>";
+                            if ($_POST['action']=='CREATE') {
+                                unset($_SESSION[$appname][$path]['resume']);
+                                echo "<script>window.location.href = '$path';</script>";
+                            }
+                            if ($_POST['action']=='CONTINUE') {
+                                $_SESSION[$appname][$path]['resume']['worker_id'] = $_POST['worker_id'];
+                                $_SESSION[$appname][$path]['resume']['worker_name'] = $_POST['worker_name'];
+                                echo "<script>window.history.go(-1);</script>";
+                            }
                         }
                         else {
                             //ERROR MESSAGE
@@ -120,11 +129,14 @@ class Controller {
                         //$plants = PlantsModel::get_products($filter);
                         $plants = PlantsModel::pg_get_plants();
 
+                        $filter['worker_id'] = $_SESSION[$appname][$path]['resume']['worker_id'] ?? '';
+                        $filter['worker_name'] = $_SESSION[$appname][$path]['resume']['worker_name'] ?? '';
+
                         TasksViews::open_container($home, $path, $group, $title);
-                        TasksViews::form_add_task($path, $workers, $jobs, $plants);
+                        TasksViews::form_add_task($path, $filter, $workers, $jobs, $plants);
                         TasksViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'upload':
                     if (isset($_POST['action'])) {
@@ -135,7 +147,7 @@ class Controller {
                         TasksViews::form_upload_prices($path);
                         TasksViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'edit':
                     if (isset($_POST['action'])) {
@@ -194,7 +206,7 @@ class Controller {
                         TasksViews::form_edit_task($path, $task[0], $workers, $jobs, $plants);
                         TasksViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'view':
                     $task = TasksModel::get_task($paths[3]);
@@ -202,7 +214,7 @@ class Controller {
                     TasksViews::open_container($home, $path, $group, $title);
                     TasksViews::form_view_task($path, $task[0]);
                     TasksViews::close_container();
-                break;
+                    break;
 
                 case 'jobs':
                     if (isset($_POST['action'])) {
@@ -260,7 +272,7 @@ class Controller {
                         TasksViews::form_configure_jobs($path, $jobs, $job);
                         TasksViews::close_container();
                     }
-                break;
+                    break;
 
                 case 'approve':
                     $status = TasksModel::approve_task($_SESSION[$appname]['profile']['id'], $paths[3]);
@@ -278,11 +290,44 @@ class Controller {
                         ];
                     }
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
+
+                case 'delete':
+                    $task = TasksModel::get_task($paths[3]);
+
+                    if ($_SESSION[$appname]['profile']['id']==$task[0]['created_by'] && $task[0]['elapsed']<900) {
+                        $status = TasksModel::delete_task(
+                            $_SESSION[$appname]['profile']['id'],
+                            $task[0]['task_id']
+                        );
+                        if ($status) {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"warning",
+                                "title"=>"Alerta",
+                                "message"=>"Se ha eliminado eliminado el registro."
+                            ];
+                        }
+                        else {
+                            $_SESSION[$appname][$path]['alerts'][] = [
+                                "type"=>"danger",
+                                "title"=>"Error",
+                                "message"=>"No se pudo eliminar el registro."
+                            ];
+                        }
+                    }
+                    else {
+                        $_SESSION[$appname][$path]['alerts'][] = [
+                            "type"=>"danger",
+                            "title"=>"Error",
+                            "message"=>"No se pudo eliminar el registro."
+                        ];
+                    }
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
 
                 default:
                     echo "<script>window.location.href = '$path';</script>";
-                break;
+                    break;
             }
         }
         else {
@@ -307,7 +352,7 @@ class Controller {
             TasksViews::open_container($home, $path, $group, $title);
             TasksViews::form_actions($path, $actions);
             TasksViews::form_filter($path, $filter);
-            TasksViews::list_tasks($path, $tasks, $actions);
+            TasksViews::list_tasks($path, $tasks, $filter, $actions);
             //TasksViews::form_pagination($path);
             TasksViews::close_container();
         }

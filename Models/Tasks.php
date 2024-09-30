@@ -177,7 +177,7 @@ class TasksModel {
 
     public static function delete_task($deleted_by, $task_id) {
 
-        DB::update(
+        return DB::update(
             "
                 UPDATE tasks
                 SET status=6, updated_by=$deleted_by, update_date=NOW()
@@ -318,12 +318,13 @@ class TasksModel {
                     tasks.observations,
                     tasks.calification,
                     user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name,
-                    user_accounts.username,
+                    tasks.created_by, user_accounts.username,
                     jobs.job_id, jobs.internal_code, jobs.job_description, jobs.price,
                     tasks.plant_id, tasks.plant_from_id,
                     products_from.packing AS packing_from,
                     products_to.packing AS packing_to,
-                    products_to.shortname AS common_name
+                    products_to.shortname AS common_name,
+                    TIME_TO_SEC(TIMEDIFF(NOW(), tasks.creation_date)) AS elapsed
                 FROM tasks
                 LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=tasks.created_by
@@ -337,7 +338,46 @@ class TasksModel {
         );
     }
 
-    public static function get_tasks($filter=null, $where="1", $order_by='tasks.task_id DESC') {
+    public static function get_tasks($filter=null) {
+
+        $where = self::get_filter_query($filter);
+        $order = "tasks.task_id DESC";
+
+        return DB::select(
+            "
+                SELECT
+                    tasks.task_id, tasks.day, tasks.creation_date,
+                    tasks.seccion, tasks.seccion_origen, tasks.mesa,
+                    tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
+                    tasks.cantidad_usada,
+                    tasks.observations,
+                    tasks.calification,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    tasks.created_by, user_accounts.username,
+                    jobs.internal_code, jobs.job_description, jobs.modifier, tasks.precio_unidad AS price,
+                    tasks.plant_id, tasks.plant_from_id,
+                    products_from.packing AS packing_from,
+                    products_to.packing AS packing_to,
+                    products_to.shortname AS common_name,
+                    TIME_TO_SEC(TIMEDIFF(NOW(), tasks.creation_date)) AS elapsed,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM tasks
+                LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=tasks.created_by
+                LEFT JOIN jobs ON jobs.job_id=tasks.job_id
+                LEFT JOIN products AS products_from ON products_from.product_id=tasks.plant_from_id
+                LEFT JOIN products AS products_to ON products_to.product_id=tasks.plant_id
+                LEFT JOIN plant_products ON plant_products.product_id=products_from.product_id
+                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=tasks.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+    public static function get_filter_query($filter) {
+
+        $where = "1";
 
         if ($filter!=null) {
 
@@ -445,36 +485,7 @@ class TasksModel {
             }
         }
 
-        return DB::select(
-            "
-                SELECT
-                    tasks.task_id, tasks.day, tasks.creation_date,
-                    tasks.seccion, tasks.seccion_origen, tasks.mesa,
-                    tasks.cantidad_ingresada, tasks.cantidad_unidades, tasks.cantidad_unidades*tasks.precio_unidad as total,
-                    tasks.cantidad_usada,
-                    tasks.observations,
-                    tasks.calification,
-                    user_data.document_type, user_data.document_number, user_data.name,
-                    user_accounts.username,
-                    jobs.internal_code, jobs.job_description, jobs.modifier, tasks.precio_unidad AS price,
-                    tasks.plant_id, tasks.plant_from_id,
-                    products_from.packing AS packing_from,
-                    products_to.packing AS packing_to,
-                    products_to.shortname AS common_name,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM tasks
-                LEFT JOIN user_data ON user_data.user_data_id=tasks.worker_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=tasks.created_by
-                LEFT JOIN jobs ON jobs.job_id=tasks.job_id
-                LEFT JOIN products AS products_from ON products_from.product_id=tasks.plant_from_id
-                LEFT JOIN products AS products_to ON products_to.product_id=tasks.plant_id
-                LEFT JOIN plant_products ON plant_products.product_id=products_from.product_id
-                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=tasks.status
-                WHERE $where
-                ORDER BY $order_by
-            "
-        );
+        return $where;
     }
 }
 ?>

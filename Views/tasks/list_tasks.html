@@ -27,7 +27,7 @@
                 </td>
                 <td class="text-nowrap">
                     <p class="fw-semibold m-0 p-0">{{task.document_type}} {{task.document_number}}</p>
-                    <p class="m-0 p-0">{{task.name}}</p>
+                    <p class="m-0 p-0">{{task.name|raw}}</p>
                 </td>
                 <td class="text-nowrap">
                     <p class="fw-semibold m-0 p-0">{{task.internal_code}}</p>
@@ -57,6 +57,12 @@
                     </a>
                     {% endif %}
                     {% endfor %}
+
+                    {% if ((filter.user_id == task.created_by and task.elapsed < 900)) %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/delete/{{task.task_id}}" title="Eliminar tarea">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}

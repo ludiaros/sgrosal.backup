@@ -28,7 +28,7 @@ class TasksViews extends View {
         ";
     }
 
-    public static function form_add_task($path, $workers, $jobs, $plants) {
+    public static function form_add_task($path, $filter, $workers, $jobs, $plants) {
 
         $loader = new FilesystemLoader(__DIR__ . '/tasks');
         $twig = new Environment($loader);
@@ -37,6 +37,7 @@ class TasksViews extends View {
             'form_add_task.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'workers' => $workers,
                 'jobs' => $jobs,
                 'plants' => $plants
@@ -150,7 +151,7 @@ class TasksViews extends View {
         );
     }
 
-    public static function list_tasks($path, $tasks, $actions) {
+    public static function list_tasks($path, $tasks, $filter, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/tasks');
         $twig = new Environment($loader);
@@ -160,6 +161,7 @@ class TasksViews extends View {
             [
                 'path' => $path,
                 'tasks' => $tasks,
+                'filter' => $filter,
                 'actions' => $actions
             ]
         );
