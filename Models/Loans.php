@@ -369,7 +369,7 @@ class LoansModel {
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status),
                     loans.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 161, IF(loans.status=161, 160, loans.status))
-                WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0
+                WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0 AND loans.status<162
             "
         );
     }
