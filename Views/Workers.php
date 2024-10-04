@@ -71,7 +71,7 @@ class WorkersViews extends View {
         );
     }
 
-    public static function form_contracts($path, $worker, $workers, $contracts, $observations, $contract_types, $departments) {
+    public static function form_contracts($path, $contract, $workers, $contracts, $observations, $contract_types, $departments) {
 
         $loader = new FilesystemLoader(__DIR__ . '/workers');
         $twig = new Environment($loader);
@@ -80,7 +80,7 @@ class WorkersViews extends View {
             'form_contracts.html',
             [
                 'path' => $path,
-                'worker' => $worker,
+                'contract' => $contract,
                 'workers' => $workers,
                 'contracts' => $contracts,
                 'observations' => $observations,
@@ -97,7 +97,7 @@ class WorkersViews extends View {
         $period_init = (date('Y')+0)."-".explode('-', $worker['start_date'] ?? '')[0]."/".(date('Y')+1)."-".explode('-', $worker['start_date']  ?? '')[0];
 
         $period_end = (date('Y')+1)."-".explode('-', $worker['start_date'] ?? '')[0]."/".(date('Y')+2)."-".explode('-', $worker['start_date'] ?? '')[0];
-        
+
         parent::$html .= $twig->render(
             'form_vacations.html',
             [

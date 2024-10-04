@@ -48,7 +48,7 @@ class WorkersModel {
             $new_workers[$worker['document_number']] = "
                 (
                     'C.C.',
-                    '".$worker['document_number']."',
+                    '".trim($worker['document_number'])."',
                     '".htmlentities(trim($worker['name']))."',
                     '',
                     '',
@@ -81,9 +81,9 @@ class WorkersModel {
                     birth_date='".$worker['birth_date']."',
                     is_client='".$worker['is_client']."',
                     is_provider='".$worker['is_provider']."',
-                    is_employee='".$worker['is_employee']."'
+                    is_employee=".($worker['is_employee']>0 ? 1 : 0)."
                 WHERE
-                    document_number='".$worker['document_number']."'
+                    document_number='".trim($worker['document_number'])."'
             ";
         }
 
@@ -239,7 +239,7 @@ class WorkersModel {
     }
 
     public static function add_contract($created_by, $document_number, $department_id, $position_name, $wage, $start_date, $end_date, $contract_type_id, $eps, $afp, $ccf, $arp, $risk_level) {
-DB::set_debug(true);
+
         DB::insert(
             "
                 INSERT INTO contracts (
@@ -454,7 +454,7 @@ DB::set_debug(true);
             "
                 SELECT
                     contracts.contract_id,
-                    user_data.document_type, contracts.document_number, user_data.name,
+                    user_data.user_data_id AS worker_id, user_data.document_type, contracts.document_number, user_data.name,
                     contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level,
                     contracts.start_date, contracts.end_date,
                     contracts.position_name, contracts.wage,
@@ -512,7 +512,7 @@ DB::set_debug(true);
             "
                 SELECT
                     contracts.contract_id,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id AS worker_id, user_data.document_type, user_data.document_number, user_data.name,
                     contracts.eps, contracts.afp, contracts.ccf, contracts.arp, contracts.risk_level,
                     contracts.start_date, contracts.end_date,
                     contracts.position_name, contracts.wage,

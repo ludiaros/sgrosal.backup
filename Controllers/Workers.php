@@ -1,15 +1,10 @@
 <?php
-error_reporting(-1);
+class Controller {
 
-class Controller
-{
-
-    public static function _construct()
-    {
+    public function _construct() {
     }
 
-    public static function start($home, $module, $paths, $appname)
-    {
+    public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
         include_once("./Models/Workers.php");
@@ -265,26 +260,27 @@ class Controller
                             );
                             echo "<script>window.history.go(-1);</script>";
                         }
-                    } else {
+                    }
+                    else {
                         if (isset($paths[3])) {
-                            $worker = WorkersModel::get_worker($paths[3]);
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                            $contract = WorkersModel::get_contract($paths[3]);
+                            $worker = WorkersModel::get_worker($contract[0]['worker_id']);
+
                             $filter['employee'] = true;
-                            $filter['worker_id'] = $worker[0]['document_number'];
                             $contracts = WorkersModel::get_contracts($filter);
-                            $filter['worker_id'] = $worker[0]['user_data_id'];
-                            $filter['worker'] = $worker[0]['user_data_id'];
 
                             $observations = WorkersModel::get_observations($filter);
                             $contract_types = WorkersModel::get_contract_types();
                             $departments = WorkersModel::get_departments();
 
-
                             WorkersViews::open_container($home, $path, $group, $title);
-                            WorkersViews::form_contracts($path, $worker[0], null, $contracts, $observations, $contract_types, $departments);
+                            WorkersViews::form_contracts($path, $contract[0], null, $contracts, $observations, $contract_types, $departments);
                             WorkersViews::close_container();
-                        } else {
+                        }
+                        else {
                             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                             $filter['employee'] = true;
