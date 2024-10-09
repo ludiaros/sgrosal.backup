@@ -105,7 +105,7 @@ class Controller {
                             if ($_POST['action']=='CONTINUE') {
                                 $_SESSION[$appname][$path]['resume']['worker_id'] = $_POST['worker_id'];
                                 $_SESSION[$appname][$path]['resume']['worker_name'] = $_POST['worker_name'];
-                                echo "<script>window.history.go(-1);</script>";
+                                echo "<script>window.location.href = '$path/add';</script>";
                             }
                         }
                         else {
