@@ -254,8 +254,16 @@ class AccountsModel {
                 break;*/
             }
 
-            if (isset($filter['reference_uuid']) && $filter['reference_uuid']!='') {
-                $where .= " AND transactions.reference_uuid='".$filter['reference_uuid']."'";
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND transactions.transaction_date>='".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND transactions.transaction_date<='".$filter['date_end']."'";
+            }
+
+            if (isset($filter['account']) && $filter['account']!='') {
+                $where .= " AND transactions.account_id='".$filter['account_id']."'";
             }
 
             if (isset($filter['worker']) && $filter['worker']!='') {
@@ -266,6 +274,18 @@ class AccountsModel {
                         user_data.document_number LIKE '%".$filter['worker']."%'
                     )
                 ";
+            }
+
+            if (isset($filter['department']) && $filter['department']!=null && count($filter['department'])>0) {
+                $where .= " AND transactions.department_id IN (".implode(',', $filter['department']).")";
+            }
+
+            if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
+                $where .= " AND transactions.status IN (".implode(',', $filter['status']).")";
+            }
+
+            if (isset($filter['reference_uuid']) && $filter['reference_uuid']!='') {
+                $where .= " AND transactions.reference_uuid='".$filter['reference_uuid']."'";
             }
         }
 

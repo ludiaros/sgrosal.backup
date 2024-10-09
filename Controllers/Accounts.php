@@ -153,6 +153,41 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'xls':
+                    $session = $_SESSION[$appname];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+
+                    $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [2];
+                    $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+                    $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
+                    $filter['account']      = isset($session[$path]['filter']['account'])       ? $session[$path]['filter']['account']      : '';
+                    $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+                    $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+                    $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
+                    $filter['group']        = isset($session[$path]['filter']['group'])         ? $session[$path]['filter']['group']        : 'transactions.document_number';
+
+                    $_SESSION['export']['data'] = AccountsModel::get_transactions($filter);
+                    $_SESSION['export']['settings']['columns'] = [
+                        ['id'=>'A', 'title'=>'ID', 'field'=>'transaction_id'],
+                        ['id'=>'B', 'title'=>'FECHA', 'field'=>'transaction_date'],
+                        ['id'=>'C', 'title'=>'VINCULADO', 'field'=>'requested_by'],
+                        ['id'=>'D', 'title'=>'CUENTA', 'field'=>'account_id'],
+                        ['id'=>'E', 'title'=>'DÉBITO', 'field'=>'debit'],
+                        ['id'=>'F', 'title'=>'CRÉDITO', 'field'=>'credit'],
+                        ['id'=>'G', 'title'=>'SALDO', 'function'=>'=I%1%-J%1%'],
+                        ['id'=>'H', 'title'=>'DETALLES', 'field'=>'details'],
+                        ['id'=>'I', 'title'=>'ÁREA', 'field'=>'department_name'],
+                        ['id'=>'J', 'title'=>'REPORTÓ', 'field'=>'created_by']
+                    ];
+                    $_SESSION['export']['filename'] = "ESTADO_CUENTA_";
+                    $_SESSION['export']['settings']['title'] = "A1:J1";
+                    $_SESSION['export']['settings']['money'] = "E:G";
+
+                    header("Location: ../../export/index.php?type=export");
+                    break;
+
                 default:
                     echo "<script>window.location.href = '$path';</script>";
                     break;
