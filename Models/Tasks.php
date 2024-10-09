@@ -264,6 +264,11 @@ class TasksModel {
                     ";
                 break;
 
+        case 'TR02':
+                    $where .= "
+                    ";
+                break;
+
                 default:
                     $where .= " AND false";
             }
@@ -392,29 +397,38 @@ class TasksModel {
                     $where .= "
                         AND jobs.department_id=5
                     ";
-                break;
+                    break;
 
                 case 'AP01':
                     $where .= "
                         AND jobs.department_id=5
                     ";
-                break;
+                    break;
 
                 case 'IA02':
                     $where .= "
                         AND jobs.department_id=5
                     ";
-                break;
+                    break;
 
                 case 'AX01':
                     $where .= "
                     ";
-                break;
+                    break;
 
                 case 'HR01':
                     $where .= "
                     ";
-                break;
+                    break;
+
+                case 'TR02':
+                    $where .= "
+                        AND (
+                            tasks.created_by=".$filter['user_id']." AND
+                            jobs.department_id=3
+                        )
+                    ";
+                    break;
 
                 default:
                     $where .= " AND false";
