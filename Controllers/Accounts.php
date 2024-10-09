@@ -176,7 +176,7 @@ class Controller {
                         ['id'=>'D', 'title'=>'CUENTA', 'field'=>'account_id'],
                         ['id'=>'E', 'title'=>'DÉBITO', 'field'=>'debit'],
                         ['id'=>'F', 'title'=>'CRÉDITO', 'field'=>'credit'],
-                        ['id'=>'G', 'title'=>'SALDO', 'function'=>'=I%1%-J%1%'],
+                        ['id'=>'G', 'title'=>'SALDO', 'function'=>'=E%1%-F%1%'],
                         ['id'=>'H', 'title'=>'DETALLES', 'field'=>'details'],
                         ['id'=>'I', 'title'=>'ÁREA', 'field'=>'department_name'],
                         ['id'=>'J', 'title'=>'REPORTÓ', 'field'=>'created_by']
@@ -184,6 +184,15 @@ class Controller {
                     $_SESSION['export']['filename'] = "ESTADO_CUENTA_";
                     $_SESSION['export']['settings']['title'] = "A1:J1";
                     $_SESSION['export']['settings']['money'] = "E:G";
+
+                    $_SESSION['export']['settings']['totals'] = [
+                        'title'=>'D%1%',
+                        'columns'=>[
+                            'E'=>'=SUM(E2:E%1%)',
+                            'F'=>'=SUM(F2:F%1%)',
+                            'G'=>'=SUM(G2:G%1%)'
+                        ]
+                    ];
 
                     header("Location: ../../export/index.php?type=export");
                     break;
