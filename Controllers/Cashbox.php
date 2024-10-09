@@ -260,9 +260,9 @@ class Controller {
                                 if (is_array($balance) && count($balance)>0) {
                                     CashboxModel::log_balance_query(
                                         $_SESSION[$appname]['profile']['id'],
-                                        $cashbox_id,
-                                        $date_end,
-                                        $quantity,
+                                        $_POST['account'],
+                                        $_POST['date_end'],
+                                        $_POST['quantity'],
                                         $balance[0]['balance']
                                     );
                                 }
