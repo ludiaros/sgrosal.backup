@@ -323,9 +323,14 @@ class PayrollModel {
         );
     }
 
-    public static function get_payroll_resume($payroll_id) {
+    public static function get_payroll_resume($payroll_id, $order="user_data.name") {
 
-        $where = "payroll_resume.payroll_id=$payroll_id";
+        if (is_array($payroll_id)) {
+            $where = "payroll_resume.payroll_id IN (".implode(',', $payroll_id).")";
+        }
+        else {
+            $where = "payroll_resume.payroll_id=$payroll_id";
+        }
 
         return DB::select(
             "
@@ -339,6 +344,7 @@ class PayrollModel {
                 LEFT JOIN user_data ON user_data.user_data_id=payroll_resume.worker_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=payroll_resume.status
                 WHERE $where
+                ORDER BY $order
             "
         );
     }
