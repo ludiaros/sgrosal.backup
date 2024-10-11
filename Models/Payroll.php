@@ -26,6 +26,11 @@ class PayrollModel {
 
             switch ($filter['user_role']) {
 
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+
                 case 'SP01':
                     $where .= "
                         AND jobs.department_id=5
@@ -40,6 +45,12 @@ class PayrollModel {
 
                 case 'HR01':
                     $where .= "
+                    ";
+                break;
+
+                case 'TR02':
+                    $where .= "
+                        AND jobs.department_id=3
                     ";
                 break;
 
@@ -282,6 +293,12 @@ class PayrollModel {
                     ";
                 break;
 
+                case 'TR02':
+                    $where .= "
+                        AND jobs.department_id=3
+                    ";
+                break;
+
                 default:
                     $where .= " AND false";
             }
@@ -391,6 +408,12 @@ class PayrollModel {
 
                 case 'HR01':
                     $where .= "
+                    ";
+                break;
+
+                case 'TR02':
+                    $where .= "
+                        AND payroll.created_by=".$filter['user_id']."
                     ";
                 break;
 
