@@ -15,9 +15,9 @@ class View {
         self::$html .= $html;
     }
 
-    public static function render($dir, $template, $context) {
+    public static function render($root, $template, $context) {
 
-        $loader = new FilesystemLoader(__DIR__ . "/$dir");
+        $loader = new FilesystemLoader(__DIR__ . "/$root");
         $twig = new Environment($loader);
 
         self::$html .= $twig->render($template, $context);
