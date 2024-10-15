@@ -193,5 +193,13 @@ class View {
             </div>
         ";
     }
+
+    public static function load($root, $template, $context) {
+
+        $loader = new FilesystemLoader(__DIR__ . $root);
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render($template, $context);
+    }
 }
 ?>
