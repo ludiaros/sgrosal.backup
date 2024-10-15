@@ -15,12 +15,12 @@ class View {
         self::$html .= $html;
     }
 
-    public static function render($dir, $template, $args) {
+    public static function render($dir, $template, $context) {
 
         $loader = new FilesystemLoader(__DIR__ . "/$dir");
         $twig = new Environment($loader);
 
-        self::$html .= $twig->render($template, $args);
+        self::$html .= $twig->render($template, $context);
     }
 
     public static function pre($html) {
@@ -192,14 +192,6 @@ class View {
         self::$html .= "
             </div>
         ";
-    }
-
-    public static function load($root, $template, $context) {
-
-        $loader = new FilesystemLoader(__DIR__ . $root);
-        $twig = new Environment($loader);
-
-        self::$html .= $twig->render($template, $context);
     }
 }
 ?>
