@@ -6,11 +6,11 @@ require __DIR__ . '/../vendor/autoload.php';
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
-class ReportViews extends View {
+class TaskReportViews extends View {
 
     public static function form_view_task($path, $task) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $loader = new FilesystemLoader(__DIR__ . '/task_reports');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -64,7 +64,7 @@ class ReportViews extends View {
 
     public static function form_filter($path, $filter, $workers, $jobs) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $loader = new FilesystemLoader(__DIR__ . '/task_reports');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -205,7 +205,7 @@ class ReportViews extends View {
 
     public static function list_tasks($path, $tasks, $actions) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $loader = new FilesystemLoader(__DIR__ . '/task_reports');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(

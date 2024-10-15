@@ -9,10 +9,10 @@ class Controller {
     public static function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
-        include_once("./Models/Reports.php");
+        include_once("./Models/TaskReports.php");
         include_once("./Models/Tasks.php");
         include_once("./Models/Workers.php");
-        include_once("./Views/Reports.php");
+        include_once("./Views/TaskReports.php");
 
         $path = $module['path'];
         $group = $module['group'];
@@ -47,15 +47,15 @@ class Controller {
                 case 'view':
                     $task = TasksModel::get_task($paths[3]);
 
-                    ReportViews::open_container($home, $path, $group, $title);
-                    ReportViews::form_view_task($path, $task[0]);
-                    ReportViews::close_container();
+                    TaskReportViews::open_container($home, $path, $group, $title);
+                    TaskReportViews::form_view_task($path, $task[0]);
+                    TaskReportViews::close_container();
                     break;
 
                 case 'pdf':
-                    ReportViews::open_container($home, $path, $group, $title);
-                    ReportViews::pdf_export($path);
-                    ReportViews::close_container();
+                    TaskReportViews::open_container($home, $path, $group, $title);
+                    TaskReportViews::pdf_export($path);
+                    TaskReportViews::close_container();
                     //header("Location: ../export");
                     break;
 
@@ -96,19 +96,19 @@ class Controller {
             $paginator = Utilities::get_pagination($page, $pages, $tasks);
             $paged_tasks = $paginator['slice'];
 
-            ReportViews::open_container($home, $path, $group, $title);
-            ReportViews::form_actions($path, $actions);
-            ReportViews::form_filter($path, $filter, $workers, $jobs);
-            ReportViews::list_tasks($path, $paged_tasks, $actions);
-            ReportViews::form_pagination($path, $paginator);
-            ReportViews::close_container();
+            TaskReportViews::open_container($home, $path, $group, $title);
+            TaskReportViews::form_actions($path, $actions);
+            TaskReportViews::form_filter($path, $filter, $workers, $jobs);
+            TaskReportViews::list_tasks($path, $paged_tasks, $actions);
+            TaskReportViews::form_pagination($path, $paginator);
+            TaskReportViews::close_container();
 
             $_SESSION['export']['data'] = $tasks;
             $_SESSION['export']['from'] = $filter['date_ini'];
             $_SESSION['export']['to'] = $filter['date_end'];
         }
 
-        return ReportViews::output(true);
+        return TaskReportViews::output(true);
     }
 }
 ?>

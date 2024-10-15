@@ -92,7 +92,6 @@ if (isset($paths[1])) {
                 include"./Models/Licenses.php";
                 include"./Models/Plants.php";
                 include"./Models/Tasks.php";
-                include"./Models/Reports.php";
 
                 $filter['user_role'] = $session['profile']['role'];
                 $filter['user_id'] = $session['profile']['id'];
@@ -163,6 +162,7 @@ if (isset($paths[1])) {
                         $data['license']['worker_id'],
                         $data['license']['start_date'],
                         $data['license']['end_date'],
+                        0,
                         $data['license']['type'].($data['license']['payed']==false ? "" : " remunerada"),
                         $data['license']['motive'],
                         "",
@@ -181,6 +181,7 @@ if (isset($paths[1])) {
                         $data['license']['worker_id'],
                         $data['license']['start_date'],
                         $data['license']['end_date'],
+                        0,
                         $data['license']['type'].($data['license']['payed']==false ? "" : " pagado"),
                         trim($data['license']['motive']),
                         "",

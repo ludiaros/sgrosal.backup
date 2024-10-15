@@ -1,7 +1,7 @@
 ﻿<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
-class ReportModel {
+class TaskReportModel {
 
     public static function get_movement_types($filter=null, $where="1") {
 
