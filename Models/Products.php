@@ -361,11 +361,33 @@ class ProductsModel {
 
     public static function get_warehouses($filter=null) {
 
+        $where = "status=2";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'PR01':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                    break;
+            }
+        }
+
         return DB::select(
             "
                 SELECT warehouse_id, warehouse_reference, warehouse_name
                 FROM warehouses
-                WHERE status=2
+                WHERE $where
             "
         );
     }
@@ -389,7 +411,7 @@ class ProductsModel {
     public static function get_price_catalogs() {
 
         $where = "1";
-        $order = "price_catalogs.catalog_name ASC";
+        $order = "price_catalogs.order_by DESC, price_catalogs.catalog_name ASC";
 
         return DB::select(
             "

@@ -4,6 +4,44 @@ require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php"
 
 class SalesGoalsModel {
 
+    public static function get_mng_template($order_id, $products): array {
+
+        return [
+            'filename' => 'PEDIDO_'.$order_id,
+            'data' => $products,
+            'settings' => [
+                'title' => "A1:Y1",
+                'number' => "R:X",
+                'columns'=> [
+                    ['id'=>'A', 'title'=>'DOCRESPAL2.N15', 'type'=>'n', 'default'=>'0'],
+                    ['id'=>'B', 'title'=>'VINCULADO.C15', 'type'=>'s', 'field'=>'client'],
+                    ['id'=>'C', 'title'=>'SUCVIN.C3', 'type'=>'s', 'default'=>'.'],
+                    ['id'=>'D', 'title'=>'FORMAPAGO.C10', 'type'=>'s', 'default'=>'0101'],
+                    ['id'=>'E', 'title'=>'PLAZO.N10', 'type'=>'n', 'default'=>'0'],
+                    ['id'=>'F', 'title'=>'FECHAENT.C10', 'type'=>'s', 'field'=>'order_date'],
+                    ['id'=>'G', 'title'=>'VENDEDOR.C5', 'type'=>'s', 'default'=>'.'],
+                    ['id'=>'H', 'title'=>'CCOSTO.C10', 'type'=>'s', 'default'=>'RO'],
+                    ['id'=>'I', 'title'=>'SUCURS.C5', 'type'=>'s', 'default'=>'.'],
+                    ['id'=>'J', 'title'=>'DESTINO.C10', 'type'=>'s', 'default'=>'.'],
+                    ['id'=>'K', 'title'=>'COBRADOR.C5', 'type'=>'s', 'default'=>'.'],
+                    ['id'=>'L', 'title'=>'ZONA.C5', 'type'=>'s', 'default'=>'999  '],
+                    ['id'=>'M', 'title'=>'CATALOGO.C5', 'type'=>'s', 'field'=>'catalog_id'],
+                    ['id'=>'N', 'title'=>'BODEGA.C5', 'type'=>'s', 'default'=>'RO03'],
+                    ['id'=>'O', 'title'=>'PRODUCTO.C15', 'type'=>'s', 'field'=>'product_id'],
+                    ['id'=>'P', 'title'=>'LOTEPRO.C12', 'type'=>'s', 'default'=>'.'],
+                    ['id'=>'Q', 'title'=>'UNIMED.C4', 'type'=>'s', 'field'=>'unit'],
+                    ['id'=>'R', 'title'=>'CANTIDAD.N15', 'type'=>'n', 'field'=>'requested'],
+                    ['id'=>'S', 'title'=>'CANTI2.N16', 'type'=>'n', 'default'=>'0'],
+                    ['id'=>'T', 'title'=>'PRECIOBASE.N15', 'type'=>'n', 'field'=>'price'],
+                    ['id'=>'U', 'title'=>'DCTO1.N7', 'type'=>'n', 'default'=>'0'],
+                    ['id'=>'V', 'title'=>'DCTO2.N7', 'type'=>'n', 'default'=>'0'],
+                    ['id'=>'W', 'title'=>'DCTO4.N15', 'type'=>'n', 'default'=>'0'],
+                    ['id'=>'X', 'title'=>'PRECIOVTA.N15', 'type'=>'n', 'field'=>'price'],
+                    ['id'=>'Y', 'title'=>'DETALLE.C100', 'type'=>'s', 'default'=>'.']
+                ],
+            ]
+        ];
+    }
     public static function add_sales_goals($salesman_id, $warehouse_id, $created_by, $sales_goals) {
 
         $status = DB::insert(
@@ -405,9 +443,29 @@ class SalesGoalsModel {
         );
     }
 
-    public static function get_stock_orders() {
+    public static function get_stock_orders($filter=null) {
 
         $where = "stock_orders.status=3";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'PR01':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND warehouses.manager=".$filter['user_id']."
+                    ";
+                    break;
+            }
+        }
 
         return DB::select(
             "
@@ -528,11 +586,11 @@ class SalesGoalsModel {
         );
     }
 
-    public static function get_filter_query($filter) {
+    public static function get_filter_query($filter): string {
 
         $where = "1";
 
-        if ($filter != null) {
+        if ($filter!=null) {
 
             switch ($filter['user_role']) {
 

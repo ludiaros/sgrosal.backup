@@ -3,7 +3,7 @@ class Controller {
     public function __construct() {
     }
 
-    public function start($home, $module, $paths, $appname) {
+    public function start(string $home, array $module, array $paths, string $appname) {
 
         include_once('./Models/Utilities.php');
         include_once('./Models/Products.php');
@@ -144,7 +144,7 @@ class Controller {
                     $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
 
                     $filter['salesmen_options'] = SalesGoalsModel::get_salesmen();
-                    $filter['warehouses_options'] = ProductsModel::get_warehouses();
+                    $filter['warehouses_options'] = ProductsModel::get_warehouses($filter);
                     $filter['status_options'] = Utilities::get_status_descriptions('all');
 
                     $sales_goals = SalesGoalsModel::get_sales_goals($filter);
@@ -155,10 +155,6 @@ class Controller {
                     break;
 
                 case 'order':
-                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
-                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
-                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
                             SalesGoalsModel::add_stock_order(
@@ -175,95 +171,109 @@ class Controller {
                         if ($_POST['action']=='SEARCH') {
                             $_SESSION[$appname][$path]['resume']['warehouse_id'] = $_POST['warehouse_id'];
                             $_SESSION[$appname][$path]['resume']['catalog_id'] = $_POST['catalog_id'];
-                            $_SESSION[$appname][$path]['resume']['order_date'] = $_POST['order_date'];
-                            $_SESSION[$appname][$path]['resume']['details'] = $_POST['details'];
+                            $_SESSION[$appname][$path]['resume']['order_date'] = $_POST['order_date'] ?? date('Y-m-d');
+                            $_SESSION[$appname][$path]['resume']['details'] = $_POST['details'] ?? '';
                             echo "<script>window.history.go(-1);</script>";
                         }
                     }
                     else {
                         if (isset($paths[3])) {
-                            if ($paths[3]=='add') {
+                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                            switch ($paths[3]) {
+                                case 'add':
+                                    $resume = $_SESSION[$appname][$path]['resume'] ?? [];
+                                    $warehouses = ProductsModel::get_warehouses($filter);
+                                    $catalogs = ProductsModel::get_price_catalogs();
+                                    $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
+                                    $resume['catalog_id'] = $resume['catalog_id'] ?? $catalogs[19]['catalog_id'];
 
-                                $resume = $_SESSION[$appname][$path]['resume'] ?? [];
-                                $warehouses = ProductsModel::get_warehouses();
-                                $catalogs = ProductsModel::get_price_catalogs();
-                                $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
-                                $resume['catalog_id'] = $resume['catalog_id'] ?? $catalogs[19]['catalog_id'];
+                                    ProductsModel::update_prices($resume['catalog_id']);
+                                    ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
 
-                                ProductsModel::update_prices($resume['catalog_id']);
-                                ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
+                                    $filter['warehouses'] = [$resume['warehouse_id']];
+                                    $filter['catalog'] = $resume['catalog_id'];
+                                    $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
+                                    $products = SalesGoalsModel::get_sales_goals_products($filter);
+                                    $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
+                                    $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
 
-                                $filter['warehouses'] = [$resume['warehouse_id']];
-                                $filter['catalog'] = $resume['catalog_id'];
-                                $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
-                                $products = SalesGoalsModel::get_sales_goals_products($filter);
-                                $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
-                                $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
+                                    SalesGoalsViews::open_container($home, $path, $group, $title);
+                                    SalesGoalsViews::render(
+                                        './sales_goals',
+                                        'form_add_stock_order.html',
+                                        ['path'=>$path, 'resume'=>$resume, 'warehouses'=>$warehouses, 'catalogs'=>$catalogs, 'products'=>$products, 'stocks'=>$stocks]
+                                    );
+                                    SalesGoalsViews::close_container();
+                                    break;
 
-                                SalesGoalsViews::open_container($home, $path, $group, $title);
-                                SalesGoalsViews::form_add_stock_order($path, $resume, $warehouses, $catalogs, $products, $stocks);
-                                SalesGoalsViews::close_container();
-                            }
-                            else {
-                                $orders = SalesGoalsModel::get_stock_orders();
+                                case 'simulate':
+                                    $resume = $_SESSION[$appname][$path]['resume'] ?? [];
+                                    $warehouses = ProductsModel::get_warehouses($filter);
+                                    $catalogs = ProductsModel::get_price_catalogs();
+                                    $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
+                                    $resume['catalog_id'] = $resume['catalog_id'] ?? $catalogs[19]['catalog_id'];
 
-                                ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
-                                $order = SalesGoalsModel::get_stock_order($paths[3])[0] ?? [];
-                                ProductsModel::update_prices($order['catalog_id']);
-                                $products = SalesGoalsModel::get_stock_products($paths[3]);
+                                    ProductsModel::update_prices($resume['catalog_id']);
+                                    ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
 
-                                SalesGoalsViews::open_container($home, $path, $group, $title);
-                                SalesGoalsViews::form_stock_orders($path, $orders, $order, $products);
-                                SalesGoalsViews::close_container();
+                                    $filter['warehouses'] = [$resume['warehouse_id']];
+                                    $filter['catalog'] = $resume['catalog_id'];
+                                    $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
+                                    $products = SalesGoalsModel::get_sales_goals_products($filter);
+                                    $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
+                                    $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
 
-                                if (isset($paths[4])) {
-                                    if ($paths[4]=='print') {
-                                        echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                                    SalesGoalsViews::open_container($home, $path, $group, $title);
+                                    SalesGoalsViews::render(
+                                        './sales_goals',
+                                        'form_simulate_stock_order.html',
+                                        ['path'=>$path, 'resume'=>$resume, 'warehouses'=>$warehouses, 'catalogs'=>$catalogs, 'products'=>$products, 'stocks'=>$stocks]
+                                    );
+                                    SalesGoalsViews::close_container();
+                                    break;
+
+                                default:
+                                    $orders = SalesGoalsModel::get_stock_orders($filter);
+
+                                    ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
+                                    $order = SalesGoalsModel::get_stock_order($paths[3])[0] ?? [];
+                                    ProductsModel::update_prices($order['catalog_id']);
+                                    $products = SalesGoalsModel::get_stock_products($paths[3]);
+
+                                    SalesGoalsViews::open_container($home, $path, $group, $title);
+                                    SalesGoalsViews::render(
+                                        './sales_goals',
+                                        'form_stock_orders.html',
+                                        ['path'=>$path, 'role'=>$filter['user_role'], 'orders'=>$orders, 'order'=>$order, 'products'=>$products]
+                                    );
+                                    SalesGoalsViews::close_container();
+
+                                    if (isset($paths[4])) {
+                                        if ($paths[4]=='print') {
+                                            echo "<script>window.print(); window.onafterprint = function(event) { window.location.href = '$path'; } </script>";
+                                        }
+                                        if ($paths[4]=='xls') {
+                                            $_SESSION['export'] = SalesGoalsModel::get_mng_template($order['order_id'], $products);
+                                            header("Location: $home/export/index.php?type=export");
+                                        }
                                     }
-                                    if ($paths[4]=='xls') {
-
-                                        $_SESSION['export']['filename'] = 'PEDIDO_'.$order['order_id'];
-                                        $_SESSION['export']['data'] = $products;
-                                        $_SESSION['export']['settings']['columns'] = [
-                                            ['id'=>'A', 'title'=>'DOCRESPAL2.N15', 'type'=>'n', 'default'=>'0'],
-                                            ['id'=>'B', 'title'=>'VINCULADO.C15', 'type'=>'s', 'field'=>'client'],
-                                            ['id'=>'C', 'title'=>'SUCVIN.C3', 'type'=>'s', 'default'=>'.'],
-                                            ['id'=>'D', 'title'=>'FORMAPAGO.C10', 'type'=>'s', 'default'=>'0101'],
-                                            ['id'=>'E', 'title'=>'PLAZO.N10', 'type'=>'n', 'default'=>'0'],
-                                            ['id'=>'F', 'title'=>'FECHAENT.C10', 'type'=>'s', 'field'=>'order_date'],
-                                            ['id'=>'G', 'title'=>'VENDEDOR.C5', 'type'=>'s', 'default'=>'.'],
-                                            ['id'=>'H', 'title'=>'CCOSTO.C10', 'type'=>'s', 'default'=>'RO'],
-                                            ['id'=>'I', 'title'=>'SUCURS.C5', 'type'=>'s', 'default'=>'.'],
-                                            ['id'=>'J', 'title'=>'DESTINO.C10', 'type'=>'s', 'default'=>'.'],
-                                            ['id'=>'K', 'title'=>'COBRADOR.C5', 'type'=>'s', 'default'=>'.'],
-                                            ['id'=>'L', 'title'=>'ZONA.C5', 'type'=>'s', 'default'=>'999  '],
-                                            ['id'=>'M', 'title'=>'CATALOGO.C5', 'type'=>'s', 'field'=>'catalog_id'],
-                                            ['id'=>'N', 'title'=>'BODEGA.C5', 'type'=>'s', 'default'=>'RO03'],
-                                            ['id'=>'O', 'title'=>'PRODUCTO.C15', 'type'=>'s', 'field'=>'product_id'],
-                                            ['id'=>'P', 'title'=>'LOTEPRO.C12', 'type'=>'s', 'default'=>'.'],
-                                            ['id'=>'Q', 'title'=>'UNIMED.C4', 'type'=>'s', 'field'=>'unit'],
-                                            ['id'=>'R', 'title'=>'CANTIDAD.N15', 'type'=>'n', 'field'=>'requested'],
-                                            ['id'=>'S', 'title'=>'CANTI2.N16', 'type'=>'n', 'default'=>'0'],
-                                            ['id'=>'T', 'title'=>'PRECIOBASE.N15', 'type'=>'n', 'field'=>'price'],
-                                            ['id'=>'U', 'title'=>'DCTO1.N7', 'type'=>'n', 'default'=>'0'],
-                                            ['id'=>'V', 'title'=>'DCTO2.N7', 'type'=>'n', 'default'=>'0'],
-                                            ['id'=>'W', 'title'=>'DCTO4.N15', 'type'=>'n', 'default'=>'0'],
-                                            ['id'=>'X', 'title'=>'PRECIOVTA.N15', 'type'=>'n', 'field'=>'price'],
-                                            ['id'=>'Y', 'title'=>'DETALLE.C100', 'type'=>'s', 'default'=>'.'],
-                                        ];
-                                        $_SESSION['export']['settings']['title'] = "A1:Y1";
-                                        $_SESSION['export']['settings']['number'] = "R:X";
-
-                                        header("Location: $home/export/index.php?type=export");
-                                    }
-                                }
                             }
                         }
                         else {
-                            $orders = SalesGoalsModel::get_stock_orders();
+                            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                            $orders = SalesGoalsModel::get_stock_orders($filter);
 
                             SalesGoalsViews::open_container($home, $path, $group, $title);
-                            SalesGoalsViews::form_stock_orders($path, $orders);
+                            SalesGoalsViews::render(
+                                './sales_goals',
+                                'form_stock_orders.html',
+                                ['path'=>$path, 'role'=>$filter['user_role'], 'orders'=>$orders]
+                            );
                             SalesGoalsViews::close_container();
                         }
                     }
@@ -433,8 +443,16 @@ class Controller {
 
             SalesGoalsViews::open_container($home, $path, $group, $title);
             SalesGoalsViews::form_actions($path, $actions);
-            SalesGoalsViews::form_filter($path, $filter);
-            SalesGoalsViews::list_sales_goals($path, $filter['group'], $goals, $stocks, $actions);
+            SalesGoalsViews::render(
+                '/sales_goals',
+                'form_filter.html',
+                ['path'=>$path, 'filter'=>$filter]
+            );
+            SalesGoalsViews::render(
+                '/sales_goals',
+                'list_sales_goals.html',
+                ['path'=>$path, 'group'=>$filter['group'], 'goals'=>$goals, 'stocks'=>$stocks, 'actions'=>$actions]
+            );
             SalesGoalsViews::form_pagination($path, $paginator);
             SalesGoalsViews::close_container();
         }

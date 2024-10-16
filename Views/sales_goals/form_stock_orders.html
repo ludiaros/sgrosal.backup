@@ -8,7 +8,10 @@
         <div class="row m-0 p-0">
             <div class="d-flex flex-row gap-1">
                 <div class="input-group my-1">
+                    {% if role in ['devel', 'PR01'] %}
                     <a class="btn btn-sm btn-success" href="{{path}}/order/add"><i class="fas fa-plus"></i> NUEVO PEDIDO</a>
+                    {% endif %}
+                    <a class="btn btn-sm btn-primary" href="{{path}}/order/simulate"><i class="fas fa-chart-bar"></i> SIMULAR PEDIDO</a>
                 </div>
             </div>
 
