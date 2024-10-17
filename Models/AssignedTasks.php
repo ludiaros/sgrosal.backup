@@ -1,7 +1,7 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
-class AssignedTaskModel {
+class AssignedTasksModel {
 
     public static function add_assigned_task($created_by, $meeting_id, $start_date, $estimated_time, $units, $task_description, $type_id, $worker_id, $department_id, $observations, $score, $priority) {
 
@@ -362,6 +362,41 @@ class AssignedTaskModel {
         }
 
         return $where;
+    }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(assigned_tasks.task_id)) AS quantity
+                FROM assigned_tasks
+                LEFT JOIN task_types ON task_types.type_id=assigned_tasks.type_id
+                LEFT JOIN user_data ON user_data.user_data_id=assigned_tasks.assigned_to
+                LEFT JOIN departments ON departments.department_id=assigned_tasks.department_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=assigned_tasks.created_by
+                LEFT JOIN user_data AS account_data ON account_data.user_data_id=user_accounts.user_data_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=assigned_tasks.status
+                WHERE $where
+                GROUP BY assigned_tasks.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+        $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+        $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : array();
+        $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
+        $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+        $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+        $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(140,141,142);
+
+        return $filter;
     }
 }
 ?>

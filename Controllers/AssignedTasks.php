@@ -46,7 +46,7 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        $status = AssignedTaskModel::add_assigned_task(
+                        $status = AssignedTasksModel::add_assigned_task(
                             $_SESSION[$appname]['profile']['id'],
                             $meeting_id='NULL',
                             $_POST['start_date'],
@@ -80,7 +80,7 @@ class Controller {
 
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
-                        $types = AssignedTaskModel::get_types();
+                        $types = AssignedTasksModel::get_types();
 
                         AssignedTaskViews::open_container($home, $path, $group, $title);
                         AssignedTaskViews::form_add_assigned_task($path, $workers, $departments, $types);
@@ -90,7 +90,7 @@ class Controller {
 
                 case 'edit':
                     if (isset($_POST['action'])) {
-                        $status = AssignedTaskModel::edit_assigned_task(
+                        $status = AssignedTasksModel::edit_assigned_task(
                             $_POST['task_id'],
                             $_POST['start_date'],
                             $_POST['estimated_time'],
@@ -123,9 +123,9 @@ class Controller {
 
                         $workers = WorkersModel::get_workers($filter);
                         $departments = WorkersModel::get_departments();
-                        $types = AssignedTaskModel::get_types();
+                        $types = AssignedTasksModel::get_types();
 
-                        $task = AssignedTaskModel::get_assigned_task($paths[3]);
+                        $task = AssignedTasksModel::get_assigned_task($paths[3]);
 
                         AssignedTaskViews::open_container($home, $path, $group, $title);
                         AssignedTaskViews::form_edit_assigned_task($path, $task[0], $workers, $departments, $types);
@@ -136,7 +136,7 @@ class Controller {
                 case 'time':
                     if (isset($_POST['action'])) {
                         if ($_POST['time_id']>0) {
-                            AssignedTaskModel::edit_task_time(
+                            AssignedTasksModel::edit_task_time(
                                 $_POST['time_id'],
                                 $_POST['day'],
                                 $_POST['start_hour'],
@@ -146,7 +146,7 @@ class Controller {
                             echo "<script>window.history.go(-2);</script>";
                         }
                         else {
-                            AssignedTaskModel::add_task_time(
+                            AssignedTasksModel::add_task_time(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['task_id'],
                                 $_POST['day'],
@@ -163,11 +163,11 @@ class Controller {
 
                         $filter['task_id'] = $paths[3];
                         $filter['status'] = [2, 3];
-                        $times = AssignedTaskModel::get_task_times($filter);
+                        $times = AssignedTasksModel::get_task_times($filter);
                         $time = null;
 
                         if (isset($paths[4]) && $paths[4]=='edit') {
-                            $time = AssignedTaskModel::get_task_time($paths[5])[0];
+                            $time = AssignedTasksModel::get_task_time($paths[5])[0];
                         }
 
                         AssignedTaskViews::open_container($home, $path, $group, $title);
@@ -177,11 +177,11 @@ class Controller {
                 break;
 
                 case 'view':
-                    $task = AssignedTaskModel::get_assigned_task($paths[3]);
+                    $task = AssignedTasksModel::get_assigned_task($paths[3]);
 
                     $filter['task_id'] = $paths[3];
                     $filter['status'] = [2];
-                    $times = AssignedTaskModel::get_task_times($filter);
+                    $times = AssignedTasksModel::get_task_times($filter);
 
                     AssignedTaskViews::open_container($home, $path, $group, $title);
                     AssignedTaskViews::form_view_assigned_task($path, $task[0], $times);
@@ -189,17 +189,17 @@ class Controller {
                     break;
 
                 case 'priority':
-                    AssignedTaskModel::set_priority($_POST['task_id'], $_POST['priority']);
+                    AssignedTasksModel::set_priority($_POST['task_id'], $_POST['priority']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'score':
-                    AssignedTaskModel::set_score($_POST['task_id'], $_POST['score']);
+                    AssignedTasksModel::set_score($_POST['task_id'], $_POST['score']);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
                 case 'complete':
-                    $status = AssignedTaskModel::complete_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    $status = AssignedTasksModel::complete_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
                     if ($status) {
                         $_SESSION[$appname][$path]['alerts'][] = [
                             "type"=>"success",
@@ -217,7 +217,7 @@ class Controller {
                     break;
 
                 case 'reject':
-                    $status = AssignedTaskModel::reject_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
+                    $status = AssignedTasksModel::reject_assigned_task($_SESSION[$appname]['profile']['id'], $paths[3]);
                     if ($status) {
                         $_SESSION[$appname][$path]['alerts'][] = [
                             "type"=>"success",
@@ -249,19 +249,13 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
-            $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : array();
-            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
-            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
-            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
-            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(140,141,142);
+            $filter = AssignedTasksModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('assigned_tasks');
             $filter['departments'] = WorkersModel::get_departments();
-            $filter['task_types'] = AssignedTaskModel::get_types();
+            $filter['task_types'] = AssignedTasksModel::get_types();
 
-            $assigned_tasks = AssignedTaskModel::get_assigned_tasks($filter);
+            $assigned_tasks = AssignedTasksModel::get_assigned_tasks($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $assigned_tasks);
