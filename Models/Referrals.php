@@ -1269,5 +1269,40 @@ class ReferralsModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(CONCAT(referrals.referral_id, referrals.referral_id))) AS quantity
+                FROM referrals
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND TRIM(clients.zone_id)=TRIM(referrals.zone_id)
+                LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN referral_items ON referral_items.referral_type=referrals.referral_type AND
+                                            referral_items.referral_id=referrals.referral_id AND
+                                            TRIM(referral_items.zone_id)=TRIM(referrals.zone_id)
+                LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
+                WHERE $where
+                GROUP BY referrals.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['referral_date_ini']    = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini']    : date('Y-m-d');
+        $filter['referral_date_end']    = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end']    : date('Y-m-d');
+        $filter['referral']             = isset($session[$path]['filter']['referral'])          ? $session[$path]['filter']['referral']             : '';
+        $filter['client']               = isset($session[$path]['filter']['client'])            ? $session[$path]['filter']['client']               : '';
+        $filter['zone']                 = isset($session[$path]['filter']['zone'])              ? $session[$path]['filter']['zone']                 : '';
+        $filter['status']               = isset($session[$path]['filter']['status'])            ? $session[$path]['filter']['status']               : [13, 14, 15, 16];
+
+        return $filter;
+    }
 }
 ?>
