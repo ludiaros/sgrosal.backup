@@ -1,7 +1,7 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 
-class MeetingModel {
+class MeetingsModel {
 
     public static function add_meeting($created_by, $meeting_date, $start_hour, $department_id, $called_by, $placement, $meeting_description, $topics, $assistants) {
 
@@ -253,35 +253,6 @@ class MeetingModel {
         )[0];
     }
 
-    public static function get_meetings($filter=null) {
-
-        $where = self::get_filter_query($filter);
-        $order = "meetings.status ASC, meetings.meeting_date ASC";
-
-        return DB::select(
-            "
-                SELECT
-                    meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement,
-                    GROUP_CONCAT(DISTINCT(meeting_topics.topic) ORDER BY meeting_topics.creation_date SEPARATOR '\n') AS topics,
-                    departments.department_name,
-                    user_data.name AS called_by,
-                    user_accounts.username AS created_by, meetings.creation_date,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM meetings
-                LEFT JOIN meeting_topics ON meeting_topics.meeting_id=meetings.meeting_id
-                LEFT JOIN departments ON departments.department_id=meetings.department_id
-                LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
-                LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
-                LEFT JOIN meeting_assistants ON meeting_assistants.meeting_id=meetings.meeting_id
-                LEFT JOIN user_data AS assistants ON assistants.user_data_id=meeting_assistants.worker_id
-                WHERE $where
-                GROUP BY meetings.meeting_id
-                ORDER BY $order
-            "
-        );
-    }
-
     public static function export_meeting($path, $home, $meeting, $assistants, $topics, $types, $assigned_tasks, $date) {
 
         require_once __DIR__ . '/../vendor/autoload.php';
@@ -467,6 +438,35 @@ class MeetingModel {
         );
     }
 
+    public static function get_meetings($filter=null) {
+
+        $where = self::get_filter_query($filter);
+        $order = "meetings.status ASC, meetings.meeting_date ASC";
+
+        return DB::select(
+            "
+                SELECT
+                    meetings.meeting_id, meetings.meeting_date, meetings.start_hour, meetings.meeting_description, meetings.placement,
+                    GROUP_CONCAT(DISTINCT(meeting_topics.topic) ORDER BY meeting_topics.creation_date SEPARATOR '\n') AS topics,
+                    departments.department_name,
+                    user_data.name AS called_by,
+                    user_accounts.username AS created_by, meetings.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM meetings
+                LEFT JOIN meeting_topics ON meeting_topics.meeting_id=meetings.meeting_id
+                LEFT JOIN departments ON departments.department_id=meetings.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
+                LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
+                LEFT JOIN meeting_assistants ON meeting_assistants.meeting_id=meetings.meeting_id
+                LEFT JOIN user_data AS assistants ON assistants.user_data_id=meeting_assistants.worker_id
+                WHERE $where
+                GROUP BY meetings.meeting_id
+                ORDER BY $order
+            "
+        );
+    }
+
     public static function get_filter_query($filter=null) {
 
         $where = "1";
@@ -552,6 +552,41 @@ class MeetingModel {
         }
 
         return $where;
+    }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(meetings.meeting_id)) AS quantity
+                FROM meetings
+                LEFT JOIN meeting_topics ON meeting_topics.meeting_id=meetings.meeting_id
+                LEFT JOIN departments ON departments.department_id=meetings.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=meetings.called_by
+                LEFT JOIN user_accounts ON user_accounts.user_id=meetings.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=meetings.status
+                LEFT JOIN meeting_assistants ON meeting_assistants.meeting_id=meetings.meeting_id
+                LEFT JOIN user_data AS assistants ON assistants.user_data_id=meeting_assistants.worker_id
+                WHERE $where
+                GROUP BY meetings.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+        $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+        $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
+        $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+        $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+        $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [131, 132, 133];
+
+        return $filter;
     }
 }
 ?>
