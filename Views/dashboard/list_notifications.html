@@ -1,0 +1,22 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="d-flex flex-row flex-wrap justify-content-around bg-transparent gap-3 m-0 p-0">
+    {% for module in modules %}
+    <div style="min-width:calc(20% - 1em);" class="card col-md-2 shadow p-0">
+        <div class="card-body d-flex flex-column align-items-center m-0">
+            <span class="fs-5 text-success-emphasis">
+                <i class="fas {{module.icon}}"></i>
+            </span>
+            <span class="fs-5 text-success-emphasis">
+                {{module.shortname|raw}}
+            </span>
+        </div>
+        <div class="card-footer d-flex flex-row justify-content-around align-items-center m-0">
+            {% for status in module.status %}
+            <button type="button" class="btn btn-sm btn-outline-success position-relative mx-1" title="{{status.title|raw}}">
+                <i class="fas {{status.icon}} {{status.class}}"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">{{status.quantity}}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>

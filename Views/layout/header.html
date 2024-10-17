@@ -11,11 +11,17 @@
             <a id="settings" href="{{home}}/devel/permissions"><i class="fas fa-gears action admin"></i></a>
             {% endif %}
 
+            <a id="dashboard" href="{{home}}/admin/dashboard">
+                <i class="fas fa-gauge"></i>
+                <span id="message-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-transparent"></span>
+            </a>
+
             <a id="messages" href="{{home}}/admin/messages#last">
                 <i class="fas fa-comments"></i>
                 <span id="message-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-transparent"></span>
             </a>
 
+            <!--
             {% if (comment_resume != null) %}
             <a id="notifications" data-bs-toggle="modal" data-bs-target="#modal-comments">
                 <i class="fas fa-triangle-exclamation action notifications"></i>
@@ -27,6 +33,7 @@
                 <span id="notification-count" class="position-absolute bottom-0 translate-middle badge rounded-pill bg-danger">0</span>
             </a>
             {% endif %}
+            -->
 
             <a href="{{home}}/reload">
                 <i class="fas fa-rotate"></i>

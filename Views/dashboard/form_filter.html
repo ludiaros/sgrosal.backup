@@ -1,0 +1,10 @@
+<form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
+    <span>
+        <div class="input-group input-group-sm">
+            <input class="form-control w-auto" type='text' name='keyword' size='25' placeholder='M&oacute;dulo...' value='{{filter.keyword}}' />
+
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
+        </div>
+    </span>
+</form>
