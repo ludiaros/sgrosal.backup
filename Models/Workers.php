@@ -822,5 +822,35 @@ class WorkersModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class,
+                    COUNT(DISTINCT(user_data.user_data_id)) AS quantity
+                FROM user_data
+                LEFT JOIN contracts ON contracts.document_number=user_data.document_number
+                LEFT JOIN contract_types ON contract_types.type_id=contracts.contract_type_id
+                LEFT JOIN departments ON departments.department_id=contracts.department_id
+                LEFT JOIN user_accounts ON user_accounts.user_data_id=user_data.user_data_id
+                LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
+                WHERE $where
+                GROUP BY user_data.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+        $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(2, 3);
+        $filter['employee'] = isset($session[$path]['filter']['employee'])  ? $session[$path]['filter']['employee'] : true;
+
+        return $filter;
+    }
 }
 ?>
