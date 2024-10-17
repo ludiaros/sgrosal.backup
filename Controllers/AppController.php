@@ -101,7 +101,7 @@ switch ($paths[0]) {
         $modules = (isset($_SESSION[$_INFO['name']]['modules']) ? $_SESSION[$_INFO['name']]['modules'] : AppModel::get_unlogged_menu($home));
 
         $controller = AppModel::get_controller($paths, $modules, $role);
-        if ($controller != null) {
+        if ($controller!="") {
             $comment_resume = ReferralsModel::get_comments_resume($_SESSION[$_INFO['name']]['profile']);
             AppViews::make_header($_INFO['home'], "", $name, $user, $role, $comment_resume);
             AppViews::make_menu($_INFO['home'], $paths, $modules, $role);

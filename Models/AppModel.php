@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class AppModel {
 
-    public static function getURL() {
+    public static function getURL(): array {
 
         $basepath = implode('/', array_slice(explode('/', $_SERVER['SCRIPT_NAME']), 0, -1));
 
@@ -14,15 +14,15 @@ class AppModel {
             $uri = substr($uri, 0, strpos($uri, '?'));
         }
 
-        $paths = array();
+        $paths = [];
         $paths = explode('/', $uri);
 
-        return $paths;
+        return is_array($paths) ? $paths : [];
     }
 
-    public static function login($user, $pass) {
+    public static function login(string $user, string $pass): array {
 
-        $session = array();
+        $session = [];
 
         $data = DB::select(
             "
@@ -76,9 +76,9 @@ class AppModel {
         return $session;
     }
 
-    public static function api_login($uid, $pwd) {
+    public static function api_login(string $uid, string $pwd): array {
 
-        $session = array();
+        $session = [];
 
         $data = DB::select(
             "
@@ -119,9 +119,7 @@ class AppModel {
         return $session;
     }
 
-    public static function get_modules($home, $role) {
-
-        $session = array();
+    public static function get_modules(string $home, string $role): array {
 
         $data = DB::select(
             "
@@ -157,8 +155,7 @@ class AppModel {
             "
         );
 
-        $groups = array();
-
+        $modules = [];
         foreach ($data as $row) {
 
             $modules[$row['grouppath']]['grouppath']    = $row['grouppath'];
@@ -194,21 +191,16 @@ class AppModel {
             }
         }
 
-        //file_put_contents("output.log", print_r($modules, true), FILE_APPEND | LOCK_EX);
-
         return $modules;
     }
 
-    public static function get_controller($paths, $modules, $role='unlogged') {
+    public static function get_controller(array $paths, array $modules, string $role='unlogged'): string {
 
-        $file = null;
+        $file = "";
 
         if (isset($paths[1]) && isset($modules[$paths[0]][$paths[1]])) {
             if (in_array($role, $modules[$paths[0]][$paths[1]]['access_to'])) {
-                $file = $modules[$paths[0]][$paths[1]]['file'];
-            }
-            else {
-                return false;
+                $file = $modules[$paths[0]][$paths[1]]['file'] ?? "";
             }
         }
 
