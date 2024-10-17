@@ -306,4 +306,37 @@ class ProjectsModel {
 
         return $where;
     }
+
+        public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(projects.project_id)) AS quantity
+                FROM
+                    projects
+                LEFT JOIN user_data ON user_data.user_data_id = projects.solicited_by
+                LEFT JOIN departments ON departments.department_id = projects.department_id
+                LEFT JOIN user_accounts ON user_accounts.user_id = projects.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status = projects.status
+                WHERE $where
+                GROUP BY projects.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['referral_date_ini']    = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini']    : date('Y-m-d');
+        $filter['referral_date_end']    = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end']    : date('Y-m-d');
+        $filter['referral']             = isset($session[$path]['filter']['referral'])          ? $session[$path]['filter']['referral']             : '';
+        $filter['client']               = isset($session[$path]['filter']['client'])            ? $session[$path]['filter']['client']               : '';
+        $filter['zone']                 = isset($session[$path]['filter']['zone'])              ? $session[$path]['filter']['zone']                 : '';
+        $filter['status']               = isset($session[$path]['filter']['status'])            ? $session[$path]['filter']['status']               : [13, 14, 15, 16];
+
+        return $filter;
+    }
 }

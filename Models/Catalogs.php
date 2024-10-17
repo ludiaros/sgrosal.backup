@@ -595,5 +595,69 @@ class CatalogsModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(catalogs.catalog_id)) AS quantity
+                FROM catalogs
+                LEFT JOIN plant_catalogs ON plant_catalogs.catalog_id=catalogs.catalog_id
+                LEFT JOIN catalog_lines ON catalog_lines.line_id=catalogs.line_id
+                LEFT JOIN plants ON plants.plant_id=plant_catalogs.plant_id
+
+                LEFT JOIN inventory_movements ON inventory_movements.catalog_id=catalogs.catalog_id
+                LEFT JOIN (
+                    SELECT plant_id, SUM(IFNULL(cantidad_unidades, 0)) AS planted
+                    FROM tasks
+                    GROUP BY plant_id
+                ) AS task_t ON task_t.plant_id=catalogs.catalog_id
+
+                LEFT JOIN (
+                    SELECT plant_from_id, SUM(IFNULL(cantidad_usada, 0)) AS used
+                    FROM tasks
+                    GROUP BY plant_from_id
+                ) AS task_f ON task_f.plant_from_id=catalogs.catalog_id
+
+                LEFT JOIN (
+                    SELECT catalog_id, SUM(IFNULL(invoiced, 0)) AS invoiced
+                    FROM referral_items
+                    GROUP BY catalog_id
+                ) AS sold ON sold.catalog_id=catalogs.catalog_id
+
+                LEFT JOIN (
+                    SELECT
+                        catalog_id,
+                        AVG(catalog_prices.price) as average,
+                        GROUP_CONCAT(
+                            CONCAT(price_catalogs.catalog_name, ';', catalog_prices.unit, ';', catalog_prices.price)
+                            SEPARATOR '|'
+                        ) as prices
+                    FROM catalog_prices
+                    LEFT JOIN price_catalogs ON price_catalogs.catalog_id=catalog_prices.catalog_id
+                    WHERE catalog_prices.catalog_id NOT IN ('000', '0000')
+                    GROUP BY catalog_id
+                ) AS price_list ON price_list.catalog_id=catalogs.catalog_id
+
+                LEFT JOIN status_descriptions ON status_descriptions.status=catalogs.status
+                WHERE $where
+                GROUP BY catalogs.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+        $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
+        $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ['12', '16', '18', '20', '27', '29', '33', '40'];
+        $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [1, 2];
+
+        return $filter;
+    }
 }
 ?>
