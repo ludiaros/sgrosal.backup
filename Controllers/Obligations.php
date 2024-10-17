@@ -278,10 +278,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : array(1,2,3);
-            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
-            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
-            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(33,34,35,36);
+            $filter = ObligationsModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('obligations');
             $filter['departments'] = WorkersModel::get_departments();

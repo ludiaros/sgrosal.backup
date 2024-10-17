@@ -443,5 +443,38 @@ class ObligationsModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(obligations.obligation_id)) AS quantity
+                FROM obligations
+                LEFT JOIN movement_types ON movement_types.type_id=obligations.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=obligations.category_id
+                LEFT JOIN departments ON departments.department_id=obligations.department_id
+                LEFT JOIN user_accounts ca ON ca.user_id=obligations.created_by
+                LEFT JOIN user_data ON user_data.user_data_id=ca.user_data_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=obligations.reviewed_by
+                LEFT JOIN status_descriptions ON obligations.status=status_descriptions.status
+                WHERE $where
+                GROUP BY obligations.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : array(1,2,3);
+        $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
+        $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+        $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(33,34,35,36);
+
+        return $filter;
+    }
 }
 ?>
