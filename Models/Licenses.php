@@ -535,5 +535,39 @@ class LicensesModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(licenses.license_id)) AS quantity
+                FROM licenses
+                LEFT JOIN user_data ON user_data.user_data_id=licenses.worker_id
+                LEFT JOIN contract_information ON user_data.user_data_id=contract_information.worker_id
+                LEFT JOIN user_accounts AS created ON created.user_id=licenses.created_by
+                LEFT JOIN user_accounts AS updated ON created.user_id=licenses.updated_by
+                LEFT JOIN user_accounts AS approved ON approved.user_id=licenses.approved_by
+                LEFT JOIN roles ON roles.role_id=created.role_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
+                WHERE $where
+                GROUP BY licenses.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+        $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+        $filter['motive']   = isset($session[$path]['filter']['motive'])    ? $session[$path]['filter']['motive']   : '';
+        $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+        $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(29,30);
+
+        return $filter;
+    }
 }
 ?>

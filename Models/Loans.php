@@ -845,5 +845,46 @@ class LoansModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(loans.loan_id)) AS quantity
+                FROM loans
+                LEFT JOIN loan_payments ON loan_payments.loan_id=loans.loan_id
+                LEFT JOIN loan_payments AS last ON last.loan_id=loans.loan_id AND last.payment_id=(
+                    SELECT MAX(payment_id)
+                    FROM loan_payments
+                    WHERE received>0 AND loan_payments.loan_id=loans.loan_id
+                )
+                LEFT JOIN loan_payments AS pending ON pending.loan_id=loans.loan_id AND pending.payment_id=(
+                    SELECT MAX(payment_id)
+                    FROM loan_payments
+                    WHERE received=0 AND loan_payments.loan_id=loans.loan_id
+                )
+                LEFT JOIN user_data ON user_data.document_number=loans.worker_id
+                LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=loans.status
+                WHERE $where
+                GROUP BY loans.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+        $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
+        $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+        $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+        $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [160, 161];
+
+        return $filter;
+    }
 }
 ?>

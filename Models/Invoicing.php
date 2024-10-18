@@ -546,5 +546,39 @@ class InvoicingModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(referrals.referral_id)) AS quantity
+                FROM referrals
+                LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN zones ON zones.zone_id=clients.zone_id
+                LEFT JOIN user_accounts AS reported ON reported.user_id=referrals.created_by
+                LEFT JOIN user_accounts AS reviewed ON reviewed.user_id=referrals.reviewed_by
+                LEFT JOIN referral_items ON referral_items.referral_id=referrals.referral_id AND referral_items.zone_id=referrals.zone_id
+                LEFT JOIN products ON products.product_id=referral_items.product_id
+                LEFT JOIN status_descriptions ON referrals.status=status_descriptions.status
+                WHERE $where
+                GROUP BY referrals.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime("-1 MONTHS"));
+        $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
+        $filter['client'] = isset($session[$path]['filter']['client']) ? $session[$path]['filter']['client'] : '';
+        $filter['zone'] = isset($session[$path]['filter']['zone']) ? $session[$path]['filter']['zone'] : '';
+        $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(23,24);
+
+        return $filter;
+    }
 }
 ?>

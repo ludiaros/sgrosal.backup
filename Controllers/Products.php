@@ -169,10 +169,7 @@ class Controller {
             $filter['status'] = [2];
             $plants = PlantsModel::get_plants($filter);
 
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-            $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ["'12'", "'16'", "'18'", "'20'", "'27'", "'29'", "'33'", "'40'"];
-            $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [2, 3];
+            $filter = ProductsModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
             $filter['line_options'] = ProductsModel::get_lines();

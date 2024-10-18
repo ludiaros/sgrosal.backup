@@ -198,11 +198,7 @@ class Controller {
 
             $session = $_SESSION[$appname];
 
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
-            $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
-            $filter['product']  = isset($session[$path]['filter']['product'])   ? $session[$path]['filter']['product']  : '';
-            $filter['client']   = isset($session[$path]['filter']['client'])    ? $session[$path]['filter']['client']   : '';
-            $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [200, 201];
+            $filter = ClientsRequestsModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('clientrequests');
 

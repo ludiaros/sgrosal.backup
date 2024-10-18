@@ -157,5 +157,36 @@ class ClientsRequestsModel {
         }
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(request_products.request_id)) AS quantity
+                FROM request_products
+                INNER JOIN client_requests ON request_products.request_id = client_requests.request_id
+                LEFT JOIN products ON request_products.product_id = products.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=client_requests.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status = request_products.status
+                WHERE $where
+                GROUP BY request_products.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+        $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+        $filter['product']  = isset($session[$path]['filter']['product'])   ? $session[$path]['filter']['product']  : '';
+        $filter['client']   = isset($session[$path]['filter']['client'])    ? $session[$path]['filter']['client']   : '';
+        $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [200, 201];
+
+        return $filter;
+    }
 }
 ?>

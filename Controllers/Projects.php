@@ -39,7 +39,7 @@ class Controller {
                     }
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                
+
                 case 'page':
                     $_SESSION[$appname][$path]['page'] = $paths[3];
                     echo "<script>window.location.href = '$path';</script>";
@@ -104,7 +104,7 @@ class Controller {
                             $budget_items = isset($_SESSION[$appname][$path]['project']['budget_items']) ? $_SESSION[$appname][$path]['project']['budget_items'] : [];
 
                             if (!empty($_POST['title']) && !empty($_POST['scope']) && !empty($_POST['goals'])) {
-                                
+
                                 $status = ProjectsModel::add_projects(
                                     $_POST['title'],
                                     $_POST['start_date'],
@@ -120,7 +120,7 @@ class Controller {
                                 );
 
                                 if ($status) {
-                                    unset($_SESSION[$appname][$path]['project']); 
+                                    unset($_SESSION[$appname][$path]['project']);
                                     $_SESSION[$appname][$path]['alerts'][] = [
                                         "type"=>"success",
                                         "title"=>"Guardado",
@@ -154,7 +154,7 @@ class Controller {
                         ProjectsViews::close_container();
                     }
                     break;
-                
+
                 case 'accept':
                     ProjectsModel::accept_project($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -211,7 +211,7 @@ class Controller {
                                 $_SESSION[$appname]['profile']['id']
                             );
                             if ($status) {
-                                unset($_SESSION[$appname][$path]['project']); 
+                                unset($_SESSION[$appname][$path]['project']);
                                     $_SESSION[$appname][$path]['alerts'][] = [
                                         "type"=>"success",
                                         "title"=>"Actualizado",
@@ -237,7 +237,7 @@ class Controller {
                         ProjectsViews::close_container();
                     }
                     break;
-                
+
                 case 'view':
                     $project = ProjectsModel::get_project($paths[3])[0];
                     $project_associates = ProjectsModel::get_project_associates($paths[3]);
@@ -247,7 +247,7 @@ class Controller {
                     ProjectsViews::form_view_project($path, $project, $project_associates, $project_budget_items);
                     ProjectsViews::close_container();
                     break;
-                
+
                 case 'reject':
                     $status = ProjectsModel::reject_project($paths[3]);
                     if ($status) {
@@ -271,11 +271,7 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
-            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
-            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : array();
-            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : array(240,241,242);
+            $filter = ProjectsModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('projects');
             $filter['departments'] = WorkersModel::get_departments();
