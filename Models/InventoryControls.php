@@ -2,7 +2,7 @@
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
-class ControlsModel {
+class InventoryControlsModel {
 
     public static function add_inventory_control($created_by, $control_date, $warehouse_id, $assigned_to, $observations, $items) {
 
@@ -283,6 +283,40 @@ class ControlsModel {
         }
 
         return $where;
+    }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(inventory_controls.control_id)) AS quantity
+                FROM inventory_controls
+                LEFT JOIN warehouses ON warehouses.warehouse_id=inventory_controls.warehouse_id
+                LEFT JOIN user_accounts AS wh_manager ON wh_manager.user_id=warehouses.manager
+                LEFT JOIN user_data ON inventory_controls.assigned_to=user_data.user_data_id
+                LEFT JOIN inventory_control_items ON inventory_control_items.control_id=inventory_controls.control_id
+                LEFT JOIN user_accounts AS created ON created.user_id=inventory_controls.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=inventory_controls.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=inventory_controls.status
+                WHERE $where
+                GROUP BY inventory_controls.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['order'] = 'inventory_controls.control_date';
+        $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
+        $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : '';
+        $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+        $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [150];
+
+        return $filter;
     }
 }
 ?>

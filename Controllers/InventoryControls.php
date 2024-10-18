@@ -62,7 +62,7 @@ class Controller {
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=="CREATE") {
                             if (isset($_SESSION[$appname][$path]['control']['items']) && count($_SESSION[$appname][$path]['control']['items'])>0) {
-                                $status = ControlsModel::add_inventory_control(
+                                $status = InventoryControlsModel::add_inventory_control(
                                     $_SESSION[$appname]['profile']['id'],
                                     $_POST['control_date'],
                                     $_POST['warehouse_id'],
@@ -106,7 +106,7 @@ class Controller {
                     $items = ProductsModel::get_products($filter);
 
                     $filter['order'] = "inventory_controls.control_date";
-                    $controls = ControlsModel::get_inventory_controls($filter);
+                    $controls = InventoryControlsModel::get_inventory_controls($filter);
 
                     ControlsViews::open_container($home, $path, $group, $title);
                     ControlsViews::form_add_inventory_control($path, $warehouses, $workers, $products, $lines, $resume, $items, $filter['status']);
@@ -117,7 +117,7 @@ class Controller {
                     if(isset($_POST['items'])) {
                         $item = $_POST['items'][$_POST['index']];
 
-                        ControlsModel::update_inventory_control_item(
+                        InventoryControlsModel::update_inventory_control_item(
                             $_SESSION[$appname]['profile']['id'],
                                 $item['control_id'],
                                 $item['product_id'],
@@ -134,7 +134,7 @@ class Controller {
                         $filter['date_end'] = date('Y-m-d');
 
                         $filter['order'] = "inventory_control_items.status, inventory_controls.control_date";
-                        $control_items = ControlsModel::get_inventory_control_items($filter);
+                        $control_items = InventoryControlsModel::get_inventory_control_items($filter);
 
                         ControlsViews::open_container($home, $path, $group, $title);
                         ControlsViews::form_update_inventory_control($path, $control_items);
@@ -148,7 +148,7 @@ class Controller {
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     ControlsViews::pre($paths[3]);
-                    ControlsModel::update_inventory_control(
+                    InventoryControlsModel::update_inventory_control(
                         $_SESSION[$appname]['profile']['id'],
                         $paths[3]
                     );
@@ -160,7 +160,7 @@ class Controller {
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                     $filter['control_id'] = $paths[3];
-                    $items = ControlsModel::get_inventory_control_items($filter);
+                    $items = InventoryControlsModel::get_inventory_control_items($filter);
 
                     foreach ($items as $item) {
                         $_SESSION[$appname][$path]['control']['items'][$item['product_id']] = "'".$item['product_id']."'";
@@ -174,7 +174,7 @@ class Controller {
 
                     $full = (isset($paths[4]) ? $paths[4]: null);
                     $filter['control_id'] = $paths[3];
-                    $control_items = ControlsModel::get_inventory_control_items($filter);
+                    $control_items = InventoryControlsModel::get_inventory_control_items($filter);
 
                     ControlsViews::open_container($home, $path, $group, $title);
                     ControlsViews::form_print_inventory_control($path, $control_items, $full);
@@ -191,7 +191,7 @@ class Controller {
                     if (isset($_POST['index'])) {
                         $item = $_POST['items'][$_POST['index']];
 
-                        ControlsModel::add_control_item_observation(
+                        InventoryControlsModel::add_control_item_observation(
                             $_SESSION[$appname]['profile']['id'],
                             $item['control_id'],
                             $item['product_id'],
@@ -205,7 +205,7 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['control_id'] = $paths[3];
-                        $control_items = ControlsModel::get_inventory_control_items($filter);
+                        $control_items = InventoryControlsModel::get_inventory_control_items($filter);
 
                         ControlsViews::open_container($home, $path, $group, $title);
                         ControlsViews::form_view_inventory_control($path,$control_items);
@@ -232,15 +232,11 @@ class Controller {
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['order'] = 'inventory_controls.control_date';
-            $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
-            $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : '';
-            $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-            $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [150];
+            $filter = InventoryControlsModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('controls');
 
-            $controls = ControlsModel::get_inventory_controls($filter);
+            $controls = InventoryControlsModel::get_inventory_controls($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page'] : 1;
             $paginator = Utilities::get_pagination($page, $pages, $controls);
