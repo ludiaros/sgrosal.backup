@@ -214,7 +214,7 @@ class Controller {
                                     $warehouses = ProductsModel::get_warehouses($filter);
                                     $catalogs = ProductsModel::get_price_catalogs();
                                     $resume['warehouse_id'] = $resume['warehouse_id'] ?? $warehouses[0]['warehouse_id'];
-                                    $resume['catalog_id'] = $resume['catalog_id'] ?? $catalogs[19]['catalog_id'];
+                                    $resume['catalog_id'] = $resume['catalog_id'] ?? $catalogs[0]['catalog_id'];
 
                                     ProductsModel::update_prices($resume['catalog_id']);
                                     ProductsModel::sync_pg_products($_SESSION[$appname]['profile']['id']);
