@@ -1,0 +1,40 @@
+<?php
+if(!@include_once("Views/View.php")) { include_once("../Views/View.php"); }
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
+class PosinterviewViews extends View {
+
+    public static function list_applicants_post_interviews($path, $applicants, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/post_interview');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_applicants_post_interview.html',
+            [
+                'path' => $path,
+                'applicants_post_interview' => $applicants,
+                'actions' => $actions
+            ]
+        );
+    }
+
+    public static function form_filter($path, $filter) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/post_interview');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_filter.html',
+            [
+                'path' => $path,
+                'filter' => $filter
+            ]
+        );
+    }
+}
+?>
