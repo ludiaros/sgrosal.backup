@@ -383,5 +383,37 @@ class MedicalModel {
 
         return $where;
     }
+
+    public static function get_status($filter=null) {
+
+        $where = self::get_filter_query($filter);
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(medical_reports.report_id)) AS quantity
+                FROM medical_reports
+                LEFT JOIN user_data ON user_data.user_data_id=medical_reports.worker_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=medical_reports.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=medical_reports.status
+                WHERE $where
+                GROUP BY medical_reports.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+        $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
+        $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+        $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
+        $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : [];
+        $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [40,41,42,43];
+
+        return $filter;
+    }
+
 }
 ?>

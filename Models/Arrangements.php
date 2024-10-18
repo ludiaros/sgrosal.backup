@@ -213,7 +213,37 @@ class ArrangementsModel {
             ",
             $mode
         );
+    }
 
+    public static function get_status() {
+
+        $where = "1";
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(plant_arrangements.product_id)) AS quantity
+                FROM plant_arrangements
+                LEFT JOIN plant_arrangement_variants ON plant_arrangement_variants.product_id=plant_arrangements.product_id
+                LEFT JOIN products ON products.product_id=plant_arrangements.product_id
+                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
+                LEFT JOIN plants ON plants.shortname=products.shortname
+                LEFT JOIN product_categories ON product_categories.product_id=products.product_id
+                LEFT JOIN tags ON tags.tag_id=product_categories.tag_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=plant_arrangements.status
+                WHERE $where
+                GROUP BY plant_arrangements.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+        $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
+
+        return $filter;
     }
 }
 ?>

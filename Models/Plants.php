@@ -352,5 +352,32 @@ class PlantsModel {
         );
 
     }
+
+    public static function get_status() {
+
+        $where = "1";
+
+        return DB::select(
+            "
+                SELECT
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
+                    COUNT(DISTINCT(plants.plant_id)) AS quantity
+                FROM plants
+                LEFT JOIN plant_tags ON plant_tags.plant_id=plants.plant_id
+                LEFT JOIN tags ON tags.tag_id=plant_tags.tag_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=plants.status
+                WHERE $where
+                GROUP BY plants.status
+            "
+        );
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+        $filter['status'] = isset($session[$path]['filter']['status']) ? $session[$path]['filter']['status'] : array(2,3);
+
+        return $filter;
+    }
 }
 ?>
