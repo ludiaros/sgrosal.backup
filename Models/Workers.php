@@ -846,9 +846,10 @@ class WorkersModel {
 
     public static function get_default_filter($path, $filter, $session) {
 
-        $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
-        $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : array(2, 3);
-        $filter['employee'] = isset($session[$path]['filter']['employee'])  ? $session[$path]['filter']['employee'] : true;
+        $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+        $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : null;
+        $filter['employee']     = isset($session[$path]['filter']['employee'])      ? $session[$path]['filter']['employee']     : true;
+        $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [2, 3];
 
         return $filter;
     }
