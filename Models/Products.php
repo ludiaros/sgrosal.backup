@@ -695,40 +695,7 @@ class ProductsModel {
                 LEFT JOIN plant_products ON plant_products.product_id=products.product_id
                 LEFT JOIN product_lines ON product_lines.line_id=products.line_id
                 LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
-
                 LEFT JOIN inventory_movements ON inventory_movements.product_id=products.product_id
-                LEFT JOIN (
-                    SELECT plant_id, SUM(IFNULL(cantidad_unidades, 0)) AS planted
-                    FROM tasks
-                    GROUP BY plant_id
-                ) AS task_t ON task_t.plant_id=products.product_id
-
-                LEFT JOIN (
-                    SELECT plant_from_id, SUM(IFNULL(cantidad_usada, 0)) AS used
-                    FROM tasks
-                    GROUP BY plant_from_id
-                ) AS task_f ON task_f.plant_from_id=products.product_id
-
-                LEFT JOIN (
-                    SELECT product_id, SUM(IFNULL(invoiced, 0)) AS invoiced
-                    FROM referral_items
-                    GROUP BY product_id
-                ) AS sold ON sold.product_id=products.product_id
-
-                LEFT JOIN (
-                    SELECT
-                        product_id,
-                        AVG(product_prices.price) as average,
-                        GROUP_CONCAT(
-                            CONCAT(price_catalogs.catalog_name, ';', product_prices.unit, ';', product_prices.price)
-                            SEPARATOR '|'
-                        ) as prices
-                    FROM product_prices
-                    LEFT JOIN price_catalogs ON price_catalogs.catalog_id=product_prices.catalog_id
-                    WHERE product_prices.catalog_id NOT IN ('000', '0000')
-                    GROUP BY product_id
-                ) AS price_list ON price_list.product_id=products.product_id
-
                 LEFT JOIN status_descriptions ON status_descriptions.status=products.status
                 WHERE $where
                 GROUP BY products.status

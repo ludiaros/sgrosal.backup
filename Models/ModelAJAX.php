@@ -8,9 +8,7 @@ class RequestsModel {
 
     function add_request($requested_by, $cashbox_id, $time_of_request, $quantity_requested, $movement_type_id, $justification) {
 
-        $db = new DBManager();
-
-        $db->insert(
+        DB::insert(
             "
                 INSERT INTO requests (requested_by, cashbox_id, time_of_request, quantity_requested, movement_type_id, justification, status)
                 VALUES ($requested_by, $cashbox_id, '$time_of_request', $quantity_requested, $movement_type_id, '$justification', 6)
@@ -20,9 +18,7 @@ class RequestsModel {
 
     function edit_request($id, $status) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE requests SET status=$status WHERE request_id=$id;
             "
@@ -31,9 +27,7 @@ class RequestsModel {
 
     function approve_request($cashbox_id, $requested_by, $movement_type_id, $time_of_approving, $quantity_approved, $observations, $approved_by, $request_id) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE requests
                 SET
@@ -46,7 +40,7 @@ class RequestsModel {
             "
         );
 
-        $db->update(
+        DB::update(
             "
                 UPDATE cashbox
                 SET balance=balance-$quantity_approved
@@ -54,7 +48,7 @@ class RequestsModel {
             "
         );
 
-        $db->insert(
+        DB::insert(
             "
                 INSERT INTO movements (date, movement_type_id, requested_by, approved_by, cashbox_id, cashbox_id_from_to, income, outcome, status)
                 VALUES (NOW(), $movement_type_id, $requested_by, $approved_by, $cashbox_id, NULL, 0, $quantity_approved, 2)
@@ -65,9 +59,7 @@ class RequestsModel {
 
     function reject_request($request_id, $time_of_approving, $observations, $approved_by) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE requests
                 SET
@@ -82,9 +74,7 @@ class RequestsModel {
 
     function set_request_status($request_id, $status) {
 
-        $db = new DBManager();
-
-        $db->update(
+        DB::update(
             "
                 UPDATE requests SET status=$status WHERE request_id=$request_id;
             "
@@ -93,9 +83,7 @@ class RequestsModel {
 
     function get_request($request_id) {
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        $data = DB::select(
             "
             SELECT
                     requests.request_id,
@@ -191,9 +179,7 @@ class RequestsModel {
             if (isset($filter['status']) && $filter['status'] != '*') { $where .= " AND requests.status=".$filter['status']; }
         }
 
-        $db = new DBManager();
-
-        $data = $db->select(
+        $data = DB::select(
             "
                 SELECT
                     requests.request_id,
