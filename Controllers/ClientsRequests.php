@@ -197,6 +197,9 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+            $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter = ClientsRequestsModel::get_default_filter($path, $filter, $session);
 
