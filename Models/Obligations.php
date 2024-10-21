@@ -205,23 +205,12 @@ class ObligationsModel {
 
     public static function update_obligation_status($filter) {
 
-        $where = "1";
-
-        if ($filter!=null) {
-
-            if (isset($filter['status']) && $filter['status']!==null) {
-                $where .= " AND obligations.status IN (".implode(', ', $filter['status']).")";
-            }
-        }
-
         DB::update(
             "
                 UPDATE obligations
                 SET status=33
                 WHERE
-                    $where AND
                     obligations.status>32 AND
-                    obligations.status!=33 AND
                     CURDATE()<DATE_SUB(obligations.expiration_date, INTERVAL obligations.alert_time DAY)
             "
         );
@@ -235,7 +224,6 @@ class ObligationsModel {
                     reviewed_by=NULL,
                     review_date=NULL
                 WHERE
-                    $where AND
                     obligations.status>32 AND
                     obligations.status!=35 AND
                     obligations.period!='UNDEFINED' AND
@@ -252,7 +240,6 @@ class ObligationsModel {
                     reviewed_by=NULL,
                     review_date=NULL
                 WHERE
-                    $where AND
                     obligations.status>32 AND
                     obligations.status!=36 AND
                     obligations.period!='UNDEFINED' AND
