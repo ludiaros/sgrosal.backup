@@ -1,5 +1,6 @@
 <div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="d-flex flex-row flex-wrap justify-content-around bg-transparent gap-3 m-0 p-0">
     {% for module in modules %}
+    {% if module.status|length>0 %}
     <div style="min-width:calc(16% - 1em);" class="card col-md-1 align-self-start shadow p-0">
         <div class="card-body m-0">
             <p class="d-flex flex-column align-items-center">
@@ -11,16 +12,18 @@
                 </span>
             </p>
         </div>
-        <div class="card-footer m-0">
-            <form class="d-flex flex-row justify-content-around align-items-center" method="POST" action="{{module.path}}/filter">
-                {% for status in module.status %}
-                <button type="button" class="btn btn-sm btn-outline-success position-relative mx-1" title="{{status.title|raw}}">
-                    <i class="fas {{status.icon}} {{status.class}}"></i>
+        <div class="card-footer d-flex flex-row justify-content-around align-items-center m-0">
+            {% for status in module.status %}
+            <form method="POST" action="{{module.path}}/filter">
+                <input type="hidden" name="status[]" value="{{status.status}}" />
+                <button class="btn btn-sm btn-outline-secondary position-relative mx-1" type="submit" name="action" value="SEARCH">
+                    <i class="fas {{status.icon}} {{status.class}}" title="{{status.title|raw}}"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary">{{status.quantity}}</span>
                 </button>
-                {% endfor %}
             </form>
+            {% endfor %}
         </div>
     </div>
+    {% endif %}
     {% endfor %}
 </div>
