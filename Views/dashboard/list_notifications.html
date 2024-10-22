@@ -2,15 +2,15 @@
     {% for module in modules %}
     {% if module.status|length>0 %}
     <div style="min-width:calc(16% - 1em);" class="card col-md-1 align-self-center shadow p-0">
-        <div class="card-body m-0">
-            <p class="d-flex flex-column align-items-center">
-                <span class="fs-1 text-success-emphasis text-center">
-                    <i class="fas {{module.icon}}"></i>
+        <div class="card-body my-3">
+            <a href="{{module.path}}" class="nav-link text-success-emphasis d-flex flex-column align-items-center">
+                <span class="fs-1 fw-bold text-center">
+                    <i style="font-size:48px;" class="fas {{module.icon}}"></i>
                 </span>
-                <span class="fs-6 text-success-emphasis text-center">
+                <span class="fs-6 fw-bold text-center">
                     {{module.shortname|raw}}
                 </span>
-            </p>
+            </a>
         </div>
         <div class="card-footer d-flex flex-row justify-content-around align-items-center m-0">
             {% for status in module.status %}
