@@ -286,11 +286,6 @@ class AssignedTasksModel {
                     ";
                     break;
 
-                case 'AX01':
-                    $where .= "
-                    ";
-                    break;
-
                 case 'MK01':
                     $where .= "
                         AND (
