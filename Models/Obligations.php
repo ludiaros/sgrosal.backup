@@ -359,11 +359,6 @@ class ObligationsModel {
                     ";
                     break;
 
-                case 'AX01':
-                    $where .= "
-                    ";
-                    break;
-
                 case 'TR01':
                     $where .= "
                         AND (
