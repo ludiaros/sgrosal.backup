@@ -90,7 +90,6 @@ class Controller {
                                     3,
                                     $cosito['date'],
                                     $cosito['worker_id'],
-                                    27,
                                     $cosito['debi'],
                                     $cosito['details'],
                                     $cosito['tnum']
@@ -352,7 +351,6 @@ class Controller {
                             $_POST['account_id'],
                             $_POST['withdraw_date'],
                             $_POST['worker_id'],
-                            $_POST['category_id'],
                             $_POST['quantity'],
                             $_POST['observations'],
                             $_POST['mng_reference']

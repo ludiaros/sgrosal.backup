@@ -54,11 +54,12 @@ class SavingsModel {
 
     public static function add_savings($created_by, $account_id, $investment_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
 
-        $creation_date = date('Y-m-d H:i:s');
+        $uuid = uniqid('RO');
 
         $status = DB::insert(
             "
                 INSERT INTO fund_investments(
+                    uuid,
                     mng_reference,
                     account_id,
                     investment_date,
@@ -74,6 +75,7 @@ class SavingsModel {
                     status
                 )
                 VALUES (
+                    '$uuid',
                     ".($mng_reference!='' ? $mng_reference : "NULL").",
                     $account_id,
                     '$investment_date',
@@ -85,14 +87,14 @@ class SavingsModel {
                     0,
                     '$investment_date',
                     $created_by,
-                    '$creation_date',
+                    NOW(),
                     170
                 )
             "
         );
 
         if ($status===true) {
-            $investment = DB::select(
+            /*$investment = DB::select(
                 "
                     SELECT
                         fund_investments.investment_id,
@@ -118,9 +120,9 @@ class SavingsModel {
                         fund_investments.observations='".htmlentities($observations)."' AND
                         fund_investments.creation_date='$creation_date'
                 "
-            )[0];
+            )[0];*/
 
-            return $investment;
+            return self::get_investment($uuid, 'uuid')[0] ?? null;
         }
 
         return null;
@@ -179,10 +181,10 @@ class SavingsModel {
         }
     }
 
-    public static function withdraw_savings($created_by, $account_id, $withdraw_date, $worker_id, $category_id, $quantity, $observations, $mng_reference) {
+    public static function withdraw_savings($created_by, $account_id, $withdraw_date, $worker_id, $quantity, $observations, $mng_reference) {
 
         $q = $quantity;
-        $update_date = date('Y-m-d H:i:s');
+        $uuid = uniqid('RO');
 
         $investments = DB::select(
             "
@@ -199,7 +201,7 @@ class SavingsModel {
             if ($outcome>0) {
                 $updates[] = "
                     UPDATE fund_investments
-                    SET outcome=outcome+$outcome, last_update=DATE(NOW()), updated_by=$created_by, update_date='$update_date'
+                    SET outcome=outcome+$outcome, last_update=DATE(NOW()), updated_by=$created_by, update_date=NOW()
                     WHERE investment_id=".$investment['investment_id']."
                 ";
             }
@@ -215,6 +217,7 @@ class SavingsModel {
         $status = DB::insert(
             "
                 INSERT INTO fund_withdraws (
+                    uuid,
                     mng_reference,
                     account_id,
                     withdraw_date,
@@ -226,6 +229,7 @@ class SavingsModel {
                     status
                 )
                 VALUES (
+                    '$uuid',
                     ".($mng_reference!='' ? $mng_reference : "NULL").",
                     $account_id,
                     '$withdraw_date',
@@ -233,7 +237,7 @@ class SavingsModel {
                     '".htmlentities($observations)."',
                     $q,
                     $created_by,
-                    '$update_date',
+                    NOW(),
                     172
                 )
             "
@@ -246,34 +250,7 @@ class SavingsModel {
             "
         );
 
-        $withdraw = DB::select(
-            "
-                SELECT
-                    fund_withdraws.withdraw_id,
-                    fund_withdraws.account_id, fund_withdraws.withdraw_date, fund_withdraws.observations,
-                    fund_withdraws.quantity,
-                    total.balance,
-                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
-                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
-                    user_data.address, user_data.phone
-                FROM fund_withdraws
-                INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
-                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_withdraws.account_id
-                LEFT JOIN (
-                    SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
-                    FROM fund_investments
-                    WHERE investment_date<='$withdraw_date'
-                    GROUP BY worker_id
-                ) AS total ON total.worker_id=user_data.document_number
-                WHERE
-                    fund_withdraws.withdraw_date='$withdraw_date' AND
-                    fund_withdraws.worker_id='$worker_id' AND
-                    fund_withdraws.observations='".htmlentities($observations)."' AND
-                    fund_withdraws.creation_date='$update_date'
-            "
-        )[0];
-
-        return $withdraw;
+        return self::get_withdraw($uuid, 'uuid')[0] ?? null;
     }
 
     public static function get_current_period($date_end) {
@@ -465,17 +442,19 @@ class SavingsModel {
         );*/
     }
 
-    public static function get_investment($investment_id) {
+    public static function get_investment($id, $by='id') {
+
+        $where_id = ($by=='id' ? "fund_investments.investment_id=$id" : "fund_investments.uuid='$id'");
 
         return DB::select(
             "
                 SELECT
                     fund_investments.investment_id,
-                    fund_investments.investment_date, fund_investments.observations,
+                    fund_investments.account_id, fund_investments.investment_date, fund_investments.observations,
                     fund_investments.income,
                     total.balance,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_name,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_investments
                 INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
@@ -483,25 +462,28 @@ class SavingsModel {
                 LEFT JOIN (
                     SELECT worker_id, account_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
                     FROM fund_investments
-                    WHERE investment_date<=(SELECT investment_date FROM fund_investments WHERE investment_id=$investment_id)
+                    WHERE investment_date<=(SELECT investment_date FROM fund_investments WHERE $where_id)
                     GROUP BY worker_id, account_id
                 ) AS total ON total.worker_id=user_data.document_number AND total.account_id=cashbox_accounts.cashbox_id
-                WHERE fund_investments.investment_id=$investment_id
+                WHERE $where_id
             "
         );
     }
 
-    public static function get_withdraw($withdraw_id) {
+    public static function get_withdraw($id, $by='id') {
+
+        $where_id = ($by=='id' ? "fund_withdraws.withdraw_id=$id" : "fund_withdraws.uuid='$id'");
 
         return DB::select(
             "
                 SELECT
+
                     fund_withdraws.withdraw_id,
-                    fund_withdraws.withdraw_date, fund_withdraws.observations,
+                    fund_withdraws.account_id, fund_withdraws.withdraw_date, fund_withdraws.observations,
                     fund_withdraws.quantity,
                     total.balance,
                     cashbox_accounts.cashbox_id, cashbox_accounts.account_name,
-                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
                     user_data.address, user_data.phone
                 FROM fund_withdraws
                 INNER JOIN user_data ON user_data.document_number=fund_withdraws.worker_id
@@ -509,10 +491,10 @@ class SavingsModel {
                 LEFT JOIN (
                     SELECT worker_id, account_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
                     FROM fund_investments
-                    WHERE investment_date<=(SELECT withdraw_date FROM fund_withdraws WHERE withdraw_id=$withdraw_id)
+                    WHERE investment_date<=(SELECT withdraw_date FROM fund_withdraws WHERE $where_id)
                     GROUP BY worker_id, account_id
                 ) AS total ON total.worker_id=user_data.document_number AND total.account_id=cashbox_accounts.cashbox_id
-                WHERE fund_withdraws.withdraw_id=$withdraw_id
+                WHERE $where_id
             "
         );
     }
