@@ -204,6 +204,7 @@ class Controller {
                     } else {
                         $worker = WorkersModel::get_worker($paths[3]);
                         $filter['worker_id'] = $worker[0]['user_data_id'];
+                        WorkersModel::sync_pg_notes($_SESSION[$appname]['profile']['id'], $worker[0] ?? null);
 
                         $contracts = WorkersModel::get_contracts($filter);
                         $observations = WorkersModel::get_observations($filter);
@@ -311,6 +312,7 @@ class Controller {
                     $worker = WorkersModel::get_worker($paths[3]);
                     $filter['worker'] = $worker[0]['document_number'];
                     $filter['worker_id'] = $worker[0]['user_data_id'];
+                    WorkersModel::sync_pg_notes($_SESSION[$appname]['profile']['id'], $worker[0] ?? null);
                     $observations = WorkersModel::get_observations($filter);
 
                     $mode = $paths[4] ?? '';

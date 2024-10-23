@@ -110,6 +110,8 @@
                             <thead>
                                 <tr>
                                     <th>Report&oacute;</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
                                     <th>Observaciones</th>
                                 </tr>
                             </thead>
@@ -119,6 +121,8 @@
                                 {% for observation in observations %}
                                 <tr>
                                     <td title="Ingresado: {{observation.creation_date}}">{{observation.username}}</td>
+                                    <td>{{observation.observation_date}}</td>
+                                    <td>{{observation.observation_type}}</td>
                                     <td>{{observation.observation|raw}}</td>
                                 </tr>
                                 {% endfor %}

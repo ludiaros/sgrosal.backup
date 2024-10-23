@@ -1,11 +1,38 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
 class WorkersModel {
 
-    public static function sync_pg_workers() {
+    public static function sync_pg_notes($created_by, $worker) {
 
-        require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
+        $notes = PG::query(
+            "
+                SELECT vntcedula, vttcodigo, vttnombre, vntfecha, vntnota, vntmoduser, vntmodfec
+                FROM manager_rosal.vincnota
+                LEFT JOIN manager_rosal.vincnotatp ON vttcodigo=vnttipo
+                WHERE vntcedula='".$worker['document_number']."'
+                ORDER BY vntfecha DESC
+            "
+        );
+
+        $inserts = [];
+        foreach ($notes as $note) {
+            $inserts[] = "
+                (".$worker['user_data_id'].", '".$note['vntfecha']."', '".$note['vttcodigo']."', '".$note['vntnota']."', $created_by, NOW(), 2)
+            ";
+        }
+        if (count($inserts)>0) {
+            DB::insert(
+                "
+                    INSERT IGNORE INTO worker_observations (worker_id, observation_date, observation_type, observation, created_by, creation_date, status)
+                    VALUES ".implode(',', $inserts)."
+                "
+            );
+        }
+    }
+
+    public static function sync_pg_workers() {
 
         $workers = PG::query(
             "
@@ -552,8 +579,9 @@ class WorkersModel {
         return DB::select(
             "
                 SELECT
-                    worker_observations.observation, worker_observations.creation_date,
-                    user_accounts.username
+                    worker_observations.observation_id,
+                    worker_observations.observation_date, worker_observations.observation_type, worker_observations.observation,
+                    user_accounts.username, worker_observations.creation_date
                 FROM
                     worker_observations
                 LEFT JOIN user_accounts ON user_accounts.user_id=worker_observations.created_by

@@ -52,7 +52,7 @@
                     <div class="card-body p-1">
                         <p class="m-0 p-0">
                             {% if (work.time_desc!='') %}
-                            ({{work.time_desc}})
+                            ({{work.time_desc|raw}})
                             {% else %}
                             {{work.start_date|date('M Y')}} - {{(work.end_date!='' ? work.end_date|date('M Y') : 'Fecha actual')}}
                             {% endif %}
