@@ -37,12 +37,15 @@ class Controller {
 
                 case 'upload':
                     if (isset($_POST['action'])) {
-                        WorkersModel::upload_workers(
-                            $_SESSION[$appname]['profile']['id'],
-                            $_POST['workers']
-                        );
+                        if ($_POST['action']=="UPLOAD") {
+                            WorkersModel::upload_workers(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['workers']
+                            );
+                        }
                         echo "<script>window.location.href = '$path';</script>";
-                    } else {
+                    }
+                    else {
                         $workers = WorkersModel::sync_pg_workers();
 
                         WorkersViews::open_container($home, $path, $group, $title);
@@ -88,14 +91,17 @@ class Controller {
                             if (isset($_SESSION[$appname][$path]['return'])) {
                                 unset($_SESSION[$appname][$path]['return']);
                                 echo "<script>window.history.go(-2);</script>";
-                            } else {
+                            }
+                            else {
                                 echo "<script>window.location.href = '$path';</script>";
                             }
-                        } else {
+                        }
+                        else {
                             //ERROR MESSAGE
                             echo "<script>window.history.go(-1);</script>";
                         }
-                    } else {
+                    }
+                    else {
                         WorkersViews::open_container($home, $path, $group, $title);
                         WorkersViews::form_add_worker($path);
                         WorkersViews::close_container();
