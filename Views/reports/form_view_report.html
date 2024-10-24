@@ -1,0 +1,45 @@
+<div id="form_edit_sections" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        {{report.report_title|raw}}
+    </div>
+
+    <div class="card-body m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/view/{{report.report_id}}">
+            <div class="col-sm-3 border m-0 p-0 ps-1">
+                <div style="height:37.65em; overflow-y:scroll;">
+                    <div class="m-0 p-0">
+                        {% for section in sections %}
+                        {% if (section.status == 253) %}
+                        <section class="chapter m-0">
+                            <span>
+                                <a class="rp-section btn btn-sm m-0 p-0 text-start" href="#{{section.section_id}}" title="{{section.section_title}}">
+                                    {{section.section_title|raw}}
+                                </a>
+                            </span>
+                        </section>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-9 border m-0">
+                <div id="handbook-content" style="height:37.65em; overflow-y:scroll;">
+                    <div class="printable">
+                        {% for section in sections %}
+                        <section class="chapter" id="{{section.section_id}}">
+                            <h1 class="fs-5 text-uppercase fw-bold">
+                                {{section.section_title|raw}}
+                            </h1>
+                            <article id="{{section.rp_section_id}}-content">
+                                {{section.section_content!="" ? source(section.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ""}}
+                            </article>
+                        </section>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

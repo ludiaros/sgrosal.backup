@@ -253,6 +253,21 @@ if (isset($paths[1])) {
                     echo json_encode($data);
                 }
             }
+
+            if ($paths[2]=='reports') {
+                include"./Models/Reports.php";
+                $user_id = (isset($_SESSION[$_INFO['name']]['profile']['id']) ? $_SESSION[$_INFO['name']]['profile']['id'] : null);
+                if ($user_id!==null) {
+                    $data['status'] = ReportsModel::update_report_section(
+                        $_INFO['home'],
+                        $user_id,
+                        $data['section_id'],
+                        $data['content']
+                    );
+                    header("HTTP/1.1 200 OK");
+                    echo json_encode($data);
+                }
+            }
             break;
 
         default:
