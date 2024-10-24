@@ -97,7 +97,7 @@ class ProductsModel {
                 SELECT cvpcatalog, cvpproduct, cvpunidad, cvpvalor
                 FROM manager_rosal.catvtapro
                 LEFT JOIN manager_rosal.cataventa ON catcodigo=cvpcatalog
-                WHERE $where2 AND cvpvalor>0 AND catactivo>0 AND cvpactivo>0
+                WHERE $where2 AND cvpvalor>0 AND catactivo>0 AND cvpactivo>0 AND cvpunidad!='.'
             "
         );
 
