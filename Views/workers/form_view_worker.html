@@ -68,21 +68,24 @@
 
                 <div class="d-flex flex-row justify-content-center mt-3">
                     <div class="btn-group" role="group" aria-label="Acciones">
-                        <a class="btn btn-outline-success btn-sm text-center"
-                            href="/sgrosal/workers/workers/edit/{{worker.user_data_id}}"><i
-                                class="fas fa-edit fs-3"></i><br />Editar</a>
-
-                        <a class="btn btn-outline-success btn-sm text-center"
-                            href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/payroll"><i
-                                class="fas fa-file-invoice fs-3"></i><br />Nómina</a>
-                        <a class="btn btn-outline-success btn-sm text-center"
-                            href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/contracts"><i
-                                class="fas fa-file-contract fs-3"></i><br />Contratos</a>
-                        <a class="btn btn-outline-success btn-sm text-center"
-                            href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/vacations"><i
-                                class="fas fa-umbrella-beach fs-3"></i><br />Vacaciones</a>
-                        <a class="btn btn-outline-success btn-sm text-center"><i
-                                class="fas fa-helmet-safety fs-3"></i><br />SST</a>
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/edit/{{worker.user_data_id}}">
+                            <i class="fas fa-edit fs-3"></i><br />Editar
+                        </a>
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/relatives">
+                            <i class="fas fa-users fs-3"></i><br />Familiares
+                        </a>
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/payroll">
+                            <i class="fas fa-file-invoice fs-3"></i><br />Nómina
+                        </a>
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/contracts">
+                            <i class="fas fa-file-contract fs-3"></i><br />Contratos
+                        </a>
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/vacations">
+                            <i class="fas fa-umbrella-beach fs-3"></i><br />Vacaciones
+                        </a>
+                        <a class="btn btn-outline-success btn-sm text-center">
+                            <i class="fas fa-helmet-safety fs-3"></i><br />SST
+                        </a>
                     </div>
                 </div>
 
@@ -119,6 +122,8 @@
         </form>
         {% if mode =='' %}
             {% include 'view_worker_information.html' %}
+        {% elseif mode =='relatives' %}
+            {% include 'view_relatives.html' %}
         {% elseif mode =='payroll' %}
             {% include 'view_payroll.html' %}
         {% elseif mode =='contracts' %}
