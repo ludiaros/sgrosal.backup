@@ -20,7 +20,6 @@
 
         <tbody>
             {% for sale_goal in goals %}
-            {% set stock = stocks["'" ~ sale_goal.product_id ~ "'"]["'" ~ sale_goal.warehouse_reference ~ "'"].saldo ?? (stocks["'" ~ sale_goal.product_id ~ "'"].saldo is iterable ? stocks["'" ~ sale_goal.product_id ~ "'"].saldo | reduce((c, v) => c + v) : stocks["'" ~ sale_goal.product_id ~ "'"].saldo) %}
             <tr>
                 <td>
                     <p class="m-0 p-0" title="Creado: {{sale_goal.creation_date}}">{{sale_goal.created_by}}</p>
@@ -38,8 +37,8 @@
                 {% endif %}
                 <td class="quantity income">{{sale_goal.min_stock|number_format(0, ',', '.')}}</td>
                 <td class="quantity income">{{sale_goal.max_stock|number_format(0, ',', '.')}}</td>
-                <td class="quantity {{stock < sale_goal.min_stock ? 'outcome' : 'income'}}">{{stock|number_format(0, ',', '.')}}</td>
-                <td class="quantity">{{stock < sale_goal.min_stock ? (sale_goal.max_stock - stock)|number_format(0, ',', '.') : 0}}</td>
+                <td class="quantity {{sale_goal.stock < sale_goal.min_stock ? 'outcome' : 'income'}}">{{sale_goal.stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity">{{sale_goal.required|number_format(0, ',', '.')}}</td>
                 <td class="quantity income">{{sale_goal.previous_goal|number_format(0, ',', '.')}}</td>
                 <td class="quantity income">{{sale_goal.goal|number_format(0, ',', '.')}}</td>
                 <td class="quantity income">{{sale_goal.suggested_goal|number_format(0, ',', '.')}}</td>

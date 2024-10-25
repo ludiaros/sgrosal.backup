@@ -194,12 +194,12 @@ class SalesGoalsModel {
             if (isset($product['sales_goals_product_id']) && $product['sales_goals_product_id'] != "") {
                 $updates[] =
                 "
-                    UPDATE sales_goals_products
+                    UPDATE IGNORE sales_goals_products
                     SET
-                        min_stock = " . $product['min_stock'] . ",
-                        max_stock = " . $product['max_stock'] . ",
-                        goal = " . $product['goal'] . ",
-                        suggested_goal = " . $product['suggested_goal'] ."
+                        min_stock = ".intval($product['min_stock']).",
+                        max_stock = ".intval($product['max_stock']).",
+                        goal = ".intval($product['goal']).",
+                        suggested_goal = ".intval($product['suggested_goal'])."
                     WHERE sales_goals_product_id = " . $product['sales_goals_product_id'] . "
                 ";
             }
@@ -354,6 +354,25 @@ class SalesGoalsModel {
             ['id'=>'products.product_id', 'name'=>'Agrupar por producto'],
             ['id'=>'products.product_id, sales_goals.sales_goals_id', 'name'=>'Agrupar por objetivos']
         ];
+    }
+
+    public static function merge_order_stocks(array $products, array $stocks, $filter=null): array|null {
+
+        foreach ($products as $i=>$product) {
+            if ($filter['group']=='products.product_id') {
+                $products[$i]['stock'] = array_sum($stocks["'".$product['product_id']."'"]['saldo']) ?? 0;
+                $products[$i]['required'] = $products[$i]['stock'] < $product['min_stock'] ? ($product['max_stock'] - $products[$i]['stock']) : 0;
+            }
+            else {
+                $products[$i]['stock'] = $stocks["'".$product['product_id']."'"]["'".$product['warehouse_reference']."'"]['saldo'] ?? 0;
+                $products[$i]['required'] = $products[$i]['stock'] < $product['min_stock'] ? ($product['max_stock'] - $products[$i]['stock']) : 0;
+            }
+        }
+        uasort($products, function ($a, $b) {
+            if ($a['required'] == $b['required']) { return 0; }
+            return ($a['required'] > $b['required']) ? -1 : 1;
+        });
+        return $products;
     }
 
     public static function pg_get_stocks($warehouses, $filter=null) {

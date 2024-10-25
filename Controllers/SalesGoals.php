@@ -222,9 +222,11 @@ class Controller {
                                     $filter['warehouses'] = [$resume['warehouse_id']];
                                     $filter['catalog'] = $resume['catalog_id'];
                                     $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
-                                    $products = SalesGoalsModel::get_sales_goals_products($filter);
                                     $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
+                                    $products = SalesGoalsModel::get_sales_goals_products($filter);
                                     $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
+
+                                    $products = SalesGoalsModel::merge_order_stocks($products, $stocks, $filter);
 
                                     SalesGoalsViews::open_container($home, $path, $group, $title);
                                     SalesGoalsViews::render(
@@ -437,6 +439,8 @@ class Controller {
             $goals = SalesGoalsModel::get_sales_goals_products($filter);
             $warehouses = SalesGoalsModel::get_warehouses_used($filter);
             $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter);
+
+            $goals = SalesGoalsModel::merge_order_stocks($goals, $stocks, $filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $goals);
