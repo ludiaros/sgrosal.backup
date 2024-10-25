@@ -340,6 +340,7 @@ class Controller {
                             $data['experience'] = WorkersModel::get_worker_experience($filter);
                             $data['relatives'] = WorkersModel::get_worker_relatives($filter);
                             $data['contracts'] = WorkersModel::get_contracts($filter);
+                            $data['affiliated_relatives'] = WorkersModel::get_affiliated_relatives($filter);
 
                             break;
 
