@@ -731,7 +731,8 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo, user_data.profile,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo, user_data.birth_date,
+                    user_data.profile,
                     user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license, user_data.marital_status,
                     departments.department_name, contracts.position_name,
                     contract_types.type_id, contract_types.contract_type,
@@ -756,7 +757,7 @@ class WorkersModel {
                 SELECT
                     user_data.user_data_id,
                     user_data.user_data_id AS worker_id,
-                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
+                    user_data.document_type, user_data.document_number, user_data.name, user_data.photo, user_data.birth_date,
                     user_data.address, user_data.city, user_data.phone as phones, user_data.email, user_data.driver_license,
                     departments.department_name, contracts.position_name,
                     contract_types.type_id, contract_types.contract_type,
