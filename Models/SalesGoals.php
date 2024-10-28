@@ -360,7 +360,8 @@ class SalesGoalsModel {
 
         foreach ($products as $i=>$product) {
             if ($filter['group']=='products.product_id') {
-                $products[$i]['stock'] = array_sum($stocks["'".$product['product_id']."'"]['saldo']) ?? 0;
+                $saldo = $stocks["'".$product['product_id']."'"]['saldo'];
+                $products[$i]['stock'] = (is_array($saldo) ? array_sum($saldo) : $saldo) ?? 0;
                 $products[$i]['required'] = $products[$i]['stock'] < $product['min_stock'] ? ($product['max_stock'] - $products[$i]['stock']) : 0;
             }
             else {
