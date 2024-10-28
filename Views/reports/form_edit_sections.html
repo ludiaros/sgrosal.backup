@@ -1,0 +1,79 @@
+<div id="form_edit_sections" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        {{report.report_title|raw}}
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <div class="col-sm-3 border m-0 p-0 ps-1">
+                <div style="height:37.95em; overflow-y:scroll;">
+                    <div class="m-0 p-0">
+                        {% for section in sections %}
+                        {% if (section.status == 253) %}
+                        <section class="chapter m-0">
+                            <span class="dropdown">
+                                <a class="dropdown-toggle btn btn-sm" title="{{section.section_title|raw}}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    {{section.section_title|raw}}
+                                </a>
+                                <form class="dropdown-menu" method="POST" action="{{path}}/section">
+                                    <a class="rp-section" id="{{section.section_id}}" href="#{{section.section_id}}">
+                                        Ir a cap&iacute;tulo
+                                    </a>
+                                    <input type="hidden" name="section_id" value="{{section.section_id}}" />
+                                    <div class="d-flex flex-column gap-1 p-1">
+                                        <div class="input-group">
+                                            <input class="form-control w-auto p-0 px-2" type="text" name="section_title" size="30" value="{{section.section_title|raw}}" />
+                                        </div>
+                                        <div class="input-group">
+                                            <button class="btn btn-outline-success m-0 p-0 px-1" name="action" value="EDIT"><i class="fas fa-save"></i></button>
+                                            <button class="btn btn-outline-danger m-0 p-0 px-1" name="action" value="DELETE"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </span>
+                        </section>
+                        {% endif %}
+                        {% endfor %}
+                        <br/>
+                        <span class="dropdown">
+                            <button class="dropdown-toggle btn btn-sm btn-outline-success m-0 p-0 px-2 border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-plus"></i> AGREGAR SECCIÓN
+                            </button>
+                            <form class="dropdown-menu" method="POST" action="{{path}}/section">
+                                <input type="hidden" name="report_id" value="{{report.report_id}}" />
+                                <div class="d-flex flex-column gap-1 p-1">
+                                    <div class="input-group">
+                                        <input class="form-control w-auto p-0 px-2" type="text" name="section_title" size="30" placeholder="T&iacute;tulo" />
+                                    </div>
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-success m-0 p-0 px-1" name="action" value="SAVE" title="Guardar"><i class="fas fa-save button save"></i></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-9 border">
+                <div id="report-content" style="height:37.95em; overflow-y:scroll;">
+                    <div>
+                        {% for section in sections %}
+                        <section class="chapter" id="{{section.section_id}}">
+                            <span class="editable">
+                                <h1 class="fs-5 text-uppercase fw-bold">
+                                    {{section.section_title|raw}}
+                                </h1>
+                                <article data-id="{{section.section_id}}" id="{{section.section_id}}-content">
+                                    {{section.section_content!='' ? source(section.section_content)|replace({'<img ': '<img referrerpolicy="no-referrer" '})|raw : ''}}
+                                </article>
+                            </span>
+                        </section>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

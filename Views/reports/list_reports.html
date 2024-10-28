@@ -1,0 +1,47 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th class="text-end">ID</th>
+                <th>Cre&oacute;<br/>Modific&oacute;</th>
+                <th>&Aacute;rea<br/>Cargo</th>
+                <th>T&iacute;tulo<br/>Descripci&oacute;n</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for report in reports %}
+            <tr>
+                <td class="text-center"><span class="badge rounded-circle status {{report.class}}" title="{{report.title}}"><i class="fas {{report.icon}}"></i></span></td>
+                <td class="text-end">{{report.report_id}}</td>
+                <td class="users">
+                    <span title="Ingresado: {{report.creation_date}}">{{report.created_by}}</span>
+                    <br/>
+                    <span title="Actualizado: {{report.update_date}}">{{report.updated_by}}</span>
+                </td>
+                <td>
+                    {{report.department_name|raw}}
+                    <br/>
+                    {{report.position_name|raw}}
+                </td>
+                <td>
+                    {{report.report_title|raw}}
+                    <br/>
+                    {{report.report_description|raw}}
+                </td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((report.status in action.if_status) and action.type=="table") %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': report.report_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

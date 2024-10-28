@@ -1,150 +1,230 @@
 ﻿<?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Models/Utilities.php") ? "Models/Utilities.php" : "../Models/Utilities.php");
 
-class DashboardModel {
+class ReportsModel {
 
-    public static function set_route_order($client_id, $zone_id, $subzone, $route_order) {
+    public static function add_report($created_by, $department_id, $position_name, $report_title, $report_description) {
+
+        return DB::insert(
+            "
+                INSERT INTO reports (
+                    department_id,
+                    position_name,
+                    report_title,
+                    report_description,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    $department_id,
+                    '".htmlentities($position_name)."',
+                    '".htmlentities($report_title)."',
+                    '".htmlentities($report_description)."',
+                    $created_by,
+                    NOW(),
+                    250
+                )
+            "
+        );
+    }
+
+    public static function delete_report($report_id) {
+
+        return DB::update(
+            "
+                UPDATE reports
+                SET status=252
+                WHERE report_id=$report_id
+            "
+        );
+    }
+
+    public static function review_report($report_id) {
+
+        return DB::update(
+            "
+                UPDATE reports
+                SET status=251
+                WHERE report_id=$report_id
+            "
+        );
+    }
+
+    public static function add_report_section($user_id, $report_id, $section_title) {
+
+        DB::insert(
+            "
+                INSERT INTO report_sections (report_id, section_title, section_content, created_by, creation_date, status)
+                VALUES ($report_id, '".htmlentities($section_title)."', '', $user_id, NOW(), 253)
+            "
+        );
+    }
+    public static function delete_report_section($user_id, $section_id) {
+
+        DB::select(
+            "
+                SELECT report_id, section_id
+                FROM report_sections
+                WHERE section_id=$section_id
+            "
+        );
+
         DB::update(
             "
-                UPDATE clients
-                SET subzone='$subzone', route_order='$route_order'
-                WHERE client_id=$client_id AND zone_id=$zone_id
+                UPDATE report_sections
+                SET status=254, updated_by=$user_id
+                WHERE section_id=$section_id
             "
         );
     }
 
-    public static function get_client($id) {
+    public static function update_report_section($home, $user_id, $section_id, $content) {
 
-        return DB::select(
-            "
-                SELECT
-                    clients.clients_id,
-                    clients.document_type, clients.document_number, clients.name, clients.photo,
-                    clients.phones, clients.email,
-                    client_accounts.client_id, client_accounts.clientname,
-                    roles.role_description, roles.role_icon
-                FROM clients
-                LEFT JOIN client_accounts ON client_accounts.clients_id=clients.clients_id
-                LEFT JOIN roles ON roles.role_id=client_accounts.role_id
-                WHERE clients.clients_id=$id
-            "
-        );
-    }
+        $file = "reports/".$section_id.".html";
 
-    public static function pg_client_debt() {
+        if ($content!="") {
+            $document = new DOMDocument();
+            $document->loadHTML($content);
 
-        $clients = [];
+            $images = $document->getElementsByTagName("img");
 
-        $schemas = [
-            ['server'=>'ROSAL', 'schema'=>'manager_rosal', 'ccosto'=>'RO'],
-            ['server'=>'ROSAL', 'schema'=>'mng_agricola', 'ccosto'=>'AG'],
-            ['server'=>'SJYBT', 'schema'=>'manager_sanjoaquin', 'ccosto'=>'SJ'],
-            ['server'=>'JAZMIN', 'schema'=>'mng_jazmin_1', 'ccosto'=>'JZ'],
-            ['server'=>'SISANT', 'schema'=>'mng_jazmin_1', 'ccosto'=>'SA']
-        ];
+            foreach ($images as $image) {
 
-        foreach ($schemas as $s) {
+                $old_src = $image->getAttribute("src");
+                $new_src = $section_id."_".rand(1000, 9999).".png";
 
-            $server = $s['server'];
-            $schema = $s['schema'];
-            $ccosto = $s['ccosto'];
+                if (Utilities::base64_to_file($old_src, $new_src, __DIR__."/../uploads")) {
 
-            $debts = PG::query(
-                "
-                    SELECT
-                        TRIM(vincedula) AS vincedula, vinnombre,
-                        SUM(mcnvaldebi) AS debi, SUM(mcnvalcred) AS cred,
-                        SUM(mcnvaldebi)-SUM(mcnvalcred) AS balance
-                    FROM $schema.mngmcn
-                    LEFT JOIN $schema.vinculado ON vincedula=mcnvincula
-                    WHERE mcncuenta='13050501'
-                    GROUP BY 1,2
-                    HAVING SUM(mcnvaldebi)-SUM(mcnvalcred)>0
-                    ORDER BY vinnombre
-                ",
-                $server
-            );
-
-            foreach ($debts as $debt) {
-                $clients[$debt['vincedula']]['cedula'] = $debt['vincedula'];
-                $clients[$debt['vincedula']]['nombre'] = $debt['vinnombre'];
-                $clients[$debt['vincedula']]['debts'][$ccosto]['debi'] = $debt['debi'];
-                $clients[$debt['vincedula']]['debts'][$ccosto]['cred'] = $debt['cred'];
-                $clients[$debt['vincedula']]['debts'][$ccosto]['balance'] = $debt['balance'];
+                    $content = str_replace($old_src, "$home/uploads/".$new_src, $content);
+                }
             }
         }
+        file_put_contents(__DIR__."/../Views/reports/".$file, $content);
 
-        return $clients;
-    }
-
-    public static function get_zones() {
-
-        return DB::select(
+        return DB::update(
             "
-                SELECT zones.zone_id, zones.zone_name
-                FROM zones
+                UPDATE report_sections
+                SET section_content='".addslashes($file)."', updated_by=$user_id
+                WHERE section_id=$section_id
             "
         );
     }
 
-    public static function get_clients($filter=null, $where="1", $order_by='zones.zone_name ASC, clients.route_order*1 ASC') {
+    public static function edit_section_title($section_id, $section_title) {
 
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                case 'VD01':
-                    $where .= "
-                        AND zones.salesman=".$filter['user_id']."
-                    ";
-                break;
-            }
+        DB::select(
+            "
+                SELECT report_id, section_type
+                FROM report_sections
+                WHERE section_id=$section_id
+            "
+        )[0];
 
-            if (isset($filter['keyword']) && $filter['keyword']!=='') {
-                $where .= "
-                    AND (
-                        LOWER(clients.client_name) LIKE '%".strtolower($filter['keyword'])."%'
-                        OR
-                        clients.client_id LIKE '%".strtolower($filter['keyword'])."%'
-                    )
-                ";
-            }
-            if (isset($filter['zone']) && $filter['zone']!=='') {
-                $where .= "
-                    AND (
-                        LOWER(zones.zone_name) LIKE '%".strtolower($filter['zone'])."%'
-                        OR
-                        zones.zone_id='".$filter['zone']."'
-                    )
-                ";
-            }
-            if (isset($filter['status']) && $filter['status']!=null) {
-                $where .= " AND clients.status IN (".implode(',', $filter['status']).")";
-            }
-            if (isset($filter['referral_date']) && $filter['referral_date']!=null) {
-                $where .= "
-                    AND clients.client_id IN (
-                        SELECT DISTINCT(referrals.client_id)
-                        FROM referrals
-                        WHERE referral_date='".$filter['referral_date']."'
-                    )
-                ";
-            }
+        DB::update(
+            "
+                UPDATE report_sections
+                SET section_title='".htmlentities($section_title)."'
+                WHERE section_id=$section_id
+            "
+        );
+    }
+
+    public static function auto_update($user_id, $report_id) {
+
+        $sections = DB::select(
+            "
+                SELECT report_sections.section_id, report_sections.report_id, report_sections.section_content
+                FROM report_sections
+                WHERE report_id=$report_id
+            "
+        );
+
+        $home = "http://".$_SERVER['HTTP_HOST']."/sgrosal";
+
+        foreach ($sections as $section) {
+
+            self::update_report_section($home, $user_id, $section['section_id'], html_entity_decode($section['section_content']));
         }
+    }
 
-        return DB::select(
+    public static function get_report_sections($report_id) {
+
+        $where = "report_sections.report_id=$report_id AND report_sections.status=253";
+
+        $data = DB::select(
             "
                 SELECT
-                    clients.client_id,
-                    IFNULL(user_data.name, clients.client_name) AS client_name,
-                    user_data.address, user_data.phone,
-                    zones.zone_id, zones.zone_name,
-                    clients.subzone, clients.route_order,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM clients
-                LEFT JOIN zones ON zones.zone_id=clients.zone_id
-                LEFT JOIN user_data ON user_data.document_number=clients.client_id
-                LEFT JOIN status_descriptions ON clients.status=status_descriptions.status
+                    report_sections.section_id, report_sections.report_id,
+                    report_sections.section_title, report_sections.section_content,
+                    report_sections.created_by, report_sections.creation_date,
+                    report_sections.reviewed_by, report_sections.review_date, report_sections.status
+                FROM report_sections
+                JOIN reports ON report_sections.report_id=reports.report_id
                 WHERE $where
-                ORDER BY $order_by
+                ORDER BY report_sections.section_id
+            "
+        );
+
+        $sections = array();
+
+        if ($data!=null) {
+            foreach ($data as $row) {
+                if ($row['section_id']!="") {
+                    $sections[$row['section_id']]['section_id'] = $row['section_id'];
+                    $sections[$row['section_id']]['section_title'] = $row['section_title'];
+                    $sections[$row['section_id']]['section_content'] = $row['section_content'];
+                    $sections[$row['section_id']]['created_by'] = $row['created_by'];
+                    $sections[$row['section_id']]['creation_date'] = $row['creation_date'];
+                    $sections[$row['section_id']]['reviewed_by'] = $row['reviewed_by'];
+                    $sections[$row['section_id']]['review_date'] = $row['review_date'];
+                    $sections[$row['section_id']]['status'] = $row['status'];
+                }
+            }
+        }
+        return $sections;
+    }
+
+    public static function get_report($report_id) {
+
+        return DB::select(
+            "
+                SELECT
+                    reports.report_id,
+                    reports.report_title, reports.report_description,
+                    reports.created_by, reports.creation_date,
+                    departments.department_name,
+                    created.username AS created_by,
+                    updated.username AS updated_by
+                FROM reports
+                LEFT JOIN departments ON departments.department_id=reports.department_id
+                LEFT JOIN user_accounts AS created ON created.user_id=reports.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=reports.updated_by
+                WHERE reports.report_id=$report_id
+            "
+        );
+    }
+
+    public static function get_reports() {
+
+        $where = "1";
+
+        return DB::select(
+            "
+                SELECT
+                    reports.report_id,
+                    reports.report_title, reports.report_description,
+                    departments.department_name, reports.position_name,
+                    created.username AS created_by, reports.creation_date,
+                    updated.username AS updated_by, reports.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM reports
+                LEFT JOIN departments ON departments.department_id=reports.department_id
+                LEFT JOIN user_accounts AS created ON created.user_id=reports.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=reports.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=reports.status
+                WHERE $where
             "
         );
     }

@@ -807,7 +807,11 @@ window.addEvent(
         }
 
         if ($$('a.hb-section').length>0) {
-            add_editor();
+            add_hb_editor();
+        }
+
+        if ($$('a.rp-section').length>0) {
+            add_rp_editor();
         }
 
         if ($('search-worker')!=null) {

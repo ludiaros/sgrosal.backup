@@ -6,11 +6,55 @@ require __DIR__ . '/../vendor/autoload.php';
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
-class DashboardViews extends View {
+class ReportsViews extends View {
+
+    public static function form_add_report($path, $departments) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_add_report.html',
+            [
+                'path' => $path,
+                'departments' => $departments
+            ]
+        );
+    }
+
+    public static function form_edit_report($path, $report, $sections, $actions) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_edit_sections.html',
+            [
+                'path' => $path,
+                'report' => $report,
+                'sections' => $sections
+            ]
+        );
+    }
+
+    public static function form_view_report($path, $report, $sections) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_view_report.html',
+            [
+                'path' => $path,
+                'report' => $report,
+                'sections' => $sections
+            ]
+        );
+    }
 
     public static function form_filter($path, $filter) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/clients');
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
@@ -22,31 +66,16 @@ class DashboardViews extends View {
         );
     }
 
-    public static function list_client_debts($path, $clients) {
+    public static function list_reports($path, $reports, $actions) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/clients');
+        $loader = new FilesystemLoader(__DIR__ . '/reports');
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
-            'list_client_debts.html',
+            'list_reports.html',
             [
                 'path' => $path,
-                'clients' => $clients
-            ]
-        );
-    }
-
-    public static function list_clients($path, $clients, $zones, $actions) {
-
-        $loader = new FilesystemLoader(__DIR__ . '/clients');
-        $twig = new Environment($loader);
-
-        parent::$html .= $twig->render(
-            'list_clients.html',
-            [
-                'path' => $path,
-                'clients' => $clients,
-                'zones' => $zones,
+                'reports' => $reports,
                 'actions' => $actions
             ]
         );
