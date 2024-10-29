@@ -471,7 +471,11 @@ class TasksModel {
             }
 
             if (isset($filter['seccion']) && $filter['seccion'] != '') {
-                $where .= " AND tasks.seccion=".strtolower($filter['seccion'])."";
+                $where .= " AND LOWER(tasks.seccion)='".strtolower($filter['seccion'])."'";
+            }
+
+            if (isset($filter['seccion_origen']) && $filter['seccion_origen'] != '') {
+                $where .= " AND LOWER(tasks.seccion_origen)='".strtolower($filter['seccion_origen'])."'";
             }
 
             if (isset($filter['lote']) && $filter['lote'] != '') {
