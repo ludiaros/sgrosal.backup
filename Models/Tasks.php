@@ -261,11 +261,13 @@ class TasksModel {
 
                 case 'AX01':
                     $where .= "
+                        AND jobs.department_id IN (3, 6)
                     ";
                 break;
 
-        case 'TR02':
+                case 'TR02':
                     $where .= "
+                        AND jobs.department_id IN (3)
                     ";
                 break;
 
