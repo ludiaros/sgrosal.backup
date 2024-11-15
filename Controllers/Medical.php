@@ -172,11 +172,11 @@ class Controller {
                         echo "<script>window.history.go(-1);</script>";
                     }
                     else {
-                        $epss = MedicalModel::get_eps();
-                        $payments = MedicalModel::get_pending_payments();//get_eps_payments();
+                        MedicalModel::pg_sync_payments($_SESSION[$appname]['profile']['id']);
+                        $payments = MedicalModel::get_medical_report_payments();
 
                         MedicalViews::open_container($home, $path, $group, $title);
-                        MedicalViews::form_payment_record($path, $actions, $epss, $payments);
+                        MedicalViews::form_payments($path, $payments);
                         MedicalViews::close_container();
                     }
                     break;
