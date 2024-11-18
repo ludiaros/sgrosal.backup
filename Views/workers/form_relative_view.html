@@ -1,0 +1,88 @@
+<span class="ms-auto">
+    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalRelative">
+        <i class='fas fa-plus'></i>
+        Añadir afiliado
+    </button>
+</span>
+<form class="row m-0 p-0" method="POST" action="{{path}}/relatives" enctype="multipart/form-data">
+    <div class="modal modal-lg fade" id="modalRelative" tabindex="-1" aria-labelledby="modalRelativeLabel" aria-hidden="true"
+        class="modal fade col-sm-5 border">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5">Afiliado</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-user"></i></label>
+                            <span class="form-control p-0 px-2 select search" id="workers">
+
+                                <input type="hidden" id="worker_id" name="worker_id"
+                                    value="{{ worker.user_data_id }}" />
+                                <input class="border-0" id="worker_id_visible" type="text" size="50"
+                                    value="[{{ worker.document_type }} {{ worker.document_number }}] {{ worker.name }}"
+                                    readonly />
+                            </span>
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-signature"></i></label>
+                            <input class="form-control p-0 px-2" type="text" size="40" name="name" placeholder="Nombre..." />
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-address-card"></i></label>
+                            <input class="form-control p-0 px-2" type="number" name="document_number" size="15" placeholder="Documento..." />
+                        </div>
+                    </div>
+
+                    <br/>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-cake-candles"></i></label>
+                            <input class="form-control p-0 px-2" type="date" name="birthday" />
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
+                            <select class="form-select form-select-sm p-0 ps-2 pe-5" name="genre">
+                                <option value="MASCULINO">MASCULINO</option>
+                                <option value="FEMENINO">FEMENINO</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-sitemap"></i></label>
+                            <select class="form-select form-select-sm p-0 ps-2 pe-5" name="relationship">
+                                <option value="HIJO/A">HIJO/A</option>
+                                <option value="HERMANO/A">HERMANO/A</option>
+                                <option value="MADRE">MADRE</option>
+                                <option value="PADRE">PADRE</option>
+                                <option value="CONYUGE">C&Oacute;NYUGE</option>
+                                <option value="COMPAÑERO/A">COMPAÑERO/A</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-success" name="action" value="SAVE"><i class="fas fa-save"></i> GUARDAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

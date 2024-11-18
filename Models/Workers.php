@@ -309,6 +309,32 @@ class WorkersModel {
         );
     }
 
+    public static function add_affiliated_relative($worker_id, $document_number, $name, $genre, $relationship, $birthday) {
+
+        DB::insert(
+            "
+                INSERT INTO worker_affiliated_relatives (
+                    worker_id,
+                    document_number,
+                    name,
+                    genre,
+                    relationship,
+                    birthday,
+                    status
+                )
+                VALUES (
+                    $worker_id,
+                    '$document_number',
+                    '".htmlentities($name)."',
+                    '$genre',
+                    '$relationship',
+                    '$birthday',
+                    2
+                )
+            "
+        );
+    }
+
     public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $marital_status, $profile, $photo) {
 
         DB::update(
@@ -470,6 +496,17 @@ class WorkersModel {
         DB::delete(
             "
                 DELETE FROM worker_relatives
+                WHERE rel_id=$rel_id
+            "
+        );
+    }
+
+    public static function delete_affiliated_relative($rel_id) {
+
+        DB::update(
+            "
+                UPDATE worker_affiliated_relatives
+                SET status=1
                 WHERE rel_id=$rel_id
             "
         );
@@ -667,6 +704,31 @@ class WorkersModel {
             "
                 SELECT rel_id, worker_id, rel_type, rel_document, rel_name, rel_occupation, birthdate
                 FROM worker_relatives
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_affiliated_relatives($filter) {
+
+        $where = "1";
+        $order = "worker_affiliated_relatives.name ASC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_affiliated_relatives.status != 1 AND worker_affiliated_relatives.worker_id=".$filter['worker_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    worker_affiliated_relatives.rel_id, worker_affiliated_relatives.worker_id,worker_affiliated_relatives.document_number,
+                    worker_affiliated_relatives.name, worker_affiliated_relatives.genre, worker_affiliated_relatives.relationship,
+                    worker_affiliated_relatives.birthday, user_data.user_data_id
+                FROM worker_affiliated_relatives
+                LEFT JOIN user_data ON user_data.user_data_id=worker_affiliated_relatives.worker_id
                 WHERE $where
                 ORDER BY $order
             "

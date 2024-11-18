@@ -1,0 +1,54 @@
+<div class="col-sm-6 border px-2">
+    <h2 class="fs-6 border-bottom fw-semibold">Afiliados</h2>
+
+    {% if mode == 'relatives' %}
+    {% include 'form_relative_view.html' %}
+    {% endif %}
+    <div style="height:34em; overflow-y:scroll;">
+        <table class="table table-sm table-hover" id="payments">
+            <thead class="text-uppercase">
+                <tr class="sticky-top z-3">
+                    <th>Documento</th>
+                    <th>Nombre</th>
+                    <th>Genero</th>
+                    <th>Parentesco</th>
+                    <th>Fecha de nacimiento</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for affiliated_information in data.affiliated_relatives %}
+                <tr>
+                    <td>
+                        <p class="m-0 p-0">{{affiliated_information.document_number}}</p>
+                    </td>
+
+                    <td class="text-nowrap">
+                        <p class="m-0 p-0">{{affiliated_information.name}}</p>
+                    </td>
+
+                    <td>
+                        <p class="m-0 p-0">{{affiliated_information.genre}}</p>
+                    </td>
+
+                    <td>
+                        <p class="m-0 p-0">{{affiliated_information.relationship}}</p>
+                    </td>
+
+                    <td>
+                        <p class="m-0 p-0">{{affiliated_information.birthday}}</p>
+                    </td>
+
+                    <td>
+                        <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete"
+                            href="{{path}}/relatives/delete/{{affiliated_information.rel_id}}" title="Eliminar afiliado">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
