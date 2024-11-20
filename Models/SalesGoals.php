@@ -628,6 +628,11 @@ class SalesGoalsModel {
                     $where .= "
                     ";
                     break;
+                    
+                case 'AX02':
+                    $where .= "
+                    ";
+                    break;
 
                 case 'MK01':
                     $where .= "

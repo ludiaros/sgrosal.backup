@@ -223,8 +223,8 @@ class Controller {
                                     $filter['catalog'] = $resume['catalog_id'];
                                     $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
                                     $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
-                                    $products = SalesGoalsModel::get_sales_goals_products($filter);
-                                    $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
+                                    $products = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
+                                    $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter) ?? [];
 
                                     $products = SalesGoalsModel::merge_order_stocks($products, $stocks, $filter);
 
@@ -436,9 +436,9 @@ class Controller {
                 $filter['order'] = 'sales_goals_products.min_stock DESC';
             }
 
-            $goals = SalesGoalsModel::get_sales_goals_products($filter);
+            $goals = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
             $warehouses = SalesGoalsModel::get_warehouses_used($filter);
-            $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter);
+            $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter) ?? [];
 
             $goals = SalesGoalsModel::merge_order_stocks($goals, $stocks, $filter);
 
