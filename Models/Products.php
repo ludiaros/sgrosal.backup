@@ -379,6 +379,11 @@ class ProductsModel {
                     $where .= "
                     ";
                     break;
+                    
+                case 'AX02':
+                    $where .= "
+                    ";
+                    break;
 
                 default:
                     $where .= "
