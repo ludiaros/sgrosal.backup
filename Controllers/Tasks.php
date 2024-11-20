@@ -153,11 +153,18 @@ class Controller {
                     if (isset($_POST['action'])) {
                         if ($_POST['cantidad_ingresada']!=='') {
                             $status = TasksModel::edit_task(
+                                $_SESSION[$appname]['profile']['id'],
                                 $_POST['task_id'],
+                                $_POST['day'],
+                                $_POST['worker_id'],
+                                $_POST['job_id'],
+                                $_POST['plant_id'],
+                                $_POST['plant_from_id'],
                                 $_POST['seccion'],
                                 $_POST['seccion_origen'],
                                 $_POST['mesa'],
                                 $_POST['cantidad_ingresada'],
+                                $_POST['cantidad_usada'],
                                 $_POST['precio_unidad'],
                                 $_POST['observations'],
                                 $_POST['calification'],

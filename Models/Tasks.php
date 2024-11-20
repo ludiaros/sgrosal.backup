@@ -131,9 +131,9 @@ class TasksModel {
         }
     }
 
-    public static function edit_task($task_id, $seccion, $seccion_origen, $mesa, $cantidad_ingresada, $precio_unidad, $observations, $calification, $status=null) {
+    public static function edit_task($updated_by, $task_id, $day, $worker_id, $job_id, $plant_id, $plant_from_id, $seccion, $seccion_origen, $mesa, $cantidad_ingresada, $cantidad_usada, $precio_unidad, $observations, $calification, $status=null) {
 
-        $precio_unidad = ($precio_unidad>0 ? ", precio_unidad=$precio_unidad" : "");
+        $precio_unidad = ($precio_unidad>0 ? "precio_unidad=$precio_unidad," : "");
         if ($status!=null) { $status = ", status=$status"; }
 
         $cantidad_formateada = $cantidad_ingresada;
@@ -150,14 +150,22 @@ class TasksModel {
             "
                 UPDATE tasks
                 SET
-                    seccion='$seccion',
-                    seccion_origen='$seccion_origen',
+                    day='$day',
+                    worker_id=$worker_id,
+                    job_id=$job_id,
+                    plant_id='$plant_id',
+                    plant_from_id='$plant_from_id',
+                    seccion='".strtoupper($seccion)."',
+                    seccion_origen='".strtoupper($seccion_origen)."',
                     mesa='$mesa',
                     cantidad_ingresada='$cantidad_ingresada',
+                    cantidad_usada=$cantidad_usada,
                     cantidad_unidades=".eval("return $cantidad_formateada;").",
                     observations='".htmlentities($observations)."',
-                    calification=$calification
+                    calification=$calification,
                     $precio_unidad
+                    updated_by=$updated_by,
+                    update_date=NOW()
                     $status
                 WHERE task_id=$task_id;
             "
