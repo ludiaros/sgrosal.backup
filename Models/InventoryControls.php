@@ -181,6 +181,11 @@ class InventoryControlsModel {
                     ";
                 break;
 
+                case 'IV02':
+                    $where .= "
+                    ";
+                break;
+
                 case 'PR06':
                     $where .= "
                     ";
@@ -248,6 +253,11 @@ class InventoryControlsModel {
                 break;
 
                 case 'IV01':
+                    $where .= "
+                    ";
+                break;
+
+                case 'IV02':
                     $where .= "
                     ";
                 break;
