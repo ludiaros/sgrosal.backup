@@ -1325,8 +1325,17 @@ class CashboxModel {
             }
 
             if (isset($filter['showall']) && $filter['showall']==false) {
-                $where .= " AND (movements.paid=TRUE)";
+                $where .= " AND (
+                    movements.paid=TRUE
+                ";
+                if (isset($filter['includes']) && $filter['includes']!=null && count($filter['includes'])>0) {
+                    $where .= " OR movements.movement_id IN (".implode(',', $filter['includes']).")";
+                }
+                $where .= "
+                    )
+                ";
             }
+
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
                 $where .= " AND movements.status IN (".implode(',', $filter['status']).")";

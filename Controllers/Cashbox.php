@@ -704,6 +704,7 @@ class Controller {
                     $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
                     $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
                     $filter['status']       = [120, 121, 122];
+                    //$filter['includes']     = [43375];
                     $filter['showall']      = false;
 
                     $filter['order'] = "cashbox_accounts.priority";
