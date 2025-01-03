@@ -1,0 +1,37 @@
+<div class="col-sm-6 border px-2">
+    <div class="d-inline-flex gap-2">
+        <h2 class="fs-6 fw-semibold">Perfil</h2>
+        {% if mode == 'profile' %}
+        {% include 'form_profile_view.html' %}
+        {% endif %}
+    </div>
+    <p class="border-bottom fw-semibold"></p>
+    {% for profile in data.profile %}
+    <div style="height:35.75em; overflow-y:scroll;" class="d-flex flex-column p-1">
+        <div class="mt-1">
+            <h3 class="fs-6 border-bottom fw-semibold">OBJETIVOS DEL CARGO</h3>
+            <p>{{profile.objectives|raw}}</p>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">FUNCIONES DEL CARGO</h3>
+            <p>{{profile.functions|raw}}</p>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">FORMACIÓN</h3>
+            <p>{{profile.formation}}</p>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">EXPERIENCIA</h3>
+            <p>{{profile.experience}}</p>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="fs-6 border-bottom fw-semibold">COMPETENCIAS</h3>
+            <p>{{profile.competences}}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>

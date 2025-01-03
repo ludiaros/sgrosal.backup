@@ -18,7 +18,7 @@ class Controller {
 
         if (isset($paths[2])) {
 
-            if ($paths[2] != 'filter' && $paths[2] != 'relatives' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+            if ($paths[2] != 'filter' && $paths[2] != 'relatives' && $paths[2] != 'profile' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -353,6 +353,7 @@ class Controller {
                         'contracts' => [],
                         'contract_types' => [],
                         'affiliated_relatives' => [],
+                        'profile' => [],
                         'departments' => []
                     ];
 
@@ -395,13 +396,34 @@ class Controller {
                             $filter['worker_id'] = $worker[0]['user_data_id'];
                             $data['affiliated_relatives'] = WorkersModel::get_affiliated_relatives($filter);
                             break;
+
+                        case 'profile':
+                            $filter['worker_id'] = $worker[0]['user_data_id'];
+                            $data['profile'] = WorkersModel::get_worker_profile($filter);
+                            break;
                     }
 
                     WorkersViews::open_container($home, $path, $group, $title);
                     WorkersViews::form_view_worker($path, $worker[0], $observations, $data, $mode);
                     WorkersViews::close_container();
+                    break;
 
-
+                case 'profile':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action'] == "SAVE") {
+                            WorkersModel::edit_worker_profile(
+                                $_POST['pro_id'],
+                                $_POST['position'],
+                                $_POST['supervisor'],
+                                $_POST['objectives'],
+                                $_POST['functions'],
+                                $_POST['formation'],
+                                $_POST['experience'],
+                                $_POST['competences']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
                     break;
 
                 case 'enable':

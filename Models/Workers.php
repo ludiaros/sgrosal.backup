@@ -380,6 +380,24 @@ class WorkersModel {
         );
     }
 
+    public static function edit_worker_profile($pro_id, $position, $supervisor, $objectives, $functions, $formation, $experience, $competences) {
+
+        DB::update(
+            "
+                UPDATE worker_profiles
+                SET
+                    position='$position',
+                    supervisor='$supervisor',
+                    objectives='$objectives',
+                    functions='$functions',
+                    formation='$formation',
+                    experience='$experience',
+                    competences='$competences'
+                WHERE pro_id=$pro_id
+            "
+        );
+    }
+
     public static function enable_worker($worker_id) {
 
         DB::update(
@@ -731,6 +749,29 @@ class WorkersModel {
                 LEFT JOIN user_data ON user_data.user_data_id=worker_affiliated_relatives.worker_id
                 WHERE $where
                 ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_worker_profile($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_profiles.status != 1 AND worker_profiles.worker_id=".$filter['worker_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    worker_profiles.pro_id, worker_profiles.worker_id, worker_profiles.position, worker_profiles.supervisor, worker_profiles.objectives,
+                    worker_profiles.functions, worker_profiles.formation, worker_profiles.experience, worker_profiles.competences, worker_profiles.status,
+                    user_data.user_data_id
+                FROM worker_profiles
+                LEFT JOIN user_data ON user_data.user_data_id=worker_profiles.worker_id
+                WHERE $where
             "
         );
     }

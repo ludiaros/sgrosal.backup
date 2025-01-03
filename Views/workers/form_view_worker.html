@@ -77,6 +77,9 @@
                         <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/payroll">
                             <i class="fas fa-file-invoice fs-3"></i><br />Nómina
                         </a>
+                        <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/profile">
+                            <i class="fa-solid fa-list-check fs-3"></i><br />Perfil
+                        </a>
                         <a class="btn btn-outline-success btn-sm text-center" href="/sgrosal/workers/workers/view/{{worker.user_data_id}}/contracts">
                             <i class="fas fa-file-contract fs-3"></i><br />Contratos
                         </a>
@@ -126,6 +129,8 @@
             {% include 'view_relatives.html' %}
         {% elseif mode =='payroll' %}
             {% include 'view_payroll.html' %}
+        {% elseif mode =='profile' %}
+            {% include 'view_profile.html' %}
         {% elseif mode =='contracts' %}
             {% include 'view_contracts.html' %}
         {% elseif mode =='vacations' %}
