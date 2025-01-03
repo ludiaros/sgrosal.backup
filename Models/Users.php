@@ -322,7 +322,7 @@ class UsersModel {
     public static function get_user_data($filter=null) {
 
         $where = "1";
-        $order = "user_data.user_type";
+        $order = $filter['order'] ?? "user_data.user_type";
 
         if ($filter!=null) {
             switch ($filter['user_role']) {

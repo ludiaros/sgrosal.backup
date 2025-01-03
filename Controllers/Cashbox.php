@@ -219,8 +219,11 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         $filter['user_type'] = 'external';
-                        $filter['status'] = array(2);
+                        $filter['status'] = [2];
+                        $filter['order'] = "user_data.creation_date DESC";
+
                         $users = UsersModel::get_user_data($filter);
 
                         $document_types = UsersModel::get_document_types();
