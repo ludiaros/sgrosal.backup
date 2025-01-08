@@ -316,16 +316,6 @@ class HandbooksModel {
                         AND departments.department_name='BIOFERTIL'
                     ";
 
-                case 'IV01':
-                    $where .= "
-                        AND (
-                            handbooks.position_name='AUXILIAR DE INVENTARIO'
-                            OR
-                            handbooks.position_name='AUXILIAR DE TESORERIA'
-                        )
-                    ";
-                break;
-
                 case 'IV02':
                     $where .= "
                         AND handbooks.position_name='AUXILIAR DE INVENTARIO'
@@ -352,7 +342,11 @@ class HandbooksModel {
 
                 default:
                     $where .= "
-                        AND handbooks.created_by=".$filter['user_id']."
+                        AND (
+                            handbooks.created_by=".$filter['user_id']." OR
+                            POSITION('".$filter['user_name']."' IN handbooks.access_to)>0 OR
+                            POSITION('".$filter['user_role']."' IN handbooks.access_to)>0
+                        )
                     ";
                 break;
             }
