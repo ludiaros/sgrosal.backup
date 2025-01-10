@@ -1,5 +1,6 @@
 <?php
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
+require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
 class MedicalModel {
 
@@ -183,6 +184,120 @@ class MedicalModel {
         );
     }
 
+    public static function pg_sync_incapacities($user_id) {
+
+        $incapacities = PG::query(
+            "
+                SELECT
+                    nnvtipo, nnvnumero, nnvfecini, nnvfecfin, nnvdias,
+                    vincedula, vinnombre,
+                    ncpcodigo, ncpnombre,
+                    ncscodigo, ncsnombre,
+                    nnvcanti, nnvvalor, nnvdetalle, nnvprorrog,
+                    nnvmoduser, nnvmodfec, nnvestado
+                FROM manager_rosal.nmnovedad
+                LEFT JOIN manager_rosal.vinculado ON vincedula=nnvvincula
+                LEFT JOIN manager_rosal.nmconcepto ON ncpcodigo=nnvcpto
+                LEFT JOIN manager_rosal.nmcausanv ON ncscodigo=nnvcausa
+                WHERE (ncpcodigo>='200' AND ncpcodigo<='207')
+                ORDER BY nnvfecini DESC
+            "
+        );
+
+        $inserts = [];
+        foreach ($incapacities as $incapacity) {
+            $inserts[] = "
+                (
+                    '".$incapacity['mcntipodoc']."',
+                    ".$incapacity['mcnnumedoc'].",
+                    '".$incapacity['mcnfecha']."',
+                    ".$incapacity['ctacodigo'].",
+                    '".$incapacity['vincedula']."',
+                    ".$incapacity['mcnvalcred'].",
+                    '".htmlentities($incapacity['docdetalle'])."',
+                    $user_id,
+                    NOW(),
+                    2
+                )
+            ";
+        }
+        if (count($inserts)>0) {
+            DB::insert(
+                "
+                    INSERT IGNORE INTO medical_report_payments (
+                        reference_type,
+                        reference_number,
+                        payment_date,
+                        account_id,
+                        provider_id,
+                        quantity,
+                        details,
+                        created_by,
+                        creation_date,
+                        status
+                    )
+                    VALUES ".implode(',', $inserts)
+            );
+        }
+    }
+
+    public static function pg_sync_payments($user_id) {
+
+        $payments = PG::query(
+            "
+                SELECT
+                    mcnfecha,
+                    TRIM(ctacodigo) AS ctacodigo, ctanombre,
+                    mcntipodoc, mcnnumedoc::INTEGER AS mcnnumedoc,
+                    TRIM(vincedula) AS vincedula, vinnombre,
+                    mcnvaldebi, mcnvalcred,
+                    mcnmoduser, mcnmodfec, docdetalle
+                FROM manager_rosal.mngmcn
+                LEFT JOIN manager_rosal.vinculado ON vincedula=mcnvincula
+                LEFT JOIN manager_rosal.mngcta ON ctacodigo=mcncuenta
+                LEFT JOIN manager_rosal.mngdoc ON (docempresa, docclase, docvinkey, doctipo, docnumero)=(mcnempresa, mcnclase, mcnvinkey, mcntipodoc, mcnnumedoc)
+                WHERE mcncuenta='425540' AND mcnvalcred>0
+                ORDER BY mcnfecha, vinnombre, mcnnumedoc
+            "
+        );
+
+        $inserts = [];
+        foreach ($payments as $payment) {
+            $inserts[] = "
+                (
+                    '".$payment['mcntipodoc']."',
+                    ".$payment['mcnnumedoc'].",
+                    '".$payment['mcnfecha']."',
+                    ".$payment['ctacodigo'].",
+                    '".$payment['vincedula']."',
+                    ".$payment['mcnvalcred'].",
+                    '".htmlentities($payment['docdetalle'])."',
+                    $user_id,
+                    NOW(),
+                    2
+                )
+            ";
+        }
+        if (count($inserts)>0) {
+            DB::insert(
+                "
+                    INSERT IGNORE INTO medical_report_payments (
+                        reference_type,
+                        reference_number,
+                        payment_date,
+                        account_id,
+                        provider_id,
+                        quantity,
+                        details,
+                        created_by,
+                        creation_date,
+                        status
+                    )
+                    VALUES ".implode(',', $inserts)
+            );
+        }
+    }
+
     public static function get_eps() {
 
         return DB::select(
@@ -206,6 +321,26 @@ class MedicalModel {
         ];
     }
 
+    public static function get_medical_report_payments() {
+
+        return DB::select(
+            "
+                SELECT
+                    medical_report_payments.reference_type, medical_report_payments.reference_number,
+                    medical_report_payments.account_id,
+                    medical_report_payments.payment_date, medical_report_payments.quantity, medical_report_payments.details,
+                    user_data.document_type, user_data.document_number, user_data.name,
+                    user_accounts.username AS created_by, medical_report_payments.creation_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM medical_report_payments
+                LEFT JOIN user_data ON user_data.document_number=medical_report_payments.provider_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=medical_report_payments.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=medical_report_payments.status
+                WHERE medical_report_payments.status=2
+                ORDER BY medical_report_payments.payment_date DESC
+            "
+        );
+    }
     public static function get_pending_payments() {
 
         return DB::select(

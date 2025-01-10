@@ -380,6 +380,16 @@ class ProductsModel {
                     ";
                     break;
 
+                case 'IV02':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AX02':
+                    $where .= "
+                    ";
+                    break;
+
                 default:
                     $where .= "
                         AND warehouses.manager=".$filter['user_id']."

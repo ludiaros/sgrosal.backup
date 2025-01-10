@@ -39,7 +39,7 @@ class PayrollModel {
 
                 case 'AX01':
                     $where .= "
-                        AND jobs.department_id=6
+                        AND jobs.department_id IN (3, 6)
                     ";
                 break;
 
@@ -284,7 +284,7 @@ class PayrollModel {
 
                 case 'AX01':
                     $where .= "
-                        AND jobs.department_id=6
+                        AND jobs.department_id IN (3, 6)
                     ";
                 break;
 

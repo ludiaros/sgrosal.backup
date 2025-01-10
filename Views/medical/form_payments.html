@@ -1,0 +1,70 @@
+<div id="form_view_medical_payment" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver pagos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/payments">
+
+            <div class="col-sm border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_ini" value="{{date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{date_end}}" />
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                    </div>
+                </div>
+
+                <div style="height:30.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-1">
+                                <th></th>
+                                <th>Fecha</th>
+                                <th>Proveedor</th>
+                                <th>Referencia<br/>Detalles</th>
+                                <th class="text-end">Valor</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set total = 0 %}
+                            {% for payment in payments %}
+                            {% set total = total + payment.quantity %}
+                            <tr>
+                                <td class="text-center"><span class="badge rounded-circle status {{payment.class}}" title="{{payment.title}}"><i class="fas {{payment.icon}}"></i></span></td>
+                                <td>{{payment.payment_date}}</td>
+                                <td>
+                                    <p class="m-0 p-0">{{payment.document_type}} {{payment.document_number}}</p>
+                                    <p class="description description-lg m-0 p-0" title="{{payment.name|raw}}">{{payment.name|raw}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{payment.reference_type}} {{payment.reference_number}}</p>
+                                    <p class="description description-md m-0 p-0">{{payment.details|raw}}</p>
+                                </td>
+                                <td class="quantity income">$ {{payment.quantity|number_format(0, ',', '.')}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        {% if (role!='ssgt') %}
+                        <tfoot>
+                            <tr class="sticky-bottom z-1">
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="quantity">TOTAL</td>
+                                <td class="quantity income">$ {{total|number_format(0, ',', '.')}}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

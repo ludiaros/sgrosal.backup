@@ -328,6 +328,12 @@ class HandbooksModel {
                     ";
                 break;
 
+                case 'IV02':
+                    $where .= "
+                        AND handbooks.position_name='AUXILIAR DE INVENTARIO'
+                    ";
+                break;
+
                 case 'MK01':
                     $where .= "
                         AND departments.department_name='MARKETING'

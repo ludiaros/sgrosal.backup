@@ -1,7 +1,6 @@
 <?php
 class Controller {
     public function __construct() {
-        
     }
 
     public function start($home, $module, $paths, $appname) {
@@ -80,7 +79,7 @@ class Controller {
                             $_SESSION[$appname][$path]['interviews']['resume']['hobbies'] = $_POST['hobbies'];
                             $_SESSION[$appname][$path]['interviews']['resume']['hiring_reason'] = $_POST['hiring_reason'];
                             $_SESSION[$appname][$path]['interviews']['resume']['job_concerns'] = $_POST['job_concerns'];
-                            
+
                             echo "<script>window.location.href = '$path/interview/$paths[3]';</script>";
 
                             if ($_POST['company'] && $_POST['position'] && $_POST['duration'] && $_POST['unemployment_causes'] && $_POST['work_duties']) {
@@ -97,7 +96,7 @@ class Controller {
 
                         if($_POST['action'] == 'CREATE') {
                             $laboral_experiences = isset($_SESSION[$appname][$path]['interviews']['laboral_experiences']) ? $_SESSION[$appname][$path]['interviews']['laboral_experiences'] : [];
-            
+
                             $status = InterviewsModel::make_interview($_POST, $laboral_experiences, $paths[3]);
                             if($status) {
                                 unset($_SESSION[$appname][$path]['interviews']['laboral_experiences']);
@@ -105,7 +104,7 @@ class Controller {
                                 echo "<script>window.location.href = '$path';</script>";
                             }
                         }
-                    } 
+                    }
                     else {
                         $session = $_SESSION[$appname];
 
@@ -117,25 +116,25 @@ class Controller {
                         InterviewsViews::close_container();
                     }
                     break;
-                
+
                 case 'inassistance':
                     JobApplicantsModel::edit_status(233, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                
+
                 case 'observation':
                     JobApplicantsModel::edit_observations($_POST['observations'], $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                
+
                 case 'view':
                     $interview = InterviewsModel::get_interview($paths[3])[0];
-                    
+
                     InterviewsViews::open_container($home, $path, $group, $title);
                     InterviewsViews::view_interview($path, $interview);
                     InterviewsViews::close_container();
                     break;
-                
+
                 case 'accept':
                     JobApplicantsModel::edit_status(234, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
@@ -144,7 +143,7 @@ class Controller {
                     JobApplicantsModel::edit_status(245, $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
-                
+
             }
         }
         else {
@@ -166,7 +165,7 @@ class Controller {
 
             $filter['stage'] = "interview";
             $applicants_to_interview = JobApplicantsModel::get_applicants($filter);
-         
+
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $applicants_to_interview);
             $applicants_to_interview = $paginator['slice'];

@@ -63,6 +63,13 @@
                                 <label class="form-control p-0 px-1">{{worker.email}}</label>
                             </div>
                         </div>
+                        <br />
+                        <div class="d-inline-flex flex-row">
+                            <div class="input-group input-group-sm mb-1">
+                                <label class="input-group-text"><i class="fas fa-cake-candles"></i></label>
+                                <label class="form-control p-0 px-1">{{worker.birth_date}}</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -125,8 +132,6 @@
         </form>
         {% if mode =='' %}
             {% include 'view_worker_information.html' %}
-        {% elseif mode =='relatives' %}
-            {% include 'view_relatives.html' %}
         {% elseif mode =='payroll' %}
             {% include 'view_payroll.html' %}
         {% elseif mode =='profile' %}

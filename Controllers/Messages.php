@@ -150,7 +150,7 @@ class Controller {
             $filter['departments'] = isset($session[$path]['filter']['departments']) ? $session[$path]['filter']['departments'] : [];
             $filter['users'] = isset($session[$path]['filter']['users']) ? $session[$path]['filter']['users'] : [];
 
-            $filter['exclude'] = [1];
+            //$filter['exclude'] = [1];
             $departments = WorkersModel::get_departments($filter);
             $users = UsersModel::get_user_accounts($filter);
             $messages = MessagesModel::get_messages($filter);

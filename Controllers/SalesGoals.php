@@ -61,8 +61,8 @@ class Controller {
                         }
 
                         if ($_POST['action'] == "BACK") {
-                            $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = $current_page - 1;
                             self::modify_sales_goals("ADD", $appname, $path);
+                            $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = $current_page - 1;
 
                             $_SESSION[$appname][$path]['sales_goals']['resume']['salesman_id'] = $_POST['salesman_id'];
                             $_SESSION[$appname][$path]['sales_goals']['resume']['warehouse_id'] = $_POST['warehouse_id'];
@@ -72,6 +72,10 @@ class Controller {
                         if ($_POST['action'] == "SEARCH") {
                             self::modify_sales_goals("ADD", $appname, $path);
                             $_SESSION[$appname][$path]['sales_goals']['add_pages']['current_page'] = 1;
+
+                            $_SESSION[$appname][$path]['sales_goals']['resume']['salesman_id'] = $_POST['salesman_id'];
+                            $_SESSION[$appname][$path]['sales_goals']['resume']['warehouse_id'] = $_POST['warehouse_id'];
+
                             $_SESSION[$appname][$path]['filter_add']['keyword'] = $_POST['keyword'];
                             $_SESSION[$appname][$path]['filter_add']['lines'] = $_POST['lines'];
                             echo "<script>window.location.href = '$path/add';</script>";
@@ -102,7 +106,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']);
                             unset($_SESSION[$appname][$path]['sales_goals']['resume']);
                             unset($_SESSION[$appname][$path]['filter_add']);
-                            echo "<script>window.location.href = '$path';</script>";
+                            //echo "<script>window.location.href = '$path';</script>";
                         }
 
                     }
@@ -115,8 +119,8 @@ class Controller {
 
                         $products = ProductsModel::get_products($filter);
                         $products = is_array($products) ? $products : array();
-                        $salesmen = SalesGoalsModel::get_salesmen();
-                        $warehouses = ProductsModel::get_warehouses();
+                        $salesmen = SalesGoalsModel::get_salesmen($filter);
+                        $warehouses = ProductsModel::get_warehouses($filter);
 
                         $_SESSION[$appname][$path]['sales_goals']['add_pages']['total'] = ceil(count($products)/100);
                         $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] = isset($_SESSION[$appname][$path]['sales_goals']['resume_sale_goals']) ? $_SESSION[$appname][$path]['sales_goals']['resume_sale_goals'] : self::init_sales_goals($products);
@@ -223,8 +227,8 @@ class Controller {
                                     $filter['catalog'] = $resume['catalog_id'];
                                     $filter['group'] = "products.product_id, sales_goals.sales_goals_id";
                                     $used_warehouses = SalesGoalsModel::get_warehouses_used($filter);
-                                    $products = SalesGoalsModel::get_sales_goals_products($filter);
-                                    $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter);
+                                    $products = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
+                                    $stocks = SalesGoalsModel::pg_get_stocks($used_warehouses, $filter) ?? [];
 
                                     $products = SalesGoalsModel::merge_order_stocks($products, $stocks, $filter);
 
@@ -436,9 +440,9 @@ class Controller {
                 $filter['order'] = 'sales_goals_products.min_stock DESC';
             }
 
-            $goals = SalesGoalsModel::get_sales_goals_products($filter);
+            $goals = SalesGoalsModel::get_sales_goals_products($filter) ?? [];
             $warehouses = SalesGoalsModel::get_warehouses_used($filter);
-            $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter);
+            $stocks = SalesGoalsModel::pg_get_stocks($warehouses, $filter) ?? [];
 
             $goals = SalesGoalsModel::merge_order_stocks($goals, $stocks, $filter);
 
@@ -498,7 +502,8 @@ class Controller {
                     array(
                         "min_stock" => $_POST['min_stock'],
                         "max_stock" => $_POST['max_stock'],
-                        "goals" => $_POST['goals'])
+                        "goals" => $_POST['goals']
+                    )
                 );
             }
         } else if ($type == "UPDATE") {

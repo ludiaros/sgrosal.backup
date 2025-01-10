@@ -70,9 +70,8 @@ class SalesGoalsModel {
 
                 $max_stock = $sales_goals['max_stock'][$product_id];
                 $goal = $sales_goals['goals'][$product_id];
-                $suggested_goal = $sales_goals['suggested_goal'][$product_id];
 
-                if($min_stock != 0 || $max_stock != 0 || $goal != 0 || $suggested_goal != 0) {
+                if($min_stock != 0 || $max_stock != 0 || $goal != 0) {
                     $inserts[] = "
                         (
                             ". $request[0]['sales_goals_id'].",
@@ -80,7 +79,7 @@ class SalesGoalsModel {
                             $min_stock,
                             $max_stock,
                             $goal,
-                            $suggested_goal
+                            0
                         )
                         ";
                 }
@@ -338,12 +337,43 @@ class SalesGoalsModel {
         return $goals;
     }
 
-    public static function get_salesmen() {
+    public static function get_salesmen($filter=null) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'PR01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AX02':
+                    $where .= "
+                    ";
+                    break;
+
+                default:
+                    $where .= "
+                        AND (
+                            salesmen.account_id=".$filter['user_id']." OR
+                            salesmen.salesman_id='.'
+                        )
+                    ";
+                    break;
+            }
+        }
 
         return DB::select(
             "
                 SELECT salesmen.salesman_id, salesmen.salesman_name
                 FROM salesmen
+                WHERE $where
             "
         );
     }
@@ -360,7 +390,8 @@ class SalesGoalsModel {
 
         foreach ($products as $i=>$product) {
             if ($filter['group']=='products.product_id') {
-                $products[$i]['stock'] = array_sum($stocks["'".$product['product_id']."'"]['saldo']) ?? 0;
+                $saldo = $stocks["'".$product['product_id']."'"]['saldo'];
+                $products[$i]['stock'] = (is_array($saldo) ? array_sum($saldo) : $saldo) ?? 0;
                 $products[$i]['required'] = $products[$i]['stock'] < $product['min_stock'] ? ($product['max_stock'] - $products[$i]['stock']) : 0;
             }
             else {
@@ -624,6 +655,11 @@ class SalesGoalsModel {
                     break;
 
                 case 'AX01':
+                    $where .= "
+                    ";
+                    break;
+
+                case 'AX02':
                     $where .= "
                     ";
                     break;
