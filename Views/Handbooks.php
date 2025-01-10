@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class HandbooksViews extends View {
 
-    public static function form_add_handbook($path, $departments) {
+    public static function form_add_handbook($path, $departments, $users) {
 
         $loader = new FilesystemLoader(__DIR__ . '/handbooks');
         $twig = new Environment($loader);
@@ -17,7 +17,8 @@ class HandbooksViews extends View {
             'form_add_handbook.html',
             [
                 'path' => $path,
-                'departments' => $departments
+                'departments' => $departments,
+                'users' => $users
             ]
         );
     }

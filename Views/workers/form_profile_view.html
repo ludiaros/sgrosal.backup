@@ -10,9 +10,8 @@
                     <h1 class="modal-title fs-5">Perfil</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                {% for profile in data.profile %}
-                {% if profile == '' %}
                 <div class="modal-body">
+                    {% if data.profile != null %}
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-user"></i></label>
@@ -23,39 +22,39 @@
                         </div>
                     </div>
 
-                    <input type="number" name="pro_id" value="{{ profile.pro_id }}" hidden>
+                    <input type="number" name="pro_id" value="{{ data.profile.pro_id }}" hidden>
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                            <input class="form-control p-0 px-2" type="text" name="position" value="{{ profile.position|raw }}"/>
+                            <input class="form-control p-0 px-2" type="text" name="position" value="{{ data.profile.position|raw }}" placeholder="Cargo..."/>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-address-card"></i></label>
-                            <input class="form-control p-0 px-2" type="text" name="supervisor" value=" {{ profile.supervisor|raw }}"/>
+                            <input class="form-control p-0 px-2" type="text" name="supervisor" value=" {{ data.profile.supervisor|raw }}" placeholder="Jefe inmediato..."/>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                            <textarea class="form-control p-0 px-2" type="text" name="objectives">{{ profile.objectives|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" type="text" name="objectives" rows="ms-auto" cols="ms-auto" placeholder="Objetivos del cargo...">{{ data.profile.objectives|raw }}</textarea>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-cake-candles"></i></label>
-                            <textarea class="form-control p-0 px-2" type="text" name="functions">{{ profile.functions|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" type="text" name="functions" placeholder="Funciones del cargo...">{{ data.profile.functions|raw }}</textarea>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
-                            <textarea class="form-control p-0 px-2" name="formation">{{ profile.formation|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" name="formation" placeholder="Formación...">{{ data.profile.formation|raw }}</textarea>
                         </div>
                     </div>
 
@@ -64,52 +63,60 @@
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
-                            <textarea class="form-control p-0 px-2" name="experience">{{ profile.experience|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" name="experience" placeholder="Experiencia...">{{ data.profile.experience|raw }}</textarea>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
-                            <textarea class="form-control p-0 px-2" name="competences">{{ profile.competences|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" name="competences" placeholder="Competencias...">{{ data.profile.competences|raw }}</textarea>
                         </div>
                     </div>
-
                     {% else %}
-                    <P>HOLA P</P>
-                    <input type="number" name="pro_id" value="{{ profile.pro_id }}" hidden>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-user"></i></label>
+                            <span class="form-control p-0 px-2 select search" id="workers">
+                                <input type="hidden" id="worker_id" name="worker_id" value="{{ worker.user_data_id }}" />
+                                <input class="border-0" id="worker_id_visible" type="text" size="50" value="[{{ worker.document_type }} {{ worker.document_number }}] {{ worker.name }}" readonly />
+                            </span>
+                        </div>
+                    </div>
+
+                    <input type="number" name="pro_id" value="{{ data.profile.pro_id ?? '' }}" hidden>
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                            <input class="form-control p-0 px-2" type="text" name="position" value="{{ profile.position|raw }}"/>
+                            <input class="form-control p-0 px-2" type="text" name="position" placeholder="Cargo..."/>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-address-card"></i></label>
-                            <input class="form-control p-0 px-2" type="text" name="supervisor" value=" {{ profile.supervisor|raw }}"/>
+                            <input class="form-control p-0 px-2" type="text" name="supervisor" placeholder="Jefe inmediato..."/>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-signature"></i></label>
-                            <textarea class="form-control p-0 px-2" type="text" name="objectives" rows="10" cols="60">{{ profile.objectives|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" type="text" name="objectives" placeholder="Objetivos..." rows="ms-auto" cols="ms-auto"></textarea>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-cake-candles"></i></label>
-                            <textarea class="form-control p-0 px-2" type="text" name="functions" rows="10" cols="60">{{ profile.functions|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" type="text" name="functions" placeholder="Funciones..."></textarea>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
-                            <textarea class="form-control p-0 px-2" name="formation" rows="10" cols="60">{{ profile.formation|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" name="formation" placeholder="Formación..."></textarea>
                         </div>
                     </div>
 
@@ -118,18 +125,17 @@
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
-                            <textarea class="form-control p-0 px-2" name="experience" rows="10" cols="60">{{ profile.experience|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" name="experience" placeholder="Experiencia..."></textarea>
                         </div>
                     </div>
 
                     <div class="d-inline-flex flex-row gap-2">
                         <div class="input-group my-2">
                             <label class="input-group-text"><i class="fas fa-venus-mars"></i></label>
-                            <textarea class="form-control p-0 px-2" name="competences" rows="10" cols="60">{{ profile.competences|raw }}</textarea>
+                            <textarea class="form-control p-0 px-2" name="competences" placeholder="Competencias..."></textarea>
                         </div>
                     </div>
                     {% endif %}
-                    {% endfor %}
                 </div>
 
                 <div class="modal-footer">

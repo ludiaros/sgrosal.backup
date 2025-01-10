@@ -401,6 +401,7 @@ class UsersModel {
             }*/
         }
 
+        DB::set_debug(true);
         return DB::select(
             "
                 SELECT

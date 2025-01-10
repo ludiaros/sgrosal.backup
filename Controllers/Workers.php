@@ -399,7 +399,7 @@ class Controller {
 
                         case 'profile':
                             $filter['worker_id'] = $worker[0]['user_data_id'];
-                            $data['profile'] = WorkersModel::get_worker_profile($filter);
+                            $data['profile'] = WorkersModel::get_worker_profile($filter)[0] ?? null;
                             break;
                     }
 
