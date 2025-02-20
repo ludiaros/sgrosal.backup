@@ -19,8 +19,8 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <!--<link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/debug.css' />-->
 
         <!-- Quill.js library -->
-        <script src="//cdn.quilljs.com/1.3.7/quill.js"></script>
-        <link href="//cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 
         <!-- Bootstrap library -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
