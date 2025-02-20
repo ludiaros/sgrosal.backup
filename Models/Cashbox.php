@@ -253,6 +253,7 @@ class CashboxModel {
                 UPDATE movements
                 SET
                     paid=TRUE,
+                    movement_date=DATE(NOW())
                     updated_by=$updated_by,
                     update_date=NOW(),
                     status=122
