@@ -32,7 +32,7 @@ window.addEvent(
                 event.target.value = formatNumber(parseInt(value));
             });
             input.addEventListener('focus', (event) => {
-            event.target.select();
+                event.target.select();
             });
         });
 
