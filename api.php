@@ -65,7 +65,7 @@ if (isset($paths[1])) {
             include_once("./Models/Messages.php");
             $filter['user_id'] = $_SESSION[$_INFO['name']]['profile']['id'] ?? 0;
             $filter['user_role'] = $_SESSION[$_INFO['name']]['profile']['role'] ?? '';
-            $filter['groups'] = $_SESSION[$_INFO['name']]['profile']['departments'] ?? '';
+            $filter['groups'] = $_SESSION[$_INFO['name']]['profile']['departments'] ?? [];
             $filter['unread'] = true;
 
             $data['count'] = MessagesModel::get_message_count($filter);
