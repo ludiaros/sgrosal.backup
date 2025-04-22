@@ -197,13 +197,11 @@ class CashboxModel {
                     reference_id=".($reference_id!='' ? "'$reference_id'" : "NULL").",
                     income=(SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     outcome=(SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
-                    paid=".($as_note!=null ? "0" : "(SELECT accountable FROM movement_categories WHERE category_id=$category_id)").",
+                    paid=".($as_note!=null ? "0" : "paid/*(SELECT accountable FROM movement_categories WHERE category_id=$category_id)")."*/,
                     as_note=".($as_note!=null ? 'TRUE' : 'FALSE').",
-
-
                     updated_by=$updated_by,
-                    update_date=NOW(),
-                    status=(SELECT default_status FROM movement_categories WHERE category_id=$category_id)
+                    update_date=NOW()/*,
+                    status=(SELECT default_status FROM movement_categories WHERE category_id=$category_id)*/
                 WHERE movement_id=$movement_id
             "
         );
@@ -253,7 +251,7 @@ class CashboxModel {
                 UPDATE movements
                 SET
                     paid=TRUE,
-                    movement_date=DATE(NOW())
+                    movement_date=DATE(NOW()),
                     updated_by=$updated_by,
                     update_date=NOW(),
                     status=122

@@ -105,18 +105,18 @@ class Controller {
                         if (in_array($_POST['action'],  ['SAVE', 'PRINT'])) {
                             if ($_POST['department_id']!=0) {
                                 $movements = CashboxModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],   //created_by
-                                    null,                                   //parent_id
-                                    $_POST['movement_date'],                //movement_date
-                                    $_POST['worker_id'],                    //worker_id
-                                    $_POST['cashbox_id'],                   //cashbox_id
-                                    $_POST['bank_id'],                      //bank_id
-                                    '',                                     //reference_type
-                                    '',                                     //reference_id
-                                    $_POST['department_id'],                //department_id
-                                    $_POST['cash_reg_id'],                  //cash_reg_id
-                                    isset($_POST['as_note']) ?? null,       //as_note
-                                    $_SESSION[$appname][$path]['movements'] //movements
+                                    $_SESSION[$appname]['profile']['id'],           //created_by
+                                    null,                                           //parent_id
+                                    $_POST['movement_date'],                        //movement_date
+                                    $_POST['worker_id'],                            //worker_id
+                                    $_POST['cashbox_id'],                           //cashbox_id
+                                    $_POST['bank_id'],                              //bank_id
+                                    '',                                             //reference_type
+                                    '',                                             //reference_id
+                                    $_POST['department_id'],                        //department_id
+                                    $_POST['cash_reg_id'],                          //cash_reg_id
+                                    isset($_POST['as_note']) ?? null,               //as_note
+                                    $_SESSION[$appname][$path]['movements'] ?? []   //movements
                                 );
                                 if ($movements!=null && count($movements)>0) {
                                     $_SESSION[$appname][$path]['alerts'][] = [
@@ -200,6 +200,7 @@ class Controller {
                                 $_POST['address'],
                                 $_POST['phone'],
                                 $_POST['email'],
+                                $_POST['with_fund'] ?? false,
                                 $_POST['user_type']
                             );
                         }
@@ -211,7 +212,8 @@ class Controller {
                                 $_POST['photo'],
                                 $_POST['address'],
                                 $_POST['phone'],
-                                $_POST['email']
+                                $_POST['email'],
+                                $_POST['with_fund'] ?? false
                             );
                         }
                         echo "<script>window.history.go(-1);</script>";

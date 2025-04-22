@@ -3,7 +3,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 
 class UsersModel {
 
-    public static function add_user($created_by, $document_type, $document_number, $names, $surnames, $photo, $address, $phone, $email, $user_type) {
+    public static function add_user($created_by, $document_type, $document_number, $names, $surnames, $photo, $address, $phone, $email, $with_fund, $user_type) {
 
         $is_provider = ($user_type=='external' ? 1 : 0);
         $is_employee = ($user_type=='worker' ? 1 : 0);
@@ -20,6 +20,7 @@ class UsersModel {
                     phone,
                     email,
                     user_type,
+                    exemployee,
                     is_employee,
                     is_provider,
                     created_by,
@@ -37,6 +38,7 @@ class UsersModel {
                     '$phone',
                     '$email',
                     '$user_type',
+                    ".($with_fund ? 'TRUE' : 'FALSE')."
                     $is_employee,
                     $is_provider,
                     $created_by,
@@ -99,7 +101,7 @@ class UsersModel {
         );
     }
 
-    public static function edit_user($user_data_id, $names, $surnames, $photo, $address, $phone, $email) {
+    public static function edit_user($user_data_id, $names, $surnames, $photo, $address, $phone, $email, $with_fund) {
 
         DB::update(
             "
@@ -112,7 +114,8 @@ class UsersModel {
                     photo='$photo',
                     address='$address',
                     phone='$phone',
-                    email='$email'
+                    email='$email',
+                    exemployee=".($with_fund ? 'TRUE' : 'FALSE')."
                 WHERE
                     user_data_id=$user_data_id;
             "
@@ -360,6 +363,7 @@ class UsersModel {
                     user_data.user_data_id AS worker_id,
                     user_data.document_type, user_data.document_number, user_data.name, user_data.photo,
                     user_data.address, user_data.phone, user_data.email,
+                    user_data.exemployee,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM user_data
                 LEFT JOIN status_descriptions ON user_data.status=status_descriptions.status
