@@ -212,14 +212,14 @@ class InventoryControlsModel {
             if (isset($filter['control_id'])) {
                 $where .= " AND inventory_control_items.control_id=".$filter['control_id'];
             }
-            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
-                $where .= " AND inventory_controls.control_date>='".$filter['date_ini']."'";
+            if (isset($filter['control_date_ini']) && $filter['control_date_ini']!='') {
+                $where .= " AND inventory_controls.control_date>='".$filter['control_date_ini']."'";
             }
-            if (isset($filter['date_end']) && $filter['date_end']!='') {
-                $where .= " AND inventory_controls.control_date<='".$filter['date_end']."'";
+            if (isset($filter['control_date_end']) && $filter['control_date_end']!='') {
+                $where .= " AND inventory_controls.control_date<='".$filter['control_date_end']."'";
             }
-            if (isset($filter['warehouse']) && $filter['warehouse']!='') {
-                $where .= " AND inventory_controls.warehouse_id=".$filter['warehouse'];
+            if (isset($filter['control_warehouse']) && $filter['control_warehouse']!='') {
+                $where .= " AND inventory_controls.warehouse_id=".$filter['control_warehouse'];
             }
         }
 
@@ -298,8 +298,8 @@ class InventoryControlsModel {
             if (isset($filter['keyword']) && $filter['keyword']!='') {
                 $where .= " AND LOWER(IFNULL(user_data.name, wh_manager.username)) LIKE '%".strtolower($filter['keyword'])."%'";
             }
-            if (isset($filter['warehouse']) && is_array($filter['warehouse']) && count($filter['warehouse'])>0) {
-                $where .= " AND inventory_controls.warehouse_id IN (".implode(',', $filter['warehouse']).")";
+            if (isset($filter['warehouses']) && is_array($filter['warehouses']) && count($filter['warehouses'])>0) {
+                $where .= " AND inventory_controls.warehouse_id IN (".implode(',', $filter['warehouses']).")";
             }
             if (isset($filter['status']) && is_array($filter['status'])) {
                 $where .= " AND inventory_controls.status IN (".implode(',', $filter['status']).")";

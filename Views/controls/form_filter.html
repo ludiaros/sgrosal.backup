@@ -7,9 +7,9 @@
 
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Bodega</button>
             <ul class="dropdown-menu p-0">
-                {% for warehouse in filter.warehouses %}
+                {% for warehouse in filter.warehouse_options %}
                 <li class="p-2 border-bottom">
-                    <input type="checkbox" name="warehouse[]" value="{{warehouse.warehouse_id}}" {{(warehouse.warehouse_id in filter.warehouses ? 'checked' : '')}} />
+                    <input type="checkbox" name="warehouses[]" value="{{warehouse.warehouse_id}}" {{(warehouse.warehouse_id in filter.warehouses ? 'checked' : '')}} />
                     {{warehouse.warehouse_name}}
                 </li>
                 {% endfor %}

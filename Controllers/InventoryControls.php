@@ -117,10 +117,14 @@ class Controller {
 
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SEARCH') {
-                            $_SESSION[$appname][$path]['filter']['date_ini'] = $_POST['date_ini'];
-                            $_SESSION[$appname][$path]['filter']['date_end'] = $_POST['date_end'];
-                            $_SESSION[$appname][$path]['filter']['warehouse'] = $_POST['warehouse_id'];
-                            echo "<script>window.history.go(-1);</script>";
+                            $_SESSION[$appname][$path]['filter']['control_date_ini'] = $_POST['date_ini'];
+                            $_SESSION[$appname][$path]['filter']['control_date_end'] = $_POST['date_end'];
+                            $_SESSION[$appname][$path]['filter']['control_warehouse'] = $_POST['warehouse_id'];
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['control_date_ini']);
+                            unset($_SESSION[$appname][$path]['filter']['control_date_end']);
+                            unset($_SESSION[$appname][$path]['filter']['control_warehouse']);
                         }
                     }
 
@@ -143,9 +147,9 @@ class Controller {
 
                         $filter['warehouses'] = ProductsModel::get_warehouses($filter);
 
-                        $filter['date_ini'] = $_SESSION[$appname][$path]['filter']['date_ini'] ?? '';
-                        $filter['date_end'] = $_SESSION[$appname][$path]['filter']['date_end'] ?? date('Y-m-d');
-                        $filter['warehouse'] = $_SESSION[$appname][$path]['filter']['warehouse'] ?? '';
+                        $filter['control_date_ini'] = $_SESSION[$appname][$path]['filter']['control_date_ini'] ?? '';
+                        $filter['control_date_end'] = $_SESSION[$appname][$path]['filter']['control_date_end'] ?? date('Y-m-d');
+                        $filter['control_warehouse'] = $_SESSION[$appname][$path]['filter']['control_warehouse'] ?? '';
 
                         $filter['order'] = "inventory_control_items.status, inventory_controls.control_date";
                         $items = InventoryControlsModel::get_inventory_control_items($filter);
@@ -248,7 +252,7 @@ class Controller {
 
             $filter = InventoryControlsModel::get_default_filter($path, $filter, $session);
 
-            $filter['warehouses'] = ProductsModel::get_warehouses($filter);
+            $filter['warehouse_options'] = ProductsModel::get_warehouses($filter);
             $filter['status_options'] = Utilities::get_status_descriptions('controls');
 
             $controls = InventoryControlsModel::get_inventory_controls($filter);
