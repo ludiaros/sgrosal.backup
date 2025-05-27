@@ -168,26 +168,31 @@ class InventoryControlsModel {
             switch ($filter['user_role']) {
                 case 'devel':
                     $where .= "
+                        AND inventory_controls.status=150
                     ";
                 break;
 
                 case 'AX01':
                     $where .= "
+                        AND inventory_controls.status=150
                     ";
                 break;
 
                 case 'IV01':
                     $where .= "
+                        AND inventory_controls.status=150
                     ";
                 break;
 
                 case 'IV02':
                     $where .= "
+                        AND inventory_controls.status=150
                     ";
                 break;
 
                 case 'PR06':
                     $where .= "
+                        AND inventory_controls.status=150
                     ";
                 break;
 
@@ -207,8 +212,14 @@ class InventoryControlsModel {
             if (isset($filter['control_id'])) {
                 $where .= " AND inventory_control_items.control_id=".$filter['control_id'];
             }
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND inventory_controls.control_date>='".$filter['date_ini']."'";
+            }
             if (isset($filter['date_end']) && $filter['date_end']!='') {
                 $where .= " AND inventory_controls.control_date<='".$filter['date_end']."'";
+            }
+            if (isset($filter['warehouse']) && $filter['warehouse']!='') {
+                $where .= " AND inventory_controls.warehouse_id=".$filter['warehouse'];
             }
         }
 
@@ -287,6 +298,9 @@ class InventoryControlsModel {
             if (isset($filter['keyword']) && $filter['keyword']!='') {
                 $where .= " AND LOWER(IFNULL(user_data.name, wh_manager.username)) LIKE '%".strtolower($filter['keyword'])."%'";
             }
+            if (isset($filter['warehouse']) && is_array($filter['warehouse']) && count($filter['warehouse'])>0) {
+                $where .= " AND inventory_controls.warehouse_id IN (".implode(',', $filter['warehouse']).")";
+            }
             if (isset($filter['status']) && is_array($filter['status'])) {
                 $where .= " AND inventory_controls.status IN (".implode(',', $filter['status']).")";
             }
@@ -324,6 +338,7 @@ class InventoryControlsModel {
         $filter['date_ini'] = isset($session[$path]['filter']['date_ini']) ? $session[$path]['filter']['date_ini'] : '';
         $filter['date_end'] = isset($session[$path]['filter']['date_end']) ? $session[$path]['filter']['date_end'] : '';
         $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
+        $filter['warehouses'] = isset($session[$path]['filter']['warehouses']) ? $session[$path]['filter']['warehouses'] : [];
         $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [150];
 
         return $filter;

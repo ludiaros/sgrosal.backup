@@ -5,6 +5,17 @@
             <input class="form-control w-auto" type="date" name="date_end" value="{{filter.date_end}}" />
             <input class="form-control w-auto" type="text" name="keyword" size="30" placeholder="Buscar..." value="{{filter.keyword}}" />
 
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Bodega</button>
+            <ul class="dropdown-menu p-0">
+                {% for warehouse in filter.warehouses %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="warehouse[]" value="{{warehouse.warehouse_id}}" {{(warehouse.warehouse_id in filter.warehouses ? 'checked' : '')}} />
+                    {{warehouse.warehouse_name}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
             <ul class="dropdown-menu p-0">
                 {% for option in filter.status_options %}

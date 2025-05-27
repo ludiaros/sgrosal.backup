@@ -1,13 +1,31 @@
-<div class="card">
+<div id="form_update_inventory_control" class="card">
     <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
         <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
         Control de inventarios
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_update_inventory_control" class="row m-0 p-0" method="POST" action="{{path}}/update">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/update">
             <div class="col-sm-12 border">
-                <div style="height:38em; overflow-y:scroll;">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 px-2" type="date" name="date_ini" value="{{filter.date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{filter.date_end}}" />
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
+                            <option value="">*</option>
+                            {% for warehouse in filter.warehouses %}
+                            <option value="{{warehouse.warehouse_id}}" {{filter.warehouse == warehouse.warehouse_id ? 'selected' : ''}}>
+                                {{warehouse.warehouse_reference}} - {{warehouse.warehouse_name}}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                    </div>
+                </div>
+
+                <div style="height:30.85em; overflow-y:scroll;">
                     <table class="table table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
