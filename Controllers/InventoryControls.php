@@ -139,7 +139,7 @@ class Controller {
                                 $item['details']
                         );
 
-                        echo "<script>window.location.href = '$path';</script>";
+                        echo "<script>window.history.go(-1);</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
