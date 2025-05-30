@@ -260,12 +260,12 @@ class CashboxModel {
         );
     }
 
-    public static function delete_movement($movement_id) {
+    public static function delete_movement($updated_by, $movement_id) {
 
         DB::update(
             "
                 UPDATE movements
-                SET status=123
+                SET status=123, updated_by=$updated_by, update_date=NOW()
                 WHERE movement_id=$movement_id OR parent_id=$movement_id
             "
         );
@@ -283,7 +283,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123)
+                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123,126)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 WHERE status=120 AND movement_id=$movement_id
@@ -940,7 +940,7 @@ class CashboxModel {
                         /*movements.movement_date<'$end_date' AND*/
                         /*movement_categories.accountable=TRUE AND*/
                         movements.category_id!=29 AND
-                        movements.status NOT IN (121,123)
+                        movements.status NOT IN (121,123,126)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
@@ -1089,7 +1089,7 @@ class CashboxModel {
                         /*movement_categories.accountable=TRUE AND */
                         ".($date_ini!='' ? "movements.movement_date>='$date_ini' AND " : '')."
                         ".($date_end!='' ? "movements.movement_date<='$date_end' AND " : '')."
-                        movements.status NOT IN (121,123)
+                        movements.status NOT IN (121, 123, 125, 126)
                     GROUP BY movements.movement_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -1234,7 +1234,7 @@ class CashboxModel {
                         movements.parent_id IS NOT NULL AND
                         /*movement_categories.accountable=TRUE AND*/
                         movements.category_id!=29 AND
-                        movements.status NOT IN (121,123)
+                        movements.status NOT IN (121, 123, 125, 126)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id

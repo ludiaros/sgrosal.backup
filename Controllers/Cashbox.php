@@ -691,7 +691,7 @@ class Controller {
                     break;
 
                 case 'delete':
-                    CashboxModel::delete_movement($paths[3]);
+                    CashboxModel::delete_movement($_SESSION[$appname]['profile']['id'], $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
