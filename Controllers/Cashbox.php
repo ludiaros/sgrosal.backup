@@ -243,6 +243,46 @@ class Controller {
                     }
                     break;
 
+                case 'allowance':
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SYNC') {
+                            $movements = CashboxModel::sync_allowances(
+                                $_POST['allowances'],
+                                $_POST['department'],
+                                $_POST['type'],
+                                $_POST['category'],
+                                $_POST['details']
+                            );
+
+                            CashboxModel::update_allowance_movements($_SESSION[$appname]['profile']['id'], $movements);
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['module'] = 'cashbox';
+                        $filter['status'] = [2];
+
+                        $departments = WorkersModel::get_departments();
+                        $types = CashboxModel::get_movement_types();
+                        $categories = CashboxModel::get_movement_categories($filter);
+
+                        $allowances = CashboxModel::get_reviewed_allowance();
+
+                        CashboxViews::form_sync_allowance(
+                            $path,
+                            $filter,
+                            $departments,
+                            $types,
+                            $categories,
+                            $allowances
+                        );
+                    }
+                    break;
+
                 case 'query':
                     $session = $_SESSION[$appname];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -625,6 +665,14 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'review':
+                    CashboxModel::review_movement(
+                        $_SESSION[$appname]['profile']['id'],
+                        $paths[3]
+                    );
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'invoice':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
@@ -788,15 +836,7 @@ class Controller {
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['linked_id']    = isset($session[$path]['filter']['linked_id'])     ? $session[$path]['filter']['linked_id']    : '';
-            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [120, 121, 122];
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
-            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
-            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
-            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
-            $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
-            $filter['showall']      = isset($session[$path]['filter']['showall'])       ? $session[$path]['filter']['showall']      : false;
+            $filter = CashboxModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('cashbox');
             $filter['workers'] = CashboxModel::get_workers_used($filter);

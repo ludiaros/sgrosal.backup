@@ -31,6 +31,24 @@ class CashboxViews extends View {
         );
     }
 
+    public static function form_sync_allowance($path, $filter, $departments, $types, $categories, $allowances) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/cashbox');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'form_sync_allowance.html',
+            [
+                'path' => $path,
+                'filter' => $filter,
+                'departments' => $departments,
+                'types' => $types,
+                'categories' => $categories,
+                'allowances' => $allowances
+            ]
+        );
+    }
+
     public static function form_query($path, $role, $cashboxes, $queries, $cashbox_id, $date_end, $balance) {
 
         $loader = new FilesystemLoader(__DIR__ . '/cashbox');
