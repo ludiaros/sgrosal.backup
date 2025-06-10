@@ -10,11 +10,40 @@
 
             <div class="col-sm-12 border">
                 <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
+                    <div class="input-group input-group-sm my-2">
                         <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
-                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_ini" value="{{date_ini}}" />
-                        <input class="form-control w-auto p-0 ps-2" type="date" name="date_end" value="{{date_end}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="allowance_date_ini" value="{{filter.allowance_date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="allowance_date_end" value="{{filter.allowance_date_end}}" />
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="allowance_department_id">
+                            <option value="">*</option>
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}" {{filter.allowance_department_id == department.department_id ? 'selected' : ''}}>
+                                {{department.department_name|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <label class="input-group-text"><i class="fas fa-folder-open"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="allowance_type_id">
+                            <option value="">*</option>
+                            {% for type in types %}
+                            <option value="{{type.type_id}}" {{filter.allowance_type_id == type.type_id ? 'selected' : ''}}>
+                                {{type.type_description|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <label class="input-group-text"><i class="fas fa-list"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="allowance_category_id">
+                            <option value="">*</option>
+                            {% for category in categories %}
+                            <option value="{{category.category_id}}" {{filter.allowance_category_id == category.category_id ? 'selected' : ''}}>
+                                {{category.category_description|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
+
                         <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
                     </div>
                 </div>
 

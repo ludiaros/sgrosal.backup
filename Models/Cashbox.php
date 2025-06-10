@@ -515,9 +515,39 @@ class CashboxModel {
     }
 
 
-    public static function get_reviewed_allowance() {
+    public static function get_reviewed_allowance($filter) {
 
         $where = "movements.status=126 AND reviewed_by IS NOT NULL";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+            }
+
+            if (isset($filter['allowance_date_ini']) && $filter['allowance_date_ini']!='') {
+                $where .= " AND movements.movement_date>='".$filter['allowance_date_ini']."'";
+            }
+
+            if (isset($filter['allowance_date_end']) && $filter['allowance_date_end']!='') {
+                $where .= " AND movements.movement_date<='".$filter['allowance_date_end']."'";
+            }
+
+            if (isset($filter['allowance_department_id']) && $filter['allowance_department_id']!='') {
+                $where .= " AND movements.department_id=".$filter['allowance_department_id'];
+            }
+
+            if (isset($filter['allowance_type_id']) && $filter['allowance_type_id']!='') {
+                $where .= " AND movements.type_id=".$filter['allowance_type_id'];
+            }
+
+            if (isset($filter['allowance_category_id']) && $filter['allowance_category_id']!='') {
+                $where .= " AND movements.category_id=".$filter['allowance_category_id'];
+            }
+        }
 
         return DB::select(
             "

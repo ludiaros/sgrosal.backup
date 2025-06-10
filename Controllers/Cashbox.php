@@ -255,8 +255,24 @@ class Controller {
                                 $_POST['details']
                             );
 
-                            CashboxModel::update_allowance_movements($_SESSION[$appname]['profile']['id'], $movements);
+                            CashboxViews::pre($movements);
+                            //CashboxModel::update_allowance_movements($_SESSION[$appname]['profile']['id'], $movements);
                         }
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['filter']['allowance_date_ini'] = $_POST['allowance_date_ini'];
+                            $_SESSION[$appname][$path]['filter']['allowance_date_end'] = $_POST['allowance_date_end'];
+                            $_SESSION[$appname][$path]['filter']['allowance_department_id'] = $_POST['allowance_department_id'];
+                            $_SESSION[$appname][$path]['filter']['allowance_type_id'] = $_POST['allowance_type_id'];
+                            $_SESSION[$appname][$path]['filter']['allowance_category_id'] = $_POST['allowance_category_id'];
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['allowance_date_ini']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_date_end']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_department_id']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_type_id']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_category_id']);
+                        }
+                        echo "<script>window.location.href = '$path/allowance';</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -265,12 +281,16 @@ class Controller {
 
                         $filter['module'] = 'cashbox';
                         $filter['status'] = [2];
-
                         $departments = WorkersModel::get_departments();
                         $types = CashboxModel::get_movement_types();
                         $categories = CashboxModel::get_movement_categories($filter);
 
-                        $allowances = CashboxModel::get_reviewed_allowance();
+                        $filter['allowance_date_ini'] = $_SESSION[$appname][$path]['filter']['allowance_date_ini'] ?? '';
+                        $filter['allowance_date_end'] = $_SESSION[$appname][$path]['filter']['allowance_date_end'] ?? '';
+                        $filter['allowance_department_id'] = $_SESSION[$appname][$path]['filter']['allowance_department_id'] ?? '';
+                        $filter['allowance_type_id'] = $_SESSION[$appname][$path]['filter']['allowance_type_id'] ?? '';
+                        $filter['allowance_category_id'] = $_SESSION[$appname][$path]['filter']['allowance_category_id'] ?? '';
+                        $allowances = CashboxModel::get_reviewed_allowance($filter);
 
                         CashboxViews::form_sync_allowance(
                             $path,
