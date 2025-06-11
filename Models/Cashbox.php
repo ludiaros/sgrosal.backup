@@ -1482,6 +1482,11 @@ class CashboxModel {
                     $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : true;
                     break;
 
+                case 'GC01':
+                    $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [126,127];
+                    $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : true;
+                    break;
+
                 default:
                     $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : false;
                     break;
