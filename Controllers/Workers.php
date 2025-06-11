@@ -340,7 +340,6 @@ class Controller {
                             $data['experience'] = WorkersModel::get_worker_experience($filter);
                             $data['relatives'] = WorkersModel::get_worker_relatives($filter);
                             $data['contracts'] = WorkersModel::get_contracts($filter);
-                            $data['affiliated_relatives'] = WorkersModel::get_affiliated_relatives($filter);
 
                             break;
 
@@ -404,6 +403,7 @@ class Controller {
 
             $filter = WorkersModel::get_default_filter($path, $filter, $session);
             $filter['status_options'] = Utilities::get_status_descriptions('workers');
+            $filter['departments'] = WorkersModel::get_departments();
 
             $workers = WorkersModel::get_workers($filter);
 

@@ -193,6 +193,7 @@ class WorkersModel {
 
     public static function add_experience($worker_id, $company_name, $position_name, $city, $work_description, $start_date, $end_date, $time_desc) {
 
+        DB::set_debug(true);
         DB::insert(
             "
                 INSERT INTO worker_experience(
@@ -219,6 +220,7 @@ class WorkersModel {
                 )
             "
         );
+        DB::set_debug(false);
     }
 
     public static function add_reference($worker_id, $reference_type, $reference_name, $reference_occupation, $reference_address, $reference_phone) {
@@ -813,7 +815,7 @@ class WorkersModel {
             }
 
             if (isset($filter['department']) && $filter['department']!==null) {
-                $where .= " AND (departments.department_id IS NULL OR departments.department_id IN (".implode(',', $filter['department'])."))";
+                $where .= " AND departments.department_id IN (".implode(',', $filter['department']).")";
             }
 
             if (isset($filter['position']) && $filter['position']!==null) {
