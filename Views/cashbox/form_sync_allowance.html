@@ -52,12 +52,9 @@
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
                                 <th class="text-center"><input id='check_all' type='checkbox' checked/></th>
-                                <th>Info</th>
+                                <th>ID<br/>Fecha<br/>Aprob&oacute;</th>
                                 <th>Vinculado</th>
-                                <th>&Aacute;rea</th>
-                                <th>Tipo</th>
-                                <th>Motivo</th>
-                                <th>Detalles</th>
+                                <th>Tipo - Motivo - &Aacute;rea - Detalles</th>
                                 <th class="quantity">Valor</th>
                             </tr>
                         </thead>
@@ -70,50 +67,42 @@
                             {% set outcome = outcome + allowance.outcome %}
                             <tr>
                                 <td class="text-center"><input type="checkbox" name="allowances[]" value="{{allowance|json_encode()}}" checked/></td>
-                                <td class="text-nowrap">
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="fas fa-circle-info"></i>
-                                        </button>
-                                        <ul class="dropdown-menu">
-                                            <li class="dropdown-item m-0 p-1">ID: {{allowance.movement_id}}</li>
-                                            <li class="dropdown-item m-0 p-1">Fecha: {{allowance.movement_date}}</li>
-                                            <li class="dropdown-item m-0 p-1">Aprobó: {{allowance.reviewed_by}}</li>
-                                        </ul>
-                                    </div>
+                                <td>
+                                    <p class="m-0 p-0">{{allowance.movement_id}} [<a href="{{path}}/view/{{allowance.parent_id}}">{{allowance.parent_id}}</a>]</p>
+                                    <p class="m-0 p-0">{{allowance.movement_date}}</p>
+                                    <p class="m-0 p-0" title="Aprobado: {{allowance.review_date}}">{{allowance.reviewed_by}}</p>
                                 </td>
-                                <td class="text-wrap">
+                                <td>
                                     <p class="m-0 p-0" title="{{allowance.requested_by}}">{{allowance.requested_by|raw}}</p>
                                 </td>
-                                <td>
-                                    <select class="form-select w-auto m-0 p-0 ps-2 pe-5" name="department[{{allowance.movement_id}}]">
-                                        {% for department in departments %}
-                                        <option value="{{department.department_id}}" {{allowance.department_id == department.department_id ? 'selected' : ''}}>
-                                            {{department.department_name|raw}}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <select class="form-select w-auto m-0 p-0 ps-2 pe-5" name="type[{{allowance.movement_id}}]">
-                                        {% for type in types %}
-                                        <option value="{{type.type_id}}" {{allowance.type_id == type.type_id ? 'selected' : ''}}>
-                                            {{type.type_description|raw}}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <select class="form-select w-auto m-0 p-0 ps-2 pe-5" name="category[{{allowance.movement_id}}]">
-                                        {% for category in categories %}
-                                        <option value="{{category.category_id}}" {{allowance.category_id == category.category_id ? 'selected' : ''}}>
-                                            {{category.category_description|raw}}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <input class="form-control w-auto m-0 p-0 px-2" type="text" name="details[{{allowance.movement_id}}]" size="30" placeholder="Detalles..." value="{{allowance.details|raw|upper}}" />
+                                <td class="text-wrap">
+                                    <div class="input-group input-group-sm m-0 p-0">
+                                        <select class="form-select w-auto m-0 p-0 ps-1 pe-4" name="type[{{allowance.movement_id}}]">
+                                            {% for type in types %}
+                                            <option value="{{type.type_id}}" {{allowance.type_id == type.type_id ? 'selected' : ''}}>
+                                                {{type.type_description|raw}}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <select class="form-select w-auto m-0 p-0 ps-1 pe-4" name="category[{{allowance.movement_id}}]">
+                                            {% for category in categories %}
+                                            <option value="{{category.category_id}}" {{allowance.category_id == category.category_id ? 'selected' : ''}}>
+                                                {{category.category_description|raw}}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <select class="form-select w-auto m-0 p-0 ps-1 pe-4" name="department[{{allowance.movement_id}}]">
+                                            {% for department in departments %}
+                                            <option value="{{department.department_id}}" {{allowance.department_id == department.department_id ? 'selected' : ''}}>
+                                                {{department.department_name|raw}}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <input class="form-control w-auto m-0 p-0 px-1" type="text" name="details[{{allowance.movement_id}}]" size="30" placeholder="Detalles..." value="{{allowance.details|raw|upper}}" />
+                                    </div>
                                 </td>
                                 <td class="quantity {{(allowance.income - allowance.outcome) >= 0 ? 'income' : 'outcome'}}">
                                     $ {{(allowance.income - allowance.outcome)|number_format(0, ',', '.')}}
@@ -124,9 +113,6 @@
                         </tbody>
                         <tfoot>
                             <tr class="sticky-bottom z-3">
-                                <th></th>
-                                <th></th>
-                                <th></th>
                                 <th></th>
                                 <th></th>
                                 <th></th>
