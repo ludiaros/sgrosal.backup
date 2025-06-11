@@ -22,7 +22,7 @@ class Controller {
 
         if (isset($paths[2])) {
 
-            if ($paths[2]!='filter' && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
+            if (!in_array($paths[2], ['filter', 'reprint']) && !in_array($_SESSION[$appname]['profile']['role'], $actions[$paths[2]]['action_access_to'])) {
                 echo "<script>window.history.go(-1);</script>";
             }
 
@@ -137,6 +137,28 @@ class Controller {
                 case 'delete':
                     PDVDispatchModel::delete_referral_partial($paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'reprint':
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                    $partial = PDVDispatchModel::get_referral_partial($paths[3]);
+
+                    if ($partial!=null) {
+
+                        $filter['partial_id'] = $partial[0]['partial_id'];
+                        $items = PDVDispatchModel::get_referral_partial_items($filter);
+
+                        PDVDispatchViews::open_container($home, $path, $group, $title);
+                        PDVDispatchViews::form_view_ticket($path, $partial[0], $items);
+                        PDVDispatchViews::close_container();
+
+                        echo "<script>window.print(); window.onafterprint = function(event) { window.history.go(-1); }</script>";
+                    }
+                    else {
+                        echo "<script>window.location.href = '$path/add';</script>";
+                    }
                     break;
 
                 default:
