@@ -193,7 +193,6 @@ class WorkersModel {
 
     public static function add_experience($worker_id, $company_name, $position_name, $city, $work_description, $start_date, $end_date, $time_desc) {
 
-        DB::set_debug(true);
         DB::insert(
             "
                 INSERT INTO worker_experience(
@@ -220,7 +219,6 @@ class WorkersModel {
                 )
             "
         );
-        DB::set_debug(false);
     }
 
     public static function add_reference($worker_id, $reference_type, $reference_name, $reference_occupation, $reference_address, $reference_phone) {
