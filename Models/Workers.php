@@ -498,7 +498,7 @@ class WorkersModel {
 
     public static function get_contracts($filter) {
 
-        $where = "contracts.status=2";
+        $where = "contracts.status=2 AND user_data.status>1";
         $order = "contracts.status DESC, contracts.end_date DESC, user_data.name ASC";
 
         if ($filter!=null) {
