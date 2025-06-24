@@ -114,7 +114,6 @@ class Controller {
                     break;
 
                 case 'update':
-
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SEARCH') {
                             $_SESSION[$appname][$path]['filter']['control_date_ini'] = $_POST['date_ini'];
@@ -139,7 +138,7 @@ class Controller {
                                 $item['details']
                         );
 
-                        echo "<script>window.history.go(-1);</script>";
+                        echo "<script>window.location.href = '$path/update';</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
@@ -165,7 +164,6 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    ControlsViews::pre($paths[3]);
                     InventoryControlsModel::update_inventory_control(
                         $_SESSION[$appname]['profile']['id'],
                         $paths[3]
@@ -270,7 +268,6 @@ class Controller {
         }
 
         return ControlsViews::output(true);
-
     }
 }
 ?>

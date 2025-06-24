@@ -100,7 +100,5 @@ class ControlsViews extends View {
             ]
         );
     }
-
-
 }
 ?>
