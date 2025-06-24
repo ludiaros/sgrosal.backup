@@ -140,7 +140,6 @@ window.addEvent(
             );
         }
         if (document.querySelector('#manual-payment') != null) {
-            console.log(document.querySelector('input[name=manual_received]'));
             document.querySelector('input[name=manual_capital]').addEvent(
                 'keyup',
                 function (e) {
@@ -274,6 +273,43 @@ window.addEvent(
         if ($('form_add_license') != null) {
             if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
+        }
+        if ($('form_add_product_section') != null) {
+            if ($('products') != null) {add_select('product', 'li', '', null, null, null);}
+            $('product_id_visible').focus();
+        }
+
+        if ($('form_add_product_movement') != null) {
+            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            if ($('product_froms') != null) {add_select('product_from', 'li', '', null, null, null);}
+            if ($('product_tos') != null) {add_select('product_to', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
+
+            document.querySelectorAll('div[id=product_from]')[0].classList.add('d-none');
+            document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
+
+            if (document.querySelectorAll('input[name=movement_type]') != null) {
+                document.querySelectorAll('input[name=movement_type]').forEach((input) => {
+                    input.addEventListener(
+                        'change',
+                        function (e) {
+                            console.log(e.target)
+                            if (e.target.value == 1) {
+                                document.querySelectorAll('div[id=product_from]')[0].classList.add('d-none');
+                                document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
+                            }
+                            if (e.target.value == 2) {
+                                document.querySelectorAll('div[id=product_from]')[0].classList.remove('d-none');
+                                document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
+                            }
+                            if (e.target.value == 3) {
+                                document.querySelectorAll('div[id=product_from]')[0].classList.remove('d-none');
+                                document.querySelectorAll('div[id=product_to]')[0].classList.add('d-none');
+                            }
+                        }
+                    );
+                });
+            }
         }
 
         if ($('form_add_investments') != null) {
@@ -595,8 +631,8 @@ window.addEvent(
                         'keydown',
                         function(keydown) {
                             if (keydown.code===13) {
-                                window.event.stopPropagation();
-                                window.event.preventDefault();
+                                keydown.stopPropagation();
+                                keydown.preventDefault();
                             }
                         }
                     );
