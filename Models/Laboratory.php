@@ -30,7 +30,6 @@ class LaboratoryModel {
         $uuid = uniqid('RO');
 
         if ($product!=null && count($product)>0) {
-            DB::set_debug(true);
             DB::update(
                 "
                     UPDATE product_sections
@@ -38,7 +37,6 @@ class LaboratoryModel {
                     WHERE product_id='$product_id' AND section='$section'
                 "
             );
-            DB::set_debug(false);
 
             if ($source=='ADD') {
                 self::add_product_movement(
@@ -438,8 +436,6 @@ class LaboratoryModel {
     public static function delete_product_movement($updated_by, $movement_id) {
 
         DB::transaction();
-
-            DB::set_debug(true);
         $movement = DB::select(
             "
                 SELECT product_id, section, movement_type, income, outcome, (outcome-income) AS balance
@@ -447,7 +443,6 @@ class LaboratoryModel {
                 WHERE movement_id=$movement_id
             "
         );
-            DB::set_debug(false);
 
         $result = DB::update(
             "
