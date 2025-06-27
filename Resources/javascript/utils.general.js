@@ -51,8 +51,6 @@ window.addEvent(
             });
         });
 
-        if ($('workers') != null) { add_select('worker', 'li', '', null, null, null);}
-
         if ($('icon-preview') != null) {
             $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
             $('icon').addEvent(
@@ -274,9 +272,21 @@ window.addEvent(
             if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
         }
+
+        if ($('form_add_referral_partials') != null) {
+            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
+        }
+
         if ($('form_add_product_section') != null) {
             if ($('products') != null) {add_select('product', 'li', '', null, null, null);}
             $('product_id_visible').focus();
+        }
+
+        if ($('form_add_laboratory_task') != null) {
+            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            if ($('products') != null) {add_select('product', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
         }
 
         if ($('form_add_product_movement') != null) {
@@ -1295,7 +1305,7 @@ function calculate_fees(quantity, interest, fee) {
     var q = parseFloat(quantity);
     var i = parseFloat(interest) / 100;
     var f = parseFloat(fee);
-    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.001) * 0.001;
+    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.0001) * 0.0001;
 }
 
 function calculate_payments(due_date, start_date, period, balance, interest, fees) {

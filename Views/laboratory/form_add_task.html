@@ -1,0 +1,133 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar labor
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_laboratory_task" class="row m-0 p-0" method="POST" action="{{path}}/tasks">
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="task_date"  value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" />
+                            <input class="border-0" id="worker_id_visible" name="worker_name" type="text" size="50" placeholder="Seleccione empleado..." autocomplete="off" required/>
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="products">
+                            <input type="hidden" id="product_id" name="product_id" value="" />
+                            <input class="border-0" id="product_id_visible" type="text" size="50" placeholder="Seleccione producto..." autocomplete="off" required />
+
+                            <ul class="select-content list-group">
+                                {% for product in products %}
+                                <li class="product_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-hashtag"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="number" min="0" max="99999" step="0.01" name="quantity_from" placeholder="Inicial..." required />
+                    </div>
+                </div>
+
+                <i class="fas fa-forward mx-2"></i>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary p-0 px-1 fw-bold">MT</label>
+                        <input class="form-control p-0 ps-2 pe-1" type="number" min="0" max="99999" step="0.01" name="quantity_mt" placeholder="Multipl..." />
+
+                        <label class="input-group-text text-secondary"><i class="fas fa-plus"></i></label>
+
+                        <label class="input-group-text text-secondary p-0 px-1 fw-bold">RZ</label>
+                        <input class="form-control p-0 ps-2 pe-1" type="number" min="0" max="99999" step="0.01" name="quantity_rz" placeholder="Enraiza..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="details" rows="2" cols="50" placeholder="Detalles..."></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Labores</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="printable table table-striped table-hover m-0 p-2" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha<br/>Operario</th>
+                                <th>Producto<br/>Detalles</th>
+                                <th class="text-end">Inicial<br/>Multip. + Enraiz.</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0">{{task.task_date}}</p>
+                                    <p class="m-0 p-0">{{task.name}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{task.shortname}} [{{task.packing}}]</p>
+                                    <p class="m-0 p-0 description description-md" title="{{task.details}}">{{task.details}}</p>
+                                </td>
+                                <td class="quantity">
+                                    {{task.quantity_from}}
+                                    <br/>
+                                    {{task.quantity_mt}} + {{task.quantity_rz}}
+                                </td>
+                                <td></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

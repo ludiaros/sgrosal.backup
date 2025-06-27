@@ -1,0 +1,183 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar traslado
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_product_movement" class="row m-0 p-0" method="POST" action="{{path}}/transfer">
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-sitemap"></i></label>
+                        <div class="form-control p-0 btn-group" role="group" aria-label="Basic radio toggle button group">
+                            {% for type in types %}
+                            <input type="radio" class="btn-check" name="movement_type" value="{{type.id}}" id="type{{type.id}}" {{type.default ? 'checked' : ''}} >
+                            <label class="btn btn-sm btn-outline-secondary" for="type{{type.id}}">{{type.title}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-day"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="date" name="movement_date"  value="{{'now'|date('Y-m-d')}}" />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-user"></i></label>
+                        <span class="form-control p-0 px-2 select search" id="workers">
+                            <input type="hidden" id="worker_id" name="worker_id" />
+                            <input class="border-0" id="worker_id_visible" name="worker_name" type="text" size="50" placeholder="Seleccione empleado..." autocomplete="off" required/>
+
+                            <ul class="select-content list-group">
+                                {% for worker in workers %}
+                                <li class="worker_ids list-group-item" data-value="{{worker.user_data_id}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div id="product_from">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <span class="form-control p-0 px-2 w-auto select search" id="product_froms">
+                            <input type="hidden" id="product_from_id" name="product_from_id" value="" />
+                            <input class="border-0" id="product_from_id_visible" type="text" size="35" placeholder="Seleccione producto origen..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for product in products %}
+                                <li class="product_from_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+
+                        <label class="input-group-text px-1"><i class="fas fa-location-dot"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="text" size="6" name="section_from" placeholder="Origen..." />
+
+                        <label class="input-group-text px-1"><i class="fas fa-hashtag"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="number" min="0" max="999999" step="0.01" name="outcome" value="0" placeholder="Cantidad..." />
+                    </div>
+                </div>
+
+                <br/>
+                </div>
+
+                <div id="product_to">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <span class="form-control p-0 px-2 w-auto select search" id="product_tos">
+                            <input type="hidden" id="product_to_id" name="product_to_id" value="" />
+                            <input class="border-0" id="product_to_id_visible" type="text" size="35" placeholder="Seleccione producto destino..." autocomplete="off" />
+
+                            <ul class="select-content list-group">
+                                {% for product in products %}
+                                <li class="product_to_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
+                                {% endfor %}
+                            </ul>
+                        </span>
+
+                        <label class="input-group-text px-1"><i class="fas fa-location-dot"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="text" size="6" name="section_to" placeholder="Destino..." />
+
+                        <label class="input-group-text px-1"><i class="fas fa-hashtag"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="number" min="0" max="999999" step="0.01" name="income" value="0" placeholder="Cantidad..." />
+                    </div>
+                </div>
+
+                <br/>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="details" rows="2" cols="50" placeholder="Detalles..."></textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Movimientos</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="printable table table-striped table-hover m-0 p-2" id="payments">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Fecha<br/>Tipo</th>
+                                <th>Producto</th>
+                                <th>Secci&oacute;n<br/>Detalles</th>
+                                <th class="text-end">Entrada</th>
+                                <th class="text-end">Salida</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
+                            {% for movement in movements %}
+                            {% set income = income + movement.income %}
+                            {% set outcome = outcome + movement.outcome %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0">{{movement.movement_date}}</p>
+                                    <p class="m-0 p-0">
+                                        {% if (movement.movement_type == 1) %} {{'Ingreso'}} {% endif %}
+                                        {% if (movement.movement_type == 2) %} {{'Traslado'}} {% endif %}
+                                        {% if (movement.movement_type == 3) %} {{'Salida'}} {% endif %}
+                                    </p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{movement.product_id}}</p>
+                                    <p class="m-0 p-0">{{movement.shortname}} [{{movement.packing}}]</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{movement.section}}</p>
+                                    <p class="m-0 p-0 description description-sm" title="{{movement.details}}">{{movement.details}}</p>
+                                </td>
+                                <td class="quantity income">{{movement.income|number_format(2, ',', '.')}}</td>
+                                <td class="quantity outcome">{{movement.outcome|number_format(2, ',', '.')}}</td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/transfer/delete/{{movement.movement_id}}" title="Eliminar movimiento">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom z-3">
+                                <th></th>
+                                <th></th>
+                                <th>TOTAL</th>
+                                <th class="quantity income">{{income|number_format(2, ',', '.')}}</th>
+                                <th class="quantity outcome">{{outcome|number_format(2, ',', '.')}}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

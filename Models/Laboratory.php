@@ -2,520 +2,579 @@
 require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php");
 require_once(file_exists("Config/PG.php") ? "Config/PG.php" : "../Config/PG.php");
 
+enum ProductMovementType: int {
+    case INCOME = 1;
+    case TRANSFER = 2;
+    case OUTCOME = 3;
+}
+
 class LaboratoryModel {
 
-    public static function add_product($created_by, $product_description, $shortname, $section, $plant_id, $packing, $line_id, $observations) {
+    public static function add_product_section(
+        int     $created_by,
+        string  $source,
+        string  $product_id,
+        string  $section,
+        float   $quantity,
+        ?string $details
+    ) {
 
-        DB::insert(
+        $product = DB::select(
             "
-                INSERT INTO products (
-                    product_id,
-                    product_description,
-                    shortname,
-                    section,
-                    packing,
-                    line_id,
-                    plant_id,
-                    created_by,
-                    creation_date,
-                    status
-                )
-                VALUES (
-                    CONCAT('T', FLOOR(RAND()*(9999-1000)+1000)),
-                    '".htmlentities($product_description)."',
-                    '".htmlentities($shortname)."',
-                    '$section',
-                    '$packing',
-                    '$line_id',
-                    ".($plant_id != '' ? $plant_id : 0).",
-                    $created_by,
-                    NOW(),
-                    3
-                )
-            "
-        );
-    }
-
-    public static function add_image($created_by, $product_id, $path, $comments) {
-
-        DB::insert(
-            "
-                INSERT INTO product_images (
-                    product_id,
-                    path,
-                    comments,
-                    created_by,
-                    creation_date,
-                    status
-                )
-                VALUES (
-                    '$product_id',
-                    '$path',
-                    '".htmlentities($comments)."',
-                    $created_by,
-                    NOW(),
-                    2
-                )
-            "
-        );
-    }
-
-    public static function update_prices($catalog_id=null) {
-
-        $where1 = "TRUE";
-        $where2 = "TRUE";
-
-        if ($catalog_id!==null) {
-            $where1 .= " AND catcodigo='$catalog_id'";
-            $where2 .= " AND cvpcatalog='$catalog_id'";
-        }
-
-        $catalogs = PG::query(
-            "
-                SELECT catcodigo, catnombre
-                FROM manager_rosal.cataventa
-                WHERE $where1 AND catactivo>0
-                ORDER BY catcodigo
+                SELECT product_id, section
+                FROM product_sections
+                WHERE product_id='$product_id' AND section='$section'
             "
         );
 
-        $inserts = [];
-        foreach ($catalogs as $catalog) {
-            $inserts[] = "('".trim($catalog['catcodigo'])."', '".htmlentities($catalog['catnombre'])."', 2)";
-        }
-        if (count($inserts)>0) {
-            DB::insert(
+        $uuid = uniqid('RO');
+
+        if ($product!=null && count($product)>0) {
+            DB::set_debug(true);
+            DB::update(
                 "
-                    INSERT IGNORE INTO price_catalogs (catalog_id, catalog_name, status)
-                    VALUES ".implode(',', $inserts)."
+                    UPDATE product_sections
+                    SET quantity=quantity+($quantity), updated_by=$created_by, update_date=NOW()
+                    WHERE product_id='$product_id' AND section='$section'
                 "
             );
-        }
+            DB::set_debug(false);
 
-        $prices = PG::query(
-            "
-                SELECT cvpcatalog, cvpproduct, cvpunidad, cvpvalor
-                FROM manager_rosal.catvtapro
-                LEFT JOIN manager_rosal.cataventa ON catcodigo=cvpcatalog
-                WHERE $where2 AND cvpvalor>0 AND catactivo>0 AND cvpactivo>0 AND cvpunidad!='.'
-            "
-        );
-
-        DB::update(
-            "
-                UPDATE product_prices
-                SET status=1
-                WHERE 1
-            "
-        );
-
-        $inserts = [];
-        $updates = [];
-        foreach ($prices as $price) {
-            $inserts[] = "('".trim($price['cvpcatalog'])."', '".trim($price['cvpproduct'])."', '".htmlentities($price['cvpunidad'])."', '".htmlentities($price['cvpvalor'])."', 2)";
-            $updates[] = "UPDATE IGNORE product_prices SET price=".htmlentities($price['cvpvalor']).", status=2 WHERE catalog_id='".trim($price['cvpcatalog'])."' AND product_id='".trim($price['cvpproduct'])."' AND unit='".htmlentities($price['cvpunidad'])."'";
-        }
-        foreach (array_chunk($inserts, 1000) as $chunk) {
-            if (count($chunk)>0) {
-                DB::insert(
-                    "
-                        INSERT IGNORE INTO product_prices (catalog_id, product_id, unit, price, status)
-                        VALUES ".implode(',', $chunk)."
-                    "
+            if ($source=='ADD') {
+                self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::INCOME->value,
+                    date('Y-m-d'),
+                    null,
+                    $product_id,
+                    $section,
+                    $quantity,
+                    0,
+                    $details
                 );
             }
         }
-        foreach (array_chunk($updates, 1000) as $chunk) {
-            if (count($chunk)>0) {
-                DB::update(
-                    implode(';', $chunk),
-                    $multi=true
-                );
-            }
-        }
-    }
-
-    public static function update_section($product_id, $section) {
-
-        DB::update(
-            "
-                UPDATE IGNORE products
-                SET section='$section'
-                WHERE product_id='$product_id';
-            "
-        );
-    }
-
-    public static function update_category($product_id, $category_id) {
-
-        DB::update(
-            "
-                UPDATE products
-                SET category_id=$category_id
-                WHERE product_id='$product_id';
-            "
-        );
-    }
-
-    public static function update_packing($product_id, $packing) {
-
-        DB::update(
-            "
-                UPDATE products
-                SET packing='$packing'
-                WHERE product_id='$product_id';
-            "
-        );
-    }
-
-    public static function enable_product($product_id) {
-
-        DB::update(
-            "
-                UPDATE products
-                SET status=2
-                WHERE product_id='$product_id';
-            "
-        );
-    }
-
-    public static function disable_product($product_id) {
-
-        DB::update(
-            "
-                UPDATE products
-                SET status=1
-                WHERE product_id='$product_id';
-            "
-        );
-    }
-
-    public static function remove_image($image_id) {
-
-        DB::delete(
-            "
-                DELETE FROM product_images
-                WHERE image_id=$image_id AND status=1
-            "
-        );
-
-        DB::update(
-            "
-                UPDATE product_images
-                SET status=1
-                WHERE image_id=$image_id AND status=2
-            "
-        );
-    }
-
-    public static function sync_pg_products($user_id) {
-
-        $products = PG::query(
-            "
-                SELECT
-                    DISTINCT(producto.procodigo) AS product_id,
-                    producto.pronombre AS product_description,
-                    tllnombre AS packing,
-                    producto.procorto AS shortname,
-                    producto.proubicaci AS section,
-                    producto.proactivo,
-                    producto.prolinea
-                FROM manager_rosal.producto
-                LEFT JOIN manager_rosal.talla ON tllcodigo=protalla
-                WHERE producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
-                ORDER BY product_description
-            ",
-            'ROSAL'
-        );
-
-        $inserts = [];
-        foreach ($products as $product) {
-            $inserts[] = "
-                (
-                    '".trim($product['product_id'])."',
-                    '".trim($product['product_description'])."',
-                    '".trim($product['shortname'])."',
-                    0,
-                    '".trim($product['section'])."',
-                    0,
-                    '".trim($product['packing'])."',
-                    '".trim($product['prolinea'])."',
-                    0,
-                    $user_id,
-                    NOW(),
-                    2
-                )
-            ";
-        }
-        if (count($inserts)>0) {
-            foreach (array_chunk($inserts, 1000) as $chunk) {
-                DB::update(
-                    "INSERT IGNORE INTO products (
+        else {
+            DB::insert(
+                "
+                    INSERT INTO product_sections(
                         product_id,
-                        product_description,
-                        shortname,
-                        price,
                         section,
                         quantity,
-                        packing,
-                        line_id,
-                        plant_id,
+                        details,
                         created_by,
                         creation_date,
                         status
                     )
-                    VALUES ".implode(',', $chunk)
+                    VALUES (
+                        '$product_id',
+                        '$section',
+                        $quantity,
+                        '".htmlentities($details)."',
+                        $created_by,
+                        NOW(),
+                        2
+                    )
+                "
+            );
+
+            if ($source=='ADD') {
+                self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::INCOME->value,
+                    date('Y-m-d'),
+                    null,
+                    $product_id,
+                    $section,
+                    $quantity,
+                    0,
+                    $details
                 );
             }
         }
+    }
 
-        $updates = [];
-        foreach ($products as $product) {
-            $updates[] = "
-                UPDATE IGNORE products
+    public static function add_product_transfer(
+        int     $created_by,
+        int     $movement_type,
+        string  $movement_date,
+        int     $worker_id,
+        ?string $product_from_id,
+        ?string $section_from,
+        ?float  $outcome,
+        ?string $product_to_id,
+        ?string $section_to,
+        ?float  $income,
+        string  $details=null
+    ) {
+
+        $uuid = uniqid('RO');
+
+        switch ($movement_type) {
+            case ProductMovementType::INCOME->value:
+                $result = self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::INCOME->value,
+                    $movement_date,
+                    $worker_id,
+                    $product_to_id,
+                    $section_to,
+                    $income,
+                    0,
+                    $details
+                );
+
+                if ($result===true) {
+                    self::add_product_section(
+                        $created_by,
+                        'TRANSFER',
+                        $product_to_id,
+                        $section_to,
+                        $income,
+                        $details
+                    );
+                }
+                break;
+
+            case ProductMovementType::TRANSFER->value:
+                $result = self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::TRANSFER->value,
+                    $movement_date,
+                    $worker_id,
+                    $product_to_id,
+                    $section_to,
+                    $income,
+                    0,
+                    $details
+                );
+                if ($result===true) {
+                    self::add_product_section(
+                        $created_by,
+                        'TRANSFER',
+                        $product_to_id,
+                        $section_to,
+                        $income,
+                        $details
+                    );
+                }
+
+                $result = self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::TRANSFER->value,
+                    $movement_date,
+                    $worker_id,
+                    $product_from_id,
+                    $section_from,
+                    0,
+                    $outcome,
+                    $details
+                );
+                if ($result===true) {
+                    self::add_product_section(
+                        $created_by,
+                        'TRANSFER',
+                        $product_from_id,
+                        $section_from,
+                        -$outcome,
+                        $details
+                    );
+                }
+                break;
+
+            case ProductMovementType::OUTCOME->value:
+                $result = self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::OUTCOME->value,
+                    $movement_date,
+                    $worker_id,
+                    $product_from_id,
+                    $section_from,
+                    0,
+                    $outcome,
+                    $details
+                );
+                if ($result===true) {
+                    self::add_product_section(
+                        $created_by,
+                        'TRANSFER',
+                        $product_to_id,
+                        $section_to,
+                        -$outcome,
+                        $details
+                    );
+                }
+                break;
+        }
+    }
+
+    private static function add_product_movement(
+        int         $created_by,
+        string      $uuid,
+        int         $movement_type,
+        string      $movement_date,
+        ?int        $worker_id,
+        string      $product_id,
+        string      $section,
+        float       $income,
+        float       $outcome,
+        string      $details
+    ) {
+
+        return DB::insert(
+            "
+                INSERT INTO product_movements (
+                    uuid,
+                    movement_type,
+                    movement_date,
+                    worker_id,
+                    product_id,
+                    section,
+                    income,
+                    outcome,
+                    details,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$uuid',
+                    $movement_type,
+                    '$movement_date',
+                    ".($worker_id===null ? 'NULL' : $worker_id).",
+                    '$product_id',
+                    '$section',
+                    $income,
+                    $outcome,
+                    '".htmlentities($details)."',
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            "
+        );
+    }
+
+    public static function add_laboratory_task(
+        int     $created_by,
+        string  $task_date,
+        int     $worker_id,
+        string  $product_id,
+        float   $quantity_from,
+        ?float  $quantity_mt,
+        ?float  $quantity_rz,
+        ?string $details
+    ) {
+
+        $uuid = uniqid('RO');
+
+        $result = DB::insert(
+            "
+                INSERT INTO laboratory_tasks (
+                    task_date,
+                    worker_id,
+                    product_id,
+                    quantity_from,
+                    quantity_mt,
+                    quantity_rz,
+                    details,
+                    created_by,
+                    creation_date,
+                    status
+                )
+                VALUES (
+                    '$task_date',
+                    $worker_id,
+                    '$product_id',
+                    $quantity_from,
+                    ".($quantity_mt===null ? 'NULL' : $quantity_mt).",
+                    ".($quantity_rz===null ? 'NULL' : $quantity_rz).",
+                    '".htmlentities($details)."',
+                    $created_by,
+                    NOW(),
+                    2
+                )
+            "
+        );
+
+        if ($result===true) {
+            //SALIDA DEL MATERIAL ORIGINAL
+            $result = self::add_product_movement(
+                $created_by,
+                $uuid,
+                ProductMovementType::TRANSFER->value,
+                $task_date,
+                $worker_id,
+                $product_id,
+                'MT',
+                0,
+                $quantity_from,
+                $details
+            );
+            if ($result===true) {
+                self::add_product_section(
+                    $created_by,
+                    'TRANSFER',
+                    $product_id,
+                    'MT',
+                    -$quantity_from,
+                    $details
+                );
+            }
+
+            //INGRESO DEL MATERIAL RESTANTE EN MULTIPLICACION
+            if ($quantity_mt && $quantity_mt>0) {
+                $result = self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::TRANSFER->value,
+                    $task_date,
+                    $worker_id,
+                    $product_id,
+                    'MT',
+                    $quantity_mt,
+                    0,
+                    $details
+                );
+                if ($result===true) {
+                    self::add_product_section(
+                        $created_by,
+                        'TRANSFER',
+                        $product_id,
+                        'MT',
+                        $quantity_mt,
+                        $details
+                    );
+                }
+            }
+
+            //INGRESO DEL MATERIAL PARA ENRAIZAMIENTO
+            if ($quantity_rz && $quantity_rz>0) {
+                $result = self::add_product_movement(
+                    $created_by,
+                    $uuid,
+                    ProductMovementType::TRANSFER->value,
+                    $task_date,
+                    $worker_id,
+                    $product_id,
+                    'RZ',
+                    $quantity_rz,
+                    0,
+                    $details
+                );
+                if ($result===true) {
+                    self::add_product_section(
+                        $created_by,
+                        'TRANSFER',
+                        $product_id,
+                        'RZ',
+                        $quantity_rz,
+                        $details
+                    );
+                }
+            }
+        }
+    }
+
+    public static function edit_product_section($updated_by, $product_id, $section, $old_quantity, $quantity, $details) {
+
+        $result = DB::update(
+            "
+                UPDATE product_sections
                 SET
-                    product_description='".$product['product_description']."',
-                    shortname='".trim($product['shortname'])."',
-                    /*section=IFNULL(section, '".trim($product['section'])."'),*/
-                    packing='".trim($product['packing'])."',
-                    line_id='".trim($product['prolinea'])."',
-                    status=2
-                WHERE product_id='".trim($product['product_id'])."'
-            ";
-        }
-        if (count($updates)>0) {
-            foreach (array_chunk($updates, 1000) as $chunk) {
-                DB::update(
-                    implode(';', $chunk),
-                    $multi=true
-                );
-            }
-        }
+                    quantity=$quantity,
+                    details='".htmlentities($details)."',
+                    updated_by=$updated_by,
+                    update_date=NOW()
+                WHERE product_id='$product_id' AND section='$section'
+            "
+        );
 
-        return $products;
+        $quantity = $quantity - $old_quantity;
+
+        if ($result===true && $quantity!=0) {
+            return self::add_product_movement(
+                $updated_by,
+                uniqid('RO'),
+                ($quantity>0 ? ProductMovementType::INCOME->value : ProductMovementType::OUTCOME->value),
+                date('Y-m-d'),
+                null,
+                $product_id,
+                $section,
+                $quantity>0 ? abs($quantity) : 0,
+                $quantity>0 ? 0 : abs($quantity),
+                $details
+            );
+        }
     }
 
-    public static function get_full_sections($filter=null) {
+    public static function enable_product($product_id, $section) {
 
-        $where = "1";
-        $order_by = "products.section ASC";
-
-        if ($filter!=null) {
-        }
-
-        return DB::select(
+        DB::update(
             "
-                SELECT DISTINCT(products.section) AS section
-                FROM products
-                WHERE $where
-                ORDER BY $order_by
+                UPDATE product_sections
+                SET status=2
+                WHERE product_id='$product_id' AND section='$section'
             "
         );
     }
 
-    public static function get_sections($filter=null) {
+    public static function disable_product($product_id, $section) {
+        DB::update(
+            "
+                UPDATE product_sections
+                SET status=3
+                WHERE product_id='$product_id' AND section='$section'
+            "
+        );
+    }
 
-        $where = "1";
-        $having = "";
+    public static function delete_product_movement($updated_by, $movement_id) {
 
-        if ($filter!=null) {
+        DB::transaction();
 
-            if (isset($filter['referral_date_ini']) && $filter['referral_date_ini']!=='') {
-                $where .= " AND referrals.referral_date>='".$filter['referral_date_ini']."'";
-            }
-            if (isset($filter['referral_date_end']) && $filter['referral_date_end']!=='') {
-                $where .= " AND referrals.referral_date<='".$filter['referral_date_end']."'";
-            }
-            if (isset($filter['no_pending']) && $filter['no_pending']!==false) {
-                $having = "HAVING (SUM(referral_items.quantity)-SUM(referral_items.extracting))>0";
-            }
+            DB::set_debug(true);
+        $movement = DB::select(
+            "
+                SELECT product_id, section, movement_type, income, outcome, (outcome-income) AS balance
+                FROM product_movements
+                WHERE movement_id=$movement_id
+            "
+        );
+            DB::set_debug(false);
+
+        $result = DB::update(
+            "
+                UPDATE product_movements
+                SET updated_by=$updated_by, update_date=NOW(), status=1
+                WHERE movement_id=$movement_id
+            "
+        );
+
+        if ($result===true) {
+            self::add_product_section(
+                $updated_by,
+                'TRANSFER',
+                $movement[0]['product_id'],
+                $movement[0]['section'],
+                $movement[0]['balance'],
+                null
+            );
         }
-
-        return DB::select(
-            "
-                SELECT 'DDM' AS section
-                UNION
-                SELECT 'JDT' AS section
-                UNION
-                SELECT 'LDM' AS section
-                UNION
-                SELECT DISTINCT(TRIM(products.section)) AS section
-                FROM referral_items
-                LEFT JOIN referrals ON referrals.referral_id=referral_items.referral_id
-                LEFT JOIN products ON products.product_id=referral_items.product_id
-                WHERE $where
-                GROUP BY referral_items.product_id, referral_items.details
-                $having
-                ORDER BY section
-            ",
-            $mode='COLUMNASKEY'
-        );
+        DB::commit();
     }
 
-    public static function get_categories() {
+    public static function get_movement_types() {
 
-        return DB::select(
-            "
-                SELECT product_categories.category_id, product_categories.category_name
-                FROM product_categories
-                WHERE status=2
-            "
-        );
+        return [
+            ['id'=>1, 'title'=>'Ingreso', 'default'=>true],
+            ['id'=>2, 'title'=>'Traslado', 'default'=>false],
+            ['id'=>3, 'title'=>'Salida', 'default'=>false],
+        ];
     }
 
-    public static function get_product_categories($product_id) {
+    public static function get_laboratory_tasks($filter=null) {
 
-        return DB::select(
-            "
-                SELECT tags.tag_id, tags.tag_name
-                FROM product_categories
-                LEFT JOIN tags ON tags.tag_id=product_categories.tag_id
-                WHERE product_id='$product_id' AND status=2
-            "
-        );
-    }
-
-    public static function get_warehouses($filter=null) {
-
-        $where = "status=2";
-
-        if ($filter!=null) {
-            switch ($filter['user_role']) {
-                case 'devel':
-                    $where .= "
-                    ";
-                    break;
-
-                case 'PR01':
-                    $where .= "
-                    ";
-                    break;
-
-                case 'IV01':
-                    $where .= "
-                    ";
-                    break;
-
-                case 'IV02':
-                    $where .= "
-                    ";
-                    break;
-
-                case 'AX02':
-                    $where .= "
-                    ";
-                    break;
-
-                default:
-                    $where .= "
-                        AND warehouses.manager=".$filter['user_id']."
-                    ";
-                    break;
-            }
-        }
-
-        return DB::select(
-            "
-                SELECT warehouse_id, warehouse_reference, warehouse_name
-                FROM warehouses
-                WHERE $where
-            "
-        );
-    }
-
-    public static function get_lines() {
-
-        $where = "1";
-        $order = "product_lines.line_name ASC";
+        $where = "laboratory_tasks.status=2";
 
         return DB::select(
             "
                 SELECT
-                    product_lines.line_id, product_lines.line_name
-                FROM product_lines
-                WHERE $where
-                ORDER BY $order
-            "
-        );
-    }
-
-    public static function get_price_catalogs() {
-
-        $where = "1";
-        $order = "price_catalogs.order_by DESC, price_catalogs.catalog_name ASC";
-
-        return DB::select(
-            "
-                SELECT price_catalogs.catalog_id, price_catalogs.catalog_name
-                FROM price_catalogs
-                WHERE $where
-                ORDER BY $order
-            "
-        );
-    }
-
-    public static function get_product($product_id) {
-
-        return DB::select(
-            "
-                SELECT
-                    products.product_id,
-                    products.product_description, products.price, products.section, products.quantity, products.packing,
-                    product_lines.line_id, product_lines.line_name
-                FROM products
-                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
-                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
-                WHERE products.product_id='$product_id'
-            "
-        );
-    }
-
-    public static function get_product_prices($product_id) {
-
-        return PG::query(
-            "
-                SELECT catnombre, cvpunidad, cvpvalor
-                FROM manager_rosal.catvtapro
-                LEFT JOIN manager_rosal.cataventa ON catcodigo=cvpcatalog
-                WHERE cvpproduct='$product_id' AND cvpvalor>0 AND catactivo>0 AND cvpactivo>0
-            "
-        );
-    }
-
-    public static function get_product_existences($product_id) {
-
-        return PG::query(
-            "
-                SELECT bodnombre, pbdunidad, pbdexiste
-                FROM manager_rosal.probodega
-                LEFT JOIN manager_rosal.bodega ON bodcodigo=pbdbodega
-                WHERE pbdproduct='$product_id' AND pbdexiste>0
-            "
-        );
-    }
-
-    public static function get_product_images($product_id) {
-
-        $where = "product_id='$product_id'";
-        $order = "product_images.status DESC";
-
-        return DB::select(
-            "
-                SELECT
-                    product_images.image_id,
-                    product_images.path, product_images.comments,
-                    product_images.created_by, user_accounts.username, product_images.creation_date,
+                    laboratory_tasks.task_id, laboratory_tasks.task_date,
+                    user_data.name,
+                    products.product_id, products.product_description, products.shortname, products.packing,
+                    laboratory_tasks.quantity_from, laboratory_tasks.quantity_mt, laboratory_tasks.quantity_rz,
+                    laboratory_tasks.details,
+                    created.username AS created_by, laboratory_tasks.creation_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM product_images
-                LEFT JOIN user_accounts ON user_accounts.user_id=product_images.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=product_images.status
+                FROM laboratory_tasks
+                LEFT JOIN user_data ON user_data.user_data_id=laboratory_tasks.worker_id
+                LEFT JOIN products ON products.product_id=laboratory_tasks.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=laboratory_tasks.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=laboratory_tasks.status
+                WHERE $where
+            "
+        );
+    }
+    public static function get_product_movements($filter=null) {
+
+        $where = "product_movements.status>=2";
+        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.movement_date DESC");
+
+        return DB::select(
+            "
+                SELECT
+                    product_movements.movement_id, product_movements.movement_type, product_movements.movement_date,
+                    products.product_id, products.product_description, products.shortname, products.packing,
+                    product_movements.section, product_movements.income, product_movements.outcome, product_movements.details,
+                    created.username AS created_by, product_movements.creation_date,
+                    updated.username AS updated_by, product_movements.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM product_movements
+                LEFT JOIN products ON products.product_id=product_movements.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=product_movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=product_movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_movements.status
                 WHERE $where
                 ORDER BY $order
             "
         );
     }
 
-    public static function get_products($filter=null, $mode=null) {
+    public static function get_product($product_id, $section) {
+
+        $where = "product_sections.product_id='$product_id' AND product_sections.section='$section'";
+
+        return DB::select(
+            "
+                SELECT
+                    product_sections.section, product_sections.quantity, product_sections.details,
+                    products.product_id, products.product_description, products.shortname, products.packing
+                FROM product_sections
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                WHERE $where
+            "
+        );
+    }
+
+    public static function get_products($filter=null) {
+
+        if ($filter['group']=='section') {
+            return self::get_products_by_section($filter);
+        }
+
+        return self::get_products_by_product($filter);
+    }
+
+    private static function get_products_by_section($filter=null) {
+
+        $where = self::get_filter_query($filter);
+        $order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
+
+        return DB::select(
+            "
+                SELECT
+                    product_sections.section, product_sections.quantity, product_sections.details,
+                    products.product_id, products.product_description, products.shortname, products.packing,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM product_sections
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
+                WHERE $where
+                GROUP BY product_sections.product_id, product_sections.section
+                ORDER BY $order
+            "
+        );
+    }
+
+    private static function get_products_by_product($filter=null) {
 
         $where = self::get_filter_query($filter);
         $order = (isset($filter['order']) ? $filter['order'] : "products.status DESC, products.product_id ASC");
@@ -523,134 +582,18 @@ class LaboratoryModel {
         return DB::select(
             "
                 SELECT
-                    products.product_id, products.product_description, products.shortname, products.section, products.packing,
-                    product_lines.line_id, product_lines.line_name,
-                    GROUP_CONCAT(CONCAT(plants.plant_id, ',', plants.common_name) SEPARATOR '|') as plants,
-
-                    SUM(IFNULL(inventory_movements.quantity, 0)) AS stock,
-                    task_t.planted,
-                    task_f.used,
-                    sold.invoiced,
-                    (
-                        SUM(IFNULL(inventory_movements.quantity, 0))
-                        +
-                        IFNULL(task_t.planted,0)
-                        -
-                        IFNULL(task_f.used,0)
-                        -
-                        IFNULL(sold.invoiced,0)
-                    ) AS total,
-
-                    price_list.average, price_list.prices,
-                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
-                FROM products
-                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
-                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
-                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
-
-                LEFT JOIN inventory_movements ON inventory_movements.product_id=products.product_id
-                LEFT JOIN (
-                    SELECT plant_id, SUM(IFNULL(cantidad_unidades, 0)) AS planted
-                    FROM tasks
-                    GROUP BY plant_id
-                ) AS task_t ON task_t.plant_id=products.product_id
-
-                LEFT JOIN (
-                    SELECT plant_from_id, SUM(IFNULL(cantidad_usada, 0)) AS used
-                    FROM tasks
-                    GROUP BY plant_from_id
-                ) AS task_f ON task_f.plant_from_id=products.product_id
-
-                LEFT JOIN (
-                    SELECT product_id, SUM(IFNULL(invoiced, 0)) AS invoiced
-                    FROM referral_items
-                    GROUP BY product_id
-                ) AS sold ON sold.product_id=products.product_id
-
-                LEFT JOIN (
-                    SELECT
-                        product_id,
-                        AVG(product_prices.price) as average,
-                        GROUP_CONCAT(
-                            CONCAT(price_catalogs.catalog_name, ';', product_prices.unit, ';', product_prices.price)
-                            SEPARATOR '|'
-                        ) as prices
-                    FROM product_prices
-                    LEFT JOIN price_catalogs ON price_catalogs.catalog_id=product_prices.catalog_id
-                    WHERE product_prices.catalog_id NOT IN ('000', '0000')
-                    GROUP BY product_id
-                ) AS price_list ON price_list.product_id=products.product_id
-
-                LEFT JOIN status_descriptions ON status_descriptions.status=products.status
+                    GROUP_CONCAT(product_sections.section SEPARATOR ', ') as section,
+                    SUM(product_sections.quantity) AS quantity,
+                    products.product_id, products.product_description, products.shortname, products.packing
+                FROM product_sections
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
                 WHERE $where
-                GROUP BY products.product_id
+                GROUP BY product_sections.product_id
                 ORDER BY $order
-            ",
-            $mode
-        );
-    }
-
-    public static function get_product_ids_by_line($line_id) {
-
-        $result = PG::query(
-            "
-                SELECT DISTINCT(TRIM(producto.procodigo)) AS product_id
-                FROM manager_rosal.producto
-                WHERE
-                    producto.proactivo>0 AND
-                    producto.pronombre!='.' AND
-                    producto.prolinea='$line_id' AND
-                    procodigo IN (SELECT DISTINCT(pbdproduct) FROM manager_rosal.probodega WHERE pbdexiste>0 AND pbdbodega NOT LIKE '%99' AND pbdbodega<>'RO03')
-                ORDER BY product_id
             "
         );
-
-        $products = [];
-        foreach ($result as $product) {
-            $products[$product['product_id']] = "'".$product['product_id']."'";
-        }
-
-        return $products;
-    }
-
-    public static function get_pg_lines() {
-
-        $lines = PG::query(
-            "
-                SELECT
-                    TRIM(lincodigo) AS line_id,
-                    TRIM(linnombre) AS line_name,
-                    (linactivo+1) AS status
-                FROM manager_rosal.linea
-                WHERE lincodigo NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
-                ORDER BY line_name
-            "
-        );
-
-        return $lines;
-    }
-
-    public static function get_pg_products($filter=null) {
-
-        //$where = self::get_filter_query($filter);
-        //$order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
-
-        $products = PG::query(
-            "
-                SELECT
-                    DISTINCT(producto.procodigo) AS product_id,
-                    producto.pronombre AS product_description,
-                    producto.procorto AS shortname,
-                    producto.proubicaci AS section,
-                    producto.proactivo,
-                    producto.prolinea
-                FROM manager_rosal.producto
-                WHERE producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
-                ORDER BY product_description
-            "
-        );
-
-        return $products;
     }
 
     public static function get_filter_query($filter) {
@@ -676,32 +619,12 @@ class LaboratoryModel {
                 ";
             }
 
-            if (isset($filter['id'])) {
-                $where .= " AND products.product_id IN (".implode(',', $filter['id']).")";
-            }
-
-            if (isset($filter['section']) && is_array($filter['section']) && count($filter['section'])>0) {
-                $where .= " AND products.section IN (".implode(',', $filter['section']).")";
-            }
-
             if (isset($filter['section']) && is_string($filter['section']) && $filter['section']!='') {
-                $where .= " AND LOWER(products.section) LIKE '%".strtolower($filter['section'])."%'";
-            }
-
-            if (isset($filter['packing']) && count($filter['packing'])>0) {
-                $where .= " AND products.packing IN (".implode(',', $filter['packing']).")";
-            }
-
-            if (isset($filter['lines']) && count($filter['lines'])>0) {
-                $where .= " AND products.line_id IN (".implode(',', $filter['lines']).")";
-            }
-
-            if (isset($filter['category']) && $filter['category']!=null) {
-                $where .= " AND product_categories.category_name LIKE '%".$filter['category']."%'";
+                $where .= " AND LOWER(product_sections.section) LIKE '%".strtolower($filter['section'])."%'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {
-                $where .= " AND products.status IN (".implode(',', $filter['status']).")";
+                $where .= " AND product_sections.status IN (".implode(',', $filter['status']).")";
             }
         }
 
@@ -717,12 +640,9 @@ class LaboratoryModel {
                 SELECT
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title,
                     COUNT(DISTINCT(products.product_id)) AS quantity
-                FROM products
-                LEFT JOIN plant_products ON plant_products.product_id=products.product_id
-                LEFT JOIN product_lines ON product_lines.line_id=products.line_id
-                LEFT JOIN plants ON plants.plant_id=plant_products.plant_id
-                LEFT JOIN inventory_movements ON inventory_movements.product_id=products.product_id
-                LEFT JOIN status_descriptions ON status_descriptions.status=products.status
+                FROM product_sections
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
                 WHERE $where
                 GROUP BY products.status
             "
@@ -733,10 +653,11 @@ class LaboratoryModel {
 
         $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
         $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-        $filter['lines']   = isset($session[$path]['filter']['lines'])   ? $session[$path]['filter']['lines']   : ["'12'", "'16'", "'18'", "'20'", "'27'", "'29'", "'33'", "'40'"];
         $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [2, 3];
 
-    return $filter;
+        $filter['group']   = isset($session[$path]['filter']['group'])   ? $session[$path]['filter']['group']   : 'section';
+
+        return $filter;
     }
 }
 ?>

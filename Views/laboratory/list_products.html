@@ -3,12 +3,11 @@
         <thead class="text-uppercase">
             <tr class="sticky-top z-3">
                 <th></th>
-                <th>C&oacute;digo<br/>Descripci&oacute;n</th>
-                <th>L&iacute;nea</th>
+                <th>C&oacute;digo</th>
+                <th>Descripci&oacute;n</th>
                 <th>Secci&oacute;n</th>
-                <th>Empaque</th>
-                <th>Unidades</th>
-                <th>Precios</th>
+                <th>Detalles</th>
+                <th class="text-end">Unidades</th>
                 <th></th>
             </tr>
         </thead>
@@ -19,62 +18,21 @@
                 <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
                 <td>
                     <p class="m-0 p-0">{{product.product_id}}</p>
-                    <p class="m-0 p-0">{{product.product_description}} <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
                 </td>
                 <td>
-                    <p class="m-0 p-0">{{product.line_id}} - {{product.line_name|raw}}</p>
+                    <p class="m-0 p-0">{{product.product_description}} [{{product.packing}}] <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
                 </td>
                 <td>
-                    <form class="d-inline-flex flex-row" method="POST" action="{{path}}/section">
-                        <input type="hidden" name="product_id" value="{{product.product_id}}" />
-                        <div class="input-group">
-                            <label class="input-group-text"><i class="fas fa-table-cells"></i></label>
-                            <input class="form-control w-auto m-0 p-0 px-1" type="text" name="section" size="4" value="{{product.section}}" />
-                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
-                        </div>
-                    </form>
+                    <p class="m-0 p-0">{{product.section}}</p>
                 </td>
                 <td>
-                    <form class="d-inline-flex flex-row" method="POST" action="{{path}}/packing">
-                        <input type="hidden" name="product_id" value="{{product.product_id}}" />
-                        <div class="input-group">
-                            <label class="input-group-text"><i class="fas fa-box-open"></i></label>
-                            <input class="form-control w-auto m-0 p-0 px-1" type="text" name="packing" size="6" value="{{product.packing}}" />
-                            <button class="btn btn-sm btn-outline-success p-0 px-2"><i class="fas fa-save"></i></button>
-                        </div>
-                    </form>
+                    <p class="m-0 p-0">{{product.details}}</p>
                 </td>
-                <td>
-                    <div class="dropdown">
-                        <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {{product.total}} unidades
-                        </button>
-                        <ul class="dropdown-menu m-0 p-0 px-2">
-                            <li><span>Stock: </span><span>{{product.stock}}</span></li>
-                            <li><span>Plantado: </span><span>{{product.planted}}</span></li>
-                            <li><span>Usado: </span><span>{{product.used}}</span></li>
-                            <li><span>Vendido: </span><span>{{product.invoiced}}</span></li>
-                        </ul>
-                    </div>
-                </td>
-                <td class="">
-                    <button class="btn btn-outline-success dropdown-toggle m-0 p-0 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        &sim; $ {{product.average|number_format(0, ',', '.')}}
-                    </button>
-                    <ul class="dropdown-menu m-0 p-0 px-2">
-                    {% for price in product.prices|split('|') %}
-                    {% set data = price|split(';') %}
-                    <li class="border-bottom p-1">
-                        <span class="description description-sm text-end align-middle">{{data[0]}} ({{data[1]}}): </span>
-                        <span class="quantity income align-middle">$ {{data[2]|number_format(0, ',', '.')}}</span>
-                    </li>
-                    {% endfor %}
-                    </ul>
-                </td>
+                <td class="quantity">{{product.quantity}}</td>
                 <td class="actions text-nowrap">
                     {% for action in actions %}
                     {% if ((product.status in action.if_status) and action.type=='table') %}
-                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": product.product_id})}}" title="{{action.action_title|raw}}">
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": product.product_id, "%2%": product.section})}}" title="{{action.action_title|raw}}">
                         <i class="fas {{action.action_icon}}"></i>
                     </a>
                     {% endif %}

@@ -9,8 +9,8 @@ class Controller {
     public function start($home, $module, $paths, $appname) {
 
         include_once("./Models/Utilities.php");
-        include_once("./Models/Plants.php");
         include_once("./Models/Laboratory.php");
+        include_once("./Models/Products.php");
         include_once("./Models/Workers.php");
         include_once("./Views/Laboratory.php");
 
@@ -44,8 +44,175 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
-                case 'section':
-                    LaboratoryModel::update_section($_POST['product_id'], $_POST['section']);
+                case 'add':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['product_id']!=null) {
+                            LaboratoryModel::add_product_section(
+                                $_SESSION[$appname]['profile']['id'],
+                                'ADD',
+                                $_POST['product_id'],
+                                $_POST['section'],
+                                $_POST['quantity'],
+                                $_POST['details']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = [3];
+                        $products = ProductsModel::get_products($filter);
+
+                        $filter['status'] = [1,2];
+                        $filter['group'] = 'section';
+                        $filter['order'] = 'products_sections.update_date DESC';
+                        $sections = LaboratoryModel::get_products($filter);
+
+                        LaboratoryViews::open_container($home, $path, $group, $title);
+                        LaboratoryViews::form_add_product($path, $products, $sections);
+                        LaboratoryViews::close_container();
+                    }
+                    break;
+
+                case 'transfer':
+                    if (isset($paths[3]) && $paths[3]=='delete') {
+                        LaboratoryModel::delete_product_movement(
+                            $_SESSION[$appname]['profile']['id'],
+                            $paths[4]
+                    );
+                        echo "<script>window.history.go(-1);</script>";
+                    }
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['product_from_id']!=null || $_POST['product_to_id']!=null) {
+                            LaboratoryModel::add_product_transfer(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['movement_type'],
+                                $_POST['movement_date'],
+                                $_POST['worker_id'],
+                                $_POST['product_from_id'],
+                                $_POST['section_from'] ,
+                                $_POST['outcome'] ,
+                                $_POST['product_to_id'],
+                                $_POST['section_to'] ,
+                                $_POST['income'] ,
+                                $_POST['details']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = [2];
+                        $filter['department'] = [21];
+                        $workers = WorkersModel::get_workers($filter);
+
+                        $filter['status'] = [3];
+                        $products = ProductsModel::get_products($filter);
+
+                        $filter['status'] = [1,2];
+                        $types = LaboratoryModel::get_movement_types();
+                        $movements = LaboratoryModel::get_product_movements($filter);
+
+                        LaboratoryViews::open_container($home, $path, $group, $title);
+                        LaboratoryViews::form_transfer_product($path, $workers, $products, $types, $movements);
+                        LaboratoryViews::close_container();
+                    }
+                    break;
+
+                case 'tasks':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['worker_id']!=null && $_POST['product_id']!=null && $_POST['quantity_from']>0) {
+                            LaboratoryModel::add_laboratory_task(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['task_date'],
+                                $_POST['worker_id'],
+                                $_POST['product_id'],
+                                $_POST['quantity_from'],
+                                $_POST['quantity_mt'],
+                                $_POST['quantity_rz'],
+                                $_POST['details']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['status'] = [2];
+                        $filter['department'] = [21];
+                        $workers = WorkersModel::get_workers($filter);
+
+                        $filter['status'] = [3];
+                        $products = ProductsModel::get_products($filter);
+
+                        $filter['status'] = [1,2];
+                        $tasks = LaboratoryModel::get_laboratory_tasks($filter);
+
+                        LaboratoryViews::open_container($home, $path, $group, $title);
+                        LaboratoryViews::form_add_task($path, $workers, $products, $tasks);
+                        LaboratoryViews::close_container();
+                    }
+                    break;
+
+                case 'edit':
+                    if (isset($_POST['action'])) {
+                        if ($_POST['product_id']!=null) {
+                            LaboratoryModel::edit_product_section(
+                                $_SESSION[$appname]['profile']['id'],
+                                $_POST['product_id'],
+                                $_POST['section'],
+                                $_POST['old_quantity'],
+                                $_POST['quantity'],
+                                $_POST['details']
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        else {
+                            //ERROR MESSAGE
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $product = LaboratoryModel::get_product($paths[3], $paths[4]);
+
+                        $filter['status'] = [1,2];
+                        $filter['group'] = 'section';
+                        $sections = LaboratoryModel::get_products($filter);
+
+                        LaboratoryViews::open_container($home, $path, $group, $title);
+                        LaboratoryViews::form_edit_product($path, $product[0], $sections);
+                        LaboratoryViews::close_container();
+                    }
+                    break;
+
+                case 'enable':
+                    LaboratoryModel::enable_product($paths[3], $paths[4]);
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
+                case 'disable':
+                    LaboratoryModel::disable_product($paths[3], $paths[4]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -64,16 +231,10 @@ class Controller {
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['order'] = "plants.common_name ASC";
-            $filter['status'] = [2];
-            $plants = PlantsModel::get_plants($filter);
-
             $filter = LaboratoryModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('all');
-            $filter['line_options'] = LaboratoryModel::get_lines();
 
-            $filter['order'] = "products.status DESC, products.product_id ASC";
             $products = LaboratoryModel::get_products($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
@@ -83,7 +244,7 @@ class Controller {
             LaboratoryViews::open_container($home, $path, $group, $title);
             LaboratoryViews::form_actions($path, $actions);
             LaboratoryViews::form_filter($path, $filter);
-            LaboratoryViews::list_products($path, $products, $plants, $actions);
+            LaboratoryViews::list_products($path, $products, $actions);
             LaboratoryViews::form_pagination($path, $paginator);
             LaboratoryViews::close_container();
         }
