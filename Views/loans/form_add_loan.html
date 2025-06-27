@@ -42,21 +42,8 @@
 
                 <br/>
 
-                <div class="d-inline-flex flex-row gap-2">
-                    <div class="input-group my-2">
-                        <label class="input-group-text"><i class="fas fa-user"></i></label>
-                        <span class="form-control p-0 px-2 select search" id="workers">
-                            <input type="hidden" id="worker_id" name="worker_id" value="" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione vinculado..." autocomplete="off" required />
-
-                            <ul class="select-content list-group">
-                                {% for worker in workers %}
-                                <li class="worker_ids list-group-item" data-value="{{worker.document_number}}">[{{worker.document_type}} {{worker.document_number}}]<br/>{{worker.name|raw}}</li>
-                                {% endfor %}
-                            </ul>
-                        </span>
-                    </div>
-                </div>
+                {% import "person_select.html" as select %}
+                {{ select.list(workers) }}
 
                 <br/>
 
