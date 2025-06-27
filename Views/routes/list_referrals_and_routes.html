@@ -82,7 +82,7 @@
                                         <div class="input-group">
                                             <label class="input-group-text"><i class="fas fa-truck"></i></label>
                                             <select class="form-select w-auto p-0 ps-2 pe-4" name="plate">
-                                                <option>- Seleccione -</option>
+                                                <option value="">- Seleccione -</option>
                                                 {% for vehicle in vehicles %}
                                                 <option value="{{vehicle.plate}}" {{vehicle.plate == route.plate ? 'selected': ''}}>{{vehicle.plate}} ({{vehicle.description}})</option>
                                                 {% endfor %}
