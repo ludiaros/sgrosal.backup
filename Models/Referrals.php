@@ -115,7 +115,7 @@ class ReferralsModel {
                         SET
                             product_description='".$product['product_description']."',
                             price=".($product['total_value']/$product['quantity']).",
-                            section='".$product['section']."'
+                            section=IFNULL(section, '".$product['section']."')
                         WHERE
                             product_id='".$product['product_id']."'
                     ";
