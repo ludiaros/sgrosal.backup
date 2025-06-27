@@ -10,7 +10,7 @@ class LoansViews extends View {
 
     public static function form_add_loan($path, $filter, $workers, $periods, $accounts) {
 
-        $loader = new FilesystemLoader(__DIR__ . '/loans');
+        $loader = new FilesystemLoader([__DIR__ . '/loans', __DIR__ . '/shared']);
         $twig = new Environment($loader);
 
         parent::$html .= $twig->render(
