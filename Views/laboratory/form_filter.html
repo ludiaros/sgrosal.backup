@@ -1,19 +1,17 @@
-<form class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
+<form id="filter" class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
+    <span>
+        <div class="input-group input-group-sm">
+            <select class="form-select" name="group">
+                <option value="section" {{filter.group=='section' ? 'selected' : ''}}>Secci&oacute;n</option>
+                <option value="product" {{filter.group=='product' ? 'selected' : ''}}>Producto</option>
+            </select>
+        </div>
+    </span>
+
     <span>
         <div class="input-group input-group-sm">
             <input class="form-control w-auto" type="text" name="keyword" size='30' placeholder='ID/Nombre...' value="{{filter.keyword}}" />
-            <input class="form-control w-auto" type="text" name="section" size='4' placeholder='Sección...' value="{{filter.section}}" />
-
-            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Línea</button>
-            <ul style="max-height:30em; overflow:auto;" class="dropdown-menu p-0">
-                {% for line in filter.line_options %}
-                <li class="p-2 border-bottom">
-                    <input type="checkbox" name="lines[]" value="'{{line.line_id}}'" {{("'"~line.line_id~"'" in filter.lines ? 'checked' : '')}} />
-                    {{line.line_name}}
-                </li>
-                {% endfor %}
-                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
-            </ul>
+            <input class="form-control w-auto" type="text" name="section" size='6' placeholder='Sección...' value="{{filter.section}}" />
 
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
             <ul class="dropdown-menu p-0">
