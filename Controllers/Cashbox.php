@@ -255,8 +255,7 @@ class Controller {
                                 $_POST['details']
                             );
 
-                            CashboxViews::pre($movements);
-                            //CashboxModel::update_allowance_movements($_SESSION[$appname]['profile']['id'], $movements);
+                            CashboxModel::update_allowance_movements($_SESSION[$appname]['profile']['id'], $movements);
                         }
                         if ($_POST['action']=='SEARCH') {
                             $_SESSION[$appname][$path]['filter']['allowance_date_ini'] = $_POST['allowance_date_ini'];

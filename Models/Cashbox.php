@@ -517,7 +517,7 @@ class CashboxModel {
 
     public static function get_reviewed_allowance($filter) {
 
-        $where = "movements.status=126 AND reviewed_by IS NOT NULL";
+        $where = "movements.status=126";
 
         if ($filter!=null) {
 
