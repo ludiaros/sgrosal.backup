@@ -281,17 +281,26 @@ window.addEvent(
                 document.querySelectorAll('input[name=movement_type]').forEach((input) => {
                     input.addEventListener(
                         'change',
-                        function (e) {
-                            console.log(e.target)
-                            if (e.target.value == 1) {
+                        function (change) {
+                            document.querySelectorAll('input[id=product_from_id_visible]')[0].value = '';
+                            document.querySelectorAll('input[name=product_from_id]')[0].value = '';
+                            document.querySelectorAll('input[name=section_from]')[0].value = '';
+                            document.querySelectorAll('input[name=outcome]')[0].value = 0;
+
+                            document.querySelectorAll('input[id=product_to_id_visible]')[0].value = '';
+                            document.querySelectorAll('input[name=product_to_id]')[0].value = '';
+                            document.querySelectorAll('input[name=section_to]')[0].value = '';
+                            document.querySelectorAll('input[name=income]')[0].value = 0;
+
+                            if (change.target.value == 1) {
                                 document.querySelectorAll('div[id=product_from]')[0].classList.add('d-none');
                                 document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
                             }
-                            if (e.target.value == 2) {
+                            if (change.target.value == 2) {
                                 document.querySelectorAll('div[id=product_from]')[0].classList.remove('d-none');
                                 document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
                             }
-                            if (e.target.value == 3) {
+                            if (change.target.value == 3) {
                                 document.querySelectorAll('div[id=product_from]')[0].classList.remove('d-none');
                                 document.querySelectorAll('div[id=product_to]')[0].classList.add('d-none');
                             }
