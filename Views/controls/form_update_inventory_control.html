@@ -21,6 +21,7 @@
                             </option>
                             {% endfor %}
                         </select>
+                        <input class="form-control w-auto p-0 ps-2" type="text" name="control_product" value="{{filter.control_product}}" />
                         <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
                         <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
                     </div>
@@ -30,10 +31,12 @@
                     <table class="table table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
+                                {% if (filter.user_role!='VD03') %}
                                 <th></th>
                                 <th>Solicit&oacute;<br/>Report&oacute;</th>
                                 <th>Fecha<br/>Bodega</th>
                                 <th>Observaciones</th>
+                                {% endif %}
                                 <th>Item</th>
                                 <th>Reportado</th>
                             </tr>
@@ -44,6 +47,7 @@
                             {% for item in control_items %}
                             {% set i = i + 1 %}
                             <tr>
+                                {% if (filter.user_role!='VD03') %}
                                 <td class="text-center"><span class="badge rounded-circle status {{item.class}}" title="{{item.title}}"><i class="fas {{item.icon}}"></i></span></td>
                                 <td class="users">
                                     <p class="m-0 p-0" title="Ingresado: {{item.creation_date}}">{{item.created_by}}</p>
@@ -56,6 +60,7 @@
                                 <td>
                                     <p class="description description-xs m-0 p-0" title="{{item.control_observations|raw}}">{{item.control_observations|raw}}</p>
                                 </td>
+                                {% endif %}
                                 <td>
                                     <p class="m-0 p-0"><em>{{item.product_id}}</em></p>
                                     <p class="m-0 p-0">{{item.product_description}}</p>
@@ -66,7 +71,7 @@
                                             <input type="hidden" name="items[{{i}}][control_id]" value="{{item.control_id}}" />
                                             <input type="hidden" name="items[{{i}}][product_id]" value="{{item.product_id}}" />
                                             <label class="input-group-text"><i class="fas fa-check-double"></i></label>
-                                            <input class="form-control w-auto p-0 px-1" type="text" name="items[{{i}}][details]" size="20" placeholder="Detalles..." value="{{item.details}}" />
+                                            <input class="form-control w-auto p-0 px-1" type="text" name="items[{{i}}][details]" size="15" placeholder="Detalles..." value="{{item.details}}" />
                                             <input class="form-control w-auto p-0 ps-1" type="number" name="items[{{i}}][reported]" min="0" max="99999" placeholder="Cant." value="{{item.reported}}" />
                                             <button class="btn btn-sm btn-outline-success" name="index" value="{{i}}"><i class="fas fa-save"></i></button>
                                         </div>

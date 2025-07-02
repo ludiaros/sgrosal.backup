@@ -221,6 +221,14 @@ class InventoryControlsModel {
             if (isset($filter['control_warehouse']) && $filter['control_warehouse']!='') {
                 $where .= " AND inventory_controls.warehouse_id=".$filter['control_warehouse'];
             }
+            if (isset($filter['control_product']) && $filter['control_product']!='') {
+                $where .= " AND (
+                        products.product_id LIKE '%".$filter['control_product']."%'
+                        OR
+                        UPPER(products.product_description) LIKE '%".strtoupper($filter['control_product'])."%'
+                    )
+                ";
+            }
         }
 
         return DB::select(

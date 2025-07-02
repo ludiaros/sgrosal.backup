@@ -119,11 +119,13 @@ class Controller {
                             $_SESSION[$appname][$path]['filter']['control_date_ini'] = $_POST['date_ini'];
                             $_SESSION[$appname][$path]['filter']['control_date_end'] = $_POST['date_end'];
                             $_SESSION[$appname][$path]['filter']['control_warehouse'] = $_POST['warehouse_id'];
+                            $_SESSION[$appname][$path]['filter']['control_product'] = $_POST['control_product'];
                         }
                         if ($_POST['action']=='CLEAR') {
                             unset($_SESSION[$appname][$path]['filter']['control_date_ini']);
                             unset($_SESSION[$appname][$path]['filter']['control_date_end']);
                             unset($_SESSION[$appname][$path]['filter']['control_warehouse']);
+                            unset($_SESSION[$appname][$path]['filter']['control_product']);
                         }
                     }
 
@@ -132,10 +134,10 @@ class Controller {
 
                         InventoryControlsModel::update_inventory_control_item(
                             $_SESSION[$appname]['profile']['id'],
-                                $item['control_id'],
-                                $item['product_id'],
-                                $item['reported'],
-                                $item['details']
+                            $item['control_id'],
+                            $item['product_id'],
+                            $item['reported'],
+                            $item['details']
                         );
 
                         echo "<script>window.location.href = '$path/update';</script>";
@@ -149,6 +151,7 @@ class Controller {
                         $filter['control_date_ini'] = $_SESSION[$appname][$path]['filter']['control_date_ini'] ?? '';
                         $filter['control_date_end'] = $_SESSION[$appname][$path]['filter']['control_date_end'] ?? date('Y-m-d');
                         $filter['control_warehouse'] = $_SESSION[$appname][$path]['filter']['control_warehouse'] ?? '';
+                        $filter['control_product'] = $_SESSION[$appname][$path]['filter']['control_product'] ?? '';
 
                         $filter['order'] = "inventory_control_items.status, inventory_controls.control_date";
                         $items = InventoryControlsModel::get_inventory_control_items($filter);
