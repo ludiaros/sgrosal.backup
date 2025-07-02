@@ -101,14 +101,16 @@ class LaboratoryModel {
         int     $worker_id,
         ?string $product_from_id,
         ?string $section_from,
-        ?float  $outcome,
+        ?string $outcome,
         ?string $product_to_id,
         ?string $section_to,
-        ?float  $income,
+        ?string  $income,
         string  $details=null
     ) {
 
         $uuid = uniqid('RO');
+        $income = eval("return $income;");
+        $outcome = eval("return $outcome;");
 
         switch ($movement_type) {
             case ProductMovementType::INCOME->value:
@@ -141,7 +143,7 @@ class LaboratoryModel {
                 $result = self::add_product_movement(
                     $created_by,
                     $uuid,
-                    ProductMovementType::TRANSFER->value,
+                    ProductMovementType::INCOME->value,
                     $movement_date,
                     $worker_id,
                     $product_to_id,
@@ -164,7 +166,7 @@ class LaboratoryModel {
                 $result = self::add_product_movement(
                     $created_by,
                     $uuid,
-                    ProductMovementType::TRANSFER->value,
+                    ProductMovementType::OUTCOME->value,
                     $movement_date,
                     $worker_id,
                     $product_from_id,
@@ -306,7 +308,7 @@ class LaboratoryModel {
             $result = self::add_product_movement(
                 $created_by,
                 $uuid,
-                ProductMovementType::TRANSFER->value,
+                ProductMovementType::OUTCOME->value,
                 $task_date,
                 $worker_id,
                 $product_id,
@@ -331,7 +333,7 @@ class LaboratoryModel {
                 $result = self::add_product_movement(
                     $created_by,
                     $uuid,
-                    ProductMovementType::TRANSFER->value,
+                    ProductMovementType::INCOME->value,
                     $task_date,
                     $worker_id,
                     $product_id,
@@ -357,7 +359,7 @@ class LaboratoryModel {
                 $result = self::add_product_movement(
                     $created_by,
                     $uuid,
-                    ProductMovementType::TRANSFER->value,
+                    ProductMovementType::INCOME->value,
                     $task_date,
                     $worker_id,
                     $product_id,
@@ -474,6 +476,25 @@ class LaboratoryModel {
         ];
     }
 
+    public static function get_total($filter): int {
+
+        $where = self::get_filter_query($filter);
+
+        $result = DB::select(
+            "
+                SELECT
+                    SUM(product_sections.quantity) AS total
+                FROM product_sections
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
+                WHERE $where
+            "
+        );
+
+        return $result[0]['total'] ?? 0;
+    }
+
     public static function get_laboratory_tasks($filter=null) {
 
         $where = "laboratory_tasks.status=2";
@@ -501,6 +522,35 @@ class LaboratoryModel {
 
         $where = "product_movements.status>=2";
         $order = (isset($filter['order']) ? $filter['order'] : "product_movements.movement_date DESC");
+
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "";
+                    break;
+
+                default:
+                    $where .= "";
+                    break;
+            }
+
+            if (isset($filter['movement_type']) && $filter['movement_type']!='') {
+                $where .= " AND product_movements.movement_type=".$filter['movement_type'];
+            }
+            if (isset($filter['movement_date_ini']) && $filter['movement_date_ini']!='') {
+                $where .= " AND product_movements.movement_date>='".$filter['movement_date_ini']."'";
+            }
+            if (isset($filter['movement_date_end']) && $filter['movement_date_end']!='') {
+                $where .= " AND product_movements.movement_date<='".$filter['movement_date_end']."'";
+            }
+            if (isset($filter['movement_product']) && $filter['movement_product']!='') {
+                $where .= " AND (
+                        products.product_id LIKE '%".$filter['movement_product']."%'
+                        OR UPPER(products.product_description) LIKE '%".strtoupper($filter['movement_product'])."%'
+                    )
+                ";
+            }
+        }
 
         return DB::select(
             "

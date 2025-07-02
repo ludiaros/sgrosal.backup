@@ -38,7 +38,7 @@ class LaboratoryViews extends View {
         );
     }
 
-    public static function form_transfer_product($path, $workers, $products, $types, $movements) {
+    public static function form_transfer_product($path, $filter, $workers, $products, $types, $movements) {
 
         $loader = new FilesystemLoader(__DIR__ . '/laboratory');
         $twig = new Environment($loader);
@@ -47,6 +47,7 @@ class LaboratoryViews extends View {
             'form_transfer_product.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'workers' => $workers,
                 'products' => $products,
                 'types' => $types,
@@ -85,7 +86,7 @@ class LaboratoryViews extends View {
         );
     }
 
-    public static function list_products($path, $products, $actions) {
+    public static function list_products($path, $products, $total, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/laboratory');
         $twig = new Environment($loader);
@@ -95,6 +96,7 @@ class LaboratoryViews extends View {
             [
                 'path' => $path,
                 'products' => $products,
+                'total' => $total,
                 'actions' => $actions
             ]
         );

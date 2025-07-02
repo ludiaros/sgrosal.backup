@@ -14,7 +14,7 @@
 
         <tbody>
             {% for product in products %}
-            <tr>
+            <tr class="table-{{product.class|replace({'enabled': 'success', 'disabled': 'danger', 'warning': 'warning'})}}">
                 <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
                 <td>
                     <p class="m-0 p-0">{{product.product_id}}</p>
@@ -26,7 +26,7 @@
                     <p class="m-0 p-0">{{product.section}}</p>
                 </td>
                 <td>
-                    <p class="m-0 p-0">{{product.details}}</p>
+                    <p class="m-0 p-0">{{product.details|raw}}</p>
                 </td>
                 <td class="quantity">{{product.quantity}}</td>
                 <td class="actions text-nowrap">
@@ -40,5 +40,17 @@
                 </td>
             {% endfor %}
         </tbody>
+
+        <tfoot>
+            <tr class="sticky-bottom">
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th class="text-end">TOTAL</th>
+                <th class="text-end">{{total}}</th>
+                <th></th>
+            </tr>
+        </tfoot>
     </table>
 </div>

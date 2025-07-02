@@ -67,11 +67,12 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $filter['status'] = [3];
+                        $filter['order'] = 'products.shortname';
                         $products = ProductsModel::get_products($filter);
 
                         $filter['status'] = [1,2];
                         $filter['group'] = 'section';
-                        $filter['order'] = 'products_sections.update_date DESC';
+                        $filter['order'] = 'product_sections.update_date DESC';
                         $sections = LaboratoryModel::get_products($filter);
 
                         LaboratoryViews::open_container($home, $path, $group, $title);
@@ -90,28 +91,46 @@ class Controller {
                     }
 
                     if (isset($_POST['action'])) {
-                        if ($_POST['product_from_id']!=null || $_POST['product_to_id']!=null) {
-                            LaboratoryModel::add_product_transfer(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['movement_type'],
-                                $_POST['movement_date'],
-                                $_POST['worker_id'],
-                                $_POST['product_from_id'],
-                                $_POST['section_from'] ,
-                                $_POST['outcome'] ,
-                                $_POST['product_to_id'],
-                                $_POST['section_to'] ,
-                                $_POST['income'] ,
-                                $_POST['details']
-                            );
-                            echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['action']=='ADD') {
+                            if ($_POST['product_from_id']!=null || $_POST['product_to_id']!=null) {
+                                LaboratoryModel::add_product_transfer(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['movement_type'],
+                                    $_POST['movement_date'],
+                                    $_POST['worker_id'],
+                                    $_POST['product_from_id'],
+                                    $_POST['section_from'] ,
+                                    $_POST['outcome'] ,
+                                    $_POST['product_to_id'],
+                                    $_POST['section_to'] ,
+                                    $_POST['income'] ,
+                                    $_POST['details']
+                                );
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
                         }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['filter']['movement_type'] = $_POST['movement_type'];
+                            $_SESSION[$appname][$path]['filter']['movement_date_ini'] = $_POST['movement_date_ini'];
+                            $_SESSION[$appname][$path]['filter']['movement_date_end'] = $_POST['movement_date_end'];
+                            $_SESSION[$appname][$path]['filter']['movement_product'] = $_POST['movement_product'];
+                            echo "<script>window.location.href = '$path/transfer';</script>";
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['movement_type']);
+                            unset($_SESSION[$appname][$path]['filter']['movement_date_ini']);
+                            unset($_SESSION[$appname][$path]['filter']['movement_date_end']);
+                            unset($_SESSION[$appname][$path]['filter']['movement_product']);
+                            echo "<script>window.location.href = '$path/transfer';</script>";
                         }
                     }
                     else {
+                        $filter = $_SESSION[$appname][$path]['filter'] ?? [];
+
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
@@ -119,7 +138,7 @@ class Controller {
                         $filter['department'] = [21];
                         $workers = WorkersModel::get_workers($filter);
 
-                        $filter['status'] = [3];
+                        $filter['status'] = [2,3];
                         $products = ProductsModel::get_products($filter);
 
                         $filter['status'] = [1,2];
@@ -127,7 +146,7 @@ class Controller {
                         $movements = LaboratoryModel::get_product_movements($filter);
 
                         LaboratoryViews::open_container($home, $path, $group, $title);
-                        LaboratoryViews::form_transfer_product($path, $workers, $products, $types, $movements);
+                        LaboratoryViews::form_transfer_product($path, $filter, $workers, $products, $types, $movements);
                         LaboratoryViews::close_container();
                     }
                     break;
@@ -236,6 +255,7 @@ class Controller {
             $filter['status_options'] = Utilities::get_status_descriptions('all');
 
             $products = LaboratoryModel::get_products($filter);
+            $total = LaboratoryModel::get_total($filter);
 
             $page = isset($session[$path]['page']) ? $session[$path]['page']: 1;
             $paginator = Utilities::get_pagination($page, $pages, $products);
@@ -244,7 +264,7 @@ class Controller {
             LaboratoryViews::open_container($home, $path, $group, $title);
             LaboratoryViews::form_actions($path, $actions);
             LaboratoryViews::form_filter($path, $filter);
-            LaboratoryViews::list_products($path, $products, $actions);
+            LaboratoryViews::list_products($path, $products, $total, $actions);
             LaboratoryViews::form_pagination($path, $paginator);
             LaboratoryViews::close_container();
         }
