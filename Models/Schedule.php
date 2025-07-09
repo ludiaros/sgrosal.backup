@@ -550,6 +550,11 @@ class ScheduleModel {
                     ";
                     break;
 
+                case 'PV03':
+                    $where .= "
+                    ";
+                    break;
+
                 case 'HR01':
                     $where .= "
                     ";
