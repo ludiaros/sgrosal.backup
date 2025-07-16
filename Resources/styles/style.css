@@ -966,6 +966,18 @@ div.cv section { margin-bottom:1.5em; }
     main > div.card-list.complete { max-height:calc(100% - 102px); overflow:auto; }
     main > div.form-action { max-height:calc(100% - 24px); overflow:auto; }
 
+    section > div.main-content { overflow-x:scroll !important; border:1px solid red; }
+
+    table { font-size:0.9em; }
+
+    input[type=text] { max-width:22.5em; }
+    textarea { max-width:22.5em; }
+
+    .description { word-wrap:normal !important; }
+
+    footer { font-size:1.05em; }
+    footer { display:inline-block; position:fixed; bottom:0.5em; left:0.5em; }
+
     /*form fieldset { margin:0 auto; padding:5px; width:auto; }
     form img.photo { margin:0 auto; text-align:center; }
     form input[type='text'] { margin:0 auto; padding:5px; width:auto; }
