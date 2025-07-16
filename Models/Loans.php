@@ -494,6 +494,7 @@ class LoansModel {
         $period = explode(' ', $loan['period']);
 
         $projection = [
+            'account_name' => $loan['account_name'],
             'loan_date' => $loan['last_extension'],
             'start_date' => $loan['start_date'],
             'document_type' => $loan['document_type'],
