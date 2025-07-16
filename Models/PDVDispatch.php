@@ -32,7 +32,7 @@ class PDVDispatchModel {
                 foreach ($items as $i) {
                     if ($quantities[$i]>0) {
                         $inserts[] = "
-                            (".$partial['partial_id'].", '".$referrals[$i]['type']."', ".$referrals[$i]['id'].", '".trim($products[$i])."', '".$details[$i]."', ".$quantities[$i].", 2)
+                            (".$partial['partial_id'].", '".$referrals[$i]['type']."', ".$referrals[$i]['id'].", '".trim($products[$i])."', '".$details[$i]."', ".$quantities[$i].", 3)
                         ";
                         $updates[] = "
                             UPDATE referral_items
@@ -68,7 +68,7 @@ class PDVDispatchModel {
         DB::update(
             "
                 UPDATE referral_partial_items
-                SET received=$received, reviewed_by=$reviewed_by,review_date=NOW()
+                SET received=$received, reviewed_by=$reviewed_by, review_date=NOW(), status=2
                 WHERE
                     partial_id=$partial_id AND
                     referral_type='$referral_type' AND
@@ -212,7 +212,7 @@ class PDVDispatchModel {
     public static function get_referral_partials($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = 'referral_partial_items.partial_id DESC, products.product_description';
+        $order = 'referral_partial_items.partial_id DESC, referral_partial_items.status DESC, products.product_description';
 
         return DB::select(
             "
@@ -239,7 +239,7 @@ class PDVDispatchModel {
     public static function get_referral_partial_items($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = 'referral_partial_items.partial_id DESC, products.product_description';
+        $order = 'referral_partial_items.status DESC, referral_partial_items.partial_id DESC, products.product_description';
 
         return DB::select(
             "
