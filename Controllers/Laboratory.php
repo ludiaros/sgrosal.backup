@@ -46,23 +46,37 @@ class Controller {
 
                 case 'add':
                     if (isset($_POST['action'])) {
-                        if ($_POST['product_id']!=null) {
-                            LaboratoryModel::add_product_section(
-                                $_SESSION[$appname]['profile']['id'],
-                                'ADD',
-                                $_POST['product_id'],
-                                $_POST['section'],
-                                $_POST['quantity'],
-                                $_POST['details']
-                            );
-                            echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['action']=='ADD') {
+                            if ($_POST['product_id']!=null) {
+                                LaboratoryModel::add_product_section(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    'ADD',
+                                    $_POST['product_id'],
+                                    $_POST['section'],
+                                    $_POST['quantity'],
+                                    $_POST['details']
+                                );
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
                         }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['filter']['section_product'] = $_POST['section_product'];
+                            $_SESSION[$appname][$path]['filter']['section_section'] = $_POST['section_section'];
+                            echo "<script>window.location.href = '$path/add';</script>";
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['section_product']);
+                            unset($_SESSION[$appname][$path]['filter']['section_section']);
+                            echo "<script>window.location.href = '$path/add';</script>";
                         }
                     }
                     else {
+                        $filter = $_SESSION[$appname][$path]['filter'] ?? [];
+
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
@@ -76,7 +90,7 @@ class Controller {
                         $sections = LaboratoryModel::get_products($filter);
 
                         LaboratoryViews::open_container($home, $path, $group, $title);
-                        LaboratoryViews::form_add_product($path, $products, $sections);
+                        LaboratoryViews::form_add_product($path, $filter, $products, $sections);
                         LaboratoryViews::close_container();
                     }
                     break;
@@ -84,6 +98,7 @@ class Controller {
                 case 'transfer':
                     if (isset($paths[3]) && $paths[3]=='delete') {
                         LaboratoryModel::delete_product_movement(
+                            $_SESSION[$appname]['profile']['role'],
                             $_SESSION[$appname]['profile']['id'],
                             $paths[4]
                     );
@@ -142,6 +157,7 @@ class Controller {
                         $products = ProductsModel::get_products($filter);
 
                         $filter['status'] = [1,2];
+                        $filter['order'] = 'product_movements.creation_date DESC';
                         $types = LaboratoryModel::get_movement_types();
                         $movements = LaboratoryModel::get_product_movements($filter);
 
@@ -160,8 +176,8 @@ class Controller {
                                 $_POST['worker_id'],
                                 $_POST['product_id'],
                                 $_POST['quantity_from'],
-                                $_POST['quantity_mt'],
-                                $_POST['quantity_rz'],
+                                $_POST['quantity_mt']!='' ? $_POST['quantity_mt'] : null,
+                                $_POST['quantity_rz']!='' ? $_POST['quantity_rz'] : null,
                                 $_POST['details']
                             );
                             echo "<script>window.history.go(-1);</script>";
@@ -183,6 +199,7 @@ class Controller {
                         $products = ProductsModel::get_products($filter);
 
                         $filter['status'] = [1,2];
+                        $filter['order'] = 'laboratory_tasks.creation_date DESC';
                         $tasks = LaboratoryModel::get_laboratory_tasks($filter);
 
                         LaboratoryViews::open_container($home, $path, $group, $title);

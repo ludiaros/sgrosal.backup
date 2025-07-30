@@ -1,56 +1,66 @@
-<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="bg-transparent shadow m-0 p-0">
-    <table class="table table-sm table-hover">
-        <thead class="text-uppercase">
-            <tr class="sticky-top z-3">
-                <th></th>
-                <th>C&oacute;digo</th>
-                <th>Descripci&oacute;n</th>
-                <th>Secci&oacute;n</th>
-                <th>Detalles</th>
-                <th class="text-end">Unidades</th>
-                <th></th>
-            </tr>
-        </thead>
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="row bg-transparent shadow m-0 p-0">
+    <div class="col-md-12 p-0">
+        <table class="table table-sm table-hover">
+            <thead class="text-uppercase">
+                <tr class="sticky-top z-3">
+                    <th></th>
+                    <th>C&oacute;digo</th>
+                    <th>Descripci&oacute;n</th>
+                    <th>Secci&oacute;n</th>
+                    <th>Detalles</th>
+                    <!--
+                    <th class="text-end">Entradas</th>
+                    <th class="text-end">Salidas</th>
+                    -->
+                    <th class="text-end">Unidades</th>
+                    <th></th>
+                </tr>
+            </thead>
 
-        <tbody>
-            {% for product in products %}
-            <tr class="table-{{product.class|replace({'enabled': 'success', 'disabled': 'danger', 'warning': 'warning'})}}">
-                <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
-                <td>
-                    <p class="m-0 p-0">{{product.product_id}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{product.product_description}} [{{product.packing}}] <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{product.section}}</p>
-                </td>
-                <td>
-                    <p class="m-0 p-0">{{product.details|raw}}</p>
-                </td>
-                <td class="quantity">{{product.quantity}}</td>
-                <td class="actions text-nowrap">
-                    {% for action in actions %}
-                    {% if ((product.status in action.if_status) and action.type=='table') %}
-                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": product.product_id, "%2%": product.section})}}" title="{{action.action_title|raw}}">
-                        <i class="fas {{action.action_icon}}"></i>
-                    </a>
-                    {% endif %}
-                    {% endfor %}
-                </td>
-            {% endfor %}
-        </tbody>
+            <tbody>
+                {% for product in products %}
+                <tr class="table-{{product.class|replace({'enabled': 'success', 'disabled': 'danger', 'warning': 'warning'})}}">
+                    <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
+                    <td>
+                        <p class="m-0 p-0">{{product.product_id}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{product.product_description}} [{{product.packing}}] <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{product.section}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{product.details|raw}}</p>
+                    </td>
+                    <!--
+                    <td class="quantity income">{{product.income|number_format(2,',', '.')}}</td>
+                    <td class="quantity outcome">{{product.outcome|number_format(2,',', '.')}}</td>
+                    -->
+                    <td class="quantity">{{product.quantity|number_format(2,',', '.')}}</td>
+                    <td class="actions text-nowrap">
+                        {% for action in actions %}
+                        {% if ((product.status in action.if_status) and action.type=='table') %}
+                        <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": product.product_id, "%2%": product.section})}}" title="{{action.action_title|raw}}">
+                            <i class="fas {{action.action_icon}}"></i>
+                        </a>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                {% endfor %}
+            </tbody>
 
-        <tfoot>
-            <tr class="sticky-bottom">
-                <th></th>
-                <th></th>
-                <th></th>
-                <th></th>
-                <th class="text-end">TOTAL</th>
-                <th class="text-end">{{total}}</th>
-                <th></th>
-            </tr>
-        </tfoot>
-    </table>
+            <tfoot>
+                <tr class="sticky-bottom z-3">
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th class="text-end">TOTAL</th>
+                    <th class="text-end">{{total|number_format(2,',', '.')}}</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
 </div>

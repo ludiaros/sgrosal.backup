@@ -177,9 +177,15 @@
                                 <td class="quantity income">{{movement.income|number_format(2, ',', '.')}}</td>
                                 <td class="quantity outcome">{{movement.outcome|number_format(2, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
+                                    {% if (filter.user_role in ['devel', 'SP01', 'IA01']) %}
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/transfer/delete/{{movement.movement_id}}" title="Eliminar movimiento">
                                         <i class="fas fa-trash"></i>
                                     </a>
+                                    {% elseif date(movement.creation_date) > date('-5minutes') %}
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/transfer/delete/{{movement.movement_id}}" title="Eliminar movimiento">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% endfor %}
@@ -188,7 +194,7 @@
                             <tr class="sticky-bottom z-3">
                                 <th></th>
                                 <th></th>
-                                <th>TOTAL</th>
+                                <th class="text-end">TOTAL</th>
                                 <th class="quantity income">{{income|number_format(2, ',', '.')}}</th>
                                 <th class="quantity outcome">{{outcome|number_format(2, ',', '.')}}</th>
                                 <th></th>

@@ -5,8 +5,8 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_product_section" class="row m-0 p-0" method="POST" action="{{path}}/add">
-            <div class="col-sm-5 border">
+        <div class="row m-0 p-0">
+            <form id="form_add_product_section" class="col-sm-5 border" method="POST" action="{{path}}/add">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -55,12 +55,22 @@
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
-            </div>
+            </form>
 
-            <div class="col-sm-7 border">
+            <form class="col-sm-7 border" method="POST" action="{{path}}/add">
                 <h2 class="fs-6 border-bottom fw-semibold">Productos</h2>
 
-                <div style="height:34em; overflow-y:scroll;">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text px-1"><i class="fas fa-boxes-stacked"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="text" size="20" name="section_product" value="{{filter.section_product}}" placeholder="Producto..." />
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="text" size="20" name="section_section" value="{{filter.section_section}}" placeholder="Sección..." />
+                        <button class="btn btn-sm btn-outline-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" name="action" value="CLEAR"><i class="fas fa-delete-left"></i></button>
+                    </div>
+                </div>
+
+                <div style="height:30.75em; overflow-y:scroll;">
                     <table class="printable table table-striped table-hover m-0 p-2">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
@@ -71,7 +81,9 @@
                         </thead>
 
                         <tbody>
+                            {% set total = 0 %}
                             {% for section in sections %}
+                            {% set total = total + section.quantity %}
                             <tr>
                                 <td>
                                     <p class="m-0 p-0">{{section.product_id}}</p>
@@ -81,13 +93,20 @@
                                     <p class="m-0 p-0">{{section.section}}</p>
                                     <p class="m-0 p-0 description description-md" title="{{section.details}}">{{section.details|raw}}</p>
                                 </td>
-                                <td class="quantity">{{section.quantity}}</td>
+                                <td class="quantity">{{section.quantity|number_format(2,',', '.')}}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
+
+                        <tfoot class="sticky-bottom z-3">
+                            <tr>
+                                <th></th>
+                                <th class="text-end">TOTAL</th>
+                                <th class="text-end">{{total|number_format(2,',', '.')}}</th>
+                            </tr>
                     </table>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 </div>

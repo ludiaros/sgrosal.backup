@@ -435,16 +435,22 @@ class LaboratoryModel {
         );
     }
 
-    public static function delete_product_movement($updated_by, $movement_id) {
+    public static function delete_product_movement($role, $updated_by, $movement_id) {
 
         DB::transaction();
         $movement = DB::select(
             "
-                SELECT product_id, section, movement_type, income, outcome, (outcome-income) AS balance
+                SELECT product_id, section, NOW(), movement_type, income, outcome, (outcome-income) AS balance, creation_date
                 FROM product_movements
                 WHERE movement_id=$movement_id
             "
         );
+
+        if (!in_array($role, ['devel', 'SP01'])) {
+            if (strtotime($movement[0]['NOW()'])-strtotime($movement[0]['creation_date'])>300) {
+                return false;
+            }
+        }
 
         $result = DB::update(
             "
@@ -521,7 +527,7 @@ class LaboratoryModel {
     public static function get_product_movements($filter=null) {
 
         $where = "product_movements.status>=2";
-        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.movement_date DESC");
+        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.creation_date DESC");
 
         if ($filter!=null) {
             switch ($filter['user_role']) {
@@ -600,15 +606,19 @@ class LaboratoryModel {
     private static function get_products_by_section($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = (isset($filter['order']) ? $filter['order'] : "products.product_id ASC");
+        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.update_date DESC, product_movements.creation_date DESC, product_sections.update_date DESC, product_sections.creation_date DESC");
 
         return DB::select(
             "
                 SELECT
-                    product_sections.section, product_sections.quantity, product_sections.details,
+                    product_sections.section, product_sections.details,
+                    product_sections.quantity,
+                    SUM(product_movements.income) AS income,
+                    SUM(product_movements.outcome) AS outcome,
                     products.product_id, products.product_description, products.shortname, products.packing,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM product_sections
+                LEFT JOIN product_movements ON product_movements.product_id=product_sections.product_id
                 LEFT JOIN products ON products.product_id=product_sections.product_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
@@ -622,15 +632,18 @@ class LaboratoryModel {
     private static function get_products_by_product($filter=null) {
 
         $where = self::get_filter_query($filter);
-        $order = (isset($filter['order']) ? $filter['order'] : "products.status DESC, products.product_id ASC");
+        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.update_date DESC, product_movements.creation_date DESC, product_sections.update_date DESC, product_sections.creation_date DESC");
 
         return DB::select(
             "
                 SELECT
                     GROUP_CONCAT(product_sections.section SEPARATOR ', ') as section,
                     SUM(product_sections.quantity) AS quantity,
+                    SUM(product_movements.income) AS income,
+                    SUM(product_movements.outcome) AS outcome,
                     products.product_id, products.product_description, products.shortname, products.packing
                 FROM product_sections
+                LEFT JOIN product_movements ON product_movements.product_id=product_sections.product_id
                 LEFT JOIN products ON products.product_id=product_sections.product_id
                 LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
@@ -664,8 +677,22 @@ class LaboratoryModel {
                 ";
             }
 
+            if (isset($filter['section_product']) && $filter['section_product'] != '') {
+                $where .= "
+                    AND (
+                        products.product_id LIKE '%".strtoupper($filter['section_product'])."%'
+                        OR
+                        LOWER(products.product_description) LIKE '%".strtolower($filter['section_product'])."%'
+                    )
+                ";
+            }
+
             if (isset($filter['section']) && is_string($filter['section']) && $filter['section']!='') {
                 $where .= " AND LOWER(product_sections.section) LIKE '%".strtolower($filter['section'])."%'";
+            }
+
+            if (isset($filter['section_section']) && is_string($filter['section_section']) && $filter['section_section']!='') {
+                $where .= " AND LOWER(product_sections.section) LIKE '%".strtolower($filter['section_section'])."%'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {

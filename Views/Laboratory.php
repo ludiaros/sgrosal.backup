@@ -8,7 +8,7 @@ use Twig\Loader\FilesystemLoader;
 
 class LaboratoryViews extends View {
 
-    public static function form_add_product($path, $products, $sections) {
+    public static function form_add_product($path, $filter, $products, $sections) {
 
         $loader = new FilesystemLoader(__DIR__ . '/laboratory');
         $twig = new Environment($loader);
@@ -17,6 +17,7 @@ class LaboratoryViews extends View {
             'form_add_product.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'products' => $products,
                 'sections' => $sections
             ]
