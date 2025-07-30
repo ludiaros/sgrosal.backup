@@ -31,9 +31,9 @@ class DB {
         file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
     }
 
-    public static function fake($command, $mode=null) {
+    public static function fake($sql, $mode=null) {
 
-        self::$command = $command;
+        self::$command = $sql;
 
         self::log_query();
     }
@@ -52,11 +52,9 @@ class DB {
     }*/
 
     public static function open() {
-
         self::$connection = new mysqli(self::$host, self::$user, self::$pass, self::$db);
         self::$connection->set_charset("utf8");
     }
-
     public static function transaction() {
 
         self::$transaction = true;
@@ -98,6 +96,8 @@ class DB {
             else {
                 self::open();
 
+                self::set_debug(true);
+
                 if (self::$connection->connect_error) {
                     die("Connection failed: " . self::$connection->connect_error);
                 }
@@ -114,11 +114,13 @@ class DB {
 
                 if (self::$debug==true) {
                     //
-                    file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                    file_put_contents(self::$log_file, "RESULT *****************************************************\n", FILE_APPEND | LOCK_EX);
                     file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
                     file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
                     file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
                 }
+
+                self::set_debug(false);
 
                 return self::$result;
             }
@@ -126,12 +128,12 @@ class DB {
         catch (Exception $e) {
             self::rollback();
 
-            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "ERROR ******************************************************\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "Result: ".print_r($e->getMessage(), true)."\n", FILE_APPEND | LOCK_EX);
 
-            return false;
+            return $e->getMessage();
         }
     }
 
@@ -227,7 +229,7 @@ class DB {
 
             if (self::$debug==true) {
                 //
-                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "RESULT *****************************************************\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
@@ -242,7 +244,7 @@ class DB {
         catch (Exception $e) {
             self::rollback();
 
-            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "ERROR ******************************************************\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, " Query: ".$sql."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "Result: ".print_r($e->getMessage(), true)."\n", FILE_APPEND | LOCK_EX);
@@ -279,7 +281,7 @@ class DB {
 
             if (self::$debug==true) {
                 //
-                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "RESULT *****************************************************\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
@@ -290,7 +292,7 @@ class DB {
         catch (Exception $e) {
             self::rollback();
 
-            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "ERROR ******************************************************\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "Result: ".print_r($e->getMessage(), true)."\n", FILE_APPEND | LOCK_EX);
@@ -327,7 +329,7 @@ class DB {
 
             if (self::$debug==true) {
                 //
-                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "RESULT *****************************************************\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
@@ -338,7 +340,7 @@ class DB {
         catch (Exception $e) {
             self::rollback();
 
-            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "ERROR ******************************************************\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "Result: ".print_r($e->getMessage(), true)."\n", FILE_APPEND | LOCK_EX);
@@ -366,7 +368,7 @@ class DB {
 
             if (self::$debug==true) {
 
-                file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+                file_put_contents(self::$log_file, "RESULT *****************************************************\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
                 file_put_contents(self::$log_file, "Result: ".print_r(self::$result, true)."\n", FILE_APPEND | LOCK_EX);
@@ -377,7 +379,7 @@ class DB {
         catch (Exception $e) {
             self::rollback();
 
-            file_put_contents(self::$log_file, "************************************************************\n", FILE_APPEND | LOCK_EX);
+            file_put_contents(self::$log_file, "ERROR ******************************************************\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "  Date: ".date('Y-m-d H:i:s')."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, " Query: ".$command."\n", FILE_APPEND | LOCK_EX);
             file_put_contents(self::$log_file, "Result: ".print_r($e->getMessage(), true)."\n", FILE_APPEND | LOCK_EX);
