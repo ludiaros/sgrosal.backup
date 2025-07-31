@@ -1,0 +1,52 @@
+<div class="card" style="height: calc(100% - 8.5em); overflow-y: scroll">
+    <table class="table table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th>Creó<br>Actualizó</th>
+                <th>Producto</th>
+                {% if 'stock_id' in group %}
+                <th>Bodega<br/>Responsable</th>
+                {% endif %}
+                <th class="text-end">Stock<br/>mínimo</th>
+                <th class="text-end">Stock<br/>máximo</th>
+                <th class="text-end">Stock<br/>actual</th>
+                <th class="text-end">Pedido<br/>esperado</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <p class="m-0 p-0" title="Creado: {{product.creation_date}}">{{product.created_by}}</p>
+                    <p class="m-0 p-0" title="Actualizado: {{product.update_date}}">{{product.updated_by}}</p>
+                </td>
+                <td title="{{product.product_id}} - {{product.product_description}}">
+                    <p class="m-0 p-0">[{{product.product_id}}]</p>
+                    <p class="m-0 p-0">{{product.product_description}}</p>
+                </td>
+                {% if 'stock_id' in group %}
+                <td>
+                    <p class="m-0 p-0">{{product.warehouse_reference}} - {{product.warehouse_name}}</p>
+                    <p class="m-0 p-0">{{product.salesman_name}}</p>
+                </td>
+                {% endif %}
+                <td class="quantity income">{{product.min_stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity income">{{product.max_stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity {{product.stock < product.min_stock ? 'outcome' : 'income'}}">{{product.stock|number_format(0, ',', '.')}}</td>
+                <td class="quantity">{{product.required|number_format(0, ',', '.')}}</td>
+                <td class="actions text-nowrap">
+                    {% for action in actions %}
+                    {% if ((product.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({"%0%": path, "%1%": product.product_id})}}" title="{{action.action_title|raw}}">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
