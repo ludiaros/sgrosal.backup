@@ -305,6 +305,7 @@ class LicensesModel {
                 LEFT JOIN roles ON roles.role_id=created.role_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=licenses.status
                 WHERE $where
+                GROUP BY licenses.license_id
                 ORDER BY $order
             "
         );

@@ -1,0 +1,65 @@
+<div id="form_view_sales_goals" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Ver objetivos de venta
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/view/{{filter.product_id}}">
+            <div class="col-sm-12 border">
+                <h2 class="fs-6 border-bottom fw-semibold"><i class="fas fa-seedling"></i> [{{products[0].product_id}}] {{products[0].product_description}}</h2>
+
+                <div style="height:34.45em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>Bodega<br/>Responsable</th>
+                                <th class="text-end">Stock Mínimo</th>
+                                <th class="text-end">Stock Máximo</th>
+                                <th class="text-end">Objetivo previo</th>
+                                <th class="text-end">Objetivo actual</th>
+                                <th class="text-end">Objetivo nuevo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set min_stock = 0 %}
+                            {% set max_stock = 0 %}
+                            {% set previous_goal = 0 %}
+                            {% set suggested_goal = 0 %}
+                            {% set goal = 0 %}
+                            {% for product in products %}
+                            {% set min_stock = min_stock + product.min_stock %}
+                            {% set max_stock = max_stock + product.max_stock %}
+                            {% set previous_goal = previous_goal + product.previous_goal %}
+                            {% set suggested_goal = suggested_goal + product.suggested_goal %}
+                            {% set goal = goal + product.goal %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0">{{product.warehouse_reference}} - {{product.warehouse_name}}</p>
+                                    <p class="m-0 p-0">{{product.salesman_name}}</p>
+                                </td>
+                                <td class="text-end">{{product.min_stock}}</td>
+                                <td class="text-end">{{product.max_stock}}</td>
+                                <td class="text-end">{{product.previous_goal}}</td>
+                                <td class="text-end">{{product.goal}}</td>
+                                <td class="text-end">{{product.suggested_goal}}</td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom z-3">
+                                <td class="text-end fw-bold">TOTALES</td>
+                                <td class="quantity income">{{min_stock}}</td>
+                                <td class="quantity income">{{max_stock}}</td>
+                                <td class="quantity income">{{previous_goal}}</td>
+                                <td class="quantity income">{{goal}}</td>
+                                <td class="quantity income">{{suggested_goal}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

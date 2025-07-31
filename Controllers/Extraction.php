@@ -185,7 +185,7 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
-            $filter['department'] = array(2,3,4,5);
+            //$filter['department'] = array(2,3,4,5);
             $filter['employee'] = true;
             $workers = WorkersModel::get_workers($filter);
 

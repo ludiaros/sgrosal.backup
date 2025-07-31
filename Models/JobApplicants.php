@@ -4,7 +4,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class JobApplicantsModel {
 
     public static function get_applicants($filter = null,$mode=null) {
-
+DB::set_debug(true);
         $where = self::get_filter_query($filter);
 
         return DB::select(
@@ -115,7 +115,7 @@ class JobApplicantsModel {
             if (isset($filter['date_end']) && $filter['date_end'] != '') {
                 $where .= " AND job_applicants.application_date <= '".$filter['date_end']."'";
             }
-            
+
             if (isset($filter['keyword']) && $filter['keyword']!=='') {
                 $where .= "
                     AND (
@@ -126,9 +126,9 @@ class JobApplicantsModel {
                 ";
             }
 
-            if (isset($filter['gender']) && $filter['gender'] !== null && count($filter['gender'])>0) {
+            /*if (isset($filter['gender']) && $filter['gender'] !== null && count($filter['gender'])>0) {
                 $where .= " AND applicants.gender IN ('".implode("','", $filter['gender'])."')";
-            }
+            }*/
 
             if (isset($filter['status']) && $filter['status'] != null && count($filter['status'])>0) {
                 $where .= " AND job_applicants.status IN (".implode(',', $filter['status']).")";

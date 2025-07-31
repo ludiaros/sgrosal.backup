@@ -1,0 +1,119 @@
+<div id="form_add_sales_goals" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Nuevo objetivo de venta
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_sale_goal" class="row m-0 p-0" method="POST" action="{{path}}/add">
+
+            <input type="hidden" name="sale_goal_date" value="{{'now'|date('Y-m-d')}}" />
+
+            <div class="col-sm-12 border">
+                <div class="d-flex justify-content-between align-items-center my-2">
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                            <select class="form-select p-0 ps-2 pe-5" name="salesman_id">
+                                {% for salesman in salesmen %}
+                                <option value="{{salesman.salesman_id}}" {{resume.salesman_id == salesman.salesman_id ? 'selected' : ''}}>
+                                    {{salesman.salesman_name}}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <select class="form-select p-0 ps-2 pe-5" name="warehouse_id">
+                                <option value="Seleccione una bodega">Seleccione una bodega</option>
+                                {% for warehouse in warehouses %}
+                                <option value="{{warehouse.warehouse_id}}" {{resume.warehouse_id == warehouse.warehouse_id ? 'selected' : ''}}>
+                                    {{warehouse.warehouse_name}}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-inline-flex flex-row gap-2">
+                        <div class="input-group my-2">
+                            <input class="form-control w-auto py-0" type='text' name='keyword' size='25' placeholder='Código/Nombre...' value='{{filter.keyword}}' />
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Línea</button>
+                            <ul style="max-height:25em; overflow:auto;" class="dropdown-menu p-0">
+                                {% for line in filter.line_options %}
+                                <li class="p-2 border-bottom">
+                                    <input type="checkbox" name="lines[]" value="'{{line.line_id}}'" {{("'"~line.line_id~"'" in filter.lines ? 'checked' : '')}} />
+                                    {{line.line_name}}
+                                </li>
+                                {% endfor %}
+                                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+                            </ul>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="CLEAR"> <i class="fas fa-delete-left text-danger"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div style="height:29.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-end">C&oacute;digo</th>
+                                <th>Nombre</th>
+                                <th></th>
+                                <th></th>
+                                <th>Stock Mínimo</th>
+                                <th>Stock Máximo</th>
+                                <th>Objetivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% for product in products %}
+                            <tr>
+                                <td class="text-end"><strong>{{product.product_id}}</strong></td>
+                                <td>{{product.product_description}}</td>
+                                <td></td>
+                                <td></td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
+                                            <label class="input-group-text"><i class="fa-solid fa-arrow-trend-down"></i></label>
+                                            <input class="form-control p-0 px-1" type="number" name="min_stock[{{product.product_id|trim}}]" min="0" max="9999" placeholder="MIN" value="{{sales_goals['min_stock'][product.product_id|trim]}}" />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
+                                            <label class="input-group-text"><i class="fa-solid fa-arrow-trend-up"></i></label>
+                                            <input class="form-control p-0 px-1" type="number" name="max_stock[{{product.product_id|trim}}]" min="0" max="9999" placeholder="MAX" value="{{sales_goals['max_stock'][product.product_id|trim]}}"/>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-inline-flex flex-row gap-1">
+                                        <div class="input-group my-1">
+                                            <label class="input-group-text"><i class="fa-solid fa-bullseye"></i></label>
+                                            <input class="form-control p-0 px-1" type="number" name="goals[{{product.product_id|trim}}]" min="0" max="9999" placeholder="Meta" value="{{sales_goals['goals'][product.product_id|trim]}}"/>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-between border-top p-2">
+                    <div class="d-flex gap-1 align-items-center">
+                        {% if current_page > 1 %}
+                        <button class="btn btn-sm btn-success" name="action" value="BACK"><i class="fa-solid fa-arrow-left"></i></button>
+                        {% endif %}
+                        {% if current_page < total_pages %}
+                        <button class="btn btn-sm btn-success" name="action" value="NEXT"><i class="fa-solid fa-arrow-right"></i></button>
+                        {% endif %}
+                        <p class="m-0 p-0 fw-semibold">{{current_page}} de {{total_pages}} pág</p>
+                    </div>
+                    <button class="btn btn-sm btn-primary" name="action" value="SAVE"><i class="fas fa-save button save"></i> GUARDAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,49 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="card bg-transparent shadow m-0 p-0">
+    <table class="table table-sm table-hover">
+        <thead class="text-uppercase">
+            <tr class="sticky-top z-3">
+                <th></th>
+                <th>Fecha aplicaci&oacute;n</th>
+                <th>Candidato</th>
+                <th>Posici&oacute;n</th>
+                <th>Contacto</th>
+                <th class='actions'></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for to_interview in candidates_to_interview %}
+            <tr class="table-{{to_interview.is_interviewed == 1 ? "success":"danger"}}">
+                {% if to_interview.is_interviewed == 1 %}
+                <td class="text-center"><span class="badge rounded-circle status enabled" title="Candidato entrevistado"><i class="fas fa-check-circle"></i></span></td>
+                {% else %}
+                <td class="text-center"><span class="badge rounded-circle status disabled" title="Candidato NO entrevistado"><i class="fas fa-times-circle"></i></span></td>
+                {% endif %}
+               <td>{{ to_interview.application_date}}</td> 
+               <td>
+                    <p class="m-0 p-0" title="C.C: {{to_interview.document_number}}">{{ to_interview.document_number}}</p>
+                    <p class="m-0 p-0" title="Nombre: {{to_interview.name}}">{{to_interview.name}}</p>
+               </td>
+               <td>
+                    <p class="m-0 p-0" >
+                        {{ to_interview.position_name }}
+                    </p>
+               </td>
+               <td>
+                    <p class="m-0 p-0" title="Número: {{to_interview.phones}}">{{to_interview.phones}}</p>
+                    <p class="m-0 p-0" title="Correo electrónico: {{to_interview.email}}">{{to_interview.email}}</p>
+               </td>
+               <td class="actions text-nowrap" style="padding-right: 8px;">
+                    {% for action in actions %}
+                    {% if ((to_interview.status in action.if_status) and action.type=='table') %}
+                    <a class="btn btn-sm btn-outline-dark m-0 p-1 py-0 local {{action.action_class}}" href="{{action.action_path|replace({'%0%': path, '%1%': to_interview.application_id}) }}" title="{{action.action_title|raw}}" style="width: 27.5px;">
+                        <i class="fas {{action.action_icon}}"></i>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

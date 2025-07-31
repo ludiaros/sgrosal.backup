@@ -253,7 +253,6 @@ if (isset($paths[1])) {
                     echo json_encode($data);
                 }
             }
-
             if ($paths[2]=='reports') {
                 include"./Models/Reports.php";
                 $user_id = (isset($_SESSION[$_INFO['name']]['profile']['id']) ? $_SESSION[$_INFO['name']]['profile']['id'] : null);

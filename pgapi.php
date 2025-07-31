@@ -1,5 +1,6 @@
 <?php
 error_reporting(-1);
+ini_set("memory_limit", "1024M");
 date_default_timezone_set('America/Bogota');
 
 header("Access-Control-Allow-Origin: *");
@@ -26,21 +27,25 @@ if (isset($paths[1])) {
             include "./Models/MYModel.php";
             echo json_encode(MYModel::get_workers());
         }
+        if ($paths[1]=="nominadestajo") {
+            include "./Models/MYModel.php";
+            echo json_encode(MYModel::get_payrolls($paths[2] ?? 2025, $paths[3] ?? ""));
+        }
         if ($paths[1]=="ventaspormes") {
             include "./Models/PGModel.php";
-            echo json_encode(PGModel::get_sistema_compras_Rosal()[1]);
+            echo json_encode(PGModel::get_sistema_compras_Rosal(null));
         }
-        if ($paths[1]=="ventaspormesSJ") {
+        if ($paths[1]=="Consultas") {
             include "./Models/PGModel.php";
-            echo json_encode(PGModel::get_sistema_compras_SJ()[1]);
+            echo json_encode(PGModel::get_Consultas(null));
         }
-        if ($paths[1]=="ventaspormesAR") {
+        if ($paths[1]=="DotacionJazmin") {
              include "./Models/PGModel.php";
-            echo json_encode(PGModel::get_sistema_compras_AR()[1]);
+            echo json_encode(PGModel::get_dotacion_jazmin(null));
         }
         if ($paths[1]=="ventaspormesJA") {
             include "./Models/PGModel.php";
-           echo json_encode(PGModel::get_sistema_compras_JA()[1]);
+           echo json_encode(PGModel::get_sistema_compras_JA(null));
        }
         if ($paths[1]=="ventasagrupadas") {
             include "./Models/PGModel.php";
@@ -150,6 +155,22 @@ if (isset($paths[1])) {
         if ($paths[1]=="Lista_Precios") {
             include "./Models/PGModel.php";
             echo json_encode(PGModel::get_Lista_Precios(null));
+        }
+        if ($paths[1]=="Tareas") {
+            include "./Models/MYModel.php";
+            echo json_encode(MYModel::get_tareas());
+        }
+        if ($paths[1]=="Ventas_LineaSA") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_ventas_lineaSA(null));
+        }
+        if ($paths[1]=="Ventas_productoSA") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_ventasxlineaxproductoSA(null));
+        }
+        if ($paths[1]=="informebigfertilJazmin") {
+            include "./Models/PGModel.php";
+            echo json_encode(PGModel::get_facturas_bigfertil_Jazmin(null));
         }
     }
 }
