@@ -206,7 +206,7 @@ class ReportsModel {
         );
     }
 
-    public static function get_reports() {
+    public static function get_reports($filter=null) {
 
         $where = "1";
 
