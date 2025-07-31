@@ -4,7 +4,7 @@ require_once(file_exists("Config/DB.php") ? "Config/DB.php" : "../Config/DB.php"
 class JobApplicantsModel {
 
     public static function get_applicants($filter = null,$mode=null) {
-DB::set_debug(true);
+
         $where = self::get_filter_query($filter);
 
         return DB::select(

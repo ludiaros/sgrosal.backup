@@ -48,7 +48,6 @@ class Controller {
                         unset($_SESSION[$appname][$path]['interviews']['laboral_experiences'][$_POST['delete'] - 1]);
                     }
                     if(isset($_POST['action'])) {
-                        DB::set_debug(false);
                         if($_POST['action'] == 'ADD') {
 
                             $_SESSION[$appname][$path]['interviews']['resume']['interview_date'] = $_POST['interview_date'];
@@ -106,7 +105,6 @@ class Controller {
                                 echo "<script>window.location.href = '$path';</script>";
                             }
                         }
-                        DB::set_debug(false);
                     }
                     else {
                         $session = $_SESSION[$appname];
