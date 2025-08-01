@@ -25,7 +25,7 @@
                         <label class="input-group-text"><i class="fas fa-user"></i></label>
                         <span class="form-control p-0 px-2 select search" id="workers">
                             <input type="hidden" id="worker_id" name="worker_id" value="{{task != null ? task.worker_id : ''}}" />
-                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione empleado..." value="[{{task.document_type}} {{task.document_number}}] {{task.name}}" autocomplete="off" required/>
+                            <input class="border-0" id="worker_id_visible" type="text" size="50" placeholder="Seleccione empleado..." value="[{{task.document_type}} {{task.document_number}}] {{task.name}}" autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for worker in workers %}
@@ -43,7 +43,7 @@
                         <label class="input-group-text"><i class="fas fa-helmet-safety"></i></label>
                         <span class="form-control p-0 px-2 select search" id="jobs">
                             <input type="hidden" id="job_id" name="job_id" value="{{task != null ? task.job_id : ''}}" />
-                            <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." value="[{{task.internal_code}}] {{task.job_description|raw}}" autocomplete="off" required/>
+                            <input class="border-0" id="job_id_visible" type="text" size="50" placeholder="Seleccione labor..." value="[{{task.internal_code}}] {{task.job_description|raw}}" autocomplete="off" />
 
                             <ul class="select-content list-group">
                                 {% for job in jobs %}
@@ -57,7 +57,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-dollar-sign"></i></label>
-                        <input class="form-control p-0 ps-2" type="number" id="precio_unidad" name="precio_unidad" min="0.001" max="9999999" value="{{task.price}}" step="0.001" readonly />
+                        <input class="form-control p-0 ps-2" type="number" id="precio_unidad" name="precio_unidad" max="9999999" value="{{task.price}}" step="0.0001" readonly />
                     </div>
                 </div>
 
@@ -66,7 +66,7 @@
                 <div class="d-inline-flex flex-row gap-2">
                     <div class="input-group my-2">
                         <label class="input-group-text"><i class="fas fa-seedling"></i></label>
-                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_ingresada" size="10" value="{{task.cantidad_ingresada}}" placeholder="Fil*Col+Uni" required/>
+                        <input class="form-control w-auto p-0 px-2" type="text" name="cantidad_ingresada" size="10" value="{{task.cantidad_ingresada}}" placeholder="Fil*Col+Uni" />
                         <span class="form-control w-auto p-0 px-2 select search" id="plants">
                             <input type="hidden" id="plant_id" name="plant_id" value="{{task != null ? task.plant_id : '1'}}" />
                             <input class="border-0" id="plant_id_visible" type="text" size="45" value="{{task.common_name}} [{{task.packing_to}}]" autocomplete="off" />

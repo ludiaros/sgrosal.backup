@@ -9,7 +9,7 @@
             <div class="col-sm-5 border">
                 <h2 class="fs-6 border-bottom fw-semibold">Items</h2>
 
-                <form method="POST" action="{{path}}/add">
+                <form id="form_add_referral_partials" method="POST" action="{{path}}/add">
                     <div class="d-inline-flex flex-row gap-1">
                         <div class="input-group my-1">
                             <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
@@ -103,10 +103,11 @@
                     <table class="table table-sm table-borderless table-hover">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
+                                <th></th>
                                 <th>ID - Fecha<br/>Entregó</th>
                                 <th>Remisi&oacute;n</th>
                                 <th>Producto</th>
-                                <th class=>Recibido</th>
+                                <th>Recibido</th>
                             </tr>
                         </thead>
 
@@ -116,11 +117,19 @@
                             {% if (id != partial.partial_id) %}
                             {% set id = partial.partial_id %}
                             <tr style="border-top:5px solid silver;">
-                                <td class="text-nowrap">{{partial.partial_id}} - {{partial.creation_date|slice(0, 16)}}<br/>{{partial.delivered_by}}</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local action print" href="{{path}}/reprint/{{partial.partial_id}}" title="Reimprimir ticket">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                </td>
+                                <td class="text-nowrap">
+                                    {{partial.partial_id}} - {{partial.creation_date|slice(0, 16)}}<br/>{{partial.delivered_by}}
+                                </td>
                                 <td>{{partial.referral_type}} {{partial.referral_id}}</td>
 
                             {% else %}
                             <tr>
+                                <td></td>
                                 <td></td>
                                 <td></td>
                             {% endif %}

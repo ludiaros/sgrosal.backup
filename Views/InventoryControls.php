@@ -72,7 +72,7 @@ class ControlsViews extends View {
         );
     }
 
-    public static function form_update_inventory_control($path, $control_items) {
+    public static function form_update_inventory_control($path, $filter, $control_items) {
 
         $loader = new FilesystemLoader(__DIR__ . '/controls');
         $twig = new Environment($loader);
@@ -81,6 +81,7 @@ class ControlsViews extends View {
             'form_update_inventory_control.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'control_items' => $control_items
             ]
         );
@@ -99,7 +100,5 @@ class ControlsViews extends View {
             ]
         );
     }
-
-
 }
 ?>

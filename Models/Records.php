@@ -5,8 +5,8 @@ class RecordModel
 {
 
     public static function add_record($creation_date, $worker_id, $department_id, $observations, $equipments) {
-        $status = DB::insert(
 
+        $status = DB::insert(
             "
             INSERT INTO equipment_records(
                 creation_date,
@@ -45,7 +45,7 @@ class RecordModel
         $where = self::get_filter_query($filter);
         return DB::select(
             "
-                SELECT 
+                SELECT
                     equipment_records.equipment_record_id,equipment_records.creation_date,
                     equipment_records.worker_id, user_data.name, user_data.document_number,
                     equipment_records.department_id,departments.department_name,
@@ -64,7 +64,7 @@ class RecordModel
                     ) As equipments,
                     equipment_records.delivery_date, equipment_records.status,
                     status_descriptions.class, status_descriptions.title, status_descriptions.icon
-                FROM equipment_records 
+                FROM equipment_records
                 LEFT JOIN user_data ON user_data.user_data_id = equipment_records.worker_id
                 LEFT JOIN departments ON departments.department_id = equipment_records.department_id
                 LEFT JOIN equipments ON equipments.equipment_record_id = equipment_records.equipment_record_id
@@ -79,7 +79,7 @@ class RecordModel
     public static function get_record($equipment_record_id) {
         return DB::select(
             "
-                SELECT 
+                SELECT
                     equipment_records.equipment_record_id,equipment_records.creation_date,
                     equipment_records.worker_id, user_data.name, user_data.document_number,
                     equipment_records.department_id,departments.department_name,
@@ -97,7 +97,7 @@ class RecordModel
                         SEPARATOR '!'
                     ) As equipments,
                     equipment_records.delivery_date
-                FROM equipment_records 
+                FROM equipment_records
                 LEFT JOIN user_data ON user_data.user_data_id = equipment_records.worker_id
                 LEFT JOIN departments ON departments.department_id = equipment_records.department_id
                 LEFT JOIN equipments ON equipments.equipment_record_id = equipment_records.equipment_record_id
@@ -109,7 +109,7 @@ class RecordModel
     public static function get_equipments_by_record($equipment_record_id, $mode) {
         return DB::select(
             "
-                SELECT 
+                SELECT
                     equipments.equipment_id, equipments.brand, equipments.model, equipments.serial, equipments.details
                 FROM equipments
                 WHERE equipments.equipment_record_id = $equipment_record_id
@@ -121,16 +121,16 @@ class RecordModel
     }
 
     public static function update_equipments_details($equipments) {
-        
+
         $status = false;
         $updates = [];
 
         foreach($equipments as $equipment) {
-            
-            $updates[] = 
+
+            $updates[] =
                 "
                     UPDATE equipments
-                    SET 
+                    SET
                         details =  '" . htmlentities(trim($equipment[4])) . "'
                     WHERE equipment_id = '" . $equipment[0] . "'
                 ";

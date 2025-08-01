@@ -110,51 +110,51 @@ class AccountsModel {
             $document_number = $movement['document_number'];
             $quantity = abs($movement['income']-$movement['outcome']);
             $details = $movement['details'];
-            $accounts = explode(';', $movement['accounts']);
+            $accounts = (isset($movement['accounts']) ? explode(';', $movement['accounts']) : null);
 
-            $inserts = [];
+            if ($accounts!==null) {
+                $inserts = [];
+                foreach ($accounts as $account) {
+                    if (str_contains($account, ':')) {
+                        $account = explode(':', $account);
 
-            foreach ($accounts as $account) {
-                if (str_contains($account, ':')) {
-                    $account = explode(':', $account);
-
-                    $inserts[] = "
-                        INSERT INTO transactions (
-                            transaction_date,
-                            business_id,
-                            account_id,
-                            reference_uuid,
-                            department_id,
-                            document_number,
-                            debit,
-                            credit,
-                            balance,
-                            details,
-                            created_by,
-                            creation_date,
-                            status
-                        )
-                        VALUES (
-                            '$movement_date',
-                            1,
-                            '".$account[1]."',
-                            '$reference_uuid',
-                            $department_id,
-                            '$document_number',
-                            '".($account[0]=='D' ? $quantity : 0)."',
-                            '".($account[0]=='C' ? $quantity : 0)."',
-                            '".($account[0]=='D' ? $quantity : -$quantity)."',
-                            '".htmlentities($details)."',
-                            $created_by,
-                            NOW(),
-                            2
-                        )
-                    ";
+                        $inserts[] = "
+                            INSERT INTO transactions (
+                                transaction_date,
+                                business_id,
+                                account_id,
+                                reference_uuid,
+                                department_id,
+                                document_number,
+                                debit,
+                                credit,
+                                balance,
+                                details,
+                                created_by,
+                                creation_date,
+                                status
+                            )
+                            VALUES (
+                                '$movement_date',
+                                1,
+                                '".$account[1]."',
+                                '$reference_uuid',
+                                $department_id,
+                                '$document_number',
+                                '".($account[0]=='D' ? $quantity : 0)."',
+                                '".($account[0]=='C' ? $quantity : 0)."',
+                                '".($account[0]=='D' ? $quantity : -$quantity)."',
+                                '".htmlentities($details)."',
+                                $created_by,
+                                NOW(),
+                                2
+                            )
+                        ";
+                    }
                 }
-            }
-
-            if (count($inserts)>0) {
-                DB::insert(implode(';', $inserts));
+                if (count($inserts)>0) {
+                    DB::insert(implode(';', $inserts));
+                }
             }
         }
     }

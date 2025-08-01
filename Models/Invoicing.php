@@ -244,6 +244,7 @@ class InvoicingModel {
             "
                 UPDATE
                     referrals
+                LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 SET
                     reviewed_by=$user_id,
                     review_date='".date('Y-m-d H:i:s')."',

@@ -85,113 +85,58 @@ class View {
 
     public static function form_actions($path, $actions) {
 
-        self::$html .= "
-                <div class='global-actions position-fixed bottom-0 end-0 mx-2 my-1'>
-        ";
-        foreach ($actions as $action) {
-            if ($action['type']=='global') {
-                self::$html .= "
-                    <a class='btn btn-lg btn-primary rounded-circle border-0 p-2 fs-5 global ".$action['action_class']."' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                        <i class='fas ".$action['action_icon']."'></i>
-                    </a>
-                ";
-            }
-        }
-        self::$html .= "
-                </div>
-        ";
+        $loader = new FilesystemLoader(__DIR__ . "/layout");
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            'actions.html',
+            [
+                'path' => $path,
+                'actions' => $actions
+            ]
+        );
     }
 
     public static function menu_steps($path, $actions, $current) {
-        self::$html .= "
-                <div class='global-actions steps-menu'>
-        ";
-        foreach ($actions as $action) {
-            if ($action['type']=='step') {
-                if ($action['action']==$current) {
-                    self::$html .= "
-                        <a class='step selected' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                            <span>
-                                <i class='fas ".$action['action_icon']." icon'></i>
-                                <br/>
-                                ".$action['action_title']."
-                            </span>
-                            <i class='fas fa-angles-right arrow selected'></i>
-                        </a>
-                    ";
-                }
-                else {
-                    self::$html .= "
-                        <a class='step' href='".eval($action['action_path'])."' title='".$action['action_title']."'>
-                            <span>
-                                <i class='fas ".$action['action_icon']." icon'></i>
-                                <br/>
-                                ".$action['action_title']."
-                            </span>
-                            <i class='fas fa-angles-right arrow'></i>
-                        </a>
-                    ";
-                }
-            }
-        }
-        self::$html .= "
-                </div>
-        ";
+
+        $loader = new FilesystemLoader(__DIR__ . "/layout");
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            'steps.html',
+            [
+                'path' => $path,
+                'actions' => $actions,
+                'current' => $current
+            ]
+        );
     }
 
     public static function form_pagination($path, $paginator) {
 
-        self::$html .= "
-            <footer>
-        ";
-        if ($paginator['results']==0) {
-            self::$html .= "
-                <span>No se encontraron registros</span>
-            ";
-        }
-        else {
-            if ($paginator['page']>1) {
-                self::$html .= "
-                <a href='$path/page/1'><i class='fas fa-angles-left'></i></a>
-                <a href='$path/page/".($paginator['page']-1)."'><i class='fas fa-angle-left'></i></a>
-                ";
-            }
-            self::$html .= "
-                <span>Mostrando resultados <b>".$paginator['from']."</b> a <b>".$paginator['to']."</b> de <b>".$paginator['results']."</b></span>
-            ";
-            if ($paginator['page']<$paginator['pages']) {
-                self::$html .= "
-                <a href='$path/page/".($paginator['page']+1)."'><i class='fas fa-chevron-right'></i></a>
-                <a href='$path/page/".$paginator['pages']."'><i class='fas fa-angles-right'></i></a>
-                ";
-            }
-        }
-        self::$html .= "
-            </footer>
-        ";
+        $loader = new FilesystemLoader(__DIR__ . "/layout");
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            'pagination.html',
+            [
+                'path' => $path,
+                'paginator' => $paginator
+            ]
+        );
     }
 
     public static function alerts($alerts) {
-        self::$html .= "
-            <div class='toast-container bg-opacity-100 top-0 start-50 translate-middle-x'>
-        ";
-        foreach ($alerts as $alert) {
-            self::$html .= "
-                <div class='toast role='alert' aria-live='assertive' aria-atomic='true'>
-                    <div class='toast-header bg-opacity-50 text-bg-".$alert['type']."'>
-                        <strong class='me-auto'>".$alert['title']."</strong>
-                        <small>".date('h:i a')."</small>
-                        <button type='button' class='btn-close' data-bs-dismiss='toast' aria-label='Close'></button>
-                    </div>
-                    <div class='toast-body bg-opacity-75 text-bg-".$alert['type']."'>
-                        ".$alert['message']."
-                    </div>
-                </div>
-            ";
-        }
-        self::$html .= "
-            </div>
-        ";
+
+        $loader = new FilesystemLoader(__DIR__ . "/layout");
+        $twig = new Environment($loader);
+
+        self::$html .= $twig->render(
+            'alerts.html',
+            [
+                'alerts' => $alerts
+            ]
+        );
     }
 }
 ?>

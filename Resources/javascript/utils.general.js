@@ -32,7 +32,7 @@ window.addEvent(
                 event.target.value = formatNumber(parseInt(value));
             });
             input.addEventListener('focus', (event) => {
-            event.target.select();
+                event.target.select();
             });
         });
 
@@ -50,8 +50,6 @@ window.addEvent(
                 window.history.back();
             });
         });
-
-        if ($('workers') != null) { add_select('worker', 'li', '', null, null, null);}
 
         if ($('icon-preview') != null) {
             $('icon-preview').set('html', "<i class='fas " + $('icon').value + "'></i>");
@@ -140,7 +138,6 @@ window.addEvent(
             );
         }
         if (document.querySelector('#manual-payment') != null) {
-            console.log(document.querySelector('input[name=manual_received]'));
             document.querySelector('input[name=manual_capital]').addEvent(
                 'keyup',
                 function (e) {
@@ -186,19 +183,20 @@ window.addEvent(
             );
         }
 
+        if ($('items') != null) {add_select('item', 'li', '', null, null, null);}
+        if ($('jobs') != null) {add_select('job', 'li', '', null, ['precio_unidad'], null);}
+        if ($('plants') != null) {add_select('plant', 'li', '', null, null, null);}
+        if ($('products') != null) {add_select('product', 'li', '', null, null, null);}
+        if ($('providers') != null) { add_select('provider', 'li', '', null, null, null);}
+        if ($('tags') != null) {add_select('tag', 'li', '', null, null, true);}
+        if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+
         if ($('form_add_order') != null) {
-            if ($('items') != null) {add_select('item', 'li', '', null, null, null);}
-            if ($('providers') != null) { add_select('provider', 'li', '', null, null, null);}
             $('item_id_visible').focus();
         }
 
         if ($('form_contracts') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
-        }
-
-        if ($('form_add_plant') != null) {
-            if ($('tags') != null) { add_select('tag', 'li', '', null, null, true);}
         }
 
         if ($('form_edit_plant') != null) {
@@ -206,35 +204,20 @@ window.addEvent(
         }
 
         if ($('form_add_arrangement') != null) {
-            if ($('products') != null) {add_select('product', 'li', '', null, null, null);}
-            if ($('tags') != null) {add_select('tag', 'li', '', null, null, true);}
             $('product_id_visible').focus();
         }
 
-        if ($('form_edit_arrangement') != null) {
-            if ($('tags') != null) {add_select('tag', 'span', '', null, null, true);}
-        }
-
         if ($('form_add_task') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
-            if ($('jobs') != null) {add_select('job', 'li', '', null, ['precio_unidad'], null);}
-            if ($('plants') != null) {add_select('plant', 'li', '', null, null, null);}
             if ($('plant_froms') != null) {add_select('plant_from', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
         }
 
         if ($('modalFilter') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
-            if ($('jobs') != null) {add_select('job', 'li', '', null, null, null);}
-            if ($('plants') != null) {add_select('plant', 'li', '', null, null, null);}
             if ($('plant_froms') != null) {add_select('plant_from', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
         }
 
         if ($('form_edit_task') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
-            if ($('jobs') != null) {add_select('job', 'li', '', null, null, null);}
-            if ($('plants') != null) {add_select('plant', 'li', '', null, null, null);}
             if ($('plant_froms') != null) {add_select('plant_from', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
         }
@@ -254,11 +237,11 @@ window.addEvent(
         }
 
         if ($('form_add_assigned_task') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
         }
 
         if ($('form_edit_assigned_task') != null) {
-            if ($('workers') != null) {add_select('worker', 'span', '', null, null, null);}
+            $('worker_id_visible').focus();
         }
 
         if ($('form_add_assistant') != null) {
@@ -267,21 +250,72 @@ window.addEvent(
         }
 
         if ($('form_add_permit') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
         }
 
         if ($('form_add_license') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
             $('worker_id_visible').focus();
         }
 
+        if ($('form_add_referral_partials') != null) {
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_add_product_section') != null) {
+            $('product_id_visible').focus();
+        }
+
+        if ($('form_add_laboratory_task') != null) {
+            $('worker_id_visible').focus();
+        }
+
+        if ($('form_add_product_movement') != null) {
+            if ($('product_froms') != null) {add_select('product_from', 'li', '', null, null, null);}
+            if ($('product_tos') != null) {add_select('product_to', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
+
+            document.querySelectorAll('div[id=product_from]')[0].classList.add('d-none');
+            document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
+
+            if (document.querySelectorAll('input[name=movement_type]') != null) {
+                document.querySelectorAll('input[name=movement_type]').forEach((input) => {
+                    input.addEventListener(
+                        'change',
+                        function (change) {
+                            document.querySelectorAll('input[id=product_from_id_visible]')[0].value = '';
+                            document.querySelectorAll('input[name=product_from_id]')[0].value = '';
+                            document.querySelectorAll('input[name=section_from]')[0].value = '';
+                            document.querySelectorAll('input[name=outcome]')[0].value = 0;
+
+                            document.querySelectorAll('input[id=product_to_id_visible]')[0].value = '';
+                            document.querySelectorAll('input[name=product_to_id]')[0].value = '';
+                            document.querySelectorAll('input[name=section_to]')[0].value = '';
+                            document.querySelectorAll('input[name=income]')[0].value = 0;
+
+                            if (change.target.value == 1) {
+                                document.querySelectorAll('div[id=product_from]')[0].classList.add('d-none');
+                                document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
+                            }
+                            if (change.target.value == 2) {
+                                document.querySelectorAll('div[id=product_from]')[0].classList.remove('d-none');
+                                document.querySelectorAll('div[id=product_to]')[0].classList.remove('d-none');
+                            }
+                            if (change.target.value == 3) {
+                                document.querySelectorAll('div[id=product_from]')[0].classList.remove('d-none');
+                                document.querySelectorAll('div[id=product_to]')[0].classList.add('d-none');
+                            }
+                        }
+                    );
+                });
+            }
+        }
+
         if ($('form_add_investments') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
         }
 
         if ($('form_simulate_loan') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
 
             var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
             $('fees').value = fees;
@@ -335,8 +369,9 @@ window.addEvent(
                 }
             );
         }
+
         if ($('form_add_loan') != null) {
-            if ($('workers') != null) {add_select('worker', 'li', '', null, null, null);}
+            $('worker_id_visible').focus();
 
             var fees = calculate_fees($('quantity').value.replaceAll('.', ''), $('interest').value, $('fee').value.replaceAll('.', ''));
             $('fees').value = fees;
@@ -595,8 +630,8 @@ window.addEvent(
                         'keydown',
                         function(keydown) {
                             if (keydown.code===13) {
-                                window.event.stopPropagation();
-                                window.event.preventDefault();
+                                keydown.stopPropagation();
+                                keydown.preventDefault();
                             }
                         }
                     );
@@ -1259,7 +1294,7 @@ function calculate_fees(quantity, interest, fee) {
     var q = parseFloat(quantity);
     var i = parseFloat(interest) / 100;
     var f = parseFloat(fee);
-    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.001) * 0.001;
+    return Math.ceil((Math.log(f/(f-(q*i))) / Math.log(1+i)) / 0.0001) * 0.0001;
 }
 
 function calculate_payments(due_date, start_date, period, balance, interest, fees) {

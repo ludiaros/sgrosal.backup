@@ -197,13 +197,11 @@ class CashboxModel {
                     reference_id=".($reference_id!='' ? "'$reference_id'" : "NULL").",
                     income=(SELECT IF(($category_id!=23 AND modifier=1) OR ($category_id=23 AND $quantity>0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
                     outcome=(SELECT IF(($category_id!=23 AND modifier=-1) OR ($category_id=23 AND $quantity<0), ABS($quantity), 0) FROM movement_categories WHERE category_id=$category_id),
-                    paid=".($as_note!=null ? "0" : "(SELECT accountable FROM movement_categories WHERE category_id=$category_id)").",
+                    paid=".($as_note!=null ? "0" : "paid/*(SELECT accountable FROM movement_categories WHERE category_id=$category_id)")."*/,
                     as_note=".($as_note!=null ? 'TRUE' : 'FALSE').",
-
-
                     updated_by=$updated_by,
-                    update_date=NOW(),
-                    status=(SELECT default_status FROM movement_categories WHERE category_id=$category_id)
+                    update_date=NOW()/*,
+                    status=(SELECT default_status FROM movement_categories WHERE category_id=$category_id)*/
                 WHERE movement_id=$movement_id
             "
         );
@@ -253,6 +251,7 @@ class CashboxModel {
                 UPDATE movements
                 SET
                     paid=TRUE,
+                    movement_date=DATE(NOW()),
                     updated_by=$updated_by,
                     update_date=NOW(),
                     status=122
@@ -261,12 +260,26 @@ class CashboxModel {
         );
     }
 
-    public static function delete_movement($movement_id) {
+    public static function review_movement($reviewed_by, $movement_id) {
 
         DB::update(
             "
                 UPDATE movements
-                SET status=123
+                SET
+                    reviewed_by=$reviewed_by,
+                    review_date=NOW(),
+                    status=126
+                WHERE movement_id=$movement_id
+            "
+        );
+    }
+
+    public static function delete_movement($updated_by, $movement_id) {
+
+        DB::update(
+            "
+                UPDATE movements
+                SET status=123, updated_by=$updated_by, update_date=NOW()
                 WHERE movement_id=$movement_id OR parent_id=$movement_id
             "
         );
@@ -284,7 +297,7 @@ class CashboxModel {
                 LEFT JOIN (
                     SELECT movements.parent_id, SUM(movements.income)+SUM(movements.outcome) AS total
                     FROM movements
-                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123)
+                    WHERE movements.parent_id IS NOT NULL AND movements.status NOT IN (121,123,126,127)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 WHERE status=120 AND movement_id=$movement_id
@@ -338,6 +351,47 @@ class CashboxModel {
     public static function json_to_array($movements) {
 
         return array_map(function($movement) { return json_decode($movement, true); }, $movements);
+    }
+
+    public static function sync_allowances($allowances, $department, $type, $category, $details) {
+
+        return array_map(
+            function($allowance) use ($department, $type, $category, $details) {
+                $allowance = json_decode($allowance, true);
+                $i = $allowance['movement_id'];
+                return [
+                    'movement_id' => $i,
+                    'department_id' => $department[$i],
+                    'type_id' => $type[$i],
+                    'category_id' => $category[$i],
+                    'details' => $details[$i]
+                ];
+            },
+            $allowances
+        );
+    }
+
+    public static function update_allowance_movements($updated_by, $movements) {
+
+        $updates = [];
+
+        foreach ($movements as $movement) {
+            $updates[] = "
+                UPDATE movements
+                SET
+                    movement_date='".date('Y-m-d')."',
+                    department_id=".$movement['department_id'].",
+                    type_id=".$movement['type_id'].",
+                    category_id=".$movement['category_id'].",
+                    details='".htmlentities($movement['details'])."',
+                    updated_by=$updated_by,
+                    update_date=NOW(),
+                    status=121
+                WHERE movement_id=".$movement['movement_id']."
+            ";
+        }
+
+        DB::update(implode(';', $updates));
     }
 
     public static function sync_movements($updated_by, $date_end, $cashbox_id, $movements) {
@@ -459,6 +513,71 @@ class CashboxModel {
                     break;
             }
         }
+    }
+
+
+    public static function get_reviewed_allowance($filter) {
+
+        $where = "movements.status=126";
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "
+                    ";
+                break;
+            }
+
+            if (isset($filter['allowance_date_ini']) && $filter['allowance_date_ini']!='') {
+                $where .= " AND movements.movement_date>='".$filter['allowance_date_ini']."'";
+            }
+
+            if (isset($filter['allowance_date_end']) && $filter['allowance_date_end']!='') {
+                $where .= " AND movements.movement_date<='".$filter['allowance_date_end']."'";
+            }
+
+            if (isset($filter['allowance_department_id']) && $filter['allowance_department_id']!='') {
+                $where .= " AND movements.department_id=".$filter['allowance_department_id'];
+            }
+
+            if (isset($filter['allowance_type_id']) && $filter['allowance_type_id']!='') {
+                $where .= " AND movements.type_id=".$filter['allowance_type_id'];
+            }
+
+            if (isset($filter['allowance_category_id']) && $filter['allowance_category_id']!='') {
+                $where .= " AND movements.category_id=".$filter['allowance_category_id'];
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    movements.movement_id, movements.movement_date, movements.uuid, movements.paid,
+                    movements.parent_id,
+                    movements.reference_type, movements.reference_id,
+                    cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
+                    movement_types.type_id, movement_types.type_description,
+                    movement_categories.category_id, movement_categories.category_description, movement_categories.accountable,
+                    movements.details,
+                    movements.income, movements.outcome,
+                    user_data.document_type, user_data.document_number, user_data.name AS requested_by, user_data.phone,
+                    departments.department_id, departments.department_name, movements.cash_reg_id,
+                    created.username AS created_by, movements.creation_date,
+                    reviewed.username AS reviewed_by, movements.review_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM movements
+                LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
+                LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
+                LEFT JOIN movement_categories ON movement_categories.category_id=movements.category_id
+                LEFT JOIN departments ON departments.department_id=movements.department_id
+                LEFT JOIN user_data ON user_data.user_data_id=movements.requested_by
+                LEFT JOIN user_accounts AS created ON created.user_id=movements.created_by
+                LEFT JOIN user_accounts AS reviewed ON reviewed.user_id=movements.reviewed_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=movements.status
+                WHERE $where
+            "
+        );
     }
 
     public static function pg_get_movement($reference_type, $reference_id) {
@@ -941,7 +1060,7 @@ class CashboxModel {
                         /*movements.movement_date<'$end_date' AND*/
                         /*movement_categories.accountable=TRUE AND*/
                         movements.category_id!=29 AND
-                        movements.status NOT IN (121,123)
+                        movements.status NOT IN (121,123,126,127)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
@@ -1090,7 +1209,7 @@ class CashboxModel {
                         /*movement_categories.accountable=TRUE AND */
                         ".($date_ini!='' ? "movements.movement_date>='$date_ini' AND " : '')."
                         ".($date_end!='' ? "movements.movement_date<='$date_end' AND " : '')."
-                        movements.status NOT IN (121,123)
+                        movements.status NOT IN (121,123,125,126,127)
                     GROUP BY movements.movement_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN movement_types ON movement_types.type_id=movements.type_id
@@ -1235,7 +1354,7 @@ class CashboxModel {
                         movements.parent_id IS NOT NULL AND
                         /*movement_categories.accountable=TRUE AND*/
                         movements.category_id!=29 AND
-                        movements.status NOT IN (121,123)
+                        movements.status NOT IN (121,123,125,126,127)
                     GROUP BY movements.parent_id
                 ) AS linked ON linked.parent_id=movements.movement_id
                 LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=movements.cashbox_id
@@ -1325,8 +1444,17 @@ class CashboxModel {
             }
 
             if (isset($filter['showall']) && $filter['showall']==false) {
-                $where .= " AND (movements.paid=TRUE)";
+                $where .= " AND (
+                    movements.paid=TRUE
+                ";
+                if (isset($filter['includes']) && $filter['includes']!=null && count($filter['includes'])>0) {
+                    $where .= " OR movements.movement_id IN (".implode(',', $filter['includes']).")";
+                }
+                $where .= "
+                    )
+                ";
             }
+
 
             if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
                 $where .= " AND movements.status IN (".implode(',', $filter['status']).")";
@@ -1334,6 +1462,39 @@ class CashboxModel {
         }
 
         return $where;
+    }
+
+    public static function get_default_filter($path, $filter, $session) {
+
+        $filter['linked_id']    = isset($session[$path]['filter']['linked_id'])     ? $session[$path]['filter']['linked_id']    : '';
+        $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [120, 121, 122];
+        $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
+        $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
+        $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
+        $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
+        $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
+        $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
+
+        if ($filter!=null) {
+
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [126,127];
+                    $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : true;
+                    break;
+
+                case 'GC01':
+                    $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [126,127];
+                    $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : true;
+                    break;
+
+                default:
+                    $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : false;
+                    break;
+            }
+        }
+
+        return $filter;
     }
 }
 ?>

@@ -547,7 +547,7 @@ class PermissionsViews extends View {
                                     </tr>
                 ";
                 foreach ($module['actions'] as $module_action) {
-                    if (strlen($module_action['action_title'])>2) {
+                    if (strlen($module_action['action_title'] ?? '')>2) {
                         parent::$html .= "
                                     <tr class='module_action'>
                                         <td class='module_action_name'>

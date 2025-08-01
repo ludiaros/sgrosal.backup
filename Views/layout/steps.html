@@ -1,0 +1,25 @@
+<div class='global-actions steps-menu'>
+    {% for action in actions %}
+    {% if action.type == 'step' %}
+    {% if action.action == current %}
+    <a class='step selected' href='{{ action.action_path|replace({"return $path.'": path, "';": '' }) }}' title='{{ action.action_title }}'>
+        <span>
+            <i class='fas {{ action.action_icon }} icon'></i>
+            <br/>
+            {{ action.action_title }}
+        </span>
+        <i class='fas fa-angles-right arrow selected'></i>
+    </a>
+    {% else %}
+    <a class='step' href='{{ action.action_path|replace({"return $path.'": path, "';": '' }) }}' title='{{ action.action_title }}'>
+        <span>
+            <i class='fas {{ action.action_icon }} icon'></i>
+            <br/>
+            {{ action.action_title }}
+        </span>
+        <i class='fas fa-angles-right arrow'></i>
+    </a>
+    {% endif %}
+    {% endif %}
+    {% endfor %}
+</div>

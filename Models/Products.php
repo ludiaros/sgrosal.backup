@@ -215,11 +215,13 @@ class ProductsModel {
                 SELECT
                     DISTINCT(producto.procodigo) AS product_id,
                     producto.pronombre AS product_description,
+                    tllnombre AS packing,
                     producto.procorto AS shortname,
                     producto.proubicaci AS section,
                     producto.proactivo,
                     producto.prolinea
                 FROM manager_rosal.producto
+                LEFT JOIN manager_rosal.talla ON tllcodigo=protalla
                 WHERE producto.pronombre!='.' AND producto.prolinea NOT IN ('05', '09', '24', '28', '90', '91', '92', '93', '94', '95', '96')
                 ORDER BY product_description
             ",
@@ -236,7 +238,7 @@ class ProductsModel {
                     0,
                     '".trim($product['section'])."',
                     0,
-                    '',
+                    '".trim($product['packing'])."',
                     '".trim($product['prolinea'])."',
                     0,
                     $user_id,
@@ -248,7 +250,20 @@ class ProductsModel {
         if (count($inserts)>0) {
             foreach (array_chunk($inserts, 1000) as $chunk) {
                 DB::update(
-                    "INSERT IGNORE INTO products (product_id, product_description, shortname, price, section, quantity, packing, line_id, plant_id, created_by, creation_date, status)
+                    "INSERT IGNORE INTO products (
+                        product_id,
+                        product_description,
+                        shortname,
+                        price,
+                        section,
+                        quantity,
+                        packing,
+                        line_id,
+                        plant_id,
+                        created_by,
+                        creation_date,
+                        status
+                    )
                     VALUES ".implode(',', $chunk)
                 );
             }
@@ -261,7 +276,8 @@ class ProductsModel {
                 SET
                     product_description='".$product['product_description']."',
                     shortname='".trim($product['shortname'])."',
-                    /*section='".trim($product['section'])."',*/
+                    /*section=IFNULL(section, '".trim($product['section'])."'),*/
+                    packing='".trim($product['packing'])."',
                     line_id='".trim($product['prolinea'])."',
                     status=2
                 WHERE product_id='".trim($product['product_id'])."'

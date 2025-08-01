@@ -225,6 +225,22 @@ class AppModel {
                     'access_to' => array('unlogged'),
                     'visible_to' => array('unlogged')
                 )
+            ),
+            'mission'=> array(
+                'grouppath' => '',
+                'groupicon' => 'fa-sign-in',
+                'groupname' => 'Organizacional',
+                'access_to' => array('unlogged'),
+                'visible_to' => array('unlogged'),
+                'login' => array(
+                    'path' => "$home/organizational/mission",
+                    'icon' => "fa-sign-in-alt",
+                    'shortname' => "Misión",
+                    'name' => "Misión",
+                    'description' => "",
+                    'access_to' => array('unlogged'),
+                    'visible_to' => array('unlogged')
+                )
             )
         );
     }

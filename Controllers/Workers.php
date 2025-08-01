@@ -452,6 +452,7 @@ class Controller {
 
             $filter = WorkersModel::get_default_filter($path, $filter, $session);
             $filter['status_options'] = Utilities::get_status_descriptions('workers');
+            $filter['departments'] = WorkersModel::get_departments();
 
             $workers = WorkersModel::get_workers($filter);
 

@@ -114,30 +114,50 @@ class Controller {
                     break;
 
                 case 'update':
-                    if(isset($_POST['items'])) {
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['filter']['control_date_ini'] = $_POST['date_ini'];
+                            $_SESSION[$appname][$path]['filter']['control_date_end'] = $_POST['date_end'];
+                            $_SESSION[$appname][$path]['filter']['control_warehouse'] = $_POST['warehouse_id'];
+                            $_SESSION[$appname][$path]['filter']['control_product'] = $_POST['control_product'];
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['control_date_ini']);
+                            unset($_SESSION[$appname][$path]['filter']['control_date_end']);
+                            unset($_SESSION[$appname][$path]['filter']['control_warehouse']);
+                            unset($_SESSION[$appname][$path]['filter']['control_product']);
+                        }
+                    }
+
+                    if(isset($_POST['items']) && isset($_POST['index'])) {
                         $item = $_POST['items'][$_POST['index']];
 
                         InventoryControlsModel::update_inventory_control_item(
                             $_SESSION[$appname]['profile']['id'],
-                                $item['control_id'],
-                                $item['product_id'],
-                                $item['reported'],
-                                $item['details']
+                            $item['control_id'],
+                            $item['product_id'],
+                            $item['reported'],
+                            $item['details']
                         );
 
-                        echo "<script>window.location.href = '$path';</script>";
+                        echo "<script>window.location.href = '$path/update';</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['date_end'] = date('Y-m-d');
+                        $filter['warehouses'] = ProductsModel::get_warehouses($filter);
+
+                        $filter['control_date_ini'] = $_SESSION[$appname][$path]['filter']['control_date_ini'] ?? '';
+                        $filter['control_date_end'] = $_SESSION[$appname][$path]['filter']['control_date_end'] ?? date('Y-m-d');
+                        $filter['control_warehouse'] = $_SESSION[$appname][$path]['filter']['control_warehouse'] ?? '';
+                        $filter['control_product'] = $_SESSION[$appname][$path]['filter']['control_product'] ?? '';
 
                         $filter['order'] = "inventory_control_items.status, inventory_controls.control_date";
-                        $control_items = InventoryControlsModel::get_inventory_control_items($filter);
+                        $items = InventoryControlsModel::get_inventory_control_items($filter);
 
                         ControlsViews::open_container($home, $path, $group, $title);
-                        ControlsViews::form_update_inventory_control($path, $control_items);
+                        ControlsViews::form_update_inventory_control($path, $filter, $items);
                         ControlsViews::close_container();
 
                     }
@@ -147,7 +167,6 @@ class Controller {
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                    ControlsViews::pre($paths[3]);
                     InventoryControlsModel::update_inventory_control(
                         $_SESSION[$appname]['profile']['id'],
                         $paths[3]
@@ -234,6 +253,7 @@ class Controller {
 
             $filter = InventoryControlsModel::get_default_filter($path, $filter, $session);
 
+            $filter['warehouse_options'] = ProductsModel::get_warehouses($filter);
             $filter['status_options'] = Utilities::get_status_descriptions('controls');
 
             $controls = InventoryControlsModel::get_inventory_controls($filter);
@@ -251,7 +271,6 @@ class Controller {
         }
 
         return ControlsViews::output(true);
-
     }
 }
 ?>

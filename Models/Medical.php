@@ -6,7 +6,8 @@ class MedicalModel {
 
     public static function add_medical_report($created_by, $worker_id, $event_type, $start_date, $days, $diagnosis_code, $diagnosis_description, $observations, $document_code, $ips, $medic_name, $extended) {
 
-        $smdlv = 1160000/30;
+        $smmlv = 1423500;
+        $smdlv = $smmlv/30;
 
         $contract = DB::select(
             "
@@ -18,15 +19,15 @@ class MedicalModel {
 
         if ($event_type=='A.T.') {
             $days_debt = $days;
-            $payment = $contract[0]['wage']/30;
+            $payment = ($contract[0]['wage'] ?? $smmlv)/30;
             $payroll = 0;
-            $eps = $contract[0]['arl'];
+            $eps = $contract[0]['arl'] ?? 'SURA';
         }
         else {
             $days_debt = ($days>2 ? $days-2: 0);
-            $payment = ($contract[0]['wage']*2/3/30>$smdlv ? $contract[0]['wage']*2/3/30 : $smdlv);
+            $payment = (($contract[0]['wage'] ?? $smmlv)*2/3/30>$smdlv ? ($contract[0]['wage'] ?? $smmlv)*2/3/30 : $smdlv);
             $payroll = ($days>2 ? 2 : $days);
-            $eps = $contract[0]['eps'];
+            $eps = $contract[0]['eps'] ?? '';
         }
 
         DB::insert(

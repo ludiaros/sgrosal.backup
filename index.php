@@ -12,19 +12,19 @@ define('HOME', $_INFO['home']); //Proteger archivos que estan en subdirectorios,
         <title>Vivero El Rosal - SG</title>
         <!--<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.4.2/css/all.css' integrity='sha384-/rXc/GQVaYpyDdyxK+ecHPVYJSN9bmVFBvjA/9eOB+pb3F2w2N6fc5qB9Ew5yIns' crossorigin='anonymous'>-->
 
-        <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/6.5.1/css/all.css' />
+        <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['ex-path']; ?>/fontawesome/7.0.0/css/all.css' />
 
         <link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/style.css' />
         <link rel='stylesheet' type='text/css' media='print' href='<?php echo $_INFO['css-path']; ?>/print.css' />
         <!--<link rel='stylesheet' type='text/css' media='screen' href='<?php echo $_INFO['css-path']; ?>/debug.css' />-->
 
         <!-- Quill.js library -->
-        <script src="//cdn.quilljs.com/1.3.7/quill.js"></script>
-        <link href="//cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 
         <!-- Bootstrap library -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 
         <!--<script src='https://cdn.jsdelivr.net/npm/@shopify/draggable@1.0.0-beta.8/lib/draggable.bundle.js'></script>-->
         <script type='text/javascript' src='<?php echo $_INFO['js-path']; ?>/MooTools-Core-1.6.0.js'></script>

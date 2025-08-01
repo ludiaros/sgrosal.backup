@@ -195,6 +195,7 @@ class LoansModel {
                     interest,
                     balance,
                     observations,
+                    paid,
                     uuid,
                     updated_by,
                     update_date,
@@ -214,6 +215,7 @@ class LoansModel {
                     $interest,
                     $balance,
                     '$observations',
+                    TRUE,
                     '$uuid',
                     $updated_by,
                     NOW(),
@@ -241,6 +243,16 @@ class LoansModel {
             "
         );
 
+        DB::update(
+            "
+                UPDATE loan_payments
+                SET
+                    debt=$balance,
+                    balance=$balance
+                WHERE loan_payments.loan_id=$loan_id AND paid=FALSE
+            "
+        );
+
         return $payment[0] ?? null;
     }
     public static function add_payment($loan_id, $payment_date, $due_date, $period, $fee, $quantity, $penalty, $interest, $i) {
@@ -260,6 +272,7 @@ class LoansModel {
                         interest,
                         debt,
                         balance,
+                        paid,
                         status
                     )
                     VALUES (
@@ -272,6 +285,7 @@ class LoansModel {
                         $quantity * $i,
                         $quantity,
                         $quantity,
+                        FALSE,
                         165
                     )
                 "
@@ -301,8 +315,9 @@ class LoansModel {
                     observations='".htmlentities($observations)."',
                     updated_by=$updated_by,
                     update_date=NOW(),
+                    paid=TRUE,
                     status=IF(DATEDIFF('$payment_date', due_date)>5, 166, 167)
-                WHERE payment_id=$payment_id
+                WHERE payment_id=$payment_id AND $received>0
             "
         );
 
@@ -479,6 +494,7 @@ class LoansModel {
         $period = explode(' ', $loan['period']);
 
         $projection = [
+            'account_name' => $loan['account_name'],
             'loan_date' => $loan['last_extension'],
             'start_date' => $loan['start_date'],
             'document_type' => $loan['document_type'],
@@ -711,7 +727,7 @@ class LoansModel {
         self::update_payment_status($date_end);
 
         $where = "loan_payments.loan_id=$loan_id";
-        $order = "loan_payments.status ASC, loan_payments.due_date DESC, loan_payments.balance ASC";
+        $order = "loan_payments.paid ASC, loan_payments.due_date DESC, loan_payments.payment_id DESC";
 
         return DB::select(
             "

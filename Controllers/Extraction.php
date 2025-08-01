@@ -185,11 +185,12 @@ class Controller {
 
             $filter['status_options'] = Utilities::get_status_descriptions('dispatch');
 
-            $filter['department'] = array(2,3,4,5);
+            //$filter['department'] = array(2,3,4,5);
             $filter['employee'] = true;
             $workers = WorkersModel::get_workers($filter);
 
-            $filter['workers'] = isset($session[$path]['filter']['workers']) ? $session[$path]['filter']['workers'] : array(-1);
+            $worker_list = $session[$path]['filter']['workers'] ?? [];
+            $filter['workers'] = count($worker_list)>0 ? $worker_list : [-1];
             $workers_assigned = WorkersModel::get_workers($filter);
 
             $items = ReferralsModel::get_referral_items($filter);

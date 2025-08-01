@@ -1,0 +1,133 @@
+
+<div id="form_load_movements" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Sincronizar viáticos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form class="row m-0 p-0" method="POST" action="{{path}}/allowance">
+
+            <div class="col-sm-12 border">
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group input-group-sm my-2">
+                        <label class="input-group-text"><i class="fas fa-calendar-week"></i></label>
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="allowance_date_ini" value="{{filter.allowance_date_ini}}" />
+                        <input class="form-control w-auto p-0 ps-2" type="date" name="allowance_date_end" value="{{filter.allowance_date_end}}" />
+                        <label class="input-group-text"><i class="fas fa-warehouse"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="allowance_department_id">
+                            <option value="">*</option>
+                            {% for department in departments %}
+                            <option value="{{department.department_id}}" {{filter.allowance_department_id == department.department_id ? 'selected' : ''}}>
+                                {{department.department_name|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <label class="input-group-text"><i class="fas fa-folder-open"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="allowance_type_id">
+                            <option value="">*</option>
+                            {% for type in types %}
+                            <option value="{{type.type_id}}" {{filter.allowance_type_id == type.type_id ? 'selected' : ''}}>
+                                {{type.type_description|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <label class="input-group-text"><i class="fas fa-list"></i></label>
+                        <select class="form-select w-auto p-0 ps-2 pe-5" name="allowance_category_id">
+                            <option value="">*</option>
+                            {% for category in categories %}
+                            <option value="{{category.category_id}}" {{filter.allowance_category_id == category.category_id ? 'selected' : ''}}>
+                                {{category.category_description|raw}}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <button class="btn btn-sm btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button>
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
+                    </div>
+                </div>
+
+                <div style="height:30.85em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th class="text-center"><input id='check_all' type='checkbox' checked/></th>
+                                <th>ID<br/>Fecha<br/>Aprob&oacute;</th>
+                                <th>Vinculado</th>
+                                <th>Tipo - Motivo - &Aacute;rea - Detalles</th>
+                                <th class="quantity">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set i = 0 %}
+                            {% set income = 0 %}
+                            {% set outcome = 0 %}
+                            {% for allowance in allowances %}
+                            {% set income = income + allowance.income %}
+                            {% set outcome = outcome + allowance.outcome %}
+                            <tr>
+                                <td class="text-center"><input type="checkbox" name="allowances[]" value="{{allowance|json_encode()}}" checked/></td>
+                                <td>
+                                    <p class="m-0 p-0">{{allowance.movement_id}} [<a href="{{path}}/view/{{allowance.parent_id}}">{{allowance.parent_id}}</a>]</p>
+                                    <p class="m-0 p-0">{{allowance.movement_date}}</p>
+                                    <p class="m-0 p-0" title="Aprobado: {{allowance.review_date}}">{{allowance.reviewed_by}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0" title="{{allowance.requested_by}}">{{allowance.requested_by|raw}}</p>
+                                </td>
+                                <td class="text-wrap">
+                                    <div class="input-group input-group-sm m-0 p-0">
+                                        <select class="form-select w-auto m-0 p-0 ps-1 pe-4" name="type[{{allowance.movement_id}}]">
+                                            {% for type in types %}
+                                            <option value="{{type.type_id}}" {{allowance.type_id == type.type_id ? 'selected' : ''}}>
+                                                {{type.type_description|raw}}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <select class="form-select w-auto m-0 p-0 ps-1 pe-4" name="category[{{allowance.movement_id}}]">
+                                            {% for category in categories %}
+                                            <option value="{{category.category_id}}" {{allowance.category_id == category.category_id ? 'selected' : ''}}>
+                                                {{category.category_description|raw}}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <select class="form-select w-auto m-0 p-0 ps-1 pe-4" name="department[{{allowance.movement_id}}]">
+                                            {% for department in departments %}
+                                            <option value="{{department.department_id}}" {{allowance.department_id == department.department_id ? 'selected' : ''}}>
+                                                {{department.department_name|raw}}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <input class="form-control w-auto m-0 p-0 px-1" type="text" name="details[{{allowance.movement_id}}]" size="30" placeholder="Detalles..." value="{{allowance.details|raw|upper}}" />
+                                    </div>
+                                </td>
+                                <td class="quantity {{(allowance.income - allowance.outcome) >= 0 ? 'income' : 'outcome'}}">
+                                    $ {{(allowance.income - allowance.outcome)|number_format(0, ',', '.')}}
+                                </td>
+                            </tr>
+                            {% set i = i+1 %}
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="sticky-bottom z-3">
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th class="text-end">TOTAL</th>
+                                <th class="quantity {{(income >= outcome) ? 'income' : 'outcome'}}">$ {{(income - outcome)|number_format(0, ',', '.')}}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-primary" name="action" value="SYNC"><i class="fas fa-rotate"></i> CARGAR</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

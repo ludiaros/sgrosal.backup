@@ -23,7 +23,6 @@
                         <tbody>
                             {% set id = -1 %}
                             {% for partial in partials %}
-                            {% if (partial.received < partial.quantity) %}
                             {% if (id != partial.partial_id) %}
                             {% set id = partial.partial_id %}
                             <tr style="border-top:5px solid silver;">
@@ -63,7 +62,6 @@
                                     {% endfor %}
                                 </td>
                             </tr>
-                            {% endif %}
                             {% endfor %}
                         </tbody>
                     </table>

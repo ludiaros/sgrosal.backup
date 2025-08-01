@@ -3,6 +3,18 @@
         <div class="input-group input-group-sm">
             <input class="form-control w-auto" type="text" name="keyword" size='30' placeholder='ID/Nombre trabajador...' value="{{filter.keyword}}" />
 
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Área</button>
+            <ul class="dropdown-menu p-0">
+                {% for department in filter.departments %}
+                <li class="p-2 border-bottom">
+                    <input type="checkbox" name="department[]" value="{{department.department_id}}" {{(department.department_id in filter.department ? 'checked' : '')}} />
+                    <i class="fas {{option.icon}}"></i>
+                    {{department.department_name|raw}}
+                </li>
+                {% endfor %}
+                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
+            </ul>
+
             <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
             <ul class="dropdown-menu p-0">
                 {% for option in filter.status_options %}

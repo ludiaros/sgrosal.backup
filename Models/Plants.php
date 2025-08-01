@@ -254,7 +254,7 @@ class PlantsModel {
                 FROM manager_rosal.producto
                 LEFT JOIN manager_rosal.talla ON tllcodigo=protalla
                 WHERE prolinea IN ('20', '26', '33', '40') AND proactivo>0
-                ORDER BY product_description, packing;
+                ORDER BY product_description, packing DESC;
             "
         );
 
@@ -286,8 +286,6 @@ class PlantsModel {
                 WHERE product_id='".$plant['product_id']."'
             ";
         }
-
-        DB::set_debug(true);
 
         DB::insert(
             "

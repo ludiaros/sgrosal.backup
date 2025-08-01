@@ -44,7 +44,7 @@
                             </tr>
                             {% set balance = balance.total %}
                             {% for movement in movements %}
-                            {% set balance = balance + ((movement.income - movement.outcome) * movement.paid) %}
+                            {% set balance = balance + ((movement.income - movement.outcome) * (movement.category_id==29 ? 1 : movement.paid)) %}
                             <tr>
                                 <td class="text-nowrap">
                                     <p class="m-0 p-0">{{movement.movement_id}}</p>

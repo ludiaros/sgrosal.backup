@@ -97,6 +97,8 @@ a.redirect { color: #198754 !important;}
 .enable { color:#009900 !important; }
 .disabled { color:#AA0000 !important; }
 .disable { color:#A0A0A0 !important; }
+.on { color:#009900 !important; }
+.off { color:#A0A0A0 !important; }
 .warning { color:#FF9966 !important; }
 
 .income { color:#006600 !important; }
@@ -928,9 +930,10 @@ div.cv section { margin-bottom:1.5em; }
 
 @media only screen and (max-width: 820px) {
 
-    /*body * { margin:0; padding:0; font:normal 12pt Cantarell, Arial, Sans; }
+    main > section > div { zoom:80%; overflow-x:scroll !important; }
+    main > section > form#filter { zoom:75%; }
 
-    div.section-content { text-align:center; }
+    /*div.section-content { text-align:center; }
     h1.section-title { margin-top:25px; }
     a.section-item { display:block; margin:10px; background:#FCFCFC; border:1px solid #eeeeee; border-radius:5px; }
     img.section-icon { margin:25px 5px 25px 5px; width:64px; vertical-align:middle; }
@@ -965,6 +968,18 @@ div.cv section { margin-bottom:1.5em; }
     main > div.card-list { max-height:calc(100% - 142px); overflow:auto; }
     main > div.card-list.complete { max-height:calc(100% - 102px); overflow:auto; }
     main > div.form-action { max-height:calc(100% - 24px); overflow:auto; }
+
+    section > div.main-content { overflow-x:scroll !important; border:1px solid red; }
+
+    table { font-size:0.9em; }
+
+    input[type=text] { max-width:22.5em; }
+    textarea { max-width:22.5em; }
+
+    .description { word-wrap:normal !important; }
+
+    footer { font-size:1.05em; }
+    footer { display:inline-block; position:fixed; bottom:0.5em; left:0.5em; }
 
     /*form fieldset { margin:0 auto; padding:5px; width:auto; }
     form img.photo { margin:0 auto; text-align:center; }

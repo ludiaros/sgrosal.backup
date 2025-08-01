@@ -1,0 +1,56 @@
+<div id="form_stock_order" class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Listar objetivos
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <div class="row m-0 p-0">
+            <div class="col-sm-12 border">
+                <div style="height:34.45em; overflow-y:scroll;">
+                    <table class="table table-sm table-hover">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th></th>
+                                <th>Vendedor</th>
+                                <th>Bodega</th>
+                                <th>Fecha <br/>creaci&oacute;n</th>
+                                <th>Fecha <br>actualizaci&oacute;n</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for sale_goal in sales_goals %}
+                            <tr>
+                                <td class="text-center"><span class="badge rounded-circle status {{sale_goal.class}}" title="{{sale_goal.title}}"><i class="fas {{sale_goal.icon}}"></i></span></td>
+                                <td>
+                                    <p class="m-0 p-0" title="Vendedor: {{sale_goal.salesman_name}}">
+                                        {{sale_goal.salesman_name}}
+                                    </p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0" title="Bodega: {{sale_goal.warehouse_name}}">
+                                        {{sale_goal.warehouse_name}}
+                                    </p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0" title="Fecha creación: {{sale_goal.created_at}}">{{sale_goal.created_at|date('Y-m-d')}}</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0" title="Fecha actualización: {{sale_goal.updated_at}}">{{sale_goal.updated_at|date('Y-m-d')}}</p>
+                                </td>
+                                <td class="actions text-nowrap">
+                                    <a class="btn btn-sm btn-outline-dark p-1 py-0 local edit" href="{{path}}/edit/{{sale_goal.sales_goals_id}}" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

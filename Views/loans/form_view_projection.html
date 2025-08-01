@@ -1,5 +1,5 @@
 <div class="printable printable-lg">
-    <h1 style="font-size:1.5em !important;">FONDO DE EMPLEADOS</h1>
+    <h1 style="font-size:1.5em !important;">{{projection.account_name|replace({'CAJA ': ''})}}</h1>
     <br/><label class="small">Nro. Doc.: </label>{{projection.document_type}} {{projection.document_number}}
     <br/><label class="small">Nombre: </label>{{projection.name|raw}}
     <br/><label class="small">Capital: </label><span class="quantity warning">$ {{projection.balance|number_format(0, ',', '.')}}</span>
@@ -49,6 +49,7 @@
         </tbody>
         <tfoot>
             <tr>
+                <th></th>
                 <th></th>
                 <th class="text-end fw-bold">TOTAL</th>
                 <th class="text-end fw-bold">$ {{received|number_format(0, ',', '.')}}</th>

@@ -1,0 +1,9 @@
+<div class='global-actions position-fixed bottom-0 end-0 mx-2 my-1'>
+    {% for action in actions %}
+    {% if action.type == 'global' %}
+    <a class='btn btn-lg btn-primary rounded-circle border-0 p-2 fs-5 global {{ action.action_class }}' href="{{action.action_path|replace({"return $path.'": path, "';": '' })}}" title='{{ action.action_title }}'>
+        <i class='fas {{ action.action_icon }}'></i>
+    </a>
+    {% endif %}
+    {% endfor %}
+</div>

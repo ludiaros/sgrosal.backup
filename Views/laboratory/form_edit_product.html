@@ -1,0 +1,88 @@
+<div class="card">
+    <div class="card-title text-start fw-bold bg-secondary bg-gradient bg-opacity-10 border-bottom m-0 p-2">
+        <a class="btn btn-sm btn-dark back py-0" title="Ir atrás"><i class="fas fa-chevron-left action back"></i></a>
+        Agregar producto
+    </div>
+
+    <div class="card-body grid m-0 p-0">
+        <form id="form_add_product_section" class="row m-0 p-0" method="POST" action="{{path}}/edit">
+
+            <input type="hidden" name="product_id" value="{{product.product_id}}" />
+            <input type="hidden" name="old_quantity" value="{{product.quantity}}" />
+
+            <div class="col-sm-5 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-boxes-stacked"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="50" value="[{{product.product_id}}] {{product.product_description}}" readonly />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text"><i class="fas fa-table"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="text" size="6" name="section" value="{{product.section}}" readonly />
+                    </div>
+                </div>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-hashtag"></i></label>
+                        <input class="form-control p-0 ps-2 pe-1" type="number" min="0" max="999999999" name="quantity" value="{{product.quantity}}" placeholder="Cantidad..." />
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-comment"></i></label>
+                        <textarea class="form-control p-0 px-2" name="details" rows="2" cols="50" placeholder="Detalles...">{{product.details}}</textarea>
+                    </div>
+                </div>
+
+                <br/>
+
+                <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
+                    <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo"></i> ACTUALIZAR</button>
+                </div>
+            </div>
+
+            <div class="col-sm-7 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Productos</h2>
+
+                <div style="height:34em; overflow-y:scroll;">
+                    <table class="printable table table-striped table-hover m-0 p-2">
+                        <thead class="text-uppercase">
+                            <tr class="sticky-top z-3">
+                                <th>C&oacute;digo<br/>Descripci&oacute;n</th>
+                                <th>Secci&oacute;n<br/>Detalles</th>
+                                <th class="text-end">Unidades</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for section in sections %}
+                            <tr>
+                                <td>
+                                    <p class="m-0 p-0">{{section.product_id}}</p>
+                                    <p class="m-0 p-0">{{section.shortname}} [{{section.packing}}]</p>
+                                </td>
+                                <td>
+                                    <p class="m-0 p-0">{{section.section}}</p>
+                                    <p class="m-0 p-0 description description-md" title="{{section.details}}">{{section.details}}</p>
+                                </td>
+                                <td class="quantity">{{section.quantity}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

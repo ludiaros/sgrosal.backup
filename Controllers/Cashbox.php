@@ -105,18 +105,18 @@ class Controller {
                         if (in_array($_POST['action'],  ['SAVE', 'PRINT'])) {
                             if ($_POST['department_id']!=0) {
                                 $movements = CashboxModel::add_movement(
-                                    $_SESSION[$appname]['profile']['id'],   //created_by
-                                    null,                                   //parent_id
-                                    $_POST['movement_date'],                //movement_date
-                                    $_POST['worker_id'],                    //worker_id
-                                    $_POST['cashbox_id'],                   //cashbox_id
-                                    $_POST['bank_id'],                      //bank_id
-                                    '',                                     //reference_type
-                                    '',                                     //reference_id
-                                    $_POST['department_id'],                //department_id
-                                    $_POST['cash_reg_id'],                  //cash_reg_id
-                                    isset($_POST['as_note']) ?? null,       //as_note
-                                    $_SESSION[$appname][$path]['movements'] //movements
+                                    $_SESSION[$appname]['profile']['id'],           //created_by
+                                    null,                                           //parent_id
+                                    $_POST['movement_date'],                        //movement_date
+                                    $_POST['worker_id'],                            //worker_id
+                                    $_POST['cashbox_id'],                           //cashbox_id
+                                    $_POST['bank_id'],                              //bank_id
+                                    '',                                             //reference_type
+                                    '',                                             //reference_id
+                                    $_POST['department_id'],                        //department_id
+                                    $_POST['cash_reg_id'],                          //cash_reg_id
+                                    isset($_POST['as_note']) ?? null,               //as_note
+                                    $_SESSION[$appname][$path]['movements'] ?? []   //movements
                                 );
                                 if ($movements!=null && count($movements)>0) {
                                     $_SESSION[$appname][$path]['alerts'][] = [
@@ -200,6 +200,7 @@ class Controller {
                                 $_POST['address'],
                                 $_POST['phone'],
                                 $_POST['email'],
+                                $_POST['with_fund'] ?? false,
                                 $_POST['user_type']
                             );
                         }
@@ -211,7 +212,8 @@ class Controller {
                                 $_POST['photo'],
                                 $_POST['address'],
                                 $_POST['phone'],
-                                $_POST['email']
+                                $_POST['email'],
+                                $_POST['with_fund'] ?? false
                             );
                         }
                         echo "<script>window.history.go(-1);</script>";
@@ -219,8 +221,11 @@ class Controller {
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
                         $filter['user_type'] = 'external';
-                        $filter['status'] = array(2);
+                        $filter['status'] = [2];
+                        $filter['order'] = "user_data.creation_date DESC";
+
                         $users = UsersModel::get_user_data($filter);
 
                         $document_types = UsersModel::get_document_types();
@@ -235,6 +240,65 @@ class Controller {
                         CashboxViews::open_container($home, $path, $group, $title);
                         CashboxViews::form_add_user($path, $user, $document_types, $users);
                         CashboxViews::close_container();
+                    }
+                    break;
+
+                case 'allowance':
+
+                    if (isset($_POST['action'])) {
+                        if ($_POST['action']=='SYNC') {
+                            $movements = CashboxModel::sync_allowances(
+                                $_POST['allowances'],
+                                $_POST['department'],
+                                $_POST['type'],
+                                $_POST['category'],
+                                $_POST['details']
+                            );
+
+                            CashboxModel::update_allowance_movements($_SESSION[$appname]['profile']['id'], $movements);
+                        }
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['filter']['allowance_date_ini'] = $_POST['allowance_date_ini'];
+                            $_SESSION[$appname][$path]['filter']['allowance_date_end'] = $_POST['allowance_date_end'];
+                            $_SESSION[$appname][$path]['filter']['allowance_department_id'] = $_POST['allowance_department_id'];
+                            $_SESSION[$appname][$path]['filter']['allowance_type_id'] = $_POST['allowance_type_id'];
+                            $_SESSION[$appname][$path]['filter']['allowance_category_id'] = $_POST['allowance_category_id'];
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['allowance_date_ini']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_date_end']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_department_id']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_type_id']);
+                            unset($_SESSION[$appname][$path]['filter']['allowance_category_id']);
+                        }
+                        echo "<script>window.location.href = '$path/allowance';</script>";
+                    }
+                    else {
+                        $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                        $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
+                        $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+
+                        $filter['module'] = 'cashbox';
+                        $filter['status'] = [2];
+                        $departments = WorkersModel::get_departments();
+                        $types = CashboxModel::get_movement_types();
+                        $categories = CashboxModel::get_movement_categories($filter);
+
+                        $filter['allowance_date_ini'] = $_SESSION[$appname][$path]['filter']['allowance_date_ini'] ?? '';
+                        $filter['allowance_date_end'] = $_SESSION[$appname][$path]['filter']['allowance_date_end'] ?? '';
+                        $filter['allowance_department_id'] = $_SESSION[$appname][$path]['filter']['allowance_department_id'] ?? '';
+                        $filter['allowance_type_id'] = $_SESSION[$appname][$path]['filter']['allowance_type_id'] ?? '';
+                        $filter['allowance_category_id'] = $_SESSION[$appname][$path]['filter']['allowance_category_id'] ?? '';
+                        $allowances = CashboxModel::get_reviewed_allowance($filter);
+
+                        CashboxViews::form_sync_allowance(
+                            $path,
+                            $filter,
+                            $departments,
+                            $types,
+                            $categories,
+                            $allowances
+                        );
                     }
                     break;
 
@@ -620,6 +684,14 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'review':
+                    CashboxModel::review_movement(
+                        $_SESSION[$appname]['profile']['id'],
+                        $paths[3]
+                    );
+                    echo "<script>window.location.href = '$path';</script>";
+                    break;
+
                 case 'invoice':
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='SAVE') {
@@ -686,7 +758,7 @@ class Controller {
                     break;
 
                 case 'delete':
-                    CashboxModel::delete_movement($paths[3]);
+                    CashboxModel::delete_movement($_SESSION[$appname]['profile']['id'], $paths[3]);
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
@@ -704,6 +776,7 @@ class Controller {
                     $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
                     $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
                     $filter['status']       = [120, 121, 122];
+                    //$filter['includes']     = [43375];
                     $filter['showall']      = false;
 
                     $filter['order'] = "cashbox_accounts.priority";
@@ -782,15 +855,7 @@ class Controller {
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-            $filter['linked_id']    = isset($session[$path]['filter']['linked_id'])     ? $session[$path]['filter']['linked_id']    : '';
-            $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [120, 121, 122];
-            $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-            $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
-            $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
-            $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
-            $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
-            $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
-            $filter['showall']      = isset($session[$path]['filter']['showall'])       ? $session[$path]['filter']['showall']      : false;
+            $filter = CashboxModel::get_default_filter($path, $filter, $session);
 
             $filter['status_options'] = Utilities::get_status_descriptions('cashbox');
             $filter['workers'] = CashboxModel::get_workers_used($filter);

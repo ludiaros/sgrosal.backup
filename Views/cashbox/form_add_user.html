@@ -92,6 +92,20 @@
 
                 <br/>
 
+                <div class="d-inline-flex flex-row gap-2">
+                    <div class="input-group my-2">
+                        <label class="input-group-text text-secondary"><i class="fas fa-piggy-bank"></i></label>
+                        <div class="form-control w-auto p-0 px-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="with_fund" name="with_fund" {{user.exemployee ? 'checked' : ''}} >
+                                <label class="form-check-label" for="with_fund">Agregar a fondo de empleados</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <br/>
+
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     {% if (user != null) %}
                     <button class="btn btn-sm btn-success" name="action" value="UPDATE"><i class="fas fa-redo"></i> ACTUALIZAR</button>

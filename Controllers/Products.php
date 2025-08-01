@@ -73,7 +73,7 @@ class Controller {
                                 $_POST['observations']
                             );
                         }
-                        //echo "<script>window.history.go(-1);</script>";
+                        echo "<script>window.history.go(-1);</script>";
                     }
                     else {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
