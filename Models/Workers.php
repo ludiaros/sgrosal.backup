@@ -309,6 +309,32 @@ class WorkersModel {
         );
     }
 
+    public static function add_affiliated_relative($worker_id, $document_number, $name, $genre, $relationship, $birthday) {
+
+        DB::insert(
+            "
+                INSERT INTO worker_affiliated_relatives (
+                    worker_id,
+                    document_number,
+                    name,
+                    genre,
+                    relationship,
+                    birthday,
+                    status
+                )
+                VALUES (
+                    $worker_id,
+                    '$document_number',
+                    '".htmlentities($name)."',
+                    '$genre',
+                    '$relationship',
+                    '$birthday',
+                    2
+                )
+            "
+        );
+    }
+
     public static function edit_worker($user_data_id, $document_type, $document_number, $name, $address, $city, $phones, $email, $driver_license, $marital_status, $profile, $photo) {
 
         DB::update(
@@ -350,6 +376,24 @@ class WorkersModel {
                     end_date=".($end_date!='' ? "'$end_date'" : "NULL").",
                     wage=$wage
                 WHERE contract_id=$contract_id
+            "
+        );
+    }
+
+    public static function edit_worker_profile($pro_id, $position, $supervisor, $objectives, $functions, $formation, $experience, $competences) {
+
+        DB::update(
+            "
+                UPDATE worker_profiles
+                SET
+                    position='$position',
+                    supervisor='$supervisor',
+                    objectives='$objectives',
+                    functions='$functions',
+                    formation='$formation',
+                    experience='$experience',
+                    competences='$competences'
+                WHERE pro_id=$pro_id
             "
         );
     }
@@ -470,6 +514,17 @@ class WorkersModel {
         DB::delete(
             "
                 DELETE FROM worker_relatives
+                WHERE rel_id=$rel_id
+            "
+        );
+    }
+
+    public static function delete_affiliated_relative($rel_id) {
+
+        DB::update(
+            "
+                UPDATE worker_affiliated_relatives
+                SET status=1
                 WHERE rel_id=$rel_id
             "
         );
@@ -669,6 +724,54 @@ class WorkersModel {
                 FROM worker_relatives
                 WHERE $where
                 ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_affiliated_relatives($filter) {
+
+        $where = "1";
+        $order = "worker_affiliated_relatives.name ASC";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_affiliated_relatives.status != 1 AND worker_affiliated_relatives.worker_id=".$filter['worker_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    worker_affiliated_relatives.rel_id, worker_affiliated_relatives.worker_id,worker_affiliated_relatives.document_number,
+                    worker_affiliated_relatives.name, worker_affiliated_relatives.genre, worker_affiliated_relatives.relationship,
+                    worker_affiliated_relatives.birthday, user_data.user_data_id
+                FROM worker_affiliated_relatives
+                LEFT JOIN user_data ON user_data.user_data_id=worker_affiliated_relatives.worker_id
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_worker_profile($filter) {
+
+        $where = "1";
+
+        if ($filter!=null) {
+            if (isset($filter['worker_id']) && $filter['worker_id']!=='') {
+                $where .= " AND worker_profiles.status != 1 AND worker_profiles.worker_id=".$filter['worker_id']."";
+            }
+        }
+
+        return DB::select(
+            "
+                SELECT
+                    worker_profiles.pro_id, worker_profiles.worker_id, worker_profiles.position, worker_profiles.supervisor, worker_profiles.objectives,
+                    worker_profiles.functions, worker_profiles.formation, worker_profiles.experience, worker_profiles.competences, worker_profiles.status,
+                    user_data.user_data_id
+                FROM worker_profiles
+                LEFT JOIN user_data ON user_data.user_data_id=worker_profiles.worker_id
+                WHERE $where
             "
         );
     }

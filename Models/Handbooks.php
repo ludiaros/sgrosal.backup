@@ -4,7 +4,7 @@ require_once(file_exists("Models/Utilities.php") ? "Models/Utilities.php" : "../
 
 class HandbooksModel {
 
-    public static function add_handbook($created_by, $department_id, $position_name, $handbook_title, $handbook_description) {
+    public static function add_handbook($created_by, $department_id, $position_name, $handbook_title, $handbook_description, $access_to) {
 
         return DB::insert(
             "
@@ -15,6 +15,7 @@ class HandbooksModel {
                     handbook_description,
                     created_by,
                     creation_date,
+                    access_to,
                     status
                 )
                 VALUES (
@@ -24,6 +25,7 @@ class HandbooksModel {
                     '".htmlentities($handbook_description)."',
                     $created_by,
                     NOW(),
+                    '".htmlentities($access_to)."',
                     110
                 )
             "

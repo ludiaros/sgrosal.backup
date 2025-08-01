@@ -2,8 +2,8 @@
 class DB {
 
     private static $host = "localhost:3307";
-    private static $user = "sgrosal";
-    private static $pass = "SGRosal.DB.2021";
+    private static $user = "root";
+    private static $pass = "";
     private static $db = "sgrosal";
     private static $debug = false;
     private static $log_file = __DIR__."/db.log";
@@ -78,7 +78,9 @@ class DB {
             self::$connection->rollback();
         }
 
-        self::$connection->close();
+        if (isset(self::$connection->server_info)) {
+            self::$connection->close();
+        }
     }
 
     public static function execute_sql($command) {
