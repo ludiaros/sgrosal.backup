@@ -5,6 +5,7 @@ class DB {
     private static $user = "sgrosal";
     private static $pass = "SGRosal.DB.2021";
     private static $db = "sgrosal";
+
     private static $debug = false;
     private static $log_file = __DIR__."/db.log";
 
