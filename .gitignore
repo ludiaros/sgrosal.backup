@@ -1,9 +1,9 @@
 api.log
 output.log
 todo.log
-/export
-/vendor
-/uploads
+/export/
+/vendor/
+/uploads/
 apitest.php
 /Config/DB.php
 /Config/db.log
