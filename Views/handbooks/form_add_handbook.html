@@ -52,6 +52,30 @@
                     <button class="btn btn-sm btn-success" name="action" value="CREATE"><i class="fas fa-plus button create"></i> AGREGAR</button>
                 </div>
             </div>
+
+            <div class="col-sm-6 border">
+                <h2 class="fs-6 border-bottom fw-semibold">Usuarios</h2>
+                <div class="d-flex align-items-start flex-wrap">
+                    {% for user in users %}
+                    <div class="form-check form-switch d-flex align-items-center">
+                        <input class="form-check-input me-2" type="checkbox" role="switch" value="{{ user.username }}" id="checkbox-{{ user.user_data_id }}" name="access_to[]">
+                        <label class="form-check-label fixed-width-label" for="checkbox-{{ user.user_data_id }}">{{ user.username|raw }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <br>
+
+                <h2 class="fs-6 border-bottom fw-semibold">Roles</h2>
+                <div class="d-flex flex-wrap">
+                    {% for user in users %}
+                    <div class="form-check form-switch d-inline-flex align-items-center">
+                        <input class="form-check-input me-2" type="checkbox" role="switch" value="{{ user.role_name }}" id="checkbox-{{ user.role_name }}" name="access_to[]">
+                        <label class="form-check-label fixed-width-label" for="checkbox-{{ user.role_name }}">{{ user.role_name|raw }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
         </form>
     </div>
 </div>

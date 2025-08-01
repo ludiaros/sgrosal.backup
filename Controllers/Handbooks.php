@@ -9,6 +9,7 @@ class Controller {
         include_once("./Models/Utilities.php");
         include_once("./Models/Handbooks.php");
         include_once("./Models/Workers.php");
+        include_once("./Models/Users.php");
         include_once("./Views/Handbooks.php");
 
         $path = $module['path'];
@@ -47,12 +48,14 @@ class Controller {
                 case 'add':
                     if (isset($_POST['action'])) {
                         if ($_POST['department_id']!=0) {
+                            $access_to = isset($_POST['access_to']) ? implode(',', $_POST['access_to']) : '';
                             $status = HandbooksModel::add_handbook(
                                 $_SESSION[$appname]['profile']['id'],
                                 $_POST['department_id'],
                                 $_POST['position_name'],
                                 $_POST['handbook_title'],
-                                $_POST['handbook_description']
+                                $_POST['handbook_description'],
+                                $access_to
                             );
 
                             if ($status) {
@@ -75,9 +78,10 @@ class Controller {
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
                         $departments = WorkersModel::get_departments();
+                        $users = UsersModel::get_user_accounts();
 
                         HandbooksViews::open_container($home, $path, $group, $title);
-                        HandbooksViews::form_add_handbook($path, $departments);
+                        HandbooksViews::form_add_handbook($path, $departments, $users);
                         HandbooksViews::close_container();
                     }
                     break;
