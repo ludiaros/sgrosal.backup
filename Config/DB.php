@@ -1,7 +1,7 @@
 <?php
 class DB {
 
-    private static $host = "localhost";
+    private static $host = "localhost:3307";
     private static $user = "root";
     private static $pass = "";
     private static $db = "sgrosal";
@@ -78,7 +78,9 @@ class DB {
             self::$connection->rollback();
         }
 
-        self::$connection->close();
+        if (isset(self::$connection->server_info)) {
+            self::$connection->close();
+        }
     }
 
     public static function execute_sql($command) {
