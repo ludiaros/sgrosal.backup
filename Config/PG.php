@@ -13,26 +13,26 @@ class PG {
     private static $settings = [
         'ROSAL' => [
             'host' => "192.168.2.180",
-            'user' => "Qsoft",
-            'pass' => "05740574",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
             'db' => "postgres"
         ],
         'SJYBT' => [
             'host' => "192.168.2.180",
-            'user' => "Qsoft",
-            'pass' => "05740574",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
             'db' => "postgres"
         ],
         'SISANT' => [
             'host' => "192.168.2.185",
-            'user' => "Qsoft",
-            'pass' => "05740574",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
             'db' => "postgres"
         ],
         'JAZMIN' => [
             'host' => "192.168.2.7",
-            'user' => "Qsoft",
-            'pass' => "05740574",
+            'user' => "mng_dataview",
+            'pass' => "vistasrosal*",
             'db' => "postgres"
         ]
     ];
@@ -51,15 +51,15 @@ class PG {
 
     private static function connect($server) {
 
-        self::$connection = pg_connect(
+        self::$connection = @pg_connect(
             "host=".self::$settings[$server]['host']."
             dbname=".self::$settings[$server]['db']."
             user=".self::$settings[$server]['user']."
             password=".self::$settings[$server]['pass']
         );
 
-        if (!self::$connection) {
-            throw(new PostgresException("Connection failed: ".pg_last_error(self::$connection)));
+        if (self::$connection === FALSE) {
+            throw(new PostgresException("Connection failed: ".pg_last_error()));
         }
     }
 
