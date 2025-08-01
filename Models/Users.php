@@ -38,7 +38,7 @@ class UsersModel {
                     '$phone',
                     '$email',
                     '$user_type',
-                    ".($with_fund ? 'TRUE' : 'FALSE')."
+                    ".($with_fund ? 'TRUE' : 'FALSE').",
                     $is_employee,
                     $is_provider,
                     $created_by,

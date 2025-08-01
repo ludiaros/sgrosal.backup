@@ -379,6 +379,7 @@ class CashboxModel {
             $updates[] = "
                 UPDATE movements
                 SET
+                    movement_date='".date('Y-m-d')."',
                     department_id=".$movement['department_id'].",
                     type_id=".$movement['type_id'].",
                     category_id=".$movement['category_id'].",

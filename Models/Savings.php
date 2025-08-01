@@ -94,33 +94,6 @@ class SavingsModel {
         );
 
         if ($status===true) {
-            /*$investment = DB::select(
-                "
-                    SELECT
-                        fund_investments.investment_id,
-                        fund_investments.account_id, fund_investments.investment_date, fund_investments.observations,
-                        fund_investments.income,
-                        total.balance,
-                        user_data.user_data_id, user_data.document_type, user_data.document_number, user_data.name,
-                        cashbox_accounts.cashbox_id, cashbox_accounts.account_id, cashbox_accounts.account_name,
-                        user_data.address, user_data.phone
-                    FROM fund_investments
-                    INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
-                    LEFT JOIN cashbox_accounts ON cashbox_accounts.cashbox_id=fund_investments.account_id
-                    LEFT JOIN (
-                        SELECT worker_id, (SUM(income)+SUM(revenue)-SUM(outcome)) AS balance
-                        FROM fund_investments
-                        WHERE investment_date<='$investment_date'
-                        GROUP BY worker_id
-                    ) AS total ON total.worker_id=user_data.document_number
-                    WHERE
-                        fund_investments.investment_date='$investment_date' AND
-                        fund_investments.worker_id='$worker_id' AND
-                        fund_investments.category_id=$category_id AND
-                        fund_investments.observations='".htmlentities($observations)."' AND
-                        fund_investments.creation_date='$creation_date'
-                "
-            )[0];*/
 
             return self::get_investment($uuid, 'uuid')[0] ?? null;
         }

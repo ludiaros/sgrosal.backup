@@ -99,7 +99,7 @@ class InventoryControlsModel {
             ",
             $server
         );
-        $expected = $item[0]['pbdexiste'];
+        $expected = $item[0]['pbdexiste'] ?? 0;
 
         DB::update(
             "

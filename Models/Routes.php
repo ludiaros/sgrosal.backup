@@ -58,7 +58,7 @@ class RoutesModel {
         DB::update(
             "
                 UPDATE routes
-                SET plate='$plate', driver='$driver'
+                SET plate='$plate', driver_id='$driver'/*, driver='$driver'*/
                 WHERE routes.route_id=$route_id
             "
         );
@@ -68,14 +68,11 @@ class RoutesModel {
 
         DB::delete(
             "
-                DELETE FROM routes
-                WHERE routes.route_id=$route_id
-            "
-        );
-        DB::delete(
-            "
-                DELETE FROM route_referrals
-                WHERE route_referrals.route_id=$route_id
+                DELETE routes, route_referrals
+                FROM routes, route_referrals
+                WHERE
+                    routes.route_id=route_referrals.route_id AND
+                    route_referrals.route_id=$route_id
             "
         );
     }
@@ -112,7 +109,7 @@ class RoutesModel {
                 SELECT
                     routes.route_id,
                     routes.dispatch_date, routes.route_name,
-                    routes.plate, routes.driver,
+                    routes.plate, IFNULL(user_data.name, routes.driver) AS driver,
                     GROUP_CONCAT(CONCAT(' [', route_referrals.route_order, '] ', referrals.referral_id, ' - ', clients.client_name) ORDER BY route_referrals.route_order SEPARATOR '!') AS clients,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM routes
@@ -123,6 +120,7 @@ class RoutesModel {
                     referrals.zone_id=route_referrals.zone_id
                 LEFT JOIN zones ON zones.zone_id=referrals.zone_id
                 LEFT JOIN clients ON clients.client_id=referrals.client_id AND clients.zone_id=referrals.zone_id
+                LEFT JOIN user_data ON user_data.user_data_id=routes.driver_id
                 LEFT JOIN status_descriptions ON status_descriptions.status=routes.status
                 WHERE $where
                 GROUP BY route_referrals.route_id
