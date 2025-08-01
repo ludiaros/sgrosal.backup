@@ -1,4 +1,3 @@
-db.log
 api.log
 output.log
 todo.log
@@ -7,4 +6,6 @@ vendor/
 uploads/
 apitest.php
 Config/DB.php
+Config/db.log
 Config/PG.php
+Config/pg.log
