@@ -6,3 +6,5 @@ export/
 vendor/
 uploads/
 apitest.php
+Config/DB.php
+Config/PG.php
