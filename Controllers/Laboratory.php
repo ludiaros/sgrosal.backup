@@ -95,13 +95,19 @@ class Controller {
                     break;
 
                 case 'transfer':
-                    if (isset($paths[3]) && $paths[3]=='delete') {
-                        LaboratoryModel::delete_product_movement(
-                            $_SESSION[$appname]['profile']['role'],
-                            $_SESSION[$appname]['profile']['id'],
-                            $paths[4]
-                    );
-                        echo "<script>window.history.go(-1);</script>";
+                    if (isset($paths[3])) {
+                        if ($paths[3]=='delete') {
+                            LaboratoryModel::delete_product_movement(
+                                $_SESSION[$appname]['profile']['role'],
+                                $_SESSION[$appname]['profile']['id'],
+                                $paths[4]
+                            );
+                            echo "<script>window.history.go(-1);</script>";
+                        }
+                        else {
+                            $_SESSION[$appname][$path]['filter']['movement_product'] = $paths[3];
+                            $_SESSION[$appname][$path]['filter']['movement_section'] = $paths[4] ?? '';
+                        }
                     }
 
                     if (isset($_POST['action'])) {
@@ -132,6 +138,7 @@ class Controller {
                             $_SESSION[$appname][$path]['filter']['movement_date_ini'] = $_POST['movement_date_ini'];
                             $_SESSION[$appname][$path]['filter']['movement_date_end'] = $_POST['movement_date_end'];
                             $_SESSION[$appname][$path]['filter']['movement_product'] = $_POST['movement_product'];
+                            $_SESSION[$appname][$path]['filter']['movement_section'] = $_POST['movement_section'];
                             echo "<script>window.location.href = '$path/transfer';</script>";
                         }
                         if ($_POST['action']=='CLEAR') {
@@ -139,6 +146,7 @@ class Controller {
                             unset($_SESSION[$appname][$path]['filter']['movement_date_ini']);
                             unset($_SESSION[$appname][$path]['filter']['movement_date_end']);
                             unset($_SESSION[$appname][$path]['filter']['movement_product']);
+                            unset($_SESSION[$appname][$path]['filter']['movement_section']);
                             echo "<script>window.location.href = '$path/transfer';</script>";
                         }
                     }
