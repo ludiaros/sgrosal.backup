@@ -4,8 +4,7 @@
             <thead class="text-uppercase">
                 <tr class="sticky-top z-3">
                     <th></th>
-                    <th>C&oacute;digo</th>
-                    <th>Descripci&oacute;n</th>
+                    <th>C&oacute;digo<br/>Descripci&oacute;n</th>
                     <th>Secci&oacute;n</th>
                     <th>Actualizó<br/>Última observación</th>
                     <th class="text-end">Unidades</th>
@@ -24,8 +23,6 @@
                     <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
                     <td>
                         <p class="m-0 p-0">{{product.product_id}}</p>
-                    </td>
-                    <td>
                         <p class="m-0 p-0">{{product.product_description}} [{{product.packing}}] <i class="fas fa-circle-info" title="{{product.shortname}}"></i></p>
                     </td>
                     <td>
@@ -33,7 +30,7 @@
                     </td>
                     <td>
                         <p class="m-0 p-0" title="{{product.update_date}}">{{product.updated_by}}</p>
-                        <p class="m-0 p-0">{{product.details|raw}}</p>
+                        <p class="m-0 p-0 fst-italic">{{product.details|raw}}</p>
                     </td>
                     <td class="quantity">{{product.quantity|number_format(2,',', '.')}}</td>
                     {% if role in ['devel'] %}

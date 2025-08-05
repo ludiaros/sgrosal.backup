@@ -556,6 +556,9 @@ class LaboratoryModel {
                     )
                 ";
             }
+            if (isset($filter['movement_section']) && $filter['movement_section']!='') {
+                $where .= " AND UPPER(product_movements.section) LIKE '%".strtoupper($filter['movement_section'])."%'";
+            }
         }
 
         return DB::select(
