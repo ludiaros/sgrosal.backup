@@ -67,7 +67,7 @@ class LaboratoryModel {
                     )
                     VALUES (
                         '$product_id',
-                        '$section',
+                        '".strtoupper($section)."',
                         $quantity,
                         '".htmlentities($details)."',
                         $created_by,
@@ -121,7 +121,7 @@ class LaboratoryModel {
                     $movement_date,
                     $worker_id,
                     $product_to_id,
-                    $section_to,
+                    strtoupper($section_to),
                     $income,
                     0,
                     $details
@@ -132,7 +132,7 @@ class LaboratoryModel {
                         $created_by,
                         'TRANSFER',
                         $product_to_id,
-                        $section_to,
+                        strtoupper($section_to),
                         $income,
                         $details
                     );
@@ -147,7 +147,7 @@ class LaboratoryModel {
                     $movement_date,
                     $worker_id,
                     $product_to_id,
-                    $section_to,
+                    strtoupper($section_to),
                     $income,
                     0,
                     $details
@@ -157,7 +157,7 @@ class LaboratoryModel {
                         $created_by,
                         'TRANSFER',
                         $product_to_id,
-                        $section_to,
+                        strtoupper($section_to),
                         $income,
                         $details
                     );
@@ -170,7 +170,7 @@ class LaboratoryModel {
                     $movement_date,
                     $worker_id,
                     $product_from_id,
-                    $section_from,
+                    strtoupper($section_from),
                     0,
                     $outcome,
                     $details
@@ -180,7 +180,7 @@ class LaboratoryModel {
                         $created_by,
                         'TRANSFER',
                         $product_from_id,
-                        $section_from,
+                        strtoupper($section_from),
                         -$outcome,
                         $details
                     );
@@ -195,7 +195,7 @@ class LaboratoryModel {
                     $movement_date,
                     $worker_id,
                     $product_from_id,
-                    $section_from,
+                    strtoupper($section_from),
                     0,
                     $outcome,
                     $details
@@ -204,8 +204,8 @@ class LaboratoryModel {
                     self::add_product_section(
                         $created_by,
                         'TRANSFER',
-                        $product_to_id,
-                        $section_to,
+                        $product_from_id,
+                        strtoupper($section_from),
                         -$outcome,
                         $details
                     );
@@ -249,7 +249,7 @@ class LaboratoryModel {
                     '$movement_date',
                     ".($worker_id===null ? 'NULL' : $worker_id).",
                     '$product_id',
-                    '$section',
+                    '".strtoupper($section)."',
                     $income,
                     $outcome,
                     '".htmlentities($details)."',
@@ -406,7 +406,7 @@ class LaboratoryModel {
                 date('Y-m-d'),
                 null,
                 $product_id,
-                $section,
+                strtoupper($section),
                 $quantity>0 ? abs($quantity) : 0,
                 $quantity>0 ? 0 : abs($quantity),
                 $details
@@ -596,59 +596,36 @@ class LaboratoryModel {
 
     public static function get_products($filter=null) {
 
-        if ($filter['group']=='section') {
-            return self::get_products_by_section($filter);
-        }
-
-        return self::get_products_by_product($filter);
-    }
-
-    private static function get_products_by_section($filter=null) {
-
         $where = self::get_filter_query($filter);
         $order = (isset($filter['order']) ? $filter['order'] : "product_movements.update_date DESC, product_movements.creation_date DESC, product_sections.update_date DESC, product_sections.creation_date DESC");
 
         return DB::select(
             "
                 SELECT
-                    product_sections.section, product_sections.details,
+                    product_sections.section,
+                    (
+                        SELECT pm.details
+                        FROM product_movements pm
+                        WHERE pm.product_id=product_sections.product_id AND pm.section=product_sections.section
+                        ORDER BY pm.movement_date DESC, pm.movement_id DESC
+                        LIMIT 1
+                    ) AS details,
                     product_sections.quantity,
                     SUM(product_movements.income) AS income,
                     SUM(product_movements.outcome) AS outcome,
                     products.product_id, products.product_description, products.shortname, products.packing,
+                    created.username AS created_by, product_sections.creation_date,
+                    IFNULL(updated.username, created.username) AS updated_by,
+                    IFNULL(product_sections.update_date, product_sections.creation_date) AS update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM product_sections
                 LEFT JOIN product_movements ON product_movements.product_id=product_sections.product_id
                 LEFT JOIN products ON products.product_id=product_sections.product_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
+                LEFT JOIN user_accounts AS created ON created.user_id=product_sections.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=product_sections.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
                 WHERE $where
                 GROUP BY product_sections.product_id, product_sections.section
-                ORDER BY $order
-            "
-        );
-    }
-
-    private static function get_products_by_product($filter=null) {
-
-        $where = self::get_filter_query($filter);
-        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.update_date DESC, product_movements.creation_date DESC, product_sections.update_date DESC, product_sections.creation_date DESC");
-
-        return DB::select(
-            "
-                SELECT
-                    GROUP_CONCAT(product_sections.section SEPARATOR ', ') as section,
-                    SUM(product_sections.quantity) AS quantity,
-                    SUM(product_movements.income) AS income,
-                    SUM(product_movements.outcome) AS outcome,
-                    products.product_id, products.product_description, products.shortname, products.packing
-                FROM product_sections
-                LEFT JOIN product_movements ON product_movements.product_id=product_sections.product_id
-                LEFT JOIN products ON products.product_id=product_sections.product_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
-                WHERE $where
-                GROUP BY product_sections.product_id
                 ORDER BY $order
             "
         );
@@ -726,8 +703,6 @@ class LaboratoryModel {
         $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
         $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
         $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [2, 3];
-
-        $filter['group']   = isset($session[$path]['filter']['group'])   ? $session[$path]['filter']['group']   : 'section';
 
         return $filter;
     }

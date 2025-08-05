@@ -142,11 +142,10 @@
                     <table class="printable table table-striped table-hover m-0 p-2">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
-                                <th>Fecha<br/>Tipo</th>
-                                <th>Producto</th>
+                                <th>Reportó</th>
+                                <th>Fecha<br/>Tipo<br/>Producto</th>
                                 <th>Secci&oacute;n<br/>Detalles</th>
-                                <th class="text-end">Entrada</th>
-                                <th class="text-end">Salida</th>
+                                <th class="text-end">Cantidad</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -159,23 +158,24 @@
                             {% set outcome = outcome + movement.outcome %}
                             <tr>
                                 <td>
-                                    <p class="m-0 p-0">{{movement.movement_date}}</p>
+                                    <p class="m-0 p-0" title="{{movement.creation_date}}">{{movement.created_by}}</p>
+                                </td>
+                                <td>
                                     <p class="m-0 p-0">
+                                        {{movement.movement_date}}
+                                    </p>
+                                    <p class="m-0 p-0 fw-semibold fst-italic">
                                         {% if (movement.movement_type == 1) %} {{'Ingreso'}} {% endif %}
                                         {% if (movement.movement_type == 2) %} {{'Traslado'}} {% endif %}
                                         {% if (movement.movement_type == 3) %} {{'Salida'}} {% endif %}
                                     </p>
-                                </td>
-                                <td>
-                                    <p class="m-0 p-0">{{movement.product_id}}</p>
-                                    <p class="m-0 p-0">{{movement.shortname}} [{{movement.packing}}]</p>
+                                    <p class="m-0 p-0">[{{movement.product_id}}] {{movement.shortname}} [{{movement.packing}}]</p>
                                 </td>
                                 <td>
                                     <p class="m-0 p-0">{{movement.section}}</p>
                                     <p class="m-0 p-0 description description-sm" title="{{movement.details}}">{{movement.details|raw}}</p>
                                 </td>
-                                <td class="quantity income">{{movement.income|number_format(2, ',', '.')}}</td>
-                                <td class="quantity outcome">{{movement.outcome|number_format(2, ',', '.')}}</td>
+                                <td class="quantity {{movement.income - movement.outcome>=0 ? 'income' : 'outcome'}}">{{(movement.income - movement.outcome)|number_format(2, ',', '.')}}</td>
                                 <td class="actions text-nowrap">
                                     {% if (filter.user_role in ['devel', 'SP01', 'IA01']) %}
                                     <a class="btn btn-sm btn-outline-dark p-1 py-0 local action delete" href="{{path}}/transfer/delete/{{movement.movement_id}}" title="Eliminar movimiento">
@@ -195,8 +195,7 @@
                                 <th></th>
                                 <th></th>
                                 <th class="text-end">TOTAL</th>
-                                <th class="quantity income">{{income|number_format(2, ',', '.')}}</th>
-                                <th class="quantity outcome">{{outcome|number_format(2, ',', '.')}}</th>
+                                <th class="quantity {{income - outcome >= 0 ? 'income' : 'outcome'}}">{{(income - outcome)|number_format(2, ',', '.')}}</th>
                                 <th></th>
                             </tr>
                         </tfoot>
