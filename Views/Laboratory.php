@@ -87,7 +87,7 @@ class LaboratoryViews extends View {
         );
     }
 
-    public static function list_products($path, $products, $total, $actions) {
+    public static function list_products($path, $role, $products, $total, $actions) {
 
         $loader = new FilesystemLoader(__DIR__ . '/laboratory');
         $twig = new Environment($loader);
@@ -96,6 +96,7 @@ class LaboratoryViews extends View {
             'list_products.html',
             [
                 'path' => $path,
+                'role' => $role,
                 'products' => $products,
                 'total' => $total,
                 'actions' => $actions

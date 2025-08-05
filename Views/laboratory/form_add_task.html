@@ -98,6 +98,7 @@
                     <table class="printable table table-striped table-hover m-0 p-2" id="payments">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
+                                <th>Reportó</th>
                                 <th>Fecha<br/>Operario</th>
                                 <th>Producto<br/>Detalles</th>
                                 <th class="text-end">Inicial<br/>Multip. + Enraiz.</th>
@@ -108,6 +109,9 @@
                         <tbody>
                             {% for task in tasks %}
                             <tr>
+                                <td>
+                                    <p class="m-0 p-0">{{task.created_by}}</p>
+                                </td>
                                 <td>
                                     <p class="m-0 p-0">{{task.task_date}}</p>
                                     <p class="m-0 p-0">{{task.name}}</p>

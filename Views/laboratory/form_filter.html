@@ -1,13 +1,4 @@
-<form id="filter" class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
-    <span>
-        <div class="input-group input-group-sm">
-            <select class="form-select" name="group">
-                <option value="section" {{filter.group=='section' ? 'selected' : ''}}>Secci&oacute;n</option>
-                <option value="product" {{filter.group=='product' ? 'selected' : ''}}>Producto</option>
-            </select>
-        </div>
-    </span>
-
+<form id="filter" class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
     <span>
         <div class="input-group input-group-sm">
             <input class="form-control w-auto" type="text" name="keyword" size='30' placeholder='ID/Nombre...' value="{{filter.keyword}}" />

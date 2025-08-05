@@ -85,7 +85,6 @@ class Controller {
                         $products = ProductsModel::get_products($filter);
 
                         $filter['status'] = [1,2];
-                        $filter['group'] = 'section';
                         $filter['order'] = 'product_sections.update_date DESC';
                         $sections = LaboratoryModel::get_products($filter);
 
@@ -233,7 +232,6 @@ class Controller {
                         $product = LaboratoryModel::get_product($paths[3], $paths[4]);
 
                         $filter['status'] = [1,2];
-                        $filter['group'] = 'section';
                         $sections = LaboratoryModel::get_products($filter);
 
                         LaboratoryViews::open_container($home, $path, $group, $title);
@@ -281,7 +279,7 @@ class Controller {
             LaboratoryViews::open_container($home, $path, $group, $title);
             LaboratoryViews::form_actions($path, $actions);
             LaboratoryViews::form_filter($path, $filter);
-            LaboratoryViews::list_products($path, $products, $total, $actions);
+            LaboratoryViews::list_products($path, $filter['user_role'], $products, $total, $actions);
             LaboratoryViews::form_pagination($path, $paginator);
             LaboratoryViews::close_container();
         }

@@ -7,18 +7,19 @@
                     <th>C&oacute;digo</th>
                     <th>Descripci&oacute;n</th>
                     <th>Secci&oacute;n</th>
-                    <th>Detalles</th>
-                    <!--
-                    <th class="text-end">Entradas</th>
-                    <th class="text-end">Salidas</th>
-                    -->
+                    <th>Actualizó<br/>Última observación</th>
                     <th class="text-end">Unidades</th>
+                    {% if role in ['devel'] %}
+                    <th class="text-end">Movimientos</th>
+                    <th class="text-end">Diferencia</th>
+                    {% endif %}
                     <th></th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for product in products %}
+                {% set adjustment = (product.income - product.outcome) - product.quantity %}
                 <tr class="table-{{product.class|replace({'enabled': 'success', 'disabled': 'danger', 'warning': 'warning'})}}">
                     <td class="text-center"><span class="badge rounded-circle status {{product.class}}" title="{{product.title}}"><i class="fas {{product.icon}}"></i></span></td>
                     <td>
@@ -31,13 +32,14 @@
                         <p class="m-0 p-0">{{product.section}}</p>
                     </td>
                     <td>
+                        <p class="m-0 p-0" title="{{product.update_date}}">{{product.updated_by}}</p>
                         <p class="m-0 p-0">{{product.details|raw}}</p>
                     </td>
-                    <!--
-                    <td class="quantity income">{{product.income|number_format(2,',', '.')}}</td>
-                    <td class="quantity outcome">{{product.outcome|number_format(2,',', '.')}}</td>
-                    -->
                     <td class="quantity">{{product.quantity|number_format(2,',', '.')}}</td>
+                    {% if role in ['devel'] %}
+                    <td class="quantity">{{(product.income - product.outcome)|number_format(2,',', '.')}}</td>
+                    <td class="quantity {{adjustment>=0 ? 'income' : 'outcome'}}">{{adjustment|number_format(2,',', '.')}}</td>
+                    {% endif %}
                     <td class="actions text-nowrap">
                         {% for action in actions %}
                         {% if ((product.status in action.if_status) and action.type=='table') %}
@@ -58,6 +60,10 @@
                     <th></th>
                     <th class="text-end">TOTAL</th>
                     <th class="text-end">{{total|number_format(2,',', '.')}}</th>
+                    {% if role in ['devel'] %}
+                    <th></th>
+                    <th></th>
+                    {% endif %}
                     <th></th>
                 </tr>
             </tfoot>
