@@ -2,7 +2,7 @@
 class DB {
 
     private static $host = "localhost:3307";
-    private static $user = "root";
+    private static $user = "sgrosal";
     private static $pass = "SGRosal.DB.2021";
     private static $db = "sgrosal";
     private static $debug = false;
