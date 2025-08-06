@@ -6,3 +6,7 @@ todo.log
 /uploads/
 apitest.php
 /Config/
+/Config/*.log
+/Config/*.php
+Config/*.log
+Config/*.php
