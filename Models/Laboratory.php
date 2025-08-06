@@ -632,7 +632,7 @@ class LaboratoryModel {
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
                 WHERE $where
                 GROUP BY product_sections.product_id, product_sections.section
-                HAVING COUNT(product_movements.movement_id)>0
+                /*HAVING COUNT(product_movements.movement_id)>0*/
                 ORDER BY $order
             "
         );
