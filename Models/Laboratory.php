@@ -526,7 +526,7 @@ class LaboratoryModel {
     }
     public static function get_product_movements($filter=null) {
 
-        $where = "product_movements.status>=2";
+        $where = "product_movements.status IN (2,3)";
         $order = (isset($filter['order']) ? $filter['order'] : "product_movements.creation_date DESC");
 
         if ($filter!=null) {
@@ -622,13 +622,17 @@ class LaboratoryModel {
                     IFNULL(product_sections.update_date, product_sections.creation_date) AS update_date,
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM product_sections
-                LEFT JOIN product_movements ON product_movements.product_id=product_sections.product_id
+                LEFT JOIN product_movements ON
+                    product_movements.product_id=product_sections.product_id AND
+                    product_movements.section=product_sections.section AND
+                    product_movements.status IN (2,3)
                 LEFT JOIN products ON products.product_id=product_sections.product_id
                 LEFT JOIN user_accounts AS created ON created.user_id=product_sections.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=product_sections.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
                 WHERE $where
                 GROUP BY product_sections.product_id, product_sections.section
+                /*HAVING COUNT(product_movements.movement_id)>0*/
                 ORDER BY $order
             "
         );
@@ -662,17 +666,17 @@ class LaboratoryModel {
                     AND (
                         products.product_id LIKE '%".strtoupper($filter['section_product'])."%'
                         OR
-                        LOWER(products.product_description) LIKE '%".strtolower($filter['section_product'])."%'
+                        UPPER(products.product_description) LIKE '%".strtoupper($filter['section_product'])."%'
                     )
                 ";
             }
 
             if (isset($filter['section']) && is_string($filter['section']) && $filter['section']!='') {
-                $where .= " AND LOWER(product_sections.section) LIKE '%".strtolower($filter['section'])."%'";
+                $where .= " AND UPPER(product_sections.section)='".strtolower($filter['section'])."'";
             }
 
             if (isset($filter['section_section']) && is_string($filter['section_section']) && $filter['section_section']!='') {
-                $where .= " AND LOWER(product_sections.section) LIKE '%".strtolower($filter['section_section'])."%'";
+                $where .= " AND UPPER(product_sections.section)='".strtolower($filter['section_section'])."'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {
