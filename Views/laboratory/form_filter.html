@@ -1,6 +1,18 @@
-<form id="filter" class="d-flex justify-content-end m-1" method="POST" action="{{path}}/filter">
+<form id="filter" class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
     <span>
         <div class="input-group input-group-sm">
+            <div class="form-control w-auto m-0 p-0">
+                <input type="checkbox" class="btn-check" id="showall" name="showall" {{filter.showall == true ? 'checked' : ''}} />
+                <label class="btn btn-sm btn-outline-success m-0 p-0 px-2" for="showall">Ver items sin traslados</label>
+            </div>
+        </div>
+    </span>
+
+    <span>
+        <div class="input-group input-group-sm">
+            <input class="form-control w-auto" type="date" name="date_ini" value="{{filter.date_ini}}" />
+            <input class="form-control w-auto" type="date" name="date_end" value="{{filter.date_end}}" />
+
             <input class="form-control w-auto" type="text" name="keyword" size='30' placeholder='ID/Nombre...' value="{{filter.keyword}}" />
             <input class="form-control w-auto" type="text" name="section" size='6' placeholder='Sección...' value="{{filter.section}}" />
 

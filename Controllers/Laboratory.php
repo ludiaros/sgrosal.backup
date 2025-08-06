@@ -105,6 +105,9 @@ class Controller {
                             echo "<script>window.history.go(-1);</script>";
                         }
                         else {
+                            $filter = $_SESSION[$appname][$path]['filter'] ?? [];
+                            $_SESSION[$appname][$path]['filter']['movement_date_ini'] = $filter['date_ini'] ?? '';
+                            $_SESSION[$appname][$path]['filter']['movement_date_end'] = $filter['date_end'] ?? '';
                             $_SESSION[$appname][$path]['filter']['movement_product'] = $paths[3];
                             $_SESSION[$appname][$path]['filter']['movement_section'] = $paths[4] ?? '';
                         }
