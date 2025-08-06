@@ -482,25 +482,6 @@ class LaboratoryModel {
         ];
     }
 
-    public static function get_total($filter): int {
-
-        $where = self::get_filter_query($filter);
-
-        $result = DB::select(
-            "
-                SELECT
-                    SUM(product_sections.quantity) AS total
-                FROM product_sections
-                LEFT JOIN products ON products.product_id=product_sections.product_id
-                LEFT JOIN user_accounts ON user_accounts.user_id=product_sections.created_by
-                LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
-                WHERE $where
-            "
-        );
-
-        return $result[0]['total'] ?? 0;
-    }
-
     public static function get_laboratory_tasks($filter=null) {
 
         $where = "laboratory_tasks.status=2";
@@ -601,6 +582,7 @@ class LaboratoryModel {
 
         $where = self::get_filter_query($filter);
         $order = (isset($filter['order']) ? $filter['order'] : "product_movements.update_date DESC, product_movements.creation_date DESC, product_sections.update_date DESC, product_sections.creation_date DESC");
+        $showall = (isset($filter['showall']) && $filter['showall']==true ? "HAVING COUNT(product_movements.movement_id)<=0" : "HAVING COUNT(product_movements.movement_id)>0");
 
         return DB::select(
             "
@@ -632,10 +614,33 @@ class LaboratoryModel {
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_sections.status
                 WHERE $where
                 GROUP BY product_sections.product_id, product_sections.section
-                HAVING COUNT(product_movements.movement_id)>0
+                $showall
                 ORDER BY $order
             "
         );
+    }
+
+    public static function get_total($filter): int {
+
+        $where = self::get_filter_query($filter);
+        $showall = (isset($filter['showall']) && $filter['showall']==true ? "HAVING COUNT(product_movements.movement_id)<=0" : "HAVING COUNT(product_movements.movement_id)>0");
+
+        $result = DB::select(
+            "
+                SELECT
+                    SUM(product_movements.income-product_movements.outcome) AS total
+                FROM product_sections
+                LEFT JOIN product_movements ON
+                    product_movements.product_id=product_sections.product_id AND
+                    product_movements.section=product_sections.section AND
+                    product_movements.status IN (2,3)
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                WHERE $where
+                $showall
+            "
+        );
+
+        return $result[0]['total'] ?? 0;
     }
 
     public static function get_filter_query($filter) {
@@ -649,6 +654,14 @@ class LaboratoryModel {
                         AND product_accounts.product_data_id=".$filter['product_id']."
                     ";
                 break;*/
+            }
+
+            if (isset($filter['date_ini']) && $filter['date_ini']!='') {
+                $where .= " AND product_movements.movement_date>='".$filter['date_ini']."'";
+            }
+
+            if (isset($filter['date_end']) && $filter['date_end']!='') {
+                $where .= " AND product_movements.movement_date<='".$filter['date_end']."'";
             }
 
             if (isset($filter['keyword']) && $filter['keyword'] != '') {
@@ -707,9 +720,12 @@ class LaboratoryModel {
 
     public static function get_default_filter($path, $filter, $session) {
 
-        $filter['keyword'] = isset($session[$path]['filter']['keyword']) ? $session[$path]['filter']['keyword'] : '';
-        $filter['section'] = isset($session[$path]['filter']['section']) ? $session[$path]['filter']['section'] : '';
-        $filter['status']  = isset($session[$path]['filter']['status'])  ? $session[$path]['filter']['status']  : [2, 3];
+        $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : false;
+        $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
+        $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : '';
+        $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
+        $filter['section']  = isset($session[$path]['filter']['section'])   ? $session[$path]['filter']['section']  : '';
+        $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [2, 3];
 
         return $filter;
     }
