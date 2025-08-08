@@ -57,7 +57,7 @@ class LaboratoryViews extends View {
         );
     }
 
-    public static function form_add_task($path, $workers, $products, $tasks) {
+    public static function form_add_task($path, $filter, $workers, $products, $tasks) {
 
         $loader = new FilesystemLoader(__DIR__ . '/laboratory');
         $twig = new Environment($loader);
@@ -66,6 +66,7 @@ class LaboratoryViews extends View {
             'form_add_task.html',
             [
                 'path' => $path,
+                'filter' => $filter,
                 'workers' => $workers,
                 'products' => $products,
                 'tasks' => $tasks

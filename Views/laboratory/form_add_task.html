@@ -5,8 +5,8 @@
     </div>
 
     <div class="card-body grid m-0 p-0">
-        <form id="form_add_laboratory_task" class="row m-0 p-0" method="POST" action="{{path}}/tasks">
-            <div class="col-sm-5 border">
+        <div class="row m-0 p-0">
+            <form id="form_add_laboratory_task" class="col-sm-5 border" method="POST" action="{{path}}/tasks">
                 <h2 class="fs-6 border-bottom fw-semibold">Datos</h2>
 
                 <div class="d-inline-flex flex-row gap-2">
@@ -89,12 +89,24 @@
                 <div class="d-flex flex-row gap-2 actions justify-content-end border-top p-2">
                     <button class="btn btn-sm btn-success" name="action" value="ADD"><i class="fas fa-plus"></i> AGREGAR</button>
                 </div>
-            </div>
+            </form>
 
-            <div class="col-sm-7 border">
+            <form class="col-sm-7 border" method="POST" action="{{path}}/tasks">
                 <h2 class="fs-6 border-bottom fw-semibold">Labores</h2>
 
-                <div style="height:34em; overflow-y:scroll;">
+                <div class="d-inline-flex flex-row gap-1">
+                    <div class="input-group my-2">
+                        <label class="input-group-text px-1"><i class="fas fa-boxes-stacked"></i></label>
+                        <input class="form-control p-0 px-1 w-auto" type="date" name="task_date_ini" value="{{filter.task_date_ini}}" placeholder="Desde..." />
+                        <input class="form-control p-0 px-1 w-auto" type="date" name="task_date_end" value="{{filter.task_date_end}}" placeholder="Hasta..." />
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="text" size="20" name="task_employee" value="{{filter.task_employee}}" placeholder="Operario..." />
+                        <input class="form-control p-0 ps-2 pe-1 w-auto" type="text" size="20" name="task_product" value="{{filter.task_product}}" placeholder="Producto..." />
+                        <button class="btn btn-sm btn-outline-secondary" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" name="action" value="CLEAR"><i class="fas fa-delete-left"></i></button>
+                    </div>
+                </div>
+
+                <div style="height:30.75em; overflow-y:scroll;">
                     <table class="printable table table-striped table-hover m-0 p-2" id="payments">
                         <thead class="text-uppercase">
                             <tr class="sticky-top z-3">
