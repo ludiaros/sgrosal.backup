@@ -112,6 +112,13 @@ class Controller {
                             $_SESSION[$appname][$path]['filter']['movement_section'] = $paths[4] ?? '';
                         }
                     }
+                    else {
+                        unset($_SESSION[$appname][$path]['filter']['movement_type']);
+                        unset($_SESSION[$appname][$path]['filter']['movement_date_ini']);
+                        unset($_SESSION[$appname][$path]['filter']['movement_date_end']);
+                        unset($_SESSION[$appname][$path]['filter']['movement_product']);
+                        unset($_SESSION[$appname][$path]['filter']['movement_section']);
+                    }
 
                     if (isset($_POST['action'])) {
                         if ($_POST['action']=='ADD') {
