@@ -583,9 +583,6 @@ class SavingsModel {
             if (isset($filter['account']) && $filter['account']!='') {
                 $where_right .= " AND fund_investments.account_id=".$filter['account'];
             }
-            if (isset($filter['status']) && $filter['status']!=null && count($filter['status'])>0) {
-                $where_right .= " AND fund_investments.status IN (".implode(',', $filter['status']).")";
-            }
         }
 
         return DB::select(
@@ -603,6 +600,7 @@ class SavingsModel {
                     FROM fund_investments
                     WHERE $where_right
                     GROUP BY worker_id
+                    HAVING SUM(income)-SUM(outcome)+SUM(revenue)>0
                 ) AS investments ON investments.worker_id=user_data.document_number
 
                 WHERE $where_left
@@ -610,23 +608,6 @@ class SavingsModel {
                 ORDER BY user_data.name
             "
         );
-
-        //CONSULTA INEFICIENTE
-        /*return DB::select(
-            "
-                SELECT
-                    SUM(fund_investments.income) AS income,
-                    SUM(fund_investments.outcome) AS outcome,
-                    SUM(fund_investments.revenue) AS revenue,
-                    user_data.document_type, user_data.document_number, user_data.name,
-                    170 AS status
-                FROM fund_investments
-                INNER JOIN user_data ON user_data.document_number=fund_investments.worker_id
-                WHERE $where
-                GROUP BY fund_investments.worker_id
-                ORDER BY $order
-            "
-        );*/
     }
 
     public static function get_totals($filter=null) {
