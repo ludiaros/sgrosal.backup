@@ -486,6 +486,31 @@ class LaboratoryModel {
 
         $where = "laboratory_tasks.status=2";
 
+        if ($filter!=null) {
+            switch ($filter['user_role']) {
+                case 'devel':
+                    $where .= "";
+                    break;
+
+                default:
+                    $where .= "";
+                    break;
+            }
+
+            if (isset($filter['task_date_ini']) && $filter['task_date_ini']!='') {
+                $where .= " AND laboratory_tasks.task_date>='".$filter['task_date_ini']."'";
+            }
+            if (isset($filter['task_date_end']) && $filter['task_date_end']!='') {
+                $where .= " AND laboratory_tasks.task_date<='".$filter['task_date_end']."'";
+            }
+            if (isset($filter['task_employee']) && $filter['task_employee']!='') {
+                $where .= " AND UPPER(user_data.name) LIKE '%".strtoupper($filter['task_employee'])."%'";
+            }
+            if (isset($filter['task_product']) && $filter['task_product']!='') {
+                $where .= " AND UPPER(products.product_description) LIKE '%".strtoupper($filter['task_product'])."%'";
+            }
+        }
+
         return DB::select(
             "
                 SELECT

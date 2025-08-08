@@ -186,25 +186,43 @@ class Controller {
 
                 case 'tasks':
                     if (isset($_POST['action'])) {
-                        if ($_POST['worker_id']!=null && $_POST['product_id']!=null && $_POST['quantity_from']>0) {
-                            LaboratoryModel::add_laboratory_task(
-                                $_SESSION[$appname]['profile']['id'],
-                                $_POST['task_date'],
-                                $_POST['worker_id'],
-                                $_POST['product_id'],
-                                $_POST['quantity_from'],
-                                $_POST['quantity_mt']!='' ? $_POST['quantity_mt'] : null,
-                                $_POST['quantity_rz']!='' ? $_POST['quantity_rz'] : null,
-                                $_POST['details']
-                            );
-                            echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['action']=='ADD') {
+                            if ($_POST['worker_id']!=null && $_POST['product_id']!=null && $_POST['quantity_from']>0) {
+                                LaboratoryModel::add_laboratory_task(
+                                    $_SESSION[$appname]['profile']['id'],
+                                    $_POST['task_date'],
+                                    $_POST['worker_id'],
+                                    $_POST['product_id'],
+                                    $_POST['quantity_from'],
+                                    $_POST['quantity_mt']!='' ? $_POST['quantity_mt'] : null,
+                                    $_POST['quantity_rz']!='' ? $_POST['quantity_rz'] : null,
+                                    $_POST['details']
+                                );
+                                echo "<script>window.history.go(-1);</script>";
+                            }
+                            else {
+                                //ERROR MESSAGE
+                                echo "<script>window.history.go(-1);</script>";
+                            }
                         }
-                        else {
-                            //ERROR MESSAGE
-                            echo "<script>window.history.go(-1);</script>";
+                        if ($_POST['action']=='SEARCH') {
+                            $_SESSION[$appname][$path]['filter']['task_date_ini'] = $_POST['task_date_ini'];
+                            $_SESSION[$appname][$path]['filter']['task_date_end'] = $_POST['task_date_end'];
+                            $_SESSION[$appname][$path]['filter']['task_employee'] = $_POST['task_employee'];
+                            $_SESSION[$appname][$path]['filter']['task_product'] = $_POST['task_product'];
+                            echo "<script>window.location.href = '$path/tasks';</script>";
+                        }
+                        if ($_POST['action']=='CLEAR') {
+                            unset($_SESSION[$appname][$path]['filter']['task_date_ini']);
+                            unset($_SESSION[$appname][$path]['filter']['task_date_end']);
+                            unset($_SESSION[$appname][$path]['filter']['task_employee']);
+                            unset($_SESSION[$appname][$path]['filter']['task_product']);
+                            echo "<script>window.location.href = '$path/tasks';</script>";
                         }
                     }
                     else {
+                        $filter = $_SESSION[$appname][$path]['filter'] ?? [];
+
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
@@ -220,7 +238,7 @@ class Controller {
                         $tasks = LaboratoryModel::get_laboratory_tasks($filter);
 
                         LaboratoryViews::open_container($home, $path, $group, $title);
-                        LaboratoryViews::form_add_task($path, $workers, $products, $tasks);
+                        LaboratoryViews::form_add_task($path, $filter, $workers, $products, $tasks);
                         LaboratoryViews::close_container();
                     }
                     break;
