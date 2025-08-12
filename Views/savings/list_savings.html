@@ -15,7 +15,7 @@
 
         <tbody>
             {% for saving in savings %}
-            <tr class="{{saving.class}}">
+            <tr class="{{(saving.income + saving.revenue - saving.outcome)>0 ? '' : 'table-danger'}}">
                 <td class="text-center"><span class="badge rounded-circle status {{saving.class}}" title="{{saving.title}}"><i class="fas {{saving.icon}}"></i></span></td>
                 <td>
                     <p class="m-0 p-0"><strong>{{saving.document_type}} {{saving.document_number}}</strong></p>
