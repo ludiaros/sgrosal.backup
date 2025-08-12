@@ -540,6 +540,7 @@ class Controller {
             $filter['date_ini'] = isset($session[$path]['filter']['date_ini'])  ? $session[$path]['filter']['date_ini'] : '';
             $filter['date_end'] = isset($session[$path]['filter']['date_end'])  ? $session[$path]['filter']['date_end'] : date('Y-m-d');
             $filter['worker']   = isset($session[$path]['filter']['worker'])    ? $session[$path]['filter']['worker']   : '';
+            $filter['showall']  = isset($session[$path]['filter']['showall'])   ? $session[$path]['filter']['showall']  : false;
 
             $filter['status_options'] = Utilities::get_status_descriptions('fund');
             $filter['accounts'] = CashboxModel::get_accounts(array_merge($filter, ['fund'=>true, 'status'=>[2]]));

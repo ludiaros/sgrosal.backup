@@ -15,19 +15,11 @@
             <input class="form-control w-auto" type="date" name="date_end" value="{{filter.date_end}}" />
             <input class="form-control w-auto" type="text" name="worker" size="30" placeholder="ID/Nombre vinculado..." value="{{filter.worker}}" />
 
-            <!--
-            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Estado</button>
-            <ul class="dropdown-menu p-0">
-                {% for option in filter.status_options %}
-                <li class="p-2 border-bottom">
-                    <input type="checkbox" name="status[]" value="{{option.status}}" {{(option.status in filter.status ? 'checked' : '')}} />
-                    <i class="fas {{option.icon}}"></i>
-                    {{option.description}}
-                </li>
-                {% endfor %}
-                <li class="p-2 border-bottom text-center"><button class="btn btn-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i> BUSCAR</button></li>
-            </ul>
-            -->
+            <div class="form-control w-auto m-0 p-0 pt-1 px-1">
+                <input type="checkbox" class="btn-check" id="showall" name="showall" {{filter.showall == true ? 'checked' : ''}} />
+                <label class="btn btn-sm btn-outline-success m-0 p-0 px-2" for="showall">Ver todo</label>
+            </div>
+
             <button class="btn btn-outline-secondary" type="submit" name="action" value="SEARCH"><i class="fas fa-search"></i></button>
             <button class="btn btn-outline-secondary" type="submit" name="action" value="CLEAR"><i class="fas fa-delete-left text-danger"></i></button>
         </div>

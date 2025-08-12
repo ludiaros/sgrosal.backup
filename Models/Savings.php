@@ -552,6 +552,7 @@ class SavingsModel {
         $where_left = "1";
         $where_right= "1";
         $order = "user_data.name ASC";
+        $showall = "HAVING SUM(income)-SUM(outcome)+SUM(revenue)>0";
 
         if ($filter!=null) {
 
@@ -583,6 +584,9 @@ class SavingsModel {
             if (isset($filter['account']) && $filter['account']!='') {
                 $where_right .= " AND fund_investments.account_id=".$filter['account'];
             }
+            if (isset($filter['showall']) && $filter['showall']==true) {
+                $showall = "";
+            }
         }
 
         return DB::select(
@@ -600,7 +604,7 @@ class SavingsModel {
                     FROM fund_investments
                     WHERE $where_right
                     GROUP BY worker_id
-                    HAVING SUM(income)-SUM(outcome)+SUM(revenue)>0
+                    $showall
                 ) AS investments ON investments.worker_id=user_data.document_number
 
                 WHERE $where_left
