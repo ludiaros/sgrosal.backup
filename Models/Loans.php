@@ -384,7 +384,7 @@ class LoansModel {
                     loan_payments.balance=debt-capital,
                     loan_payments.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 166, loan_payments.status),
                     loans.status=IF(DATEDIFF('$date_end', due_date)>5 AND received=0, 161, IF(loans.status=161, 160, loans.status))
-                WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.received=0 AND loans.status<162
+                WHERE loan_payments.loan_id=loans.loan_id AND loan_payments.paid=FALSE AND loans.status<162
             "
         );
     }
@@ -444,41 +444,6 @@ class LoansModel {
         )[0];
 
         return $loan;
-    }
-
-    public static function update_loan_status($loan_id) {
-
-        $loans = DB::select(
-            "
-                SELECT
-                    loans.loan_id,
-                    SUM(IF(loans.parent_id IS NULL, loans.income, 0)) AS income,
-                    SUM(IF(loans.paid=TRUE, loans.outcome-IFNULL(linked.total,0), 0)) AS outcome
-                FROM loans
-                LEFT JOIN (
-                    SELECT loans.parent_id, SUM(loans.income)+SUM(loans.outcome) AS total
-                    FROM loans
-                    WHERE loans.parent_id IS NOT NULL AND loans.status NOT IN (121,123)
-                    GROUP BY loans.parent_id
-                ) AS linked ON linked.parent_id=loans.loan_id
-                WHERE status=120 AND loan_id=$loan_id
-                GROUP BY loans.loan_id
-                HAVING income=outcome
-            "
-        );
-
-        $ids = (is_array($loans) ? array_column($loans, 'loan_id') : []);
-
-        if (gettype($loans)=="array") {
-
-            DB::update(
-                "
-                    UPDATE IGNORE loans
-                    SET status=122
-                    WHERE loan_id IN (".implode(', ', $ids).")
-                "
-            );
-        }
     }
 
     public static function get_periods() {
@@ -671,8 +636,11 @@ class LoansModel {
                     loans.loan_id, loans.loan_date, loans.last_extension,
                     user_data.document_type, user_data.document_number, user_data.name,
                     loans.quantity, loans.interest, loans.fees, loans.fee, loans.period, loans.last_payment,
+                    pending.debt,
                     last.payment_date, last.expected, last.received,
                     SUM(loan_payments.capital) AS paid,
+                    SUM(loan_payments.received) AS full_received,
+                    SUM(loan_payments.interest-loan_payments.penalty) AS full_interest,
                     IFNULL(pending.interest, 0) AS interests,
                     IFNULL(pending.penalty, 0) AS penalties,
                     loans.mng_reference,
@@ -689,7 +657,7 @@ class LoansModel {
                 LEFT JOIN loan_payments AS pending ON pending.loan_id=loans.loan_id AND pending.payment_id=(
                     SELECT MAX(payment_id)
                     FROM loan_payments
-                    WHERE received=0 AND loan_payments.loan_id=loans.loan_id
+                    WHERE paid=FALSE AND loan_payments.loan_id=loans.loan_id
                 )
                 LEFT JOIN user_data ON user_data.document_number=loans.worker_id
                 LEFT JOIN user_accounts AS created ON created.user_id=loans.created_by
@@ -700,13 +668,13 @@ class LoansModel {
             "
         );
 
-        if ($loans!=null) {
+        /*if ($loans!=null) {
             foreach ($loans as $loan) {
                 if ($loan['quantity']-$loan['paid']<=0) {
                     DB::update("UPDATE loans SET status=162 WHERE loan_id=".$loan['loan_id']);
                 }
             }
-        }
+        }*/
         return $loans;
 
         /*$updates = [];

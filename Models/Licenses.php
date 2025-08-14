@@ -496,7 +496,7 @@ class LicensesModel {
 
                 default:
                     $where .= "
-                        AND (licenses.worker_id=".$filter['user_id']." OR licenses.created_by=".$filter['user_id'].")
+                        AND licenses.created_by=".$filter['user_id']."
                     ";
                 break;
             }
