@@ -286,6 +286,42 @@ class Controller {
                     echo "<script>window.location.href = '$path';</script>";
                     break;
 
+                case 'xls':
+                    $session = $_SESSION[$appname];
+                    $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+                    $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+
+                    $filter = LaboratoryModel::get_default_filter($path, $filter, $session);
+                    $total = LaboratoryModel::get_total($filter);
+
+                    $_SESSION['export']['data'] = LaboratoryModel::get_products($filter);
+                    $_SESSION['export']['filename'] = "INVENTARIO";
+                    $_SESSION['export']['settings']['columns'] = [
+                        ['id'=>'A', 'title'=>'CÓDIGO', 'field'=>'product_id'],
+                        ['id'=>'B', 'title'=>'DESCRIPCIÓN', 'field'=>'shortname'],
+                        ['id'=>'C', 'title'=>'EMPAQUE', 'field'=>'packing'],
+                        ['id'=>'D', 'title'=>'SECCIÓN', 'field'=>'section'],
+                        ['id'=>'E', 'title'=>'ACTUALIZÓ', 'field'=>'updated_by'],
+                        ['id'=>'F', 'title'=>'ULTIMA ACTUALIZACIÓN', 'field'=>'update_date'],
+                        ['id'=>'G', 'title'=>'ULTIMA OBSERVACIÓN', 'field'=>'details'],
+                        ['id'=>'H', 'title'=>'ENTRADAS', 'field'=>'income'],
+                        ['id'=>'I', 'title'=>'SALIDAS', 'field'=>'outcome'],
+                        ['id'=>'J', 'title'=>'TOTAL', 'field'=>'quantity'],
+                    ];
+                    $_SESSION['export']['settings']['title'] = "A1:J1";
+                    $_SESSION['export']['settings']['number'] = "H:J";
+
+                    $_SESSION['export']['settings']['totals'] = [
+                        'title'=>'G%1%',
+                        'columns'=>[
+                            'H'=>'=SUM(H2:H%1%)',
+                            'I'=>'=SUM(I2:I%1%)',
+                            'J'=>'=SUM(J2:J%1%)'
+                        ]
+                    ];
+                    header("Location: ../../export/index.php?type=export");
+                    break;
+
                 default:
                     echo "<script>window.history.go(-1);</script>";
                     break;
@@ -298,8 +334,8 @@ class Controller {
             }
 
             $session = $_SESSION[$appname];
-            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
+            $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
 
             $filter = LaboratoryModel::get_default_filter($path, $filter, $session);
 

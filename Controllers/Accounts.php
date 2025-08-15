@@ -169,6 +169,7 @@ class Controller {
                     $filter['group']        = isset($session[$path]['filter']['group'])         ? $session[$path]['filter']['group']        : 'transactions.document_number';
 
                     $_SESSION['export']['data'] = AccountsModel::get_transactions($filter);
+                    $_SESSION['export']['filename'] = "ESTADO_CUENTA_";
                     $_SESSION['export']['settings']['columns'] = [
                         ['id'=>'A', 'title'=>'ID', 'field'=>'transaction_id'],
                         ['id'=>'B', 'title'=>'FECHA', 'field'=>'transaction_date'],
@@ -181,7 +182,6 @@ class Controller {
                         ['id'=>'I', 'title'=>'ÁREA', 'field'=>'department_name'],
                         ['id'=>'J', 'title'=>'REPORTÓ', 'field'=>'created_by']
                     ];
-                    $_SESSION['export']['filename'] = "ESTADO_CUENTA_";
                     $_SESSION['export']['settings']['title'] = "A1:J1";
                     $_SESSION['export']['settings']['money'] = "E:G";
 
