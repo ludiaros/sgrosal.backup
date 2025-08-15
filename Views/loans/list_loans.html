@@ -44,7 +44,7 @@
                 <td class="quantity outcome">$ {{loan.quantity|number_format(0, ",", ".")}}</td>
                 <td class="quantity outcome">$ {{(loan.interests + loan.penalties)|number_format(0, ",", ".")}}</td>
                 <td class="quantity income">$ {{loan.paid|number_format(0, ",", ".")}}</td>
-                <td class="quantity income">$ {{loan.debt|number_format(0, ",", ".")}}</td>
+                <td class="quantity {{loan.debt > 0 ? 'outcome' : 'income'}}">$ {{loan.debt|number_format(0, ",", ".")}}</td>
                 <!--
                 <td class="quantity {{(loan.paid < loan.quantity ? 'outcome' : 'income')}}">$ {{(loan.paid - (loan.quantity + loan.interests + loan.penalties))|number_format(0, ",", ".")}}</td>
                 -->
