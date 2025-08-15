@@ -808,23 +808,16 @@ class Controller {
                 case 'xls':
                     $session = $_SESSION[$appname];
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
-                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
+                    $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
 
-                    $filter['linked_id']    = isset($session[$path]['filter']['linked_id'])     ? $session[$path]['filter']['linked_id']    : '';
-                    $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [120, 121, 122];
-                    $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-                    $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : date('Y-m-d');
-                    $filter['keyword']      = isset($session[$path]['filter']['keyword'])       ? $session[$path]['filter']['keyword']      : '';
-                    $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
-                    $filter['department']   = isset($session[$path]['filter']['department'])    ? $session[$path]['filter']['department']   : [];
-                    $filter['type']         = isset($session[$path]['filter']['type'])          ? $session[$path]['filter']['type']         : [];
-                    $filter['showall']      = isset($session[$path]['filter']['showall'])       ? $session[$path]['filter']['showall']      : false;
+                    $filter = CashboxModel::get_default_filter($path, $filter, $session);
 
                     $filter['accounts'] = CashboxModel::get_accounts($filter);
                     $filter['account'] = isset($session[$path]['filter']['account']) ? $session[$path]['filter']['account'] : $filter['accounts'][0]['cashbox_id'];
 
                     $_SESSION['export']['data'] = CashboxModel::get_movements($filter);
+                    $_SESSION['export']['filename'] = "CAJA_" . $filter['account'];
                     $_SESSION['export']['settings']['columns'] = [
                         ['id'=>'A', 'title'=>'ID', 'field'=>'movement_id'],
                         ['id'=>'B', 'title'=>'FECHA', 'field'=>'movement_date'],
@@ -851,9 +844,9 @@ class Controller {
         }
         else {
             $session = $_SESSION[$appname];
+            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
             $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
             $filter['user_name'] = $_SESSION[$appname]['profile']['user'];
-            $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
             $filter = CashboxModel::get_default_filter($path, $filter, $session);
 
