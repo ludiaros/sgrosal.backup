@@ -191,26 +191,22 @@ class Controller {
                     $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
                     $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
 
-                    $filter['date_ini']     = isset($session[$path]['filter']['date_ini'])      ? $session[$path]['filter']['date_ini']     : '';
-                    $filter['date_end']     = isset($session[$path]['filter']['date_end'])      ? $session[$path]['filter']['date_end']     : '';
-                    $filter['worker']       = isset($session[$path]['filter']['worker'])        ? $session[$path]['filter']['worker']       : '';
-                    $filter['eps_arl']      = isset($session[$path]['filter']['eps_arl'])       ? $session[$path]['filter']['eps_arl']      : '';
-                    $filter['event_type']   = isset($session[$path]['filter']['event_type'])    ? $session[$path]['filter']['event_type']   : [];
-                    $filter['status']       = isset($session[$path]['filter']['status'])        ? $session[$path]['filter']['status']       : [40,41,42,43];
+                    $filter = MedicalModel::get_default_filter($path, $filter, $session);
 
                     $_SESSION['export']['data'] = MedicalModel::get_medical_reports($filter);
+                    $_SESSION['export']['filename'] = "INCAPACIDADES";
                     $_SESSION['export']['settings']['columns'] = [
-                        ['id'=>'A', 'title'=>'DOCUMENTO', 'field'=>'document_number'],
-                        ['id'=>'B', 'title'=>'TRABAJADOR', 'field'=>'name'],
-                        ['id'=>'C', 'title'=>'TIPO', 'field'=>'event_type'],
-                        ['id'=>'D', 'title'=>'CÓDIGO', 'field'=>'diagnosis_code'],
-                        ['id'=>'E', 'title'=>'DIAGNÓSTICO', 'field'=>'diagnosis_description'],
-                        ['id'=>'F', 'title'=>'DESDE', 'field'=>'start_date'],
-                        ['id'=>'G', 'title'=>'HASTA', 'field'=>'end_date'],
+                        ['id'=>'A', 'title'=>'ID', 'field'=>'report_id'],
+                        ['id'=>'B', 'title'=>'TDOC', 'field'=>'document_type'],
+                        ['id'=>'C', 'title'=>'NDOC', 'field'=>'document_number'],
+                        ['id'=>'D', 'title'=>'EMPLEADO', 'field'=>'name'],
+                        ['id'=>'E', 'title'=>'TIPO', 'field'=>'event_type'],
+                        ['id'=>'F', 'title'=>'CÓDIGO', 'field'=>'diagnosis_code'],
+                        ['id'=>'G', 'title'=>'DESCRIPCIÓN', 'field'=>'diagnosis_description'],
                         ['id'=>'H', 'title'=>'EPS', 'field'=>'eps'],
-                        ['id'=>'I', 'title'=>'RADICADO', 'field'=>'tracking_code'],
-                        ['id'=>'J', 'title'=>'DÍAS EMP.', 'field'=>'payroll_days'],
-                        ['id'=>'K', 'title'=>'DÍAS EPS', 'field'=>'eps_days']
+                        ['id'=>'I', 'title'=>'DESDE', 'field'=>'start_date'],
+                        ['id'=>'J', 'title'=>'HASTA', 'field'=>'end_date'],
+                        ['id'=>'K', 'title'=>'DÍAS', 'field'=>'days']
                     ];
                     $_SESSION['export']['settings']['title'] = "A1:K1";
                     //$_SESSION['export']['settings']['money'] = "F";
