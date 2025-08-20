@@ -521,8 +521,8 @@ ORDER BY procodigo
                     WHEN vencedula ='6446481' THEN 'ZONA SUR'
                     WHEN vencedula ='1116724190' THEN 'ZONA NORTE'
                     WHEN vencedula ='1112298568' THEN 'ZONA CENTRO'
-                    WHEN vencodigo in ('58', '017','021') THEN 'REDES'
-                    WHEN vencodigo in ('55', '014', '021') THEN 'REDES ROSAL'
+                    WHEN vencodigo in ('58','021') THEN 'REDES'
+                    WHEN vencodigo in ('55','021') THEN 'REDES ROSAL'
                     WHEN vencedula ='1007178493' THEN 'REDES'
                     
                     WHEN vencedula ='1116273798' or doctipo IN ('FER3', 'FVAC', 'DVPE') THEN 'PECES'
@@ -561,8 +561,8 @@ ORDER BY procodigo
                     WHEN cobcedula ='6446481' THEN 'ZONA SUR'
                     WHEN cobcedula ='1116724190' THEN 'ZONA NORTE'
                     WHEN cobcedula ='1112298568' THEN 'ZONA CENTRO'
-                    WHEN cobcodigo in ('58', '017','021') THEN 'REDES'
-                    WHEN cobcodigo in ('55', '014', '021') THEN 'REDES ROSAL'
+                    WHEN cobcodigo in ('58','021') THEN 'REDES'
+                    WHEN cobcodigo in ('55','021') THEN 'REDES ROSAL'
                     WHEN cobcedula ='11007178493' THEN 'REDES'
                     WHEN cobcedula ='1116273798' or doctipo IN ('FER3', 'FVAC', 'DVPE') THEN 'PECES'
                     ELSE 'ROSAL' END) as VIVERO, doctipo||to_char(mcnfecha, 'month') as TIPO,
