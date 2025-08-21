@@ -45,7 +45,7 @@
 
                             <ul class="select-content list-group">
                                 {% for product in products %}
-                                <li class="product_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.product_description}}</li>
+                                <li class="product_ids list-group-item" data-value="{{product.product_id}}">[{{product.product_id}}]<br/>{{product.shortname}} [{{product.packing}}]</li>
                                 {% endfor %}
                             </ul>
                         </span>
@@ -130,12 +130,12 @@
                                 </td>
                                 <td>
                                     <p class="m-0 p-0">{{task.shortname}} [{{task.packing}}]</p>
-                                    <p class="m-0 p-0 description description-md" title="{{task.details}}">{{task.details}}</p>
+                                    <p class="m-0 p-0 description description-md" title="{{task.details|raw}}">{{task.details|raw}}</p>
                                 </td>
                                 <td class="quantity">
                                     {{task.quantity_from}}
                                     <br/>
-                                    {{task.quantity_mt}} + {{task.quantity_rz}}
+                                    {{task.quantity_mt ?? 0}} + {{task.quantity_rz ?? 0}}
                                 </td>
                                 <td></td>
                             </tr>

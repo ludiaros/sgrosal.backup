@@ -1235,9 +1235,10 @@ class ReferralsModel {
             }
             if (isset($filter['client']) && $filter['client']!=='') {
                 $where .= "
-                    clients.client_id LIKE '%".$filter['client']."%'
-                    OR
-                    LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                    AND (
+                        clients.client_id LIKE '%".$filter['client']."%' OR
+                        LOWER(clients.client_name) LIKE '%".strtolower($filter['client'])."%'
+                    )
                 ";
             }
             if (isset($filter['status']) && $filter['status']!==null) {
