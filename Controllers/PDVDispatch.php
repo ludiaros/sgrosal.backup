@@ -116,7 +116,7 @@ class Controller {
                         $filter['user_role'] = $_SESSION[$appname]['profile']['role'];
                         $filter['user_id'] = $_SESSION[$appname]['profile']['id'];
 
-                        $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -1 DAYS'));
+                        $filter['referral_date_ini'] = isset($session[$path]['filter']['referral_date_ini']) ? $session[$path]['filter']['referral_date_ini'] : date('Y-m-d', strtotime(date('Y-m-d').' -2 DAYS'));
                         $filter['referral_date_end'] = isset($session[$path]['filter']['referral_date_end']) ? $session[$path]['filter']['referral_date_end'] : date('Y-m-d');
                         $filter['referral_type']     = isset($session[$path]['filter']['referral_type'])     ? $session[$path]['filter']['referral_type']     : ['PR1'];
                         $filter['referral_id']       = isset($session[$path]['filter']['referral_id'])       ? $session[$path]['filter']['referral_id']       : '';
