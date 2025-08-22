@@ -1069,6 +1069,12 @@ window.addEvent(
             });
         }
 
+        if (document.querySelector('select[name=view]')!=null) {
+            document.querySelector('select[name=view]').addEventListener('change', (event)=>{
+                document.querySelector('button[value=SEARCH]').click();
+            });
+        }
+
         if (document.querySelector('input#with_account')!=null) {
             document.querySelector('input#with_account').addEventListener('change', (event)=>{
                 if (event.target.checked) {

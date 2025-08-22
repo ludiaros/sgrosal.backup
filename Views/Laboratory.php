@@ -104,5 +104,20 @@ class LaboratoryViews extends View {
             ]
         );
     }
+
+    public static function list_movements($path, $movements, $total) {
+
+        $loader = new FilesystemLoader(__DIR__ . '/laboratory');
+        $twig = new Environment($loader);
+
+        parent::$html .= $twig->render(
+            'list_movements.html',
+            [
+                'path' => $path,
+                'movements' => $movements,
+                'total' => $total
+            ]
+        );
+    }
 }
 ?>

@@ -1,10 +1,16 @@
 <form id="filter" class="d-flex justify-content-between m-1" method="POST" action="{{path}}/filter">
     <span>
         <div class="input-group input-group-sm">
-            <div class="form-control w-auto m-0 p-0">
+            <select class="form-select w-auto" name="view">
+                <option value="products" {{filter.view == 'products' ? 'selected' : ''}}>Ver inventario</option>
+                <option value="movements" {{filter.view == 'movements' ? 'selected' : ''}}>Ver traslados</option>
+            </select>
+            {% if filter.view == 'products' %}
+            <div class="form-control w-auto m-auto p-0">
                 <input type="checkbox" class="btn-check" id="showall" name="showall" {{filter.showall == true ? 'checked' : ''}} />
                 <label class="btn btn-sm btn-outline-success m-0 p-0 px-2" for="showall">Ver items sin traslados</label>
             </div>
+            {% endif %}
         </div>
     </span>
 
