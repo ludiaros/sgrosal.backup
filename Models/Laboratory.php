@@ -530,6 +530,7 @@ class LaboratoryModel {
             "
         );
     }
+
     public static function get_product_movements($filter=null) {
 
         $where = "product_movements.status IN (2,3)";
@@ -578,6 +579,40 @@ class LaboratoryModel {
                     status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
                 FROM product_movements
                 LEFT JOIN products ON products.product_id=product_movements.product_id
+                LEFT JOIN user_accounts AS created ON created.user_id=product_movements.created_by
+                LEFT JOIN user_accounts AS updated ON updated.user_id=product_movements.updated_by
+                LEFT JOIN status_descriptions ON status_descriptions.status=product_movements.status
+                WHERE $where
+                ORDER BY $order
+            "
+        );
+    }
+
+    public static function get_movements($filter=null) {
+
+        $where = self::get_filter_query($filter);
+        $order = (isset($filter['order']) ? $filter['order'] : "product_movements.update_date DESC, product_movements.creation_date DESC, product_sections.update_date DESC, product_sections.creation_date DESC");
+
+        return DB::select(
+            "
+                SELECT
+                    product_movements.movement_id, product_movements.movement_type, product_movements.movement_date,
+                    CASE
+                        WHEN product_movements.movement_type=1 THEN 'Ingreso'
+                        WHEN product_movements.movement_type=2 THEN 'Traslado'
+                        WHEN product_movements.movement_type=3 THEN 'Salida'
+                        ELSE ''
+                    END AS type_description,
+                    products.product_id, products.product_description, products.shortname, products.packing,
+                    product_movements.section, product_movements.income, product_movements.outcome, product_movements.details,
+                    created.username AS created_by, product_movements.creation_date,
+                    updated.username AS updated_by, product_movements.update_date,
+                    status_descriptions.status, status_descriptions.icon, status_descriptions.class, status_descriptions.title
+                FROM product_movements
+                LEFT JOIN products ON products.product_id=product_movements.product_id
+                LEFT JOIN product_sections ON
+                    product_sections.product_id=product_movements.product_id AND
+                    product_sections.section=product_movements.section
                 LEFT JOIN user_accounts AS created ON created.user_id=product_movements.created_by
                 LEFT JOIN user_accounts AS updated ON updated.user_id=product_movements.updated_by
                 LEFT JOIN status_descriptions ON status_descriptions.status=product_movements.status
@@ -645,7 +680,7 @@ class LaboratoryModel {
         );
     }
 
-    public static function get_total($filter): int {
+    public static function get_section_total($filter): int {
 
         $where = self::get_filter_query($filter);
         $showall = (isset($filter['showall']) && $filter['showall']==true ? "HAVING COUNT(product_movements.movement_id)<=0" : "HAVING COUNT(product_movements.movement_id)>0");
@@ -654,11 +689,10 @@ class LaboratoryModel {
             "
                 SELECT
                     SUM(product_movements.income-product_movements.outcome) AS total
-                FROM product_sections
-                LEFT JOIN product_movements ON
-                    product_movements.product_id=product_sections.product_id AND
-                    product_movements.section=product_sections.section AND
-                    product_movements.status IN (2,3)
+                FROM product_movements
+                LEFT JOIN product_sections ON
+                    product_sections.product_id=product_movements.product_id AND
+                    product_sections.section=product_movements.section
                 LEFT JOIN products ON products.product_id=product_sections.product_id
                 WHERE $where
                 $showall
@@ -666,6 +700,26 @@ class LaboratoryModel {
         );
 
         return $result[0]['total'] ?? 0;
+    }
+
+    public static function get_movement_total($filter): array {
+
+        $where = self::get_filter_query($filter);
+
+        $result = DB::select(
+            "
+                SELECT
+                    SUM(product_movements.income) AS income, SUM(product_movements.outcome) AS outcome
+                FROM product_movements
+                LEFT JOIN product_sections ON
+                    product_sections.product_id=product_movements.product_id AND
+                    product_sections.section=product_movements.section
+                LEFT JOIN products ON products.product_id=product_sections.product_id
+                WHERE $where
+            "
+        );
+
+        return $result[0] ?? ['income' => 0, 'outcome' => 0];
     }
 
     public static function get_filter_query($filter) {
@@ -710,15 +764,15 @@ class LaboratoryModel {
             }
 
             if (isset($filter['section']) && is_string($filter['section']) && $filter['section']!='') {
-                $where .= " AND UPPER(product_sections.section)='".strtolower($filter['section'])."'";
+                $where .= " AND UPPER(product_movements.section)='".strtoupper($filter['section'])."'";
             }
 
             if (isset($filter['section_section']) && is_string($filter['section_section']) && $filter['section_section']!='') {
-                $where .= " AND UPPER(product_sections.section)='".strtolower($filter['section_section'])."'";
+                $where .= " AND UPPER(product_movements.section)='".strtoupper($filter['section_section'])."'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {
-                $where .= " AND product_sections.status IN (".implode(',', $filter['status']).")";
+                $where .= " AND product_movements.status IN (".implode(',', $filter['status']).")";
             }
         }
 
@@ -751,6 +805,8 @@ class LaboratoryModel {
         $filter['keyword']  = isset($session[$path]['filter']['keyword'])   ? $session[$path]['filter']['keyword']  : '';
         $filter['section']  = isset($session[$path]['filter']['section'])   ? $session[$path]['filter']['section']  : '';
         $filter['status']   = isset($session[$path]['filter']['status'])    ? $session[$path]['filter']['status']   : [2, 3];
+
+        $filter['view'] = isset($session[$path]['filter']['view']) ? $session[$path]['filter']['view'] : 'products';
 
         return $filter;
     }

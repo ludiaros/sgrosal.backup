@@ -1,0 +1,59 @@
+<div style="height:calc(100% - 8.5em); overflow-y:scroll;" class="row bg-transparent shadow m-0 p-0">
+    <div class="col-md-12 p-0">
+        <table class="table table-sm table-hover">
+            <thead class="text-uppercase">
+                <tr class="sticky-top z-3">
+                    <th></th>
+                    <th>ID</th>
+                    <th>Fecha<br/>Tipo</th>
+                    <th>C&oacute;digo<br/>Descripci&oacute;n</th>
+                    <th>Secci&oacute;n<br/>Detalles</th>
+                    <th>Reportó</th>
+                    <th class="text-end">Entradas</th>
+                    <th class="text-end">Salidas</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for movement in movements %}
+                <tr class="table-{{movement.class|replace({'enabled': 'success', 'disabled': 'danger', 'warning': 'warning'})}}">
+                    <td class="text-center"><span class="badge rounded-circle status {{movement.class}}" title="{{movement.title}}"><i class="fas {{movement.icon}}"></i></span></td>
+                    <td>{{movement.movement_id}}</td>
+                    <td>
+                        <p class="m-0 p-0">{{movement.movement_date}}</p>
+                        <p class="m-0 p-0 fw-semibold fst-italic">{{movement.type_description}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{movement.product_id}}</p>
+                        <p class="m-0 p-0">{{movement.shortname}} [{{movement.packing}}]</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0">{{movement.section}}</p>
+                        <p class="m-0 p-0 fst-italic">{{movement.details|raw}}</p>
+                    </td>
+                    <td>
+                        <p class="m-0 p-0"  title="{{movement.creation_date}}">{{movement.created_by}}</p>
+                    </td>
+                    <td class="quantity income">{{movement.income ? movement.income|number_format(2,',', '.') : ''}}</td>
+                    <td class="quantity outcome">{{movement.outcome ? movement.outcome|number_format(2,',', '.') : ''}}</td>
+                    <td></td>
+                {% endfor %}
+            </tbody>
+
+            <tfoot>
+                <tr class="sticky-bottom z-3">
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th class="text-end">TOTAL</th>
+                    <th class="quantity income">{{total.income|number_format(2,',', '.')}}</th>
+                    <th class="quantity outcome">{{total.outcome|number_format(2,',', '.')}}</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
