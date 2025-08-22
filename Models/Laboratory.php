@@ -710,11 +710,11 @@ class LaboratoryModel {
             }
 
             if (isset($filter['section']) && is_string($filter['section']) && $filter['section']!='') {
-                $where .= " AND UPPER(product_sections.section)='".strtolower($filter['section'])."'";
+                $where .= " AND UPPER(product_sections.section)='".strtoupper($filter['section'])."'";
             }
 
             if (isset($filter['section_section']) && is_string($filter['section_section']) && $filter['section_section']!='') {
-                $where .= " AND UPPER(product_sections.section)='".strtolower($filter['section_section'])."'";
+                $where .= " AND UPPER(product_sections.section)='".strtoupper($filter['section_section'])."'";
             }
 
             if (isset($filter['status']) && $filter['status']!=null) {
