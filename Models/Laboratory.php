@@ -657,7 +657,7 @@ class LaboratoryModel {
                     ) AS details,
                     product_sections.quantity,
                     SUM(product_movements.income) AS income,
-                    SUM(product_movements.outcome) AS outcome,
+                    SUM(product_movements.outcome-product_movements.outcome) AS quantity,
                     products.product_id, products.product_description, products.shortname, products.packing,
                     created.username AS created_by, product_sections.creation_date,
                     IFNULL(updated.username, created.username) AS updated_by,
